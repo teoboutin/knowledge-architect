@@ -433,8 +433,8 @@ because they needed a file that belonged to another agent. See
 ### What the main session gives up
 
 A session that carries its own work fills its context sooner, pays more
-for each later turn and compacts more often. The owner accepted this,
-reporting that quality mostly survived compaction by then. Revisit the
+for each later turn and compacts more often. We accept this because
+the owner reported that quality mostly survived compaction by then. Revisit the
 tradeoff if compaction starts losing design decisions, or if a comparison
 on real tasks shows delegation paying for its checking. See
 `issue@methodology@cost-of-implementation-delegation`.

@@ -11,8 +11,8 @@ says so. Which files of that tree are read is settled in
 A contributor renames a design subject and updates the citations. They stage
 the renamed subject and forget one of the files that cite it. The working tree
 is consistent, so `check` passes. The commit is broken, and `commits` can only
-say so once it exists. The owner also asked that this check be usable from a
-pre-commit hook, which runs at exactly this moment.
+say so once it exists. The owner also requires that a pre-commit hook can use this
+check, since it runs at exactly this moment.
 
 `check --staged` judges the tree that `git commit` would record now. It starts
 from HEAD and applies what is staged, reading each file from Git's objects. A

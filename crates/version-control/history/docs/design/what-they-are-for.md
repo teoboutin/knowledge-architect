@@ -41,7 +41,7 @@ branch, with large files added and removed. Projects of that kind may still want
 
 ### Rebasing onto a main that has moved
 
-`move-commits --onto origin/main` does it. It was accepted as something harmless to add. The owner expected it to
+`move-commits --onto origin/main` does it. The owner expected it to
 be "rarely useful", because of conflicts. In a sample of 20 runs, 14 went through. Unlike
 `git rebase` it writes the generated files again, and it leaves nothing half done.
 See `design@history@when-a-rewrite-stops` for the others.

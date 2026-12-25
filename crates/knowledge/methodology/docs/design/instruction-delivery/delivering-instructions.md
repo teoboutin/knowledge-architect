@@ -311,8 +311,8 @@ can be opened at the passage that answers the question.
 An activity can be optional to start and carry responsibilities once
 undertaken. Nobody has to adopt our tools. Someone who does makes choices
 about how the project will operate, whether or not they ever need the
-details of configuring a particular CI host. We agreed on these grounds
-that setup is a method and that host instructions are reference material.
+details of configuring a particular CI host. On these grounds
+setup is a method and host instructions are reference material.
 
 #### Setup is still published as a reference `tag:implementation-gap`
 
@@ -547,8 +547,8 @@ An outside skill or instruction may fill a gap. It cannot silently
 displace an applicable project requirement. Otherwise two sessions with
 different personal configurations could produce different obligations
 from identical project inputs. A user-level worktree preference once
-conflicted with the project's pool rules. The owner gave project rules
-precedence where they spoke. Report an actual conflict with a binding
+conflicted with the project's pool rules. Project rules take
+precedence where they speak. Report an actual conflict with a binding
 harness constraint to the main session for resolution.
 
 ### What happens when a local instruction differs?
@@ -569,7 +569,7 @@ owner can deliberately depart from the workflow. Surface the conflict
 while it can be resolved and make the departure visible. A durable
 instruction can otherwise silently change the workflow for every
 subsequent session. A standing departure needs to identify the owner's
-ruling and its scope where later readers encounter the conflict. Keep
+decision and its scope where later readers encounter the conflict. Keep
 one-time exceptions local to the occasion.
 
 Explain responsibilities, guidance and capabilities in the introduction

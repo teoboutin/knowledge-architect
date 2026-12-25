@@ -38,13 +38,13 @@ each finding became another guard. `backups` ended up reasoning about symbolic
 refs, grafts files and removed worktrees, and could not drop a single ordinary
 backup.
 
-We proposed these limits in December 2026 and the owner approved them.
-They rest on what the owner had said before.
+Since December 2026 we keep to these limits. The quotations are the owner's.
 
 - There are "infinite adversarial cases that are hard to handle, and often not very
   likely". A tool may fail outside its intended conditions, and should notice
   early when that is cheap.
-- A history command can expect that nobody else is writing the refs it rewrites.
+- A history command can expect that nobody else is writing the refs it rewrites. The
+  agents who run it can follow such a condition, per `design@knowledge-architect@ask-by-reliance`.
 - Losing data "due to adversarial conditions is sometime ok too". Git itself can delete data
   "under adversarial conditions", and "we have no reason to be more conservative when we are
   the ones driving git". This says nothing in favour of a loss in ordinary use.

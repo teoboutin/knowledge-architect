@@ -25,8 +25,8 @@ finds the project, refuses a wrong build or version and runs the command. The cr
 Until version 0.12 each program contained this code. `init` and later `history` need no project, so each
 came with a changelog entry that asked every project to add a case. Of three projects we looked at in December 2026,
 one had neither case, one had the first, and one had left the second out on purpose. We know of nobody who met a
-failure. A program without the case would still compile and refuse the command. The owner agreed that
-we should keep this order ourselves (Q570).
+failure. A program without the case would still compile and refuse the command. With the order in the
+library, a new case reaches every program with the upgrade, and no project has to edit its own.
 
 ### Commands of the project's own
 
@@ -38,7 +38,7 @@ this today. Nobody has asked for a single call that does all three.
 
 The owner would "in the long term" prefer "getting rid of the Rust extension capability", see
 `issue@knowledge-architect@distribution-without-rust-extensions`. The library would then be there only to let Cargo choose the
-version. For that use the owner said, "At least I see no clearly better shape right now" (Q569).
+version. In December 2026 we saw no clearly better shape for that use.
 
 - `relies-on` `design@check@declared-command`
 
@@ -100,7 +100,7 @@ these out without a word could hide sessions. `--all-projects` works there, with
 
 ### `mutate` and `init` need none
 
-`mutate` works in any Git work tree and takes everything it needs from its arguments (Q572). It only looks where the nearest
+`mutate` works in any Git work tree and takes everything it needs from its arguments. It only looks where the nearest
 manifest of this work tree is, because its paths start there. It does not read it. `init` creates the manifest.
 `init` still refuses a program that was built from another checkout of the tool, per `design@check@a-foreign-build-is-refused`.
 
@@ -146,8 +146,8 @@ removed with every test passing. Test it directly, or drop it.
 ### One test covers every command
 
 It gives each command, future ones included, an argument that does not exist, and compares the project before and after.
-We could have tested the other kinds of refusal over every command too. The owner declined. A test of every
-breach would cost more effort than is reasonable.
+We do not test the other kinds of refusal over every command, because a test of every breach would cost
+more effort than is reasonable.
 
 ### The declarations are together, in this crate
 
@@ -193,8 +193,8 @@ Ask of each failure what the caller should look at next.
 
 `path@cli@README.md` has the rule and the code of each command. Read it before you call one from a script or add a
 command. A search that finds nothing gives 1, as people know it from `grep`. An empty list and a job
-with nothing to do give 0. The owner agreed to this for the list of issues, `partition` and
-`history squash-scattered --fixups`, and later for the cases below. Before, each command had its own answer. The list gave 1 and `show` gave 0 for
+with nothing to do give 0, as in the list of issues, `partition` and
+`history squash-scattered --fixups`. Before, each command had its own answer. The list gave 1 and `show` gave 0 for
 the same empty register.
 
 That 0 has to mean that the register was read and is empty. A reader found that both the list and `partition` called a
@@ -210,7 +210,7 @@ A misspelled citation still looks like one. `show` gives 1 for a well-formed ref
 `history move-commits` gives 0 when the commits are already in place, so a script can bring a branch up to date without asking first
 whether it is. It still refuses in the middle of a rebase, where HEAD already sits on the new base and the branch does not.
 
-Two commands stay at 1 with nothing to show or do. The owner agreed to both.
+Two commands stay at 1 with nothing to show or do.
 
 - `transcript list`, because a 0 would hide that part of the history could not be read. See
   `issue@transcript@an-unreadable-store-leaves-a-success-exit`.

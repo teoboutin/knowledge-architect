@@ -17,8 +17,8 @@ published crates at 0.9 to 14 at 0.12.
 
 | Ground | Where it holds |
 | --- | --- |
-| Several components use the code and have no need for the rest of its crate. This is the owner's own test. | `git`, used by the checker, the history commands, the pool and `gates` |
-| It is about a domain of its own. The owner had missed this one and adopted it when an agent proposed it. | `transcript`, which follows the formats of the harnesses. `cargo-reader`, which follows those of Cargo. |
+| Several components use the code and have no need for the rest of its crate. | `git`, used by the checker, the history commands, the pool and `gates` |
+| It is about a domain of its own. | `transcript`, which follows the formats of the harnesses. `cargo-reader`, which follows those of Cargo. |
 | Some dependency has to be impossible. | `query`, which must be unable to run a check |
 
 That the code has "a second reason to change" is not enough. In the owner's words, "Read too widely, everything is a second reason to
@@ -38,8 +38,10 @@ development, and in at most ten for a release.
 
 The owner has wondered whether one crate with modules for `klarch`, beside `gates` and `mutate`, "would be easier to
 manage", and called merging everything back "too large of a change right now". In December 2026 `create` went into `cli`, since
-nobody could name a problem the separation solved. The owner finds the other splits a bit more justified by now, except
-`model` and `check`. See `design@knowledge-architect@model-crate`.
+nobody could name a problem the separation solved. The owner now finds the other divisions "a bit
+more justified", though we never went through them one by one. The table above gives a ground for
+`git`, `transcript`, `cargo-reader` and `query`, and later subjects explain `gates`, `mutate` and `testing`. The boundary between
+`model` and `check` is the most doubtful, see `design@knowledge-architect@model-crate`.
 
 Agreement to a boundary does not show that the thing is needed. We added seven crates in one week for launching
 workers, all approved, and removed them the week after.
@@ -74,7 +76,8 @@ start to look more natural to me. They already share a lot." More than half of t
 
 The boundary saves a reader no external dependency, only our own checks. Of the planned readers, `query` is the only one that
 exists. An explorer without editing, perhaps in a browser, is still wanted, and building it would show whether the
-boundary helps. In December 2026 the owner agreed to leave the two as they are for now, and still finds this split doubtful.
+boundary helps. In December 2026 we looked at a merge and left the two apart until 0.13 had been tried in real work. The strongest
+argument we found for two crates was that `query` reads a project without depending on `check` or on the handbook that `check` carries.
 Whether `check` should be part of `cli` is open too. What kept them apart was a cycle that went away with `create`.
 
 `klarch changelog` is in `query` although it reads no record. Nobody weighed that.
@@ -92,8 +95,7 @@ none of them.
 | `version-control` | How Git behaves, and problems its tools share | `git` and `history` had the same page, written from the same manuals. The pool had measurements inside design arguments. |
 | `harnesses` | How Claude Code and Codex behave | We removed the programs that launched them. The transcript reader, the pool, setup and the methods still depended on what we had learned. |
 
-The owner proposed the second. For the third they agreed that it could make sense to keep it for its knowledge alone, if we
-found that worth it. An earlier removal of crates had "lost a great deal of knowledge in the process".
+We kept the third for its knowledge alone, because an earlier removal of crates had "lost a great deal of knowledge in the process".
 
 ### What goes in the parent
 
@@ -116,8 +118,12 @@ already lists the tools side by side, so the first reasons matter most elsewhere
 
 ### `gates` is a library because the list belongs to the project
 
-A project's gates are its own choice, written in Rust in its maintenance crate. The owner agreed to keep it so
-and add no configuration language (Q573). What the owner wants from it is in `goal@common-verification-gates`. In earlier projects "only the agents
+A project's gates are its own choice, written in Rust in its maintenance crate. Composing the checks in code is much of what the
+library gives, and most projects need gates of their own. That is why we added no configuration language when we looked at it
+again in December 2026. The first reason, that a list in TOML could not carry the code that shortens a gate's output, had fallen in
+October, since projects no longer write such code.
+
+What the owner wants from the gates is in `goal@common-verification-gates`. In earlier projects "only the agents
 knew how to launch the test suite with all the correct requirements". The same checks should also run on every machine, locally and in CI.
 
 The owner also argued that someone can use it without `klarch`. As a library it runs even when the manifest is broken, which is
@@ -125,8 +131,8 @@ something the gates have to report.
 
 ### `mutate` is both
 
-It is useful to people who use nothing else of ours, so it stays a library. Since December 2026 it is also `klarch mutate`, which the
-owner approved (Q572). It takes everything it needs from the command line. A manifest only shows it where paths start, so it runs without one and skips the version check.
+It is useful to people who use nothing else of ours, so it stays a library. Since December 2026 it is also `klarch mutate`,
+because it takes everything it needs from the command line. A manifest only shows it where paths start, so it runs without one and skips the version check.
 
 Earlier we kept every tool that builds or tests out of `klarch`. The owner had suspected that having it build something
 "seems prone to failure", and thought the argument not very strong. The present rule is narrower. A tool that needs a project's own
@@ -151,8 +157,8 @@ A check is judged on a project, with a manifest, documents and history. The test
 mock projects and the same way to run over them. The owner wanted them in one place, so that no crate copies another's or reaches into it.
 
 They are in the `tests/` directory of crates/testing. Its small library is what the author of an extension uses to test their own
-checks, since a framework should come with the means to test what is built on it. The owner chose a separate package for that, to be added
-as a dev-dependency.
+checks, since a framework should come with the means to test what is built on it. The author adds it as a dev-dependency. Offering it
+through `knowledge-architect` would have saved them that line. The owner found a separate package "more natural".
 
 A crate's own test may keep a small project of its own. For a test that drives the built program see
 `design@testing@binary-tests-in-testing`.
@@ -215,8 +221,8 @@ about the build this requires and wrote:
 > issue from the way I see it. I'd consider improving on that. By having Cli::parse be a function, and cli::run pure.
 
 The program would then be a thin layer around those functions, with "a few smoke tests" of its own if we do not simply trust it. They
-added, "This is more work though, not for this session." On 24 December they agreed to run most tests inside the test process, once 0.13 is
-released (Q1522). A test can now parse given words and run the command over a given directory, with the functions in
+added, "This is more work though, not for this session." Most tests are to run inside the test process once 0.13 is
+released. A test can now parse given words and run the command over a given directory, with the functions in
 `path@cli@src/klarch.rs`. `design@testing@nested-cargo-builds-the-binary` says what will still need the program.
 
 Two days later they described the division they have in mind. "Logic takes Model and Input and returns something to
@@ -231,7 +237,7 @@ Render." These are Rust types, and "every one of these concepts is testable on i
 
 ## Which mistakes does the command line refuse itself? `subject:a-value-alone-is-checked-while-parsing`
 
-An invalid invocation is the parser's business and an invalid request is the tool's. That division is the owner's. A date that is no
+An invalid invocation is the parser's business and an invalid request is the tool's. A date that is no
 date, two options that contradict each other and a name with a forbidden character are refused before
 anything runs. Whether a branch exists or a citation resolves is for the tool to say.
 
@@ -266,8 +272,8 @@ Restoring the signal would be simpler. It would also kill us when Git exits befo
 
 ### The function exists five times
 
-`check`, `query`, `transcript`, `worktree-pool` and `history` each have a copy of about 40 lines, with its test. The owner accepted
-that in place of a crate. They all depend on `git`, which would be an odd home for it. When commands return their outcome,
+`check`, `query`, `transcript`, `worktree-pool` and `history` each have a copy of about 40 lines, with its test. A crate
+for one function would cost more, see `design@knowledge-architect@when-to-make-a-crate`. They all depend on `git`, which would be an odd home for it. When commands return their outcome,
 only renderers will need it.
 
 - `relies-on` `grounding@knowledge-architect@writing-to-a-closed-pipe`

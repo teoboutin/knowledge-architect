@@ -36,7 +36,8 @@ work out while carrying out a task.
   met one conflict each, one of them in a generated file. `git cherry-pick -x` adds a line naming the source commit, whose SHA no
   merge keeps, and it had to be removed from every message. One session checked file by file that each agent's work had landed as written.
 - One of these reports counts the combination among the work an agent could carry. Each step relied on details the
-  session knew from its exchange with the owner. The owner declined to take the combination in as a tool.
+  session knew from its exchange with the owner. The owner declined to take the combination in as a tool, and
+  the report gives no reason.
 - On 24 December 2026 the last parts of our record were migrated at once, by one writer for each area, in a worktree and on a branch of its
   own. Putting them together showed two mistakes that no conflict or failing test reported.
   - An agent moved its branch to the new tip with `git reset` and kept its older files. Its commit removed three repairs that had

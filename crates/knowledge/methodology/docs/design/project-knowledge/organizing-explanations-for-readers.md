@@ -255,9 +255,10 @@ those warnings added little and that a few caught what nothing else would.
 Earlier warnings expired after a set number of events such as commits or
 releases.
 A deadline can pass without giving the risk any opportunity to appear.
-The owner agreed to retire the counting along with a separate register
-and its scheduled inspections. Keep a warning with the affected assumption
-or choice. Remove it when the premise goes away or something else reveals
+We retired the counting along with a separate register and its scheduled
+inspections. Someone who meets the sign may never open the register, and
+inspecting every warning costs more as they accumulate. Keep a warning
+with the affected assumption or choice. Remove it when the premise goes away or something else reveals
 the failure.
 
 ### The person who sees the sign may be looking elsewhere

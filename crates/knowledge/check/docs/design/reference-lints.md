@@ -213,8 +213,8 @@ known histories and asked every other project to explain its own notation.
 In a survey that reported all such spans, the only finding was an ordinary
 issue number.
 
-The owner chose silence for those reasons, expecting a leftover to be
-unlikely and a slip to be caught in review.
+The owner also reported that a leftover was unlikely, and expected review to
+catch a slip.
 
 ### What strains that expectation? `tag:warning`
 
@@ -267,8 +267,9 @@ should preserve such shortcuts or show that it no longer needs them.
 
 ### When should the cost be reconsidered?
 
-The owner accepted 10% as the point at which to reopen the scan, comparing
-a check of this repository with and without the lints. Beyond it, look
+Reopen the scan when the lints add more than 10% to a check of this
+repository. An agent proposed that figure as a default, and we found no sign that
+anybody weighed it. Beyond it, look
 again at `design@check@reference-shape-outside-span`,
 `design@check@backticked-bare-id` and `design@check@plain-word-lint`.
 

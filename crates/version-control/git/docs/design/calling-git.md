@@ -56,8 +56,9 @@ that name object directories. Git then finds the repository from the project's
 directory. That gives the right answer in the hook of a linked worktree too,
 where refusing to run would leave the hook without a checker.
 
-A project whose repository can only be found through these variables is not
-supported. The owner agreed to that.
+We could honour them where that search finds nothing. A `GIT_DIR` left in a shell
+outside every repository would then send the check to another one. So a project whose
+repository can only be found through these variables is not supported.
 
 The four variables that change how Git reads a path, such as `GIT_LITERAL_PATHSPECS`, are dropped too.
 `git --literal-pathspecs commit` passes one to a hook, and our check there failed with a message about a path.

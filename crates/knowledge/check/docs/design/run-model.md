@@ -121,8 +121,8 @@ adds nothing, since the reader would run the same command in all three.
 
 ### Name the action
 
-A finding exists so that someone can act on it. Say what to do. The owner asked
-that a cause be named only when the right repair depends on it. A citation that
+A finding exists so that someone can act on it. Say what to do. Name
+a cause only when the right repair depends on it. A citation that
 does not resolve is such a case. The kind may be misspelled, the component may be
 unknown or the component may hold no such subject. Each calls for a different edit,
 so the finding tells them apart.

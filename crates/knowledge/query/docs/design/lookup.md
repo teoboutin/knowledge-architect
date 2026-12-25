@@ -92,10 +92,10 @@ text, so take it as an order of magnitude.
 `klarch list` serves every register. It prints titles and nothing of the text, and each row begins with the citation that
 `show` takes. The outline that `show` gives of one register is for a reader who wants its order and its introductions.
 
-The owner thought of these two commands in December 2026, with `anchors` and `issues` moved below them. We could have
-repaired the search of `issues` alone, which left design without one. Listing through `show` would have made
-its answer sometimes a text and sometimes an inventory. The layout of the rows was our choice, made while the owner was away. They
-then called the output "pretty good".
+`klarch list` replaces `klarch anchors` and `klarch issues`. Klarch had gathered many direct subcommands, which made its
+help hard to navigate, so one command finds and one reads. We could have repaired the search of `issues` alone, which
+left design without one. Listing through `show` would have made
+its answer sometimes a text and sometimes an inventory.
 
 The old names have no alias. The owner remarked that these commands are mostly for agents, who "only learn about it fresh in each session from
 documentation", so such a change "never breaks anyone's habits". What can still hold an old name is a project's own instructions or scripts,

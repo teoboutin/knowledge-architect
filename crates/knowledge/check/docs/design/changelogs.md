@@ -76,10 +76,8 @@ also accept 0.2.4. We require 0.3.0, which keeps minor changes away from users w
 asked for any 0.2 version. This is how this repository numbers its releases, under
 `design@knowledge-architect@versioning-policy`, and the check
 applies it to every project that turns it on. A project following the other custom
-will get a finding for each minor release. The owner kept the present choice and
-asked for a discussion, which
-`issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`
-prepares.
+will get a finding for each minor release. The question is open in
+`issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
 
 ### Which files are compared together?
 
@@ -105,8 +103,8 @@ the packages and the tag agree.
 
 It has no heading, so the next one appears to skip a number, per `design@model@absent-version-section`. Calling that next one wrong would tell a project to
 renumber a version it has already published. We take a release that announces nothing for a patch, as
-`design@knowledge-architect@changelog-entries` does here. So where the third number was due to rise, any higher one is accepted. A patch number
-skipped by mistake then passes, which the owner accepted. The next patch is still reported after a minor release
+`design@knowledge-architect@changelog-entries` does here. So where the third number was due to rise, any higher one is accepted. The price is that a patch number
+skipped by mistake then passes. The next patch is still reported after a minor release
 without an entry. That happens to a crate that shares its version with some of the changelog crates but not all, since each is then judged alone. Listing that patch under `[changelog] unclassed` silences it.
 
 - `relies-on` `grounding@check@version-compatibility`

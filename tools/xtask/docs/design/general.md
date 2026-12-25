@@ -109,9 +109,11 @@ of their messages. You run `cargo klarch commits` on each commit before you push
 ### Why the gate `commits` is not in our list
 
 It judges every commit of the branch with the checker at the tip. Here a branch often changes the checker. In December 2026 one had 246 commits, and 220 of
-them broke rules that were made after them. Reordering sound commits to satisfy later rules would hide how the work developed. The owner agreed to
-remove the gate here and leave it in the recommended list, since a project normally keeps one checker over a whole branch. They also agreed to
-check each commit when it is written, and not to build each commit's own checker.
+them broke rules that were made after them. Reordering sound commits to satisfy later rules would hide how the work developed. So
+the gate is not in our list. It stays in the recommended one, since a project normally keeps one checker over a whole branch.
+
+Judging each commit with its own checker would mean building hundreds of old checkers. That is too much for commits that were checked when
+they were written.
 
 ### After a rewrite, check the new commits again
 

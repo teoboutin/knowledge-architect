@@ -62,8 +62,8 @@ refuse a rewrite without moving the branch. See
 
 If an application cites a principle by an old name, the page generated meanwhile lacks it.
 The rest of `check` reports that citation, and the page is generated again after the repair.
-We had agreed with the owner that generating a collection needs the same verdict as a lookup, which then meant a refusal.
-They agreed to depart from that because a refusal would get in the way of repairs. We tried two of them on 25 December 2026.
+We had planned to refuse there, as a lookup would have.
+A refusal would get in the way of repairs. We tried two of them on 25 December 2026.
 
 - **A collection cited by its path.** We deleted docs/principles.md while a README
   cited it. That citation does not resolve until `generate` has written the file.

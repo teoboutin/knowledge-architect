@@ -17,6 +17,7 @@ To test a validator, we thought of a builder that makes small projects in code, 
 and derived indexes right. It would also have to describe a project that is wrong. Compare small examples with what the
 real reader constructs.
 
-The owner agreed on 19 December 2026 to extend our test helpers that way, and had thought of merging two
-such projects, to test whether what holds in each still holds in both. Then they limited it: "I am not certain of the applicablity of this endeavour and of its feasibility. It does feel useful right now. Otherwise I think
-there is little purpose of this builder over a mock project in the tree." So look for a test that a mock cannot serve before building one.
+On 19 December 2026 the owner thought of merging two such projects, to test whether what holds in each still holds in both, or stops
+holding, without writing many separate projects. They were unsure of that idea: "I am not certain of the applicablity of this endeavour and of its feasibility. It does feel useful right now. Otherwise I think
+there is little purpose of this builder over a mock project in the tree." So look for a test that a mock cannot serve before building one. A merge may be
+one.

@@ -33,7 +33,7 @@ example, if Clippy is what refuses missing documentation, that check goes with i
 | `doc` | The documentation, with warnings denied. See `design@gates@doc-gate-denial`. |
 | `test` | Every test. See `design@gates@gates-run-all`. |
 
-None of them is mandatory, as the owner has pointed out. This repository leaves out `commits`. The owner found that this
+None of them is mandatory. This repository leaves out `commits`. The owner found that this
 check "makes little sense to enforce overall, especially onto ourselves", and that "on a target project it makes more sense",
 since a project normally keeps one version of the checker over a whole branch. They named a defect that applies to everyone. The
 gate "does not show the same behavior once on main than on the brannch", since main has no commits of its own to judge. "This is quite weird for a gate."
@@ -140,15 +140,14 @@ It was "so that a project that needs to setup something specifically for ci can 
 All it did was set `KNOWLEDGE_ARCHITECT_CI=1` for the gates. One test here read that variable and went away on 17 December 2026.
 We found no other reader in four projects of the owner, so it did nothing for anyone.
 
-The owner agreed to remove it before 0.13 and wants to bring it back "in a shape that is much more meaningful", with other
+We removed it before 0.13. The owner wants to bring it back "in a shape that is much more meaningful", with other
 changes to how the command is started. Until then a project that needs such a difference has to set a variable in its workflow.
 That is the divergence described above, so keep it small. See `issue@gates@rework-how-the-gates-are-started`.
 
 ## Why does a failure not stop the run? `subject:gates-run-all`
 
 An agent that repairs a branch wants the complete list of what to repair. If the run stopped at the first failure, each repair would
-cost another run to find the next one. This was the reasoning of the agent that designed the tool. We
-have no statement of the owner about it.
+cost another run to find the next one. This was the reasoning of the agent that designed the tool.
 
 ### The test gate goes on too
 
@@ -263,7 +262,7 @@ A test that creates a repository would write into yours. We tried a small projec
 Every gate passed each time. Our own suite had done the same, per
 `design@knowledge-architect@tests-apart-from-the-callers-git`. `rebased` also judged the repository that `GIT_DIR` named.
 
-We remove the five that the Git library removes, from the same list, and `GIT_INDEX_FILE`. The owner agreed to that last one. A gate works
+We remove the five that the Git library removes, from the same list, and `GIT_INDEX_FILE`. A gate works
 on the files on disk and has no use for it. One that runs `check --staged` in a pre-commit hook sets it for itself, as
 `path@gates@README.md` shows.
 
@@ -329,8 +328,8 @@ remembered to write them.
 ### Private items are left out, except those of a program
 
 That is what plain `cargo doc` does, and what docs.rs shows of a library. Checking the private items of a library too would help a developer who
-follows links in an editor. It would also bring each project new warnings to repair when it moves to our next version. The
-owner agreed to leave them out. A project can add `--document-private-items` in its list.
+follows links in an editor. It would also bring each project new warnings to repair when it moves to our next version, and we
+gave that more weight. A project can add `--document-private-items` in its list.
 
 One missing comment can fail both `clippy` and `doc`. We accept that.
 

@@ -446,8 +446,7 @@ link. Once the document is deleted, `check` reports the link as missing its targ
 
 Files of one working document refer to each other closely, for instance a proposal
 to the measurements behind it. They move and retire together, so the reasons for
-naming an owner do not apply. The owner agreed to relative links here for that
-reason. A link may climb as far as the document's own directory. A link that
+naming an owner do not apply. A link may climb as far as the document's own directory. A link that
 leaves it and comes back is refused, because it depends on where the
 document is kept.
 

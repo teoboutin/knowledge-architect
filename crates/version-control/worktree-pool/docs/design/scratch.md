@@ -80,8 +80,8 @@ only copy. Its slot may already belong to someone else.
 
 Releasing a slot does not say that anyone has read the report. So no take or release
 touches scratch, and only `prune` deletes it, per
-`design@worktree-pool@slot-pruning`. The owner first agreed to empty scratch at the
-next take, then to this once that difficulty was pointed out.
+`design@worktree-pool@slot-pruning`. We had first planned to empty scratch at the
+next take.
 
 No report is known to have been lost by deletion.
 

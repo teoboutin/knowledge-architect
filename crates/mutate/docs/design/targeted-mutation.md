@@ -56,8 +56,8 @@ could not rely on it for long.
 
 ### A stored list is wanted and not built
 
-An agent proposed to wait for a second real use, and the owner agreed. That wait is over. The owner described what they would like in
-December 2026, see `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`.
+At first we waited for a second real use. That wait is over. How often sessions write a loop for this, and what the
+owner would like, is in `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`.
 
 ## Can I believe the verdict? `subject:report-not-gate`
 

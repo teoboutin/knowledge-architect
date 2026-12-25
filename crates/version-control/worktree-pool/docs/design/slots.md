@@ -36,7 +36,7 @@ The owner's advice for heavy builds is to build the slots one after another
 and start the agents afterwards. An agent can start as soon as its own slot is ready. Only whoever
 dispatches the agents knows what they will build. We used to
 print a number of build jobs for each agent, the CPUs divided by the size of
-the take. It counted neither memory nor other takes, and the owner agreed to drop it.
+the take. It counted neither memory nor other takes, so we dropped it.
 
 Memory ran out twice more, on 21 and 23 December. Those times other programs
 were the largest, per `grounding@knowledge-architect@memory-exhaustion`.
@@ -252,9 +252,9 @@ files, and the owner said to clean them. Each skipped slot costs a cold build,
 and someone has to decide what was in it. A new checkout for every take would need no such rule, and would lose every
 build. See `design@worktree-pool@slot-persistence`.
 
-On 18 December the owner chose the present contract for every slot, existing
-ones included. They called such worktrees "fully throwable, as soon as they get unlocked",
-and noted that an edit can often be rebuilt from the transcript. That fails for a
+Since 18 December the present contract holds for every slot, existing
+ones included. The owner proposed to treat them as "fully throwable, as soon as they get unlocked".
+They added that an edit can often be rebuilt from the transcript, as they had done that day. That fails for a
 result that came from outside, or from a command that gives another answer the next
 time. We know of nobody who has missed something from a released slot.
 
@@ -263,8 +263,8 @@ every experiment, and a new way to fail.
 
 ### No further permission is needed
 
-The take that resets a released slot does not ask the owner. They settled it on
-18 December for all slots. Our earlier caution rested on "relatively wrong premises", they said, "that these slots
+The take that resets a released slot does not ask the owner. Our earlier caution rested
+on "relatively wrong premises", they said, "that these slots
 can hold valuable content and that deletion is an irreversible action that must go to
 the owner".
 Only a slot the pool can identify as its own, with no holder, is reset. Its age
@@ -307,10 +307,9 @@ whoever has to be asked. `list` shows no size for scratch.
 ### Who may run it?
 
 An agent may remove free slots after looking at `list`. It asks the owner before deleting a scratch
-directory that another session made, since that can hold the only copy of a report. We proposed this and
-the owner agreed on 24 December 2026.
+directory that another session made, since that can hold the only copy of a report.
 
-Before that, our texts said that only the owner could decide to prune. No one had asked for it. The owner had agreed to the
+Before 24 December 2026 our texts said that only the owner could decide to prune. No one had asked for it. The owner had agreed to the
 command itself, in a proposal that did not say who may run it, and agents derived the rest. The owner's own comparison was with
 a scratchpad cleared on a timer.
 

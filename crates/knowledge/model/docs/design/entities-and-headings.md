@@ -368,8 +368,7 @@ all, so parsing difficulty is no longer the reason to refuse them. It was
 when the choice was made, since the scanner then read one line at a time and
 could only learn from the next line that a title was a title.
 
-The owner chose to report these forms over reading them. The reason that
-still holds is that one spelling serves everyone who isn't a parser. A
+The reason that still holds is that one spelling serves everyone who isn't a parser. A
 contributor can list definitions with `git grep '^#'`. Guidance has one form
 to teach, and each tool that shows or edits a heading has one form to handle.
 

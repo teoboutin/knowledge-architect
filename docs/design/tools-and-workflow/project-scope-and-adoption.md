@@ -8,8 +8,8 @@ efficient in each of my projects". Anyone may use it for theirs. In
 their words of 1 November 2026, "if they do not follow the above conditions, the checker and/or the workflow are not guaranteed to
 function properly". The conditions they had named were a Rust project where agents do the work, with a linear history.
 
-Before release 0.13 we asked how to judge whether the methods serve our goals. The owner agreed to judge them for their own projects
-first and to note where an outsider would struggle, and to hold that release only for instructions that mislead or work against a goal.
+The owner puts their own projects first when we judge whether the methods serve our goals. Note where an outsider would struggle.
+Release 0.13 was held only for instructions that mislead or work against a goal.
 
 ### Design for Rust projects developed by agents
 
@@ -17,8 +17,8 @@ first and to note where an outsider would struggle, and to hold that release onl
 sees extending it as "too much effort", for something built for personal projects.
 
 A project with no Rust at all is not something "we officially support and cater to", in the owner's words. Write no setup
-route or special handling for one. Nothing forbids using the tools there, at the project's own risk. The owner confirmed this on 24
-December 2026, when an agent had written such a guide.
+route or special handling for one. Nothing forbids using the tools there, at the project's own risk. An agent
+wrote such a guide in December 2026 without knowing this, and we removed it.
 
 What today's projects happen to need limits nothing. A supported use without a current user is still
 supported, and a new convention need not suit every habit of the projects that exist.
@@ -29,7 +29,7 @@ It can start with gaps. Recovering what an old project knows is its own responsi
 "far too hard to "provide"".
 
 A project may already have a file at a path we require. Explain how to migrate it, and keep what it holds. That some project
-could have one is no argument against a useful convention. This too is the owner's rule.
+could have one is no argument against a useful convention.
 
 ### What can the shared methods rely on?
 
@@ -374,7 +374,7 @@ refuses or gives a wrong answer. The skill that listed these things went away in
 ### Something is asked when a tool or a method relies on it
 
 A tool we merely offer asks nothing, and a project can drop it. Before December 2026 every tool that judges quality counted as an
-ask once we shipped it. An agent argued that this only labelled tools whose absence changed nothing, and the owner agreed to the present rule.
+ask once we shipped it. For a tool that nothing relies on, that was a label. A project without it lost nothing of how our tools work.
 
 Explain an ask where the project meets it. A refusal that names the rule to add helps more than a page. Also add it to the
 table in `path@methodology@src/handbook/bundle/setup.md`, which is the one list an adopter sees. For instance `worktree`, the gate `clean` and the history
@@ -396,11 +396,11 @@ something we meant to support. If the intended use is unclear, ask the owner.
 
 ### Check it by a program where that is cheaper and cannot be fooled
 
-An ask belongs in `check` "if it is easier to check mechanically than by an agent reviewing the project". That is the
-owner's rule, and so is the example. Whether a project offers `cargo x mutate` cannot be checked that way, because "There are too many possible
+An ask belongs in `check` "if it is easier to check mechanically than by an agent reviewing the project", in the
+owner's words. Whether a project offers `cargo x mutate` cannot be checked that way, because "There are too many possible
 shapes" and any check could be escaped. An agent sees it by reading in five seconds.
 
-The rules that `check` enforces are one ask together. The owner did not want them listed one by one.
+The rules that `check` enforces are one ask together, which is to use it and repair what it reports. So we do not list them one by one.
 
 ### When does someone read the others?
 

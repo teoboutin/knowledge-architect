@@ -161,8 +161,7 @@ difference matters to the verdict.
 The index and a commit are read in the same way, so a third variant would
 have made every extension repeat its code for a commit. Reporting the
 index as a checkout would have been false, since the files on disk can
-differ from it. The owner agreed to the shared variant after asking what
-the change would cost thaum, which needed two edits.
+differ from it. The shared variant cost thaum two edits.
 
 The compiler gives less help as a result. A new kind of tree would have
 stopped the build of any extension that lists the kinds it handles. An

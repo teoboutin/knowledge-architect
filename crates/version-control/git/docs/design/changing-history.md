@@ -86,8 +86,8 @@ name.
 
 Between that check and the write, another process could create such a link and
 an older Git would replace it. We accept that. The link holds no commit, and
-the owner said that a history command can expect nobody else to be writing
-the refs it works on.
+a history command can expect nobody else to be writing the refs it works on,
+per `design@version-control@work-worth-protecting`.
 
 ## How do the files follow a branch that has moved? `subject:worktree-brought-to-the-new-tip-after-the-branch-moves`
 

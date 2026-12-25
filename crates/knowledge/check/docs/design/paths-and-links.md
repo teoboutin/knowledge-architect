@@ -195,14 +195,16 @@ the same target as a plain relative link where one is allowed.
 
 ### The scanner also checks reference definitions outside the intended scope `tag:implementation-gap`
 
-The agreed scope is the ordinary inline link and image. Fragments, HTML links
-and external addresses stay outside it. A link to a heading can therefore
-survive the removal of the heading. Verifying fragments would mean reproducing
+The intended scope is the ordinary inline link and image. We may limit the
+forms the checker reads as long as authors can still express what they need, and
+this form lets them, see `principle@conventions-for-modelled-knowledge`.
+Fragments, HTML links and external addresses stay outside it. A link to a
+heading can therefore survive the removal of the heading. Verifying fragments would mean reproducing
 how each renderer builds its heading identifiers.
 
 The checker currently also reads reference-style definitions, angle brackets
 around a target and titles after it. Reference-style definitions go beyond the
-agreed scope. They were included because a README written with them would
+intended scope. They were included because a README written with them would
 otherwise appear to leave out all its parts. Whoever narrows the scanner should
 consider that case first.
 

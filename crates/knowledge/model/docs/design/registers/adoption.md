@@ -24,8 +24,8 @@ treating an old entry as damage.
 With the setting the same project passed `check` once its layout was converted, with the 40 old
 entries and 95 subjects without internal headings still to do. It could have been merged in that state. Now it cannot pass
 until someone has judged them all. The main branch stays on 0.12 until then, or its checks fail.
-That is a real cost for a project that cannot keep a long branch open. The owner recommends such a branch for the migration
-anyway. If an adopter cannot work that way, look at this again.
+That is a real cost for a project that cannot keep a long branch open. We recommend such a branch for the migration
+anyway, so that it can recover past knowledge and leave the record in good shape. If an adopter cannot work that way, look at this again.
 
 ### An old home is reported and hides nothing
 
@@ -77,7 +77,7 @@ from the check.
 
 The material/ directory of a working document can take the old directory intact, so the cost to an
 adopter is small compared with maintaining a second representation in the model.
-The owner preferred instructions for moving a plan by hand.
+So we give instructions for moving a plan by hand.
 
 ### Some old commits of ours need an old program
 

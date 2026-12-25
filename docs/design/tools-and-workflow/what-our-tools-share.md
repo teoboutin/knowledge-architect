@@ -171,9 +171,9 @@ this should be a goal, the owner called it "more of a small, orthogonal design d
 arguably be bad ux".
 
 Agents then made it a rule for every tool, under which nothing could ever be lost. It led to many guards against cases that only a
-reviewer had met. `design@version-control@work-worth-protecting` tells what that cost. In December the owner agreed to a narrower
-rule for the tools that work on Git. Protect unsaved work against ordinary mistakes, "always give a one-command way back" after a rewrite, say
-which places are disposable, and "be no stricter than Git itself". We extended it to all our tools. That extension and the table below are ours.
+reviewer had met. `design@version-control@work-worth-protecting` tells what that cost. In December we narrowed the
+rule for the tools that work on Git. They protect unsaved work against ordinary mistakes, give a quick way back after a rewrite, say
+which places are disposable, and are otherwise no stricter than Git. We then extended that to all our tools.
 
 ### Protect project work when a tool changes state `principle:protect-project-work`
 

@@ -4,8 +4,8 @@ kind: question
 # Can the commands that read the record be fewer still?
 
 The owner thought in December 2026 that we have "accumulated two many direct subcommands of klarch", which makes the help hard to
-navigate. `list` has since replaced `issues` and `anchors`, per `design@query@list-finds-what-show-reads`, and the owner accepted its output on
-25 December. Two questions are left.
+navigate. `list` has since replaced `issues` and `anchors`, per `design@query@list-finds-what-show-reads`. Two
+questions are left.
 
 - `id` distinguishes an invalid spelling, a free identifier and one used in several places. The owner doubted that it is still
   useful. A search without a row cannot replace it, since `list` looks in one register.

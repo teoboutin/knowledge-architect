@@ -101,8 +101,10 @@ Recognising adoption from the files would have treated the same
 accident as a project that never adopted one.
 
 The directory also spares each page a notice that it was generated. These
-pages are read by agents all day, and the owner preferred to leave the notice
-out. The handbook's catalogue tells a contributor where to edit instead.
+pages are read by agents all day, and owning the directory is enough to protect
+them. The owner wanted no such notice there, and later thought they "might have been a bit too conservative", since a few
+words cost few tokens. The
+handbook's catalogue tells a contributor where to edit instead.
 See `design@check@index-takes-no-dry-run` for what happens to someone who
 edits the published page.
 
