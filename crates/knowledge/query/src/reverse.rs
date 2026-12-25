@@ -1,9 +1,11 @@
 //! What cites an entry. See `design@query@reverse-lookup`.
+use crate::model::listing::Outside;
 use crate::model::table::{
     append_applications, spelled, Anchor, Anchors, Application, Entities, EntryKey, Foundations,
     Holders, Inbound, Site,
 };
 use std::collections::HashSet;
+use std::path::PathBuf;
 
 /// What cites one entry.
 #[derive(Debug)]
@@ -12,6 +14,9 @@ pub(crate) struct ReverseLookup<'a> {
     pub(crate) applications: Vec<Application<'a>>,
     /// The other citations.
     pub(crate) references: Vec<Reference>,
+    /// The citations in files that the walk does not read, such as a CI workflow. No check
+    /// resolves them.
+    pub(crate) unread: Vec<Site>,
 }
 
 /// One citation and the entry it was written in.
@@ -26,6 +31,7 @@ pub(crate) struct Reference {
 /// Build this once to look up several entries.
 pub(crate) struct ReverseIndex<'a> {
     index: Inbound,
+    unread: Inbound,
     holders: Holders,
     anchors: &'a Anchors,
     foundations: Foundations<'a>,
@@ -40,9 +46,11 @@ impl<'a> ReverseIndex<'a> {
         model: &crate::Model,
         anchors: &'a Anchors,
         entities: &'a Entities,
+        outside: &[(PathBuf, Outside)],
     ) -> Result<Self, String> {
         Ok(Self {
             index: Inbound::build(model, anchors),
+            unread: Inbound::outside(outside, anchors),
             holders: Holders::build(model, anchors, entities),
             anchors,
             foundations: Foundations::read(anchors, entities)?,
@@ -70,6 +78,7 @@ impl<'a> ReverseIndex<'a> {
                     site,
                 })
                 .collect(),
+            unread: cited_at(&self.unread, self.anchors, kind, anchor, id),
         }
     }
 }
@@ -78,6 +87,7 @@ pub(crate) fn render(incoming: &ReverseLookup<'_>) -> String {
     let ReverseLookup {
         applications,
         references,
+        unread,
     } = incoming;
     let mut out = String::new();
     append_applications(&mut out, applications, true);
@@ -88,6 +98,14 @@ pub(crate) fn render(incoming: &ReverseLookup<'_>) -> String {
             "\nOther references"
         });
         append_references(&mut out, references);
+    }
+    if !unread.is_empty() {
+        // A list of applications already ends its last line, and one of references does not.
+        out.truncate(out.trim_end().len());
+        out.push_str("\n\nIn files whose citations no check resolves:");
+        for site in unread {
+            out.push_str(&format!("\n  {site}"));
+        }
     }
     if out.is_empty() {
         out.push_str("referenced by nothing");
@@ -182,7 +200,7 @@ Compare `design@sample@backup-duration`.
         ]);
         let anchors = Anchors::of(&manifest, model.listing());
         let entities = Entities::build(&model, &anchors);
-        let index = ReverseIndex::build(&model, &anchors, &entities).unwrap();
+        let index = ReverseIndex::build(&model, &anchors, &entities, &[]).unwrap();
         let key = |kind, id: &str| (Kind::new(kind), "sample".to_owned(), id.to_owned());
         let target = key("design", "backup-duration");
         let answer = index.lookup(&target);
@@ -246,7 +264,7 @@ Compare `design@sample@backup-duration`.
         ]);
         let anchors = Anchors::of(&manifest, model.documents().iter().map(|d| &d.rel));
         let entities = Entities::build(&model, &anchors);
-        let index = ReverseIndex::build(&model, &anchors, &entities).unwrap();
+        let index = ReverseIndex::build(&model, &anchors, &entities, &[]).unwrap();
         let target = (
             Kind::new("design"),
             "sample".to_owned(),

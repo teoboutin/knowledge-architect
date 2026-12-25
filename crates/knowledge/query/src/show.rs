@@ -84,7 +84,12 @@ pub fn show(
         tree: gathered.inputs(),
         anchors: checked.anchors(),
         entities: checked.entities(),
-        index: crate::reverse::ReverseIndex::build(&model, checked.anchors(), checked.entities())?,
+        index: crate::reverse::ReverseIndex::build(
+            &model,
+            checked.anchors(),
+            checked.entities(),
+            gathered.inputs().outside,
+        )?,
         command: manifest.command(),
     };
     // Finish this before the first answer. A refusal after a long answer is easily missed.
@@ -467,7 +472,7 @@ fn show_path_at_no_anchor(
         Ok(Target::Elsewhere) => {
             outln!("{reference}  (not in this project; nothing to print)");
             outln!("\n{}", crate::reverse::render(incoming));
-            return !incoming.references.is_empty();
+            return !(incoming.references.is_empty() && incoming.unread.is_empty());
         }
         Ok(_) => {}
         // Do not open with "resolves to nothing". A path at `elsewhere` is refused because it does

@@ -868,6 +868,43 @@ fn show_lists_who_cites_a_path_elsewhere() {
     }
 }
 
+/// Nothing reports a comment of a workflow that went stale, so whoever changes the entry has to be
+/// told of it. A longer identifier is another entry. Old material would drown the places that
+/// somebody has to update.
+#[test]
+fn show_lists_the_citations_in_files_that_no_check_reads() {
+    let sandbox = Sandbox::new("show-unread", "dirhome");
+    sandbox.write(
+        ".github/workflows/ci.yml",
+        "# Why, per `design@dirhome@dir-anchor`.\n\
+         # Another is `design@dirhome@dir-anchor-two`.\n\
+         on: push # see design@dirhome@dir-anchor.\n\
+         # As `path@elsewhere@other/ci.yml` does.\n\
+         # Reads every `register@*@design`.\n",
+    );
+    sandbox.write(
+        "docs/work/a-spec/material/run.txt",
+        "`design@dirhome@dir-anchor`\n",
+    );
+    sandbox.stage();
+    let (out, stderr, code) = sandbox.run(&["show", "design@dirhome@dir-anchor"]);
+    assert_eq!(code, 0, "{out}{stderr}");
+    assert!(
+        out.ends_with(
+            "\n\nIn files whose citations no check resolves:\n  \
+             .github/workflows/ci.yml:1\n  .github/workflows/ci.yml:3\n"
+        ),
+        "{out}"
+    );
+    let (out, stderr, code) = sandbox.run(&["show", "path@elsewhere@other/ci.yml"]);
+    assert_eq!(code, 0, "{out}{stderr}");
+    assert!(out.contains(".github/workflows/ci.yml:4"), "{out}");
+    assert!(!out.contains("referenced by nothing"), "{out}");
+    let (out, stderr, code) = sandbox.run(&["show", "register@dirhome@design"]);
+    assert_eq!(code, 0, "{out}{stderr}");
+    assert!(out.contains(".github/workflows/ci.yml:5"), "{out}");
+}
+
 /// `show --without-supplement` stops at `## Supplement` and says how much it left out and what that
 /// part cites, since such a citation may be why the issue came up in a search. See
 /// `design@query@show-prints-whole-unless-asked-without-supplement`.

@@ -1,59 +1,40 @@
 ---
-kind: opportunity
+kind: question
 ---
-# References are read in Markdown and Rust files only
+# Should the checker resolve citations in files other than Markdown and Rust?
 
-The built-in scan reads Markdown and Rust subject to exclusions.
-A citation in a configuration comment can guide a reader who finds
-it directly. Reverse lookup misses the comment, and a rename can
-leave it pointing nowhere without a finding.
+The walk reads Markdown and Rust, subject to exclusions. `klarch show` also lists the citations in
+other files, such as a CI workflow or a `Cargo.toml`, so whoever changes an entry can find them. `check`
+does not resolve them. A rename can leave one pointing nowhere without a finding. Whether to
+read another language is for the owner to decide.
 
 ## Context
 
 `LIVE_SUFFIXES` in `path@model@src/walk.rs` lists the suffixes the walk reads, `md` and `rs`. The
 Rust grammar is what tells the reader which byte ranges of a source file are prose. Each further
-language a target project holds files in, such as the JavaScript of the saved workflows or of a web
-target, its HTML, or a shader language, would need a way to find its comments, and a way for the
+language a target project holds files in, such as the JavaScript of a web target, its HTML, or a
+shader language, would need a way to find its comments, and a way for the
 manifest to say which of those files are read. Nothing about the shape is decided.
 
-The historical installed saved workflows were JavaScript, so they are not read either. Their prompts name a
-skill section in words, inside string literals: the agentic-workflow audit's `SECTION` constant
-names the section
-audit guidance. A rename of that section
-leaves the prompt pointing to nothing, with no finding. The fifth pass of the agentic-workflow
-audit found one such pointer already broken, a prompt naming a point the section no longer had.
+The lookup does without a grammar. It takes any word that has the form of a citation, in a string as in a
+comment. That is enough to show someone a place. A finding would need more care, since a
+string can hold an example or a placeholder on purpose.
 
-- An instance, from the branch that built the record search's saved workflow, 2026-11-16, C1 of its
-  workflow file: a `%%` line of a shipped workflow script under
-  the legacy workflows directory held a `path` reference, which no check read; two review
-  axes found it, and it was removed. The scoped rule of the legacy CLAUDE.md source, that such a
-  script "cites none", stood and was not followed. The same file kind leaves the claim of
-  the producer’s source coverage rule, that the references of the comments of content/ are
-  checked, false for its saved workflows, whose `%%` lines the walk does not read.
-- A further instance, in this repository's port of the gates to Windows and macOS: the spec's list
-  of the texts citing the decisions its work rewrote, taken from `show`, missed the comments of
-  `path@knowledge-architect@.github/workflows/ci.yml` at two heads and of
-  `path@knowledge-architect@rust-toolchain.toml` at one, whose claims the work made false; four
-  reviewers found them by grep. The retrospective proposed a shape narrower than reading another
-  language: `show` printing, after its list, the number or the names of the tracked files it does
-  not read that hold the entry's slug, which would reach YAML and TOML files as well, per C3 of the
-  retrospective file 2026-11-25-knowledge-architect-windows-and-macos-gates-klarch-workflow.
-- A third instance, from the branches on the dev profile and CI, built from main at `v0.11.0`, C5
-  of 2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow: reviewers resolved each
-  reference of kind `design` in the comments of the four workflow files under
-  `path@knowledge-architect@.github/workflows/` by hand with `show`, in three separate reviews.
-- A consequence, from the slice that created `cargo-reader`, built from main at
-  `v0.10.0-384-g15d9ab75`, C6 of 2026-11-27-knowledge-architect-cargo-reader-slice-klarch-workflow:
-  a review found a comment of a `Cargo.toml` restating a design rule with no pointer. No check finds
-  a restatement in any language; its repair, a pointer in the comment, is a reference this entry
-  leaves unread.
+What we met:
+
+- A fifth pass of the agentic-workflow audit found a prompt in a JavaScript workflow that named a section
+  which no longer existed. It named it in words, so reading citations would not have helped.
+- A shipped workflow script held a `path` citation although a rule forbade it, on the branch that built the
+  record search's saved workflow, 2026-11-16. Two reviewers found it.
+- On the branches on the dev profile and CI, built from main at `v0.11.0`, reviewers resolved each
+  design citation in the four workflow files under
+  `path@knowledge-architect@.github/workflows/` by hand with `show`, in three separate reviews (C5 of
+  2026-12-02-knowledge-architect-dev-profile-and-ci-klarch-workflow).
 
 ## Why it matters
 
 Even projects focused on Rust under `goal@rust-projects` use other
-languages and configuration files. In this repository a lookup on
-`design@knowledge-architect@blocking-jobs` misses the CI workflow
-comment pointing to it. A release workflow comment used the project
+languages and configuration files. A release workflow comment here used the project
 root for a path owned by agent-config. A lookup could open the file
 even though a checked citation would need the narrower anchor.
 Distinguish finding a possible use from validating the citation and
@@ -63,4 +44,4 @@ from judging whether the comment is still accurate.
 
 The walk reads the comments of at least one further language, chosen by the manifest, with a test
 over a mock project in that language in which a dangling reference in a comment is reported. Or
-the owner rules that the checker stays limited to Rust source, and the limit is recorded in `register@model@design`.
+the owner rules that the checker stays limited to Markdown and Rust, and the limit is recorded in `register@model@design`.

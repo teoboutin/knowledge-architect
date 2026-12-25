@@ -92,7 +92,8 @@ outside the scan. At the commit
 “Trace citations in both directions through code, tests and instructions”,
 our CI YAML and Cargo configuration both contained
 design citations. Neither file type participates in the built-in
-Markdown and Rust scan. See
+Markdown and Rust scan. A lookup lists such places since December 2026,
+and no check resolves them. See
 `issue@model@references-are-read-in-markdown-and-rust-only`.
 Even within those languages, excluding fixtures omitted a comment
 citing the design of binary tests at the start of worktree.rs under

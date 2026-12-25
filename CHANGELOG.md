@@ -67,6 +67,9 @@
   elsewhere, as after a component was renamed, and says if the component itself is unknown. The exit is still 1.
 - minor: `klarch show path@elsewhere@<path>` lists the passages that cite a file outside the project. It used to
   say that no anchor is named `elsewhere`.
+- minor: `klarch show` also lists the places that cite the entry in files `check` does not read, such as a CI
+  workflow, a `Cargo.toml` or a script. They come last, under `In files whose citations no check resolves:`. Look at them
+  when you change or rename the entry, since no finding will.
 
 ### Workflow
 
