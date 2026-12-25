@@ -1010,13 +1010,15 @@ fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Reda
         clock(&e.timestamp, true)
     );
     emit(r, &title);
-    for cut in &e.cuts {
-        emit(r, &cut.note());
-    }
     let lines: Vec<&str> = e.text.lines().collect();
-    if !full && !e.label.never_cut() && lines.len() > CUT_ABOVE {
+    let shorten = !full && !e.label.never_cut() && lines.len() > CUT_ABOVE;
+    let shown = &lines[..if shorten { HEAD_LINES } else { lines.len() }];
+    for note in e.cuts.iter().filter_map(|cut| cut.note(shown)) {
+        emit(r, &note);
+    }
+    if shorten {
         // One by one, so that the closing count leaves out what was not printed.
-        for line in &lines[..HEAD_LINES] {
+        for line in shown {
             emit(r, line);
         }
         outln!(

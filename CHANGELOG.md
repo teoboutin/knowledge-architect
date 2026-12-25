@@ -24,6 +24,9 @@
 - patch: if `generate` or `check --fix` cannot write a generated file, for example because the disk is
   full, the old file stays whole. Before, docs/principles.md, docs/assumptions.md, an assembled changelog or an
   output of an extension could be left empty or cut short, and the next run could then refuse to replace it.
+- patch: `transcript` counts the results that Codex shortened in the header of
+  `list`, `search` and `show`, as it did for Claude Code. With `--json`, each has a `cut` object
+  with `original_tokens`.
 
 ## 0.13.0
 

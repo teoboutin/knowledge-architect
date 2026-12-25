@@ -5,7 +5,7 @@
 pub(crate) mod store;
 
 use super::{Entry, Label, Session, ToolEvent};
-use crate::inventory::{Inventory, Weight};
+use crate::inventory::{Cut, CutEvidence, Inventory, Weight};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -42,6 +42,34 @@ fn content(value: &Value) -> Result<String, String> {
     } else {
         Err(result)
     }
+}
+
+/// The warning with which Codex opens a piece of a result that it shortened, per
+/// `grounding@harnesses@texts-cut-from-a-session`.
+static CUT_WARNING: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"Warning: truncated output \(original token count: (\d+)\)")
+        .expect("the pattern parses")
+});
+
+/// Where Codex shortened a tool's result. Look at each piece by itself, since the piece before the
+/// shortened one gives the running time. Further inside a piece, the warning can come from a script
+/// that printed a shortened result as JSON, or from a file that quotes one.
+fn cuts(output: &Value) -> Vec<CutEvidence> {
+    let whole = output.as_str().into_iter();
+    let pieces = output.as_array().into_iter().flatten();
+    whole
+        .chain(pieces.filter_map(|piece| piece["text"].as_str()))
+        .filter_map(|text| {
+            let found = CUT_WARNING.captures(text)?;
+            Some(if text.starts_with(&found[0]) {
+                CutEvidence::Middle {
+                    tokens: found[1].to_owned(),
+                }
+            } else {
+                CutEvidence::Uncertain
+            })
+        })
+        .collect()
 }
 
 /// Some fields of an item, one to a line. A string is written as it is, since the escapes of JSON
@@ -181,6 +209,12 @@ impl Decoder {
                 field(item, "role").or_else(|| field(item, "type")),
                 &label,
             );
+            let at = self.at(line);
+            let cuts = match &label {
+                // A completed item has no `output` here. We have seen none with the warning.
+                Label::Tool(_, ToolEvent::Result { .. }) => cuts(&p["output"]),
+                _ => Vec::new(),
+            };
             self.thread.session.entries.push(Entry {
                 evidence,
                 line,
@@ -191,7 +225,13 @@ impl Decoder {
                 text,
                 tool_use_id,
                 timestamp: timestamp.to_owned(),
-                cuts: Vec::new(),
+                cuts: cuts
+                    .into_iter()
+                    .map(|evidence| Cut {
+                        at: at.clone(),
+                        evidence,
+                    })
+                    .collect(),
             });
         }
     }

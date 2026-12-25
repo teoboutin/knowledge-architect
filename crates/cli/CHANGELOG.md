@@ -21,6 +21,9 @@ Versions with no category and no class: 0.1.0.
   the handbook, its sources and our agent definitions with mode 0600, so only their owner could read them. New
   files now follow the umask. If other accounts read a checkout where 0.13.0 created these files, run
   `chmod a+r` on them there. Git does not record the difference, so a clone is not affected.
+- New features, patch: `transcript` counts the results that Codex shortened in the header of
+  `list`, `search` and `show`, as it did for Claude Code. With `--json`, each has a `cut` object
+  with `original_tokens`.
 
 ## 0.13.0
 

@@ -171,9 +171,11 @@ agent whose output is shortened saw 2,609 notices and no session. Now the top gi
 
 A command can print the mark of a cut from another file. Where the surroundings do not confirm it, the note says "possibly".
 
+The count takes in the results that Codex shortened. They were about a third of all, and a search that found nothing did not mention them. Codex's own warning stands
+in the text, so `show` adds a note only when the warning is below the lines it prints without `--full`. The whole output is usually in the `tool command` entry just above, which holds up to 64 KiB. `--tools --full` prints it and `search --tools` reads it.
+
 ### What stays hidden without a sign
 
-- **Cuts by Codex** are visible only in the text itself. See `issue@transcript@cuts-by-codex-are-not-counted`.
 - **Progress messages stored as thinking** are dropped. Asked about them, the owner said "I see some of them but not all. I think the current show should be right" (Q1477).
 - **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
 - **A line inside a message can look like the heading of a new entry.** See `issue@transcript@a-message-can-imitate-the-heading-of-an-entry`.

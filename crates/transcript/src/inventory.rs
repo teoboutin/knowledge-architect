@@ -234,6 +234,10 @@ pub(crate) enum CutEvidence {
         size: String,
         path: String,
     },
+    /// Codex left out the middle. `tokens` is its count for the whole.
+    Middle {
+        tokens: String,
+    },
     Uncertain,
 }
 
@@ -248,13 +252,17 @@ impl Cut {
             CutEvidence::Persisted { size, path } => {
                 json!({"header":"cut","at":at,"size":size,"whole_in":path})
             }
+            CutEvidence::Middle { tokens } => {
+                json!({"header":"cut","at":at,"original_tokens":tokens})
+            }
             CutEvidence::Uncertain => json!({"header":"possible-cut","at":at}),
         }
     }
 
-    /// The note `show` prints with the text that was cut.
-    pub(crate) fn note(&self) -> String {
-        match &self.evidence {
+    /// The note `show` prints above the lines `shown` of the text that was cut. `None` where they
+    /// hold Codex's own warning. It can stand below them, since other output can come first.
+    pub(crate) fn note(&self, shown: &[&str]) -> Option<String> {
+        Some(match &self.evidence {
             CutEvidence::Marker {
                 chars,
                 whole_in: Some(path),
@@ -267,10 +275,17 @@ impl Cut {
             CutEvidence::Persisted { size, path } => {
                 format!("(cut by the harness: a preview of {size}, saved to {path})")
             }
+            CutEvidence::Middle { tokens } => {
+                let warning = format!("(original token count: {tokens})");
+                if shown.iter().any(|line| line.contains(&warning)) {
+                    return None;
+                }
+                format!("(cut by the harness: the original had {tokens} tokens)")
+            }
             CutEvidence::Uncertain => {
                 "(possibly cut by the harness, or it quotes the mark of a cut)".to_string()
             }
-        }
+        })
     }
 }
 
