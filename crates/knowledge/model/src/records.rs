@@ -673,7 +673,7 @@ mod tests {
     /// The declaration of [`anchors`], with `project` added to its `[project]` table.
     fn manifest(project: &str) -> Manifest {
         let text = format!(
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\
+            "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\
              {project}\n\
              [locations.notes]\npath = \"notes\"\nregisters = [\"issue\", \"reading\"]\n\n\
              [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\

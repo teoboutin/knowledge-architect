@@ -90,7 +90,7 @@ fn declaring_full(
 /// A declaration with `extra` added as tables.
 fn with_agents(extra: &str) -> Manifest {
     let text = format!(
-        "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
+        "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
          [walk]\nskip-dirs = []\nskip-files = []\n"
     );
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")

@@ -163,9 +163,9 @@ use std::path::PathBuf;
 // Write each reference inline. The checker does not read the strings of its own source, per
 // `design@check@checker-source-literals-are-data`.
 
-/// The manifest of a project without a handbook, with one component beside the root.
+/// The manifest of a project with one component beside the root.
 fn manifest() -> Manifest {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
+    let text = "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
              ";
     Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
@@ -173,7 +173,7 @@ fn manifest() -> Manifest {
 
 /// The same, with two registers of its own.
 fn declaring_manifest() -> Manifest {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\
+    let text = "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\
              \n\
              [registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n[registers.refusal]\nscope = \"component\"\nshape = \"heading\"\ndir = \"refusals\"\nlevel = 3\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
