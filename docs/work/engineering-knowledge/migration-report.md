@@ -347,8 +347,8 @@ code. Which commands need protection was open then. See
 `design@check@a-foreign-build-is-refused` for the answer of December 2026.
 
 A failure to start the Rust parser could produce silence where a
-syntax error produces a finding. See `issue@model@parser-startup`.
-We have yet to establish whether a supported build can reach that path.
+syntax error produces a finding. Since December 2026 both give the same
+finding, per `design@model@rust-parser-keeps-every-comment`.
 
 ## Which parts of the old workflow still reach contributors?
 

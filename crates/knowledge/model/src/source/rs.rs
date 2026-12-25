@@ -30,11 +30,16 @@ const ITEMS: [&str; 11] = [
 /// scope per item.
 ///
 /// Where the grammar meets a syntax error the result holds what could be read, and
-/// `Parsed::trouble` says so. Where the parser cannot be started at all the result is empty and
-/// holds no trouble, per `issue@model@parser-startup`.
+/// `Parsed::trouble` says so.
 pub fn parse(text: &str, literals: Literals) -> Parsed {
     let Some(tree) = tree(text) else {
-        return Parsed::default();
+        // The parser refuses a grammar built for another version of it. No test reaches this line.
+        // An empty result without a trouble would lose every citation in Rust, and nobody would
+        // know.
+        return Parsed {
+            trouble: Some(super::Trouble::RustSyntax),
+            ..Parsed::default()
+        };
     };
     let root = tree.root_node();
     let mut comments = Vec::new();
