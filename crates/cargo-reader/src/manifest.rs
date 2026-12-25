@@ -475,8 +475,8 @@ mod tests {
     #[test]
     fn a_table_whose_workspace_is_true_inherits_whatever_else_it_holds() {
         let package = package_of(&format!(
-            "{NAMED}version = {{ workspace = true, other = 1 }}
-publish.workspace = true
+            "{NAMED}version = {{ workspace = true, other = 1 }}\n\
+             publish.workspace = true\n\
              publish.x = \"y\"\n"
         ));
         assert_eq!(package.version, Field::Workspace);
