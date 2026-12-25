@@ -260,18 +260,25 @@ impl Assembly {
         Ok(opening)
     }
 
-    /// The pages of one kind, one line for each.
-    fn list(&self, kind: &str, base: &str) -> String {
-        let mut text = String::new();
-        for (key, page) in &self.pages {
-            if let Some(id) = key.strip_prefix(&format!("{kind}/")) {
-                text.push_str(&format!(
-                    "- [{id}]({base}{key}.md) — {}\n",
-                    page.description
-                ));
-            }
-        }
-        text
+    /// The pages of one kind for the handbook index, one line for each with a link.
+    fn list(&self, kind: &str) -> String {
+        self.lines(kind, |id| format!("[{id}]({kind}/{id}.md)"))
+    }
+
+    /// The same for AGENTS.md, where a line has the file's path below the directory of its kind.
+    /// The text above the list names that directory once, since every session and every agent reads
+    /// this page. See `design@methodology@root-introduction`.
+    fn short_list(&self, kind: &str) -> String {
+        self.lines(kind, |id| format!("{id}.md"))
+    }
+
+    fn lines(&self, kind: &str, name: impl Fn(&str) -> String) -> String {
+        let prefix = format!("{kind}/");
+        self.pages
+            .iter()
+            .filter_map(|(key, page)| Some((key.strip_prefix(&prefix)?, page)))
+            .map(|(id, page)| format!("- {} — {}\n", name(id), page.description))
+            .collect()
     }
 
     fn catalog(&self) -> String {
@@ -281,7 +288,7 @@ impl Assembly {
             ("references", "References"),
             ("roles", "Worker roles"),
         ] {
-            let list = self.list(kind, "");
+            let list = self.list(kind);
             if !list.is_empty() {
                 text.push_str(&format!("\n## {title}\n\n{list}"));
             }
@@ -392,8 +399,8 @@ pub fn assemble(
             ("{{goals}}", goals_passage(orientation.goals, command)),
             ("{{discovery-rows}}", orientation.discovery_rows.into()),
             ("{{map}}", format!("```text\n{}```", orientation.map)),
-            ("{{methods}}", assembly.list("methods", "handbook:")),
-            ("{{references}}", assembly.list("references", "handbook:")),
+            ("{{methods}}", assembly.short_list("methods")),
+            ("{{references}}", assembly.short_list("references")),
         ],
     )?;
     let root = paragraphs(&[&introduction.common, &introduction.main, &shared_text]);

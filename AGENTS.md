@@ -303,37 +303,40 @@ Do not read again what you still have in full, unless it has changed. After a co
 methods you are using. A summary can keep the owner's "yes" without the question, so
 [find the exchange](.knowledge-architect/handbook/methods/record.md#save-the-discussion-while-you-have-it) before you rely on it.
 
-- [assessment](.knowledge-architect/handbook/methods/assessment.md) — Use when problems recur across changes or you want to discover what could work better without starting from a proposal.
-- [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
-- [contribute](.knowledge-architect/handbook/methods/contribute.md) — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
-- [design](.knowledge-architect/handbook/methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
-- [implement](.knowledge-architect/handbook/methods/implement.md) — Use when developing or repairing code, tests, build systems, automation or configuration that affects how software runs.
-- [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source.
-- [plan](.knowledge-architect/handbook/methods/plan.md) — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.
-- [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design, when opening or maintaining issues and when investigation reveals a surprise, discrepancy or costly finding.
-- [review](.knowledge-architect/handbook/methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner.
-- [setup](.knowledge-architect/handbook/methods/setup.md) — Use when a project adopts knowledge-architect or moves to a newer version, or when its own instructions may work against ours.
+The files in this list are under .knowledge-architect/handbook/methods/.
+
+- assessment.md — Use when problems recur across changes or you want to discover what could work better without starting from a proposal.
+- author.md — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
+- contribute.md — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
+- design.md — Use before any change, when questioning an existing design or when new evidence challenges a choice.
+- implement.md — Use when developing or repairing code, tests, build systems, automation or configuration that affects how software runs.
+- investigate.md — Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source.
+- plan.md — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.
+- record.md — Use before any change, alongside design, when opening or maintaining issues and when investigation reveals a surprise, discrepancy or costly finding.
+- review.md — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner.
+- setup.md — Use when a project adopts knowledge-architect or moves to a newer version, or when its own instructions may work against ours.
 
 ## References
 
 A reference goes deeper into one question. The methods point to most of them.
+The files in this list are under .knowledge-architect/handbook/references/.
 
-- [architecture](.knowledge-architect/handbook/references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
-- [assessment/knowledge](.knowledge-architect/handbook/references/assessment/knowledge.md) — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration.
-- [assessment/methodology](.knowledge-architect/handbook/references/assessment/methodology.md) — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
-- [foundations](.knowledge-architect/handbook/references/foundations.md) — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
-- [habits](.knowledge-architect/handbook/references/habits.md) — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
-- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions of your project.
-- [knowledge/design-examples](.knowledge-architect/handbook/references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
-- [knowledge/grounding](.knowledge-architect/handbook/references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
-- [knowledge/organisation](.knowledge-architect/handbook/references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
-- [knowledge/recovery](.knowledge-architect/handbook/references/knowledge/recovery.md) — Use when a reason is missing, and before migrating a record written under earlier instructions.
-- [oracles](.knowledge-architect/handbook/references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
-- [project/published-crate](.knowledge-architect/handbook/references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
-- [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
-- [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports.
-- [setup/harnesses](.knowledge-architect/handbook/references/setup/harnesses.md) — Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write, or a failed check looks like a success.
-- [setup/tools](.knowledge-architect/handbook/references/setup/tools.md) — Use when installing the tools in a workspace, when a project command does not start or when builds and tests feel slow.
+- architecture.md — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
+- assessment/knowledge.md — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration.
+- assessment/methodology.md — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
+- foundations.md — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
+- habits.md — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
+- handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions of your project.
+- knowledge/design-examples.md — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
+- knowledge/grounding.md — Use when documenting evidence, organising a survey or relying on another finding with limits.
+- knowledge/organisation.md — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
+- knowledge/recovery.md — Use when a reason is missing, and before migrating a record written under earlier instructions.
+- oracles.md — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
+- project/published-crate.md — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
+- prose.md — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
+- retrospective.md — Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports.
+- setup/harnesses.md — Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write, or a failed check looks like a success.
+- setup/tools.md — Use when installing the tools in a workspace, when a project command does not start or when builds and tests feel slow.
 
 ## Tools and agents
 

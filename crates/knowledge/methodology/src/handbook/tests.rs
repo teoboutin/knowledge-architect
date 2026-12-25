@@ -126,8 +126,8 @@ fn one_edition_from_independent_sources() {
     for expected in [
         "Start here.",
         "cargo k",
-        "[project/plan]",
-        "[plan]",
+        "- project/plan.md — ",
+        "- plan.md — ",
         "Look up physical units",
     ] {
         assert!(entry.contains(expected), "{entry}");
@@ -255,7 +255,9 @@ source = "oracle.md"
         .contains("(../../../../references/testing/oracles.md)"));
     assert!(page("references/testing/oracles").contains("(../../methods/plan.md)"));
     assert!(page("roles/reader").contains("(../references/project/physics/si/units.md)"));
-    assert!(edition[&PathBuf::from("AGENTS.md")].contains("[project/physics/si/units]"));
+    assert!(edition[&PathBuf::from("AGENTS.md")].contains("- project/physics/si/units.md — "));
+    assert!(edition[&PathBuf::from(format!("{ROOT}/README.md"))]
+        .contains("[project/physics/si/units](references/project/physics/si/units.md)"));
 
     for id in ["a//b", "/a", "a/", "a/../b", "project/local"] {
         let mut bad = shared.clone();

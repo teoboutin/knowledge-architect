@@ -482,7 +482,7 @@ fn outside_a_worktree_the_run_stops_before_the_check() {
     assert!(out.contains("git init"), "{out}");
     assert!(scratch.path("p/docs/goals.md").is_file());
     let entry = std::fs::read_to_string(scratch.path("p/AGENTS.md")).unwrap();
-    assert!(entry.contains(".knowledge-architect/handbook/methods/design.md"));
+    assert!(entry.contains("\n- design.md — "));
     assert!(scratch
         .path("p/.knowledge-architect/handbook/methods/setup.md")
         .is_file());

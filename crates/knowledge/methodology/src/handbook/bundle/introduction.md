@@ -33,11 +33,15 @@ Do not read again what you still have in full, unless it has changed. After a co
 methods you are using. A summary can keep the owner's "yes" without the question, so
 [find the exchange](handbook:methods/record.md#save-the-discussion-while-you-have-it) before you rely on it.
 
+%% See `design@methodology@root-introduction` for why a line has no link.
+The files in this list are under .knowledge-architect/handbook/methods/.
+
 {{methods}}
 
 ## References
 
 A reference goes deeper into one question. The methods point to most of them.
+The files in this list are under .knowledge-architect/handbook/references/.
 
 {{references}}
 
