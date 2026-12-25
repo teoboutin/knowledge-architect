@@ -30,5 +30,13 @@ Derive the targets from the subjects that differ between two revisions, or merge
 that a reader gives. Preserve the target each site names when grouping the results by the entry that holds them.
 See `issue@knowledge@which-relations-should-guide-knowledge-selection`.
 
-`issue@query@no-command-lists-the-entries-two-commits-differ-by` asks for the entries created, removed and
-retitled between two commits. The comparison needed here must also find an entry whose text changed under the same title.
+## Which entries differ between two commits?
+
+No command says it. The listings read the working tree, and `commits` judges a commit without listing its entries. Someone wants to see the entries that were
+created, removed or retitled, and also those whose text changed under the same title, which a comparison of titles misses.
+
+In November 2026 a session of another project listed every design subject at two commits with `grep`, then sorted and compared the
+lists. Its first sort ran under the wrong locale and gave a wrong list without an error. Another session proposed an option `--at <commit>` on
+each listing. That would still leave the comparison to a script.
+
+`issue@query@warning-outline-for-review` needs the same comparison for marked headings.

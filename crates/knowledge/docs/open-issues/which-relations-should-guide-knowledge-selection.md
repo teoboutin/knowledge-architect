@@ -33,6 +33,9 @@ It compares with one investigation. It does not tell whether each suggestion app
 - Take two tools that rely on the same evidence, as in `design@knowledge@shared-premises`. Change one mechanism, then correct the evidence. Can a
   reader find both uses in the second case, and only one in the first?
 - A reader who wants to understand how several subjects fit together needs another selection than one who judges a change to one of them.
+- Follow declared reliance alone and compare it with following every citation. A pointer can cost attention without
+  uncovering a constraint. A dependence explained only in prose is missed if one follows declarations alone. The samples in `design@knowledge@direct-reliance` are older than the present
+  declarations, which were rewritten together with the record. Measure again before relying on them.
 - An exact quotation, checked against the entry it comes from, could show drift. See
   `issue@check@citation-regime-over-any-pinned-text`. It can still match when an exception elsewhere changes whether it applies.
 - When may an earlier judgement be reused, and what makes it invalid?
