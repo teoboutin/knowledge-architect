@@ -39,6 +39,8 @@ Versions with no category and no class: 0.1.0.
   assembled changelog, the version numbers and the opening of each changelog without that crate. It could ask you to
   delete the assembled changelog, to regenerate it when `generate` refused, or to correct a version number that was
   right. These findings, and the one on a missing changelog, now wait until the Cargo.toml is repaired.
+- New features, patch: the plans of `history reword` and `history squash-scattered` name each message of the
+  branch and each file at HEAD that still quotes a subject they replace. Before, you had to search for them.
 
 ## 0.13.0
 

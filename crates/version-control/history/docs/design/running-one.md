@@ -45,6 +45,44 @@ the plan was read. A diff would be missed in the same way.
 
 - `relies-on` `design@cli@exit-code-ladder`
 
+## What still quotes a subject that a rewrite replaces? `subject:old-subjects-still-quoted`
+
+A commit of a branch is cited by its subject, since a merge gives it a new SHA, per
+`design@knowledge-architect@rebase-merge-alone`. A rewrite that changes the subject leaves such
+citations behind, and no check reads them. In December 2026 sessions and reviewers found them
+by searching the log and the files by hand, after rewordings and after folds.
+
+### The plan names the places, and never refuses
+
+`reword` and `squash-scattered` print them with the plan.
+
+    old subject still quoted: Add the date parser
+        commit 5f0c2d1e9b7a4c3f8e6d5b4a39281706f5e4d3c2 Print dates
+        docs/notes.md
+
+It names the messages that will remain in the range, as they will read, and the files committed
+at HEAD. So a message repaired by the same command is not listed. Someone still has to judge each
+place. Another commit can have had the same subject, and a sentence can use the same words.
+
+A check in `commits` would have to read the history on every run, and could only guess which quotation
+was meant as a subject. The rewrite knows both subjects at the moment the citation breaks.
+
+### A quotation is wrapped, and often shortened
+
+On 25 December 2026 we looked in this repository for the subject of each of its commits. In
+messages, nearly four quotations of five ran over a line break. In files it was three
+of ten, and a third left out the `[component]` in front. So any run of spaces and line
+breaks counts as one space, and the part in brackets is left out unless nothing else
+changed.
+
+### When it says nothing
+
+- The new message still contains the old subject, as after a gather that joins its messages.
+  Searching the log for the quotation then finds the right commit.
+- The subject has one or two words. `Fix typos` would be found everywhere.
+- The quotation is wrapped where each line begins with `//` or `>`, is shortened in another
+  way, or stands in an edit that is not committed.
+
 ## Which commits does a command work on? `subject:range-and-base`
 
 It works on the commits of the branch that the base does not have,

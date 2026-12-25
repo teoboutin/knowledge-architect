@@ -792,6 +792,9 @@ the notes it would leave behind. It moves nothing. It exits with 0 if `--apply` 
 nothing to fold or to move, and with 1 if it would refuse and why. The plan of `reword` shows the first
 line of each message and counts the lines that change below it.
 
+`reword` and `squash-scattered` also name each message of the branch and each file at HEAD that still quotes
+a subject they replace. Correct those yourself. A subject of one or two words is not looked for.
+
 With `--apply` it keeps the old head in a backup and moves the branch. It then prints two Git
 commands. One goes back to the old branch. The other drops the backup. Run that once you have checked the
 result. `backups --older-than <n>d --apply` clears those that were forgotten.

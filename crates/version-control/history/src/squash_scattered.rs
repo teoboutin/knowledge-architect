@@ -5,6 +5,7 @@
 //! [`fixups`] and [`gather`] choose the folds and run no git. [`crate::replay`] does the rest.
 
 use crate::encoding::{self, Encoding};
+use crate::mentions;
 use crate::output::outln;
 use crate::range::{self, Range};
 use crate::replay::{self, Rewrite, TreeFixer};
@@ -337,7 +338,7 @@ pub(crate) fn squash_scattered(
     let range = range::range(top, base)?;
     let base_line = range::base_line(top, &range)?;
     let old = rewrite::commits(top, &range.merge_base, &range.head)?;
-    let rewrite = match &args.selection {
+    let mut rewrite = match &args.selection {
         Selection::Fixups => fixups_rewrite(&range, &old),
         Selection::Named {
             commits,
@@ -353,7 +354,35 @@ pub(crate) fn squash_scattered(
         outln!("nothing to fold: the range holds no `fixup!`, `amend!` or `squash!` commit");
         return Ok(ExitCode::SUCCESS);
     }
+    let quoted = still_quoted(top, &range.head, &rewrite.folds, &old)?;
+    rewrite.lines.extend(quoted);
     replay::run(top, &range, &base_line, &rewrite, args.apply, hook)
+}
+
+/// The lines of [`mentions::lines`] for `folds`. The subject of a folded commit is lost too, unless
+/// the new message contains it.
+fn still_quoted(
+    top: &Path,
+    head: &ObjectId,
+    folds: &[Fold],
+    old: &[(ObjectId, CommitObject)],
+) -> Result<Vec<String>, String> {
+    let mut replaced = Vec::new();
+    let mut kept = Vec::new();
+    for (id, object) in old {
+        let fold = folds
+            .iter()
+            .find(|f| f.target == *id || f.fixups.contains(id));
+        if let Some(fold) = fold {
+            replaced.push((object.message(), fold.message.as_slice()));
+        }
+        match fold {
+            Some(fold) if fold.target == *id => kept.push((id, fold.message.as_slice())),
+            Some(_) => {}
+            None => kept.push((id, object.message())),
+        }
+    }
+    mentions::lines(top, head, &replaced, &kept)
 }
 
 /// The lines of the plan for `folds`, with the first line of each new message.

@@ -12,6 +12,7 @@
 
 use crate::backup;
 use crate::encoding::{self, Encoding};
+use crate::mentions;
 use crate::output::outln;
 use crate::range::{self, Range};
 use crate::rewrite;
@@ -380,11 +381,25 @@ pub(crate) fn reword(
         &named,
     );
     plan.refusals.extend(unedited);
+    let mut replaced = Vec::new();
+    let mut kept = Vec::new();
+    for (id, object) in &old {
+        let message = match plan.messages.get(id) {
+            Some(new) => {
+                replaced.push((object.message(), new.as_slice()));
+                new
+            }
+            None => object.message(),
+        };
+        kept.push((id, message));
+    }
     let head = branch
         .as_deref()
         .or(head_ref.as_deref())
         .unwrap_or("a detached HEAD");
-    for line in plan_lines(&range, &base_line, head, &old, &plan, &noted) {
+    let mut lines = plan_lines(&range, &base_line, head, &old, &plan, &noted);
+    lines.extend(mentions::lines(top, &range.head, &replaced, &kept)?);
+    for line in lines {
         outln!("{line}");
     }
     if !plan.refusals.is_empty() {

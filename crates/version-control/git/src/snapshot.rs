@@ -9,6 +9,7 @@
 use crate::invocation::Invocation;
 use crate::invocation::{as_path, git, named, nul_separated, path_bytes};
 use crate::listing::{mode_and_path, Entry, EntryKind};
+use crate::objects::ObjectId;
 use crate::repository::rev_parse;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
@@ -485,6 +486,37 @@ mod object_naming {
         );
         assert_eq!(object_name(Source::Index, &joined), ":./docs/a.md");
     }
+}
+
+/// The text files of `commit` that contain each of `words`, on whichever lines. `top` must be the
+/// top of the worktree. A word counts inside a longer one as well.
+///
+/// # Errors
+///
+/// Git fails, with its reason.
+pub fn files_with_words(top: &Path, commit: &ObjectId, words: &[&str]) -> io::Result<Vec<PathBuf>> {
+    // With `submodule.recurse` set, git would also list files of submodules, which are not in
+    // `commit`.
+    let mut args = vec![
+        "grep",
+        "--no-color",
+        "-l",
+        "-z",
+        "-I",
+        "-F",
+        "--no-recurse-submodules",
+        "--all-match",
+    ];
+    args.extend(words.iter().flat_map(|word| ["-e", *word]));
+    args.extend([commit.as_str(), "--"]);
+    // Exit code 1 says that no file matches.
+    let listed = git(top).args(args).accept(1).output()?;
+    // Each path comes as `<commit>:<path>`.
+    let prefix = commit.as_str().len() + 1;
+    Ok(nul_separated(&listed)
+        .into_iter()
+        .map(|line| as_path(&line[prefix..]))
+        .collect())
 }
 
 /// The text of many files of one snapshot, read by one process.
