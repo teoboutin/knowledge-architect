@@ -6,6 +6,7 @@ use std::process::ExitCode;
 
 use crate::model::declared::{Register, Shape};
 use crate::model::foundation::TreeInputs;
+use crate::model::resolve::Target;
 use crate::model::slashed;
 use crate::model::table::{
     spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, EntryKey, Kind,
@@ -52,9 +53,10 @@ pub enum ShowView {
 /// `register@*@design` or `design-area@<component>@<path>`. A subject register that the project
 /// declares can be named in the same ways, for `tag:warning` alone.
 ///
-/// Exits 1 if a well-formed reference names nothing, or if no heading carries the tag. The other
-/// references are still answered. A malformed reference is an error, so that a caller can tell a
-/// typing mistake from an entry that is gone. See `design@cli@exit-code-ladder`.
+/// Exits 1 if a well-formed reference names nothing, if nothing cites a path at `elsewhere`, or if no
+/// heading carries the tag. The other references are still answered. A malformed reference is an
+/// error, so that a caller can tell a typing mistake from an entry that is gone. See
+/// `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
@@ -266,15 +268,8 @@ fn show_entry(
         }
     } else if kind.takes_a_path() {
         // A directory and a file outside the walk exist too. They resolve, with no text to print.
-        if anchor == EVERY_ANCHOR {
-            return show_every_copy(tree, anchors, (&kind, id), reference, &index.lookup(&key));
-        }
         let Some(a) = anchors.by_name(anchor) else {
-            outln!(
-                "no anchor is named {anchor}; the anchors are {}",
-                anchors.listed()
-            );
-            return false;
+            return show_path_at_no_anchor(tree, anchors, &key, reference, &index.lookup(&key));
         };
         let rel = a.path.join(id.trim_end_matches('/'));
         let present = tree.present.contains(&rel);
@@ -453,25 +448,36 @@ fn nothing_there(project: &Project<'_>, (kind, anchor, id): &EntryKey, reference
     answer
 }
 
-/// List the components that have a path, each by the citation that opens its copy, and the passages
-/// that cite the path through `*`. See `design@query@show-a-path-of-every-component`.
-fn show_every_copy(
+/// The answer for a path at `*`, at `elsewhere` or at a name that nothing declares. A path at `*`
+/// gives the citation that opens each component's copy. One at `elsewhere` has only the passages that
+/// cite it, so it is false if there are none. See `design@query@show-a-path-of-every-component`.
+fn show_path_at_no_anchor(
     tree: &TreeInputs<'_>,
     anchors: &Anchors,
-    (kind, id): (&Kind, &str),
+    (kind, anchor, id): &EntryKey,
     reference: &str,
     incoming: &crate::reverse::ReverseLookup<'_>,
 ) -> bool {
     let resolved = if kind.is_planned() {
-        crate::model::resolve::planned_target(EVERY_ANCHOR, id, anchors).map(|_| ())
+        crate::model::resolve::planned_target(anchor, id, anchors).map(Target::Planned)
     } else {
-        crate::model::resolve::path(Path::new(""), EVERY_ANCHOR, id, anchors, tree).map(|_| ())
+        crate::model::resolve::path(Path::new(""), anchor, id, anchors, tree)
     };
-    if let Err(cause) = resolved {
-        let (what, action) = cause.texts(reference);
-        outln!("{reference} resolves to nothing: {what}");
-        outln!("  → {action}");
-        return false;
+    match resolved {
+        Ok(Target::Elsewhere) => {
+            outln!("{reference}  (not in this project; nothing to print)");
+            outln!("\n{}", crate::reverse::render(incoming));
+            return !incoming.references.is_empty();
+        }
+        Ok(_) => {}
+        // Do not open with "resolves to nothing". A path at `elsewhere` is refused because it does
+        // resolve in this project.
+        Err(cause) => {
+            let (what, action) = cause.texts(reference);
+            outln!("{what}");
+            outln!("  → {action}");
+            return false;
+        }
     }
     let copies: Vec<_> = anchors
         .all()

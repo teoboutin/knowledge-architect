@@ -647,8 +647,8 @@ Reusing today's structural gate alone would miss this difference.
 
 Carry the implementation on a later branch under
 `issue@knowledge@validate-record-for-exploration`. A separate trial
-on a passing tree confirmed the generic path problem in
-`issue@query@show-answers-otherwise-than-the-check-on-some-references`.
+on a passing tree confirmed the generic path problem, which
+`design@query@show-a-path-of-every-component` now explains.
 A valid input can still be interpreted inconsistently. Assess that
 loss independently of the move into Model.
 

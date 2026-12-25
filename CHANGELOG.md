@@ -61,6 +61,8 @@
   lookups reads it each time.
 - minor: when `klarch show` finds nothing under a citation, it names the entries that have the same identifier
   elsewhere, as after a component was renamed, and says if the component itself is unknown. The exit is still 1.
+- minor: `klarch show path@elsewhere@<path>` lists the passages that cite a file outside the project. It used to
+  say that no anchor is named `elsewhere`.
 
 ### Workflow
 

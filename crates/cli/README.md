@@ -137,7 +137,7 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 | --- | ---: |
 | `issues` with a text or `--kind` | `1` |
 | `transcript search`, `show <register> --tag <tag>` | `1` |
-| `show` with a reference that names nothing | `1` |
+| `show` with a reference that names nothing, or with a `path@elsewhere@<path>` that nothing cites | `1` |
 | `history list-large-paths` when the branch adds no large file | `1` |
 | `issues` and `partition <register>`, alone or for one anchor | `0` |
 | `show` with an empty register, `principles` or `assumptions` | `0` |
@@ -193,6 +193,7 @@ If nothing has the citation, `show` exits `1` and names the entries that have th
   every component with `*`.
 - `klarch show 'path@*@<path>'` lists the components that have the file and the passages that
   cite it in this form.
+- `path@elsewhere@<path>` names a file outside the project. `show` lists the passages that cite it, and exits `1` if there are none.
 - `work@<id>` prints the README.md of a working document. Its references include those
   to its headings from other working documents, so that you can revisit them before you
   retire it.

@@ -495,8 +495,8 @@ Choosing which command should expose it needs a separate reason.
 
 Trials in a fresh project distinguished a lost reverse lookup from
 two commands agreeing about an absent home with different exit codes.
-See `issue@query@show-answers-otherwise-than-the-check-on-some-references`
-for the observations and the separate issue with dates. These are
+An issue of the query component held the observations until they were
+repaired, beside the separate issue with dates. These are
 investigation results. No query behaviour changed.
 
 ### Ownership and protection · Q1274–1277
