@@ -4,8 +4,8 @@ kind: opportunity
 # No command lists the texts that cite any of a set of entries, nor names the entry that holds each citation
 
 `show` prints the file and line of every reference to one entry. It does not name the entry that
-holds the reference, and it takes one entry per call. When several entries change, the reader must combine those
-results and identify each enclosing entry by hand. A changed premise
+holds the reference. It takes several entries and answers for each one separately. When several entries change,
+the reader must still combine those results and identify each enclosing entry by hand. A changed premise
 can invalidate a citing sentence even when all references still resolve.
 
 ## Experience with earlier tools
@@ -36,8 +36,8 @@ Rust comment may have no enclosing entry. Its file and line still matter.
 
 ## Leads
 
-Compare accepting several targets in one lookup with deriving them
-from changed subjects in a revision range. Preserve the target each
+Compare merging the citing sites of the targets that a reader gives with
+deriving the targets from changed subjects in a revision range. Preserve the target each
 site names even when grouping results by enclosing entry. A test could
 combine two citations in one subject with a comment outside any subject.
 See `issue@knowledge@which-relations-should-guide-knowledge-selection`.

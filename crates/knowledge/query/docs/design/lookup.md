@@ -113,6 +113,29 @@ without the option. So does an issue opened by its path, which is a request
 for the file. What an author can safely put there is explained in
 `design@methodology@an-issue-supplement-holds-what-no-verdict-needs`.
 
+## Can one lookup answer for several entries? `subject:show-several-references`
+
+Someone reading into a change often holds three or four citations at once. `show` used to take one, so agents
+wrote a loop or repeated the command. In about 25 days of saved sessions up to December 2026, 5,010 shell calls used
+`klarch show`. A loop appeared in 1,467 of them, and 1,018 named the command more than once. A script counted them,
+quoted text included, so take the numbers as orders of magnitude. Each lookup read the whole project again, in
+about half a second here.
+
+### Give each entry the answer it gets alone
+
+The answers follow in the order asked, each exactly as a separate call prints it. Entries of one area
+therefore repeat its introduction. Printing it once would make an answer depend on its neighbours, and a reader who
+goes straight to the third entry could miss the conditions around it. `klarch partition --bodies` prints shared
+introductions once, for someone who reads a whole portion.
+
+### Refuse a malformed citation before the first answer
+
+A long answer followed by a refusal looks like a success to someone who reads the beginning, and the
+answers after the typing mistake would be missing. So every citation is read first. This differs from `klarch id`, where a malformed name
+is one of the answers and the others follow.
+
+A citation that names nothing is an answer. It says so in its place, the others are printed, and the exit is 1.
+
 ## Which arguments use this premise? `subject:reverse-lookup`
 
 A maintainer has to correct a finding and wants to know what was built on

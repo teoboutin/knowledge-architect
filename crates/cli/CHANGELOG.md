@@ -50,6 +50,9 @@ Versions with no category and no class: 0.1.0.
   references could lack the file that nobody had read. The refusal gives the first finding with its repair, and `check`
   gives all of them. A script that read the listing of a damaged register, or
   the `missing` and exit 1 of `anchors`, has to run `check` instead.
+- New features, minor: `klarch show` takes several references and answers them in order, for example
+  `klarch show goal@fast-imports design@parser@empty-field`. It reads the project once, where a loop over single
+  lookups reads it each time.
 
 ## 0.13.0
 

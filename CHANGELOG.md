@@ -53,6 +53,9 @@
   right. These findings, and the one on a missing changelog, now wait until the Cargo.toml is repaired.
 - patch: the plans of `history reword` and `history squash-scattered` name each message of the
   branch and each file at HEAD that still quotes a subject they replace. Before, you had to search for them.
+- minor: `klarch show` takes several references and answers them in order, for example
+  `klarch show goal@fast-imports design@parser@empty-field`. It reads the project once, where a loop over single
+  lookups reads it each time.
 
 ### Workflow
 
