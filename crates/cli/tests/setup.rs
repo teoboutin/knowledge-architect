@@ -363,6 +363,24 @@ fn missing_entry_never_reactivates_installation() {
     assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
 }
 
+/// `setup` replaces a file by renaming a new one over it. It must not open to everybody a file that its
+/// owner had restricted.
+#[cfg(unix)]
+#[test]
+fn a_replaced_file_keeps_its_mode() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = project();
+    let entry = dir.path().join("AGENTS.md");
+    fs::write(&entry, "project prose\n").unwrap();
+    fs::set_permissions(&entry, fs::Permissions::from_mode(0o600)).unwrap();
+    handbook(dir.path(), true, 0);
+    assert_ne!(fs::read_to_string(&entry).unwrap(), "project prose\n");
+    assert_eq!(
+        fs::metadata(&entry).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+}
+
 fn handbook(root: &Path, apply: bool, code: i32) -> String {
     let mut args = vec!["setup", "--handbook"];
     if apply {

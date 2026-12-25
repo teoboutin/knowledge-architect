@@ -2,6 +2,15 @@
 
 ## Next release
 
+### Migration
+
+#### knowledge-architect
+
+- patch: on Linux and macOS, `init` and `setup --handbook` of 0.13.0 created AGENTS.md, .gitignore,
+  the handbook, its sources and our agent definitions with mode 0600, so only their owner could read them. New
+  files now follow the umask. If other accounts read a checkout where 0.13.0 created these files, run
+  `chmod a+r` on them there. Git does not record the difference, so a clone is not affected.
+
 ### New features
 
 #### knowledge-architect

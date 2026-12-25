@@ -497,6 +497,26 @@ fn outside_a_worktree_the_run_stops_before_the_check() {
     assert!(!scratch.path("p/docs/open-issues").exists());
 }
 
+/// Several people can work in one checkout, or a server can read it under another account. So the umask
+/// alone decides who may read what `init` writes.
+#[cfg(unix)]
+#[test]
+fn new_files_have_the_usual_mode() {
+    use std::os::unix::fs::PermissionsExt;
+    let scratch = Scratch::new("modes");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "p"]);
+    assert_eq!(code, 0, "{out}{err}");
+    scratch.write("ordinary", "");
+    let mode = |path: PathBuf| std::fs::metadata(path).unwrap().permissions().mode();
+    let usual = mode(scratch.path("ordinary"));
+    for rel in listing(&scratch.path("p")) {
+        let path = scratch.path("p").join(&rel);
+        if path.is_file() {
+            assert_eq!(mode(path), usual, "{}", rel.display());
+        }
+    }
+}
+
 /// This file has the name of an agent that we once installed. It belongs to the project all the same,
 /// and without Git nothing could bring it back.
 #[test]
