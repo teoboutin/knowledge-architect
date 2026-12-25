@@ -1,5 +1,5 @@
-//! Combine captured provider histories before selecting a session.
-//! Keep each reader's source coordinates and its own diagnostics.
+//! Reads the sessions of both harnesses into one list. Each keeps its own line numbers and what its
+//! reader noted.
 use super::*;
 use crate::inventory::Weight;
 use crate::reader::codex;
@@ -13,7 +13,7 @@ pub(super) struct History {
     discovery: Inventory,
 }
 
-/// What a verb will use of the histories. The rest goes as soon as its file is read, per
+/// What a command will use of the sessions. The rest goes as soon as its file is read, per
 /// `design@transcript@one-file-in-memory`.
 pub(super) enum Keep<'a> {
     /// Entries of every session that the test accepts.
@@ -22,11 +22,9 @@ pub(super) enum Keep<'a> {
     Sessions(&'a [&'a str]),
 }
 
-/// The text that every file holding a session called `name` contains: the start of its id, up to
-/// the eight characters a handle keeps. Taking more would miss a session that shares a handle, and
-/// `#2` could then name another one. `None` where the name is no plain start of an id, since JSON
-/// can write other characters in several ways. It could write a letter as an escape too, and we
-/// rely on the harnesses not to.
+/// The text that every file with a session called `name` contains, which is the start of its id.
+/// Take no more than the eight characters of a handle, or `#2` could name another session than in
+/// `list`. `None` where the name holds a character that JSON can write in several ways.
 fn id_start(name: &str) -> Option<&str> {
     let bare = name.split_once(':').map_or(name, |(_, bare)| bare);
     let id = bare.split_once('#').map_or(bare, |(id, _)| id);
@@ -35,9 +33,9 @@ fn id_start(name: &str) -> Option<&str> {
     (!start.is_empty() && start.chars().all(plain)).then_some(start)
 }
 
-/// Whether the file contains `start` anywhere. Its name cannot answer, since a fork's file opens
-/// with a copy of the earlier session under the old id, per
-/// `design@transcript@transcript-session-split`. A file that cannot be read stays a candidate.
+/// Whether the file contains `start` anywhere. Its name cannot answer, since the file of a fork
+/// opens with a copy of the earlier session under the old id. A file that cannot be read stays a
+/// candidate.
 fn mentions(path: &Path, start: &regex::bytes::Regex) -> bool {
     std::fs::read(path).map_or(true, |bytes| start.is_match(&bytes))
 }
@@ -101,8 +99,8 @@ impl Keep<'_> {
     }
 }
 
-/// Move events into the shared representation. Leave the file indices
-/// and captured bytes in place for a file-local show.
+/// Move the sessions into the form that both harnesses share. The files and their lines stay in the
+/// corpus, where `focus` needs them.
 fn extract(corpus: &mut Corpus) -> Vec<Session> {
     let dir = &corpus.dir;
     let relative = |path: &Path| path.strip_prefix(dir).unwrap_or(path).display().to_string();
@@ -148,11 +146,10 @@ impl History {
         Self::read_files(root, all, children, keep, None)
     }
 
-    /// The history with the session `name` means, or with the reason why it means none. Only the
-    /// files that could hold it are parsed, unless they leave the name without an answer, per
-    /// `design@transcript@one-file-in-memory`. `forked_from` and `continued_by` of the session can
-    /// then hold a wrong `#n`, since the files that decide it may be missing. Nobody prints them
-    /// from here.
+    /// The history with the session that `name` means, or with the reason why it means none. Only
+    /// the files that could hold it are parsed, unless they give no answer. The `#n` in its
+    /// `forked_from` and `continued_by` can be wrong, since the files that decide it may not have
+    /// been read. Nobody prints them from here.
     pub(super) fn find(
         root: &Path,
         all: bool,
@@ -309,6 +306,7 @@ impl History {
         }
     }
 
+    /// The chosen session with its agents and the inventory of its own files.
     pub(super) fn focus(
         mut self,
         chosen: usize,
@@ -332,8 +330,9 @@ impl History {
     }
 }
 
-/// Resolve nested children by their full parent ids. Never guess a
-/// parent by directory, ordering or a shared start of an identifier.
+/// Give each agent to the session that its chain of parents ends in. One whose parent is missing
+/// stays alone and is named. Without `children` the others are dropped. Do not guess a parent from
+/// the directory, the order or an id that begins alike.
 fn attach(
     mut threads: BTreeMap<String, codex::Thread>,
     children: bool,
@@ -379,6 +378,8 @@ fn attach(
     threads.into_values().collect()
 }
 
+/// Put `claude:` before a handle that a Codex thread's id begins with too, so that a name still
+/// fits one session.
 fn qualify(sessions: &mut [Session]) {
     let prefixes: HashSet<_> = sessions
         .iter()
@@ -443,8 +444,8 @@ mod tests {
         assert_eq!(kept, [1, 1]);
     }
 
-    /// A file is opened only once the file before it is finished, so their lines are never held
-    /// together. The second file changes while the first is handled, and is read as it then is.
+    /// Two files held together can exceed the memory. The second one changes while the first is
+    /// handled, so its new text shows that it was opened afterwards.
     #[test]
     fn the_next_file_is_read_after_the_last_is_finished() {
         let scratch = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
@@ -458,8 +459,8 @@ mod tests {
         assert_eq!(corpus.sessions[1].session_id, "new");
     }
 
-    /// The claim: `show` keeps the lines of the session a name could mean and no other, and
-    /// refuses one it let go. A name can carry a provider or be a prefix.
+    /// `show` needs the lines of every session that the name could mean. It must refuse one whose
+    /// lines are gone, since it would look empty.
     #[test]
     fn a_named_session_keeps_its_lines() {
         let scratch = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();

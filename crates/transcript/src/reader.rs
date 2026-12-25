@@ -1,5 +1,5 @@
-//! Transcript evidence consumed by the query layer. Providers keep their
-//! own discovery, chain and attribution rules behind this boundary.
+//! What a reader hands to the commands, the same for both harnesses. `claude` and `codex` each have
+//! their own rules for finding files, sessions and authors.
 
 #[path = "reader/event.rs"]
 pub(crate) mod event;
@@ -8,42 +8,46 @@ use event::Evidence;
 #[path = "reader/claude.rs"]
 pub(crate) mod claude;
 
-/// Only a result can carry evidence of the outcome.
+/// A call has no outcome. Its result can say whether it failed, and `None` means that it does not.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ToolEvent {
     Call,
     Result { is_error: Option<bool> },
 }
 
-/// The role the command gives a kept line, per `design@transcript@transcript-labels-in-code`.
+/// What a kept line is, per `design@transcript@transcript-labels-in-code`.
+///
+/// For a new label, look at `never_cut`, `in_conversation` and `owner_typed` below. The compiler
+/// does not ask for it there. `list` takes every role that begins with `owner` as a sign that the
+/// owner took part.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Label {
     Owner,
     OwnerAnswer,
     OwnerQueued,
     OwnerCommand,
-    /// The owner interrupted the session's turn: a `user` line that carries none of `isMeta`,
-    /// `isCompactSummary` and `origin`, with a string `interruptedMessageId` or a whole text that is
-    /// one of the Claude interrupt texts.
+    /// The owner stopped the turn. The harness writes the line.
     OwnerInterrupt,
-    /// A command the owner ran with the `!` prefix: a top-level line no field places that opens
-    /// with the Claude shell input tag. Its output is `Injected("shell-output")`.
+    /// A command that the owner ran with `!`. Its output is `Injected("shell-output")`.
     OwnerShell,
     Agent,
     Dispatch,
-    /// Injected text, with its kind: a known `origin.kind`, `unknown`, `skill`, `meta`,
-    /// `compact-summary`, `compact-boundary`, `model-refusal`, `api-error`, `harness-notice`,
-    /// `copied-message`, `shell-output`, `command-output` or `fork-context`.
+    /// Text from the harness or another agent, with its kind. `unknown` is an origin that the
+    /// reader does not know. `show --conversation` leaves a new kind out unless
+    /// [`Label::in_conversation`] names it, and [`Evidence::from_label`] takes it for the harness's
+    /// words.
     Injected(String),
-    /// A tool call or its result, with the tool's name where it is known.
+    /// A tool call or its result, with the tool's name. The name is empty for a result whose call
+    /// was not found.
     Tool(String, ToolEvent),
-    /// An identified input channel whose caller may be a person or automation.
+    /// A prompt through a channel that a person and a program can both use.
     Unattributed,
+    /// No rule says who wrote the line.
     Unlabelled,
 }
 
 impl Label {
-    /// The label as it is printed and as `--role` names it: the first word is the role.
+    /// The label as printed. Its first word is the role, which `--role` takes.
     pub(crate) fn display(&self) -> String {
         match self {
             Label::Owner => "owner".to_string(),
@@ -62,7 +66,7 @@ impl Label {
         }
     }
 
-    /// The role alone, the first word of [`Label::display`].
+    /// The first word of [`Label::display`].
     pub(crate) fn role(&self) -> &'static str {
         match self {
             Label::Owner => "owner",
@@ -80,7 +84,8 @@ impl Label {
         }
     }
 
-    /// An owner's or the agent's text, a dispatch, or a line no row placed is never cut.
+    /// Whether `show` prints the text whole without `--full`, as it does for what a person or an
+    /// agent said and for a line of unknown author.
     pub(crate) fn never_cut(&self) -> bool {
         matches!(
             self,
@@ -97,28 +102,27 @@ impl Label {
         )
     }
 
-    /// Whether `show --conversation` prints the line, per
-    /// `design@transcript@conversation-view`. A line whose author the reader could not
-    /// place stays, since the owner may have written it.
+    /// Whether `show --conversation` prints the line, per `design@transcript@conversation-view`.
     pub(crate) fn in_conversation(&self) -> bool {
         match self {
             Label::Injected(kind) => matches!(
                 kind.as_str(),
-                // Codex records that a turn stopped without saying who stopped it. An error of
-                // Claude's API ended a turn in the middle too.
+                // An unknown author can be the owner. The others mark a break, without which the
+                // agent's last words read as something it went on to do.
                 "unknown" | "compact-boundary" | "turn-aborted" | "api-error"
             ),
             _ => true,
         }
     }
 
-    /// The lines `list --containing` and `show --from` read: what the owner typed.
+    /// What the owner typed as a message. `--containing`, `--from` and `--to` read these lines
+    /// alone.
     pub(crate) fn owner_typed(&self) -> bool {
         matches!(self, Label::Owner | Label::OwnerQueued)
     }
 }
 
-/// One kept line, or one kept content item of a line.
+/// One kept line, or one content item of it, so several entries can have the same line number.
 #[derive(Clone, Debug)]
 pub(crate) struct Entry {
     pub(crate) evidence: Evidence,
@@ -133,7 +137,8 @@ pub(crate) struct Entry {
     pub(crate) tool_use_id: Option<String>,
 }
 
-/// Keep the entries `keep` accepts and move the cuts of all of them to `cuts`.
+/// Keep the entries that `keep` accepts. The cuts of all of them move to `cuts`, since they are
+/// counted either way.
 pub(crate) fn thin(
     entries: &mut Vec<Entry>,
     cuts: &mut Vec<crate::inventory::Cut>,
@@ -149,7 +154,8 @@ pub(crate) fn thin(
 #[path = "reader/codex.rs"]
 pub(crate) mod codex;
 
-/// A query session owns the evidence, independent of provider storage.
+/// A session as the commands see it, whichever harness stored it. The reader of Codex leaves some
+/// fields at their default, so the compiler does not ask for a new one there.
 #[derive(Default)]
 pub(crate) struct Session {
     pub(crate) session_id: String,

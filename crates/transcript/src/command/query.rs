@@ -1,9 +1,9 @@
-//! Acquire the project evidence and select by handle, scope and raw bounds.
-//! Rendering and redaction happen after selection.
+//! Chooses the directories, the sessions and the lines that a command works on. Redaction comes
+//! later, so `--from` and `--to` match the original text.
 use super::*;
 
-/// Include live verified checkouts. An old registration alone can point
-/// to an unrelated project now occupying the same path.
+/// The project's directories, which are `root`, the main checkout and every worktree that Git
+/// confirms. Another project can stand at the path of an old one.
 pub(super) fn project_roots(root: &Path) -> Result<Vec<PathBuf>, String> {
     let repo = knowledge_architect_git::registered_worktrees(root)
         .map_err(|_| "cannot verify project worktrees")?;
@@ -34,9 +34,8 @@ pub(super) fn read_index(
     Ok(corpus)
 }
 
-/// Whether a session passes `--branch` and `--since`: one of its lines carries the branch, or has
-/// a `cwd` inside the branch's feature worktree. A timestamp is ISO 8601 in UTC, so its first ten
-/// characters compare as text with a `YYYY-MM-DD` date.
+/// Whether a session passes `--branch` and `--since`. A timestamp is in UTC and opens with its
+/// date, so it compares with one as text.
 pub(super) fn session_kept(
     session: &Session,
     branch: &Option<String>,
@@ -53,8 +52,8 @@ pub(super) fn session_kept(
         .is_none_or(|d| session.last_timestamp.get(..10).unwrap_or("") >= d.as_str())
 }
 
-/// Compare resolved components. A lexical prefix alone can cross a
-/// symlink. Retain the suffix of a deleted checkout and reject traversal.
+/// Whether `cwd` is the worktree or below it, with links resolved. One that holds `..` counts as
+/// outside.
 pub(super) fn cwd_inside(cwd: &str, worktree: &Path) -> bool {
     let cwd = Path::new(cwd);
     if cwd
@@ -69,9 +68,9 @@ pub(super) fn cwd_inside(cwd: &str, worktree: &Path) -> bool {
     }
 }
 
-/// `path` with its longest existing ancestor canonicalized and the rest kept as written, since a
-/// feature worktree removed once its branch landed exists no more while its clone does; `None` where
-/// no ancestor exists, or a missing component is `..`.
+/// The path with its links resolved as far as it exists and the rest as written, since a feature
+/// worktree is removed once its branch has landed. `None` where nothing of it exists or a missing
+/// part is `..`.
 fn resolved(path: &Path) -> Option<PathBuf> {
     let mut missing = Vec::new();
     let mut at = path;
@@ -85,8 +84,7 @@ fn resolved(path: &Path) -> Option<PathBuf> {
     }
 }
 
-/// The index of the entry `show` starts at: the first line the owner typed holding the text, or the
-/// first kept line at the line number or after it; `None` where none is.
+/// The index of the entry where `show` starts.
 pub(super) fn start(entries: &[&Entry], from: &ShowFrom) -> Option<usize> {
     match from {
         ShowFrom::Text(text) => entries
@@ -96,9 +94,8 @@ pub(super) fn start(entries: &[&Entry], from: &ShowFrom) -> Option<usize> {
     }
 }
 
-/// The count of entries `show` prints, from the first, where it ends: up to the first line the
-/// owner typed holding the text after the first entry, or up to the last kept line at the line
-/// number or before it; `None` where none is.
+/// How many entries `show` prints, from the first. The first one cannot end a range by text, so
+/// that the same words can start and end it.
 pub(super) fn end(entries: &[&Entry], to: &ShowTo) -> Option<usize> {
     match to {
         ShowTo::Text(text) => entries
@@ -113,7 +110,7 @@ pub(super) fn end(entries: &[&Entry], to: &ShowTo) -> Option<usize> {
     }
 }
 
-/// The session `arg` names: a handle exactly, or a prefix of a `sessionId` that names one session.
+/// The session that `arg` names by its handle or by a prefix of its id that fits no other.
 pub(super) fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> {
     if let Some(i) = sessions.iter().position(|s| s.handle == arg) {
         return Ok(i);
@@ -148,7 +145,7 @@ pub(super) fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> 
     }
 }
 
-/// The agent whose id starts with `name`. An id can be printed shortened, so an exact match wins.
+/// The agent whose id starts with `name`. A whole id wins over longer ones that begin alike.
 pub(super) fn resolve_agent(agents: &[Child], name: &str) -> Result<usize, String> {
     let named = |i: &usize| !name.is_empty() && agents[*i].full_id.starts_with(name);
     let found: Vec<usize> = (0..agents.len()).filter(named).collect();
@@ -169,8 +166,8 @@ pub(super) fn resolve_agent(agents: &[Child], name: &str) -> Result<usize, Strin
     }
 }
 
-/// Whether `text` contains `words`, every whitespace character but `\n` and `\r` read as a space on
-/// both sides: a message can hold a non-breaking space where the words searched for hold a typed one.
+/// Whether `text` contains `words`. All white space but a line break counts as the same, since the
+/// owner's message can hold a non-breaking space where the words have an ordinary one.
 pub(super) fn contains_words(text: &str, words: &str) -> bool {
     let spaced = |s: &str| -> String {
         s.chars()

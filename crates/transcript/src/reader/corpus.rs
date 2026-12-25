@@ -1,20 +1,21 @@
-//! Session grouping, unique handles and attachment of child histories
-//! for Claude. A file can hold several sessions with the same id.
+//! Cuts the files of Claude Code into sessions, names each and gives it its agents, per
+//! `design@transcript@transcript-session-split`. One file can hold several sessions with the same
+//! id.
 use super::*;
 
-/// What to do with the files of the agents a session started. They hold most of the bytes.
+/// What to do with the files of the agents that a session started. They hold most of the bytes.
 #[derive(Clone, Copy)]
 pub(crate) enum Children<'a> {
     Skip,
-    /// Count the files. Read them only where that is needed to place them.
+    /// Count the files. Open one only where the main file holds several sessions or none.
     Count,
     All,
     /// The agents whose id starts with this.
     One(&'a str),
 }
 
-/// Count the agents whose session is known from the first line of their file. Return the files that
-/// have to be read, because their session id holds several sessions or none.
+/// Count the agents whose session the first chain line of their file tells. Return the files that
+/// have to be read, because several sessions or none have that id.
 fn count_agents(sessions: &mut [Session], paths: Vec<PathBuf>) -> Vec<PathBuf> {
     if let [session] = sessions {
         session.counted_subagents = paths.len();
@@ -41,7 +42,7 @@ fn agent_id(path: &Path) -> &str {
     stem.strip_prefix("agent-").unwrap_or(stem)
 }
 
-/// An attached subagent file.
+/// The file of an agent, with what the `.meta.json` beside it says.
 pub(crate) struct Subagent {
     pub(crate) file: File,
     pub(crate) agent_id: String,
@@ -51,14 +52,15 @@ pub(crate) struct Subagent {
     pub(crate) entries: Vec<Entry>,
 }
 
-/// One session: a run of chain lines of one top-level file, with its subagent files.
+/// One session, which is a run of chain lines in a main file.
 pub(crate) struct Session {
     pub(crate) session_id: String,
     pub(crate) handle: String,
-    /// The adjacent handles joined by a recorded fork and a chain edge.
+    /// The handles of the sessions before and after it in the file, where a recorded fork joins
+    /// them.
     pub(crate) forked_from: Option<String>,
     pub(crate) continued_by: Option<String>,
-    /// The top-level file, shared by every session cut from it.
+    /// The index of its main file in [`Corpus::files`], which other sessions can share.
     pub(crate) file: usize,
     /// The session's place among the sessions of its file, from 0.
     pub(crate) ordinal: usize,
@@ -67,8 +69,8 @@ pub(crate) struct Session {
     /// How many subagent files belong to the session and were only counted.
     pub(crate) counted_subagents: usize,
     pub(crate) branches: Vec<String>,
-    /// Each distinct `cwd` of the session's lines, in the order first met: a session that moves into
-    /// a feature worktree by `cd` can write a `gitBranch` that does not name its branch, and `cwd` follows it.
+    /// Each distinct `cwd`, in the order met. After a move by `cd` into a feature worktree,
+    /// `gitBranch` can name another branch, and `cwd` still tells.
     pub(crate) cwds: Vec<String>,
     pub(crate) first_timestamp: String,
     pub(crate) last_timestamp: String,
@@ -77,25 +79,24 @@ pub(crate) struct Session {
     pub(crate) cuts: Vec<Cut>,
 }
 
-/// Every session of a set of top-level files, with the inventory of what was read.
+/// The sessions of some main files, with what was met while reading them.
 pub(crate) struct Corpus {
     pub(crate) dir: PathBuf,
     pub(crate) files: Vec<File>,
     pub(crate) sessions: Vec<Session>,
     pub(crate) inventory: Inventory,
-    /// The subagent files read whose top-level file holds no session to attach them to: surveyed
-    /// and labelled, and held here so the line-kind inventory counts them.
+    /// The agents whose main file holds no session. They are kept for the inventory in `kinds.rs`.
     pub(crate) unattached: Vec<Subagent>,
-    /// How many sessions of each handle's 8 characters were cut so far, over every file read: a
-    /// handle's `#n` counts across files and across `sessionId`s, so every handle names one
-    /// session.
+    /// How many sessions have each handle of eight characters so far, over all files and ids. The
+    /// next one gets the `#n` after that.
     ids: HashMap<String, usize>,
-    /// Every handle given so far, over every file read.
+    /// Every handle given so far, over all files.
     handles: HashSet<String>,
 }
 
-/// Check the declared relationship against the actual boundary in this
-/// file. A session id can name both a copied run and an unrelated root.
+/// The indices of the sessions that a fork continues. The ids alone do not tell, since one id can
+/// name both a copied part and another conversation. So the file has to declare the fork, and the
+/// next session has to continue the last copied line.
 fn fork_boundaries(file: &File, runs: &[(String, Vec<usize>)]) -> Vec<usize> {
     let mut forks = HashSet::new();
     for line in &file.lines {
@@ -142,11 +143,10 @@ impl Corpus {
         Self::read_each(dir, paths, children, |_| {})
     }
 
-    /// Read `paths`, top-level files under `dir`, and their subagent files as `children` says. Read
-    /// them one at a time, and hand `finish` the corpus after each, whose last file is
-    /// then complete. It can let go of what the caller will not use, since the lines of all the
-    /// files together can exceed the memory of the machine, per
-    /// `design@transcript@one-file-in-memory`. A file that cannot be read is noted and passed over.
+    /// Read main files under `dir` one at a time, with their agents as `children` says. Call
+    /// `finish` after each, so that it can drop what the caller will not use. All files together
+    /// can exceed the memory of the machine, per `design@transcript@one-file-in-memory`. A file
+    /// that cannot be read is noted and passed over.
     pub(crate) fn read_each(
         dir: &Path,
         paths: &[PathBuf],
@@ -172,7 +172,7 @@ impl Corpus {
         self.inventory.unreadable.push((name, reason));
     }
 
-    /// Note the files the search for the project's files had to leave out.
+    /// Note the files that the search for the project had to leave out.
     pub(crate) fn note_left_out(&mut self, found: ProjectFiles) {
         for (path, reason) in found.unreadable {
             self.note_unreadable(&path, reason);
@@ -190,8 +190,8 @@ impl Corpus {
         &mut self.sessions[start..]
     }
 
-    /// Let go of the lines of the last file read. Its sessions keep their entries, and
-    /// [`Corpus::focus`] refuses them.
+    /// Let go of the lines of the last file and of its agents. [`Corpus::focus`] then refuses its
+    /// sessions.
     pub(crate) fn release_last_lines(&mut self) {
         if let Some(file) = self.files.last_mut() {
             file.lines = Vec::new();
@@ -206,8 +206,8 @@ impl Corpus {
         self.unattached.clear();
     }
 
-    /// Recompute the file-local inventory from the same bytes used to
-    /// resolve the handle. Only child files still need discovery.
+    /// The file of the chosen session alone, with its own inventory. It uses the lines that were
+    /// already read, since the file may have changed since. Only the agents are read now.
     pub(crate) fn focus(mut self, chosen: usize, children: Children<'_>) -> Result<Self, String> {
         let file = self
             .sessions
@@ -223,8 +223,7 @@ impl Corpus {
         Ok(corpus)
     }
 
-    /// The corpus of top-level files already read, under `dir`, each surveyed and cut into
-    /// sessions in order, and no subagent file attached.
+    /// Cut files that are already read into sessions, without their agents.
     pub(crate) fn of_files(dir: &Path, files: Vec<File>) -> Corpus {
         let mut corpus = Corpus {
             dir: dir.to_path_buf(),
@@ -241,7 +240,7 @@ impl Corpus {
         corpus
     }
 
-    /// Survey a top-level file and cut it into sessions. Returns its index.
+    /// Survey a main file and cut it into sessions. Returns its index.
     fn add(&mut self, file: File) -> usize {
         let name = self.name(&file.path);
         self.inventory.survey(&file, &name, false);
@@ -251,7 +250,7 @@ impl Corpus {
         index
     }
 
-    /// A path relative to the transcript directory, as the header names a location.
+    /// A path as the header names it, relative to `dir`.
     pub(crate) fn name(&self, path: &Path) -> String {
         path.strip_prefix(&self.dir)
             .unwrap_or(path)
@@ -259,7 +258,7 @@ impl Corpus {
             .to_string()
     }
 
-    /// Cut a top-level file into sessions, label them, and count what the labels could not place.
+    /// Cut a main file into sessions and label their lines.
     fn cut(&mut self, index: usize) {
         let name = self.name(&self.files[index].path);
         let file = &self.files[index];
@@ -269,8 +268,8 @@ impl Corpus {
         for &i in &chain {
             let value = file.json(i).expect("a chain line is JSON");
             let session_id = str_field(value, "sessionId").unwrap_or("").to_string();
-            // The cut of `design@transcript@transcript-session-split`. Each line is judged on its own, so
-            // a line written before its parent cuts nothing.
+            // A compaction has no parent either and opens nothing. Judge each line on its own. One
+            // that was written before its parent still names it.
             let root = value.get("parentUuid").is_none_or(Value::is_null)
                 && str_field(value, "subtype") != Some("compact_boundary");
             let opens = match &previous {
@@ -287,10 +286,8 @@ impl Corpus {
         let start = self.sessions.len();
         for (ordinal, (session_id, lines)) in runs.into_iter().enumerate() {
             let short: String = session_id.chars().take(8).collect();
-            // Counted per handle, so two `sessionId`s sharing their first 8 characters give two
-            // handles, and a number already taken, as by a `sessionId` that holds `#`, is passed
-            // over, so every handle names one session, per
-            // `design@transcript@transcript-session-split`.
+            // Two sessions must never share a handle. So count by the eight characters and not by
+            // the id, and pass over a number that is taken, since an id can hold a `#` itself.
             let n = self.ids.entry(short.clone()).or_insert(0);
             let handle = loop {
                 *n += 1;
@@ -364,14 +361,11 @@ impl Corpus {
         }
     }
 
-    /// Attach each subagent file under `<file stem>/subagents/` of the top-level file at `index`.
+    /// Give each agent of the file to the session whose id it carries.
     ///
-    /// A subagent file goes to a session of its parent file whose `sessionId` its lines carry:
-    /// where that id holds one session, to it; where several, to the one holding the `tool_use`
-    /// item its `meta.json` names, searched through the top-level file and the other subagent
-    /// files; otherwise to the last such session, or to the file's last session where no session
-    /// carries its `sessionId`; and where its file holds no session, to `unattached`, per
-    /// `design@transcript@transcript-session-split`.
+    /// If several have that id, the one with the call that started the agent takes it. `.meta.json`
+    /// names the call, which can also be in another agent's file. Without a call the last such
+    /// session takes the agent. If none has the id, the last session of the file does.
     fn attach_subagents(&mut self, index: usize, children: Children<'_>) {
         let path = self.files[index].path.clone();
         let (Some(stem), false) = (path.file_stem(), matches!(children, Children::Skip)) else {
@@ -391,7 +385,8 @@ impl Corpus {
         let start = self.sessions.partition_point(|s| s.file < index);
         match children {
             Children::Count => paths = count_agents(&mut self.sessions[start..], paths),
-            // Among several sessions, placing one agent can take the calls of the others.
+            // With several sessions, all are read. The call that places an agent can be in another
+            // one's file.
             Children::One(name) if self.sessions.len() == start + 1 => {
                 paths.retain(|p| agent_id(p).starts_with(name));
             }
@@ -434,9 +429,8 @@ impl Corpus {
             };
             let mut entries = ctx.label(&chain);
             if let Some(entry) = fork_context(&file, &self.files[index]) {
-                // A fork's file opens with a copy of the parent's call that dispatched it and
-                // of that call's result, which the parent's file shows: shown again here, they
-                // would read as a call the fork made.
+                // The file opens with a copy of the call that started the fork, and of its result.
+                // Shown here, they would look like something that the fork did.
                 if let Some(id) = meta_str("toolUseId") {
                     entries.retain(|e| {
                         !(matches!(e.label, Label::Tool(..))
@@ -457,7 +451,7 @@ impl Corpus {
                 },
             ));
         }
-        // Which session holds each tool call, the top-level file's and every subagent's.
+        // Which session holds each call, whether its own file or an agent's has it.
         let mut call_owner: HashMap<String, usize> = HashMap::new();
         for (s, session) in self.sessions.iter().enumerate() {
             if session.file != index {
@@ -473,8 +467,8 @@ impl Corpus {
         }
         let mut placed: Vec<(usize, Subagent)> = Vec::new();
         let mut pending = agents;
-        // A nested agent is dispatched from another subagent's file, so placing it may wait
-        // on that agent's placement; each pass places at least one, or the rest go last.
+        // An agent that another one started has to wait until that one is placed. Go round for as
+        // long as that helps.
         loop {
             let mut progress = false;
             let mut rest = Vec::new();

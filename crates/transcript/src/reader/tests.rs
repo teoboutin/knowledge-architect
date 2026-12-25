@@ -1,15 +1,11 @@
 use super::*;
 use serde_json::json;
 
-// A copy of the helper each package whose tests make a link holds, per
-// `design@knowledge-architect@platform-skips`, inside this module since xtask compiles this file
-// by its path.
-/// Makes `link` a symbolic link to `target`, a directory or nothing yet. A relative target is written with
-/// the system's separator, since Windows follows no link whose relative target holds `/`.
-///
-/// # Panics
-///
-/// Where the machine refuses the link.
+// Each package that makes a link in its tests has a copy of this helper, per
+// `design@knowledge-architect@platform-skips`. This one is inside the module, since the maintenance
+// tool compiles this file too.
+/// Make `link` a symbolic link to the directory `target`, which need not exist yet. The target is
+/// put together again from its components, since Windows follows no relative link that holds a `/`.
 #[track_caller]
 fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
     let target: PathBuf = target.as_ref().components().collect();
@@ -20,7 +16,6 @@ fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
     made.expect("a symbolic link");
 }
 
-/// A file read from these lines, as `File::read` parses them.
 fn file(lines: &[&str]) -> File {
     File {
         path: PathBuf::from("t.jsonl"),
@@ -31,7 +26,7 @@ fn file(lines: &[&str]) -> File {
     }
 }
 
-/// The labels of every line of `lines`, in a top-level file or a subagent file.
+/// The labels of these lines, in a main file or in an agent's.
 fn labels(lines: &[&str], in_subagent: bool) -> Vec<String> {
     let file = file(lines);
     let mut inventory = Inventory::default();
@@ -148,8 +143,7 @@ fn a_command_s_parent_is_consumed_only_where_no_row_but_the_command_tag_places_i
     );
 }
 
-/// The cut marker counts only on its own line, with or without the pointer, and never inside a
-/// sentence that quotes it.
+/// Agents quote the mark in their sentences, and that is no cut.
 #[test]
 fn the_cut_marker_is_read_on_its_own_line_only() {
     let found = |text: &str| -> Vec<(String, Option<String>)> {
@@ -170,7 +164,7 @@ fn the_cut_marker_is_read_on_its_own_line_only() {
     assert!(found("head ... (truncated 7 chars)").is_empty());
 }
 
-/// The texts of every line of `lines`, in a top-level file, beside their labels.
+/// The label and the text of these lines, in a main file.
 fn labelled(lines: &[&str]) -> Vec<(String, String)> {
     let file = file(lines);
     let mut inventory = Inventory::default();
@@ -194,9 +188,8 @@ const COMPACTED: &str = r#"{"type":"user","uuid":"m2","parentUuid":"m1","message
 const RESTART: &str = r#"{"type":"system","subtype":"local_command","uuid":"r1","content":"<command-name>/restart</command-name>\n<command-message>restart</command-message>\n<command-args></command-args>"}"#;
 const RESTARTED: &str = r#"{"type":"system","subtype":"local_command","uuid":"r2","parentUuid":"r1","content":"<local-command-stdout>Successfully updated</local-command-stdout>"}"#;
 
-/// A command the harness wrote with no `commandRun`, on a field-less `user` line or a
-/// `local_command` line, is the owner's, named by its tags, and its output is injected; an output
-/// tag on a line whose parent is no such command places nothing.
+/// Without `commandRun` only the tags tell a command and its output. An output tag on a line that
+/// follows no command may have been pasted.
 #[test]
 fn a_command_with_no_command_run_is_named_by_its_tags() {
     let stray = r#"{"type":"user","uuid":"m3","parentUuid":"zz","message":{"content":"<local-command-stdout>pasted</local-command-stdout>"}}"#;
@@ -227,8 +220,8 @@ fn a_command_with_no_command_run_is_named_by_its_tags() {
     );
 }
 
-/// A `<command-name>` line that a `commandRun` line names is that command's echo, printed once, on
-/// a `user` line and on a `local_command` line alike.
+/// Some commands are written twice, as an echo and with `commandRun`. Printed twice, they would
+/// look like two.
 #[test]
 fn a_command_s_echo_named_by_its_command_run_line_prints_once() {
     let echo_system = r#"{"type":"system","subtype":"local_command","uuid":"e1","content":"<command-name>/remote-control</command-name>\n<command-args></command-args>"}"#;
@@ -241,8 +234,8 @@ fn a_command_s_echo_named_by_its_command_run_line_prints_once() {
     );
 }
 
-/// A cut is read in a line its fields label injected or tool, with its file and line, its count and
-/// its pointer, and never in the output of a command the owner ran, which a text row places.
+/// The owner's own command can print any text, so its output is not looked at. The second result
+/// names no known tool, so its cut stays uncertain.
 #[test]
 fn a_cut_is_read_only_in_a_line_its_fields_label_injected_or_tool() {
     let notice = r#"{"type":"user","uuid":"n1","origin":{"kind":"task-notification"},"message":{"content":"<task-notification><result>report\n... (truncated 12 chars, full result in /t/w.output)</result>\n<usage>summary</usage>\n</task-notification>"}}"#;
@@ -284,8 +277,8 @@ fn a_cut_is_read_only_in_a_line_its_fields_label_injected_or_tool() {
     assert!(matches!(cuts[1].evidence, CutEvidence::Uncertain));
 }
 
-/// A handle names one session, so two `sessionId`s sharing their first 8 characters, one of them
-/// cut twice, give three handles.
+/// Two sessions with one handle could not be told apart. Ids that begin alike lead there, and so
+/// does a file that is cut in two.
 #[test]
 fn two_session_ids_sharing_a_prefix_give_distinct_handles() {
     let line = |uuid: &str, parent: &str, id: &str| {
@@ -300,7 +293,7 @@ fn two_session_ids_sharing_a_prefix_give_distinct_handles() {
     let corpus = Corpus::of_files(Path::new("."), vec![first, second]);
     let handles: Vec<&str> = corpus.sessions.iter().map(|s| s.handle.as_str()).collect();
     assert_eq!(handles, ["9a9a9a9a", "9a9a9a9a#2", "9a9a9a9a#3"]);
-    // A `sessionId` that holds `#` takes a handle another would be numbered to.
+    // An id that holds `#` can take the handle that another session would get.
     let hashed = file(&[&line("c1", "null", "ab#2")]);
     let plain = file(&[&line("d1", "null", "ab"), &line("d2", "null", "ab")]);
     let corpus = Corpus::of_files(Path::new("."), vec![hashed, plain]);
@@ -308,7 +301,7 @@ fn two_session_ids_sharing_a_prefix_give_distinct_handles() {
     assert_eq!(handles, ["ab#2", "ab", "ab#3"]);
 }
 
-/// The values a labelling of `lines` reports, in a top-level file or a subagent file.
+/// What the labelling of these lines reports, in a main file or in an agent's.
 fn reported(lines: &[&str], in_subagent: bool) -> Vec<(String, String)> {
     let file = file(lines);
     let mut inventory = Inventory::default();
@@ -325,10 +318,9 @@ fn reported(lines: &[&str], in_subagent: bool) -> Vec<(String, String)> {
     inventory.unknown.keys().cloned().collect()
 }
 
-/// A `local_command` line with no `commandRun` that prints nothing is reported, and one that
-/// prints, a command named by its tag or its output, or an echo, is not: the output of an echo, of
-/// a line the owner typed, or of a subagent's command, and a subagent's command itself, are each
-/// reported.
+/// The survey knows this subtype, so a line of it that prints nothing would be lost in silence.
+/// Each line reported here lacks a known tag, a parent that is such a command, or a place where the
+/// owner types.
 #[test]
 fn a_local_command_line_that_prints_nothing_is_reported() {
     let gap = vec![(
@@ -439,8 +431,7 @@ fn the_survey_reports_a_fork_line_with_no_parent_line_or_outside_a_subagent_file
     );
 }
 
-/// A line of the owner's, the agent's or a dispatch's, and a line no row placed, is never cut, and
-/// an injected or a tool text is.
+/// What a person or an agent said must never be shortened.
 #[test]
 fn only_an_injected_or_a_tool_text_is_cut() {
     for label in [
@@ -464,17 +455,14 @@ fn only_an_injected_or_a_tool_text_is_cut() {
     }
 }
 
-/// A scratch directory of its own under the system's temporary directory, removed when dropped.
+/// A scratch directory, removed when dropped.
 fn scratch_dir(tag: &str) -> tempfile::TempDir {
     tempfile::TempDir::with_prefix(format!("klarch-reader-{tag}-")).expect("a scratch directory")
 }
 
-/// A root handed in through a symbolic link names the sessions that ran in the directory it
-/// reaches, since the roots are canonicalised as the `cwd` is, per
-/// `design@transcript@transcript-query-verbs`. `klarch` hands in a root found from its
-/// working directory, which the system gives with its links resolved, so a caller of the library's
-/// `transcript` alone reaches the case, which hands its roots to `project_files`. This test calls
-/// `project_files`, since `transcript` reads the transcript directory from the environment.
+/// The sessions of a project have to be found through a link to it. `klarch` never hands in such a
+/// root, since the system resolves the links of its working directory. Another caller of the
+/// library can.
 #[test]
 fn a_root_through_a_symlink_names_the_sessions_of_the_directory_it_reaches() {
     let scratch = scratch_dir("root-link");
@@ -497,8 +485,7 @@ fn a_root_through_a_symlink_names_the_sessions_of_the_directory_it_reaches() {
     assert_eq!(found.files, [session]);
 }
 
-/// A `projects` under the configuration directory that is no directory is refused as such, a
-/// missing one as unreadable, and a directory is taken.
+/// The message has to tell a `projects` that is a file from a missing one.
 #[test]
 fn a_projects_that_is_no_directory_is_refused_as_such() {
     let scratch = scratch_dir("projects-file");
@@ -518,10 +505,8 @@ fn a_projects_that_is_no_directory_is_refused_as_such() {
     assert_eq!(projects_dir(&dir), Ok(dir.join("projects")));
 }
 
-/// A nested agent whose file sorts before that of the agent that dispatched it goes to the session
-/// that holds its dispatcher's call, where its `sessionId` holds several sessions: a later pass
-/// places it once its dispatcher is placed, per
-/// `design@transcript@transcript-session-split`.
+/// `agent-b` started `agent-a`, whose file sorts first. Placed in a single pass, `a` would go to
+/// the last session, which is the wrong one.
 #[test]
 fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session() {
     let scratch = scratch_dir("nested-agent");
@@ -543,9 +528,8 @@ fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session()
         json!({"type": "user", "uuid": uuid, "parentUuid": null, "sessionId": id,
             "timestamp": time, "message": {"content": "a brief"}})
     };
-    // Two roots under one `sessionId` cut two sessions; the first dispatches `b` by `T1`, and
-    // `b` dispatches `a` by `T3`; `agent-a` sorts before `agent-b`, so the first pass finds no
-    // owner of `T3`.
+    // Both sessions have the same id. The first started `b` by the call `T1`, and `b` started `a`
+    // by `T3`.
     let files = [
         (
             top.clone(),
@@ -592,8 +576,8 @@ fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session()
     assert_eq!(placed, [vec!["a", "b"], vec![]]);
 }
 
-/// A queued command that carries no `origin` and no `isMeta` is a task's notification where its
-/// `commandMode` says so, and stays unlabelled otherwise.
+/// Some notifications have no `origin`. Any other queued command without one stays unlabelled,
+/// since the owner may have typed it.
 #[test]
 fn a_queued_command_with_no_origin_is_placed_by_its_command_mode() {
     let queued = |mode: &str| {
@@ -614,8 +598,8 @@ fn a_queued_command_with_no_origin_is_placed_by_its_command_mode() {
     );
 }
 
-/// Replace the selected file after handle resolution. Its original ordinal still names the same
-/// text.
+/// The file can change between choosing a session and printing it. What was chosen has to be
+/// printed.
 #[test]
 fn focus_preserves_the_resolved_bytes() {
     let scratch = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
@@ -633,8 +617,8 @@ fn focus_preserves_the_resolved_bytes() {
     assert_eq!(focused.sessions[ordinal].entries[0].text, "two");
 }
 
-/// A headless SDK prompt stays attributable only to its channel, even when it mimics owner input. A
-/// partial marker remains a finding.
+/// A program can send the exact words of an interrupt or a shell command. They must not pass for
+/// the owner's.
 #[test]
 fn sdk_input_does_not_grant_authority() {
     let prompt =
@@ -675,9 +659,8 @@ fn a_notice_of_the_harness_is_not_the_agent_s_word() {
     );
 }
 
-/// The harness copies the owner's messages to the agents of a session, under an origin it calls
-/// unclassified. Every run asked for that to be reported. Without the mark of a copy, the origin
-/// stays unknown.
+/// The harness copies the owner's messages to agents under an origin it calls unclassified. Only
+/// the mark of a copy tells such a line from one of unknown author.
 #[test]
 fn a_message_copied_to_an_agent_is_no_unknown_author() {
     let queued = |copied: bool| {
@@ -765,7 +748,8 @@ fn a_file_that_cannot_be_read_is_named_and_hides_no_other() {
     assert_eq!(named, ["gone.jsonl"]);
 }
 
-/// A list only counts the agents. Their files hold most of the bytes of a project.
+/// A list only counts the agents, whose files hold most of the bytes. The damaged line would be
+/// reported if the file were read.
 #[test]
 fn counting_agents_does_not_read_them() {
     let scratch = scratch_dir("count");

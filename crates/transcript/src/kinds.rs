@@ -1,11 +1,9 @@
-//! The inventory of the line kinds of a corpus of transcripts, which `cargo x transcript-kinds`
-//! prints: the measurement this repository's transcript heads take before a value of the format is
-//! classed, per `design@transcript@transcript-format-tolerated-and-reported`.
+//! Counts the kinds of lines in session files, for `cargo x transcript-kinds`. Measure a new kind
+//! with it before the reader calls it known, per
+//! `design@transcript@transcript-format-tolerated-and-reported`.
 //!
-//! The maintenance tool includes this file, `crate::reader` and `crate::inventory` with `#[path]`,
-//! and the library declares it for its own tests alone, so the library's facade gains no function
-//! that only the maintenance tool calls, per
-//! `design@knowledge-architect@internals-included-not-exported`.
+//! The maintenance tool includes this file with `#[path]`, and the library declares it for its
+//! tests alone, per `design@knowledge-architect@internals-included-not-exported`.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -16,29 +14,23 @@ use crate::reader::claude::{
 };
 use crate::reader::{Entry, Label};
 
-/// One row of `cargo x transcript-kinds`: the lines of one kind in one place.
+/// One row of the output, for the lines of one kind in one place.
 #[derive(Default)]
 pub(crate) struct KindRow {
     pub(crate) count: usize,
     pub(crate) versions: BTreeSet<String>,
-    /// Each top-level key, with the count of the row's lines that carry it.
+    /// Each top-level key, with how many of the row's lines carry it.
     pub(crate) keys: BTreeMap<String, usize>,
 }
 
-/// The inventory of the lines of transcript files, top-level and attached subagent files
-/// alike, by place, `top` or `subagent`, and kind.
+/// The rows by place, `top` or `subagent`, and kind.
 ///
-/// A line's kind is its `type`, with its subtype for `system` and its `attachment.type` for
-/// `attachment`; a `user` line's adds the label the reader gave it, its first entry's, `tool` for a
-/// tool result whatever its tool, or `(no entry)` for a line the labels print nothing of, such as a
-/// command's echo or a repeated uuid, and `(no field)` after a label where the line carries none of
-/// the fields the mapping reads. So the lines no field places are rows of their own, per
-/// `design@transcript@transcript-labels-in-code`, and a line that is no JSON is the row
-/// `(not JSON)`. A subagent file no session holds is counted too.
+/// A kind is the `type`, with the subtype or the attachment's type. That of a `user` line adds the
+/// label of its first entry. `(no entry)` means that nothing is printed for the line, as for an
+/// echo or a repeated `uuid`. `(no field)` means that no field of the line gave the label.
 pub(crate) type KindRows = BTreeMap<(&'static str, String), KindRow>;
 
-/// Add the last file a corpus read, with its subagent files, to the inventory. Its lines can go
-/// afterwards.
+/// Count the last file that a corpus read, with its agents. Its lines can go afterwards.
 pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
     let mut count = |place: &'static str, file: &File, entries: &[&Entry]| {
         let mut labels: HashMap<usize, &Label> = HashMap::new();
@@ -74,9 +66,6 @@ pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
                         .and_then(|a| str_field(a, "type"))
                         .unwrap_or("(none)")
                 ),
-                // A line that carries none of the fields the mapping reads is marked, so the lines
-                // the text rows and the dispatch row place, an interrupt with no id among them, are
-                // rows of their own.
                 Some("user") => match labels.get(&(i + 1)) {
                     None => "user (no entry)".to_string(),
                     Some(Label::Tool(..)) => "user tool".to_string(),
@@ -113,8 +102,8 @@ pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
     }
 }
 
-/// Whether a `user` line carries none of the fields the mapping reads: `isMeta`, `isCompactSummary`,
-/// `origin` and a string `interruptedMessageId`.
+/// Whether a `user` line has none of the fields that `Labelling::user` reads. When the reader
+/// starts to use another one, add it here too.
 fn carries_no_field(value: &Value) -> bool {
     value.get("isMeta").is_none()
         && value.get("isCompactSummary").is_none()
@@ -138,10 +127,8 @@ mod tests {
         }
     }
 
-    /// A line's kind is its type, its subtype or attachment type, and for a `user` line the
-    /// label it takes, marked where the line carries no field the mapping reads, `tool` for any
-    /// tool result and `(no entry)` where it prints nothing; each key is counted over the lines
-    /// of its row, and a line that is no JSON is a row of its own.
+    /// The counts help to decide whether a kind is known, so a wrong row misleads the maintainer.
+    /// The second line `c` repeats a `uuid` and gets no entry.
     #[test]
     fn a_line_s_kind_names_its_label_and_its_keys_are_counted() {
         let mut lines = file(&[
