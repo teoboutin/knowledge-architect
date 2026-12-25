@@ -50,7 +50,8 @@ pub struct Prose {
     /// since an entry belongs to a document of the record, per
     /// `design@model@an-entity-belongs-to-its-anchor`.
     pub structural: bool,
-    /// Byte ranges in `text` that are inline code spans.
+    /// Byte ranges in `text` that are inline code spans, sorted and disjoint. [`Prose::is_code`]
+    /// searches them and gives wrong answers in any other order.
     ///
     /// The built-in checks recognise a reference inside a span. Outside spans they look for links,
     /// and for references that lack their backticks. An extension may read a number in a span as an
@@ -78,20 +79,11 @@ impl Prose {
 
     /// Whether a byte offset in `text` falls inside an inline code span.
     pub fn is_code(&self, offset: usize) -> bool {
-        self.code.iter().any(|&(a, b)| a <= offset && offset < b)
-    }
-
-    /// The same answer as [`Prose::is_code`], by binary search. The scan asks once per
-    /// token, which was quadratic with `is_code`.
-    ///
-    /// Valid only while `code` is sorted by start and disjoint. `md::analyse` makes it so. `code`
-    /// is public and another caller may hold it in any order, so `is_code` tries every range.
-    pub(crate) fn in_code_span(&self, offset: usize) -> bool {
         self.code_span_at(offset).is_some()
     }
 
-    /// The inline code span around a byte offset in `text`, under the condition of
-    /// [`Prose::in_code_span`].
+    /// The inline code span around a byte offset in `text`. The scan asks once per token, so trying
+    /// every span would be quadratic.
     pub(crate) fn code_span_at(&self, offset: usize) -> Option<(usize, usize)> {
         let i = self.code.partition_point(|&(a, _)| a <= offset);
         let span = *self.code[..i].last()?;
