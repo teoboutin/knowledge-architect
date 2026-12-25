@@ -7,7 +7,7 @@
 //! | [`ignores`] and [`ignored`] | Never ignored | All of this clone, without the user's own ignore file |
 //! | [`ignored_by_exact_case`] | Never ignored | The same, with exact letter case |
 //! | [`tracked_and_ignored`] | Those alone | The same, with exact letter case |
-//! | [`gitignore_files_cover`] | Judged by their name | Only the `.gitignore` files, with exact letter case |
+//! | [`gitignore_files_cover`] and [`covered_by_gitignore_files`] | Judged by their name | Only the `.gitignore` files, with exact letter case |
 //! | [`anchored_ignore_rule`] | Judged by their name | As [`gitignore_files_cover`], and the `.gitignore` in `root` must hold the rule itself |
 //!
 //! The first two follow `core.ignorecase` of the clone. `design@git@ignore-rules-by-exact-case` says
@@ -45,7 +45,33 @@ pub fn ignores(root: &Path, path: &str) -> io::Result<bool> {
 ///
 /// Git fails, with its reason, or its answer has another form than documented (`InvalidData`).
 pub fn gitignore_files_cover(root: &Path, path: &str) -> io::Result<bool> {
-    covered_by_a_gitignore_file(&ignore_record(root, path)?)
+    Ok(!covered_by_gitignore_files(root, &[path.to_string()])?.is_empty())
+}
+
+/// Which of `paths` the `.gitignore` files cover, each judged as [`gitignore_files_cover`] does.
+///
+/// One git process answers for all. Without a path, none is started.
+///
+/// # Errors
+///
+/// As [`gitignore_files_cover`]. One path that git refuses, such as one beyond a symlink, fails the
+/// whole question.
+///
+/// # Panics
+///
+/// As [`ignored`].
+pub fn covered_by_gitignore_files(root: &Path, paths: &[String]) -> io::Result<HashSet<String>> {
+    let mut covered = HashSet::new();
+    if paths.is_empty() {
+        return Ok(covered);
+    }
+    let out = ignore_records(root, paths)?;
+    for (path, (source, pattern)) in paths.iter().zip(ignore_fields(&out, paths.len())?) {
+        if is_gitignore_rule(source, pattern) {
+            covered.insert(path.clone());
+        }
+    }
+    Ok(covered)
 }
 
 /// Whether a `!` rule in the ignore file `nested` decides about `path`. A rule added to an ignore
@@ -55,26 +81,33 @@ pub fn gitignore_files_cover(root: &Path, path: &str) -> io::Result<bool> {
 ///
 /// As [`gitignore_files_cover`].
 pub fn nested_negation(root: &Path, path: &str, nested: &str) -> io::Result<bool> {
-    let record = ignore_record(root, path)?;
-    let (source, pattern) = ignore_fields(&record)?;
-    Ok(pattern.starts_with(b"!")
-        && (source == nested.as_bytes() || source.ends_with(format!("/{nested}").as_bytes())))
+    let out = ignore_records(root, &[path.to_string()])?;
+    Ok(ignore_fields(&out, 1)?.iter().any(|(source, pattern)| {
+        pattern.starts_with(b"!")
+            && (*source == nested.as_bytes() || source.ends_with(format!("/{nested}").as_bytes()))
+    }))
 }
 
-fn ignore_record(root: &Path, path: &str) -> io::Result<Vec<u8>> {
-    let mut input = path.as_bytes().to_vec();
-    input.push(0);
+fn ignore_records(root: &Path, paths: &[String]) -> io::Result<Vec<u8>> {
     // `--verbose` names the one rule that decides and its file. A `.gitignore` file outranks the
     // exclude file, so if another file is named, no `.gitignore` matched. Read the record and not
     // the exit code, which is 0 for a `!` rule too. `--no-index` judges a tracked path by the
     // rules, and `--non-matching` prints a record with empty fields where no rule matches.
-    let out = git(root)
+    git(root)
         .args(["-c", "core.ignorecase=false", "check-ignore"])
         .args(["--no-index", "--stdin", "-z", "--verbose", "--non-matching"])
-        .stdin(input)
+        .stdin(nul_terminated(paths))
         .accept(1)
-        .output()?;
-    Ok(out)
+        .output()
+}
+
+fn nul_terminated<'a>(paths: impl IntoIterator<Item = &'a String>) -> Vec<u8> {
+    let mut out = Vec::new();
+    for path in paths {
+        out.extend_from_slice(path.as_bytes());
+        out.push(0);
+    }
+    out
 }
 
 /// Whether the `.gitignore` in `root` itself holds the line `rule`, such as `/cache/`, and the
@@ -111,29 +144,35 @@ pub fn anchored_ignore_rule(root: &Path, rule: &str) -> io::Result<bool> {
 }
 
 /// Whether a `.gitignore` file decides, with a rule that is not a `!` one.
-fn covered_by_a_gitignore_file(record: &[u8]) -> io::Result<bool> {
-    let (source, pattern) = ignore_fields(record)?;
+fn is_gitignore_rule(source: &[u8], pattern: &[u8]) -> bool {
     // Git names a `.gitignore` by its path from the top, and the exclude file by an absolute path
     // when asked from a linked worktree. So only the last segment tells them apart.
     let name = source
         .rsplit(|b| *b == b'/' || *b == b'\\')
         .next()
         .unwrap_or(source);
-    Ok(name == b".gitignore" && !pattern.starts_with(b"!"))
+    name == b".gitignore" && !pattern.starts_with(b"!")
 }
 
-fn ignore_fields(record: &[u8]) -> io::Result<(&[u8], &[u8])> {
-    let fields: Vec<&[u8]> = record.split(|b| *b == 0).collect();
-    let [source, _line, pattern, _path, []] = fields.as_slice() else {
+/// The source and the pattern of each record, in the order in which the paths were asked.
+fn ignore_fields(out: &[u8], asked: usize) -> io::Result<Vec<(&[u8], &[u8])>> {
+    let fields: Vec<&[u8]> = out.split(|b| *b == 0).collect();
+    let (records, rest) = fields.as_chunks::<4>();
+    // A NUL ends every field, so one empty piece follows the last.
+    if records.len() != asked || rest != [b""] {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
             format!(
-                "`git check-ignore --verbose` gave {:?}, not one record of four fields",
-                String::from_utf8_lossy(record)
+                "`git check-ignore --verbose` gave {:?}, not a record of four fields for each of \
+                 {asked} paths",
+                String::from_utf8_lossy(out)
             ),
         ));
-    };
-    Ok((source, pattern))
+    }
+    Ok(records
+        .iter()
+        .map(|[source, _line, pattern, _path]| (*source, *pattern))
+        .collect())
 }
 
 /// What an entry of a listing is, by its mode.
@@ -324,16 +363,11 @@ fn batch_ignored(git: Invocation, queries: &[String]) -> io::Result<HashSet<Stri
     if wanted.is_empty() {
         return Ok(HashSet::new());
     }
-    let mut stdin = Vec::new();
-    for query in &wanted {
-        stdin.extend_from_slice(query.as_bytes());
-        stdin.push(0);
-    }
     let out = git
         .args(["check-ignore", "-z", "--stdin"])
         // Exit code 1 means that nothing matched, as in most projects.
         .accept(1)
-        .stdin(stdin)
+        .stdin(nul_terminated(wanted))
         .output()?;
     Ok(nul_strings(&out).into_iter().collect())
 }
@@ -518,7 +552,10 @@ mod tests {
         let record = |source: &str, pattern: &str| {
             format!("{source}\x001\x00{pattern}\x00CLAUDE.local.md\x00").into_bytes()
         };
-        let read = |r: &[u8]| covered_by_a_gitignore_file(r).expect("a record");
+        let read = |r: &[u8]| {
+            let (source, pattern) = ignore_fields(r, 1).expect("a record")[0];
+            is_gitignore_rule(source, pattern)
+        };
         assert!(!read(&record(
             "/home/u/r/.git/info/exclude",
             "CLAUDE.local.md"
@@ -528,7 +565,20 @@ mod tests {
         assert!(!read(&record(".gitignore", "!CLAUDE.local.md")));
         assert!(read(&record(".gitignore", r"\!CLAUDE.local.md")));
         assert!(!read(b"\0\0\0CLAUDE.local.md\0"));
-        assert!(covered_by_a_gitignore_file(b"").is_err());
-        assert!(covered_by_a_gitignore_file(b".gitignore\x001\x00x\x00a\x00b\x00").is_err());
+        assert!(ignore_fields(b"", 1).is_err());
+        assert!(ignore_fields(b".gitignore\x001\x00x\x00a\x00b\x00", 1).is_err());
+    }
+
+    /// Each path has to get its own answer, also beside one that no rule matches.
+    #[test]
+    fn a_batch_names_the_paths_that_the_gitignore_files_cover() {
+        let scratch = scratch_repository("gitignore-batch");
+        let repo = scratch.path();
+        write(repo, ".gitignore", "*.log\n!keep.log\n/target/\n");
+        let asked = ["free.md", "a.log", "keep.log", "target/"].map(String::from);
+        assert_eq!(
+            covered_by_gitignore_files(repo, &asked).unwrap(),
+            HashSet::from(["a.log", "target/"].map(String::from))
+        );
     }
 }

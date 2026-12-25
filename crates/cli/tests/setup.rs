@@ -116,6 +116,24 @@ fn private_boundaries() {
     assert!(!root.join("AGENTS.md").exists());
 }
 
+/// `check` sends a project to `setup` when a later rule exposes a private file. `setup` has to repair
+/// it, although the rule that hides the file is already there.
+#[test]
+fn a_private_rule_undone_by_a_later_one_is_repeated() {
+    let dir = project();
+    let root = dir.path();
+    setup(root, true, 0);
+    let ignore = root.join(".gitignore");
+    let rule = "/.knowledge-architect/local.md\n";
+    let undone = format!("{}!{rule}", fs::read_to_string(&ignore).unwrap());
+    fs::write(&ignore, &undone).unwrap();
+    setup(root, true, 0);
+    assert_eq!(
+        fs::read_to_string(&ignore).unwrap(),
+        format!("{undone}{rule}")
+    );
+}
+
 /// The choice of harnesses changes the agent definitions and never AGENTS.md.
 #[test]
 fn declaration_matrix() {

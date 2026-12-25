@@ -285,18 +285,20 @@ pub fn worktrees_ignored(manifest: &Manifest) -> Result<bool, String> {
 /// The reason as text where Git refuses the question.
 pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, String> {
     if manifest.handbook() {
-        let covered = |path| {
-            crate::git::gitignore_files_cover(manifest.root(), path).map_err(|e| e.to_string())
-        };
-        // The files of the handbook that have to be committed are listed here by hand.
-        return Ok(Some(
-            covered(&LOCAL_DOCUMENT_RULE[1..])?
-                && !covered(".knowledge-architect/handbook-src/methodology.toml")?
-                && !covered(".knowledge-architect/handbook-src/introduction.md")?
-                && !covered(".knowledge-architect/handbook-src/project.md")?
-                && !covered(".knowledge-architect/handbook/README.md")?
-                && !covered("AGENTS.md")?,
-        ));
+        // The first alone has to be covered. The others are the files of the handbook that have to be
+        // committed, listed here by hand.
+        let asked = [
+            &LOCAL_DOCUMENT_RULE[1..],
+            ".knowledge-architect/handbook-src/methodology.toml",
+            ".knowledge-architect/handbook-src/introduction.md",
+            ".knowledge-architect/handbook-src/project.md",
+            ".knowledge-architect/handbook/README.md",
+            "AGENTS.md",
+        ]
+        .map(String::from);
+        let covered = crate::git::covered_by_gitignore_files(manifest.root(), &asked)
+            .map_err(|e| e.to_string())?;
+        return Ok(Some(covered.len() == 1 && covered.contains(&asked[0])));
     }
     if !manifest.installed_suite() {
         return Ok(None);

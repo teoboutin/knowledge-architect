@@ -849,28 +849,25 @@ fn write_ignore_rules(
     log: &mut Vec<String>,
 ) -> Result<(), String> {
     let covered = if in_repository {
-        let answers: Result<Vec<bool>, String> = rules
+        let asked: Vec<String> = rules
             .iter()
-            .map(|rule| {
-                match rule.coverage {
-                    Coverage::Anchored => {
-                        knowledge_architect_git::gitignore_files_cover(root, &rule.line[1..]).map(
-                            |effective| {
-                                effective
-                                    && existing.as_deref().is_some_and(|text| {
-                                        text.lines().any(|line| line == rule.line)
-                                    })
-                            },
-                        )
-                    }
-                    Coverage::Path { query, .. } => {
-                        knowledge_architect_git::gitignore_files_cover(root, query)
-                    }
-                }
-                .map_err(|e| e.to_string())
+            .map(|rule| match rule.coverage {
+                Coverage::Anchored => rule.line[1..].to_string(),
+                Coverage::Path { query, .. } => query.to_string(),
             })
             .collect();
-        Some(answers?)
+        let effective = knowledge_architect_git::covered_by_gitignore_files(root, &asked)
+            .map_err(|e| e.to_string())?;
+        let answers = rules.iter().zip(&asked).map(|(rule, asked)| {
+            effective.contains(asked)
+                && match rule.coverage {
+                    Coverage::Anchored => existing
+                        .as_deref()
+                        .is_some_and(|text| text.lines().any(|line| line == rule.line)),
+                    Coverage::Path { .. } => true,
+                }
+        });
+        Some(answers.collect::<Vec<bool>>())
     } else {
         None
     };
@@ -1290,16 +1287,19 @@ fn ignored_destination(
     destinations: &[PathBuf],
 ) -> Result<Option<PathBuf>, String> {
     let above = root.strip_prefix(existing).unwrap_or(Path::new(""));
-    for rel in destinations {
-        let mut asked = slashed(&above.join(rel));
-        if rel.as_os_str().to_string_lossy().ends_with('/') && !asked.ends_with('/') {
-            asked.push('/');
-        }
-        if knowledge_architect_git::ignores(existing, &asked).map_err(|e| e.to_string())? {
-            return Ok(Some(rel.clone()));
-        }
-    }
-    Ok(None)
+    let asked: Vec<String> = destinations
+        .iter()
+        .map(|rel| {
+            let directory = rel.as_os_str().to_string_lossy().ends_with('/');
+            knowledge_architect_git::ignore_query(&above.join(rel), directory)
+        })
+        .collect();
+    let ignored = knowledge_architect_git::ignored(existing, &asked).map_err(|e| e.to_string())?;
+    Ok(destinations
+        .iter()
+        .zip(&asked)
+        .find(|(_, asked)| ignored.contains(*asked))
+        .map(|(rel, _)| rel.clone()))
 }
 
 /// Why an ignored destination stops a run.
