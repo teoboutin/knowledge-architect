@@ -16,7 +16,7 @@ pub(crate) mod registers;
 pub(crate) mod versions;
 
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::extension::{Generated, Prepared};
 use crate::model::foundation::TreeInputs;
@@ -85,6 +85,10 @@ pub struct Report {
     pub not_run: Vec<&'static str>,
     /// Each extension's part of the summary, in the order the extensions were registered.
     pub summaries: Vec<String>,
+    /// The length of AGENTS.md in bytes, if the project serves Codex and Codex could soon cut the
+    /// file. This is no finding. The limit can have been raised in Codex, and we do not read its
+    /// configuration.
+    pub long_instructions: Option<usize>,
 }
 
 impl Report {
@@ -108,6 +112,7 @@ impl Report {
             checks: Vec::new(),
             not_run: Vec::new(),
             summaries: Vec::new(),
+            long_instructions: None,
         }
     }
 }
@@ -267,7 +272,28 @@ pub(crate) fn run(
             vec!["agents"]
         },
         summaries: Vec::new(),
+        long_instructions: long_instructions(manifest, inputs.committed),
     }
+}
+
+/// How many bytes of project instructions Codex reads by default, per
+/// `grounding@methodology@handbook-file-reads`.
+pub(crate) const CODEX_READS: usize = 32_768;
+
+/// The value of [`Report::long_instructions`], for the generated files of a tree.
+pub(crate) fn long_instructions<'a>(
+    manifest: &Manifest,
+    generated: impl IntoIterator<Item = (&'a PathBuf, &'a String)>,
+) -> Option<usize> {
+    // A goal or a component adds about 100 bytes, so this leaves room for some 25 of them.
+    const NEAR: usize = 30_000;
+    if !manifest.harnesses().contains(&"codex") {
+        return None;
+    }
+    let (_, text) = generated
+        .into_iter()
+        .find(|(rel, _)| *rel == Path::new("AGENTS.md"))?;
+    (text.len() > NEAR).then_some(text.len())
 }
 
 /// Sort the findings of one family by place. The families themselves keep the order of their calls.

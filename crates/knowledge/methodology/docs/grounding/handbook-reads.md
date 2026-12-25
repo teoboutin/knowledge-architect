@@ -56,6 +56,17 @@ The [AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md/)
 gives a separate default of 32 KiB for project instructions collected
 at startup (`project_doc_max_bytes`).
 
+A project can raise that limit in its own .codex/config.toml if Codex trusts
+it. On 25 December 2026 we put an AGENTS.md of 40,700 bytes in a new
+repository and looked for its last line in the output of
+`codex debug prompt-input hi`, which calls no model. `CODEX_HOME` was an empty
+directory, or held only the trust for the project.
+
+| Project | Without the file | With `project_doc_max_bytes = 45000` in it |
+| --- | --- | --- |
+| Trusted | Cut | Complete |
+| Not trusted | Cut | Cut |
+
 ### Pi 1.10.0
 
 Invoke `createReadTool(directory).execute("id", {path})` from the

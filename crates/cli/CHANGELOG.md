@@ -33,6 +33,8 @@ Versions with no category and no class: 0.1.0.
   of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the
   untracked `Build/out.txt` passed there and is now reported. Write it as the rule does. A tracked file that a rule
   covers only in another case is no longer reported.
+- New features, patch: in a project whose `[agents] harness` lists `codex`, `check` and `generate` say when AGENTS.md
+  exceeds 30,000 bytes. Codex reads 32,768 by default and drops the rest. The command still succeeds.
 - New features, patch: the finding on an entry's id alone in backticks, and the one on a citation of an entry that does
   not exist, also say what to do if the text is about an entry that was removed.
 - New features, patch: if the changelog checks cannot use a component's Cargo.toml, `check` no longer judges the

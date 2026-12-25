@@ -179,6 +179,8 @@ pub struct IndexOutcome {
     /// With `--staged`, the working copies that are out of date for the working tree. The run
     /// leaves them as they are.
     pub out_of_date: Vec<PathBuf>,
+    /// As [`Report::long_instructions`], for the AGENTS.md it generated.
+    pub long_instructions: Option<usize>,
     /// The project's command, for the note about those copies.
     pub command: String,
     /// Why the writing stopped, with the path or Git's reason. This can be the first write. Ask

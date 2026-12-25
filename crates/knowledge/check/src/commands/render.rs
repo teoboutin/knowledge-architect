@@ -112,7 +112,22 @@ fn report(judgement: &Judgement) {
             outln!("{note}");
         }
     }
+    if let Some(bytes) = report.long_instructions {
+        outln!("{}", long_instructions_note(bytes));
+    }
     outln!("{}", verdict(report.findings.len()));
+}
+
+/// The note on a long AGENTS.md, per `design@check@shared-entry`. The exit code ignores it.
+fn long_instructions_note(bytes: usize) -> String {
+    format!(
+        "AGENTS.md has {bytes} bytes, and Codex reads the first {} by default. A longer file loses \
+         its end, where the lists of methods and references are\n    → shorten the titles of goals, \
+         the descriptions of components, or introduction.md and project.md in \
+         .knowledge-architect/handbook-src/. Or raise `project_doc_max_bytes` in \
+         .codex/config.toml, which Codex reads in a project it trusts",
+        crate::check::CODEX_READS
+    )
 }
 
 /// A note that names the untracked files among the findings.
@@ -297,6 +312,9 @@ fn index(outcome: &IndexOutcome) -> ExitCode {
             outcome.command
         );
     }
+    if let Some(bytes) = outcome.long_instructions {
+        outln!("{}", long_instructions_note(bytes));
+    }
     ExitCode::SUCCESS
 }
 
@@ -368,6 +386,7 @@ mod tests {
             checks: CHECKS.to_vec(),
             not_run: Vec::new(),
             summaries: Vec::new(),
+            long_instructions: None,
         }
     }
 
@@ -532,6 +551,7 @@ mod tests {
         let failed = |files: Vec<(std::path::PathBuf, IndexState)>| IndexOutcome {
             files,
             out_of_date: Vec::new(),
+            long_instructions: None,
             command: "klarch".to_string(),
             failure: Some("docs/b/index.md: Permission denied".to_string()),
         };

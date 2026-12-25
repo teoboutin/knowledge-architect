@@ -113,6 +113,31 @@ out. The handbook's catalogue tells a contributor where to edit instead.
 See `design@check@index-takes-no-dry-run` for what happens to someone who
 edits the published page.
 
+### Say it before Codex cuts the entry page
+
+Codex reads 32 KiB of project instructions by default and drops the rest,
+per `grounding@methodology@handbook-file-reads`. The lists of methods and
+references stand last, so an agent that misses them does not know that they
+exist. The file grows by about 100 bytes with each goal or component, and
+nobody rereads the setup reference when they add one. The text we supply
+grows too. Ours went from 27,830 to 29,995 bytes on 24 December 2026,
+without a new goal or component.
+
+In a project that serves `codex`, `check` and `generate` print a note once
+AGENTS.md exceeds 30,000 bytes. That leaves room for some 25 goals or
+components. `generate` tells the contributor who made the file grow. `check`
+also tells an agent that already works with a file cut short.
+
+It is no finding, and the command still succeeds, because the limit can be
+raised with `project_doc_max_bytes`. A contributor's own configuration of
+Codex is out of our sight. A project can also commit the setting in
+.codex/config.toml, which serves everyone whose Codex trusts the project.
+We could read that file, and do not, since we know of no project that
+sets the value. One that does keeps getting the note. Read the
+limit from there once a project meets this.
+
+- `relies-on` `grounding@methodology@handbook-file-reads`
+
 ### Without the declaration a tree has the older layout
 
 A manifest that declares no handbook describes a project from version 0.12.0

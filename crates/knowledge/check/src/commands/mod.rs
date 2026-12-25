@@ -560,6 +560,10 @@ fn index_working(
     let mut outcome = IndexOutcome {
         files: Vec::new(),
         out_of_date: Vec::new(),
+        long_instructions: crate::check::long_instructions(
+            manifest,
+            generated.iter().map(|(rel, text)| (rel, text)),
+        ),
         command: manifest.command().to_string(),
         failure: applied.failure,
     };

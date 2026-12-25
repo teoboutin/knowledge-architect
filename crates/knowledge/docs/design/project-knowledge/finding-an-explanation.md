@@ -166,8 +166,9 @@ stands before the project map, so a cut would reach the map and the catalogue
 of methods first.
 
 We set no limit. A list that changed its form at some length would surprise
-a project that had only added a goal. If a project comes close to
-the limit, showing the groups alone is the first alternative to consider.
+a project that had only added a goal. `check` and `generate` say when a
+project comes close to the limit, per `design@check@shared-entry`. Showing
+the groups alone is then the first alternative to consider.
 
 ## How can the record grow while remaining navigable? `subject:design-navigation`
 
