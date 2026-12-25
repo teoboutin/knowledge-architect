@@ -181,10 +181,6 @@ fn ignore_fields(out: &[u8], asked: usize) -> io::Result<Vec<(&[u8], &[u8])>> {
 /// A symlink and a gitlink are not documents. Read from disk, a symlink gives the content of its
 /// target. Read from a commit, it gives the target's path. A gitlink names a commit of another
 /// repository.
-///
-/// Three places turn a mode into a kind: `mode_and_path` here, `kind_of` in
-/// `path@git@src/snapshot.rs` and [`crate::ObjectKind::of_mode`]. Each treats a mode it does not
-/// know as a file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryKind {
     /// Anything else. Mostly a regular file, but also the directory of an untracked nested
@@ -194,6 +190,18 @@ pub enum EntryKind {
     Symlink,
     /// A submodule's gitlink, mode `160000`.
     Gitlink,
+}
+
+impl EntryKind {
+    /// The kind for `mode`, in six digits. A mode it does not know is a file, as for
+    /// [`crate::ObjectKind::of_mode`], which reads the modes of a tree object.
+    pub(crate) fn of_mode(mode: &[u8]) -> EntryKind {
+        match mode {
+            b"120000" => EntryKind::Symlink,
+            b"160000" => EntryKind::Gitlink,
+            _ => EntryKind::File,
+        }
+    }
 }
 
 /// One entry of a listing.
@@ -252,14 +260,9 @@ pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
 pub(crate) fn mode_and_path(line: &[u8]) -> Option<Entry> {
     let space = line.iter().position(|b| *b == b' ')?;
     let tab = line.iter().position(|b| *b == b'\t')?;
-    let kind = match &line[..space] {
-        b"120000" => EntryKind::Symlink,
-        b"160000" => EntryKind::Gitlink,
-        _ => EntryKind::File,
-    };
     Some(Entry {
         rel: as_path(&line[tab + 1..]),
-        kind,
+        kind: EntryKind::of_mode(&line[..space]),
     })
 }
 

@@ -115,7 +115,7 @@ fn tree_line(line: &[u8]) -> Option<SnapshotEntry> {
     };
     Some(SnapshotEntry {
         rel: as_path(&line[tab + 1..]),
-        kind: kind_of(mode),
+        kind: EntryKind::of_mode(mode),
         mode: String::from_utf8_lossy(mode).into_owned(),
         oid: String::from_utf8_lossy(oid).into_owned(),
     })
@@ -147,7 +147,7 @@ fn overlay(listing: &mut BTreeMap<PathBuf, SnapshotEntry>, raw: &[u8]) -> io::Re
                     rel.clone(),
                     SnapshotEntry {
                         rel,
-                        kind: kind_of(mode.as_bytes()),
+                        kind: EntryKind::of_mode(mode.as_bytes()),
                         mode: mode.to_string(),
                         oid: oid.to_string(),
                     },
@@ -172,16 +172,6 @@ fn overlay(listing: &mut BTreeMap<PathBuf, SnapshotEntry>, raw: &[u8]) -> io::Re
         }
     }
     Ok(())
-}
-
-// Two other places turn a mode into a kind, and the comment on `EntryKind` names them. Change all
-// three.
-fn kind_of(mode: &[u8]) -> EntryKind {
-    match mode {
-        b"120000" => EntryKind::Symlink,
-        b"160000" => EntryKind::Gitlink,
-        _ => EntryKind::File,
-    }
 }
 
 /// Whether something of the project at `root` is staged. What is staged beside the project does not
