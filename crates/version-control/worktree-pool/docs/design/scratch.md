@@ -10,8 +10,8 @@ clean.
 
 A take makes `scratch/<take id>/<agent>/` for every agent it names and
 prints the path beside the slot. The id is the time of the take, so directories sort by age.
-Names are limited to letters, digits, `-` and `_`, which are safe as a
-directory name everywhere.
+Names are limited to letters, digits, `-` and `_`, so that none is a path or leads
+out of the take's directory.
 
 The caller chooses no location. An early proposal let it name one. The owner suggested to
 "maybe make it simpler by putting the scratch dir beside the worktree". They saw that it "might
