@@ -6,6 +6,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use knowledge_architect_git::git;
+
 /// Unchanged lines on each side of a change, as many as `diff -u` writes.
 const CONTEXT: usize = 3;
 
@@ -418,39 +420,16 @@ pub fn record_dir(root: &Path) -> Option<PathBuf> {
     // `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs` repeats the name, so that a slot's next holder
     // does not inherit a record. A test there compares the two by reading this source, so leave the
     // name on one line with `--git-path`.
-    let path = git_answer(
-        root,
-        &["rev-parse", "--git-path", "knowledge-architect-mutate"],
-    )?;
+    //
+    // The library's `git_path` asks the same and refuses while `GIT_INDEX_FILE` is set. A run started
+    // from a hook has to work.
+    let out = git(root)
+        .args(["rev-parse", "--git-path", "knowledge-architect-mutate"])
+        .output()
+        .ok()?;
+    let path = String::from_utf8(out).ok()?;
     // git answers relative to the directory it ran in, unless the git directory is elsewhere.
-    Some(root.join(path))
-}
-
-/// The variables by which git takes another repository than that of its working directory, dropped as
-/// in `design@git@repository-variables-dropped`. Edit the copy in `path@git@src/invocation.rs` too.
-/// `issue@git@tools-run-git-past-the-wrapper` says why there are two.
-pub(crate) const REPOSITORY_VARIABLES: [&str; 5] = [
-    "GIT_DIR",
-    "GIT_WORK_TREE",
-    "GIT_COMMON_DIR",
-    "GIT_OBJECT_DIRECTORY",
-    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-];
-
-/// What git prints about the repository that holds `root`, whichever repository the environment
-/// names. `None` where it cannot answer.
-pub(crate) fn git_answer(root: &Path, args: &[&str]) -> Option<String> {
-    let mut command = Command::new("git");
-    command.args(args).current_dir(root);
-    for variable in REPOSITORY_VARIABLES {
-        command.env_remove(variable);
-    }
-    let out = command.output().ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let text = String::from_utf8(out.stdout).ok()?;
-    Some(text.trim_end_matches(['\n', '\r']).to_string())
+    Some(root.join(path.trim_end_matches(['\n', '\r'])))
 }
 
 /// Whether a process with this pid is running. `/proc` answers on Linux, and `kill -0` elsewhere. Where

@@ -18,13 +18,12 @@ when it checks the library or a command built on it, since a fault in the librar
 
 ### A second wrapper repeats old mistakes
 
-`mutate` runs Git by itself, and did so with whatever variables its caller had set. A
+`mutate` once ran Git by itself, with whatever variables its caller had set. A
 reviewer had Git start a mutation run in a linked worktree, in November 2026. The run
 makes a repository to try a patch in. Git had set `GIT_DIR`, so its `git
 init` acted on the real repository and left it with `core.bare = true`. `git status`
-then failed there. The library removes those variables from every call. `mutate` now removes them too,
-with a list of its own. Its calls are the only ones outside the library in what we
-ship. See `issue@git@tools-run-git-past-the-wrapper`.
+then failed there. The library removes those variables from every call. `mutate` first got a copy
+of that list and now calls the library, so what we ship starts Git nowhere else.
 
 ### One place starts Git
 

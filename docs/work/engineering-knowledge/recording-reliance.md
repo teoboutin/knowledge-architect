@@ -128,8 +128,8 @@ A private invocation can silently bypass the rules that keep callers
 in agreement about which repository and index they are operating on.
 ```
 
-This is an illustration. Whether test fixtures and maintenance tools should
-use the library too is `issue@git@tools-run-git-past-the-wrapper`.
+This is an illustration. When a test or a script may call Git by itself is in
+`principle@git-is-reached-through-the-shared-library`.
 A second reciprocal pair connects the crate choice to
 `design@version-control@git-tools-stand-alone`.
 Check whether that local constraint follows from the same argument.

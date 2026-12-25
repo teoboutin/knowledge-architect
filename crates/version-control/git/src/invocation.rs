@@ -26,8 +26,7 @@ pub struct Invocation {
 
 /// The variables that would make git work on another repository than the one around its working
 /// directory. Every call removes them, per `design@git@repository-variables-dropped`. The gates
-/// remove them too, from this list. `mutate` keeps a copy of the list in
-/// `path@mutate@src/harness.rs`, so change both.
+/// and `mutate` remove them too, from this list, for the commands they run.
 ///
 /// This is not all of `git rev-parse --local-env-vars`. `GIT_INDEX_FILE` stays on purpose, per
 /// `design@git@index-file-variable-kept`, and so do the variables that hold configuration.
