@@ -295,14 +295,15 @@ pub(crate) fn runs_rust_tests(command: &[String]) -> bool {
         match program.and_then(|p| p.file_stem()).and_then(|p| p.to_str()) {
             Some("cargo") => break,
             Some("env") => {
-                while args
-                    .next_if(|a| a.starts_with('-') || a.contains('='))
-                    .is_some()
-                {}
+                while let Some(word) = args.next_if(|a| a.starts_with('-') || a.contains('=')) {
+                    if matches!(word, "-u" | "--unset" | "-C" | "--chdir") {
+                        args.next();
+                    }
+                }
             }
             Some("timeout") => {
                 while let Some(option) = args.next_if(|a| a.starts_with('-')) {
-                    if matches!(option, "-k" | "-s") {
+                    if matches!(option, "-k" | "--kill-after" | "-s" | "--signal") {
                         args.next();
                     }
                 }
@@ -471,6 +472,9 @@ mod tests {
             "cargo nextest run",
             "timeout 60 cargo test",
             "timeout -k 5 --foreground 1m env -i A=1 cargo test",
+            "timeout --signal KILL --kill-after 5 60 cargo test",
+            "timeout --signal=KILL 60 cargo test",
+            "env -u A --chdir sub B=1 cargo test",
         ] {
             assert!(is(line), "{line}");
         }

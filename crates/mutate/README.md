@@ -1,8 +1,8 @@
 # knowledge-architect-mutate
 
 Would a test notice this mistake? Introduce the mistake, run the test and look. `klarch mutate` does this with one
-change that you write. It checks that the change is in the file, runs your command, puts the file back and says what happened, with
-uncommitted work in the file or not.
+change that you write. It changes the file, runs your command, puts the file back and says what happened, with
+uncommitted work in the file or not. If the change was no longer in the file when the command ended, you get no verdict.
 
 In a Git repository `klarch mutate` needs no project of ours. A project with a maintenance crate can have the same command as
 `cargo x mutate`. The reasons behind it are in `register@mutate@design`.
