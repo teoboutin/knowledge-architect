@@ -808,10 +808,7 @@ fn outside_a_repository_the_run_exits_two() {
 fn a_patch_mutation_runs_and_restores() {
     let s = Sandbox::new("patch");
     s.write(FILE, BODY);
-    s.write(
-        "m.diff",
-        "--- a/src/f.rs\n+++ b/src/f.rs\n@@ -1,5 +1,4 @@\n line1\n line2\n-SITE\n line4\n line5\n",
-    );
+    s.write("m.diff", DELETE_SITE);
     let (_, out, code) = s.run_coded(&[
         "run",
         "--file",
@@ -1588,10 +1585,7 @@ fn a_record_over_an_unmutated_file_is_cleared_by_restore() {
 fn a_patch_run_records_its_patch_for_the_reverse() {
     let s = Sandbox::new("patch-record");
     s.write(FILE, BODY);
-    s.write(
-        "m.diff",
-        "--- a/src/f.rs\n+++ b/src/f.rs\n@@ -1,5 +1,4 @@\n line1\n line2\n-SITE\n line4\n line5\n",
-    );
+    s.write("m.diff", DELETE_SITE);
     let (_, out, code) = s.run_coded(&[
         "run",
         "--file",
@@ -1978,6 +1972,16 @@ mod unix {
         assert!(s.read(FILE) == body, "{text}");
     }
 
+    /// Waits until the target holds `what`, and fails after `seconds`.
+    #[track_caller]
+    fn wait_for(s: &Sandbox, what: &str, seconds: u64) {
+        let start = std::time::Instant::now();
+        while !s.read(FILE).contains(what) {
+            assert!(start.elapsed().as_secs() < seconds, "no {what} in the file");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+    }
+
     // On Windows the background process inherits the pipe that this test reads, per
     // `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`.
     #[test]
@@ -2002,14 +2006,7 @@ mod unix {
             .stderr(std::process::Stdio::null())
             .spawn()
             .expect("starting the run");
-        let wait_for = |what: &str| {
-            let start = std::time::Instant::now();
-            while !s.read(FILE).contains(what) {
-                assert!(start.elapsed().as_secs() < 10, "no {what} in the file");
-                std::thread::sleep(std::time::Duration::from_millis(10));
-            }
-        };
-        wait_for("MUT");
+        wait_for(&s, "MUT", 10);
         std::thread::sleep(std::time::Duration::from_secs(1));
         if let Ok(status) = fs::read_to_string(format!("/proc/{}/status", run.id())) {
             let resident = status
@@ -2021,7 +2018,8 @@ mod unix {
         }
         let sent = Command::new("kill").arg(run.id().to_string()).status();
         assert!(sent.expect("kill runs").success());
-        wait_for("SITE");
+        // No more, since a run that waited for its reader would give up after ten seconds too.
+        wait_for(&s, "SITE", 10);
         drop(run.stdout.take());
         let status = run.wait().expect("the run ends");
         assert_eq!(status.signal(), Some(15));
@@ -2043,21 +2041,11 @@ mod unix {
                 .stderr(std::process::Stdio::null())
                 .spawn()
                 .expect("starting the run");
-            let wait_for = |what: &str| {
-                let start = std::time::Instant::now();
-                while !s.read(FILE).contains(what) {
-                    assert!(
-                        start.elapsed().as_secs() < 30,
-                        "{probe:?}: no {what} in the file"
-                    );
-                    std::thread::sleep(std::time::Duration::from_millis(10));
-                }
-            };
-            wait_for("MUT");
+            wait_for(&s, "MUT", 30);
             std::thread::sleep(std::time::Duration::from_millis(300));
             let sent = Command::new("kill").arg(run.id().to_string()).status();
             assert!(sent.expect("kill runs").success());
-            wait_for("SITE");
+            wait_for(&s, "SITE", 30);
             drop(run.stdout.take());
             let status = run.wait().expect("the run ends");
             assert_eq!(status.signal(), Some(15), "{probe:?}");
