@@ -1,9 +1,5 @@
-//! `move-commits`: named commits of the range moved after a destination, or, with `--onto`, every
-//! commit of the range moved onto a new base, the rebase onto a moved main, both by the merge
-//! replay of `crate::replay`.
-//!
-//! The order is chosen here, by [`order`], a pure function over the range; the replay, its checks
-//! and the move are the replay module's, which every tree-changing rewrite shares.
+//! `move-commits` moves named commits after another one or, with `--onto`, the whole range onto a
+//! new base. This module chooses the order. [`crate::replay`] does the rest.
 
 use crate::output::outln;
 use crate::range::{self, Range};
@@ -16,34 +12,30 @@ use std::process::ExitCode;
 /// Where `move-commits` moves its commits.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Destination {
-    /// `--after <rev>`: the commits named are placed right after this commit, a commit of the range
-    /// not named, or the range's merge base, which puts them first.
+    /// Place the named commits right after this one, for `--after`. It is a commit of the range
+    /// that is not named itself, or the merge base, which puts them first.
     After(String),
-    /// `--onto <rev>`: every commit of the range is replayed onto this commit, in its order; no
-    /// commit is named.
+    /// Replay the whole range onto this commit, for `--onto`. No commit is named then.
     Onto(String),
 }
 
 /// The arguments of `move-commits`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MoveCommitsArgs {
-    /// The commits named, as revisions; at least one with [`Destination::After`], none with
-    /// [`Destination::Onto`], or the arguments are refused, exit 2, before git runs.
+    /// The commits to move, as revisions. [`Destination::After`] needs at least one, and
+    /// [`Destination::Onto`] takes none.
     pub commits: Vec<String>,
-    /// Where they move.
+    /// Where they go.
     pub destination: Destination,
-    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
-    /// caller gave none.
+    /// The revision given as `--base`. It replaces the base that the project configures.
     pub base: Option<String>,
-    /// Whether to write, `--apply`; the plan alone otherwise.
+    /// Write the result. Without it the command only prints its plan.
     pub apply: bool,
 }
 
-/// The new order of `range`, the commits of the range oldest first, with `moved`, commits of it,
-/// placed right after `after`, a commit of it or `base`, the range's merge base, which puts them
-/// first; the moved commits keep their order in the range. `Err` names a refusal of the plan: a
-/// commit named that is not in the range, a destination that is neither in the range nor its base,
-/// and a destination among the commits named.
+/// The commits of `range`, oldest first, with those of `moved` placed right after `after`. They
+/// keep their order in the range, not the one they were named in. `after` can be `base`, the merge
+/// base, which puts them first. `Err` holds every refusal.
 fn order(
     range: &[ObjectId],
     base: &ObjectId,
@@ -88,7 +80,7 @@ fn order(
     Ok(order)
 }
 
-/// The lines of a plan listing `order`, the commits in their new order, each `moved` one marked.
+/// The lines of the plan for `order`, with each commit of `moved` marked.
 fn listed(order: &[ObjectId], old: &[(ObjectId, CommitObject)], moved: &[ObjectId]) -> Vec<String> {
     order
         .iter()
@@ -107,8 +99,7 @@ fn listed(order: &[ObjectId], old: &[(ObjectId, CommitObject)], moved: &[ObjectI
         .collect()
 }
 
-/// Run `move-commits` in the repository whose top level is `top`, `configured` the manifest's
-/// `[project] base`, with the hook `hook` where one is given.
+/// Run `move-commits`. `configured` is the base from the manifest.
 pub(crate) fn move_commits(
     top: &Path,
     args: &MoveCommitsArgs,
@@ -151,10 +142,10 @@ pub(crate) fn move_commits(
         Destination::After(after) => after_rewrite(top, &range, &old, &ids, &moved, after)?,
         Destination::Onto(onto) => onto_rewrite(top, &ids, onto)?,
     };
-    // `--apply` would change nothing either, so the state of the working tree does not matter, per
-    // `design@cli@exit-code-ladder`. Two cases only look as if nothing had to move, and go on to be
-    // refused. During a rebase HEAD is detached on commits already in place while the branch is not.
-    // In a range with a merge, neighbours in Git's list need not follow each other.
+    // `--apply` would change nothing here, so a dirty tree does not matter, per
+    // `design@cli@exit-code-ladder`. Two cases only look as if nothing had to move, and the replay
+    // refuses them. During a rebase HEAD is detached on commits that are already in place, but the
+    // branch is not. In a range with a merge, neighbours in git's list need not follow each other.
     let (branch, head_ref) = rewrite::head(top)?;
     let on_a_branch = rewrite::head_refusal(branch.as_deref(), head_ref.as_deref()).is_none();
     let linear = old.iter().all(|(_, c)| c.parents().len() == 1);
@@ -168,7 +159,7 @@ pub(crate) fn move_commits(
     replay::run(top, &range, &base_line, &rewrite, args.apply, hook)
 }
 
-/// The rewrite of `--after`: the range replayed onto its merge base in the order [`order`] gives.
+/// The rewrite for `--after`. With refusals it holds the old order, and is not run.
 fn after_rewrite(
     top: &Path,
     range: &Range,
@@ -200,8 +191,7 @@ fn after_rewrite(
     })
 }
 
-/// The rewrite of `--onto`: every commit of the range replayed onto the commit `onto` names, in
-/// its order.
+/// The rewrite for `--onto`.
 fn onto_rewrite(top: &Path, ids: &[ObjectId], onto: &str) -> Result<Rewrite, String> {
     let new_base = rewrite::resolve(top, onto)?;
     Ok(Rewrite {
@@ -226,12 +216,8 @@ mod tests {
         ObjectId::from_hex(&format!("{n:040x}")).expect("an id")
     }
 
-    /// The claim: the commits named move, in their range order, right after the destination, or
-    /// first after the base; each refusal of the plan is named: a commit out of the range, a
-    /// destination named or out of the range. Commits already in place keep the range's order. Mutation
-    /// checked, in `order`: `order.iter().position(|c| c == after).expect("kept") + 1` made
-    /// `order.iter().position(|c| c == after).expect("kept")`, which places the block before the
-    /// destination; caught.
+    /// `d` and `b` are named in that order and land right after `a` as `b`, `d`. Each refusal says
+    /// what is wrong with the request.
     #[test]
     fn the_commits_named_move_after_the_destination_in_their_range_order() {
         let (base, a, b, c, d) = (id(9), id(1), id(2), id(3), id(4));

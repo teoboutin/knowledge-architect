@@ -1,6 +1,4 @@
-//! The worktree operations under `GIT_INDEX_FILE`. A test binary of its own, since the test sets
-//! the variable for its whole process, and a test running beside it in the same process would run
-//! git against the index it names.
+//! One test alone in its program, since it sets `GIT_INDEX_FILE` for the whole process.
 
 use knowledge_architect_git::{
     add_branch_worktree, add_detached_worktree, commit_of, common_dir, git, git_path,
@@ -8,8 +6,9 @@ use knowledge_architect_git::{
     tracked_differs_from_head, unlock_worktree, worktree_clean, worktree_lock_holder,
 };
 
-/// The claim: every worktree operation refuses while `GIT_INDEX_FILE` is set, naming the variable,
-/// and runs nothing: no worktree is added, no lock is written.
+/// In a commit's hook, each of these would act on the index of that commit. Add a new operation on
+/// worktrees by hand, since nothing finds one that is missing here. `untracked_entries`,
+/// `hidden_files` and the functions of `path@git@src/worktree/slot.rs` refuse too and are missing.
 #[test]
 fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing() {
     let scratch =
@@ -36,7 +35,6 @@ fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing
     std::fs::write(slot.join("stray.txt"), "untracked\n").expect("an untracked file");
     let other = repo.join(".git").join("klarch").join("worktrees").join("2");
 
-    // The one test of this binary, so no other thread runs git while the variable is set.
     std::env::set_var("GIT_INDEX_FILE", repo.join(".git").join("index"));
 
     let refused = |what: &str, e: std::io::Error| {

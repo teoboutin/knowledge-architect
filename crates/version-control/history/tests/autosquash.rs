@@ -1,14 +1,13 @@
-//! `squash-scattered --fixups` against git's own autosquash, `git rebase -i --autosquash` with the
-//! editors set to `true`, over one history per row of the mapping table of `--fixups`: the
-//! measurement of git's convention on the git of the machine that runs it. A test binary of its
-//! own, since the test sets the editor variables for its whole process.
+//! `squash-scattered --fixups` beside git's own `git rebase -i --autosquash`, one history for each
+//! rule. It shows what the installed git does, so run it when git changes. Keep a single test in
+//! this file, since it sets variables for the whole process.
 
 use knowledge_architect_git::{self as git, ObjectId};
 use knowledge_architect_history::{run, Command, Selection, SquashScatteredArgs};
 use std::path::Path;
 use std::process::ExitCode;
 
-/// A repository on `feature`, its identity, signing, hooks and line endings pinned, removed when
+/// A repository on `feature` that the settings of the machine cannot change. It is removed when
 /// dropped.
 fn repository(tag: &str) -> tempfile::TempDir {
     let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-autosquash-{tag}-"))
@@ -34,7 +33,7 @@ fn git_in(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out).trim().to_string()
 }
 
-/// A commit of a file of its own, `message` kept byte for byte; its id.
+/// Commit a new file with `message` unchanged, and return the id.
 fn commit(repo: &Path, file: &str, message: &str) -> ObjectId {
     std::fs::write(repo.join(file), format!("{file}\n")).expect("a file");
     git::git(repo).args(["add", "-A"]).output().expect("staged");
@@ -45,7 +44,7 @@ fn commit(repo: &Path, file: &str, message: &str) -> ObjectId {
     ObjectId::from_hex(&git_in(repo, &["rev-parse", "HEAD"])).expect("an id")
 }
 
-/// Each commit of `base..<tip>`, oldest first: its tree and its raw message.
+/// The tree and the stored message of each commit of `base..<tip>`, oldest first.
 fn commits(repo: &Path, tip: &str) -> Vec<(String, String)> {
     let ids = git_in(repo, &["rev-list", "--reverse", &format!("base..{tip}")]);
     ids.lines()
@@ -62,17 +61,16 @@ fn commits(repo: &Path, tip: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-/// What one side gave: the commits of its new range, or a refusal.
+/// What git or `--fixups` made of the range.
 #[derive(Debug, PartialEq, Eq)]
 enum Outcome {
     Commits(Vec<(String, String)>),
     Refused,
 }
 
-/// A history of one commit per message, each writing a file of its own, then git's autosquash
-/// on a branch of its own, `scripted`, then `--fixups --apply` on `feature`. A message may name
-/// the id of an earlier commit as `{<index>}`, replaced by its first seven digits, or as
-/// `[<index>]`, replaced by its first three.
+/// Commit one file for each message, then run git's autosquash on a copy of the branch and
+/// `--fixups` on `feature`. Returns the range before, git's result and ours. In a message, `{0}`
+/// stands for the first seven digits of the id of commit 0, and `[0]` for the first three.
 fn row(tag: &str, messages: &[&str]) -> (Vec<(String, String)>, Outcome, Outcome) {
     let scratch = repository(tag);
     let repo = scratch.path();
@@ -119,7 +117,7 @@ fn row(tag: &str, messages: &[&str]) -> (Vec<(String, String)>, Outcome, Outcome
     (original, scripted, replayed)
 }
 
-/// The rows where `--fixups` gives what git gives.
+/// The commits of a row where git and `--fixups` must agree.
 fn same(tag: &str, messages: &[&str]) -> Vec<(String, String)> {
     let (_, scripted, replayed) = row(tag, messages);
     assert_eq!(replayed, scripted, "{tag}: `--fixups` and git's autosquash");
@@ -129,51 +127,39 @@ fn same(tag: &str, messages: &[&str]) -> Vec<(String, String)> {
     }
 }
 
-/// The messages of `commits`.
 fn messages(commits: &[(String, String)]) -> Vec<&str> {
     commits.iter().map(|(_, m)| m.as_str()).collect()
 }
 
-/// The claim (C9 for the mapping table of `--fixups`): on the git that runs the test, git's
-/// autosquash, run as `git rebase -i --autosquash` with both editors `true`, gives each row's
-/// outcome, and `--fixups` gives the same trees and messages byte for byte, but in two kinds of
-/// rows: a `squash!` body that git's cleanup changes, its lines opening with `#` or the white space
-/// ending a line, which `--fixups` keeps, and a fixup with no target before it, which git leaves
-/// unfolded and `--fixups` refuses. Run it with
-/// `cargo test -p knowledge-architect-history --test autosquash` to take the measurement again.
-/// Mutations checked, in `path@history@src/squash_scattered.rs`, each caught: in `fixups`,
-/// `Kind::Amend if !squashed[target] =>` made `Kind::Amend if true =>`,
-/// `let target = into[found].unwrap_or(found);` made `let target = found;`, and
-/// `&& wanted.len() >= 4` made `&& wanted.len() >= 1`; in `body`, the test of a blank line made
-/// `if true {`; in `subject`, the paragraph's lines joined made its first line alone; in the
-/// closure `appended`, `if added.is_empty() {` made `if false {`.
+/// Trees and messages come out as git leaves them, except in two cases. `--fixups` keeps the lines
+/// of a `squash!` body that git's clean-up removes or trims. It also refuses a fixup without an
+/// earlier target, which git leaves in the branch without a word.
 #[test]
 fn fixups_give_what_git_s_autosquash_gives_row_by_row() {
-    // The one test of this binary, so no other thread runs git while the variables are set.
+    // No other thread runs git meanwhile, since this is the only test of the file.
     std::env::set_var("GIT_EDITOR", "true");
     std::env::set_var("GIT_SEQUENCE_EDITOR", "true");
 
-    // fixup!: the target keeps its message.
+    // The target of a `fixup!` keeps its message.
     let c = same("fixup", &["T\n\nbody\n", "fixup! T\n"]);
     assert_eq!(messages(&c), ["T\n\nbody\n"]);
 
-    // amend!: the body after the first line and the blank line that follows it, `#` lines kept.
+    // An `amend!` replaces the message, and its lines with `#` stay.
     let c = same("amend", &["T\n", "amend! T\n\nNew\n\n# kept\n"]);
     assert_eq!(messages(&c), ["New\n\n# kept\n"]);
 
-    // squash!: the target's message, a blank line, then the body.
+    // The body of a `squash!` is added after a blank line.
     let c = same("squash", &["T\n", "squash! T\n\nmore\n"]);
     assert_eq!(messages(&c), ["T\n\nmore\n"]);
 
-    // squash! with an empty body, before a fixup: nothing appended.
+    // An empty body adds nothing, not even the blank line.
     let c = same(
         "squash-empty",
         &["T\n\nb\n", "squash! T\n", "squash! T\n\n\n", "fixup! T\n"],
     );
     assert_eq!(messages(&c), ["T\n\nb\n"]);
 
-    // squash! with a `#` line, or with white space ending a line: git's cleanup removes it,
-    // `--fixups` keeps it.
+    // Git's clean-up removes a line with `#` and white space at the end of a line. We keep both.
     for (tag, body, git_message, ours_message) in [
         (
             "squash-hash",
@@ -193,30 +179,30 @@ fn fixups_give_what_git_s_autosquash_gives_row_by_row() {
         assert_eq!(git_side[0].0, ours[0].0, "{tag}: the trees");
     }
 
-    // Nested prefixes: as the outermost, into the target.
+    // Of several prefixes the first counts.
     let c = same("nested", &["T\n", "fixup! amend! squash! T\n\nNew\n"]);
     assert_eq!(messages(&c), ["T\n"]);
 
-    // A commit id's prefix names its commit.
+    // A fixup can name its target by the beginning of an id.
     let c = same("id", &["T\n", "Other\n", "fixup! {0}\n"]);
     assert_eq!(messages(&c), ["T\n", "Other\n"]);
 
-    // A subject that is the beginning of another's: into the first commit it begins.
+    // It can also name it by the beginning of a subject.
     let c = same("prefix", &["Add the parser\n", "fixup! Add the\n"]);
     assert_eq!(messages(&c), ["Add the parser\n"]);
 
-    // Several matches: into the first in range order.
+    // The oldest match wins.
     let c = same("several", &["T\n", "T\n\nsecond\n", "fixup! T\n"]);
     assert_eq!(messages(&c), ["T\n", "T\n\nsecond\n"]);
 
-    // A fixup then a squash of one target, and another subject left as it is.
+    // Two commits go into one target, and a commit that is no target stays as it is.
     let c = same(
         "chain",
         &["T\n", "Other\n", "fixup! T\n", "squash! T\n\nb\n"],
     );
     assert_eq!(messages(&c), ["T\n\nb\n", "Other\n"]);
 
-    // An `amend!` after a `squash!` of its target is appended, as the `squash!` is.
+    // After a `squash!` an `amend!` adds to the message and does not replace it.
     let c = same(
         "amend-after-squash",
         &[
@@ -227,26 +213,26 @@ fn fixups_give_what_git_s_autosquash_gives_row_by_row() {
     );
     assert_eq!(messages(&c), ["T\n\nbody\n\nS body\n\nA body\n"]);
 
-    // Every blank line after an `amend!` subject is skipped.
+    // Every blank line below the subject is skipped.
     let c = same("amend-blank-lines", &["T\n", "amend! T\n\n\nA body\n"]);
     assert_eq!(messages(&c), ["A body\n"]);
 
-    // The subject is the first paragraph, its lines joined by one space.
+    // The subject is the whole first paragraph, so `X` names the second commit.
     let c = same(
         "paragraph",
         &["X\ncontinued\n\nb\n", "X\n\nc\n", "fixup! X\n"],
     );
     assert_eq!(messages(&c), ["X\ncontinued\n\nb\n", "X\n\nc\n"]);
 
-    // A fixup naming a fixup by its id folds into that fixup's target.
+    // A fixup of a fixup goes into the target of the first one.
     let c = same(
         "fixup-of-fixup",
         &["T\n", "Other\n", "fixup! T\n", "fixup! {2}\n"],
     );
     assert_eq!(messages(&c), ["T\n", "Other\n"]);
 
-    // A target after the fixup, no target, a subject paragraph of two lines that names none, and
-    // an id of three digits, below git's four: git leaves the range as it was; `--fixups` refuses.
+    // None of these has a target. It comes later, does not exist, has another subject paragraph, or
+    // is named by three digits where git wants four.
     for (tag, messages) in [
         ("after", &["fixup! T\n", "T\n"][..]),
         ("none", &["T\n", "fixup! U\n"][..]),

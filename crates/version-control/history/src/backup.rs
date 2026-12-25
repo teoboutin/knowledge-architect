@@ -1,29 +1,26 @@
-//! The backup ref every rewrite keeps the old head in, and the move of the branch that follows it,
-//! shared by every rewriting command, per `design@history@old-head-kept`.
+//! The backup ref that a rewrite leaves at the old head, the move of the branch after it, and the
+//! commands it prints to go back. See `design@history@old-head-kept`.
 //!
-//! The ref is `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, created before the
-//! branch moves, and a name that exists takes the suffix `-<n>`, n from 2, by `git`'s create that
-//! never overwrites. The branch then moves by compare-and-swap from the old head, so a branch that
-//! moved meanwhile is reported, never forced.
+//! Take care with `old` and `new`. They have one type, so swapped arguments compile. Git then
+//! refuses the move or the printed command.
 
 use crate::utc;
 use knowledge_architect_git::{self as git, ObjectId};
 use std::path::Path;
 
-/// The part of a ref's name under which every backup ref lies.
+/// Every backup ref lies under this.
 pub(crate) const PREFIX: &str = "refs/klarch-history/";
 
-/// The name a backup ref of `command` for the branch `branch`, a full name such as
-/// `refs/heads/feature/x`, takes at `secs` since the Unix epoch, before any suffix: the branch is
-/// named without `refs/heads/`, so `feature/x` nests as git nests its branches.
+/// The name of a backup ref that `command` makes for `branch` at `secs` since the Unix epoch.
+/// `branch` is a full name such as `refs/heads/feature/x`. A taken name later gets a suffix `-2`,
+/// `-3` and so on. [`created`] reads the time back, so change the two together.
 pub(crate) fn name(command: &str, branch: &str, secs: u64) -> String {
     let short = branch.strip_prefix("refs/heads/").unwrap_or(branch);
     format!("{PREFIX}{command}/{short}/{}", utc::stamp(secs))
 }
 
-/// The seconds since the Unix epoch at which the backup ref `name` was created, read from the
-/// stamp its last segment carries, a `-<n>` suffix allowed; `None` for a name that carries none,
-/// such as a ref made by hand under the prefix.
+/// When the backup ref `name` was made, in seconds since the Unix epoch. `None` where the name ends
+/// in no time, as for a ref that someone made by hand.
 pub(crate) fn created(name: &str) -> Option<u64> {
     let last = name.rsplit('/').next()?;
     let stamp = match last.split_once('-') {
@@ -34,30 +31,28 @@ pub(crate) fn created(name: &str) -> Option<u64> {
     utc::parse_stamp(stamp)
 }
 
-/// How the move of a branch after its backup ended.
+/// What became of the branch once the backup ref was there.
 #[derive(Debug)]
 pub(crate) enum Moved {
-    /// The backup ref was created and the branch moved.
+    /// The branch moved.
     Done {
-        /// The backup ref's name, its suffix included.
+        /// The name of the backup ref, with its suffix.
         backup: String,
     },
-    /// The backup ref was created, and git refused to move the branch, as for a branch that moved
-    /// meanwhile, with git's reason: exit 1, the backup ref left and named.
+    /// Git refused, for instance because someone else moved the branch. The backup ref stays.
     NotMoved {
-        /// The backup ref's name.
+        /// The name of the backup ref, with its suffix.
         backup: String,
-        /// git's reason.
+        /// What git said.
         reason: String,
     },
 }
 
-/// Keep `old`, the branch's head, in a backup ref of `command`, then move `branch` from `old` to
-/// `new` by compare-and-swap.
+/// Create a backup ref at `old`, then move `branch` from `old` to `new` if it is still at `old`.
 ///
 /// # Errors
 ///
-/// git fails to create the backup ref, with git's reason: no ref was created or moved, exit 2.
+/// Git cannot create the backup ref. Then no ref was created or moved.
 pub(crate) fn keep_and_move(
     top: &Path,
     command: &str,
@@ -78,10 +73,9 @@ pub(crate) fn keep_and_move(
     })
 }
 
-/// The command that undoes the move of `branch` from `old` to `new`: the compare-and-swap back,
-/// which a later move of the branch makes fail rather than lose. Never `git reset --hard`, which
-/// would destroy the uncommitted work a reword admits. Each argument is [`quoted`] for a POSIX
-/// shell, so a branch whose name holds `;` or `$(` runs no other command where the line is pasted.
+/// The command that moves `branch` back from `new` to `old`. Git refuses it once the branch has
+/// moved on, so it cannot lose a newer commit. `git reset --hard` would, and with it the
+/// uncommitted work that `reword` allows.
 pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
     format!(
         "git update-ref {} {} {}",
@@ -91,8 +85,7 @@ pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
     )
 }
 
-/// The command that drops `backup`, which holds `old`. It is plain git like the undo, since a project
-/// can run this tool under a name of its own, and it refuses where the ref holds something else.
+/// The command that drops `backup`. Git refuses it if the ref no longer holds `old`.
 pub(crate) fn drop_command(backup: &str, old: &ObjectId) -> String {
     format!(
         "git update-ref --no-deref -d {} {}",
@@ -101,12 +94,12 @@ pub(crate) fn drop_command(backup: &str, old: &ObjectId) -> String {
     )
 }
 
-/// The command that brings the index and the working tree back from the tree of `new` to the tree
-/// of `old`, after [`undo`] moved the branch back: a refresh of the index, so a file written again
-/// with the same bytes is no obstacle, then `git read-tree -u -m`, which refuses where a tracked
-/// file it would write no longer holds `new`'s content in the index or the working tree, so such a
-/// change made since is reported rather than lost; it overwrites an ignored file at a path `old`
-/// tracks. Never `git reset --hard`, which would lose such a change.
+/// The command that brings the index and the files back from `new` to `old`, for after [`undo`].
+///
+/// Git refuses it if a tracked file that it would write was edited since. It overwrites an ignored
+/// file, per `issue@history@the-printed-undo-overwrites-an-ignored-file`. Without the refresh, git
+/// would also refuse where a tool wrote a file again with the same bytes. `-q` makes the refresh
+/// go on past a real edit, which `read-tree` then judges.
 pub(crate) fn undo_worktree(old: &ObjectId, new: &ObjectId) -> String {
     format!(
         "git update-index -q --refresh && git read-tree -u -m {} {}",
@@ -115,17 +108,15 @@ pub(crate) fn undo_worktree(old: &ObjectId, new: &ObjectId) -> String {
     )
 }
 
-/// The whole undo of a rewrite that changed files, as one command line. The second half runs only
-/// where the first succeeded. Otherwise it would stage a reversal of commits made since.
+/// The way back from a rewrite that changed files, as one command line. The second half must run
+/// only if the first succeeded. Otherwise it would stage a reversal of commits made since.
 pub(crate) fn undo_with_files(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
     format!("{} && {}", undo(branch, old, new), undo_worktree(old, new))
 }
 
-/// `word` as one word of a POSIX shell's command line: as it is where every byte is an ASCII
-/// letter, a digit or one of `_-./:@%+,=`, which no shell reads specially inside a word that does
-/// not open the line, and otherwise between single quotes, each single quote it holds written
-/// `'\''`, since nothing is special between single quotes but the quote that ends them. An empty
-/// word is `''`.
+/// `word` for a command line that someone pastes into a POSIX shell. Without quotes, a branch name
+/// that holds `;` or `$(` would run something else. Do not use it for the first word of a line,
+/// where a bare `=` makes an assignment.
 pub(crate) fn quoted(word: &str) -> String {
     let plain = !word.is_empty()
         && word
@@ -142,8 +133,9 @@ pub(crate) fn quoted(word: &str) -> String {
 mod tests {
     use super::*;
 
-    /// The printed undo, run after someone committed again, changes neither the branch nor a file.
-    /// Run in time, it restores both, even where a file was written again with the same bytes.
+    /// Someone runs the printed line after committing again. Neither the branch nor a file may
+    /// change. Run in time it restores both, even where a file was written again with the same
+    /// bytes.
     #[test]
     fn the_undo_leaves_newer_work_alone_and_passes_a_rewritten_file() {
         let scratch = tempfile::TempDir::with_prefix("klarch-history-undo-").expect("a directory");
@@ -170,7 +162,7 @@ mod tests {
             ObjectId::from_hex(&git_in(&["rev-parse", "HEAD"])).unwrap()
         };
         let (old, new) = (commit("a.md", "old\n"), commit("a.md", "new\n"));
-        // It touches another file, so only the first half of the line can refuse.
+        // It touches another file, so `read-tree` would accept it. Only the move can refuse.
         let newer = commit("b.md", "newer\n");
         let line = undo_with_files("refs/heads/main", &old, &new);
         let run = || {
@@ -198,12 +190,8 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "old\n");
     }
 
-    /// The claim: a word of the safe bytes is printed as it is; any other is single-quoted, a
-    /// single quote it holds closed, escaped and reopened, so `sh` reads each back as the one
-    /// word it was. Mutations checked, in `quoted`: `b"_-./:@%+,=".contains(&b)` made
-    /// `b"_-./:@%+,=;$()".contains(&b)`, which leaves `;`, `$` and the parentheses bare; and
-    /// `word.replace('\'', "'\\''")` made `word.to_string()`, which ends the quoting at the name's
-    /// quote; each caught.
+    /// A branch name can hold characters that a shell acts on, and a quote that would end the
+    /// quoting early. On Unix the shell itself reads each word back.
     #[test]
     fn a_printed_word_is_quoted_where_a_shell_would_split_or_expand_it() {
         assert_eq!(
@@ -227,12 +215,8 @@ mod tests {
         }
     }
 
-    /// The claim (C4, its name): a backup ref is named under the prefix by its command, its branch
-    /// without `refs/heads/`, and its UTC stamp; its creation time reads back from the stamp, a
-    /// `-<n>` suffix included, and a name with no stamp reads as none. Mutations checked, in
-    /// `name`: `strip_prefix("refs/heads/")` made
-    /// `strip_prefix("refs/")`; in `created`: `Some(_) => return None,` made
-    /// `Some((stamp, _)) => stamp,`; each caught.
+    /// The listing and `--older-than` read the age out of the name, with or without a suffix. A
+    /// name they cannot read must have no age, or a ref made by hand could be dropped by age.
     #[test]
     fn a_backup_ref_is_named_by_command_branch_and_stamp() {
         let secs = 1_796_481_002;

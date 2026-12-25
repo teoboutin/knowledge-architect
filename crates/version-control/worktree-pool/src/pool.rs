@@ -1,5 +1,10 @@
-//! One pool per clone. Git's common directory holds lease metadata and the
-//! principal checkout holds the working files. See `design@worktree-pool@pool-location`.
+//! Where everything of the pool lies, which slots are ours, and the files that say who used what.
+//! The places and their reasons are in `design@worktree-pool@pool-location`.
+//!
+//! The records under `<common>/klarch` outlive a program, so another version may read them. Write a
+//! new field in `to_json`, which the compiler does not ask for, and make it optional in
+//! `from_json`. If it is required, a slot or a take from before the update counts as one without a
+//! record, and `prune` leaves it.
 
 use crate::lease::{Holder, Lease};
 use knowledge_architect_git::{common_dir, registered_worktrees, worktree_lock_holder};
@@ -7,13 +12,14 @@ use serde_json::{json, Value};
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// The registered slots of a pool, in ascending order.
+/// The slots that Git has registered, each list in ascending order.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct Slots {
-    /// The slots a take can consider and a prune can judge.
+    /// Detached checkouts at their places. A take still asks [`crate::unrecorded::verify_slot`]
+    /// whether the pool made one.
     pub(crate) usable: Vec<u32>,
-    /// Each slot in an unexpected state, with what is wrong. Its lease can still be read and ended.
-    /// Nothing resets or removes it.
+    /// Slots with something wrong, and what it is. Nothing resets or removes them. A lease on one
+    /// can still be ended, unless its directory is gone.
     pub(crate) unusable: Vec<(u32, String)>,
 }
 
@@ -26,19 +32,23 @@ impl Slots {
     }
 }
 
-/// The pool of the clone a project's root lies in.
+/// The pool of one clone, the same from every worktree of it.
 pub(crate) struct Pool {
-    /// The project's root, where git is asked.
+    /// The project's root as the caller gave it. Git runs there.
     pub(crate) root: PathBuf,
     /// `<common>/klarch`.
     pub(crate) dir: PathBuf,
+    /// The clone's first checkout, whichever one the command runs in.
     principal: PathBuf,
-    /// The directory `path@agent-config@worktrees/` of the principal checkout.
+    /// The pool's directory, `path@agent-config@worktrees/` in the principal checkout.
     pub(crate) working: PathBuf,
 }
 
 impl Pool {
-    /// The pool of the clone `root` lies in; nothing is written.
+    /// Find the pool of the clone that `root` lies in. It writes nothing.
+    ///
+    /// It refuses if one of the pool's own directories or records is a link, since we write and
+    /// delete through them. Add a new directory of the pool to the list here.
     pub(crate) fn open(root: &Path) -> Result<Pool, String> {
         let common = common_dir(root).map_err(|e| {
             format!(
@@ -77,6 +87,10 @@ impl Pool {
         })
     }
 
+    /// Refuse unless the principal checkout ignores the pool and tracks nothing in it. Call it
+    /// before the first write of a command that puts files there.
+    ///
+    /// `klarch init` writes the same rule, from `path@cli@src/create/setup.rs`. Change both.
     pub(crate) fn require_allocation(&self) -> Result<(), String> {
         const RULE: &str = "/.knowledge-architect/worktrees/";
         let root = &self.principal;
@@ -91,6 +105,8 @@ impl Pool {
         self.require_untracked()
     }
 
+    /// Refuse if the principal checkout tracks a file in the pool. Such a file is the project's,
+    /// and a reset or a prune would delete it.
     pub(crate) fn require_untracked(&self) -> Result<(), String> {
         if let Some(path) = knowledge_architect_git::indexed_under(
             &self.principal,
@@ -106,9 +122,9 @@ impl Pool {
         Ok(())
     }
 
-    /// Mark the worktree of slot `n` as made by the pool. The marker goes away with this
-    /// particular worktree's private Git directory, so a checkout someone puts at the same path
-    /// is never taken for a slot.
+    /// Mark the worktree of slot `n` as made by the pool. The mark lies in the worktree's private
+    /// Git directory and goes away with it, so a checkout that someone puts at the same path later
+    /// is not taken for a slot.
     pub(crate) fn mark_slot(&self, n: u32) -> Result<(), String> {
         let marker = slot_marker(&self.slot_path(n), n)?;
         std::fs::File::create_new(&marker)
@@ -116,6 +132,7 @@ impl Pool {
             .map_err(|e| format!("cannot mark slot {n} at {}: {e}", marker.display()))
     }
 
+    /// Refuse unless [`Pool::mark_slot`] has marked the worktree at `path` as slot `n`.
     pub(crate) fn verify_owner(&self, path: &Path, n: u32) -> Result<(), String> {
         if unredirected(&slot_marker(path, n)?)?.is_some_and(|meta| meta.is_file()) {
             Ok(())
@@ -131,7 +148,7 @@ impl Pool {
         self.working.join("slots")
     }
 
-    /// Feature worktrees live separately from numbered slots.
+    /// The directory of the feature worktrees.
     pub(crate) fn features(&self) -> PathBuf {
         self.working.join("features")
     }
@@ -156,15 +173,17 @@ impl Pool {
         self.scratch_root().join(take)
     }
 
-    /// Visit only registered detached slots. A concurrent creator can hold a
-    /// directory before Git registers it. Its number stays occupied on disk.
-    ///
-    /// One slot in an unexpected state leaves the others usable, per
+    /// The slots that Git has registered. One with something wrong leaves the others usable, per
     /// `design@worktree-pool@take-resets-slot`.
+    ///
+    /// A directory that Git does not list is left out, and still keeps its number from being used.
+    /// A take that is making a slot has one for a moment. A free slot whose directory is gone is
+    /// left out as well, and a take can make it again under its number.
     pub(crate) fn slots(&self) -> Result<Slots, String> {
         let mut slots = Slots::default();
-        // A take can finish between opening the pool and reading its take record.
-        // Discover registrations after that read before deciding to delete scratch.
+        // Ask Git at each call. If `open` kept the list, a prune would not see the slots of a take
+        // that began after it opened the pool, and could delete the scratch directories of its
+        // agents.
         let registry =
             registered_worktrees(&self.root).map_err(|e| format!("cannot list worktrees: {e}"))?;
         for row in &registry.linked {
@@ -179,6 +198,7 @@ impl Pool {
             else {
                 continue;
             };
+            // `01` is a number too, but not a name that the pool gives.
             if n == 0 || row.path.file_name() != Some(n.to_string().as_ref()) {
                 continue;
             }
@@ -194,8 +214,8 @@ impl Pool {
                     return Ok(false);
                 }
                 if let Some(branch) = &row.branch {
-                    // Whoever reads this may be another agent. Detaching a slot under its holder
-                    // would send the holder's next commit to no branch.
+                    // Another agent may read this. If it detached a slot that someone holds, the
+                    // holder's next commit would be on no branch.
                     let advice = if matches!(self.lease(n), Ok(None)) {
                         "`git switch --detach` there makes it usable again. The branch stays, and \
                          the next take discards what is not committed"
@@ -226,9 +246,8 @@ impl Pool {
         Ok(slots)
     }
 
-    /// The ids of every take the pool holds a scratch directory or a record of, ascending. A
-    /// directory in the scratch root whose name is no take id is someone else's and left out.
-    /// `prune` deletes only what a record describes.
+    /// The ids of all takes that have a scratch directory or a record, in ascending order. An entry
+    /// with another name in the scratch directory is someone's own and is left out.
     pub(crate) fn takes(&self) -> Result<Vec<String>, String> {
         let mut takes = read_names(&self.scratch_root())?;
         takes.extend(read_names(&self.dir.join("takes"))?);
@@ -238,7 +257,7 @@ impl Pool {
         Ok(takes)
     }
 
-    /// The lease of slot `n`, read from git's lock file of the slot.
+    /// The lease on slot `n`, or `None` if it is free.
     pub(crate) fn lease(&self, n: u32) -> Result<Option<Lease>, String> {
         let text = worktree_lock_holder(&self.slot_path(n))
             .map_err(|e| format!("cannot read the lease of slot {n}: {e}"))?;
@@ -248,7 +267,7 @@ impl Pool {
         }))
     }
 
-    /// The state of slot `n`; `None` where the file is missing or cannot be read as one.
+    /// What we know of the use of slot `n`. `None` if the file is missing or cannot be read.
     pub(crate) fn state(&self, n: u32) -> Option<SlotState> {
         SlotState::from_json(&read_json(&self.state_path(n))?)
     }
@@ -261,7 +280,7 @@ impl Pool {
         remove_file(&self.state_path(n))
     }
 
-    /// The record of take `take`; `None` where the file is missing or cannot be read as one.
+    /// The record of `take`. `None` if the file is missing or cannot be read.
     pub(crate) fn take_record(&self, take: &str) -> Option<TakeRecord> {
         crate::parse_take_id(take).ok()?;
         TakeRecord::from_json(&read_json(&self.take_path(take))?)
@@ -275,8 +294,8 @@ impl Pool {
         remove_file(&self.take_path(take))
     }
 
-    /// Whether any slot's lease is held by take `take`. A slot whose lease cannot be read counts
-    /// as held, so that a caller that deletes on the answer deletes nothing it cannot judge.
+    /// Whether `take` still holds a slot. A lease that cannot be read counts as one of its own,
+    /// since `prune` deletes the scratch directory of a take that holds none.
     pub(crate) fn take_holds_a_lease(&self, take: &str) -> Result<bool, String> {
         Ok(self.slots_hold_lease(&self.slots()?.numbers(), take))
     }
@@ -297,7 +316,8 @@ fn slot_marker(path: &Path, n: u32) -> Result<PathBuf, String> {
     knowledge_architect_git::git_path(path, &format!("klarch-slot-{n}")).map_err(|e| e.to_string())
 }
 
-/// A missing directory can be created. Never follow a redirected working root.
+/// Whether there is a directory at `path`. `false` means that nothing is there. Anything else is
+/// refused, a link included, so that we never write or delete behind one.
 pub(crate) fn plain_directory(path: &Path) -> Result<bool, String> {
     match unredirected(path)? {
         None => Ok(false),
@@ -306,6 +326,9 @@ pub(crate) fn plain_directory(path: &Path) -> Result<bool, String> {
     }
 }
 
+/// What is at `path`, or `None` for nothing. A link is refused, and on Windows every other reparse
+/// point. No test runs the code for Windows, per
+/// `issue@worktree-pool@the-guard-on-redirected-directories-was-never-run-on-windows`.
 fn unredirected(path: &Path) -> Result<Option<std::fs::Metadata>, String> {
     let metadata = match path.symlink_metadata() {
         Ok(metadata) => metadata,
@@ -329,7 +352,8 @@ fn unredirected(path: &Path) -> Result<Option<std::fs::Metadata>, String> {
     Ok(Some(metadata))
 }
 
-/// The names of the entries of `dir`, none where it does not exist.
+/// The names in `dir`, or none if it does not exist. A name that is not UTF-8 is left out, since
+/// nothing of the pool has one.
 fn read_names(dir: &Path) -> Result<Vec<String>, String> {
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
@@ -371,8 +395,8 @@ fn remove_file(path: &Path) -> Result<(), String> {
     }
 }
 
-/// The pool's own state of one slot: its last take id, and the times of its last take and
-/// its last release, in seconds since the Unix epoch.
+/// The last use of a slot. Times are in seconds since the Unix epoch. Before you add a field, read
+/// the introduction of this file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SlotState {
     pub(crate) take: String,
@@ -381,7 +405,7 @@ pub(crate) struct SlotState {
 }
 
 impl SlotState {
-    /// The slot's last use: the later of its two times.
+    /// When a take last leased the slot or a release freed it, whichever is later.
     pub(crate) fn last_use(&self) -> u64 {
         self.released.map_or(self.taken, |r| r.max(self.taken))
     }
@@ -403,8 +427,9 @@ impl SlotState {
     }
 }
 
-/// The record of one take: its time, its commit, each agent with its slot, and the
-/// time `release` ended its last lease, in seconds since the Unix epoch.
+/// What a take was given, and since when it holds nothing. `released` is the time when its last
+/// lease ended. Times are in seconds since the Unix epoch. Before you add a field, read the
+/// introduction of this file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct TakeRecord {
     pub(crate) time: u64,
@@ -414,8 +439,7 @@ pub(crate) struct TakeRecord {
 }
 
 impl TakeRecord {
-    /// The time a take directory's age counts from: the end of its last lease, or the take's own
-    /// time where no release was written.
+    /// When the last lease of the take ended, or when the take was made if that is not recorded.
     pub(crate) fn last_use(&self) -> u64 {
         self.released.map_or(self.time, |r| r.max(self.time))
     }
@@ -454,9 +478,9 @@ impl TakeRecord {
 mod tests {
     use super::*;
 
-    /// One checkout can take a slot and another list and release it. The scratch
-    /// directory still belongs to the take after release.
-    /// Mutation caught by deriving the working paths from the caller’s root.
+    /// A session in a feature worktree takes a slot, and another in the principal checkout lists
+    /// and releases it. If the paths came from the directory a command runs in, each would have a
+    /// pool.
     #[test]
     fn linked_take_and_principal_release_share_the_pool() {
         use crate::list::listing;
@@ -504,9 +528,8 @@ mod tests {
         assert!(taken.slots[0].scratch.is_dir());
     }
 
-    /// A prune that opened the pool before a new take must see the lease
-    /// before it removes the take's scratch. The fixture failed with the registry
-    /// cached at open. Mutation caught by passing no slots to `slots_hold_lease`.
+    /// A prune has opened the pool when a take begins. It must still see the new lease. Otherwise
+    /// it deletes the scratch directory of an agent at work.
     #[test]
     fn a_later_take_keeps_its_scratch() {
         use crate::test_support::{Repo, NOW};
@@ -517,10 +540,8 @@ mod tests {
         assert!(pool.take_holds_a_lease(&taken.take).unwrap());
     }
 
-    /// The claim: a slot whose lease cannot be read counts as held by any take, so `prune`, which
-    /// deletes a take directory on the answer, deletes none it cannot judge. The lease is made
-    /// unreadable as a directory where its file goes. Mutation checked, in `slots_hold_lease`:
-    /// `Err(_) => return true,` made `Err(_) => {}`; caught.
+    /// `prune` asks this before it deletes a scratch directory. A directory in place of the lock
+    /// file makes the lease unreadable.
     #[test]
     fn a_lease_that_cannot_be_read_counts_as_held() {
         let repo = crate::test_support::Repo::new("unreadable-lease");
@@ -535,8 +556,7 @@ mod tests {
         assert_ne!(pool.take_holds_a_lease("19700101-000000").ok(), Some(false));
     }
 
-    /// Mutation caught in `Pool::slots` by ignoring `row.branch.is_some()`.
-    /// A checkout on a branch must never be treated as a reusable detached slot.
+    /// Someone put a worktree on a branch where slot 1 would go. No take may reset it.
     #[test]
     fn branch_in_slot_directory_is_left_alone() {
         use crate::test_support::{Repo, NOW};
@@ -556,9 +576,8 @@ mod tests {
         );
     }
 
-    /// An agent switches its slot to a branch. That once stopped every verb for every other agent.
-    /// The slot is reported, its lease still ends, prune leaves it alone, and it serves again once
-    /// it is detached.
+    /// An agent switches its slot to a branch. The other slots still work, the lease can be ended,
+    /// and `prune` leaves the slot alone. It can be taken again once it is detached.
     #[test]
     fn a_slot_switched_to_a_branch_stops_no_other_slot() {
         use crate::test_support::{slot_numbers, Repo, NOW};
@@ -616,8 +635,8 @@ mod tests {
         assert_eq!(slot_numbers(&repo.take(&["d"], NOW + 20).unwrap()), [1]);
     }
 
-    /// Someone deletes a leased slot's directory to free disk space. Other takes still work and
-    /// end, `list` shows it, and the refusal to end its own lease says how to make git forget it.
+    /// Someone deletes the directory of a leased slot to free disk space. Other takes still work
+    /// and end. The refusal to release this one says how to make Git forget it.
     #[test]
     fn a_leased_slot_whose_directory_is_gone_says_how_to_forget_it() {
         use crate::release::{release_leases, ReleaseArgs};
@@ -653,8 +672,9 @@ mod tests {
         );
     }
 
-    /// Someone keeps a directory of their own in the scratch root. No verb stops at it and prune
-    /// leaves it, also when its name looks like a take that has no record.
+    /// Someone keeps directories of their own in the scratch directory. Nothing refuses because of
+    /// them, and `prune` leaves them, even one whose name is a take id, since no record goes with
+    /// it.
     #[test]
     fn what_the_pool_did_not_make_in_scratch_is_left_alone() {
         use crate::test_support::{Repo, NOW};
@@ -674,8 +694,8 @@ mod tests {
         assert!(strays.iter().all(|stray| stray.is_dir()));
     }
 
-    /// Mutation caught by dropping the plain directory check in `Pool::open`.
-    /// The pool must refuse a redirected scratch root before allocating a take.
+    /// The scratch directory is a link. A take that followed it would write into a stranger's
+    /// directory.
     #[cfg(unix)]
     #[test]
     fn redirected_scratch_is_not_used() {
@@ -691,8 +711,8 @@ mod tests {
         assert!(dir_names(outside.path()).is_empty());
     }
 
-    /// Mutation caught by removing the record check in `Pool::open`.
-    /// A redirected state file cannot turn a release into a write outside the pool.
+    /// The state file of a slot is a link. A release that followed it would overwrite a file
+    /// outside the pool. The refusal comes before the lease ends.
     #[cfg(unix)]
     #[test]
     fn redirected_slot_state_blocks_release_before_unlocking() {
@@ -714,9 +734,8 @@ mod tests {
         assert!(holder(&taken.slots[0].path).is_some());
     }
 
-    /// Mutation caught by seeding `Pool::slots` with every numbered directory.
-    /// An independent repository at a numbered path is outside the clone's registry.
-    /// Its directory still occupies the number for exclusive creation.
+    /// A repository of its own lies where slot 1 would go. Git does not list it, so it is no slot.
+    /// A take leaves it alone and uses the next number.
     #[test]
     fn unregistered_directory_is_untouched() {
         use crate::test_support::{slot_numbers, Repo, NOW};
@@ -736,10 +755,8 @@ mod tests {
         assert_eq!(std::fs::read_to_string(note).unwrap(), "kept");
     }
 
-    /// The claim: a numbered directory of `worktrees/` that holds no `.git`, such as one a racing
-    /// take created and has not yet added, is no slot. A registry scan excludes it
-    /// together with the occupied directory of the preceding test. The same mutation
-    /// of `Pool::slots` was caught here too.
+    /// A take that runs at the same time has created the directory of its slot and not added it
+    /// yet.
     #[test]
     fn a_directory_without_git_s_file_is_no_slot() {
         let repo = crate::test_support::Repo::new("no-slot-yet");

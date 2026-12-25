@@ -1,7 +1,6 @@
-//! The merge replay of `move-commits` and `squash-scattered`, driven through `run` over scratch
-//! repositories, with no hook and with a hook of the test's own that writes `index.md` from the
-//! names of the other files at the top, a generated file that is a function of the rest of the
-//! tree, as `design@check@generated-files-are-pure` requires of a project's.
+//! `move-commits` and `squash-scattered`, called through [`run`] in small repositories. Some tests
+//! pass a hook that generates `index.md`. They cannot see what is printed.
+//! `path@testing@tests/history_replay.rs` and `path@testing@tests/history.rs` read that.
 
 use knowledge_architect_git::{self as git, ObjectId, TreeChange};
 use knowledge_architect_history::{
@@ -11,7 +10,7 @@ use knowledge_architect_history::{
 use std::path::Path;
 use std::process::ExitCode;
 
-/// A repository on `main`, its identity, signing, hooks and line endings pinned, removed when
+/// A repository on `main` that the settings of the machine cannot change. It is removed when
 /// dropped.
 fn repository(tag: &str) -> tempfile::TempDir {
     let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-replay-{tag}-"))
@@ -32,14 +31,12 @@ fn repository(tag: &str) -> tempfile::TempDir {
     scratch
 }
 
-/// Run git with `args` in `repo`, its output trimmed.
 fn git_in(repo: &Path, args: &[&str]) -> String {
     let out = git::git(repo).args(args).output().expect("git runs");
     String::from_utf8_lossy(&out).trim().to_string()
 }
 
-/// Write each file of `files`, path and text, then commit every change with `message`, and give
-/// the commit.
+/// Write the files, commit every change and return the id. A commit without a change is allowed.
 fn commit(repo: &Path, files: &[(&str, &str)], message: &str) -> ObjectId {
     for (path, text) in files {
         let path = repo.join(path);
@@ -58,7 +55,7 @@ fn head(repo: &Path) -> ObjectId {
     ObjectId::from_hex(&git_in(repo, &["rev-parse", "HEAD"])).expect("an id")
 }
 
-/// Every ref and what it names, `git for-each-ref`, so a run that moved or created one shows.
+/// Every ref with its commit. If it is the same afterwards, no ref was moved or created.
 fn refs(repo: &Path) -> String {
     git_in(repo, &["for-each-ref", "--format=%(refname) %(objectname)"])
 }
@@ -74,8 +71,7 @@ fn subjects(repo: &Path, base: &str) -> Vec<String> {
     .collect()
 }
 
-/// The text of `index.md` for the top-level files of a tree, `index.md` excepted: their names,
-/// sorted, one per line.
+/// What `index.md` has to hold beside the files `names`.
 fn index_of(names: &[Vec<u8>]) -> String {
     let mut names: Vec<String> = names
         .iter()
@@ -86,8 +82,8 @@ fn index_of(names: &[Vec<u8>]) -> String {
     names.iter().map(|n| format!("{n}\n")).collect()
 }
 
-/// The hook of these tests: `index.md` is generated, the names of the other top-level files; it
-/// refuses a commit whose tree holds `refuse.md`.
+/// A hook that generates `index.md`, the names of the other files at the top. It refuses a commit
+/// that holds `refuse.md`.
 struct Index;
 
 impl TreeFixer for Index {
@@ -149,12 +145,8 @@ fn fixups(base: &ObjectId, apply: bool) -> Command {
     })
 }
 
-/// The claim (C13, C11): a plan run moves no ref, and `--apply` moves the branch, keeps a backup
-/// ref of the old head, and leaves `git status` clean, the index and the working tree holding the
-/// new tip's tree; the moved commit sits after the destination, every message kept, and the tree at
-/// HEAD unchanged. Mutation checked, in `run` of `path@history@src/replay.rs`: `if !apply {` made
-/// `if false {`, which applies the plan run; caught. A reorder leaves the tree at HEAD as it was, so the update of the working tree
-/// is checked by the move onto a new base below.
+/// The plan moves no ref. `--apply` does, and leaves a backup and a clean `git status`. Reordering
+/// changes no file, so the next test shows that the files follow.
 #[test]
 fn a_move_plans_with_no_ref_moved_and_applies_with_the_working_tree_brought_along() {
     let scratch = repository("move");
@@ -182,11 +174,7 @@ fn a_move_plans_with_no_ref_moved_and_applies_with_the_working_tree_brought_alon
     let _ = two;
 }
 
-/// The claim (C8, C11): `--onto` moves every commit of the range onto the new base, each commit's
-/// change kept, as `git range-diff` reads it, the base of the new range the new base, and the
-/// working tree at the new tip, `git status` clean. Mutation checked, in `run` of
-/// `path@history@src/replay.rs`: `git::update_worktree(top, &range.head, &new_head)` made
-/// `Ok::<(), std::io::Error>(())`, which leaves the working tree at the old tip; caught.
+/// Every commit makes the same change on the new base, and the files of that base appear.
 #[test]
 fn a_move_onto_a_new_base_carries_every_commit_and_brings_the_working_tree() {
     let scratch = repository("onto");
@@ -227,8 +215,8 @@ fn a_move_onto_a_new_base_carries_every_commit_and_brings_the_working_tree() {
     assert!(repo.join("z.md").exists() && repo.join("c.md").exists());
 }
 
-/// A tool wrote a tracked file again with the same bytes, as restoring a mutated file does. The
-/// rewrite once moved the branch and then failed to update that file.
+/// A tool can write a file again with the same bytes, as `mutate` does when it restores one. We
+/// once moved the branch and then failed to update that file.
 #[test]
 fn a_file_written_again_with_the_same_bytes_does_not_stop_the_update() {
     let scratch = repository("same-bytes");
@@ -239,7 +227,7 @@ fn a_file_written_again_with_the_same_bytes_does_not_stop_the_update() {
     git_in(repo, &["checkout", "-q", "upstream"]);
     commit(repo, &[("a.md", "moved\n")], "upstream moved");
     git_in(repo, &["checkout", "-q", "main"]);
-    // Another time than the index recorded, whatever the clock's resolution.
+    // Give the file another time than the index recorded, however coarse the clock is.
     let file = std::fs::File::options()
         .write(true)
         .open(repo.join("a.md"))
@@ -262,16 +250,9 @@ fn a_file_written_again_with_the_same_bytes_does_not_stop_the_update() {
     assert_eq!(git_in(repo, &["status", "--porcelain=v2"]), "");
 }
 
-/// The claim (C3, C6): a conflict on a path the hook does not regenerate, and with no hook a
-/// conflict in `index.md`, stops the run: exit 1 in the plan and with `--apply`, no ref moved, the
-/// working tree untouched. A regression guard of the outcome, not of which refusal gives it: in
-/// `path@history@src/replay.rs`, `.filter(|p| !generated.contains(p))` made `.filter(|_| false)`
-/// in `unresolved`, and `else if !conflicted.is_empty()` made `else if false` in `replay`, each
-/// survive here, since the verification then refuses the tree the merge left, and `run` prints the
-/// reason to the process's stdout, which this test does not read. The first is caught by the
-/// message `path@testing@tests/history_replay.rs` reads through the binary; the second by the message
-/// `path@testing@tests/history.rs` reads through the binary in a repository with no manifest, where
-/// it runs with no hook.
+/// The run stops at a conflict in an ordinary file, and in a generated one if there is no hook. The
+/// check of the files at HEAD would refuse too if the conflict were missed. The tests that read the
+/// output tell the two apart.
 #[test]
 fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
     let scratch = repository("conflict");
@@ -306,11 +287,8 @@ fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
     assert_eq!(refs(repo), before);
 }
 
-/// The claim (C5, C4): a conflict confined to the generated `index.md` is resolved by the
-/// regeneration, and the run goes on: each commit's `index.md` is the one its tree generates, and
-/// every other path keeps each commit's change. Mutation checked, in `unresolved` of
-/// `path@history@src/replay.rs`: `.filter(|p| !generated.contains(p))` made `.filter(|_| true)`,
-/// which stops at every conflict; caught.
+/// Both commits change `index.md`, and the one that moves first conflicts there. Each new commit
+/// must hold the `index.md` that fits its own files.
 #[test]
 fn a_conflict_confined_to_generated_files_is_resolved_by_the_regeneration() {
     let scratch = repository("regenerated");
@@ -422,11 +400,8 @@ fn a_fixup_repairs_a_commit_the_hook_cannot_read() {
     assert_eq!(git_in(repo, &["show", "HEAD:index.md"]), "b.md\nc.md");
 }
 
-/// The claim (C16): a commit's tree the hook refuses stops the run, exit 1 in the plan and with
-/// `--apply`, no ref moved. Mutation checked, in `replay` of `path@history@src/replay.rs`: the arm
-/// of `FixError::Refused` made `Err(FixError::Refused(_)) => tree.clone(),`, which keeps the merged
-/// tree; caught by the plan run, since with `--apply` the verification refuses the tree at HEAD
-/// it changes.
+/// The generator cannot read the commit, and nothing in the range repairs it. The plan has to show
+/// this. With `--apply` alone the check of the files at HEAD could hide that the hook was ignored.
 #[test]
 fn a_tree_the_hook_refuses_stops_the_run() {
     let scratch = repository("hook-refuses");
@@ -457,9 +432,8 @@ fn a_tree_the_hook_refuses_stops_the_run() {
     let _ = one;
 }
 
-/// The claim (C12): a dirty tree is refused, an untracked file included, exit 1 in the plan and
-/// with `--apply`, no ref moved. Mutation checked, in `run` of `path@history@src/replay.rs`:
-/// `refusals.extend(dirty_refusal(&dirty));` removed; caught.
+/// Bringing the files to the new tip could collide with uncommitted work, so even an untracked file
+/// stops the run.
 #[test]
 fn a_dirty_tree_untracked_files_included_is_refused() {
     let scratch = repository("dirty");
@@ -478,11 +452,8 @@ fn a_dirty_tree_untracked_files_included_is_refused() {
     let _ = one;
 }
 
-/// The claim (C11, `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`): where the new tip
-/// tracks a path at which the working tree holds an ignored file, which the clean-tree check does
-/// not see, the run is refused, exit 1 in the plan and with `--apply`, no ref moved and the file
-/// kept. Mutation checked, in `run` of `path@history@src/replay.rs`: `if !lost.is_empty() {` made
-/// `if false {`; caught.
+/// `git status` does not show an ignored file, and git would overwrite it without a word. See
+/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 #[test]
 fn an_ignored_file_the_new_tip_would_overwrite_is_refused() {
     let scratch = repository("ignored");
@@ -517,11 +488,8 @@ fn an_ignored_file_the_new_tip_would_overwrite_is_refused() {
     );
 }
 
-/// The claim (C7, C17): `--fixups` folds each `fixup!`, `amend!` and `squash!` commit into its
-/// target: the tree at HEAD unchanged, the branch the folded commits fewer, each commit that is no
-/// target keeping its message, and each target taking the message of the mapping table, its `#`
-/// lines kept. Mutation checked, in `fixups_rewrite` of `path@history@src/squash_scattered.rs`:
-/// the folds `fixups` answers dropped for an empty list; caught.
+/// Each fixup goes into its target and the files at HEAD stay the same. The other commits keep
+/// their messages, and a line with `#` survives.
 #[test]
 fn the_fixups_fold_into_their_targets_with_the_tree_at_head_unchanged() {
     let scratch = repository("fixups");
@@ -547,9 +515,9 @@ fn the_fixups_fold_into_their_targets_with_the_tree_at_head_unchanged() {
     assert_eq!(git_in(repo, &["show", "HEAD~1:b.md"]), "b fixed");
 }
 
-/// With no commit to fold, `--fixups` exits 0 and moves no ref, in a plan as with `--apply`, even
-/// where a rewrite would refuse the working tree. See `design@cli@exit-code-ladder`. A fixup without
-/// a target is still refused, so a script does not take it for a clean branch.
+/// A script can call `--fixups` without asking first whether there is anything to fold, even beside
+/// uncommitted work, per `design@cli@exit-code-ladder`. A fixup without a target is still refused,
+/// so the script does not take it for a clean branch.
 #[test]
 fn fixups_with_nothing_to_fold_succeed_and_move_nothing() {
     let scratch = repository("no-fixups");
@@ -573,10 +541,7 @@ fn fixups_with_nothing_to_fold_succeed_and_move_nothing() {
     assert_eq!(code, ExitCode::from(1));
 }
 
-/// The claim (C14): a commit the rewrite would empty is refused, naming it: a target whose fixup
-/// undoes its change, and with `--onto` a commit whose change the new base holds. Mutation
-/// checked, in `replay` of `path@history@src/replay.rs`: `if step.closes && tree ==
-/// step.parent_tree {` made `if false {`; caught.
+/// A commit becomes empty if a fixup undoes its change, or if the new base already holds it.
 #[test]
 fn a_commit_the_rewrite_would_empty_is_refused() {
     let scratch = repository("empties");
@@ -611,10 +576,8 @@ fn a_commit_the_rewrite_would_empty_is_refused() {
     assert_eq!(refs(repo), before);
 }
 
-/// The claim (D7): the commits named gather at the anchor, oldest by default, newest on asking,
-/// with their messages joined oldest first; the tree at HEAD unchanged. Mutation checked, in
-/// `named_rewrite` of `path@history@src/squash_scattered.rs`: `Anchor::Newest => Resolved::Newest,`
-/// made `Anchor::Newest => Resolved::Oldest,`; caught.
+/// The anchor decides where the gathered commit stands. The messages are joined oldest first either
+/// way.
 #[test]
 fn the_commits_named_gather_at_the_anchor_with_their_messages_joined() {
     for (anchor, expected) in [
@@ -657,7 +620,7 @@ fn the_commits_named_gather_at_the_anchor_with_their_messages_joined() {
     }
 }
 
-/// The messages of `<base>..HEAD`, oldest first, each trimmed.
+/// The messages of `<base>..HEAD`, oldest first, without white space at their ends.
 fn messages(repo: &Path, base: &ObjectId) -> Vec<String> {
     git_in(
         repo,
@@ -674,7 +637,7 @@ fn messages(repo: &Path, base: &ObjectId) -> Vec<String> {
     .collect()
 }
 
-/// A gather of `named` at `anchor` with `message`, applied.
+/// The command that gathers `named` at `anchor`, with `--apply`.
 fn gather(base: &ObjectId, named: &[&ObjectId], anchor: Anchor, message: GatherMessage) -> Command {
     Command::SquashScattered(SquashScatteredArgs {
         selection: Selection::Named {
@@ -687,12 +650,8 @@ fn gather(base: &ObjectId, named: &[&ObjectId], anchor: Anchor, message: GatherM
     })
 }
 
-/// The claim (C14): a commit that changed no file before the rewrite stays as it is, and a gather
-/// whose every commit together changes nothing is refused, whatever the anchor, even one that was
-/// empty. Mutations checked, in `replay` and `was_empty` of `path@history@src/replay.rs`:
-/// `!was_empty(&named, rewrite, &objects, &trees)` made `true`, which refuses the empty commit
-/// moved; `std::iter::once(named).chain(fixups).all(` made `std::iter::once(named).all(`, which
-/// writes the gather at the empty anchor.
+/// Someone made the empty commit on purpose, so it can move. A gather is not empty on purpose if
+/// one of its commits changed something, even when the anchor is an empty commit.
 #[test]
 fn an_empty_commit_stays_and_a_gather_that_changes_nothing_is_refused() {
     let scratch = repository("empty-stays");
@@ -726,10 +685,8 @@ fn an_empty_commit_stays_and_a_gather_that_changes_nothing_is_refused() {
     );
 }
 
-/// The claim (C14): a fold is judged empty once, by its closing step, so a fixup that undoes its
-/// target's change before another fixup changes it again is folded. Mutation checked, in `replay`
-/// of `path@history@src/replay.rs`: `step.closes && tree == step.parent_tree` made
-/// `tree == step.parent_tree`, which refuses it.
+/// After the first fixup the commit is empty, and after the second it is not. Only the end of a
+/// fold counts.
 #[test]
 fn a_fixup_that_undoes_its_target_before_another_changes_it_is_folded() {
     let scratch = repository("undo-then-change");
@@ -744,11 +701,8 @@ fn a_fixup_that_undoes_its_target_before_another_changes_it_is_folded() {
     assert_eq!(subjects(repo, base.as_str()), ["T"]);
 }
 
-/// The claim (D7): a gather at a named anchor sits where that commit sat, `--keep-anchor-message`
-/// keeps its message, and `--message-file` gives the gathered commit the file's bytes. Mutations
-/// checked, in `named_rewrite` of `path@history@src/squash_scattered.rs`: the anchor named made the
-/// oldest, the anchor's message made the oldest's, and the file's bytes made the joined messages;
-/// each caught.
+/// The gathered commit stands where the named anchor stood, and takes that commit's message or the
+/// text of a file.
 #[test]
 fn a_gather_takes_the_anchor_named_and_the_message_asked() {
     let setup = |tag: &str| {
@@ -791,19 +745,16 @@ fn a_gather_takes_the_anchor_named_and_the_message_asked() {
     assert_eq!(messages(repo, &base), ["gathered\n\nfrom a file", "two"]);
 }
 
-/// The claim, `design@history@messages-in-another-encoding`: through `run`, with
-/// `--apply`, a gather that would join UTF-8 text under an anchor's ISO-8859-1 header, a message
-/// file for that anchor, a message file that is not UTF-8, and a `squash!` of UTF-8 text into that
-/// target are each refused, exit 1, no ref moved; two commits that both declare ISO-8859-1 are
-/// gathered, their bytes and the header kept. Mutation checked, in `Encoding::of` of
-/// `path@history@src/encoding.rs`: `match object.header("encoding") {` made
-/// `match None::<Vec<u8>> {`; caught.
+/// Refused in the first loop are UTF-8 text joined under an ISO-8859-1 header, a file for such a
+/// commit, and a file that is not UTF-8. Two commits in ISO-8859-1 can be joined, and keep their
+/// bytes and the header. At the end, a `squash!` cannot add UTF-8 text to such a commit either. See
+/// `design@history@messages-in-another-encoding`.
 #[test]
 fn no_fold_writes_text_its_header_misreads() {
     let scratch = repository("encodings");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
-    // A commit of ISO-8859-1 text under its header, adding `path`.
+    // Commit a new file with a message in ISO-8859-1, which git records in the header.
     let latin = |path: &str, message: &[u8]| {
         std::fs::write(repo.join(path), "x\n").expect("a file");
         git_in(repo, &["add", "-A"]);
@@ -850,11 +801,9 @@ fn no_fold_writes_text_its_header_misreads() {
     assert_eq!(refs(repo), before);
 }
 
-/// The claims: `move-commits` with the commits already in place, by `--onto` or `--after`, exits 0
-/// and moves no ref, in a plan as with `--apply`, even where a rewrite would refuse the working tree,
-/// per `design@cli@exit-code-ladder`; and an `amend!` commit that leaves its target an empty message
-/// is refused. Mutation checked: in `fixups_rewrite` of `path@history@src/squash_scattered.rs`,
-/// `if fold.message.iter().all(u8::is_ascii_whitespace) {` made `if false {`; each caught.
+/// A script can bring a branch up to date without asking first whether it is, even beside
+/// uncommitted work, per `design@cli@exit-code-ladder`. At the end, an `amend!` commit without a
+/// body is refused, since it would leave its target without a message.
 #[test]
 fn a_move_in_place_does_nothing_and_an_empty_amend_is_refused() {
     let scratch = repository("onto-own-base");
@@ -928,11 +877,9 @@ fn a_move_in_place_does_nothing_and_an_empty_amend_is_refused() {
     assert_eq!(refs(repo), before);
 }
 
-/// The claim (C14): a commit that undoes an earlier one is no commit the rewrite empties, whether
-/// the commit it undoes is kept as it was or written again: the step after either compares its tree
-/// with the new tip's. Mutations checked, in `path@git@src/rewrite.rs`: in `Replay::step`, the line
-/// `self.tip_tree = change.object.tree();` of a commit kept removed; in `Replay::write`, the line
-/// `self.tip_tree = tree.clone();` removed; each caught, a false refusal.
+/// The commit that undoes `Add x` brings back an earlier tree. It must be compared with the commit
+/// right before it, once where that one was kept and once where it was written again. Otherwise it
+/// looks empty.
 #[test]
 fn a_commit_that_undoes_another_is_no_commit_the_rewrite_empties() {
     let scratch = repository("revert-moved");
@@ -977,11 +924,8 @@ fn a_commit_that_undoes_another_is_no_commit_the_rewrite_empties() {
     );
 }
 
-/// The claim: a gather that names a commit twice, under two revisions, and one whose anchor
-/// is none of the commits named, is refused before any write, an error the binary prints before it
-/// exits 2, no ref moved. Mutations checked, in `named_rewrite` of
-/// `path@history@src/squash_scattered.rs`: `if named.contains(&id) {` made `if false {`;
-/// `if !named.contains(&id) {` made `if false {`; each caught.
+/// `one` and `HEAD~2` are the same commit. Both mistakes are errors in the arguments, so `run`
+/// returns an `Err`.
 #[test]
 fn a_gather_naming_a_commit_twice_or_an_anchor_outside_is_refused() {
     let scratch = repository("gather-refused");

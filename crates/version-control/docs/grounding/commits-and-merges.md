@@ -39,6 +39,9 @@ release notes.
 - It follows renames. An edit lands in the renamed file. (R1)
 - It runs the merge drivers that `.gitattributes` names. A driver configured to keep
   our side drops the other change, and says nothing. (R7)
+- It reads `.gitattributes` from the files on disk, although it touches none of them. The same
+  merge ended in a conflict without that file, and went through once an uncommitted one named such a
+  driver. Tried with 2.53.0.
 - A file added to a directory that the other side renamed is a conflict. (R5)
 - With `merge.renames=false`, 2.53.0 reports a conflict for the renamed file.
   2.40.0 and 2.43.0 follow the rename all the same. (R3)

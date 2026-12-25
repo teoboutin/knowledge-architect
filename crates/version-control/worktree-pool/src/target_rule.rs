@@ -1,13 +1,12 @@
-//! The rule that `target/` is ignored, which `take` and `feature` ask, per
-//! `design@worktree-pool@build-output-is-ignored`: a project might otherwise track its generated
-//! build, and `git worktree remove` would refuse a feature worktree holding its build.
+//! The question whether `target/` is ignored, which `take` and `feature` ask before they write. The
+//! reasons are in `design@worktree-pool@build-output-is-ignored`.
 
 use knowledge_architect_git::{ignores, worktree_prefix};
 use std::path::Path;
 
-/// The message of a `target/` that the rules that count do not ignore, in `where_`, for a project
-/// at `prefix` in its worktree, as `worktree_prefix` spells it, `why` saying what that would
-/// break: the `.gitignore` named is the project's own, in that directory.
+/// The message for a `target/` that is not ignored. `where_` says where that is, `why` what it
+/// would break and `after` what became of the command's work. `prefix` is the project's path in its
+/// worktree, ending in `/` unless empty, so that the message names the project's own `.gitignore`.
 pub(crate) fn target_refusal(where_: &str, prefix: &str, why: &str, after: &str) -> String {
     format!(
         "`{prefix}target/` is not ignored {where_} by the project's ignore files or the clone's \
@@ -16,10 +15,9 @@ pub(crate) fn target_refusal(where_: &str, prefix: &str, why: &str, after: &str)
     )
 }
 
-/// The prefix of the project at `root` in its worktree, as `worktree_prefix` spells it, once git
-/// says that `target/` is ignored there under the rules that count; otherwise the refusal of
-/// [`target_refusal`], `why` saying what an unignored `target/` breaks for the verb asking. `take`
-/// and `feature` ask it in `root` before any write.
+/// Refuse unless Git ignores `target/` in `root`, and return the project's path in its worktree, as
+/// `worktree_prefix` gives it. `why` says what a visible `target/` would break. The message says
+/// that nothing was written, so ask this before the first write.
 pub(crate) fn require_target_ignored(root: &Path, why: &str) -> Result<String, String> {
     let prefix = worktree_prefix(root)
         .map_err(|e| format!("cannot ask git where {} lies: {e}", root.display()))?;

@@ -1,11 +1,8 @@
-//! `squash-scattered`: named commits of the range gathered into one at an anchor, or, with
-//! `--fixups`, each `fixup!`, `amend!` and `squash!` commit of the range folded into its target, by
-//! git's autosquash convention, both a fold of the merge replay of `crate::replay`.
+//! `squash-scattered` gathers named commits into one or, with `--fixups`, folds each `fixup!`,
+//! `amend!` and `squash!` commit into its target as git's autosquash does. See
+//! `design@history@a-gather-sits-at-its-anchor`.
 //!
-//! The folds, their messages and their refusals are chosen here, by pure functions over the
-//! range's commits and messages, `fixups` and `gather`, once git has resolved each revision named, per
-//! `design@history@a-gather-sits-at-its-anchor`; the
-//! replay, its checks and the move are the replay module's.
+//! [`fixups`] and [`gather`] choose the folds and run no git. [`crate::replay`] does the rest.
 
 use crate::encoding::{self, Encoding};
 use crate::output::outln;
@@ -16,60 +13,56 @@ use knowledge_architect_git::{CommitObject, Fold, ObjectId};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// Which commit of those named the gathered commit takes the place of.
+/// Which of the named commits keeps its place, its author and its dates.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Anchor {
-    /// The oldest commit named, the default.
+    /// The oldest of them.
     Oldest,
-    /// The newest commit named.
+    /// The newest of them.
     Newest,
-    /// The commit this revision names, one of those named.
+    /// The one this revision names. It has to be among them.
     Commit(String),
 }
 
-/// The message of the gathered commit.
+/// Where the message of the gathered commit comes from.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GatherMessage {
-    /// The messages of the commits named, oldest first, each ending with a line feed, one added
-    /// where it ends with none, and one blank line between two: the default.
+    /// All their messages, oldest first, with a blank line between two.
     Joined,
-    /// `--message-file <file>`: read byte for byte from the file, a relative path from the working
-    /// directory of the process.
+    /// This file, byte for byte. A relative path starts at the working directory of the process.
     File(PathBuf),
-    /// `--keep-anchor-message`: the anchor's own.
+    /// The commit chosen as [`Anchor`].
     KeepAnchor,
 }
 
-/// What `squash-scattered` gathers.
+/// Which commits `squash-scattered` folds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Selection {
-    /// The commits named, as revisions, at least two, gathered at the anchor with the message
-    /// given.
+    /// These become one commit.
     Named {
-        /// The commits named.
+        /// The commits, as revisions, at least two.
         commits: Vec<String>,
-        /// Where the gathered commit sits.
+        /// Which of them keeps its place.
         anchor: Anchor,
-        /// Its message.
+        /// Where the new message comes from.
         message: GatherMessage,
     },
-    /// `--fixups`: each `fixup!`, `amend!` and `squash!` commit of the range into its target.
+    /// Each `fixup!`, `amend!` and `squash!` commit goes into its target.
     Fixups,
 }
 
 /// The arguments of `squash-scattered`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SquashScatteredArgs {
-    /// What it gathers.
+    /// Which commits to fold.
     pub selection: Selection,
-    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
-    /// caller gave none.
+    /// The revision given as `--base`. It replaces the base that the project configures.
     pub base: Option<String>,
-    /// Whether to write, `--apply`; the plan alone otherwise.
+    /// Write the result. Without it the command only prints its plan.
     pub apply: bool,
 }
 
-/// The three prefixes of git's autosquash convention.
+/// The prefixes that git's autosquash knows. [`prefixed`] lists their texts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {
     Fixup,
@@ -77,8 +70,8 @@ enum Kind {
     Squash,
 }
 
-/// The outermost prefix of `subject` and the subject left once every prefix is removed, or
-/// `None` for a subject that opens with none.
+/// The first prefix of `subject`, and what is left without any prefix. `None` if there is none.
+/// Several prefixes in a row count as the first.
 fn prefixed(subject: &[u8]) -> Option<(Kind, &[u8])> {
     let strip = |s: &[u8]| -> Option<(Kind, usize)> {
         [
@@ -97,9 +90,7 @@ fn prefixed(subject: &[u8]) -> Option<(Kind, &[u8])> {
     Some((kind, &subject[at..]))
 }
 
-/// Each line of `message` up to the first blank one, a blank line holding white space alone, with
-/// the white space that ends it removed, and the first line where none ends: the lines of its
-/// subject paragraph.
+/// The lines of the first paragraph of `message`, without white space at their ends, and the rest.
 fn paragraph(message: &[u8]) -> (Vec<&[u8]>, &[u8]) {
     let mut lines = Vec::new();
     let mut rest = message;
@@ -118,14 +109,14 @@ fn paragraph(message: &[u8]) -> (Vec<&[u8]>, &[u8]) {
     (lines, rest)
 }
 
-/// The subject of `message` as git's autosquash reads it, the `%s` of `git log`: the lines of its
-/// first paragraph joined by one space.
+/// The subject by which a fixup names its target. Git joins the lines of the first paragraph with
+/// spaces, as `%s` does, while the plan prints the first line alone, by [`rewrite::subject`].
 fn subject(message: &[u8]) -> Vec<u8> {
     paragraph(message).0.join(&b' ')
 }
 
-/// `message` after its subject paragraph and every blank line that follows it: the body an
-/// `amend!` or a `squash!` commit gives its target.
+/// What an `amend!` or `squash!` commit gives its target, the message after the first paragraph and
+/// the blank lines below it.
 fn body(message: &[u8]) -> &[u8] {
     let mut rest = paragraph(message).1;
     while !rest.is_empty() {
@@ -141,8 +132,7 @@ fn body(message: &[u8]) -> &[u8] {
     rest
 }
 
-/// `message` with a line feed added where it ends with none, so two joined messages keep their
-/// last lines apart.
+/// `message`, with a line feed at its end if it had none.
 fn ended(message: &[u8]) -> Vec<u8> {
     let mut out = message.to_vec();
     if !out.ends_with(b"\n") {
@@ -151,16 +141,15 @@ fn ended(message: &[u8]) -> Vec<u8> {
     out
 }
 
-/// A commit of the range, as the choice of the folds reads it.
+/// A commit of the range, as far as the folds depend on it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Source {
     id: ObjectId,
     message: Vec<u8>,
-    /// The encoding it declares for its message, which its header keeps through a rewrite.
+    /// Its header keeps this through a rewrite, so the new message must fit it.
     encoding: Encoding,
 }
 
-/// Each commit of `old` as the choice of the folds reads it.
 fn sources(old: &[(ObjectId, CommitObject)]) -> Vec<Source> {
     old.iter()
         .map(|(id, object)| Source {
@@ -171,7 +160,7 @@ fn sources(old: &[(ObjectId, CommitObject)]) -> Vec<Source> {
         .collect()
 }
 
-/// The refusal of `piece`, bytes of the message of `source`, in the new message of `target`.
+/// Why `piece` of the message of `source` cannot go into the new message of `target`.
 fn piece_refusal(target: &Source, source: &Source, piece: &[u8]) -> Option<String> {
     encoding::piece_refusal(
         (&target.id, &target.encoding),
@@ -180,27 +169,29 @@ fn piece_refusal(target: &Source, source: &Source, piece: &[u8]) -> Option<Strin
     )
 }
 
-/// The folds of `--fixups` over `commits`, the range's commits oldest first with their messages,
-/// by git's autosquash convention, each target's message computed by the mapping table; and each
-/// refusal of the plan: a fixup whose only match comes after it, naming both, and one that matches
-/// no commit of the range. A commit's target is searched among the commits before it, in git's
-/// order: the subject, every prefix removed, is the subject whole of a commit that is no fixup, the
-/// first in range order; else, where it holds no space, a commit id of four digits or more, or the
-/// beginning of one; else the beginning of a commit's subject, the first in range order. A fixup
-/// of a fixup is folded into the first one's target. An `amend!` replaces the message while no
-/// `squash!` of its target came before it, and is appended as a `squash!` is after one. A fold whose
-/// message the `amend!` leaves empty, and one whose message holds text its target's `encoding`
-/// header would misread, are refusals too. A range with nothing to fold gives neither a fold nor a
-/// refusal.
+/// The folds for `--fixups` over `commits`, the range from oldest to newest, and every refusal.
+///
+/// This follows git's autosquash except where the list says so. `path@history@tests/autosquash.rs`
+/// runs the two side by side. Add a case there when you change a rule.
+///
+/// - A target is searched among the earlier commits only, first by its whole subject, then by its
+///   id or four or more of the first digits, then by the beginning of its subject. The oldest match
+///   wins.
+/// - A fixup of a fixup goes into the target of the first one.
+/// - An `amend!` replaces the message. After a `squash!` into the same target it is added instead.
+/// - The body of a `squash!` keeps its lines that begin with `#`, which git would remove.
+/// - A fixup without an earlier target is refused, where git would leave it as it is.
+///
+/// A range without any fixup gives neither a fold nor a refusal.
 fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
     let mut folds: Vec<Fold> = Vec::new();
     let mut refusals = Vec::new();
     let subjects: Vec<Vec<u8>> = commits.iter().map(|c| subject(&c.message)).collect();
-    // The target each commit is folded into, by index, so a later fixup of a fixup follows it.
+    // For each commit, the target it goes into.
     let mut into: Vec<Option<usize>> = vec![None; commits.len()];
-    // Whether a `squash!` was folded into each target, by its index.
+    // For each target, whether a `squash!` went into it.
     let mut squashed: Vec<bool> = vec![false; commits.len()];
-    // The commits whose body each target's new message holds, by its index, the target left out.
+    // For each target, the commits whose text its new message holds. Their encoding has to fit.
     let mut given: Vec<Vec<usize>> = vec![Vec::new(); commits.len()];
     let find = |wanted: &[u8], within: &mut dyn Iterator<Item = usize>, into: &[Option<usize>]| {
         let within: Vec<usize> = within.collect();
@@ -259,7 +250,7 @@ fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
             }
         };
         fold.fixups.push(id.clone());
-        // An empty body adds no blank line, as git's autosquash adds none.
+        // Git adds no blank line for an empty body either.
         let appended = |message: &[u8], added: &[u8]| {
             if added.is_empty() {
                 return message.to_vec();
@@ -303,8 +294,7 @@ fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
     (folds, refusals)
 }
 
-/// The message the commits `named`, oldest first, give the gathered commit by
-/// [`GatherMessage::Joined`].
+/// The text for [`GatherMessage::Joined`] of the messages `named`, oldest first.
 fn joined(named: &[&[u8]]) -> Vec<u8> {
     let mut out = Vec::new();
     for (i, message) in named.iter().enumerate() {
@@ -316,8 +306,7 @@ fn joined(named: &[&[u8]]) -> Vec<u8> {
     out
 }
 
-/// Run `squash-scattered` in the repository whose top level is `top`, `configured` the manifest's
-/// `[project] base`, with the hook `hook` where one is given.
+/// Run `squash-scattered`. `configured` is the base from the manifest.
 pub(crate) fn squash_scattered(
     top: &Path,
     args: &SquashScatteredArgs,
@@ -342,6 +331,7 @@ pub(crate) fn squash_scattered(
             std::fs::read(file)
                 .map_err(|e| format!("cannot read the message file {}: {e}", file.display()))?,
         ),
+        // A new message source that names a file has to be read here too.
         _ => None,
     };
     let range = range::range(top, base)?;
@@ -355,8 +345,8 @@ pub(crate) fn squash_scattered(
             message,
         } => named_rewrite(top, &range, &old, commits, anchor, message, file)?,
     };
-    // Only `--fixups` can select nothing. `--apply` would then change nothing either, so the state
-    // of the working tree does not matter, per `design@cli@exit-code-ladder`.
+    // Only `--fixups` can find nothing to fold. `--apply` would change nothing either, so a dirty
+    // tree does not matter, per `design@cli@exit-code-ladder`.
     if rewrite.folds.is_empty() && rewrite.refusals.is_empty() {
         outln!("{base_line}");
         outln!("range: {}..{}", range.merge_base, range.head);
@@ -366,7 +356,7 @@ pub(crate) fn squash_scattered(
     replay::run(top, &range, &base_line, &rewrite, args.apply, hook)
 }
 
-/// The lines listing each fold, its target with its new subject and each fixup.
+/// The lines of the plan for `folds`, with the first line of each new message.
 fn fold_lines(folds: &[Fold], old: &[(ObjectId, CommitObject)]) -> Vec<String> {
     let subject = |id: &ObjectId| {
         old.iter()
@@ -405,7 +395,7 @@ fn fixups_rewrite(range: &Range, old: &[(ObjectId, CommitObject)]) -> Rewrite {
     }
 }
 
-/// The anchor of a gather, its commit resolved.
+/// An [`Anchor`] whose revision git has resolved.
 #[derive(Debug)]
 enum Resolved {
     Oldest,
@@ -413,8 +403,7 @@ enum Resolved {
     Commit(ObjectId),
 }
 
-/// The rewrite of the commits named, gathered at the anchor: each revision resolved by git, then
-/// the fold and its refusals chosen by [`gather`].
+/// The rewrite for commits named on the command line. [`gather`] makes the fold.
 fn named_rewrite(
     top: &Path,
     range: &Range,
@@ -462,11 +451,9 @@ fn named_rewrite(
     })
 }
 
-/// The fold that gathers the commits `named` at `anchor`, over `commits`, the range's commits
-/// oldest first with their messages, its message the one `message` asks, `file` the message
-/// file's bytes where it names one; and each refusal of the plan: a commit named that is not in
-/// the range, which leaves no fold, an empty message, and one the anchor's `encoding` header would
-/// misread. The anchor's own message is not judged: it stays under the header it has.
+/// The fold that gathers the commits `named` at `anchor`, and every refusal. `commits` is the range
+/// from oldest to newest. `file` holds the bytes of the message file, and must be there for
+/// [`GatherMessage::File`]. With a commit outside the range there is no fold.
 fn gather(
     commits: &[Source],
     named: &[ObjectId],
@@ -482,7 +469,7 @@ fn gather(
     if !refusals.is_empty() {
         return (Vec::new(), refusals);
     }
-    // The commits named in range order, the order every choice below reads them in.
+    // Everything below relies on the order of the range, not on the order of the arguments.
     let in_order: Vec<&Source> = commits.iter().filter(|c| named.contains(&c.id)).collect();
     let target = match anchor {
         Resolved::Newest => in_order.last().expect("two named"),
@@ -557,19 +544,8 @@ mod tests {
         }
     }
 
-    /// The claim (C7, the mapping table of `--fixups`, one case per row): `fixup!` keeps the
-    /// target's message; `amend!` gives the body after its subject paragraph and every blank line
-    /// after it, `#` lines kept; `squash!` appends its body after a blank line, `#` lines kept, and
-    /// so does an `amend!` after a `squash!` of its target; nested prefixes go to the target as the
-    /// outermost; a commit id of four digits or more, or its prefix, names its commit, after a
-    /// subject whole; the subject is the first paragraph; a subject that is the beginning of
-    /// another's goes to the first such commit; several matches go to the first; a fixup of a fixup
-    /// goes to the first one's target; a target after the fixup, no target and an emptied message
-    /// are refused, and a range with no fixup gives nothing. Mutations checked, in `fixups`, each caught:
-    /// `Kind::Amend if !squashed[target] =>` made `Kind::Amend if true =>`;
-    /// `let target = into[found].unwrap_or(found);` made `let target = found;`;
-    /// `&& wanted.len() >= 4` made `&& wanted.len() >= 1`; the title search made `.find(|_| false)`;
-    /// the test of an emptied message made `if false {`.
+    /// One case for each rule of [`fixups`]. `path@history@tests/autosquash.rs` shows that git does
+    /// the same.
     #[test]
     fn the_fixups_follow_git_s_autosquash_convention_row_by_row() {
         let r = range(&["T\n\nbody\n", "fixup! T\n"]);
@@ -650,14 +626,7 @@ mod tests {
         assert!(refused[0].contains("is empty"), "{refused:?}");
     }
 
-    /// The claim (D7, `design@history@a-gather-sits-at-its-anchor`): a gather sits at the oldest
-    /// commit named by default, at the newest or at the commit named where asked, its other commits
-    /// in range order as its fixups; its message is theirs joined oldest first, the anchor's, or
-    /// the file's bytes; a commit named outside the range leaves no fold, and an empty message is
-    /// refused. Mutations checked, in `gather`, each caught: the `Resolved::Newest` arm made the
-    /// oldest; the `Resolved::Commit` arm made the oldest; the `GatherMessage::File` arm made other
-    /// bytes; the test of a commit outside the range, and that of an empty message, each made
-    /// `if false {`.
+    /// The commits are named newest first, and still join and fold in the order of the range.
     #[test]
     fn a_gather_takes_its_anchor_and_its_message_as_asked() {
         let r = range(&["A\n", "B\n", "C\n"]);
@@ -695,28 +664,20 @@ mod tests {
         assert!(refused[0].contains("message is empty"), "{refused:?}");
     }
 
-    /// `range`, the commit at `at` declaring ISO-8859-1.
+    /// `range`, with the commit at `at` in ISO-8859-1.
     fn latin(messages: &[&str], at: usize) -> Vec<Source> {
         let mut r = range(messages);
         r[at].encoding = Encoding::Other(b"ISO-8859-1".to_vec());
         r
     }
 
-    /// The claim, `design@history@messages-in-another-encoding`: the body a `squash!`
-    /// or an `amend!` gives a target of another encoding is refused, an `amend!` after a `squash!`
-    /// included; a `fixup!`, whose message is dropped, is not, nor is a `squash!` whose subject
-    /// alone holds text beyond ASCII, nor a body a later `amend!` replaces. Mutations checked, in
-    /// `fixups`, each caught: `given[target] = vec![at];` made `given[target].push(at);` and
-    /// removed; each `given[target].push(at);` removed; the one of `squash!` made
-    /// `given[found].push(at);`; `piece_refusal(target, source, body(` made
-    /// `piece_refusal(&commits[0], source, body(`; and `body(&source.message)` made
-    /// `&source.message`.
+    /// Only text that ends up in the new message can be misread. So a `fixup!`, the subject of a
+    /// `squash!` and a body that a later `amend!` replaces may be in any encoding.
     #[test]
     fn a_fixup_gives_its_target_no_text_of_another_encoding() {
-        // A `squash!` of a fixup, named by its id, whose body goes to the fixup's own target.
+        // This goes into the target of the fixup it names, not into the fixup.
         let nested = format!("squash! {}\n\nth\u{e9}\n", &id(0xa1).as_str()[..7]);
-        // The messages, the index of the commit that declares ISO-8859-1, and that of the commit
-        // whose text is refused.
+        // Next to the messages stand the commit in ISO-8859-1 and the one whose text is refused.
         for (messages, at, refused) in [
             (&["T\n", "squash! T\n\nth\u{e9}\n"][..], 0, Some(1)),
             (&["T\n", "amend! T\n\nth\u{e9}\n"], 0, Some(1)),
@@ -750,12 +711,8 @@ mod tests {
         }
     }
 
-    /// The claim, `design@history@messages-in-another-encoding`: a gather refuses the
-    /// messages joined where one is in another encoding than the anchor's, whichever is the
-    /// anchor, and a message file that is not UTF-8 or that goes to an anchor of another encoding;
-    /// `--keep-anchor-message` refuses neither. Mutations checked, in `gather`, each caught: the
-    /// `GatherMessage::Joined` arm of the refusals made `GatherMessage::Joined => {}`, and the
-    /// `GatherMessage::File(_)` one made `GatherMessage::File(_) => {}`.
+    /// The encoding that counts is that of the anchor, whichever commit that is. The
+    /// anchor's own message always fits.
     #[test]
     fn a_gather_writes_no_message_its_anchor_s_header_misreads() {
         let r = latin(&["caf\u{e9}\n", "th\u{e9}\n"], 0);
@@ -786,9 +743,7 @@ mod tests {
         assert!(run(&Resolved::Newest, &file, Some("caf\u{e9}\n".as_bytes())).is_empty());
     }
 
-    /// The claim (D7): the messages named are joined oldest first, one blank line between two,
-    /// byte for byte, a line feed added only to one that ends with none. Mutation checked, in
-    /// `joined`: `out.push(b'\n');` removed, which joins with no blank line; caught.
+    /// A message without a line feed at its end must not run into the next one.
     #[test]
     fn the_gathered_message_joins_the_messages_oldest_first() {
         assert_eq!(

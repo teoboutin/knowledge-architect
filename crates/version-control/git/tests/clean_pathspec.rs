@@ -1,14 +1,12 @@
-//! Git under `GIT_LITERAL_PATHSPECS`, which `git --literal-pathspecs commit` passes on to a hook. A test binary of its own, since the test
-//! sets the variable for its whole process, and a test running beside it in the same process would
-//! run git under it.
+//! One test alone in its program, since it sets `GIT_LITERAL_PATHSPECS` for the whole process. A
+//! hook gets that variable from `git --literal-pathspecs commit`.
 
 use knowledge_architect_git::{
     add_detached_worktree, clean_slot, commit_of, git, ignores, init_repository,
 };
 
-/// The clean of a slot deletes an untracked file while the caller's environment sets
-/// `GIT_LITERAL_PATHSPECS`, under which git reads the pathspec `:/` as a file name that matches
-/// nothing. The pool would then hand on a slot it takes for clean.
+/// Under the variable, git takes the pathspec `:/` for the name of a file and cleans nothing. The
+/// pool would then hand on a slot that it takes for clean.
 #[test]
 fn the_clean_deletes_an_untracked_file_under_literal_pathspecs() {
     let scratch = tempfile::TempDir::with_prefix("klarch-git-literal-pathspecs-")
@@ -36,7 +34,6 @@ fn the_clean_deletes_an_untracked_file_under_literal_pathspecs() {
     add_detached_worktree(repo, &slot, &commit).expect("a slot");
     std::fs::write(slot.join("stray.txt"), "untracked\n").expect("an untracked file");
 
-    // The one test of this binary, so no other thread runs git while the variable is set.
     std::env::set_var("GIT_LITERAL_PATHSPECS", "1");
     let cleaned = clean_slot(&slot, "target");
     let ignored = ignores(repo, "a.md");

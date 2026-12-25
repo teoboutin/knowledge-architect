@@ -1,10 +1,8 @@
-//! The merge replay under a git older than 2.43. A test binary of its own, since the test sets
-//! `PATH` for its whole process, and a test running beside it in the same process would run its
-//! git.
+//! What a rewrite says under a git older than 2.43. Keep a single test in this file, since it sets
+//! `PATH` for the whole process.
 
-/// Below the oldest git these tools support, `move-commits --apply` could not answer: exit 2,
-/// naming the version found and the one needed, no ref moved. A `git` first on `PATH` answers
-/// `git --version` with an older version and runs the real git for every other call.
+/// The refusal names the version found and the one needed, and no ref moves. The older git is a
+/// script that lies about its version and passes every other call on to the real one.
 #[cfg(unix)]
 #[test]
 fn below_git_2_43_the_merge_replay_is_refused_naming_the_floor() {
@@ -65,7 +63,7 @@ fn below_git_2_43_the_merge_replay_is_refused_naming_the_floor() {
     let mut paths = vec![bin];
     paths.extend(std::env::split_paths(&path));
 
-    // The one test of this binary, so no other thread runs git while `PATH` is set.
+    // No other thread runs git meanwhile, since this is the only test of the file.
     std::env::set_var("PATH", std::env::join_paths(paths).expect("a PATH"));
     let command = Command::MoveCommits(MoveCommitsArgs {
         commits: vec!["HEAD".to_string()],

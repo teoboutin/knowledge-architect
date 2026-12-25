@@ -1,9 +1,8 @@
-//! What the tests of this crate share: a scratch repository and the takes run over it.
+//! A small repository for the tests of this crate, and the takes they run in it.
 //!
-//! Every git command of a test runs through `git` of the `git` library, which pins the per-user
-//! ignore file and drops the variables that name another repository, over a repository whose own
-//! configuration sets the identity, `commit.gpgsign` off and `core.hooksPath` to a directory that
-//! holds no hook, so a machine's global signing or hooks reach no test, per
+//! Run Git through `git` of the `git` library, which drops the variables that name another
+//! repository and your own ignore file. The repository sets the identity, signing and hooks itself,
+//! so that your settings do not matter, per
 //! `design@knowledge-architect@tests-apart-from-the-callers-git`.
 
 use crate::agent::parse_agent;
@@ -13,14 +12,14 @@ use crate::take::{take_slots, TakeArgs, Taken};
 use knowledge_architect_git::{commit_of, git, git_path, unlock_worktree, worktree_lock_holder};
 use std::path::{Path, PathBuf};
 
-/// A time of the tests, 2026-12-05 10:15:30 UTC.
+/// 2026-12-05 10:15:30 UTC, when the tests take place.
 pub(crate) const NOW: u64 = 1_796_465_730;
 
-/// Ignore just the shared working files when a fixture deliberately leaves target visible.
+/// The rule for the pool alone, for a test in which `target/` is not ignored.
 pub(crate) const WORKTREES_ONLY: &str = "/.knowledge-architect/worktrees/\n";
 pub(crate) const BOTH_RULES: &str = "/.knowledge-architect/worktrees/\n/target/\n";
 
-/// A scratch repository, removed when dropped.
+/// A repository that is deleted when dropped.
 pub(crate) struct Repo {
     scratch: tempfile::TempDir,
 }
@@ -31,7 +30,8 @@ impl Repo {
         Repo::with_files(tag, &[(".gitignore", BOTH_RULES), ("README.md", "# R\n")])
     }
 
-    /// A repository holding `files`. Supply the shared ignore rule where the caller gives no root `.gitignore`.
+    /// A repository whose first commit holds `files`. If there is no `.gitignore` at the top among
+    /// them, one with the rule for the pool is added.
     pub(crate) fn with_files(tag: &str, files: &[(&str, &str)]) -> Repo {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-worktree-pool-{tag}-"))
             .expect("a scratch directory");
@@ -45,8 +45,8 @@ impl Repo {
             vec!["config", "user.email", "fixture@example.invalid"],
             vec!["config", "commit.gpgsign", "false"],
             vec!["config", "core.hooksPath", hooks],
-            // A checkout writes the commit's bytes whatever the user's configuration says: a
-            // Windows runner of GitHub sets `core.autocrlf` to `true` globally.
+            // GitHub's Windows machines have `core.autocrlf` set to `true`, which would change the
+            // files.
             vec!["config", "core.autocrlf", "false"],
         ] {
             git(&root).args(args).output().expect("a repository");
@@ -71,7 +71,8 @@ impl Repo {
         self.root().join(".git").join("klarch")
     }
 
-    /// The principal checkout as Git spells it, including where a temporary path is a symlink.
+    /// The pool's directory as Git spells it, since the temporary directory can be reached through
+    /// a link.
     pub(crate) fn working_dir(&self) -> PathBuf {
         knowledge_architect_git::top_level(&self.root())
             .expect("top level")
@@ -79,7 +80,7 @@ impl Repo {
             .join(".knowledge-architect/worktrees")
     }
 
-    /// Write `files`, commit them, and give the commit's full object name.
+    /// Write `files`, commit everything, and return the commit's id.
     pub(crate) fn commit_files(&self, files: &[(&str, &str)], message: &str) -> String {
         let root = self.root();
         for (rel, text) in files {
@@ -126,7 +127,8 @@ impl Repo {
         )
     }
 
-    /// End every lease of `taken` by removing its lock file, past the code of `release`.
+    /// End the leases of `taken` by removing the lock files. The state and the record get no
+    /// release time, which `release` would write.
     pub(crate) fn release_all(&self, taken: &Taken) {
         for s in &taken.slots {
             unlock_worktree(&s.path).expect("unlocked");
@@ -134,7 +136,7 @@ impl Repo {
     }
 }
 
-/// The arguments of a prune with an age and no option.
+/// A prune with an age and no option.
 pub(crate) fn unused_for(days: u64) -> PruneArgs {
     PruneArgs {
         unused_for_days: days,
@@ -147,14 +149,14 @@ pub(crate) fn slot_numbers(taken: &Taken) -> Vec<u32> {
     taken.slots.iter().map(|s| s.slot).collect()
 }
 
-/// The pool's holder of the lease of the slot at `path`, read past the code under test.
+/// Who holds the slot at `path`, asked without the code under test.
 pub(crate) fn holder(path: &Path) -> Option<Holder> {
     worktree_lock_holder(path)
         .expect("the lease")
         .and_then(|text| Holder::parse(&text))
 }
 
-/// The names of the entries of the directory at `path`, sorted.
+/// The names in the directory `path`, sorted.
 pub(crate) fn dir_names(path: &Path) -> Vec<String> {
     let mut names: Vec<String> = std::fs::read_dir(path)
         .expect("a directory")
@@ -175,8 +177,8 @@ pub(crate) fn write(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).expect("a file");
 }
 
-/// Commit, on the detached HEAD of the slot at `path`, a change to its README, as an agent would,
-/// and give the commit's full object name: a commit no ref reaches.
+/// Change the README in the slot at `path` and commit it on the detached HEAD, as an agent may. No
+/// branch holds the commit. Returns its id.
 pub(crate) fn commit_in(path: &Path, message: &str) -> String {
     write(path, "README.md", &format!("{message}\n"));
     git(path)
@@ -186,8 +188,8 @@ pub(crate) fn commit_in(path: &Path, message: &str) -> String {
     commit_of(path, "HEAD").expect("HEAD")
 }
 
-/// Leave in the git directory of the slot at `path` the record a killed mutation run leaves,
-/// holding a pre-image, and give the record's directory.
+/// Leave the record of a mutation run that was killed in the worktree at `path`, and return its
+/// directory.
 pub(crate) fn mutation_record(path: &Path) -> PathBuf {
     let record = git_path(path, crate::MUTATE_RECORD).expect("the record's path");
     write(&record, "pre-image", "the only copy\n");

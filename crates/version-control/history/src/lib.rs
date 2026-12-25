@@ -1,70 +1,52 @@
-//! The commands that rewrite a branch's git history and answer queries over it, as a library: the
-//! logic of the command `klarch history`, behind a typed API with no argument parser in it.
+//! The commands of `klarch history`. They list the large files a branch adds, replace messages,
+//! move and fold commits, and list or drop the backups that this leaves. [`run`] takes a
+//! [`Command`] and parses no arguments.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! - [`Command::ListLargePaths`] lists the blobs the range adds at or above a size, each with every
-//!   path a commit of the range writes it at, the commits that do, and whether HEAD's tree holds a
-//!   file at that path, alive, or not, dead. It writes nothing. It exits 0 where it lists at least
-//!   one blob and 1 where it lists none.
-//! - [`Command::Reword`] replaces the messages of named commits of the range, each read byte for
-//!   byte from a file, every tree kept; it admits uncommitted changes in the index and the working
-//!   tree, and touches neither.
-//! - [`Command::Backups`] lists every backup ref with its age, and selects by age,
-//!   `older_than_days`, or by name, `drop`.
+//! | Command | What it does |
+//! | --- | --- |
+//! | [`Command::ListLargePaths`] | Lists the blobs of at least a given size that the branch adds, with every path and commit that did, and whether HEAD still has a file there |
+//! | [`Command::Reword`] | Replaces messages and keeps every tree. It works beside uncommitted changes. |
+//! | [`Command::MoveCommits`] | Moves commits after another one, or the whole range onto a new base |
+//! | [`Command::SquashScattered`] | Gathers commits into one, or folds each `fixup!`, `amend!` and `squash!` commit into its target |
+//! | [`Command::Backups`] | Lists the backup refs, and drops those selected by age or by name |
 //!
-//! - [`Command::MoveCommits`] moves named commits of the range right after a destination, or, with
-//!   [`Destination::Onto`], every commit of the range onto a new base, the rebase onto a moved
-//!   main branch.
-//! - [`Command::SquashScattered`] gathers named commits of the range into one at an anchor, or,
-//!   with [`Selection::Fixups`], folds each `fixup!`, `amend!` and `squash!` commit of the range into
-//!   its target, by git's autosquash convention.
+//! All but `Backups` work on the commits `merge-base(<base>, HEAD)..HEAD`, per
+//! `design@history@range-and-base`.
 //!
-//! **`move-commits` and `squash-scattered` change trees, by the merge replay**: one
-//! `git merge-tree` per commit, no checkout, no hook of the project run, and no stopped rebase left.
-//! They need git 2.43 or newer, below which they are refused, exit 2, nothing written; they refuse a
-//! dirty tree, untracked files included, exit 1. A conflict stops the run with no ref moved, except
-//! one confined to the files the [`TreeFixer`] given to [`run`] writes again for that commit, which
-//! the regeneration resolves. The hook runs on the tree of each commit of the new history, and
-//! within a fold only where that resolves a conflict. A commit the rewrite would empty is refused.
-//! Their plan run writes objects and no ref. With `apply`, once the branch has moved, the index and
-//! the working tree are brought to the new tip, and the undo is one command line, which moves the
-//! branch back and then the files.
+//! # A plan first, then `apply`
 //!
-//! **A rewriting command, and `backups`, prints its plan and moves no ref without `apply`**: it
-//! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed or there
-//! is nothing to fold or to move. `reword` and
-//! `backups` write nothing then; `move-commits` and `squash-scattered` write the objects of the
-//! replay, which no ref reaches. With `apply`, a rewrite keeps the old head in a backup ref,
-//! `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, a name that exists taking the
-//! suffix `-<n>`, n from 2, then moves the branch by compare-and-swap from the old head, and prints
-//! the backup ref and the command that undoes the move. A failure after the backup ref is created
-//! exits 1, the backup ref left and named; `backups` exits 1 where a drop fails after another was
-//! made.
+//! - Without `apply`, a command prints what it would do and moves no ref. `MoveCommits` and
+//!   `SquashScattered` still write objects, which no ref reaches.
+//! - With `apply`, a rewrite creates a backup ref at the old head and then moves the branch, but only
+//!   if nobody else has moved it. It prints how to go back. See `design@history@old-head-kept`.
 //!
-//! The range is `merge-base(<base>, HEAD)..HEAD`. The base is the command's own argument, over the
-//! base its caller read from the project's manifest, `[project] base`; with neither, the run is
-//! refused. A run with no merge base of the base and HEAD is refused, naming two histories that
-//! share no commit and a shallow clone, and for a shallow clone `git fetch --unshallow`.
+//! # Rewrites that change trees
 //!
-//! [`run`] is the entry every command shares.
-//! A command prints as it works and returns its exit code, which diverges from
-//! `design@knowledge-architect@a-typed-command-returns-its-outcome`, per
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a
-//! closed stdout ends the process with exit 2. An `Err` is a run that could not answer, the ladder's exit 2 with
-//! nothing written, per `design@cli@exit-code-ladder`: a refused argument, a revision that names no
-//! commit, and any failure of git, never read as an empty answer.
+//! `MoveCommits` and `SquashScattered` merge one commit at a time, without a checkout and without a
+//! commit hook. They need git 2.43 or newer. Unless there is nothing to do, they refuse a working
+//! tree with uncommitted changes or untracked files, and return an `Err` while `GIT_INDEX_FILE` is
+//! set.
 //!
-//! Its caller gives it the top level of the git work tree the command runs in, which it never
-//! reads from a manifest: the range, the refs and the paths are the repository's, and each path is
-//! printed as git names it from that top level, with `/` between segments. Every question to git
-//! goes through `knowledge-architect-git`, and the crate depends on nothing else of the workspace.
+//! The [`TreeFixer`] you pass writes the generated files of each new commit. A conflict in those
+//! files alone is settled that way. Any other stops the run before a ref moves. Once the branch has
+//! moved, the index and the files follow. See `design@history@when-a-rewrite-stops`.
 //!
-//! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
-//! command, and `knowledge-architect`'s library depends on this one, as the example below calls it.
+//! # Exit codes
+//!
+//! | Result | Meaning |
+//! | --- | --- |
+//! | 0 | Done, or `apply` would succeed, or there is nothing to fold or to move |
+//! | 1 | Refused, or `apply` would refuse. `ListLargePaths` found nothing. Or a step failed after the backup ref was created or a backup was dropped. |
+//! | `Err` | The command could not run. No ref was created, moved or dropped. The caller prints the message and exits with 2. |
+//!
+//! [`run`] prints as it works, and **ends the process** with code 2 if nobody reads its output. It
+//! should return data instead, per
+//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 //!
 //! ```no_run
 //! use knowledge_architect_history::{run, Command, ListLargePathsArgs, DEFAULT_MIN_BYTES};
@@ -79,13 +61,12 @@
 //! # Ok::<(), String>(())
 //! ```
 
-// A `pub` item no consumer can reach is refused, so an item is public only through the re-exports
-// below, per `design@knowledge-architect@api-facade`.
+// Warns of a `pub` item that the re-exports below leave out.
 #![warn(unreachable_pub)]
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// Cargo builds this crate again when another checkout builds it, because of this line alone. See
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. The variable is unset in a build
+// from crates.io.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod backup;
@@ -111,48 +92,45 @@ pub use squash_scattered::{Anchor, GatherMessage, Selection, SquashScatteredArgs
 use std::path::Path;
 use std::process::ExitCode;
 
-/// One history command with its arguments, as [`run`] takes it.
+/// One command with its arguments, for [`run`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
-    /// The blobs the range adds at or above a size, each path alive or dead at HEAD.
+    /// List the large blobs that the range adds.
     ListLargePaths(ListLargePathsArgs),
-    /// The messages of named commits of the range replaced, every tree kept.
+    /// Replace the messages of commits, and keep every tree.
     Reword(RewordArgs),
-    /// The backup refs listed, and those selected dropped.
+    /// List the backup refs, and drop some of them.
     Backups(BackupsArgs),
-    /// Named commits moved after a destination, or the range moved onto a new base.
+    /// Move commits after another one, or the range onto a new base.
     MoveCommits(MoveCommitsArgs),
-    /// Named commits gathered into one, or each fixup folded into its target.
+    /// Gather commits into one, or fold each fixup into its target.
     SquashScattered(SquashScatteredArgs),
 }
 
-/// Run `command` in the git work tree whose top level is `top`, `configured_base` the base the
-/// project's manifest declares in `[project] base`, or `None` where no manifest of the repository
-/// is found or it declares none, and `hook` the [`TreeFixer`] a tree-changing rewrite runs on each
-/// new commit's tree, `None` where no manifest is found. It prints as it works and returns the
-/// command's exit code.
+/// Run `command` and return its exit code. The crate documentation lists the codes.
+///
+/// - `top` must be the top of the worktree, since the printed paths start there and untracked files
+///   are compared with the paths of the new commits.
+/// - `configured_base` is the base that the project declares, used where the command gives none.
+/// - `hook` writes the generated files of each new commit. Without one, any conflict stops a
+///   rewrite.
 ///
 /// # Errors
 ///
-/// A could-not-run message, which the caller prints before it exits 2, no ref created or moved:
-/// for every command but `backups`, no base given
-/// by either and no merge base of the base and HEAD; a revision that names no commit; for
-/// `reword`, no commit named, before git runs, a message file that cannot be read and a commit
-/// named twice; for `move-commits`, no commit named with [`Destination::After`] or one with
-/// [`Destination::Onto`], and a commit named twice; for `squash-scattered`, fewer than two commits
-/// named, an [`Anchor::Commit`] that is none of them, a message file that cannot be read and a
-/// commit named twice; for both, a git older than 2.43 and a [`FixError::Failed`] of the hook; for
-/// `backups`, a
-/// `--drop` that names no backup ref; any failure of git, with git's reason, before any ref is
-/// created or moved, such as a failure to write a new commit, whose objects no ref reaches, or to
-/// create the backup ref, or the first drop of `backups`.
+/// No ref was created, moved or dropped.
+///
+/// - The arguments do not fit together, name a commit twice or name none. A message file cannot be
+///   read.
+/// - A revision names no commit, or [`BackupsArgs::drop`] names a ref that is no backup.
+/// - There is no base, or it has no merge base with HEAD, as in a shallow clone.
+/// - Git is older than 2.43 and the command changes trees.
+/// - The hook returned [`FixError::Failed`].
+/// - Git fails, with its reason.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// `knowledge_architect_git::Invocation::output` says: `list-large-paths`, `reword --apply`,
-/// `backups`, and `move-commits` and `squash-scattered` in the plan run too, hand git input on its
-/// stdin.
+/// When the system cannot create the thread that writes git's input. This can happen in every
+/// command but `Backups`, and in `Reword` only with `apply`.
 pub fn run(
     top: &Path,
     command: &Command,
@@ -170,20 +148,15 @@ pub fn run(
     }
 }
 
-/// The directory of the Component this library belongs to: its own crate directory, evaluated at
-/// build time.
-///
-/// A binary that links this library hands it to the walk beside the directories of its other
-/// libraries, so the string literals of this crate's source are read as data, as the checker's
-/// own source is. Once the library is consumed as a published crate, the directory is outside
-/// the tree being checked and exempts nothing.
+/// The directory of this crate's source, for a program that reads that source as text. The checker
+/// reads the string literals below it as data, since a citation in one is an example.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)
 }
 
-/// This crate's directory at build time, which a binary's refusal of a build from another
-/// checkout compares with the tree it runs over.
+/// The same directory as text. A program compares it with the tree it runs over, to refuse a build
+/// from another checkout, per `design@check@a-foreign-build-is-refused`.
 pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
-/// This crate's package name, as its `Cargo.toml` declares it.
+/// This crate's package name.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");

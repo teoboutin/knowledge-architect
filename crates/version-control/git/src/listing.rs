@@ -1,4 +1,12 @@
-//! The listing a walk reads, and the ignore rules a path is asked against.
+//! Lists what a project holds, and asks git's ignore rules about a path.
+//!
+//! The functions that ask about ignoring differ in what they count:
+//!
+//! | Function | Tracked paths | Rules |
+//! | --- | --- | --- |
+//! | [`ignores`] and [`ignored`] | Never ignored | All of this clone, without the user's own ignore file |
+//! | [`gitignore_files_cover`] | Judged by their name | Only the `.gitignore` files, with exact letter case |
+//! | [`anchored_ignore_rule`] | Judged by their name | The same, and the `.gitignore` in `root` must hold the rule itself |
 
 #[cfg(doc)]
 use crate::invocation::Invocation;
@@ -7,12 +15,13 @@ use std::collections::HashSet;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Whether git ignores `path`, relative to `root`, by the rules of the repository `root` lies in.
+/// Whether git ignores `path`, relative to `root`, in this clone. The answer is `false` for a
+/// tracked path, whatever the rules say.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git check-ignore` fails, as outside every repository, as
-/// [`Invocation::output`] says. Its exit 1, the path is not ignored, is the answer `false`.
+/// Git fails, as outside every repository. The error carries its reason, as [`Invocation::output`]
+/// says.
 pub fn ignores(root: &Path, path: &str) -> io::Result<bool> {
     git(root)
         .args(["check-ignore", "-q", "--", path])
@@ -21,33 +30,27 @@ pub fn ignores(root: &Path, path: &str) -> io::Result<bool> {
         .map(|code| code == 0)
 }
 
-/// Whether the `.gitignore` files of the repository `root` lies in cover `path`, relative to
-/// `root`, a directory spelled with its trailing slash: the answer of the rules a commit can hold,
-/// the same on every clone and on every disk.
+/// Whether the `.gitignore` files cover `path`, relative to `root`. Write a directory with its
+/// slash at the end.
 ///
-/// Unlike [`ignores`], the answer turns on nothing but those files and the path's spelling: a path
-/// the index holds is answered as one it does not; a rule of the clone's own exclude file,
-/// `.git/info/exclude`, covers nothing, and neither does the per-user excludes file, pinned away
-/// for every invocation; and a rule matches in the case it is written in, whatever case folding
-/// the clone's configuration declares for its disk. A negation that a `.gitignore` file ends
-/// on uncovers the path, as git reads it. The files are read from the disk, so a `.gitignore`
-/// git does not track counts too.
+/// The answer is the one that every clone with these files gives, unlike that of [`ignores`]. A
+/// tracked path is judged by its name like any other. The clone's own `.git/info/exclude` does not
+/// count. Letter case matters, also where the clone is configured to fold it. The files are read
+/// from the disk, so one that git does not track counts.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git check-ignore` fails, as outside every repository, as
-/// [`Invocation::output`] says, and an `Err` of kind `InvalidData` where its answer is not the one
-/// record its documentation describes.
+/// Git fails, with its reason, or its answer has another form than documented (`InvalidData`).
 pub fn gitignore_files_cover(root: &Path, path: &str) -> io::Result<bool> {
     covered_by_a_gitignore_file(&ignore_record(root, path)?)
 }
 
-/// Whether a negation in the named nested ignore file decides this path.
-/// Appending a positive rule to a parent cannot override such a decision.
+/// Whether a `!` rule in the ignore file `nested` decides about `path`. A rule added to an ignore
+/// file further up could then not cover the path.
 ///
 /// # Errors
 ///
-/// Returns Git's error or a malformed response as in [`gitignore_files_cover`].
+/// As [`gitignore_files_cover`].
 pub fn nested_negation(root: &Path, path: &str, nested: &str) -> io::Result<bool> {
     let record = ignore_record(root, path)?;
     let (source, pattern) = ignore_fields(&record)?;
@@ -58,14 +61,10 @@ pub fn nested_negation(root: &Path, path: &str, nested: &str) -> io::Result<bool
 fn ignore_record(root: &Path, path: &str) -> io::Result<Vec<u8>> {
     let mut input = path.as_bytes().to_vec();
     input.push(0);
-    // `--verbose` names the source and the pattern of the rule that decides, which is the
-    // last match of the source git ranks first: a `.gitignore` file outranks the exclude file, so
-    // where that source is no `.gitignore`, no `.gitignore` matched. Its exit code is 0 for a
-    // negation that decides too, so the record is read, never the code; `--non-matching` gives
-    // a record with empty fields where no rule matches, and `-z` takes `--stdin`. `--no-index`
-    // asks the rules about a path the index holds, which `check-ignore` otherwise answers as not
-    // ignored, and `core.ignorecase=false` matches a rule in its own case, which a clone on a
-    // case-folding disk is configured otherwise to ignore.
+    // `--verbose` names the one rule that decides and its file. A `.gitignore` file outranks the
+    // exclude file, so if another file is named, no `.gitignore` matched. Read the record and not
+    // the exit code, which is 0 for a `!` rule too. `--no-index` judges a tracked path by the
+    // rules, and `--non-matching` prints a record with empty fields where no rule matches.
     let out = git(root)
         .args(["-c", "core.ignorecase=false", "check-ignore"])
         .args(["--no-index", "--stdin", "-z", "--verbose", "--non-matching"])
@@ -75,15 +74,16 @@ fn ignore_record(root: &Path, path: &str) -> io::Result<Vec<u8>> {
     Ok(out)
 }
 
-/// Whether the local `.gitignore` contains the exact anchored directory rule
-/// and the ignore files still cover its path. A broader ancestor rule alone
-/// cannot stand in for a rule the project needs to carry into a fresh clone.
+/// Whether the `.gitignore` in `root` itself holds the line `rule`, such as `/cache/`, and the
+/// ignore files still cover that directory. A wider rule in a directory above does not count, since
+/// the project would lose it in a clone of its own.
+///
+/// The answer is `false` where the file is missing or is a link.
 ///
 /// # Errors
 ///
-/// An invalid rule, a file that cannot be read, or a failure of
-/// [`gitignore_files_cover`]. A missing file or a redirected file cannot supply
-/// the rule.
+/// `rule` does not have the form `/directory/`, the file cannot be read, or
+/// [`gitignore_files_cover`] fails.
 pub fn anchored_ignore_rule(root: &Path, rule: &str) -> io::Result<bool> {
     let path = rule
         .strip_prefix('/')
@@ -107,14 +107,11 @@ pub fn anchored_ignore_rule(root: &Path, rule: &str) -> io::Result<bool> {
     gitignore_files_cover(root, path)
 }
 
-/// Whether one record of `git check-ignore -z --verbose --non-matching`,
-/// `<source> NUL <linenum> NUL <pattern> NUL <pathname> NUL`, names a `.gitignore` file as the
-/// source of a pattern that is not a negation.
+/// Whether a `.gitignore` file decides, with a rule that is not a `!` one.
 fn covered_by_a_gitignore_file(record: &[u8]) -> io::Result<bool> {
     let (source, pattern) = ignore_fields(record)?;
-    // git names the exclude file relative to the repository's root, or by an absolute path from a
-    // linked worktree, and a `.gitignore` file by its path from the root: the name after the last
-    // separator tells them apart.
+    // Git names a `.gitignore` by its path from the top, and the exclude file by an absolute path
+    // when asked from a linked worktree. So only the last segment tells them apart.
     let name = source
         .rsplit(|b| *b == b'/' || *b == b'\\')
         .next()
@@ -136,18 +133,19 @@ fn ignore_fields(record: &[u8]) -> io::Result<(&[u8], &[u8])> {
     Ok((source, pattern))
 }
 
-/// What an entry of a listing is, by the mode git records for it.
+/// What an entry of a listing is, by its mode.
 ///
-/// A symlink is mode `120000` and a submodule's gitlink `160000`, in the index and in every
-/// commit's tree alike, so the two readers of a tree classify an entry the same way before
-/// either reads a byte. Neither is a document: a symlink read through the filesystem yields
-/// its target's bytes and read from a tree yields the target's path as text, and a checkout
-/// without symlinks holds that text as a plain file; a gitlink names a commit of another
-/// repository, under which the listing never descends.
+/// A symlink and a gitlink are not documents. Read from disk, a symlink gives the content of its
+/// target. Read from a commit, it gives the target's path. A gitlink names a commit of another
+/// repository.
+///
+/// Three places turn a mode into a kind: `mode_and_path` here, `kind_of` in
+/// `path@git@src/snapshot.rs` and [`crate::ObjectKind::of_mode`]. Each treats a mode it does not
+/// know as a file.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EntryKind {
-    /// Every entry whose mode marks neither a symlink nor a gitlink, a regular file most often;
-    /// an untracked entry that is no symlink, a nested repository's directory included.
+    /// Anything else. Mostly a regular file, but also the directory of an untracked nested
+    /// repository.
     File,
     /// A symlink, mode `120000`.
     Symlink,
@@ -155,34 +153,28 @@ pub enum EntryKind {
     Gitlink,
 }
 
-/// One entry of a listing: its project-relative path and what it is.
+/// One entry of a listing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
     /// The path relative to the directory git was asked from.
     pub rel: PathBuf,
-    /// What git records at that path.
+    /// What it is.
     pub kind: EntryKind,
 }
 
-/// Every entry of the live listing with its kind: what git tracks, by the mode the index
-/// records, plus what it neither tracks nor ignores, by what the working tree holds.
+/// What git tracks below `root`, and what it neither tracks nor ignores, sorted by path. The second
+/// list holds the untracked paths alone. A file that was staged and never committed is tracked.
 ///
-/// An untracked entry has no index mode, so its kind is read off the filesystem without
-/// following it; a tracked one is classified by the index, which is what a checkout that
-/// could not create the symlink still records.
+/// The checks read what this lists. An ignore rule cannot take a tracked file out, per
+/// `design@model@git-supplies-the-walk`.
 ///
-/// This is the walk's source. `--cached` is unaffected by the ignore rules, which is why a
-/// tracked file cannot leave the walk however the ignore rules are written; `--exclude-standard`
-/// applies them to `--others` alone, which is where build output and on-demand directories are
-/// dropped. Any other exclusion is the caller's to apply.
-///
-/// The second list is the untracked part, `--others`, so a report can say which of its files
-/// git does not track. A file staged and never committed is tracked, and is not in it.
+/// The kind of a tracked entry comes from the index, which knows a symlink even where the checkout
+/// could not create one. An unmerged path is listed once for each version of it that the index
+/// holds.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where either `git ls-files` fails, as outside every
-/// repository, as [`Invocation::output`] says. No failure answers an empty listing.
+/// Git fails, as outside every repository. The error carries its reason.
 pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
     let staged = git(root)
         .args(["ls-files", "-z", "-s", "--cached"])
@@ -208,9 +200,8 @@ pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
     Ok((out, others))
 }
 
-/// One line of `ls-files -s` or `ls-tree -r`: the mode is the first field, the path follows
-/// the first tab, and the fields between differ between the two and are read by nothing. The
-/// first tab, because the fields hold none and the path may.
+/// Reads one line of `ls-files -s` or `ls-tree -r`. The fields between the mode and the first tab
+/// differ between the two. The path can hold a tab itself.
 pub(crate) fn mode_and_path(line: &[u8]) -> Option<Entry> {
     let space = line.iter().position(|b| *b == b' ')?;
     let tab = line.iter().position(|b| *b == b'\t')?;
@@ -225,22 +216,21 @@ pub(crate) fn mode_and_path(line: &[u8]) -> Option<Entry> {
     })
 }
 
-/// Paths in the index, including intent-to-add and ignored entries. A cleanup
-/// must leave them intact even if a different checkout changes the ignore rules.
+/// Every path in the index, ignored ones and those of `git add -N` included.
 ///
 /// # Errors
 ///
-/// Returns Git's error when the index cannot be listed.
+/// Git cannot list the index.
 pub(crate) fn indexed_paths(root: &Path) -> io::Result<Vec<PathBuf>> {
     git(root).args(["ls-files", "-z", "--cached"]).paths()
 }
 
-/// The first indexed path occupying a reserved directory, including aliases
-/// differing only by ASCII case. A different host may fold the spelling.
+/// The first path in the index that is `directory` or lies below it, whatever the case of its ASCII
+/// letters, since another system may take both spellings for one directory.
 ///
 /// # Errors
 ///
-/// Returns Git's error when the index cannot be listed.
+/// Git cannot list the index.
 pub fn indexed_under(root: &Path, directory: &Path) -> io::Result<Option<PathBuf>> {
     Ok(indexed_paths(root)?.into_iter().find(|p| {
         let mut path = p.components();
@@ -251,11 +241,11 @@ pub fn indexed_under(root: &Path, directory: &Path) -> io::Result<Option<PathBuf
     }))
 }
 
-/// Whether `commit` records anything at `path`, a file or a directory, named from `root`.
+/// Whether `commit` holds a file or a directory at `path`, relative to `root`.
 ///
 /// # Errors
 ///
-/// Returns Git's error when `commit` names no commit.
+/// `commit` names no commit, or git fails, with its reason.
 pub fn tracked_at(root: &Path, commit: &str, path: &str) -> io::Result<bool> {
     git(root)
         .args(["ls-tree", "--name-only", "-z", commit, "--", path])
@@ -263,15 +253,14 @@ pub fn tracked_at(root: &Path, commit: &str, path: &str) -> io::Result<bool> {
         .map(|out| !out.is_empty())
 }
 
-/// The files git both tracks and ignores.
+/// The files that git tracks although a rule ignores them.
 ///
-/// The two states contradict each other silently: `--cached` lists such a file whatever the
-/// ignore rules say, and `git check-ignore` skips paths the index holds, so a reader of the
-/// ignore rules concludes the file is out of the tree while every listing holds it.
+/// Someone who reads the rule believes that such a file is out of the project, while every listing
+/// holds it.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git ls-files` fails, as [`Invocation::output`] says.
+/// Git fails, with its reason.
 pub fn tracked_and_ignored(root: &Path) -> io::Result<Vec<PathBuf>> {
     git(root)
         .args([
@@ -284,16 +273,13 @@ pub fn tracked_and_ignored(root: &Path) -> io::Result<Vec<PathBuf>> {
         .paths()
 }
 
-/// How one path target is spelled when git is asked whether the ignore rules cover it.
+/// A path as [`ignored`] takes it and gives it back, with `/` between segments on Windows too.
 ///
-/// The trailing slash is the reference's own kind claim, and git needs it: a `dir/` pattern
-/// matches a path git can tell is a directory, and a path that does not exist yet is a directory
-/// only if the spelling says so.
-/// Asking by the claim rather than by what is on disk is what makes the answer identical on a
-/// fresh clone and a built tree.
+/// `claims_dir` says that a directory is meant, and adds a slash at the end. Git matches a rule
+/// such as `target/` against a path that is not on disk only if the slash is there. Do not look at
+/// the disk instead, since the answer would then differ between a fresh clone and a built one.
 ///
-/// On Windows the path is named with `/`, per `design@git@a-path-is-bytes`. A name that is not
-/// UTF-8 is decoded with replacement characters.
+/// A name that is not UTF-8 is changed, per `issue@git@paths-are-decoded-outside-the-listings`.
 pub fn ignore_query(target: &Path, claims_dir: bool) -> String {
     let mut out = named(target);
     if claims_dir && !out.ends_with('/') {
@@ -302,21 +288,20 @@ pub fn ignore_query(target: &Path, claims_dir: bool) -> String {
     out
 }
 
-/// Which of these spellings the ignore rules cover, in one batch.
+/// Which of `queries`, spelled by [`ignore_query`], git ignores in this clone. A tracked path is
+/// never among them.
 ///
-/// One process per run rather than one per reference: a project with a thousand path references
-/// would otherwise spawn a thousand. `check-ignore` exits 1 when nothing matched, which is an
-/// answer, and the empty input is answered without spawning anything at all.
+/// One git process answers for all. Without a query that has text, none is started. Whether letter
+/// case matters depends on the clone, per
+/// `issue@git@the-ignore-match-follows-the-case-of-the-disk`.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git check-ignore` fails with another exit code than 1,
-/// as [`Invocation::output`] says. Input whose every spelling is empty never fails.
+/// Git fails, with its reason.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input.
 pub fn ignored(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
     let wanted: Vec<&String> = queries.iter().filter(|q| !q.is_empty()).collect();
     if wanted.is_empty() {
@@ -329,8 +314,7 @@ pub fn ignored(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
     }
     let out = git(root)
         .args(["check-ignore", "-z", "--stdin"])
-        // Nothing matched. A run whose every reference points at a tracked path takes this
-        // arm, so reading it as a failure would fail the commonest tree there is.
+        // Exit code 1 means that nothing matched, as in most projects.
         .accept(1)
         .stdin(stdin)
         .output()?;
@@ -342,10 +326,8 @@ mod tests {
     use super::*;
     use crate::invocation::tests::{scratch_repository, write};
 
-    /// The project carries its own rule, even inside another repository.
-    /// A later negation can still uncover the directory.
-    /// Mutations caught in `anchored_ignore_rule` by ignoring `!present` and by
-    /// replacing the Git coverage query with `Ok(true)`.
+    /// The rule in the outer repository covers the directory too, and must not count. A `!` rule
+    /// after ours uncovers it again.
     #[test]
     fn anchored_ignore_needs_both_local_text_and_coverage() {
         let scratch = scratch_repository("anchored");
@@ -363,19 +345,16 @@ mod tests {
 
     #[test]
     fn a_directory_claim_is_asked_with_the_trailing_slash_and_a_file_claim_without() {
-        // git decides a `dir/` pattern on the spelling when the path is not on disk, and a
-        // generated path never is on a fresh clone.
+        // A path in a fresh clone is not on disk, so git can tell a directory only by the slash.
         assert_eq!(ignore_query(Path::new("target"), true), "target/");
         assert_eq!(ignore_query(Path::new("target"), false), "target");
         assert_eq!(ignore_query(Path::new("a/b.txt"), false), "a/b.txt");
-        // Idempotent: a target that already carries the slash gains no second one.
         assert_eq!(ignore_query(Path::new("a/b/"), true), "a/b/");
     }
 
     #[test]
     fn an_empty_batch_asks_git_nothing_and_answers_nothing() {
-        // No path reference in the tree means no process, and it must not mean a failure
-        // either: this runs in a directory git may refuse.
+        // The directory does not exist, so starting git there would fail.
         let scratch =
             tempfile::TempDir::with_prefix("klarch-git-empty-").expect("a scratch directory");
         let dir = scratch.path().join("absent");
@@ -391,8 +370,7 @@ mod tests {
 
     #[test]
     fn a_listing_line_is_classified_by_its_mode_in_both_formats() {
-        // `ls-files -s`: mode, object, stage, tab, path. `ls-tree -r`: mode, type, object,
-        // tab, path. The mode is the first field of both, and the path follows the last tab.
+        // The two formats have different fields between the mode and the first tab.
         let staged =
             mode_and_path(b"120000 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\tdocs/link.md")
                 .expect("an entry");
@@ -414,12 +392,8 @@ mod tests {
         assert!(mode_and_path(b"no tab here").is_none());
     }
 
-    /// The claim: `gitignore_files_cover` answers by the `.gitignore` files alone. A line of one
-    /// covers the path, at the root or in the directory of a project nested in its repository; a
-    /// negation a `.gitignore` ends on uncovers it; and a line of the clone's exclude file covers
-    /// nothing, whether or not a `.gitignore` negation outranks it, so the answer is the same on a
-    /// clone whose exclude file holds the line. Mutations: the test of the source's name made
-    /// `!name.is_empty()`, and the test of the negation dropped; each caught here.
+    /// Another clone must get the same answer, so the exclude file never counts, even where
+    /// `ignores` says yes because of it.
     #[test]
     fn the_gitignore_files_alone_cover_a_path() {
         let scratch = scratch_repository("gitignore-files");
@@ -450,11 +424,9 @@ mod tests {
         );
     }
 
-    /// The claim: a path the index holds is answered by the rules, as one it does not hold is,
-    /// where `ignores` answers not ignored. Mutation: `--no-index` dropped; caught here.
-    /// Listing other paths instead of cached ones in `indexed_paths` was caught here too.
     #[test]
-    /// Case-sensitive comparison in `indexed_under` was caught here.
+    /// `ignores` says no for a tracked path. The question whether a rule covers it needs the other
+    /// function.
     fn a_tracked_path_is_answered_by_the_rules() {
         let scratch = scratch_repository("gitignore-tracked");
         let repo = scratch.path();
@@ -477,9 +449,7 @@ mod tests {
         );
     }
 
-    /// The claim: a rule matches in the case it is written in, on a clone configured for a disk
-    /// that folds case as on any other, so a `.gitignore` that spells the name in another case
-    /// covers it nowhere. Mutation: `-c core.ignorecase=false` dropped; caught here.
+    /// Other machines may not fold case as this clone is told to.
     #[test]
     fn a_rule_matches_in_its_own_case_whatever_the_clone_declares() {
         let scratch = scratch_repository("gitignore-case");
@@ -493,10 +463,8 @@ mod tests {
         assert!(!gitignore_files_cover(repo, "CLAUDE.local.md").expect("an answer"));
     }
 
-    /// The claim: the exclude file named by an absolute path, as git names it from a linked
-    /// worktree, is no `.gitignore`, and an answer that is not one record of four fields is an
-    /// error, never an answer. Mutation: the name read as the whole source; caught by the source
-    /// `sub/.gitignore`.
+    /// The absolute path is what git prints from a linked worktree. The pattern `\!CLAUDE.local.md`
+    /// is no negation, since it covers a file whose name begins with `!`.
     #[test]
     fn a_record_is_read_by_the_name_of_its_source() {
         let record = |source: &str, pattern: &str| {

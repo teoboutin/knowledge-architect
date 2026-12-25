@@ -1,5 +1,9 @@
-//! The tree a commit records or git's index would commit: its entries, its blobs, whether the
-//! index differs from HEAD, its unmerged paths, and the staging of generated files into it.
+//! Reads the files of a commit, or those the next commit would hold, and stages generated files.
+//! `design@check@staged-tree-source` explains how we ask git for the second.
+//!
+//! The functions here use the index that `GIT_INDEX_FILE` names, if it is set. Do not make them
+//! refuse it as those on worktrees do. In a pre-commit hook that index is the one to read, per
+//! `design@git@index-file-variable-kept`.
 
 #[cfg(doc)]
 use crate::invocation::Invocation;
@@ -11,21 +15,16 @@ use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Which snapshot a read names: one commit's tree, or the tree git's index would commit.
-///
-/// A snapshot is read from git objects alone, never from the working tree, so two runs over one
-/// snapshot read the same bytes whatever the working tree holds.
+/// Which files to read. Both kinds come from git's objects, whatever the files on disk hold.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Source<'a> {
-    /// The tree `git commit` would record now, absent a pathspec or `-a`.
+    /// What `git commit` would record now, without `-a` or a path.
     Index,
-    /// The tree of the commit this names.
+    /// What the commit of this name holds.
     Commit(&'a str),
 }
 
-/// One entry of a snapshot's listing, whose path and kind [`SnapshotEntry::entry`] gives. The
-/// mode and the blob id the snapshot records for it stay inside the crate, which no caller has
-/// needed.
+/// One file of a snapshot.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SnapshotEntry {
     pub(crate) rel: PathBuf,
@@ -35,7 +34,7 @@ pub struct SnapshotEntry {
 }
 
 impl SnapshotEntry {
-    /// The path and the kind, as a walk reads an entry of the live listing.
+    /// Its path and kind, in the form that [`entries`](crate::entries) gives for the files on disk.
     pub fn entry(&self) -> Entry {
         Entry {
             rel: self.rel.clone(),
@@ -44,33 +43,18 @@ impl SnapshotEntry {
     }
 }
 
-/// Every entry of a snapshot, project-relative, sorted by path, with its kind read off the mode
-/// the snapshot records.
+/// The files of a snapshot below `root`, sorted by path and spelled from `root`. A project in a
+/// subdirectory of its repository gets its own files and nothing from beside it.
 ///
-/// **Run from the project root, `ls-tree` is scoped to it and names its entries relative to
-/// it.** That is the default and `--full-name` is what turns it off, so a project vendored as
-/// a subdirectory of its repository gets exactly the paths its manifest declares, and nothing
-/// from outside it. The same holds of the blob requests below, which name a path relative to
-/// the working directory.
-///
-/// **The index's snapshot is HEAD's tree with the index's changes against it**, the tree a
-/// commit would record, per `design@check@staged-tree-source`. It is not `ls-files -s`, which
-/// lists an intent-to-add entry, `git add -N`, at stage 0 with the empty blob, the same line as
-/// a staged empty file, while `git commit` records no such entry. `diff --cached` leaves an
-/// intent-to-add entry out, and compares against the empty tree where HEAD does not exist yet.
-/// The caller asks [`unmerged`] first: an unmerged path has no blob to commit, and a `U` row
-/// here is an error.
+/// For [`Source::Index`], ask [`unmerged`] first, since a path in conflict is an error here. If git
+/// fails to say what HEAD is, that is taken for a repository without commits, and the list holds
+/// only what the index changes, per `issue@git@rev-parse-answers-none-for-every-git-failure`.
 ///
 /// # Errors
 ///
-/// - `git ls-tree` fails, as for a [`Source::Commit`] that names no tree-ish object, or
-///   `git diff --cached` fails, with git's reason, as [`Invocation::output`] says;
-/// - for [`Source::Index`], the diff reports an unmerged path, a status letter other than `A`,
-///   `M`, `T`, `D` and `U`, or a record this function cannot read.
-///
-/// A failure of git asked for HEAD is no `Err`: it reads as no commit yet, and the listing then
-/// holds only the paths the index changes, per
-/// `issue@git@rev-parse-answers-none-for-every-git-failure`.
+/// - Git fails, with its reason, as for a commit that does not exist.
+/// - The index holds a path in conflict, or git describes a staged change in a way this does not
+///   know.
 pub fn snapshot_entries(root: &Path, source: Source) -> io::Result<Vec<SnapshotEntry>> {
     let base = match source {
         Source::Commit(sha) => Some(sha.to_string()),
@@ -86,13 +70,16 @@ pub fn snapshot_entries(root: &Path, source: Source) -> io::Result<Vec<SnapshotE
         }
     }
     if source == Source::Index {
-        // `--relative` keeps the diff to the project and names its paths from it, as `ls-tree`
-        // run from the root already does; without it the paths are the repository's and a
-        // sibling directory's changes come in. `--no-abbrev` gives whole blob ids, which
-        // `--full-index` does not under `--raw`. `--ita-invisible-in-index` is git's default
-        // for `diff --cached` and is passed so the listing does not rest on that default.
-        // `--ignore-submodules=none` because `diff` otherwise applies `diff.ignoreSubmodules` and
-        // a `.gitmodules` entry's `ignore` key, and drops a staged gitlink a commit records.
+        // The staged changes on top of HEAD's files. `ls-files -s` would look simpler, but lists a
+        // file added with `git add -N` just like a staged empty one. Before the first commit git
+        // compares with an empty tree.
+        //
+        // - `--relative` keeps to the project and spells paths from it, as `ls-tree` does by
+        //   itself.
+        // - `--no-abbrev` gives whole ids. `--full-index` does not, together with `--raw`.
+        // - `--ita-invisible-in-index` leaves out `git add -N`. That is git's default today.
+        // - `--ignore-submodules=none` overrides `diff.ignoreSubmodules` and `.gitmodules`, which
+        //   can hide a staged submodule.
         let changed = git(root)
             .args([
                 "diff",
@@ -112,8 +99,8 @@ pub fn snapshot_entries(root: &Path, source: Source) -> io::Result<Vec<SnapshotE
     Ok(listing.into_values().collect())
 }
 
-/// One line of `ls-tree -r -z`: `<mode> <type> <oid>` then a tab and the path. The first tab,
-/// because the fields hold none and the path may.
+/// One line of `ls-tree -r -z`, which is `<mode> <type> <id>`, a tab and the path. The path can
+/// hold a tab itself.
 fn tree_line(line: &[u8]) -> Option<SnapshotEntry> {
     let tab = line.iter().position(|b| *b == b'\t')?;
     let fields: Vec<&[u8]> = line[..tab].split(|b| *b == b' ').collect();
@@ -128,13 +115,10 @@ fn tree_line(line: &[u8]) -> Option<SnapshotEntry> {
     })
 }
 
-/// Apply `diff --cached --raw -z` output to a listing: each record is a header,
-/// `:<src mode> <dst mode> <src oid> <dst oid> <status>`, then the path as the next field.
-///
-/// The status letters `--no-renames` leaves are `A`, `M`, `T`, `D` and `U`. A, M and T give the
-/// path the index's mode and blob; D removes it; U is an unmerged path, which [`unmerged`]
-/// refuses before this runs, and any letter this does not know is refused rather than skipped,
-/// since a skipped row is a path the snapshot holds wrongly with nothing saying so.
+/// Apply the output of `diff --cached --raw -z` to a listing. A header,
+/// `:<old mode> <new mode> <old id> <new id> <letter>`, comes before each path. The letters `R` and
+/// `C` do not come, because of `--no-renames`. An unknown letter is an error. If it were skipped,
+/// the listing would be wrong and nothing would say so.
 fn overlay(listing: &mut BTreeMap<PathBuf, SnapshotEntry>, raw: &[u8]) -> io::Result<()> {
     let mut fields = nul_separated(raw).into_iter();
     while let Some(header) = fields.next() {
@@ -184,6 +168,8 @@ fn overlay(listing: &mut BTreeMap<PathBuf, SnapshotEntry>, raw: &[u8]) -> io::Re
     Ok(())
 }
 
+// Two other places turn a mode into a kind, and the comment on `EntryKind` names them. Change all
+// three.
 fn kind_of(mode: &[u8]) -> EntryKind {
     match mode {
         b"120000" => EntryKind::Symlink,
@@ -192,16 +178,13 @@ fn kind_of(mode: &[u8]) -> EntryKind {
     }
 }
 
-/// Whether the project's part of the index differs from HEAD: whether anything of the project
-/// is staged. `--relative` keeps the question to the project, since without it a staged change
-/// anywhere in the repository answers yes; `--ignore-submodules=none`, since without it the
-/// configuration can hide a staged gitlink. Before the first commit, the index is compared with
-/// the empty tree.
+/// Whether something of the project at `root` is staged. What is staged beside the project does not
+/// count. A submodule counts whatever the configuration says. Before the first commit, HEAD counts
+/// as empty.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git diff --cached` fails with another exit code than 0
-/// or 1, as [`Invocation::output`] says.
+/// Git fails, with its reason.
 pub fn index_differs_from_head(root: &Path) -> io::Result<bool> {
     let code = git(root)
         .args([
@@ -217,16 +200,15 @@ pub fn index_differs_from_head(root: &Path) -> io::Result<bool> {
     Ok(code == 1)
 }
 
-/// The project's paths the index holds unmerged, at stage 1 to 3, each named once.
-///
-/// A conflicted merge or rebase leaves them, and the index then has no tree to commit: git
-/// refuses `commit` and `write-tree` alike. `ls-files -u` prints one line per stage.
+/// The paths in conflict below `root`, each once. A merge or a rebase that stopped leaves them, and
+/// git then refuses to commit.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git ls-files` fails, as [`Invocation::output`] says.
+/// Git fails, with its reason.
 pub fn unmerged(root: &Path) -> io::Result<Vec<PathBuf>> {
     let listed = git(root).args(["ls-files", "-u", "-z"]).output()?;
+    // One line for each version of the file, so up to three in a row for one path.
     let mut out: Vec<PathBuf> = nul_separated(&listed)
         .into_iter()
         .filter_map(mode_and_path)
@@ -236,21 +218,29 @@ pub fn unmerged(root: &Path) -> io::Result<Vec<PathBuf>> {
     Ok(out)
 }
 
-/// Stage writes and retirements together. Only named regular files can be retired. Disk contents
-/// remain untouched, including unstaged edits.
+/// Stage each of `files` with its text, and take `retired` out of the index, all in one write. The
+/// files on disk are neither read nor changed.
 ///
-/// An entry the index holds keeps its mode and its skip-worktree bit, and a new one is a regular
-/// file. The bit is set again by a second write, so a failure between the two leaves it cleared.
+/// A path that the index holds keeps its mode and its `skip-worktree` mark. It loses an
+/// `assume-unchanged` mark. **A written path that is in conflict counts as resolved afterwards**,
+/// with the text given here. A new path becomes an ordinary file.
+///
+/// The `skip-worktree` marks are set again in a second write. If only that one fails, everything is
+/// staged and the marks are gone.
 ///
 /// # Errors
 ///
-/// - Conflicting paths, or a missing or nonregular retirement;
-/// - a written path the index holds as a directory, a symlink or a gitlink, which the write would
-///   replace. Nothing is staged, and the message ends with the change to the index that lifts it;
-/// - a failure of git, with its reason.
+/// - A path is named twice, or one written path lies below another.
+/// - A path in `retired` is not a regular file in the index, or is in conflict.
+/// - A written path is a directory, a symlink or a submodule in the index, or lies below an entry
+///   that is not retired here.
+/// - Git fails, with its reason.
+///
+/// Nothing is staged in the first three cases, and the error says what to change.
 ///
 /// # Panics
-/// When the OS cannot create the thread writing Git input.
+///
+/// As [`Invocation::output`].
 pub fn stage_edition(
     root: &Path,
     files: &[(PathBuf, String)],
@@ -259,8 +249,8 @@ pub fn stage_edition(
     if files.is_empty() && retired.is_empty() {
         return Ok(());
     }
-    // Each path once, `true` where the edition writes it: two lines naming one path would leave
-    // the last one standing, which git takes in order with nothing saying so.
+    // Each path once, with `true` if it is written. Given two lines for one path, git takes the
+    // last one without a word.
     let mut edition: BTreeMap<&Path, bool> = BTreeMap::new();
     let changes = files.iter().map(|(rel, _)| (rel.as_path(), true));
     for (rel, written) in changes.chain(retired.iter().map(|rel| (rel.as_path(), false))) {
@@ -299,8 +289,8 @@ pub fn stage_edition(
     let retiring = |rel: &Path| edition.get(&rel) == Some(&false);
     let prefix = git(root).args(["rev-parse", "--show-prefix"]).output()?;
     let prefix = prefix.strip_suffix(b"\n").unwrap_or(&prefix).to_vec();
-    // The entries at a written path's ancestors are asked for too: `--index-info` would replace a
-    // file there with the directory the written path needs.
+    // Ask for the directories above a written path too. If the index holds a file there,
+    // `--index-info` would replace it without a word.
     let ancestors: std::collections::BTreeSet<&Path> = files
         .iter()
         .flat_map(|(rel, _)| rel.ancestors().skip(1))
@@ -315,8 +305,8 @@ pub fn stage_edition(
             .map(|rel| rel.as_os_str().to_os_string()),
     );
     let staged = git(root).args(asked).output()?;
-    // Each entry's mode, blob id and stage, `<mode> <oid> <stage>` then a tab and the path. An
-    // unmerged path is listed once per stage, and its last stage stands for it.
+    // `<mode> <id> <stage>`, a tab and the path. A path in conflict has a line per stage, and the
+    // last one counts here.
     let held: BTreeMap<PathBuf, (String, String, String)> = nul_separated(&staged)
         .into_iter()
         .filter_map(|line| {
@@ -332,7 +322,7 @@ pub fn stage_edition(
     let mut removals = Vec::new();
     for rel in retired {
         match held.get(rel) {
-            // A pathspec naming a directory matches the entries under it.
+            // Git takes a path that names a directory for all that is below it.
             None if held.keys().any(|staged| staged.starts_with(rel)) => {
                 return Err(io::Error::other(format!(
                     "{} is a directory in the index, and retiring it would remove every entry \
@@ -366,7 +356,6 @@ pub fn stage_edition(
         }
     }
     for (rel, _) in files {
-        // A pathspec naming a directory matches the entries under it.
         if held
             .keys()
             .any(|staged| staged != rel && staged.starts_with(rel) && !retiring(staged))
@@ -404,8 +393,8 @@ pub fn stage_edition(
         }
     }
     let mut info = Vec::new();
-    // The retirements first, so a write the edition places where a retired entry stood finds
-    // nothing in its way. Mode 0 removes the entry whatever the id names.
+    // Retired paths go first, since a written one can take the place of one. Mode 0 removes the
+    // entry, whatever id follows.
     for (rel, oid) in removals {
         info.extend_from_slice(format!("0 {oid}\t").as_bytes());
         info.extend_from_slice(&prefix);
@@ -424,11 +413,9 @@ pub fn stage_edition(
         info.extend_from_slice(&path_bytes(rel));
         info.push(0);
     }
-    // `--index-info` writes each entry with no flags, so an entry a sparse checkout marked
-    // skip-worktree, outside its cone, would come back reported deleted from the working tree.
-    // The bit is read before the write and set again after it, a second write: a failure between
-    // the two leaves the bit cleared, as a run did before it was kept. Only the written paths are
-    // asked, since `ls-files` with no pathspec lists every entry, and a retired one is gone.
+    // `--index-info` clears the marks of an entry. A file that a sparse checkout leaves out would
+    // then be reported as deleted, so its mark is read here and set again after the write. Only the
+    // written paths are asked for, and without a path `ls-files` would list everything.
     let mut skipped = Vec::new();
     if !files.is_empty() {
         let mut asked: Vec<OsString> = vec!["--literal-pathspecs".into(), "ls-files".into()];
@@ -436,7 +423,7 @@ pub fn stage_edition(
         asked.extend(files.iter().map(|(rel, _)| rel.as_os_str().to_os_string()));
         let tagged = git(root).args(asked).output()?;
         for (tag, path) in tagged_entries(&tagged)? {
-            // `S` is skip-worktree, and `s` skip-worktree with assume-unchanged beside it.
+            // `s` stands for `skip-worktree` and `assume-unchanged` together.
             if matches!(tag, b'S' | b's') && !retiring(&as_path(path)) {
                 skipped.extend_from_slice(path);
                 skipped.push(0);
@@ -456,15 +443,11 @@ pub fn stage_edition(
     Ok(())
 }
 
-/// How one path of a snapshot is named to `cat-file` and `rev-parse`.
+/// How to name a file of a snapshot to git, spelled from the directory git runs in. Without the
+/// `./`, git would start at the top of the repository.
 ///
-/// `<rev>:./<path>` resolves relative to the working directory, where `<rev>:<path>` resolves
-/// from the repository root. The first is what a project-relative path needs. `:./<path>` names
-/// the index's stage-0 blob the same way.
-///
-/// On Windows the path is named with `/`, per `design@git@a-path-is-bytes`, so a name that holds
-/// `\` as a character is named as another. A name that is not UTF-8 is decoded with replacement
-/// characters.
+/// A name that is not UTF-8, or that holds `\` on Windows, comes out as another name, per
+/// `issue@git@paths-are-decoded-outside-the-listings`.
 pub fn object_name(source: Source, rel: &Path) -> String {
     match source {
         Source::Commit(sha) => format!("{sha}:./{}", named(rel)),
@@ -476,11 +459,8 @@ pub fn object_name(source: Source, rel: &Path) -> String {
 mod object_naming {
     use super::*;
 
-    /// The claim: a path is named to git relative to the working directory.
-    ///
-    /// `<rev>:<path>` resolves from the repository root, so a project vendored under its
-    /// repository would ask for every one of its documents at a path the root does not hold
-    /// and git would answer `missing` to all of them.
+    /// Without the `./`, git would answer "missing" for every document of a project in a
+    /// subdirectory.
     #[test]
     fn a_snapshot_object_is_named_relative_to_the_working_directory() {
         assert_eq!(
@@ -495,8 +475,7 @@ mod object_naming {
         assert_eq!(object_name(Source::Index, Path::new("")), ":./");
     }
 
-    /// The claim: a path the caller joined is named with the separator git reads, on Windows too, where
-    /// the join writes `\`. Windows alone shows it: elsewhere the join writes `/`.
+    /// `join` writes `\` on Windows, so only there can this fail.
     #[test]
     fn a_snapshot_object_at_a_joined_path_is_named_with_slashes() {
         let joined = Path::new("docs").join("a.md");
@@ -508,24 +487,19 @@ mod object_naming {
     }
 }
 
-/// The contents of many blobs of one snapshot, in one process.
+/// The text of many files of one snapshot, read by one process.
 ///
-/// **One `cat-file --batch`, not one process per file.** A tree of a thousand documents would
-/// otherwise spawn a thousand processes at every commit in the range. A path the tree does not
-/// hold contributes no entry rather than failing: the caller derives its request list from a
-/// listing, and a race between the two is not worth a failure.
-///
-/// A blob whose bytes are not UTF-8 contributes no entry either: a lossy decoding produces
-/// text nobody wrote. The caller sees the absence and reports it. [`blob_bytes`] answers the
-/// bytes whatever they are.
+/// A path that the snapshot does not hold is left out of the map, and so is a file that is not
+/// UTF-8. Compare with what you asked for, or use [`blob_bytes`], which gives the bytes whatever
+/// they are.
 ///
 /// # Errors
 ///
-/// [`blob_bytes`]'s `Err` is this function's.
+/// Those of [`blob_bytes`].
 ///
 /// # Panics
 ///
-/// [`blob_bytes`]'s panic is this function's.
+/// As [`blob_bytes`].
 pub fn blobs(
     root: &Path,
     source: Source,
@@ -537,24 +511,23 @@ pub fn blobs(
         .collect())
 }
 
-/// The bytes of many blobs of one snapshot, in one process, as [`blobs`] reads them and
-/// with no decoding. A path the snapshot does not hold contributes no entry.
+/// The bytes of many files of one snapshot, read by one process, since one process for each file
+/// would be slow over a range of commits.
 ///
-/// On Windows a path is named to git with `/`, per `design@git@a-path-is-bytes`, so one that
-/// holds `\` as a character is given the bytes of the path that `/` spells, where the snapshot holds it.
+/// A path that the snapshot does not hold is left out of the map. **A [`Source::Commit`] that names
+/// no commit is no error**, and gives an empty map.
+///
+/// On Windows, a path that holds `\` as a character gives the bytes of another file or none, per
+/// `issue@git@paths-are-decoded-outside-the-listings`.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git cat-file` fails, as
-/// [`Invocation::output`] says. An empty `paths` spawns nothing and never fails.
-///
-/// A [`Source::Commit`] that names no commit is no `Err`: git answers every path as missing, and
-/// the map comes back empty.
+/// Git fails, with its reason. Nothing runs if `paths` is empty.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input, as [`Invocation::output`]
+/// says.
 pub fn blob_bytes(
     root: &Path,
     source: Source,
@@ -564,17 +537,16 @@ pub fn blob_bytes(
         return Ok(BTreeMap::new());
     }
     let mut stdin = Vec::new();
-    // The one spelling, shared with the object lookup, so a path is named to git in one
-    // way and a change to it cannot reach one caller and miss the other.
+    // Taken from `object_name`, so that a change there holds here too.
     let prefix = object_name(source, Path::new(""));
     for rel in paths {
         stdin.extend_from_slice(prefix.as_bytes());
         stdin.extend_from_slice(&path_bytes(rel));
         stdin.push(0);
     }
-    // `-Z` ends each request and each answer with a NUL. A tracked name may hold a newline: ended by
-    // one, that name is two requests, and a miss echoes it in two lines. Either pairs every later
-    // answer with the wrong path, silently, because the map still comes back full.
+    // `-Z` ends each request and each answer with NUL. A file name can hold a line break, and would
+    // otherwise make two requests. Every later answer would go to the wrong path, and nothing would
+    // report it, since the map is still full.
     let raw = git(root)
         .args(["cat-file", "--batch", "-Z"])
         .stdin(stdin)
@@ -582,16 +554,11 @@ pub fn blob_bytes(
     Ok(read_batch(&raw, paths))
 }
 
-/// `cat-file --batch`'s answers, paired with the requests they answer in order.
+/// Pair the answers of `cat-file --batch -Z` with the paths asked for, in order. A file gives
+/// `<id> <type> <size>`, NUL, its bytes and NUL. A miss gives `<request> missing` and NUL.
 ///
-/// Split out because it is the one part of a per-commit read that can be stated in memory:
-/// git's framing is a header line and then exactly the bytes the header counted, and reading
-/// it wrong shifts every later answer onto the wrong path — which is a silent shape, since
-/// the map still comes back full.
-///
-/// `--batch -Z` answers each request as `<oid> <type> <size>` for a hit and `<request> missing` for
-/// a miss, each ended by a NUL, and a hit's body is followed by one more. The size is read rather
-/// than a separator scanned for, because a blob may hold any byte.
+/// Go by the size and not by a separator, since a file can hold any byte. One answer misread would
+/// shift all later ones onto the wrong path.
 fn read_batch(raw: &[u8], paths: &[PathBuf]) -> BTreeMap<PathBuf, Vec<u8>> {
     let mut out = BTreeMap::new();
     let mut at = 0usize;
@@ -610,27 +577,24 @@ fn read_batch(raw: &[u8], paths: &[PathBuf]) -> BTreeMap<PathBuf, Vec<u8>> {
             .and_then(|n| n.parse::<usize>().ok())
             .filter(|_| !header.ends_with(" missing"))
         else {
-            // A miss carries no body, so nothing is consumed past it.
+            // No bytes follow a miss.
             continue;
         };
         let body_end = (at + size).min(raw.len());
         out.insert(rel.clone(), raw[at..body_end].to_vec());
-        // The NUL that ends the body.
+        // The NUL after the bytes.
         at = (body_end + 1).min(raw.len());
     }
     out
 }
 
-/// Each entry of the output of `git ls-files -v -z`, its tag and its path: `H` for a plain entry,
-/// `S` for one marked skip-worktree, a tag in lower case for one marked assume-unchanged, `s` for
-/// an entry carrying both marks, and `M` for an unmerged one, measured with git 2.53.0. The one
-/// parse of that output in the crate, read by the staging of generated files here and by
-/// [`crate::repository::hidden_index_entries`].
+/// The tag and the path of each entry that `git ls-files -v -z` printed. `S` stands for
+/// `skip-worktree`, `s` for that and `assume-unchanged`, any other lower-case letter for
+/// `assume-unchanged` alone, `H` for no mark, and `M` for an entry in conflict (git 2.53.0).
 ///
 /// # Errors
 ///
-/// An entry with no tag, which git prints for none: an `Err` naming the entry, never an entry
-/// skipped.
+/// An entry without a tag.
 pub(crate) fn tagged_entries(out: &[u8]) -> io::Result<Vec<(u8, &[u8])>> {
     nul_separated(out)
         .into_iter()
@@ -667,13 +631,8 @@ mod tests {
         made.expect("a symbolic link");
     }
 
-    /// The claim: each answer is paired with the request it answers, and a body is consumed
-    /// by the byte count its header states.
-    ///
-    /// A body holding a newline is the case that separates a size-driven read from a
-    /// separator-driven one, and every document in a tree holds newlines. Reading it wrong
-    /// shifts every later answer onto the wrong path and the map still comes back full, so
-    /// nothing downstream would report it.
+    /// The first file holds line breaks, as every document does. Read up to a line break, its
+    /// answer would shift the ones after it onto the wrong paths.
     #[test]
     fn a_batch_answer_is_read_by_the_byte_count_its_header_states() {
         let paths = vec![
@@ -706,12 +665,8 @@ mod tests {
         assert!(read_batch(b"aaaa blob 2\0hi\0", &[]).is_empty());
     }
 
-    /// The claim: a tracked filename holding a newline does not shift every later answer.
-    ///
-    /// Under a newline-terminated batch input such a name is two requests, git answers both,
-    /// and each answer after it is paired with the wrong path. The map still comes back full,
-    /// so nothing downstream reports it: the model is simply built out of the wrong bytes. Windows
-    /// refuses the name, per `design@knowledge-architect@platform-skips`.
+    /// Sent line by line, the odd name would be two requests, and the plain file would get the
+    /// bytes of another. Windows refuses the name, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     #[test]
     fn a_newline_in_a_tracked_name_does_not_shift_the_answers_after_it() {
@@ -745,8 +700,7 @@ mod tests {
             "the answer after the odd name is still its own"
         );
 
-        // A miss echoes the request whole, its newline included, and the two held names asked after
-        // it still get their own bytes.
+        // A miss repeats the request, line break included.
         let missing = PathBuf::from("mm\nnn.md");
         for source in [Source::Commit(&sha), Source::Index] {
             let read = blobs(repo, source, &[missing.clone(), odd.clone(), plain.clone()])
@@ -757,16 +711,12 @@ mod tests {
         }
     }
 
-    /// The claim of `design@check@staged-tree-source`: the index's snapshot is the tree `git write-tree`
-    /// records, and its bytes are the staged ones, not the working tree's.
+    /// `git write-tree` says what a commit would hold, and the listing has to agree.
     ///
-    /// The project sits in a subdirectory of its repository beside a sibling whose change is
-    /// staged too, because that is where a listing that is not scoped to the project, or that
-    /// names paths from the repository's root, goes wrong. The index holds every entry kind a
-    /// commit records differently from a plain listing: an intent-to-add entry, which
-    /// `ls-files -s` lists and a commit does not; a staged deletion; a staged empty file, which
-    /// `ls-files -s` cannot tell from the first; a file whose working bytes differ from its
-    /// staged ones; a symlink; and a gitlink.
+    /// The project lies in a subdirectory, with a staged change beside it, so that a listing of the
+    /// whole repository shows. The index holds what a simpler listing gets wrong, which is a file
+    /// added with `git add -N`, a staged empty file, a staged deletion, a file edited after it was
+    /// staged, a symlink and a submodule.
     #[test]
     fn the_index_snapshot_is_the_tree_a_commit_would_record() {
         let scratch = scratch_repository("staged");
@@ -875,8 +825,6 @@ mod tests {
         );
     }
 
-    /// The claim: a path the index holds as a directory, or as a symlink, is refused with the
-    /// index unchanged, and each refusal names the change to the index that lifts it.
     #[test]
     fn a_path_staged_as_another_kind_is_refused_naming_its_repair() {
         let scratch = scratch_repository("stage-refused");
@@ -918,12 +866,9 @@ mod tests {
         assert_eq!(before, after, "the index is as it was");
     }
 
-    /// The claim: staging a generated file keeps the skip-worktree bit of an entry that carries
-    /// it, from a project in a subdirectory of its repository, the bit alone or with
-    /// assume-unchanged beside it, which `ls-files -v` tags `S` and `s`, and sets it on no other
-    /// entry. git 2.53.0 clears the bit on `update-index --index-info`. Mutations checked: the
-    /// second write that sets the bit again made `if false`, which tags the entry `H`, and the `s`
-    /// tag dropped from the match, which tags the second entry `h`.
+    /// `update-index --index-info` clears the mark, with git 2.53.0. In a sparse checkout, git
+    /// would then report the file as deleted. The mark is tested alone and together with
+    /// `assume-unchanged`, since the two show as different letters.
     #[test]
     fn staging_a_generated_file_keeps_its_skip_worktree_bit() {
         let scratch = scratch_repository("stage-skip-worktree");
@@ -959,8 +904,7 @@ mod tests {
         .expect("text");
         assert!(tagged.lines().any(|l| l == "S proj/docs/g.md"), "{tagged}");
         assert!(tagged.lines().any(|l| l == "H proj/docs/h.md"), "{tagged}");
-        // The assume-unchanged bit is not kept, so the entry reads `S` or `s` as long as the
-        // skip-worktree bit is.
+        // Either letter is right, since `assume-unchanged` need not survive.
         assert!(
             tagged
                 .lines()
@@ -969,9 +913,8 @@ mod tests {
         );
     }
 
-    /// The claim: staging generated files from a project in a subdirectory of its repository
-    /// sets the entries at the project's paths, keeps an existing entry's mode, adds a missing
-    /// one as a regular file, and leaves the working files as they were.
+    /// Git's `--index-info` takes paths from the top of the repository, and the project lies in a
+    /// subdirectory.
     #[test]
     fn generated_files_are_staged_at_the_projects_paths_with_their_modes() {
         let scratch = scratch_repository("stage-generated");
@@ -1035,12 +978,8 @@ mod tests {
         assert!(!project.join("docs/added.md").exists());
     }
 
-    /// The claim: a staged submodule change is in the index's snapshot whatever the
-    /// configuration says to ignore, and the project's staged part is told from a sibling's.
-    ///
-    /// `git diff` applies `diff.ignoreSubmodules` and a `.gitmodules` entry's `ignore` key, so a
-    /// staged gitlink can leave a diff that does not ask for every submodule change. And a staged
-    /// change outside the project is no change of the project.
+    /// A user's setting or a line in `.gitmodules` must not hide a staged submodule from the check.
+    /// Both are set here.
     #[test]
     fn a_staged_submodule_change_is_listed_whatever_the_configuration_ignores() {
         let scratch = scratch_repository("submodule-ignored");
@@ -1064,7 +1003,7 @@ mod tests {
             .output()
             .expect("configured");
 
-        // A sibling's change alone is staged: the project's part equals HEAD.
+        // Only a change beside the project is staged.
         write(repo, "other/o.md", "# Other, staged\n");
         git(repo)
             .args(["add", "other/o.md"])
@@ -1093,8 +1032,7 @@ mod tests {
         );
     }
 
-    /// Before the first commit there is no HEAD to overlay, and the snapshot is the index's
-    /// additions alone, an intent-to-add entry still left out.
+    /// There is no HEAD to start from. A file added with `git add -N` is still left out.
     #[test]
     fn the_index_snapshot_holds_the_additions_alone_before_any_commit() {
         let scratch = scratch_repository("unborn");
@@ -1114,7 +1052,7 @@ mod tests {
         assert_eq!(names, vec![PathBuf::from("a.md")]);
     }
 
-    /// A conflicted path is named once, though the index holds it at three stages.
+    /// The index holds it three times.
     #[test]
     fn an_unmerged_path_is_named_once() {
         let scratch = scratch_repository("unmerged");
@@ -1143,7 +1081,7 @@ mod tests {
             .args(["commit", "-qam", "main"])
             .output()
             .expect("a commit");
-        // The merge conflicts and exits 1; the index it leaves is the subject.
+        // The merge exits 1. We want the index it leaves.
         let _ = git(repo).args(["merge", "-q", "side"]).accept(1).output();
         assert_eq!(
             unmerged(repo).expect("a listing"),
@@ -1155,9 +1093,7 @@ mod tests {
         );
     }
 
-    /// The claim: an edition from a project in a subdirectory of its repository writes and
-    /// retires at the project's paths in one write, and leaves every working file as it was, the
-    /// retired one still on disk.
+    /// The repository has a file of the same path at its own top, which must stay in the index.
     #[test]
     fn an_edition_writes_and_retires_at_the_projects_paths() {
         let scratch = scratch_repository("stage-edition");

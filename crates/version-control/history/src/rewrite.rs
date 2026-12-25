@@ -1,15 +1,5 @@
-//! The procedure every rewriting command shares, `reword`, `move-commits` and `squash-scattered`:
-//! a revision resolved to the commit it names, the commits of the range read from their raw
-//! objects, the notes, the subject line, the branch HEAD is on and the refusal of a HEAD on no
-//! branch, and the report of the backup ref and of the undo command once the branch has moved.
-//!
-//! A module of its own, and not `reword`'s, since each rewriting command reads it and a change of
-//! one command's own procedure then touches no other's.
-//!
-//! Each item is `pub(crate)`, the reach sibling modules need, `resolve` included, which the
-//! tree-changing commands brought, and every other item wider than the private reach it had in
-//! `reword`'s module: each reads git or prints, and guards no invariant a caller could
-//! bypass.
+//! What the commands that rewrite commits share: reading the revisions, the range and the notes,
+//! refusing a HEAD on no branch, and reporting the move of the branch.
 
 use crate::backup::{self, Moved};
 use crate::output::outln;
@@ -18,13 +8,11 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
-/// The branch HEAD is on, a full name under `refs/heads/`, or `None`; and where it is on none, the
-/// ref outside `refs/heads/` HEAD points to, or `None` for a detached HEAD.
+/// The full name of the branch HEAD is on. If it is on none, the second value names the ref that
+/// HEAD points to, such as a tag, and is `None` for a detached HEAD.
 pub(crate) fn head(top: &Path) -> Result<(Option<String>, Option<String>), String> {
     let branch =
         git::current_branch(top).map_err(|e| format!("cannot read the branch HEAD is on: {e}"))?;
-    // HEAD on no branch: a detached HEAD names no ref, and a symbolic HEAD names the tag or the
-    // remote-tracking ref the refusal names.
     let head_ref = match branch {
         Some(_) => None,
         None => git::full_ref_name(top, "HEAD")
@@ -33,15 +21,10 @@ pub(crate) fn head(top: &Path) -> Result<(Option<String>, Option<String>), Strin
     Ok((branch, head_ref))
 }
 
-/// The refusal of a HEAD on no branch, `branch` and `head_ref` as [`head`] gives them: a rewrite
-/// moves the branch HEAD is on, so HEAD on a tag, on a remote-tracking ref or detached is refused;
-/// `None` where HEAD is on a branch.
+/// Why a rewrite cannot run where HEAD is, or `None` if HEAD is on a branch. Give it what [`head`]
+/// returned.
 pub(crate) fn head_refusal(branch: Option<&str>, head_ref: Option<&str>) -> Option<String> {
-    // A branch under `refs/heads/` alone, not any ref HEAD points at: a rewrite moves the branch by
-    // compare-and-swap, per `design@git@ref-writes-never-overwrite-another-writer`, and keeps it in
-    // the backup ref's name, so a tag taken for the branch would be moved by the `--apply` of any
-    // of the three rewriting commands. A failed git is not read as HEAD on no branch: `head`
-    // returns it as an error, exit 2, where this refusal is exit 1.
+    // `--apply` moves the ref HEAD is on, so a tag taken for a branch would be moved.
     match (branch, head_ref) {
         (Some(_), _) => None,
         (None, Some(target)) => Some(format!(
@@ -55,7 +38,7 @@ pub(crate) fn head_refusal(branch: Option<&str>, head_ref: Option<&str>) -> Opti
     }
 }
 
-/// The commit `revision` names, a refusal of the run naming it where it names none.
+/// The commit that `revision` names.
 pub(crate) fn resolve(top: &Path, revision: &str) -> Result<ObjectId, String> {
     let hex =
         git::commit_of(top, revision).map_err(|e| format!("`{revision}` names no commit: {e}"))?;
@@ -63,13 +46,14 @@ pub(crate) fn resolve(top: &Path, revision: &str) -> Result<ObjectId, String> {
         .ok_or_else(|| format!("git named `{hex}` for `{revision}`, which is no object name"))
 }
 
-/// The subject of a message, its first line, for a reader.
+/// The first line of a message, for the output. `squash-scattered` compares subjects with a
+/// function of its own, which joins the lines of the first paragraph as git does.
 pub(crate) fn subject(message: &[u8]) -> String {
     let line = message.split(|b| *b == b'\n').next().unwrap_or_default();
     String::from_utf8_lossy(line).into_owned()
 }
 
-/// The commits of `base..head`, oldest first, each with its raw object.
+/// The commits of `base..head`, oldest first, each as git stores it.
 pub(crate) fn commits(
     top: &Path,
     base: &ObjectId,
@@ -86,7 +70,7 @@ pub(crate) fn commits(
         .collect()
 }
 
-/// Every object a note annotates, with the notes refs that annotate it.
+/// The objects that have a note, each with the notes refs that hold one.
 pub(crate) fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, String> {
     let mut noted: BTreeMap<ObjectId, Vec<String>> = BTreeMap::new();
     let refs = git::list_refs(top, "refs/notes/")
@@ -101,12 +85,9 @@ pub(crate) fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, Strin
     Ok(noted)
 }
 
-/// Print how the move of `branch` from `old` to `new` ended, and give the exit code: once moved,
-/// `applied`, each commit whose signature was dropped, the backup ref, the undo command and the one that
-/// drops the backup, exit 0;
-/// not moved, git's reason and the backup ref that holds the old head, exit 1. `trees` says the
-/// rewrite brought the working tree to the new tip, so the undo brings it back too, a second
-/// command.
+/// Print how the move of `branch` from `old` to `new` ended, and return the exit code. `applied` is
+/// the line that says what was written. `trees` says that the files were brought to `new` as well,
+/// so that the printed way back includes them.
 pub(crate) fn report_move(
     moved: Moved,
     branch: &str,

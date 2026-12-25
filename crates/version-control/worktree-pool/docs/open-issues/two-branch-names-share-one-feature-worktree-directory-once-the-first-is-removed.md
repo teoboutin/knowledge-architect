@@ -11,8 +11,7 @@ can then take one branch's work for the other's.
 
 ## Context
 
-- `dir_name` in `path@worktree-pool@src/feature.rs` replaces `/` with `+`. Its comment: "`a/b` and
-  `a+b` share one directory, whose exclusive create refuses the second".
+- `dir_name` in `path@worktree-pool@src/feature.rs` replaces `/` with `+`.
 - Reproduced by the adversarial review of the branch that made a session move into its feature
   worktree by `cd`, in a copy of the mock project `core`: `klarch worktree feature feat/x` made
   `features/feat+x`; after `git worktree remove`, `klarch worktree feature feat+x` exited 0 and

@@ -1,30 +1,22 @@
-//! Every write to stdout goes through this module, `outln!` or [`try_write`], so a reader that closes the pipe early ends the run
-//! quietly instead of with a panic, per `design@cli@exit-code-ladder`.
+//! Print to stdout with `outln!` or [`try_write`] alone. `println!` panics when the reader has
+//! closed the pipe.
 //!
-//! A copy of the writer of `check`, the fourth, per
-//! `design@knowledge-architect@output-nobody-reads`: this crate depends on `git` alone
-//! among the workspace's crates, so it cannot use `check`'s.
-//!
-//! The runtime's `SIGPIPE` stays ignored,
-//! so a write to a closed pipe returns `ErrorKind::BrokenPipe`, and a message to stderr is written
-//! with `writeln!`, its error ignored. The standard `print!`
-//! macros turn that error into a panic. A closed stdout means the run could not deliver its output,
-//! which is the ladder's exit 2; it is never a verdict. Nothing is printed to stderr for it: the
-//! reader closed the pipe on purpose.
+//! `check`, `query`, `transcript` and `history` have copies of [`write()`]. Look at them too when
+//! you change it. `design@knowledge-architect@output-nobody-reads` says why the process ends, and
+//! why messages for stderr go through `writeln!` with the result ignored.
 
 use std::io::{ErrorKind, Write};
 
-/// Writes formatted output to stdout, ending the process with exit 2 on a broken pipe.
+/// Write to stdout, or end the process as [`exit_on`] does.
 pub(crate) fn write(args: std::fmt::Arguments<'_>) {
     if let Err(e) = try_write(args) {
         exit_on(&e);
     }
 }
 
-/// Writes formatted output to stdout and flushes it, returning the failure, for a command that
-/// must undo its writes before it ends, as `take` ends its leases and `feature` removes its
-/// worktree: it then calls [`exit_on`]. Beyond the other copies of the writer, since only this
-/// crate's `take` and `feature` write state that their caller cannot reach without the output.
+/// Write to stdout and flush it, or return the failure. `take` and `feature` use it, since they
+/// have to undo their work before they call [`exit_on`]. Their caller has not received the take id
+/// or the path, and could not undo it.
 pub(crate) fn try_write(args: std::fmt::Arguments<'_>) -> std::io::Result<()> {
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
@@ -32,8 +24,8 @@ pub(crate) fn try_write(args: std::fmt::Arguments<'_>) -> std::io::Result<()> {
     lock.flush()
 }
 
-/// End the process with exit 2 after a failed write to stdout, reporting it on stderr unless the
-/// reader closed the pipe.
+/// End the process with exit 2 after a failed write to stdout. A closed pipe gets no message, since
+/// the reader closed it on purpose.
 pub(crate) fn exit_on(e: &std::io::Error) -> ! {
     if e.kind() != ErrorKind::BrokenPipe {
         let _ = writeln!(std::io::stderr(), "error: cannot write to stdout: {e}");

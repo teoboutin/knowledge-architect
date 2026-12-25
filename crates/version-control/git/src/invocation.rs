@@ -1,13 +1,11 @@
-//! Every git invocation of the library is run by `Invocation::run`, in this module, per
-//! `design@git@one-tested-way-to-use-git`: the operations of the other modules each build an
-//! `Invocation`, and read its answer through the decoders and the path spellings they share here.
+//! Starts git for the whole library. The other modules build an [`Invocation`] and read its answer
+//! with the functions at the end of this file. A setting that every call needs belongs in
+//! `Invocation::run`, per `design@git@one-tested-way-to-use-git`.
 //!
-//! **A git failure is an error carrying git's reason, never an empty answer**, for every
-//! invocation a caller's verdict depends on, per `design@git@failed-git-is-an-error`.
-//!
-//! Every invocation runs with the directory it is given as its working directory, and every
-//! listing asks for `-z` output, so the paths it returns are relative to that directory and hold
-//! no escaping, per `design@git@a-path-is-bytes`.
+//! Git runs in the directory it is given. Listings of paths ask for `-z`, without which git quotes
+//! unusual names, per `design@git@a-path-is-bytes`. Check from where a command names its paths:
+//! `ls-files` does it from that directory, but `git log`, `git status --porcelain` and `diff-tree`
+//! from the top of the repository.
 
 use std::borrow::Cow;
 use std::ffi::{OsStr, OsString};
@@ -15,27 +13,24 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-/// One git invocation, built up and run.
-///
-/// A builder rather than a function per call so that a new question — a revision list, a tree
-/// listing, a commit message — is one more method chain here rather than one more place that
-/// knows how to spawn a process and how to read its failure.
+/// One git call, built with [`git`] and run with [`Invocation::output`].
 pub struct Invocation {
     root: PathBuf,
     args: Vec<OsString>,
     stdin: Option<Vec<u8>>,
-    /// Environment variables set for this invocation alone.
+    /// Set after the removed variables, so a value here wins.
     env: Vec<(OsString, OsString)>,
-    /// Exit codes that are answers rather than failures. `git check-ignore` exits 1 to say
-    /// "none of these", which is a result and not an error.
+    /// Exit codes that are answers. `git check-ignore` exits 1 for "none of these".
     accept: Vec<i32>,
 }
 
-/// The variables that make git read another repository's files than the one it finds from its
-/// working directory, removed from every invocation. They are the members of
-/// `git rev-parse --local-env-vars` that select a repository, its work tree or its object store;
-/// that list's other members, the configuration and the index among them, are kept. The gates remove
-/// them from what they run too, with `GIT_INDEX_FILE`, per `design@gates@gates-scrub-rustc-bootstrap`.
+/// The variables that would make git work on another repository than the one around its working
+/// directory. Every call removes them, per `design@git@repository-variables-dropped`. The gates
+/// remove them too, from this list. `mutate` keeps a copy of the list in
+/// `path@mutate@src/harness.rs`, so change both.
+///
+/// This is not all of `git rev-parse --local-env-vars`. `GIT_INDEX_FILE` stays on purpose, per
+/// `design@git@index-file-variable-kept`, and so do the variables that hold configuration.
 pub const REPOSITORY_VARIABLES: [&str; 5] = [
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -44,8 +39,8 @@ pub const REPOSITORY_VARIABLES: [&str; 5] = [
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
 ];
 
-/// The variables that change how git reads a pathspec, as `git help git` lists them.
-/// `git --literal-pathspecs commit` passes one on to a hook.
+/// The variables that change how git reads a path given to it, per `git help git`. A hook gets one
+/// from `git --literal-pathspecs commit`.
 const PATHSPEC_VARIABLES: [&str; 4] = [
     "GIT_LITERAL_PATHSPECS",
     "GIT_GLOB_PATHSPECS",
@@ -53,7 +48,7 @@ const PATHSPEC_VARIABLES: [&str; 4] = [
     "GIT_ICASE_PATHSPECS",
 ];
 
-/// A git invocation rooted at `root`, with nothing asked yet.
+/// A git call in the directory `root`, with no arguments yet.
 pub fn git(root: &Path) -> Invocation {
     Invocation {
         root: root.to_path_buf(),
@@ -65,7 +60,7 @@ pub fn git(root: &Path) -> Invocation {
 }
 
 impl Invocation {
-    /// Add arguments after the ones every invocation carries, in order.
+    /// Add arguments after those already given.
     pub fn args<I, S>(mut self, args: I) -> Self
     where
         I: IntoIterator<Item = S>,
@@ -81,50 +76,45 @@ impl Invocation {
         self
     }
 
-    /// Set an environment variable for this invocation alone.
+    /// Set an environment variable for this call alone.
     pub(crate) fn env(mut self, key: &str, value: &str) -> Self {
         self.env.push((key.into(), value.into()));
         self
     }
 
-    /// Also treat this exit code as an answer.
+    /// Treat this exit code as an answer too, beside 0. [`Invocation::output`] does not tell which
+    /// of them came.
     pub fn accept(mut self, code: i32) -> Self {
         self.accept.push(code);
         self
     }
 
-    /// Run it, and give back stdout.
-    ///
-    /// The two failures a caller must be able to tell apart from an empty answer are named in
-    /// the error: git is not there, or git refused. Both are an `Err`.
+    /// Run git and give back its stdout. A failure is never an empty answer, per
+    /// `design@git@failed-git-is-an-error`.
     ///
     /// # Errors
     ///
-    /// - git cannot start: where the root is a directory and the system finds no git, the error
-    ///   says git is not on the `PATH`; otherwise it names the command, the root and the system's
-    ///   reason;
-    /// - git exits with a code [`Invocation::accept`] does not name, or is ended by a signal: the
-    ///   error names the command, the root and git's stderr, or the exit status where stderr is
-    ///   empty;
-    /// - waiting for git fails, or writing its input fails for another reason than git closing
-    ///   it.
+    /// - Git cannot start. The error says whether git is missing from the `PATH`, or gives the
+    ///   command, the directory and the system's reason.
+    /// - Git exits with a code that [`Invocation::accept`] does not name, or a signal ends it. The
+    ///   error gives the command, the directory and git's stderr, or the exit status where stderr
+    ///   is empty.
+    /// - Waiting for git fails, or writing its input fails for another reason than git closing it.
     ///
     /// # Panics
     ///
-    /// When the invocation carries input for git's stdin, which only this crate's own functions
-    /// give it, and the operating system cannot create the thread that writes it, as
-    /// `std::thread::spawn` panics then; git is then neither waited for nor killed.
+    /// When the system cannot create the thread that writes git's input. Only functions of this
+    /// crate give a call input. Git is then neither waited for nor stopped.
     pub fn output(self) -> io::Result<Vec<u8>> {
         self.run().map(|(_, stdout)| stdout)
     }
 
-    /// Run it, and give back the exit code, which must be one [`Invocation::accept`] names.
+    /// Run git and give back which accepted exit code came.
     pub(crate) fn code(self) -> io::Result<i32> {
         self.run().map(|(code, _)| code)
     }
 
-    /// Run it, and give back the exit code, which must be one [`Invocation::accept`] names, with
-    /// stdout.
+    /// Run git and give back which accepted exit code came, with stdout.
     pub(crate) fn code_and_output(self) -> io::Result<(i32, Vec<u8>)> {
         self.run()
     }
@@ -134,22 +124,12 @@ impl Invocation {
         let mut command = Command::new("git");
         command
             .current_dir(&self.root)
-            // **The per-user ignore file is pinned away.** `core.excludesFile` lives in the
-            // developer's home and is no part of the project, so honouring it would make the
-            // walked set a property of the machine rather than of the commit: a line there
-            // takes an untracked live document out of every check on one clone and not on
-            // another. What still decides the walk is the tree's own ignore files and git's
-            // per-clone exclude file. Different clones may therefore miss different
-            // files without a finding. See `design@model@git-supplies-the-walk` and
-            // `design@git@per-user-ignore-file-pinned`.
+            // A line in the user's own ignore file would take a document out of the checks on one
+            // machine alone, per `design@git@per-user-ignore-file-pinned`.
             .args(["-c", "core.excludesFile=/dev/null"])
             .args(&self.args);
-        // **The repository is the one the project's directory lies in**, whatever the caller's
-        // environment names, so a variable that points git at another repository's files is
-        // removed. `GIT_INDEX_FILE` is kept: it names the index `git commit` records, and a
-        // pre-commit hook gets it, as `.git/index` or as a lock file of the commit's own, so
-        // `check --staged` in a hook judges the tree the commit records. The decisions are
-        // `design@git@repository-variables-dropped` and `design@git@index-file-variable-kept`.
+        // `GIT_INDEX_FILE` stays. A pre-commit hook needs it to read the index its commit records,
+        // per `design@git@index-file-variable-kept`.
         for variable in REPOSITORY_VARIABLES.iter().chain(&PATHSPEC_VARIABLES) {
             command.env_remove(variable);
         }
@@ -163,9 +143,8 @@ impl Invocation {
                 Stdio::null()
             });
         let mut child = command.spawn().map_err(|e| {
-            // A missing working directory reports NotFound as readily as a missing binary
-            // does, so the two are told apart before the message is written: "git is not on
-            // the PATH" sent after a mistyped root is a message that costs a session.
+            // A missing working directory gives `NotFound` as well, and must not be reported as a
+            // missing git.
             if e.kind() == io::ErrorKind::NotFound && self.root.is_dir() {
                 io::Error::other(format!(
                     "git is not on the PATH, and this tool reads the tree through git: \
@@ -179,18 +158,16 @@ impl Invocation {
                 ))
             }
         })?;
-        // **The input is written by a thread, and the parent goes straight to reading.** Both
-        // pipes are 64KB deep, and `check-ignore` answers while it reads: over a batch whose
-        // answers exceed that, git blocks writing its output while a parent still writing its
-        // input blocks too, and neither ever moves. Measured at 50 000 queries, which is one
-        // reference per line of a large document set. The pipe is dropped when the thread ends,
-        // which is what lets git finish reading and exit.
+        // A thread writes the input while this one reads. Git can answer before it has read
+        // everything, as `check-ignore` does. Each pipe holds 64KB, so with one thread both sides
+        // would wait for the other forever once the answers pass that. The thread drops the pipe
+        // when it ends, which tells git that the input is complete.
         let writer = self.stdin.map(|bytes| {
             let mut pipe = child.stdin.take().expect("a piped stdin");
             std::thread::spawn(move || {
                 use std::io::Write;
                 match pipe.write_all(&bytes) {
-                    // git stopped reading and is on its way out; its exit code is the answer.
+                    // Git stopped reading. Its exit code says why.
                     Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
                     other => other,
                 }
@@ -218,15 +195,12 @@ impl Invocation {
         Ok((code, out.stdout))
     }
 
-    /// The same, with the output read as a NUL-separated list of project-relative paths.
+    /// Run git and read stdout as a list of paths separated by NUL.
     pub(crate) fn paths(self) -> io::Result<Vec<PathBuf>> {
         Ok(nul_paths(&self.output()?))
     }
 
-    /// The command as an error message names it.
-    ///
-    /// The pinned configuration is left out: it is the same on every invocation and naming it
-    /// in every message would bury the subcommand that failed.
+    /// The command as error messages show it. It leaves out the setting that every call carries.
     fn shown(&self) -> String {
         let mut out = String::from("git");
         for arg in &self.args {
@@ -237,18 +211,12 @@ impl Invocation {
     }
 }
 
-/// Split `-z` output on NUL, dropping the empty tail the last separator leaves.
+/// The fields of `-z` output. Empty ones are dropped, so do not use it where an empty field means
+/// something, as in the records of `check-ignore --verbose`.
 pub(crate) fn nul_separated(bytes: &[u8]) -> Vec<&[u8]> {
     bytes.split(|b| *b == 0).filter(|s| !s.is_empty()).collect()
 }
 
-/// The same, read as project-relative paths.
-///
-/// **A path is bytes, not text**, per `design@git@a-path-is-bytes`. A filename holding a byte
-/// sequence that is not UTF-8 is legal on Unix and git reports it as it is under `-z`; decoding it lossily would
-/// substitute a replacement character and produce a path nothing on disk answers to. The file
-/// would then read as unreadable — or, where nothing reports that, leave every check while the
-/// run stayed green, which is the failure `design@model@git-supplies-the-walk` exists against.
 fn nul_paths(bytes: &[u8]) -> Vec<PathBuf> {
     nul_separated(bytes).into_iter().map(as_path).collect()
 }
@@ -259,17 +227,15 @@ pub(crate) fn as_path(bytes: &[u8]) -> PathBuf {
     PathBuf::from(OsStr::from_bytes(bytes))
 }
 
-/// Everywhere else a path is text, so a listed name is decoded as UTF-8. A name that is not UTF-8,
-/// which an index can hold where the name was committed on Unix, is lost: it holds a replacement
-/// character, and git answers no bytes for it; one that holds `\` is named back to git as another
-/// file's on Windows. Both are `issue@git@paths-are-decoded-outside-the-listings`.
+/// A path is text here, so a name that is not UTF-8 loses its bytes and no longer matches the file,
+/// per `issue@git@paths-are-decoded-outside-the-listings`.
 #[cfg(not(unix))]
 pub(crate) fn as_path(bytes: &[u8]) -> PathBuf {
     PathBuf::from(String::from_utf8_lossy(bytes).into_owned())
 }
 
-/// The same, read as text. Used only for `check-ignore`'s echo of spellings this tool wrote,
-/// which came from documents and are therefore UTF-8 by construction.
+/// The same as text, for output that repeats what this tool wrote, which is UTF-8. Do not read the
+/// names of files with it.
 pub(crate) fn nul_strings(bytes: &[u8]) -> Vec<String> {
     nul_separated(bytes)
         .into_iter()
@@ -277,30 +243,28 @@ pub(crate) fn nul_strings(bytes: &[u8]) -> Vec<String> {
         .collect()
 }
 
-/// A path as the bytes git wrote, so a name no UTF-8 decoding accepts survives the round trip.
+/// A path as the bytes git uses for it.
 #[cfg(unix)]
 pub(crate) fn path_bytes(path: &Path) -> Cow<'_, [u8]> {
     use std::os::unix::ffi::OsStrExt;
     Cow::Borrowed(path.as_os_str().as_bytes())
 }
 
-/// Everywhere else a path is text, spelled as git spells it.
+/// A path as the bytes git uses for it. One that is not UTF-8 is lost, as in `as_path`.
 #[cfg(not(unix))]
 pub(crate) fn path_bytes(path: &Path) -> Cow<'_, [u8]> {
     Cow::Owned(named(path).into_bytes())
 }
 
-/// A project-relative path as git spells it, decoded where it is not UTF-8.
+/// A path as git spells it. Bytes that are not UTF-8 are replaced.
 pub(crate) fn named(path: &Path) -> String {
     named_to_git(&path.to_string_lossy(), cfg!(windows))
 }
 
-/// A path's text as git spells it, on the system `windows` says. Git separates with `/` everywhere,
-/// and refuses a `\` from `update-index --index-info` on Windows, where no name on disk holds one. A
-/// listing there can give such a name, committed on another system, and this spells it as another
-/// file's, per `issue@git@paths-are-decoded-outside-the-listings`. On the other systems `\` is a
-/// character of a name, and the text stays byte for byte. The decision is
-/// `design@git@a-path-is-bytes`.
+/// Git separates segments with `/` everywhere, and refuses `\` in the index on Windows, per
+/// `design@git@a-path-is-bytes`. On the other systems `\` can be part of a name and stays. A name
+/// with `\` that was committed there is mistaken for another path on Windows, per
+/// `issue@git@paths-are-decoded-outside-the-listings`.
 fn named_to_git(text: &str, windows: bool) -> String {
     if windows {
         text.replace('\\', "/")
@@ -314,9 +278,6 @@ pub(crate) mod tests {
     use super::*;
     use crate::listing::{entries, ignored};
 
-    /// The claim: a path is named to git with `/` on Windows, whichever separator it was built with,
-    /// and byte for byte on every other system, where `\` is a character of a name. Mutation checked:
-    /// the replacement removed; caught.
     #[test]
     fn a_path_is_named_to_git_with_slashes_on_windows_and_as_it_is_elsewhere() {
         let mixed = r"docs\design/a b\é.md";
@@ -324,8 +285,7 @@ pub(crate) mod tests {
         assert_eq!(named_to_git(mixed, false), mixed);
         assert_eq!(named_to_git("docs/a.md", true), "docs/a.md");
         assert_eq!(named_to_git("", true), "");
-        // The spelling follows the system it runs on: each test machine shows its own half. Mutation
-        // checked: `cfg!(windows)` of `named` made `true`; caught where `\` is a character of a name.
+        // Each system checks its own half here.
         let here = if cfg!(windows) {
             "docs/design/a b/é.md"
         } else {
@@ -336,8 +296,8 @@ pub(crate) mod tests {
 
     #[test]
     fn a_nul_list_drops_the_trailing_separator_and_keeps_every_name() {
-        // `-z` terminates each entry, so the last byte is a separator and a naive split leaves
-        // an empty name that resolves to the project root itself.
+        // Every entry ends with NUL. An empty name after the last one would stand for the project
+        // root.
         assert_eq!(
             nul_paths(b"a.md\0b/c.rs\0"),
             vec![PathBuf::from("a.md"), PathBuf::from("b/c.rs")]
@@ -346,15 +306,12 @@ pub(crate) mod tests {
         assert_eq!(nul_paths(b"\0"), Vec::<PathBuf>::new());
     }
 
-    // Windows refuses such a name, per `design@knowledge-architect@platform-skips`; what the library
-    // does of one that a listing gives there is
-    // `issue@git@paths-are-decoded-outside-the-listings`.
+    // Windows refuses such a name, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     #[test]
     fn a_name_that_is_not_utf_eight_is_carried_as_bytes() {
-        // A filename holding a byte no UTF-8 decoding accepts is legal here and git reports it
-        // verbatim under `-z`. Decoded lossily it becomes a path nothing on disk answers to,
-        // and the file leaves every check while the run stays green.
+        // Decoded, the name would match nothing on disk, and the file would leave every check
+        // without a finding.
         {
             use std::os::unix::ffi::OsStrExt;
             let found = nul_paths(b"notes/re\xffadme.txt\0plain.md\0");
@@ -373,8 +330,7 @@ pub(crate) mod tests {
         let scratch =
             tempfile::TempDir::with_prefix("klarch-git-nonrepo-").expect("a scratch directory");
         let dir = scratch.path();
-        // A temporary directory is not inside any worktree, so git refuses. The message is
-        // git's own, because a reworded one goes stale against the version installed.
+        // Git's own words are checked, since a caller needs them to find the cause.
         let e = entries(dir).expect_err("not a worktree").to_string();
         assert!(e.contains("ls-files"), "{e}");
         assert!(e.to_lowercase().contains("not a git repository"), "{e}");
@@ -382,10 +338,9 @@ pub(crate) mod tests {
 
     #[test]
     fn a_batch_larger_than_a_pipe_buffer_does_not_deadlock() {
-        // Both pipes hold 64KB and `check-ignore` answers while it reads, so a parent that
-        // writes the whole input before reading a byte of output stops moving as soon as the
-        // answers pass that. Before the input was written by its own thread, this hung
-        // forever; the recv timeout is what turns a hang into a failing test.
+        // Without its own thread for the input, this call never returns. The timeout turns that
+        // into a failure. The answers must pass the 64KB a pipe holds, so do not reduce the count
+        // much.
         let scratch =
             tempfile::TempDir::with_prefix("klarch-git-batch-").expect("a scratch directory");
         let dir = scratch.path();
@@ -405,10 +360,9 @@ pub(crate) mod tests {
         }
     }
 
-    /// A repository under the temporary directory, configured to commit, with nothing in it,
-    /// removed when dropped. `core.autocrlf` is pinned off, so a checkout writes the bytes the
-    /// commit holds whatever the user's configuration says: a Windows runner of GitHub sets it
-    /// to `true` globally, and a test comparing a checked-out file then reads CRLF.
+    /// An empty repository that can commit, removed when dropped. `core.autocrlf` is off because
+    /// the Windows machines of GitHub turn it on, and a checked-out file would then differ from the
+    /// bytes committed. With `core.ignoreStat` on, git would miss later edits of a file.
     pub(crate) fn scratch_repository(tag: &str) -> tempfile::TempDir {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-git-{tag}-"))
             .expect("a scratch directory");
@@ -425,11 +379,9 @@ pub(crate) mod tests {
         scratch
     }
 
-    /// A repository under the temporary directory on the branch `main`, with nothing in it,
-    /// removed when dropped, whose own configuration sets the identity, `commit.gpgsign` off,
-    /// `core.hooksPath` to a directory that holds no hook and `core.autocrlf` off, all through
-    /// [`git`], so a machine's signing, hooks or line-ending conversion reach no test of the write
-    /// side, per `design@knowledge-architect@tests-apart-from-the-callers-git`.
+    /// As [`scratch_repository`], on the branch `main`, with signing off and no hooks, since a
+    /// user's own would run in a test that commits, per
+    /// `design@knowledge-architect@tests-apart-from-the-callers-git`.
     pub(crate) fn isolated_repository(tag: &str) -> tempfile::TempDir {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-git-{tag}-"))
             .expect("a scratch directory");
@@ -450,7 +402,7 @@ pub(crate) mod tests {
         scratch
     }
 
-    /// Write every change of the work tree as a commit with `message`, and give its id.
+    /// Commit everything in the work tree, or an empty commit, and give its id.
     pub(crate) fn commit_all(repo: &Path, message: &str) -> crate::ObjectId {
         git(repo).args(["add", "-A"]).output().expect("staged");
         git(repo)
@@ -460,9 +412,7 @@ pub(crate) mod tests {
         crate::ObjectId::from_hex(&crate::commit_of(repo, "HEAD").expect("HEAD")).expect("an id")
     }
 
-    /// Write `bytes` as an object of `kind` by `git hash-object -t <kind> -w <file>`, arguments
-    /// alone, so a commit with fixed dates, a raw header or any message is written with no input
-    /// on stdin; give its id.
+    /// Store `bytes` as an object of `kind`, such as a commit with a chosen date or header.
     pub(crate) fn hash_raw(repo: &Path, kind: &str, bytes: &[u8]) -> crate::ObjectId {
         let file = repo.join(".git").join("klarch-raw-object");
         std::fs::write(&file, bytes).expect("the object's bytes");
@@ -474,8 +424,7 @@ pub(crate) mod tests {
         crate::ObjectId::from_hex(String::from_utf8_lossy(&out).trim()).expect("an id")
     }
 
-    /// The object store's counts, `git count-objects -v`, loose and packed: equal before and after
-    /// a run that wrote no object.
+    /// The number of objects stored, to show that a run wrote none.
     pub(crate) fn object_counts(repo: &Path) -> String {
         let out = git(repo)
             .args(["count-objects", "-v"])

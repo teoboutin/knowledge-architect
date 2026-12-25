@@ -1,5 +1,5 @@
-//! What the tools of knowledge-architect ask of git, and what they do through it. Every function
-//! runs `git` as a child process.
+//! What the tools of knowledge-architect ask of git, and what they do through it. Nearly every
+//! function runs `git` as a child process.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
@@ -18,16 +18,18 @@
 //!
 //! It needs git 2.43 or newer, per `design@version-control@git-floor`.
 //!
-//! **What every invocation shares.** It runs in the directory the function is given, which lies in
-//! a git worktree for everything but [`inside_work_tree`] and [`init_repository`]. It ignores the
-//! user's own ignore file and the variables that would point git at another repository. It keeps
-//! `GIT_INDEX_FILE`, so that a pre-commit hook reads the index its commit records. The functions
-//! that belong to no commit, such as those on worktrees and [`worktree_clean`], refuse to run while
-//! it is set.
+//! # What every call shares
 //!
-//! **A failure of git is an `Err` with git's reason**, never an empty answer: a listing that came
-//! back empty because git failed would read as a project with no documents. [`rev_parse`] answers `None` for every failure,
-//! against its contract, as `issue@git@rev-parse-answers-none-for-every-git-failure` records.
+//! - It runs in the directory you give it, which must lie in a git worktree. [`inside_work_tree`],
+//!   [`top_level`] and [`init_repository`] also take one that does not.
+//! - It ignores the user's own ignore file and the variables that would point git at another
+//!   repository.
+//! - It keeps `GIT_INDEX_FILE`, so that a pre-commit hook reads the index its commit records.
+//!   Functions that belong to no commit, such as those on worktrees and [`worktree_clean`], refuse
+//!   to run while it is set.
+//! - A failure of git is an `Err` with git's reason, never an empty answer. A project whose listing
+//!   failed would otherwise look like one with no documents. [`rev_parse`] still answers `None` for
+//!   every failure, per `issue@git@rev-parse-answers-none-for-every-git-failure`.
 //!
 //! ```no_run
 //! use std::path::Path;
@@ -38,13 +40,12 @@
 //! # Ok::<(), std::io::Error>(())
 //! ```
 
-// A `pub` item no consumer can reach is warned of, and refused by the clippy gate's `-D warnings`,
-// so an item is public only through the re-exports below.
+// Warns of a `pub` item that the re-exports below leave out.
 #![warn(unreachable_pub)]
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// Cargo builds this crate again when another checkout builds it, because of this line alone. See
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. The variable is unset in a build
+// from crates.io.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod history;
@@ -95,20 +96,18 @@ pub use worktree::{
     worktree_lock_holder,
 };
 
-/// The directory of the Component this library belongs to: its own crate directory, evaluated at
-/// build time.
+/// The directory this library was compiled from.
 ///
-/// A binary that links this library hands it to the walk beside the directories of its other
-/// libraries, so the string literals of this crate's source are read as data, as the checker's
-/// own source is. Once the library is consumed as a published crate, the directory is outside
-/// the tree being checked and exempts nothing.
+/// A program that links the library passes it to the checker, which reads string literals below it
+/// as data, per `design@check@checker-directories-are-compiled-in`. In a project that uses the
+/// published crate the directory lies outside the tree, and nothing changes.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)
 }
 
-/// This crate's directory at build time, which a binary's refusal of a build from another
-/// checkout compares with the tree it runs over.
+/// The same directory as text. A program compares it with the tree it runs over, to refuse a build
+/// from another checkout, per `design@check@a-foreign-build-is-refused`.
 pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
-/// This crate's package name, as its `Cargo.toml` declares it.
+/// This crate's package name.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
