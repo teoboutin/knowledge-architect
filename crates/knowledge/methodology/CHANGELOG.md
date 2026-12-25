@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: For a large branch, agents tell you which few places
+  deserve your attention first, and why.
+
 ## 0.13.0
 
 - Workflow, major: Complete refactor of the documentation structure,

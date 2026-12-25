@@ -30,6 +30,13 @@
 - patch: `transcript list --json` and `transcript search --json` give the number of cut
   texts in one `cuts` object. They printed one object for each, before the first row.
 
+### Workflow
+
+#### knowledge-architect-methodology
+
+- patch: For a large branch, agents tell you which few places
+  deserve your attention first, and why.
+
 ## 0.13.0
 
 ### Migration

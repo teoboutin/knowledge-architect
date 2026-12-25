@@ -62,6 +62,15 @@ successors. Update handoffs if the revisions they name will disappear.
 If the integration procedure itself squashes commits, arrange for
 the documents to survive first. See [retiring a plan](handbook:methods/plan.md).
 
+%% See `goal@branch-work-shaped-for-review`.
+### Show the owner where to look first
+
+An owner can rarely read a large branch from end to end. Tell them, in the
+report or the pull request, which few places deserve their attention and why.
+For example, name a choice you made without them, a promise to users that
+changed or the part you are least sure of. Say which commits only move or
+rename things.
+
 %% See `design@methodology@procedure-replacement`.
 {{fragment:integration}}
 
