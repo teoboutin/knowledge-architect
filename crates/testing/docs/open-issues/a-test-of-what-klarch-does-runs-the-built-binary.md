@@ -3,7 +3,7 @@ kind: task
 ---
 # Run most tests of `klarch` inside the test process
 
-Most of these tests should run in process, with a few that start the program. This is planned for after the release of 0.13. The
+Most of these tests should run in process, with a few that start the program. The owner put it off until after the release of 0.13. The
 reasons and what a few tests still need the program for are in `design@testing@nested-cargo-builds-the-binary`.
 
 ## What it would save

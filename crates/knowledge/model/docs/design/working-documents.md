@@ -35,8 +35,8 @@ into branches and steps cannot always be known in advance.
 One kind of working document serves both. When the execution needs separate
 documents, they sit beside the same README. The team can still talk
 about milestones and slices without the tool having to know. Nor does a
-document declare whether it is a survey, an assessment or a plan. Its
-authors stay free to organise it, and where a document started says little about what a reader will need from it later.
+document declare whether it is a survey, an assessment or a plan. The
+owner wants to keep the organisation inside free, and where a document started says little about what a reader will need from it later.
 
 ### Show the whole set in one listing
 

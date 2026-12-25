@@ -49,7 +49,7 @@ The aim serves `goal@accessible-adoption`.
 
 | Why the test cannot run there | What to do |
 | --- | --- |
-| It covers development under our workflow, such as the transcript reader or `mutate`, fails there for a known reason, and the system is Windows | Leave it out, and open an issue for what does not work. Such work "would not happen there (yet, but I want to aim for it later)", in the owner's words. |
+| It covers development under our workflow, such as the transcript reader or `mutate`, fails there for a known reason, and the system is Windows | Leave it out, and open an issue for what does not work. The owner allowed it because such work "would not happen there (yet, but I want to aim for it later)". |
 | The system has no such thing, such as Unix mode bits, a named pipe, /dev/full, a file name it refuses or the removal of the current directory | Leave it out with `cfg`. No issue, since running it there brings nothing. |
 | It fails there and nobody knows why | Repair the test or the tool. A project would meet the failure there. |
 
@@ -367,7 +367,7 @@ To step through a dependency in a debugger, see the comment in `path@knowledge-a
 
 CI builds our crates again at every run, so there optimisation costs more than it saves. The two measurements point in opposite directions. We kept 0
 as the default because nobody could rank them. The owner found the gain on an iteration "not very substantial" and the choice "a bit hard to
-rank", because every mutation we try is an iteration too. At 3.5 seconds against about 50, some 15 iterations for each CI run would make up for
+rank", because every mutation we try is an iteration too. By the first two rows, between 15 and 33 iterations for each CI run would make up for
 it, and we do not know how many a branch takes. Two weeks after the remark above they expected the reverse:
 
 > our test suite is only going to grow more expensive overall, so switching to W is probably going to end up winning on both CI and local

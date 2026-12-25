@@ -221,8 +221,7 @@ about the build this requires and wrote:
 > issue from the way I see it. I'd consider improving on that. By having Cli::parse be a function, and cli::run pure.
 
 The program would then be a thin layer around those functions, with "a few smoke tests" of its own if we do not simply trust it. They
-added, "This is more work though, not for this session." Most tests are to run inside the test process once 0.13 is
-released. A test can now parse given words and run the command over a given directory, with the functions in
+added, "This is more work though, not for this session." Most tests are still to move inside the test process. A test can now parse given words and run the command over a given directory, with the functions in
 `path@cli@src/klarch.rs`. `design@testing@nested-cargo-builds-the-binary` says what will still need the program.
 
 Two days later they described the division they have in mind. "Logic takes Model and Input and returns something to

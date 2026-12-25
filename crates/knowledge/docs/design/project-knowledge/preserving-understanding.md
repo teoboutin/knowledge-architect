@@ -125,8 +125,8 @@ sentence with the reason it failed is. So is a pointer to where an old
 behaviour can be found.
 
 A statement is there to teach a future reader something useful, wherever it
-stands and whether someone writes or updates it. So updating follows no other
-rule than writing, and we ask one question: what will a reader learn from it? In the owner's words, it should bring them "higher knowledge than they would have just by reading what
+stands and whether someone writes or updates it. The owner asked that updating follow no other
+rule than writing, so we ask one question: what will a reader learn from it? In the owner's words, it should bring them "higher knowledge than they would have just by reading what
 stands in the current project implementation". Taken alone, that phrase can be
 read as the old test. We asked whether they meant what a reader would understand
 or notice, and not that whatever the code shows is useless, and they confirmed

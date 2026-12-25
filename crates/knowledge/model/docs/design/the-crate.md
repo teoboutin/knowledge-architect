@@ -62,7 +62,7 @@ caller intends to look up. The reasoning is in
 
 #### Nothing makes a new tool ask for the broken citations
 
-`foundation` could return the broken citations with the structure, and then a caller could not
+The owner had asked for a single function, and we built two. `foundation` could return the broken citations with the structure, and then a caller could not
 overlook them. `check` and the commands that write call it too. They would
 resolve every citation for nothing, or a second time. In Query, every answer is
 an `Answer`, which cannot be built without them.

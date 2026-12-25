@@ -169,6 +169,12 @@ stays. Our agent definitions have directories of their own for this reason.
 
 What version 0.12 installed under .claude/ is left where it is, and the changelog explains the cleanup by hand. An option
 that recognised the old files and moved them lasted six days. Every later version would have carried it for one upgrade.
+This follows an instruction of the owner of 23 December 2026, which reaches further than these files.
+
+> Everything that is related to a potential conflict with what we shipped in v0.12 should not be handled by code or instructions in shipped methods and roles, instead it should be reached in changelogs.
+
+They have since allowed one exception. Migration tools are "provided exceptionally for large migrations, not routinely", and "the routine is changelog
+stating how to migrate". `klarch migration` is such a tool.
 
 ### A CLAUDE.md gets a note and no refusal
 
@@ -222,7 +228,7 @@ gives no route for it.
 Two checkouts that share a target directory can run each other's programs, as
 `grounding@knowledge-architect@shared-target-directory` shows. That misled us with the checker. We know of no one it happened to with a
 program of their own, so `init` ties `xtask` alone and .cargo/config.toml says how to tie the rest. Until 17 December 2026
-our setup text asked every project to do that for each library.
+our setup text asked every project to do that for each library. We told the owner of the present choice and have no answer yet.
 
 ### It refuses to join an existing workspace
 
@@ -253,7 +259,7 @@ since the check could not see it.
 
 ### No CI is set up
 
-A workflow assumes a host. In December 2026 the owner gave "setting up CI from the start is
+The owner declined in October 2026 to have `init` write a CI workflow. A workflow assumes a host. In December they gave "setting up CI from the start is
 bothersome" as a reason for merging locally by default, which fits here as well. They do want CI explained in a reference, parked for now, in `issue@methodology@explain-ci-setup-and-tradeoffs`.
 `path@cli@src/create/scaffold/ci.yml` is a tested example for it. No command writes it, and no
 page we ship points to it yet.

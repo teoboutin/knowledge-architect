@@ -286,8 +286,8 @@ choice to search for some and record them. Up to 0.12 our skills also asked for 
 of every claim. The owner suspected both of producing inventions. We
 have shown it for one entry so far, the ranking in `design@knowledge@rules-that-work-against-their-purpose`.
 
-Projects migrating to 0.13 need to learn this together with the reason,
-because converting an old record keeps such inventions and makes them look
+The owner required that projects migrating to 0.13 learn this together with the reason.
+It matters to them because converting an old record keeps such inventions and makes them look
 current. A changelog entry alone would be read once. Projects written
 under other rigid instructions can have the same problem, so the page describes
 how to recognise it and gives our old rules as the example.

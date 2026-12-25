@@ -8,8 +8,8 @@ efficient in each of my projects". Anyone may use it for theirs. In
 their words of 1 November 2026, "if they do not follow the above conditions, the checker and/or the workflow are not guaranteed to
 function properly". The conditions they had named were a Rust project where agents do the work, with a linear history.
 
-The owner puts their own projects first when we judge whether the methods serve our goals. Note where an outsider would struggle.
-Release 0.13 was held only for instructions that mislead or work against a goal.
+When we assessed before release 0.13 whether the methods serve our goals, the owner wanted them judged for their own projects first. We
+noted where an outsider would struggle. The release was held only for instructions that mislead or work against a goal.
 
 ### Design for Rust projects developed by agents
 
@@ -29,7 +29,7 @@ It can start with gaps. Recovering what an old project knows is its own responsi
 "far too hard to "provide"".
 
 A project may already have a file at a path we require. Explain how to migrate it, and keep what it holds. That some project
-could have one is no argument against a useful convention.
+could have one is no argument against a useful convention. This too is a rule of the owner.
 
 ### What can the shared methods rely on?
 
@@ -400,7 +400,7 @@ An ask belongs in `check` "if it is easier to check mechanically than by an agen
 owner's words. Whether a project offers `cargo x mutate` cannot be checked that way, because "There are too many possible
 shapes" and any check could be escaped. An agent sees it by reading in five seconds.
 
-The rules that `check` enforces are one ask together, which is to use it and repair what it reports. So we do not list them one by one.
+The rules that `check` enforces are one ask together, which is to use it and repair what it reports. The owner did not want them listed one by one.
 
 ### When does someone read the others?
 

@@ -36,8 +36,8 @@ We have not measured whether a general reader finds less.
 
 The general reviewer is meant for very small changes. We found no definition of very small that holds, so the method gives an example on each side and says to send the
 specialists in doubt. We had proposed that the main specialist could also take a question the change barely touches, if the session told
-the owner. Without that exception a small fix can get readers with almost nothing to examine. The owner preferred the stricter version at that cost. It stands until something
-new separates the two. We add that the exception would have left it to the author to judge what "barely touches" means.
+the owner. Without that exception a small fix can get readers with almost nothing to examine. The owner preferred the stricter version at that cost, and confirmed it when asked whether the
+exception should stay. It stands until something new separates the two. We add that the exception would have left it to the author to judge what "barely touches" means.
 
 Reviewers do not see each other's findings, because those who share a list "converge on it", as the 0.12 skill said. The transcript reviewer is the exception and goes last,
 since only that reader sees whether the findings were acted on. We had dropped this order by oversight, and a reader of the record found it in 0.12.
@@ -64,7 +64,7 @@ The owner did not find the number of reviewers excessive, and finds specialists 
 > robustness.
 
 See also `design@methodology@adverse-conditions` for a case where review after review added checks. So the shared brief asks a reviewer to say what acting on a finding would cost, and lets them report what the project could do without. A first draft told them to leave costly findings out.
-Such a finding is now returned with its cost. Otherwise the reviewer decides alone what the caller never hears of. The session that receives
+The owner corrected it: such a finding "should still get returned", with its cost. Otherwise the reviewer decides alone what the caller never hears of. The session that receives
 a finding owes it a judgement and not a change. More specialists make this more important. If reviews
 again lead to guards and entries that nobody needs, look at these two passages before reducing the number of readers.
 
@@ -270,7 +270,7 @@ over a useful occasion. Choices found wrong at integration that a reader
 could have challenged from a sketch would be a reason to reconsider.
 
 The instructions single out one moment. They tell a contributor to have a
-plan examined before building on it, since a fault found there costs
+plan examined before building on it. The owner asked for this, and a fault found there costs
 least to repair. It is strong advice and no duty. Nothing at integration requires it.
 
 ### What does an early reading leave open?
@@ -701,10 +701,9 @@ A review of a plan does not count for the work that carries it out. The
 first asks whether the direction is right, and the second whether the
 result is. Readers of the plan have not seen the result. The goal once said
 that the two are examined separately, which could be read as requiring a
-review of every plan. That review is left to the agent, so that a short
-plan can go ahead without one. The method strongly recommends it before
-substantial changes, for the reason in `design@methodology@early-scrutiny`,
-and the goal says nothing of it.
+review of every plan. The owner leaves that review to the agent and strongly recommends it before
+substantial changes. They did not think it needs to enter the goal, so the goal says nothing of it.
+See `design@methodology@early-scrutiny`.
 
 A session could call everything very small and send one general reader with
 every question. It has to tell the owner when it does so, which would show it.

@@ -213,7 +213,7 @@ known histories and asked every other project to explain its own notation.
 In a survey that reported all such spans, the only finding was an ordinary
 issue number.
 
-The owner also reported that a leftover was unlikely, and expected review to
+The owner also expected a leftover to be unlikely, and review to
 catch a slip.
 
 ### What strains that expectation? `tag:warning`
