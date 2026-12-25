@@ -143,8 +143,8 @@ impl Report {
 pub struct Inputs<'a> {
     /// The text of each generated file in the tree judged, by project-relative path.
     pub committed: &'a HashMap<PathBuf, String>,
-    /// The text of each `register.toml` beside a register, by project-relative path. The walk does
-    /// not read these.
+    /// The text of each `register.toml` beside a register, by project-relative path. A
+    /// `[walk]` row can keep one from the walk, and its options hold all the same.
     pub configs: &'a HashMap<PathBuf, String>,
     /// The `register.toml` files that are not UTF-8, for which `configs` has no text.
     pub(crate) configs_not_text: &'a HashSet<PathBuf>,

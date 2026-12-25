@@ -25,16 +25,16 @@ knowledge-architect-model = { path = "../knowledge/model" }
 knowledge-architect-transcript = { path = "../transcript" }
 knowledge-architect-worktree-pool = { path = "../version-control/worktree-pool" }
 knowledge-architect-query = { path = "../knowledge/query" }
-# The handbook each copy of a mock project publishes, in `tests/mocks/mod.rs`.
+# The handbook each copy of a mock project publishes, in `path@testing@tests/mocks/mod.rs`.
 knowledge-architect-methodology = { path = "../knowledge/methodology" }
-# The gates command of the CI workflow a scaffold holds, which `tests/scaffold.rs` parses.
+# The gates command of the CI workflow a scaffold holds, which `path@testing@tests/scaffold.rs` parses.
 knowledge-architect-gates = { path = "../gates" }
 clap = { version = "4", features = ["derive"] }
 toml = "1.1.4"
 # The JSON that commands print with `--json`.
 serde_json = "1"
-# The hostname `tests/transcript_redact.rs` asserts `show --redact` replaces, read through the crate
-# `knowledge-architect-transcript` reads it with.
+# The hostname that `path@testing@tests/transcript_redact.rs` asserts `show --redact` replaces, read
+# through the crate `knowledge-architect-transcript` reads it with.
 gethostname = "1.1.0"
 # The guards its tests hold, and for tests alone. See
 # `design@knowledge-architect@scratch-removed-by-a-guard`.

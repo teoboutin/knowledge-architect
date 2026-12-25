@@ -59,7 +59,7 @@ impl Gathered {
                 }
             }
         }
-        // The walk skips `register.toml`, which is not Markdown.
+        // A `[walk]` row can keep a `register.toml` from the documents, and its options hold all the same.
         let anchors = Anchors::of(manifest, model.listing());
         let mut configs = HashMap::new();
         let mut configs_not_text = HashSet::new();

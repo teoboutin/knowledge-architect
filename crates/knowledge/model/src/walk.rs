@@ -185,7 +185,7 @@ impl fmt::Display for WalkRow {
 /// They are not declared by the project, which could then declare none and pass every check. See
 /// `design@model@git-supplies-the-walk`. A file with another suffix goes to the survey, and an
 /// extension can judge its text through `Inputs::outside`.
-pub(crate) const LIVE_SUFFIXES: [&str; 2] = ["md", "rs"];
+pub(crate) const LIVE_SUFFIXES: [&str; 5] = ["md", "rs", "toml", "yml", "yaml"];
 
 fn is_live(rel: &Path, walk: &Walk) -> bool {
     !walk.skip_files.iter().any(|f| f == rel)
@@ -315,12 +315,13 @@ mod tests {
     }
 
     #[test]
-    fn the_walk_covers_markdown_and_rust_only() {
-        assert_eq!(LIVE_SUFFIXES, ["md", "rs"]);
+    fn the_walk_covers_the_kinds_we_have_a_grammar_for_and_no_other() {
         let walk = Walk::sample();
-        assert!(is_live(Path::new("a/b.md"), &walk));
-        assert!(is_live(Path::new("a/b.rs"), &walk));
-        for suffix in ["py", "sh", "toml", "yml", "json", "txt"] {
+        for suffix in ["md", "rs", "toml", "yml", "yaml"] {
+            let p = PathBuf::from(format!("a/b.{suffix}"));
+            assert!(is_live(&p, &walk), "{suffix} must be walked");
+        }
+        for suffix in ["py", "sh", "json", "txt", "lock"] {
             let p = PathBuf::from(format!("a/b.{suffix}"));
             assert!(!is_live(&p, &walk), "{suffix} must not be walked");
         }
@@ -379,6 +380,7 @@ mod tests {
         assert_eq!(
             walked,
             vec![
+                PathBuf::from("/root/Cargo.toml"),
                 PathBuf::from("/root/README.md"),
                 PathBuf::from("/root/src/lib.rs"),
             ],

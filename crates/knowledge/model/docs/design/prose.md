@@ -2,7 +2,8 @@
 
 A Rust file mixes explanations with data. A comment may cite a design and
 expect the citation to be checked. A string may contain the same characters
-because a test needs them. This area explains how the reader separates the two.
+because a test needs them. This area explains how the reader separates the two,
+and which other kinds of file it reads.
 
 ## How do we recognise prose in a source file? `subject:grammars-not-prefixes`
 
@@ -66,6 +67,64 @@ In this repository only the checker's own source has such strings. Projects have
 because a string matched an identifier. The question is open in
 `issue@model@string-literals-in-code-may-not-need-reading-at-all`. A change has
 to say what happens to both kinds of citation.
+
+## Why read the comments of TOML and YAML files? `subject:comments-of-configuration-files`
+
+A comment in a `Cargo.toml` or a CI workflow often says why a setting is there and cites a design.
+Until December 2026 the checker read Markdown and Rust only, so a renamed entry left such a comment
+pointing nowhere. Reviewers resolved the citations in our workflows by hand, in three separate reviews.
+
+### These two formats hold nearly all the other citations
+
+In December 2026 we counted the lines with a citation in tracked files that the checker did not read, in four projects
+that use it. TOML had 67, YAML 44, and all other files together 4, such as a shell script and `.gitattributes`. Another format needs a grammar
+that finds its comments, and is worth one when citations gather there. Until then `show` lists the
+citations in such files, per `design@query@reverse-lookup`.
+
+Both formats are read in every project, without a key to turn them on. A project that
+had to ask would first have to learn that its comments go unread. One that wants a file left alone names
+it under `[walk]`.
+
+### Only comments are read
+
+A string there is a value for some program. It can name a directory or a branch that has the
+name of an entry, or hold a citation as an example or a placeholder. The comments get every check that a Rust comment gets,
+including the one that asks for the anchor of a path in backticks.
+
+A script inside a CI step is a string to YAML, so a citation in a comment of that script is not checked. The four
+projects had none. Put it in a YAML comment above the step. `show` lists such places, and strings, under the heading for what no check reads.
+Whether full citations in strings deserve a check is open for Rust too, in
+`issue@model@string-literals-in-code-may-not-need-reading-at-all`.
+
+### A grammar finds the comments
+
+Our first trial took the text after a `#` for a comment, with some handling of quotes. It would have had to
+learn about strings over several lines and block scalars one case at a time, as in
+`design@model@grammars-not-prefixes`. For YAML we use `tree-sitter-yaml`, since `tree-sitter` is here for Rust already.
+For TOML we use `toml_parser`, the lexer below the `toml` crate, which itself drops comments.
+
+A test asks the YAML grammar for the kind of node that a comment has, for the reason given in
+`design@model@rust-parser-keeps-every-comment`.
+
+### A template of a TOML file is not an error
+
+A project can keep a `.toml` file with placeholders that a program fills in later. We have one ourselves. It is not valid TOML,
+and its comments are still easy to find. A first version refused such a file and stopped the
+whole run. Now only a string that never closes is reported, since it can swallow the comments
+after it. YAML gives us no such tokens, so there a file that does not parse is reported, unless no `#` begins a line or follows white
+space, since it then has no comment. Another YAML template may have to go under `[walk]`.
+
+### Limits of the YAML grammar
+
+- It refuses a file of more than 32,767 lines, since it counts rows in 16 bits. One without a
+  comment is spared by the rule above, unless a string in it looks like one.
+- It refuses a few files that other tools read, such as a quoted value continued no deeper than its key, which YAML 1.2 forbids.
+- For a syntax error it mostly takes the whole file for the faulty part, so the finding names no line.
+- About 250 nested blocks make `tree-sitter` abort the process, and nothing names the file. We know of no such file, and guard against none.
+
+In December 2026 it accepted all 602 YAML files that we found in a Cargo registry.
+
+- `relies-on` `design@model@grammars-not-prefixes`
 
 ## What do we take from the Markdown parser? `subject:markdown-events-not-a-tree`
 

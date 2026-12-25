@@ -154,13 +154,13 @@ fn tree(text: &str) -> Option<tree_sitter::Tree> {
 }
 
 /// One line of prose pulled out of a source file, and where it came from.
-struct CommentLine {
-    first: u32,
-    text: String,
+pub(super) struct CommentLine {
+    pub(super) first: u32,
+    pub(super) text: String,
     /// The offset of the string literal it comes from, or `None` for a comment. A comment above an
     /// item documents it and a string inside its body does not, so only a comment extends an item's
     /// scope. `runs` gives each literal a region of its own.
-    literal: Option<usize>,
+    pub(super) literal: Option<usize>,
 }
 
 /// Node kinds that bind their initialiser to a name, which makes a string in it data. The case for
@@ -389,7 +389,7 @@ fn strip_star(line: &str) -> &str {
 /// Join lines of prose that follow one another into one region, since a Markdown construct such as
 /// a blockquote spans lines. A line that gives no prose, such as a blank line or one of code alone,
 /// ends the region.
-fn runs(comments: Vec<CommentLine>) -> Vec<Prose> {
+pub(super) fn runs(comments: Vec<CommentLine>) -> Vec<Prose> {
     let mut out: Vec<Prose> = Vec::new();
     let mut origin = None;
     for c in comments {

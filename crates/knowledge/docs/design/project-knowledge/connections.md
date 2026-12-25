@@ -88,14 +88,10 @@ claim an author can make. Preserving these routes matters even when
 their purposes overlap and the writer never names a category.
 
 A contributor following the documented syntax can still miss a use
-outside the scan. At the commit
-“Trace citations in both directions through code, tests and instructions”,
-our CI YAML and Cargo configuration both contained
-design citations. Neither file type participates in the built-in
-Markdown and Rust scan. A lookup lists such places since December 2026,
-and no check resolves them. See
-`issue@model@references-are-read-in-markdown-and-rust-only`.
-Even within those languages, excluding fixtures omitted a comment
+outside the scan. The scan covers Markdown, Rust, and the comments of TOML and YAML files, per
+`design@model@comments-of-configuration-files`. Elsewhere, such as in a shell script,
+a lookup lists the citation and no check resolves it.
+Even within the languages it reads, excluding fixtures omitted a comment
 citing the design of binary tests at the start of worktree.rs under
 the testing component's tests. See
 `issue@model@string-literals-in-code-may-not-need-reading-at-all`.

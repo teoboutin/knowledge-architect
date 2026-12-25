@@ -1,6 +1,7 @@
 # The gates on each system a caller gives, at the commit it gives: called by
-# `.github/workflows/platforms.yml` on a pull request, by `.github/workflows/release.yml` at a
-# release tag and by `.github/workflows/cache.yml` on main. It starts on no event of its own.
+# `path@knowledge-architect@.github/workflows/platforms.yml` on a pull request, by
+# `path@knowledge-architect@.github/workflows/release.yml` at a release tag and by
+# `path@knowledge-architect@.github/workflows/cache.yml` on main. It starts on no event of its own.
 #
 # ONE STEP RUNS THE GATES: `cargo x gates`, whose list in tools/xtask/src/gates.rs is the one
 # gate list, per `design@xtask@gates-list-primary-home`. Why each flag is CI's is

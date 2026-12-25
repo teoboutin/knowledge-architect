@@ -64,6 +64,13 @@ impl Document {
         self.rel.extension().is_some_and(|e| e == "md")
     }
 
+    /// Whether only its comments are read, per `design@model@comments-of-configuration-files`.
+    pub(crate) fn is_configuration(&self) -> bool {
+        self.rel
+            .extension()
+            .is_some_and(|e| e == "toml" || e == "yml" || e == "yaml")
+    }
+
     /// The prose on a file line, or `None` for a line of code.
     pub fn prose_line(&self, line: u32) -> Option<&str> {
         self.parsed.prose.iter().find_map(|region| {

@@ -14,8 +14,8 @@ pub(crate) struct ReverseLookup<'a> {
     pub(crate) applications: Vec<Application<'a>>,
     /// The other citations.
     pub(crate) references: Vec<Reference>,
-    /// The citations in files that the walk does not read, such as a CI workflow. No check
-    /// resolves them.
+    /// The citations that the walk does not read, such as one in a shell script or in a string of a
+    /// TOML file. No check resolves them.
     pub(crate) unread: Vec<Site>,
 }
 
@@ -50,7 +50,7 @@ impl<'a> ReverseIndex<'a> {
     ) -> Result<Self, String> {
         Ok(Self {
             index: Inbound::build(model, anchors),
-            unread: Inbound::outside(outside, anchors),
+            unread: Inbound::unread(model, outside, anchors),
             holders: Holders::build(model, anchors, entities),
             anchors,
             foundations: Foundations::read(anchors, entities)?,
@@ -102,7 +102,7 @@ pub(crate) fn render(incoming: &ReverseLookup<'_>) -> String {
     if !unread.is_empty() {
         // A list of applications already ends its last line, and one of references does not.
         out.truncate(out.trim_end().len());
-        out.push_str("\n\nIn files whose citations no check resolves:");
+        out.push_str("\n\nIn places that no check reads:");
         for site in unread {
             out.push_str(&format!("\n  {site}"));
         }

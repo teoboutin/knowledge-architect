@@ -19,6 +19,7 @@ use knowledge_architect_check::{
     CommitId, Finding, Fix, Found, GeneratedFinding, GeneratedRepair, Judged, LevelRepair,
     Manifest, Model, ModelFinding, ReferencesFinding, Region, RegistersFinding, Source,
 };
+use knowledge_architect_model::document::Trouble;
 use knowledge_architect_model::resolve::Cause;
 use knowledge_architect_model::TreeFinding;
 
@@ -747,7 +748,7 @@ fn a_generated_file_deleted_from_the_working_tree_alone_is_missing() {
 
 /// A `register.toml` that is not UTF-8 is the only finding. We cannot tell which groups it
 /// declares, so no directory is reported as undeclared. A file that a walk row skips is read
-/// separately, and gives the same finding.
+/// separately, and gives a finding of its own.
 #[test]
 fn a_register_s_options_that_are_not_utf8_are_one_finding_in_every_reader() {
     let options = "docs/open-issues/register.toml";
@@ -764,12 +765,19 @@ fn a_register_s_options_that_are_not_utf8_are_one_finding_in_every_reader() {
         b"# caf\xe9\ngroups = [\"housekeeping\"]\n",
     )
     .expect("the options written");
+    let unread = |trouble| {
+        let kind = TreeFinding::Unparsed { trouble };
+        vec![Finding::from(ModelFinding::Tree(Found::at(
+            kind, options, 1,
+        )))]
+    };
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);
-    assert_eq!(found, vec![not_text.clone()], "check");
+    let error = "stream did not contain valid UTF-8".to_string();
+    assert_eq!(found, unread(Trouble::NotText { error }), "check");
 
     sandbox.stage();
     let (found, _) = findings(&sandbox.dir, CheckMode::Staged);
-    assert_eq!(found, vec![not_text.clone()], "check --staged");
+    assert_eq!(found, unread(Trouble::NotUtf8), "check --staged");
 
     let manifest =
         std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");

@@ -254,7 +254,8 @@ When you write a comment, or your change makes one outdated, ask
 
 A test for the distinction can cite that same subject. Someone changing
 the policy can then find the test even if it lives in another component.
-The built-in scan covers Markdown and Rust subject to project exclusions.
+The built-in scan covers Markdown, Rust, and the comments of TOML and YAML files, subject to project
+exclusions. So a comment in `Cargo.toml` or a CI workflow can cite a design too.
 A comment in a shell script gives its reader a lead, and reverse lookup
 lists it. No check notices when its target is renamed.
 

@@ -1,13 +1,14 @@
 //! What every check reads of a file: its **prose regions** and its **scopes**.
 //!
-//! The Markdown analysis in `md` runs over a whole Markdown file and over each comment of a Rust
-//! file. In a Rust file the grammar decides which bytes are prose, for the reasons in
+//! The Markdown analysis in `md` runs over a whole Markdown file and over each comment of a Rust,
+//! TOML or YAML file. There the grammar decides which bytes are prose, for the reasons in
 //! `design@model@grammars-not-prefixes`.
 //!
 //! A scope is the innermost section of a document, or the innermost item of a Rust file, around a
 //! line. An extension that asks for a rule to be quoted beside a claim looks for the quote in the
 //! claim's scope and nowhere further out.
 
+pub(crate) mod config;
 pub(crate) mod md;
 pub(crate) mod rs;
 
@@ -38,10 +39,11 @@ pub enum Literals {
 /// A run of prose from consecutive lines of a file.
 ///
 /// A Markdown file has exactly one, holding the whole text. A Rust file has one per run of comment
-/// lines and one per string literal read as prose, without the markers.
+/// lines and one per string literal read as prose, without the markers. A TOML or YAML
+/// file has one per run of comment lines.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Prose {
-    /// Markdown. In a Rust file this is a comment's content, not its source line.
+    /// Markdown. Outside a Markdown file this is a comment's content, not its source line.
     pub text: String,
     /// For each line of `text`, the one-based file line it came from.
     pub lines: Vec<u32>,
@@ -122,8 +124,8 @@ pub enum ScopeKind {
     Section(u8),
     /// A Rust item, with its body and the comments and attributes above it.
     Item,
-    /// The lines of a document before its first heading, or a whole Rust file, whose items are
-    /// then narrower.
+    /// The lines of a document before its first heading, or a whole file of another kind.
+    /// The items of a Rust file are then narrower.
     Preamble,
 }
 
@@ -166,14 +168,14 @@ pub struct Parsed {
     /// The file's sections or items, and its preamble where it has one. A nested item comes after
     /// the one that holds it, and [`Parsed::scope_at`] depends on that.
     pub scopes: Vec<Scope>,
-    /// The file lines inside a Markdown code block, fence lines included. In a Rust file these are
-    /// blocks inside comments and string literals. The lines of a frontmatter block count too.
+    /// The file lines inside a Markdown code block, fence lines included. In another file these
+    /// are blocks inside comments and string literals. The lines of a frontmatter block count too.
     ///
     /// A definition or a link there is an illustration. A reference there is still read, per
     /// `design@model@grammars-not-prefixes`.
     pub fenced: Vec<u32>,
-    /// Source lines opening Markdown list items in a document, in order. Empty for a Rust file,
-    /// whose comments declare nothing.
+    /// Source lines opening Markdown list items in a document, in order. Empty for another
+    /// file, whose comments declare nothing.
     pub list_items: Vec<u32>,
     /// Names declared in Rust code, with the line of each: functions, constants, statics, modules,
     /// macros, `let` bindings and parameters. The declaration of a type or a field gives none.
@@ -210,6 +212,13 @@ pub enum Trouble {
     TooDeep,
     /// A Rust source the grammar could not parse.
     RustSyntax,
+    /// A TOML file with a string that never closes.
+    TomlString {
+        /// The one-based line where the string begins.
+        line: u32,
+    },
+    /// A YAML file that could hold a comment and that the grammar could not parse.
+    YamlSyntax,
     /// A file git lists that the working tree does not hold.
     Missing,
     /// A file git lists that the working tree holds as a directory.
@@ -255,6 +264,16 @@ impl Trouble {
                 "the Rust grammar could not parse this file, so what it cites may be unread".into(),
                 "correct the syntax the compiler reports; where the file compiles, or is meant \
                  not to, name it in [walk] skip-files to keep it unchecked",
+            ),
+            Trouble::TomlString { line } => (
+                format!("the string on line {line} never closes, so a comment below may be unread"),
+                "close the string; where the file is a template or is broken on purpose, name it \
+                 in [walk] skip-files to keep it unchecked",
+            ),
+            Trouble::YamlSyntax => (
+                "this YAML file could not be parsed, so a comment in it may be unread".into(),
+                "correct the syntax; where the file is a template, is broken on purpose or has \
+                 more than 32,767 lines, name it in [walk] skip-files to keep it unchecked",
             ),
             Trouble::Missing => (
                 "git lists this file and the working tree does not hold it".into(),
@@ -320,6 +339,8 @@ pub(crate) fn parse(path: &Path, text: &str, literals: Literals) -> Parsed {
     match path.extension().and_then(|e| e.to_str()) {
         Some("md") => md::parse(text),
         Some("rs") => rs::parse(text, literals),
+        Some("toml") => config::toml(text),
+        Some("yml" | "yaml") => config::yaml(text),
         // A suffix added to `walk::LIVE_SUFFIXES` needs an arm here. Without one its files are
         // walked and read as empty, and no check says so.
         _ => Parsed::default(),

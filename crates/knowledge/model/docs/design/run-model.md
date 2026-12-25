@@ -23,6 +23,7 @@ different repairs.
 | The bytes are not UTF-8 | Convert the file |
 | A comment in the Markdown is never closed | Close it, since it hides the text after it |
 | The Rust source does not parse | Repair the source |
+| A TOML string never closes, or a YAML file does not parse | Repair it, or exclude a template |
 | The code nests more deeply than the reader follows | Simplify the code |
 | Git lists the file and the working tree lacks it | Restore it or stage its deletion |
 | A directory stands where a file was listed | Move or exclude the nested repository |
@@ -42,7 +43,7 @@ the encoding once is easier than explaining those findings.
 ### Files outside the walk answer a narrower question
 
 An extension can ask whether a file we do not parse contains something it
-shouldn't. Thaum, for example, checks that no configuration file states one of
+shouldn't. Thaum, for example, checks that no such file states one of
 its rule numbers, since nothing there would verify it. That question is about
 ASCII characters, which survive the replacement of invalid bytes around them.
 Such a file is therefore handed over with its text repaired. The project's own

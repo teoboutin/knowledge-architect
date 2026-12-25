@@ -12,14 +12,17 @@ keywords.workspace = true
 include = ["/src/**", "/Cargo.toml", "/README.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
 
 [dependencies]
-# The two parsers. A Rust doc comment's content is markdown, so the markdown parser runs over
-# both file kinds and the Rust grammar's job is to say which byte ranges are prose at all.
+# The parsers. A comment's content is markdown, so the markdown parser runs over every kind of file.
+# The other grammars say which byte ranges are comments at all, per `design@model@grammars-not-prefixes`.
 pulldown-cmark = { version = "0.13", default-features = false }
 regex = "1.13.1"
 tree-sitter = "0.25"
 tree-sitter-rust = "0.24"
+tree-sitter-yaml = "0.7"
 serde = { version = "1", features = ["derive"] }
 toml = "1.1.4"
+# What `toml` itself lexes with. `toml` gives no comments.
+toml_parser = "1.1"
 # Every git invocation, per `principle@git-is-reached-through-the-shared-library`.
 knowledge-architect-git = { path = "../../version-control/git", version = "=0.14.0" }
 # What a Component's `Cargo.toml` declares, for the changelog crates, read through the one reader
