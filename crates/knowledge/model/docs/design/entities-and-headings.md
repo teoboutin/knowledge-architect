@@ -321,8 +321,7 @@ for good, and they were the most frequently mentioned. Renaming has a cost
 that ends, consistent with
 `design@knowledge-architect@capability-cost-before-migration`.
 
-Headings of working documents could have been exempted because they are only cited
-from docs/work/.
+Headings of working documents could have been exempted because only working documents cite them.
 Their scope says nothing about how often their names occur in the
 surrounding sentences, so the exemption would have had no reason of its own.
 
@@ -438,7 +437,7 @@ It reports the first part that fails.
 | --- | --- |
 | No anchor has this name | The names of the anchors |
 | The anchor exists and doesn't carry this register | The anchors that do |
-| A heading of a working document is cited from outside docs/work/ | The form that cites the whole document |
+| A heading of a working document is cited from a file that belongs to none | The form that cites the whole document |
 | Everything fits except the id | To define the entry or correct the id. If the entry was removed, to cite what replaced it or say it in words |
 
 Saying that an id is undefined when the component is misspelled invites the

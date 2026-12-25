@@ -78,7 +78,7 @@ are explained in `design@knowledge@citation-purpose`.
 
 The lint reports only names that the project defines and that a citation in
 this document could reach. A heading of a working document is a candidate
-inside docs/work/ and nowhere else. The names of functions, crates and entries of other projects
+inside a working document and nowhere else. The names of functions, crates and entries of other projects
 stay silent. Ids of at least two segments, required by
 `design@model@two-segment-ids`, make an accidental match unlikely. Names of
 areas are left out, because an area may be called by an ordinary word.

@@ -1129,7 +1129,7 @@ pub enum Resolution {
     },
     /// The anchor carries the register and defines no such id.
     Undefined,
-    /// A heading of a working document is cited from outside docs/work/.
+    /// A heading of a working document is cited from a file that belongs to none.
     OutsideWork {
         /// The reference to the whole working document.
         form: String,

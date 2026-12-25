@@ -92,6 +92,8 @@
   too, although git would usually have updated it. Clear the mark first.
 - patch: the plan of `history squash-scattered` names each author who drops out when commits of several
   people become one. Before, the name disappeared from the branch without a word.
+- patch: the finding on a heading of a working document cited elsewhere no longer says that
+  docs/work/README.md lies outside docs/work/.
 
 ### Workflow
 
