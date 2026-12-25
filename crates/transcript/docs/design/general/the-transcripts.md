@@ -167,7 +167,7 @@ whole files, and one held what became its first major finding. So each cut text 
 We do not open that file. It can lie outside the transcripts and may be gone.
 
 These notes used to stand at the top, one line for each cut of the session. In December 2026 a single message was printed under 60 of them, and an
-agent whose output is shortened saw 2,609 notices and no session. Now the top gives a count.
+agent whose output is shortened saw 2,609 notices and no session. Now the top gives a count. `list` and `search` give only the count with `--json` too. One object for each cut put about 5,000 lines before the first session.
 
 A command can print the mark of a cut from another file. Where the surroundings do not confirm it, the note says "possibly".
 

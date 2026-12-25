@@ -913,22 +913,21 @@ fn nothing_found(what: &str, hints: &[&str], json: bool, r: &mut Option<Redactio
 /// rows.
 fn survey_header(inventory: &Inventory, scope: &str, sessions: &[&Session], json: bool) {
     header(inventory, scope, json, &mut None);
-    if json {
-        for cut in sessions.iter().flat_map(|s| s.all_cuts()) {
-            outln!("{}", cut.object());
-        }
-        return;
-    }
     let cut: Vec<usize> = sessions
         .iter()
         .map(|s| s.all_cuts().count())
         .filter(|n| *n > 0)
         .collect();
-    if !cut.is_empty() {
+    let (texts, sessions) = (cut.iter().sum::<usize>(), cut.len());
+    if texts == 0 {
+        return;
+    }
+    if json {
+        let count = json!({ "header": "cuts", "texts": texts, "sessions": sessions });
+        outln!("{count}");
+    } else {
         outln!(
-            "# cut by the harness, or possibly: {} texts in {} sessions; `show` marks each",
-            cut.iter().sum::<usize>(),
-            cut.len()
+            "# cut by the harness, or possibly: {texts} texts in {sessions} sessions; `show` marks each"
         );
     }
 }
