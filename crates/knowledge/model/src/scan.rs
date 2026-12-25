@@ -190,59 +190,11 @@ fn pointer_shaped(text: &str) -> bool {
             .is_some_and(|c| path_shaped(&c[2], c.get(3).map(|m| m.as_str())))
 }
 
-/// A code span still open at the end of a line.
-struct OpenSpan {
-    /// The length of the backtick run that opened it, which only a run as long closes.
-    run: usize,
-    /// The line it opened on.
-    line: u32,
-    /// Its text on that line, after the opening run.
-    head: String,
-    /// Whether it has crossed a whole line without closing. It is then no wrapped pointer.
-    crossed: bool,
-    /// Whether it opened inside a quotation, where no lint on ids reads it.
-    quoted: bool,
-}
-
-/// Reads a line's backtick runs as CommonMark does. A span closes with a run as long as the one
-/// that opened it, and outside a span a backslash escapes the character after it.
-///
-/// `open` is the run length of a span the previous line left open. The result is the byte offset of
-/// the run that closes that span, and the span this line leaves open: its run length, and the byte
-/// offset of its text where it opened on this line.
-fn ticks(line: &str, mut open: Option<usize>) -> (Option<usize>, Option<(usize, Option<usize>)>) {
-    let b = line.as_bytes();
-    let handed = open.is_some();
-    let mut close = None;
-    let mut from = None;
-    let mut i = 0;
-    while i < b.len() {
-        match b[i] {
-            b'\\' if open.is_none() => i += 2,
-            b'`' => {
-                let start = i;
-                while i < b.len() && b[i] == b'`' {
-                    i += 1;
-                }
-                match open {
-                    None => {
-                        open = Some(i - start);
-                        from = Some(i);
-                    }
-                    Some(run) if run == i - start => {
-                        if handed && close.is_none() {
-                            close = Some(start);
-                        }
-                        open = None;
-                        from = None;
-                    }
-                    Some(_) => {}
-                }
-            }
-            _ => i += 1,
-        }
-    }
-    (close, open.map(|run| (run, from)))
+/// The text of a code span on both sides of its line break, if it has exactly one. `span` has its
+/// backticks.
+fn halves(span: &str) -> Option<(&str, &str)> {
+    let (head, tail) = span.trim_matches('`').split_once('\n')?;
+    (!tail.contains('\n')).then_some((head.trim(), tail.trim()))
 }
 
 /// The pointer that the two halves of a wrapped span make, if they make one.
@@ -250,7 +202,6 @@ fn ticks(line: &str, mut open: Option<usize>) -> (Option<usize>, Option<(usize, 
 /// The first half must hold an `@` or a `/`. A plain word before a path makes a phrase, since the
 /// line break renders as a space.
 fn joined(head: &str, tail: &str) -> Option<String> {
-    let (head, tail) = (head.trim(), tail.trim());
     if tail.is_empty() || !head.contains(['@', '/']) {
         return None;
     }
@@ -261,7 +212,6 @@ fn joined(head: &str, tail: &str) -> Option<String> {
 /// The name that the two halves of a span make where the break falls after one of its hyphens, if
 /// they make one.
 fn joined_name(head: &str, tail: &str) -> Option<String> {
-    let (head, tail) = (head.trim(), tail.trim());
     if tail.is_empty() || !head.ends_with('-') {
         return None;
     }
@@ -425,17 +375,10 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
     let inert: std::collections::HashSet<u32> = parsed.inert.iter().copied().collect();
     let name_line = frontmatter_name_line(parsed);
     let mut out = Vec::new();
-    // Recorded at the line the span opens on.
-    let mut wrapped = Vec::new();
     // Recorded at the end of their paragraph.
     let mut tokens = Vec::new();
     for region in &parsed.prose {
         let mut line_start = 0usize;
-        // A code span that the previous line left open. A blank line and a commented-out line end
-        // it. A fence of backticks needs no reset, since no single backtick inside it closes that
-        // run. A fence of `~~~` and an indented block open no run, so a span that wraps in them is
-        // recorded.
-        let mut open: Option<OpenSpan> = None;
         let mut paragraph = Paragraph::default();
         let mut was_fenced = false;
         for (i, line) in region.text.split('\n').enumerate() {
@@ -444,7 +387,6 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
             let n = region.file_line(i);
             // Commented out, so a slug here defines nothing.
             if inert.contains(&n) {
-                open = None;
                 paragraph.end(&mut tokens);
                 continue;
             }
@@ -524,40 +466,18 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                     });
                 }
             }
-            // A pointer that crosses one line break is recorded joined. Neither half is a closed
-            // span, so no pattern below sees it. The patterns still read the line as written, so a
-            // misread run of backticks cannot hide a finding from them.
-            if line.trim().is_empty() {
-                open = None;
-            } else {
-                let (close, left) = ticks(line, open.as_ref().map(|o| o.run));
-                if let (Some(o), Some(close)) = (&open, close) {
-                    if let Some(text) = joined(&o.head, &line[..close]).filter(|_| !o.crossed) {
-                        wrapped.push(Located {
-                            line: o.line,
-                            what: Observation::WrappedSpan(text),
-                        });
-                    } else if let Some(name) =
-                        joined_name(&o.head, &line[..close]).filter(|_| !o.crossed && !o.quoted)
-                    {
-                        // The same for a name broken at one of its hyphens.
-                        wrapped.push(Located {
-                            line: o.line,
-                            what: Observation::BareName(name),
-                        });
+            // Neither half of a span that crosses this line's end is closed, so no pattern below sees
+            // it. The patterns still read the line as written, so a stray backtick that makes the
+            // parser pair the wrong ones cannot hide a complete reference from them.
+            if let Some((from, to)) = region.code_span_at(at + line.len()).filter(|s| s.0 >= at) {
+                let quoted = quotes.iter().any(|&(a, b)| a <= from - at && from - at < b);
+                if let Some((head, tail)) = halves(&region.text[from..to]) {
+                    if let Some(text) = joined(head, tail) {
+                        push(Observation::WrappedSpan(text));
+                    } else if let Some(name) = joined_name(head, tail).filter(|_| !quoted) {
+                        push(Observation::BareName(name));
                     }
                 }
-                open = match left {
-                    Some((run, Some(from))) => Some(OpenSpan {
-                        run,
-                        line: n,
-                        head: line[from..].to_string(),
-                        crossed: false,
-                        quoted: quotes.iter().any(|&(a, b)| a <= from && from < b),
-                    }),
-                    Some((_, None)) => open.map(|o| OpenSpan { crossed: true, ..o }),
-                    None => None,
-                };
             }
             for c in AT_SPAN.captures_iter(line) {
                 push(Observation::Span(c[1].to_string()));
@@ -576,7 +496,6 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
             what: Observation::Link(target.clone()),
         }));
     }
-    out.extend(wrapped);
     out.extend(tokens);
     out.sort_by_key(|l| l.line);
     out

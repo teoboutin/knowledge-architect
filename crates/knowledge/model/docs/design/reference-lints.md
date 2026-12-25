@@ -154,11 +154,25 @@ target finds neither half.
 
 ### What if the backticks are misread?
 
-Finding a wrapped span requires tracking which backtick opens and which
-closes, across lines. A stray backtick can confuse that. This reading
-therefore only ever adds findings. Citations complete on one line are
-recognised separately, so an error here can produce a mistaken report and
-can't hide a pointer.
+The Markdown parser says which backticks form a span, so what we join is what
+a reader sees as one name. A stray backtick can still pair with the opening one
+of a citation.
+
+Citations complete on one line are therefore recognised line by line, without
+asking the parser. If they came from its spans, a stray backtick would silently
+remove the next citation from the check.
+
+### Where is a broken citation not reported?
+
+The parser marks no span in a code block, in a block of raw HTML or in the
+metadata at the top of a file. A citation broken there leaves both the check and
+the list of uses, while one complete on its line is still checked.
+
+A page shows a code block as it was typed, so its reader does not see a damaged
+name. In a block of HTML such as `<details>` the reader does, since a browser
+turns the line break into a space. We accept that loss. The reader of backticks
+that we had before reported such a citation, and we found none when we compared
+the two on this repository and on a project that uses the tools.
 
 ## Check citations inside code blocks `subject:a-reference-is-live-in-every-prose`
 

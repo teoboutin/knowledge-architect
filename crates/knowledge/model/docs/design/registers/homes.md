@@ -193,5 +193,9 @@ checked, and an extension that looks for its own markers in prose finds
 them there too. No value can open a heading, define an entry or count
 as a navigation link.
 
+Our form keeps each value on one line. Other tools accept a value that
+goes on to the next, and a reference broken there is not reported, as
+`design@model@a-span-is-one-line` explains.
+
 - `relies-on` `design@model@a-failed-parse-is-loud`
 - `relies-on` `design@model@grammars-not-prefixes`
