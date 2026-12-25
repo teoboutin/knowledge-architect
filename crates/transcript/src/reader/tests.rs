@@ -460,29 +460,38 @@ fn scratch_dir(tag: &str) -> tempfile::TempDir {
     tempfile::TempDir::with_prefix(format!("klarch-reader-{tag}-")).expect("a scratch directory")
 }
 
-/// The sessions of a project have to be found through a link to it. `klarch` never hands in such a
-/// root, since the system resolves the links of its working directory. Another caller of the
-/// library can.
+/// The sessions of a project have to be found if the root or the recorded `cwd` goes through a link,
+/// and also once the directory of the session is gone, as a worktree is after its merge.
 #[test]
-fn a_root_through_a_symlink_names_the_sessions_of_the_directory_it_reaches() {
+fn a_session_of_a_removed_directory_is_found_through_a_link() {
     let scratch = scratch_dir("root-link");
     let real = scratch.path().join("real");
-    std::fs::create_dir_all(&real).expect("the project's directory");
+    for dir in [&real, &scratch.path().join("real-other")] {
+        std::fs::create_dir_all(dir).expect("a project's directory");
+    }
     let link = scratch.path().join("link");
     link_dir(&real, &link);
-    let projects = scratch.path().join("projects");
-    std::fs::create_dir_all(projects.join("-real")).expect("a project directory");
-    let line = json!({
-        "type": "user",
-        "uuid": "r1",
-        "sessionId": "r1",
-        "cwd": real.display().to_string(),
-        "message": {"content": "hi"},
-    });
-    let session = projects.join("-real/r1.jsonl");
-    std::fs::write(&session, format!("{line}\n")).expect("a transcript");
-    let found = project_files(&projects, Some(&[link])).expect("the directory reads");
-    assert_eq!(found.files, [session]);
+    let projects = scratch.path().join("projects/-p");
+    std::fs::create_dir_all(&projects).expect("a project directory");
+    let session = |name: &str, cwd: PathBuf| {
+        let line = json!({"type": "user", "uuid": name, "sessionId": name, "cwd": cwd});
+        let path = projects.join(format!("{name}.jsonl"));
+        std::fs::write(&path, format!("{line}\n")).expect("a transcript");
+        path
+    };
+    let inside = [
+        session("a", real.clone()),
+        session("b", real.join("gone")),
+        session("c", link.join("gone")),
+        session("d", scratch.path().join("real-other/../real")),
+    ];
+    session("e", scratch.path().join("real-other/gone"));
+    session("f", real.join("../real-other"));
+    session("g", real.join("gone/../../real-other"));
+    for root in [real, link] {
+        let found = project_files(&scratch.path().join("projects"), Some(&[root]));
+        assert_eq!(found.expect("the directory reads").files, inside);
+    }
 }
 
 /// The message has to tell a `projects` that is a file from a missing one.

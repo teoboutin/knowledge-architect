@@ -60,35 +60,11 @@ pub(super) fn session_kept(
         .is_none_or(|d| session.last_timestamp.get(..10).unwrap_or("") >= d.as_str())
 }
 
-/// Whether `cwd` is the worktree or below it, with links resolved. One that holds `..` counts as
-/// outside.
-pub(super) fn cwd_inside(cwd: &str, worktree: &Path) -> bool {
-    let cwd = Path::new(cwd);
-    if cwd
-        .components()
-        .any(|c| matches!(c, std::path::Component::ParentDir))
-    {
-        return false;
-    }
-    match (resolved(cwd), resolved(worktree)) {
-        (Some(c), Some(w)) => c.starts_with(w),
+/// Whether `cwd` is the directory or below it, with links resolved.
+pub(super) fn cwd_inside(cwd: &str, dir: &Path) -> bool {
+    match (resolved(Path::new(cwd)), resolved(dir)) {
+        (Some(c), Some(d)) => c.starts_with(d),
         _ => false,
-    }
-}
-
-/// The path with its links resolved as far as it exists and the rest as written, since a feature
-/// worktree is removed once its branch has landed. `None` where nothing of it exists or a missing
-/// part is `..`.
-fn resolved(path: &Path) -> Option<PathBuf> {
-    let mut missing = Vec::new();
-    let mut at = path;
-    loop {
-        if let Ok(mut found) = at.canonicalize() {
-            found.extend(missing.iter().rev());
-            return Some(found);
-        }
-        missing.push(at.file_name()?);
-        at = at.parent()?;
     }
 }
 

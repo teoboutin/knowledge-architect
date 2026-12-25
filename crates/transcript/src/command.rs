@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 
 use crate::inventory::{Cut, Inventory};
 use crate::output::outln;
-use crate::reader::claude::{project_files, transcript_dir, Children, Corpus};
+use crate::reader::claude::{project_files, resolved, transcript_dir, Children, Corpus};
 use crate::reader::{thin, Child, Entry, Label, Session, ToolEvent};
 mod history;
 use crate::redact::Redaction;
