@@ -488,6 +488,54 @@ fn an_ignored_file_the_new_tip_would_overwrite_is_refused() {
     );
 }
 
+/// `git status` does not show an edit to a marked file. Git refuses to replace that file, and once
+/// did so only after the branch had moved. A mark must not stop a rewrite that leaves the file as it
+/// is, or a sparse checkout, which marks each file it leaves out.
+#[test]
+fn an_edited_file_hidden_from_status_stops_only_a_move_that_changes_it() {
+    for mark in ["--assume-unchanged", "--skip-worktree"] {
+        // The base always moves in `a.md`. The mark is on `marked`.
+        for (marked, sparse, expected) in
+            [("a.md", false, 1), ("k.md", false, 0), ("a.md", true, 0)]
+        {
+            let scratch = repository("hidden");
+            let repo = scratch.path();
+            let base = commit(repo, &[("a.md", "a\n"), ("k.md", "k\n")], "base");
+            git_in(repo, &["branch", "upstream"]);
+            commit(repo, &[("b.md", "b\n")], "one");
+            git_in(repo, &["checkout", "-q", "upstream"]);
+            commit(repo, &[("a.md", "upstream\n")], "upstream changes a.md");
+            git_in(repo, &["checkout", "-q", "main"]);
+            if sparse {
+                git_in(
+                    repo,
+                    &["sparse-checkout", "set", "--no-cone", "/*", "!/a.md"],
+                );
+                assert!(!repo.join("a.md").exists());
+            } else {
+                git_in(repo, &["update-index", mark, marked]);
+                std::fs::write(repo.join(marked), "mine\n").expect("an edit");
+            }
+            let before = refs(repo);
+            for apply in [false, true] {
+                let command = Command::MoveCommits(MoveCommitsArgs {
+                    commits: Vec::new(),
+                    destination: Destination::Onto("upstream".to_string()),
+                    base: Some(base.as_str().to_string()),
+                    apply,
+                });
+                let code = run(repo, &command, None, None).expect("ran");
+                assert_eq!(code, ExitCode::from(expected), "{mark} {marked} {sparse}");
+                assert_eq!(refs(repo) == before, expected == 1 || !apply);
+            }
+            if !sparse {
+                let kept = std::fs::read_to_string(repo.join(marked)).expect("kept");
+                assert_eq!(kept, "mine\n");
+            }
+        }
+    }
+}
+
 /// Each fixup goes into its target and the files at HEAD stay the same. The other commits keep
 /// their messages, and a line with `#` survives.
 #[test]

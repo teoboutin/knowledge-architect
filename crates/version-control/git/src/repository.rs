@@ -142,18 +142,20 @@ fn hidden_below_top(root: &Path) -> io::Result<(PathBuf, Vec<Vec<u8>>)> {
 }
 
 /// The files of [`hidden_index_entries`] that exist, and so can hold an edit that git does not
-/// report. A sparse checkout marks the files it leaves out, and those do not exist.
+/// report, spelled from the top of the worktree. A sparse checkout marks the files it leaves out,
+/// and those do not exist.
 ///
 /// # Errors
 ///
 /// Those of [`hidden_index_entries`].
-pub fn hidden_files(root: &Path) -> io::Result<Vec<PathBuf>> {
-    let (top, hidden) = hidden_below_top(root)?;
-    Ok(hidden
-        .iter()
-        .map(|entry| top.join(crate::invocation::as_path(entry)))
-        .filter(|path| path.symlink_metadata().is_ok())
-        .collect())
+pub fn hidden_files(root: &Path) -> io::Result<Vec<Vec<u8>>> {
+    let (top, mut hidden) = hidden_below_top(root)?;
+    hidden.retain(|entry| {
+        top.join(crate::invocation::as_path(entry))
+            .symlink_metadata()
+            .is_ok()
+    });
+    Ok(hidden)
 }
 
 /// The marked paths in the output of `git ls-files -v -z`. `tagged_entries` explains the letters.

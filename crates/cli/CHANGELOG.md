@@ -84,6 +84,10 @@ Versions with no category and no class: 0.1.0.
   entries several times, and `generate` refused to run.
 - New features, patch: with `refuse-branch-shas`, `commits` no longer refuses the SHA of a commit that the base
   already has. It could do so after the base and the branch had each merged the other.
+- New features, patch: `history move-commits` refuses in its plan when the new base changes a file marked
+  `assume-unchanged` or `skip-worktree`, and names it. If you had edited the file, the plan said that `--apply` would
+  succeed, and `--apply` then stopped after it had moved the branch. A marked file that you did not edit is refused
+  too, although git would usually have updated it. Clear the mark first.
 
 ## 0.13.0
 

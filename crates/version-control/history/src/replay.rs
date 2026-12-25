@@ -286,19 +286,38 @@ pub(crate) fn run(
         );
         return Ok(ExitCode::from(1));
     }
-    // This has to come before the branch moves. Git would replace these files without a word.
+    // This has to come before the branch moves. Git would replace an untracked file without a word,
+    // and stop at a hidden one that was edited.
     let changed = git::changed_paths(top, &range.head, &new_head)
         .map_err(|e| format!("cannot read the paths the new tip changes: {e}"))?;
     let untracked = git::untracked_entries(top)
         .map_err(|e| format!("cannot read the untracked entries of the working tree: {e}"))?;
+    let mut in_the_way = Vec::new();
     let lost = overwritten(&changed, &untracked);
     if !lost.is_empty() {
-        outln!(
-            "refused: the new tip tracks a path where the working tree holds an untracked entry, \
-             ignored, that no commit holds, and the update to the new tip would overwrite it: {}; \
-             move or remove each",
+        in_the_way.push(format!(
+            "the new tip tracks a path where the working tree holds an untracked entry, ignored, \
+             that no commit holds, and the update to the new tip would overwrite it: {}; move or \
+             remove each",
             printed(&lost)
-        );
+        ));
+    }
+    let mut hidden = git::hidden_files(top)
+        .map_err(|e| format!("cannot read which files git status does not report: {e}"))?;
+    hidden.retain(|path| changed.contains(path));
+    if !hidden.is_empty() {
+        in_the_way.push(format!(
+            "the new tip changes a file marked `assume-unchanged` or `skip-worktree`, where git \
+             does not show an edit and could stop the update to the new tip: {}; clear the mark \
+             with `git update-index --no-assume-unchanged <path>` or `git update-index \
+             --no-skip-worktree <path>`, then see in `git status` whether you edited it",
+            printed(&hidden)
+        ));
+    }
+    if !in_the_way.is_empty() {
+        for refusal in &in_the_way {
+            outln!("refused: {refusal}");
+        }
         outln!(
             "{}",
             if apply {

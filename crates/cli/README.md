@@ -866,6 +866,8 @@ They stop and move nothing in these cases.
 - Reordering or folding would change the files at HEAD.
 - The branch contains a merge.
 - An ignored file stands where the new branch has a tracked one.
+- The new branch changes a file that you marked `assume-unchanged` or `skip-worktree`, unless a sparse checkout
+  leaves it out.
 
 The text these commands print may change in any release
 with no changelog entry, per `design@knowledge-architect@printed-output-internal-unless-named`.
