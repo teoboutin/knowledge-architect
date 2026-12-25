@@ -1,16 +1,11 @@
-//! The findings of the family `references`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of the family `references` and their texts, per
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.
+//! The variants can change in any release. Outside this project, read a finding through the methods
+//! of [`Finding`](crate::Finding).
 //!
-//! **Every variant raised over a span opens its statement with that span in backticks, and keeps
-//! it as its brick `span` or `target`**: `commits` identifies a reference finding across two trees
-//! by its line and that span. A variant whose statement opens with no span is its own site.
-//!
-//! **Every variant [`super::super::citation_free::repairs_at`] can reach carries a `level`**, the
-//! repair a file's level of `[walk.citation-free]` gives it, which replaces its own repair where
-//! it is set: the choice needs the anchors, which the render context does not hold.
+//! Give a new variant a `level`, unless [`super::super::citation_free::repairs_at`] can never reach
+//! it. A file's level of `[walk.citation-free]` replaces the repair there.
 
 use std::path::PathBuf;
 
@@ -19,34 +14,33 @@ use crate::model::resolve::Cause;
 use crate::model::slashed;
 use crate::model::RenderContext;
 
-/// A finding of the family `references`, one variant per kind.
+/// A finding of the family `references`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ReferencesFinding {
-    /// A reference, or a link's target, that the resolver refuses, reported in the two texts of
-    /// its cause.
+    /// A reference, or the target of a link, that the resolver refuses.
     Unresolved {
         /// The span, or the link's target, as written.
         span: String,
         /// Why it resolves to nothing.
         cause: Cause,
-        /// The document it is written in, which a repair legal at that site alone names.
+        /// The document it is written in. Some repairs are legal in that document only.
         file: PathBuf,
-        /// Whether it stands in a goals home whose repair replaces the cause's, per
+        /// Whether the repair of the goals home replaces the cause's, per
         /// `design@check@goals-home-cites-only-goals-and-root-homes`.
         goals_home: bool,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A span of a known kind with the wrong segments.
+    /// A span with a known kind and the wrong segments.
     Malformed {
         /// The span as written.
         span: String,
-        /// What is wrong with its segments, as the candidate rule says it.
+        /// What is wrong with its segments.
         why: &'static str,
-        /// The form to write instead, as the candidate rule names it.
+        /// The form to write instead.
         repair: &'static str,
-        /// Whether the span stands in a goals home and its own repair names a form the goals home
-        /// refuses, so the goals home's repair replaces it.
+        /// Whether the repair of the goals home replaces `repair`, which would propose a form
+        /// refused there.
         goals_home: bool,
         /// The repair the file's level gives it.
         level: LevelRepair,
@@ -57,44 +51,42 @@ pub enum ReferencesFinding {
         span: String,
         /// Its first segment.
         head: String,
-        /// Every kind's name, comma-separated, as `Anchors::kinds_listed` lists them.
+        /// The names of every kind, comma-separated.
         kinds: String,
-        /// Whether it stands in a goals home, whose repair replaces the kind's.
+        /// Whether it stands in a goals home, which has its own repair.
         goals_home: bool,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A span shaped like a path, whose first segment names a file or a directory of this tree,
-    /// written with no anchor.
+    /// A span shaped like a path and without an anchor, whose first segment exists in this tree.
     UnanchoredPath {
-        /// The span as written; a line suffix or a fragment in it adds the advice to drop it.
+        /// The span as written. If it has a line number or a fragment, the repair says to drop it.
         span: String,
-        /// Whether the planned form is offered: in a working document, where nothing at the span's
-        /// file exists.
+        /// Whether to offer the planned form. It is legal only in a working document, for a path
+        /// that does not exist.
         planned: bool,
-        /// Whether it stands in a goals home, whose repair replaces the forms.
+        /// Whether it stands in a goals home, which has its own repair.
         goals_home: bool,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A backticked span across a line break.
+    /// A span in backticks that crosses a line break.
     WrappedSpan {
-        /// The span, joined.
+        /// The two halves, joined.
         span: String,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A reference in a goals home that is not a goal or a register's home of the root.
+    /// A reference in a goals home to something other than a goal or a register's home of the root.
     GoalsHomeCitation {
         /// The span as written.
         span: String,
-        /// The anchor whose goals home it is.
+        /// The anchor that keeps the goals home.
         owner: String,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// An id written outside its reference form, in a goals home, that names only entries the
-    /// goals home cannot cite.
+    /// An entry's id without its reference form, in a goals home that may not cite that entry.
     UncitableId {
         /// The id as written.
         id: String,
@@ -105,45 +97,45 @@ pub enum ReferencesFinding {
     UnquotedReference {
         /// The token as written.
         token: String,
-        /// Whether it stands in a goals home that refuses the form it names, whose repair then
-        /// replaces the backticks.
+        /// Whether it stands in a goals home that refuses this reference. Backticks would not help
+        /// there.
         goals_home: bool,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// An id the entity table defines, written outside its reference form.
+    /// An entry's id, written without its reference form.
     IdOutsideForm {
         /// The id as written.
         id: String,
         /// How it was written.
         how: IdForm,
-        /// The reference form of each entity it names that the document may cite, sorted, one or
-        /// more.
+        /// The reference to each entry it can mean here, sorted. There is at least one.
         forms: Vec<String>,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A relative markdown link in a file that is no navigation home.
+    /// A relative Markdown link in a file that is no place for navigation.
     LinkOutsideNavigation {
         /// The link's target, as written.
         target: String,
-        /// Whether it stands in a goals home, whose repair replaces the reference form.
+        /// Whether it stands in a goals home, which has its own repair.
         goals_home: bool,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A link whose target's spelling is refused before any resolution.
+    /// A link whose target is spelled in a way no link may use.
     LinkRefused {
-        /// The link's target, as written, its fragment included.
+        /// The target as written, with its fragment.
         target: String,
-        /// Why the spelling is refused, as `resolve::refused` says it.
+        /// Why the spelling is refused.
         why: &'static str,
-        /// Where the refused spelling lands, which decides the repair.
+        /// What to write instead.
         repair: LinkRepair,
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A reference that a file's level of `[walk.citation-free]` refuses, which is not resolved.
+    /// A reference that the file's level of `[walk.citation-free]` refuses. It has not been
+    /// resolved.
     RefusedByLevel {
         /// The span as written.
         span: String,
@@ -152,7 +144,7 @@ pub enum ReferencesFinding {
     },
 }
 
-/// How an id was written outside its reference form.
+/// How an id was written without its reference form.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum IdForm {
     /// In backticks, alone.
@@ -161,34 +153,32 @@ pub enum IdForm {
     Plain,
 }
 
-/// Where a refused link's spelling lands, which decides its repair.
+/// What to write in place of a refused link, by where its target lies.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum LinkRepair {
-    /// Under its file's directory: the same target, written plain relative to the file.
+    /// It lies under the directory of the file. The same target can be written relative to it.
     Beside {
         /// The target relative to the file's directory.
         plain: PathBuf,
-        /// Whether the written target names a directory, which the plain spelling keeps.
+        /// Whether the target names a directory. The new spelling must keep that claim.
         directory: bool,
     },
-    /// Anywhere else, in a goals home: the goals home's repair.
+    /// It lies elsewhere, and the link stands in a goals home, which has its own repair.
     GoalsHome,
-    /// In another working document: the citation of that document.
+    /// It lies in another working document, to be cited by this reference.
     WorkingDocument(String),
-    /// Anywhere else, or past the root: no link can name it.
+    /// It lies anywhere else, or above the root. No link can name it.
     Outside,
 }
 
-/// The repair a finding names in a goals home, the citation check's and an id lint's alike, so
-/// that no finding there sends a writer to a reference the citation check refuses.
+/// The repair of every finding in a goals home whose own would propose a citation refused there.
 pub(crate) const GOALS_HOME_REPAIR: &str = "cite a goal or a register's home of the root, or \
      rewrite the sentence so it names no entry, a goal's rewording going through its project's \
      goal-setting; a goal holds whatever it needs in its own words. Never keep the span with its \
      backticks removed";
 
 impl ReferencesFinding {
-    /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints
-    /// them. No context changes them.
+    /// What is wrong and what to do about it. The context changes nothing here.
     pub fn texts(&self, _: &RenderContext) -> (String, String) {
         let (what, action) = self.own_texts();
         match self.level().and_then(LevelRepair::text) {
@@ -197,8 +187,8 @@ impl ReferencesFinding {
         }
     }
 
-    /// The span or the target the statement opens with, or the id, the token or the entry that
-    /// names the finding where it opens with none.
+    /// What the finding is about, as written in the document. `commits` recognises the same place
+    /// in two trees by this text and the line, so it must not depend on the tree.
     pub(crate) fn site_span(&self) -> &str {
         use ReferencesFinding::*;
         match self {
@@ -215,7 +205,7 @@ impl ReferencesFinding {
         }
     }
 
-    /// The repair a file's level gives the finding, where it can carry one.
+    /// The repair a file's level gives the finding, if it can carry one.
     fn level(&self) -> Option<&LevelRepair> {
         use ReferencesFinding::*;
         match self {
@@ -234,7 +224,7 @@ impl ReferencesFinding {
         }
     }
 
-    /// The same, where it is mutable: `citation_free::repairs_at` sets it.
+    /// The same, for `citation_free::repairs_at` to set.
     pub(crate) fn level_mut(&mut self) -> Option<&mut LevelRepair> {
         use ReferencesFinding::*;
         match self {
@@ -253,7 +243,7 @@ impl ReferencesFinding {
         }
     }
 
-    /// The two texts before a file's level replaces the repair.
+    /// The two texts, before a file's level replaces the repair.
     fn own_texts(&self) -> (String, String) {
         use ReferencesFinding::*;
         match self {
@@ -386,9 +376,8 @@ impl ReferencesFinding {
     }
 }
 
-/// The repair of an unanchored path-shaped span outside a goals home: the anchored forms, the
-/// planned form where `planned`, and, where the span holds a line suffix or a fragment, which is
-/// part of the span but no part of a path reference, whose id is the file, the advice to drop it.
+/// The repair of a path without an anchor, outside a goals home. A line number or a fragment is no
+/// part of a path reference, so the text also says to drop it.
 fn unanchored_path_repair(span: &str, planned: bool) -> String {
     let planned = if planned {
         ", or `planned@<anchor>@<path>` for a path the work will create"
@@ -411,13 +400,10 @@ fn unanchored_path_repair(span: &str, planned: bool) -> String {
     )
 }
 
-/// The two texts of an id written outside its reference form, naming `forms`, one or more.
+/// The texts for an id without its reference form. `forms` has at least one.
 fn id_texts(id: &str, how: IdForm, forms: &[String]) -> (String, String) {
-    // A slug that is an ordinary word collides with the prose that uses the word, so an entry
-    // of any kind, a design head included, is renamed so that its slug is not one, per
-    // `design@check@plain-word-lint`. A goal changes only through the owner, per
-    // `goal@owner-direction-and-authority`, so its renaming goes through goal-setting, as the goals home's
-    // repair says.
+    // Only the owner renames a goal, per `goal@owner-direction-and-authority`. Without this, an
+    // agent could edit the goal to get rid of the finding.
     let goal = if forms.iter().any(|f| f.starts_with("goal@")) {
         "; a goal is renamed by the owner, through its project's goal-setting"
     } else {

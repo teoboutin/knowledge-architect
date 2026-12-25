@@ -1,7 +1,8 @@
-//! Whether the crates of ours that a project builds are of the version it pins, per
+//! Reports a crate of ours that the project builds in another version than its manifest pins, per
 //! `design@check@library-versions-compared`.
 //!
-//! The lock file and the pin both come from the tree being judged.
+//! The lock file and the pin both come from the tree being judged, so an earlier commit is compared
+//! with its own pin.
 
 use knowledge_architect_cargo_reader::read_lock;
 
@@ -10,7 +11,8 @@ use crate::model::declared::Pin;
 use crate::model::{Found, Manifest, RenderContext};
 use crate::Finding;
 
-/// The crates that a project names itself.
+/// The crates of ours that a project names in a Cargo.toml of its own. Add a new crate here if
+/// projects will depend on it directly, since nothing reports one that is missing.
 const PACKAGES: [&str; 4] = [
     "knowledge-architect",
     "knowledge-architect-gates",
@@ -18,8 +20,7 @@ const PACKAGES: [&str; 4] = [
     "knowledge-architect-testing",
 ];
 
-/// A finding of the family `versions`, one variant per kind, per
-/// `design@knowledge-architect@a-finding-is-an-enum-of-kinds`. Internal, as its texts are.
+/// What can be wrong with the versions a project builds.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum VersionsFinding {
     /// A lock file holds one of our crates in another version than the manifest pins.
@@ -64,7 +65,8 @@ impl VersionsFinding {
 }
 
 /// The findings, or `None` where there was nothing to compare: the manifest pins no version, or no
-/// lock file that could be read holds one of the crates.
+/// lock file that could be read holds one of the crates. The run then leaves `versions` out of the
+/// checks it lists.
 pub(crate) fn check(manifest: &Manifest, inputs: &Inputs) -> Option<Vec<Finding>> {
     let Some(Pin::Version(pinned)) = manifest.pin() else {
         return None;

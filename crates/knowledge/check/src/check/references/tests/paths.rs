@@ -1,7 +1,5 @@
 use super::*;
 
-// --- the path kind ---------------------------------------------------------------
-
 #[test]
 fn a_path_resolves_beside_its_anchor_and_a_dangling_one_is_reported() {
     let m = manifest();
@@ -34,7 +32,7 @@ fn an_unknown_path_anchor_is_reported_naming_the_anchors() {
 
 #[test]
 fn a_path_may_hold_an_at_sign() {
-    // The id is everything after the second `@`, so a path with one resolves.
+    // Everything after the second `@` belongs to the path.
     let m = manifest();
     let present = vec!["notes/a@b.md".to_string(), "notes".to_string()];
     let (found, counts) = checked(&m, "See `path@a-project@notes/a@b.md`.\n", &present);
@@ -44,7 +42,6 @@ fn a_path_may_hold_an_at_sign() {
 
 #[test]
 fn a_trailing_slash_claims_a_directory_and_its_absence_claims_a_file() {
-    // Both directions of the kind claim, plus the two matching shapes staying silent.
     let m = manifest();
     let (found, _) = checked(&m, "See `path@a-part@notes/real/`.\n", &tree());
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
@@ -78,8 +75,8 @@ fn an_upward_a_current_and_an_absolute_path_are_refused() {
 
 #[test]
 fn a_root_reference_reaching_inside_a_component_is_reported() {
-    // What makes a component move cost one manifest line: the reference must anchor at
-    // the component, so no document names the component's location.
+    // Moving a component should change one line of the manifest, so no document may spell its
+    // location from the root.
     let m = manifest();
     let (found, _) = checked(
         &m,
@@ -116,20 +113,18 @@ fn the_escape_anchor_is_exempt_unless_its_target_resolves_here() {
     let (found, _) = checked(&m, "See `path@elsewhere@notes/real/a.md`.\n", &tree());
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("resolves in this tree"), "{found:#?}");
-    // The writer may have meant another project's file of the same spelling; the repair
-    // names the checked form for it.
+    // The writer may mean another project's file with the same path, so the repair names the form
+    // for that too.
     assert!(
         found[0].contains("as `path@elsewhere@<project>/<path>`"),
         "{found:#?}"
     );
 }
 
-/// The claim, per `design@model@escape-anchor-elsewhere`: the escape's target is read from every place
-/// the unanchored lint reads a path from, the document's own directory included, so a file
-/// named relative to its document is no silence under the escape; and the finding names the
-/// form at the deepest anchor that holds the target, per
-/// `design@check@deepest-anchor-wins`, never the root a path written from it reaches
-/// first.
+/// A file named relative to the document that cites it is found as well, per
+/// `design@model@escape-anchor-elsewhere`. The repair names the deepest anchor, per
+/// `design@check@deepest-anchor-wins`, since a path from the root into a component would be
+/// refused.
 #[test]
 fn an_escape_resolving_here_names_the_form_at_the_deepest_anchor() {
     let m = manifest();
@@ -161,8 +156,8 @@ fn an_escape_resolving_here_names_the_form_at_the_deepest_anchor() {
         !found[0].contains("a-project"),
         "the root named: {found:#?}"
     );
-    // A directory is named with its trailing slash, and an anchor's own directory from the
-    // anchor above it.
+    // A directory gets its slash, and a component's own directory is named from the anchor above
+    // it.
     let (found, _) = checked(
         &m,
         "See `path@elsewhere@parts/a-part/notes/real`.\n",
@@ -178,8 +173,8 @@ fn an_escape_resolving_here_names_the_form_at_the_deepest_anchor() {
 
 #[test]
 fn an_empty_id_names_the_placeholder_and_the_ancestor_spelling() {
-    // Two needs end in an empty id under a path kind: naming a form in prose, and naming
-    // an anchor's own directory. Each has a checked form, and the repair spells both.
+    // An empty id can mean the form itself, described in prose, or the anchor's own directory. The
+    // repair spells a checked form for each.
     let repair = |text: &str| {
         let (found, _) = checked(&manifest(), text, &[]);
         assert_eq!(found.len(), 1, "{text}: {found:#?}");
@@ -189,11 +184,11 @@ fn an_empty_id_names_the_placeholder_and_the_ancestor_spelling() {
     assert!(path.contains("the id segment is empty"), "{path}");
     assert!(path.contains("as `path@*@<path>`"), "{path}");
     assert!(path.contains("as `path@<parent-anchor>@<dir>/`"), "{path}");
-    // A kind that takes no path has no directory to name: its repair names the entry form.
+    // Only a path can name a directory, so any other kind gets the form of an entry.
     let entry = repair("`design@a-part@`\n");
     assert!(entry.contains("as `<kind>@<anchor>@<id>`"), "{entry}");
     assert!(!entry.contains("parent-anchor"), "{entry}");
-    // Every other malformed reason keeps the generic repair, and none takes the empty id's.
+    // The other malformed citations keep the general repair.
     for span in [
         "`path@a-project`",
         "`@notes/p.md`",
@@ -209,17 +204,14 @@ fn an_empty_id_names_the_placeholder_and_the_ancestor_spelling() {
 #[test]
 fn the_generic_anchor_accepts_the_required_set_and_what_a_component_carries() {
     let m = manifest();
-    // A required document name passes with no component carrying it in the listing. A
-    // register's home is not among them: the `register` kind names it.
+    // The name of a document that every component owes passes even if none has it.
     let required = "See `path@*@README.md`.\n";
     let (found, _) = checked(&m, required, &tree());
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
-    // The document the `rejected` register replaced is no required document: a reference to
-    // it is judged like any path, and no component of this tree carries it.
+    // A document that components no longer owe is judged like any other path.
     let (found, _) = checked(&m, "See `path@*@docs/rejected-alternatives.md`.\n", &tree());
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("resolves in no component"), "{found:#?}");
-    // A path one component carries passes; one nobody carries is reported.
     let (found, _) = checked(&m, "See `path@*@notes/real/a.md`.\n", &tree());
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
     let (found, _) = checked(&m, "See `path@*@notes/nowhere.md`.\n", &tree());
@@ -229,10 +221,8 @@ fn the_generic_anchor_accepts_the_required_set_and_what_a_component_carries() {
 
 #[test]
 fn a_path_only_a_location_carries_resolves_in_no_component() {
-    // The generic form claims every component's own copy, per
-    // `design@model@generic-anchor-names-every-component-copy`, so a copy a declared location alone holds does not
-    // satisfy it. Mutation checked: with the filter back to `constructed.is_none()`, the
-    // location's copy satisfies the reference and nothing is reported.
+    // The generic form speaks about components, so a copy that only a location holds does not
+    // count, per `design@model@generic-anchor-names-every-component-copy`.
     let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
              [locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n";
@@ -242,7 +232,7 @@ fn a_path_only_a_location_carries_resolves_in_no_component() {
     let (found, _) = checked(&m, "See `path@*@held.md`.\n", &present);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("resolves in no component"), "{found:#?}");
-    // The same path in a component passes, so the refusal is about the location alone.
+    // With a copy in a component it passes, so the location was the reason.
     present.push("parts/a-part/held.md".to_string());
     let (found, _) = checked(&m, "See `path@*@held.md`.\n", &present);
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
@@ -250,9 +240,8 @@ fn a_path_only_a_location_carries_resolves_in_no_component() {
 
 #[test]
 fn a_generic_path_a_component_carries_under_the_other_kind_gets_the_kind_claim_repair() {
-    // The path exists; only the slash claim is wrong. "Repair the path" would send the
-    // reader to a file that is there. Mutation checked: with the kind test folded back
-    // into the presence test, both report "resolves in no component".
+    // The path exists and only the slash is wrong. "Resolves in no component" would send the reader
+    // to look for a missing file.
     let m = manifest();
     let (found, _) = checked(&m, "See `path@*@notes/real/a.md/`.\n", &tree());
     assert_eq!(found.len(), 1, "{found:#?}");
@@ -270,8 +259,7 @@ fn a_generic_path_a_component_carries_under_the_other_kind_gets_the_kind_claim_r
 
 #[test]
 fn a_lone_slash_is_refused_rather_than_resolving_to_the_anchors_own_directory() {
-    // Trimmed, `/` is nothing, and nothing joined to the anchor's path is the anchor's
-    // own directory, which has no spelling under its own name.
+    // Without its slash the path would be empty, and mean the anchor's own directory.
     let m = manifest();
     for span in ["path@a-part@/", "path@*@/"] {
         let (found, _) = checked(&m, &format!("See `{span}`.\n"), &tree());
@@ -298,8 +286,7 @@ fn a_required_name_still_carries_the_kind_claim() {
 
 #[test]
 fn an_ignored_copy_is_not_a_generic_hit() {
-    // The generic form asks every anchor, so an ignored copy under one of them would
-    // otherwise satisfy the reference and hide that no component really carries it.
+    // An ignored copy on one machine would hide that no component has the file.
     let m = manifest();
     let mut present = tree();
     present.push("scratch".to_string());
@@ -316,16 +303,15 @@ fn an_ignored_copy_is_not_a_generic_hit() {
 
 #[test]
 fn an_ignored_target_is_exempt_from_existence_and_kind() {
-    // The directory claim is asked with its trailing slash and the file claim without,
-    // because that is the spelling git decides a `dir/` pattern on.
+    // Git can tell an absent directory from a file by its slash alone, so each path is asked about
+    // as it is written.
     let m = manifest();
     let text = "See `path@a-project@generated/out.bin` and `path@a-project@generated/`.\n";
     let (found, _) = checked_ignoring(&m, text, &tree(), &["generated/out.bin", "generated/"]);
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
     let (found, _) = checked(&m, text, &tree());
     assert_eq!(found.len(), 2, "{found:#?}");
-    // The file spelling does not answer the directory claim, and neither answers the
-    // other: a batch keyed on the bare path would exempt both from one answer.
+    // The answer about the file must not exempt the directory.
     let (found, _) = checked_ignoring(&m, text, &tree(), &["generated/out.bin"]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("generated/"), "{found:#?}");
@@ -333,20 +319,17 @@ fn an_ignored_target_is_exempt_from_existence_and_kind() {
 
 #[test]
 fn an_ignored_target_is_exempt_in_every_arm_the_collector_gathers() {
-    // The collector and the check are two lists of the same targets, and a spelling the
-    // collector misses is a target the check reads as not ignored. This binds them: the
-    // batch is exactly what the collector gathered, and it must silence the three
-    // anchored arms while the generic arm still refuses an ignored copy as a hit.
+    // `ignore_queries` collects what Git is asked, and the resolver looks the answers up. A target
+    // that the first leaves out would be reported as missing. So this test answers exactly what was
+    // collected, for an anchored path, a generic one and a link.
     //
-    // It discriminates in both directions. Drop the anchored or the link arm from the
-    // collector and those targets become "does not exist"; drop the generic arm and its
-    // finding disappears, because the ignored copy then counts as a hit.
+    // The generic path still has to be reported, since an ignored copy is no hit. Its finding would
+    // disappear if nobody asked about it.
     let m = manifest();
     let text = "Anchored `path@a-project@gone/out.bin`, its directory \
                     `path@a-project@gone/`, under a component `path@a-part@gone/out.bin`, and \
                     generically `path@*@scratch/x.md`.\n";
-    // A relative markdown link is the third arm that reaches the same assertion. It is
-    // legal in a navigation home alone, so the document that carries it is one.
+    // Only a navigation file may hold links, so they need a second document.
     let link = "See [the output](gone/out.bin) and [its directory](gone/).\n";
     let mut present = tree();
     present.push("scratch".to_string());
@@ -380,13 +363,10 @@ fn an_unanchored_path_shape_is_a_finding_naming_the_grammar() {
 
 #[test]
 fn an_unanchored_path_shape_s_repair_offers_no_unchecked_form() {
-    // The claim, per `design@knowledge@plain-text-is-no-repair`: the repair names
-    // checked forms only, so no reading of it clears the finding by unbackticking the path.
-    // The whole repair line is pinned, so an unchecked form offered in any words fails,
-    // on the plain span and on both located ones, as `design@knowledge-architect@cause-text-by-fragment-unless-absence`
-    // says of a claim that a text holds nothing of a kind. It names the form of a file of another
-    // project, per `design@model@escape-anchor-elsewhere`: a writer of a foreign path
-    // meets this finding first.
+    // The repair may only offer forms that are checked, per
+    // `design@knowledge@plain-text-is-no-repair`. It is compared whole, since an unchecked form
+    // could be offered in any words. It names the form for a file of another project too, because a
+    // writer of such a path meets this finding first.
     let forms = "write `path@<anchor>@<path>`, a path of this project its ignore rules cover \
                      included, a directory with its trailing slash, which resolves whether or not \
                      it exists, `register@<anchor>@<register>` for a \

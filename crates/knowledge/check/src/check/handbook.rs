@@ -1,5 +1,6 @@
-//! Read exactly the selected tree. A stale page remains owned until a
-//! complete replacement edition authorizes its removal.
+//! Assemble the handbook from the sources of the tree judged, and find the pages that no longer
+//! belong to it. A source that is excluded or unreadable is an error. When the index is judged,
+//! never fall back on the working copy, or a commit would pass that cannot produce its handbook.
 use super::Inputs;
 use crate::model::{
     handbook::{classify, Files, Kind},
@@ -8,6 +9,10 @@ use crate::model::{
 use knowledge_architect_methodology::handbook::{assemble, bundled, Edition, Harness, Orientation};
 use std::path::{Path, PathBuf};
 
+/// The edition this tree should publish, or why it cannot be assembled.
+///
+/// It is empty for a project without a handbook and for an old commit. An empty edition does not
+/// say that the published pages are obsolete, so do not pass it to [`retired`].
 pub(crate) fn edition(
     manifest: &Manifest,
     model: &Model,
@@ -28,8 +33,7 @@ pub(crate) fn edition(
             ));
         }
     }
-    // A replay of an old commit keeps its own edition. Returning current
-    // bundle bytes here would silently change historical worker briefs.
+    // An old commit keeps the edition it was made with. The methods in this binary are today's.
     if !inputs.compare_entry {
         return Ok(Edition::new());
     }
@@ -93,6 +97,8 @@ pub(crate) fn edition(
     Ok(edition)
 }
 
+/// The published files that no page of `wanted` accounts for. Their finding offers to delete them,
+/// so pass the pages of a complete edition.
 pub(crate) fn retired<'a>(
     manifest: &Manifest,
     inputs: &Inputs,
@@ -117,9 +123,8 @@ pub(crate) fn retired<'a>(
 mod tests {
     use super::*;
 
-    /// Two crates spell these directories. A definition outside the owned
-    /// ones would never be retired, and a harness without definitions would
-    /// be skipped in silence.
+    /// The model and the methodology crate each write down these directories. A definition outside
+    /// those we own would never be retired.
     #[test]
     fn every_declared_harness_publishes_where_we_own_the_directory() {
         use crate::model::{declared::HARNESSES, handbook::DEFINITIONS};

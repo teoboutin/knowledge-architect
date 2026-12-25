@@ -1,6 +1,6 @@
 use super::*;
 
-/// One tree's entity table and anchors, with its ids indexed, as the lints on ids read them.
+/// The entries and anchors of one tree, by id, for the lints on ids.
 pub(crate) struct IdTable<'a> {
     entities: &'a Entities,
     anchors: &'a Anchors,
@@ -17,10 +17,9 @@ impl<'a> IdTable<'a> {
     }
 }
 
-/// The lints on ids over documents judged against several trees at once: a commit message against
-/// its commit's tree and its first parent's, per
-/// `design@check@message-references-resolve-in-either-tree`. An id the two trees define under
-/// different kinds or anchors gets one finding listing every candidate, as in one tree.
+/// Run the lints on ids against several trees at once, for a commit message, per
+/// `design@check@message-references-resolve-in-either-tree`. An id that the trees define
+/// differently then gets one finding with every candidate.
 pub(crate) fn judge_ids(docs: &[crate::model::Document], tables: &[IdTable]) -> Vec<Finding> {
     let mut out = Vec::new();
     for doc in docs {
@@ -31,23 +30,17 @@ pub(crate) fn judge_ids(docs: &[crate::model::Document], tables: &[IdTable]) -> 
     out
 }
 
-/// The finding of a lint on ids on one observation, or `None`.
-///
-/// The three lints are exact against the tables, so a name that no longer exists, or that
-/// another project defines, is silent: each reports a pointer written without its reference form,
-/// and a word that names nothing here is no pointer. An id several entries define lists every one
-/// and chooses none, so the checker supplies no meaning the writer did not write.
+/// The finding on one observation about an id, or `None`. It lists every entry the id can mean and
+/// chooses none, because only the writer knows.
 pub(super) fn id_lint(
     rel: &Path,
     line: u32,
     what: &Observation,
     tables: &[IdTable],
 ) -> Option<Finding> {
-    // In a goals home only the forms the citation check admits there are offered, and where none
-    // is, the finding names the citation check's repair, per
-    // `design@check@goals-home-cites-only-goals-and-root-homes`.
-    // A commit message, the one document judged against two tables, is in no goals home, so the
-    // first table's anchors decide for every document that can be.
+    // In a goals home, offer only the forms that may be cited there. If there is none, use the
+    // goals home's repair. A commit message stands in no goals home, and nothing else is judged
+    // against several tables, so the first one decides.
     let goals_home = tables
         .first()
         .and_then(|t| goals_home_owner(rel, t.anchors).map(|o| (o, t.anchors)));
@@ -76,15 +69,13 @@ pub(super) fn id_lint(
     match what {
         Observation::BareName(id) => in_goals_home(id, IdForm::Bare),
         Observation::PlainWord(id) => in_goals_home(id, IdForm::Plain),
-        // Beside a backticked reference to an issue entry, a token is the pointer no checked form
-        // expresses, which `design@methodology@plain-text-exceptions` lets a writer put in
-        // plain text beside the issue that records the gap.
+        // If the paragraph also cites an issue, this may be a pointer that no form can express, and
+        // the issue records that. See `design@methodology@plain-text-exceptions`.
         Observation::UnquotedReference {
             token,
             beside_issue: false,
         } if tables.iter().any(|t| written_reference(token, t.anchors)) => {
-            // In a goals home, backticks only turn a form the citation check refuses into its
-            // finding, so the lint names that check's repair instead.
+            // In a goals home, backticks would only turn a refused reference into the next finding.
             let refused =
                 goals_home.is_some_and(|(owner, anchors)| match table::candidate(token, anchors) {
                     Candidate::Reference { kind, anchor, .. } => {
@@ -106,7 +97,7 @@ pub(super) fn id_lint(
     }
 }
 
-/// Each form `id` is written as, rendered as `spelled` renders it, sorted and with no repeat.
+/// Write out the reference for each pair, sorted and without repeats.
 fn render_forms(id: &str, pairs: Vec<(String, String)>) -> Vec<String> {
     let mut forms: Vec<String> = pairs
         .into_iter()
@@ -117,9 +108,8 @@ fn render_forms(id: &str, pairs: Vec<(String, String)>) -> Vec<String> {
     forms
 }
 
-/// The kind and the anchor of each entity that defines `id` and that a reference from `rel` would
-/// resolve to: a heading of a working document only from within one, per
-/// `design@model@plan-item-scope`.
+/// The kind and anchor of each entry with this id that `rel` may cite. A heading of a working
+/// document can be cited only from a working document, per `design@model@plan-item-scope`.
 fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, String)> {
     tables
         .iter()
@@ -128,7 +118,7 @@ fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, Strin
                 .get(id)
                 .into_iter()
                 .flatten()
-                // Short area and group names often occur as ordinary words.
+                // An area may be named with an ordinary word.
                 .filter(move |(kind, _)| {
                     !kind.is_design_collection()
                         && t.anchors.registers().area_register(kind.name()).is_none()
@@ -144,8 +134,7 @@ fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, Strin
         .collect()
 }
 
-/// The finding on an id written outside its reference form, or `None` where no entity this
-/// document may cite has that id.
+/// The finding on an id without its reference form, or `None` if `forms` is empty.
 fn id_finding(rel: &Path, line: u32, id: &str, forms: &[String], how: IdForm) -> Option<Finding> {
     if forms.is_empty() {
         return None;
@@ -162,8 +151,8 @@ fn id_finding(rel: &Path, line: u32, id: &str, forms: &[String], how: IdForm) ->
     ))
 }
 
-/// Whether a token outside backticks is a reference: a kind, and the segments that kind takes,
-/// each in its grammar, so an address whose head is a kind, as `<kind>@example.test`, is none.
+/// Whether a token outside backticks is a complete reference, each segment spelled as its kind
+/// requires. An address such as `<kind>@example.test` is not.
 fn written_reference(token: &str, anchors: &Anchors) -> bool {
     let anchor_ok = |a: &str| a == "*" || table::is_anchor_name(a);
     match table::candidate(token, anchors) {

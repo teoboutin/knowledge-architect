@@ -1,7 +1,5 @@
 use super::*;
 
-// --- links -----------------------------------------------------------------------
-
 #[test]
 fn an_absolute_link_target_is_refused_rather_than_passed_over() {
     let m = manifest();
@@ -59,8 +57,8 @@ fn a_navigation_link_resolves_beside_its_file_and_a_dangling_one_is_reported() {
 
 #[test]
 fn an_angle_bracketed_a_titled_and_a_defined_target_resolve_like_a_plain_one() {
-    // An angle-bracketed target was read with its brackets and reported as dangling
-    // when the file existed; a titled one and a definition were read by nothing.
+    // These are three more ways Markdown writes a target. The angle brackets are no part of the
+    // path, and a title or a separate definition must not hide the link.
     let m = manifest();
     let present = vec![
         "parts/a-part/notes/real/a.md".to_string(),
@@ -95,18 +93,12 @@ fn a_navigation_link_with_an_upward_segment_is_refused() {
     assert!(found[0].contains("is refused"), "{found:#?}");
 }
 
-/// The claim: a refused link target is repaired as where it lands: under its file's
-/// directory, the same target written plain, its fragment kept and its trailing slash kept or
-/// added where its last segment is `.` or `..`, both of which name a directory; outside
-/// it, a backticked `path` reference, since a link reaches nothing there; in a goals home, the
-/// goals home's repair, since a `path` reference is refused there. Mutations checked, each
-/// caught: `.filter(|t| !t.as_os_str().is_empty())` in `link` dropped, which offers an empty
-/// link for `./`; the `None if in_goals_home` arm dropped; the `Some(plain)` arm's format
-/// given the old text, "link with a plain path relative to this file"; its trailing slash and
-/// its fragment each replaced by `""`; `followed` reading a leading `/` from the base,
-/// `if path.starts_with('/') {` replaced by `if false {`; and the slash kept for a trailing
-/// `/` alone, `names_a_directory` given `file_part.ends_with('/')`, which offers `sub` for
-/// `./sub/.` and `sub/x/..`.
+/// A refused target below the file's directory can be written as a plain link, which keeps the
+/// fragment. A target that ends in `/`, `.` or `..` names a directory, so the plain link gets a
+/// slash. Without it the next run would report a directory claimed as a file.
+///
+/// A target elsewhere needs a `path` citation, except in the goals home, which refuses one. `./` is
+/// the directory itself, and an empty link would be no repair.
 #[test]
 fn a_refused_link_is_repaired_as_where_its_target_lands() {
     let m = root_and_part_manifest();
@@ -171,10 +163,8 @@ fn a_refused_link_is_repaired_as_where_its_target_lands() {
     assert!(refused[0].ends_with(GOALS_HOME_REPAIR), "{refused:#?}");
 }
 
-/// The claim: a refused link whose `..` climbs past the project's root names no target a link
-/// can reach, so its repair is the backticked `path` reference, never a plain link built from
-/// what follows the climb. Mutation: `followed`'s `if !at.pop() { return None; }` given
-/// `at.pop();`, which climbs nowhere from the root and offers `notes/a.md`, caught.
+/// If the `..` had no effect at the root, the repair would offer `notes/a.md`, which is another
+/// file.
 #[test]
 fn a_refused_link_climbing_past_the_root_names_the_path_reference() {
     let present = vec!["notes".to_string(), "notes/a.md".to_string()];
@@ -195,8 +185,7 @@ fn a_refused_link_climbing_past_the_root_names_the_path_reference() {
     );
 }
 
-/// The claim: a finding on a link shows the link as written, its fragment included, in each
-/// arm that reports one: a link outside a navigation home and a dangling link.
+/// The finding shows the link as written, so that its author can search for it.
 #[test]
 fn a_link_s_finding_shows_the_link_with_its_fragment() {
     let m = manifest();

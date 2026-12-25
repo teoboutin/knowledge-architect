@@ -1,22 +1,19 @@
 use super::*;
 
-/// The anchor whose goals home holds `rel`, or `None` where `rel` is in no goals home: the
-/// home's single file, or any file under its directory shape, the `README.md` head included.
+/// The anchor whose goals home holds `rel`, or `None` if no goals home does. The home is a single
+/// file, or a directory with every file in it.
 pub(super) fn goals_home_owner<'a>(rel: &Path, anchors: &'a Anchors) -> Option<&'a table::Anchor> {
     let owner = anchors.owning(rel);
     let home = anchors.home(owner, &Kind::new(GOAL_REGISTER))?;
     (rel == home.file || rel.starts_with(&home.dir)).then_some(owner)
 }
 
-/// The finding on a reference written in the goals home that is not a goal or a register's home
-/// of the root, per `design@check@goals-home-cites-only-goals-and-root-homes`.
+/// The finding on a reference that a goals home may not cite, per
+/// `design@check@goals-home-cites-only-goals-and-root-homes`.
 ///
-/// `target` is the reference's kind and the anchor it names, and `None` for a harness reference,
-/// which names no anchor and is refused whatever it names. The project's root alone carries the
-/// register `goal`, so the home's owner is the root, and a goal's reference, which names no anchor,
-/// is read at it. A reference that resolves to nothing is reported apart, as its repair, so this
-/// judges the anchor as written, except a `path` or a `planned` reference, which `judge_part` does
-/// not resolve in a goals home and which gets this finding alone.
+/// `target` is its kind and its anchor. Pass `None` for a harness reference, which is always
+/// refused. Whether the reference resolves is reported apart, except for a `path` or a `planned`
+/// one, which `judge_part` does not resolve here.
 pub(super) fn goals_home_citation(
     rel: &Path,
     line: u32,
@@ -40,21 +37,17 @@ pub(super) fn goals_home_citation(
     ))
 }
 
-/// Whether a reference of `kind` naming `anchor` may stand in the goals home `owner` keeps, the
-/// root's: a goal, which every goal is of the root, or a register's home of the root.
+/// Whether a goals home may cite this. It may cite any goal, and the home of a register at `owner`,
+/// which is the root.
 pub(super) fn admitted_in_goals_home(owner: &table::Anchor, kind: &str, anchor: &str) -> bool {
     kind == GOAL_REGISTER || (kind == table::REGISTER_KIND && anchor == owner.name)
 }
 
-/// The finding at a site for a reference the resolver refuses, as [`reported`] writes it, except
-/// in a goals home, where its repair is `GOALS_HOME_REPAIR` unless that would lose a repair the
-/// citation check admits there, per `design@check@goals-home-cites-only-goals-and-root-homes`.
+/// The finding on a reference that the resolver refuses, like [`reported`]. In a goals home, its
+/// repair must not propose a citation refused there.
 ///
-/// `refused_here` is whether the citation check refuses the reference itself: any repair that
-/// keeps the reference then keeps a citation that check refuses. On an admitted one, a goal or a
-/// register's home of the root, the causes [`names_an_admitted_form`] answers keep their repair.
-/// Every other cause an admitted reference can meet names a form the goals home refuses: an
-/// entry for a register its entries carry, or another anchor for a register the root does not carry.
+/// `refused_here` says that the citation check refused the reference itself. Any repair that keeps
+/// it would then fail again.
 pub(super) fn reported_in(
     cause: &resolve::Cause,
     rel: &Path,
@@ -67,12 +60,10 @@ pub(super) fn reported_in(
     unresolved(cause, rel, line, span, goals_home)
 }
 
-/// Whether the repair of `cause`, met by a reference the goals home admits, names that reference
-/// or no form at all, so the goals home admits what it asks for: an undefined goal, defined in the
-/// goals home; a register name the project does not know, repaired by naming one it does; a
-/// reference that resolves once its line suffix or fragment is dropped, whose form keeps the
-/// written kind and anchor; and a suffixed reference whose form without the suffix meets one of
-/// the first two, whose repair adds the suffix's removal.
+/// Whether the repair of `cause` keeps to what a goals home may cite, for a reference that it may.
+///
+/// A cause that is not listed gets the repair of the goals home. If you add one whose own repair
+/// would serve there, list it.
 fn names_an_admitted_form(cause: &resolve::Cause) -> bool {
     match cause {
         resolve::Cause::Undefined { .. }
@@ -83,16 +74,11 @@ fn names_an_admitted_form(cause: &resolve::Cause) -> bool {
     }
 }
 
-/// Whether a malformed span's own repair names a form the goals home admits: the span's kind is
-/// `goal`, or it is a `register` span naming a register the project's root alone carries after an
-/// anchor. These are the two shapes `table::candidate` repairs with a form the goals home admits,
-/// `goal@<id>` and `register@<register>`; every other malformed span is repaired with a form that
-/// names an anchor, a harness kind or an entry of another register, all refused in a goals home.
+/// Whether the repair that `table::candidate` gives a malformed span is legal in a goals home. That
+/// is so for a `goal` span, and for a register of the root written after an anchor.
 ///
-/// The first branch names `goal` alone, not every root register: a malformed `principle` span is
-/// repaired with `principle@<id>`, a principle, which a goals home refuses, per
-/// `design@check@goals-home-cites-only-goals-and-root-homes`. The second keeps every root
-/// register, since the home of each is a register's home of the root, which the goals home admits.
+/// Any other root register does not qualify as a kind. A malformed `work` span, for example, is
+/// repaired with a working document's reference, which a goals home refuses.
 pub(super) fn names_a_goal_form(span: &str, anchors: &Anchors) -> bool {
     let Some((head, rest)) = span.split_once('@') else {
         return false;

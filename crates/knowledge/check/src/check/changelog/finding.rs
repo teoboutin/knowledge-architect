@@ -1,12 +1,11 @@
-//! The findings of the family `changelog`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of the family `changelog` and their texts, per
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.
+//! The variants can change in any release. Outside this project, read a finding through the methods
+//! of [`Finding`](crate::Finding).
 //!
-//! The causes `model` records of the changelog crates, [`CargoTrouble`] and [`NoPlace`], are
-//! bricks of the variants that report them, and `model` states their words, which the writers'
-//! refusal states too, per `design@model@cause-words-in-the-resolver`.
+//! The writers refuse for some of the same causes. Their words belong in `model`, with
+//! [`CargoTrouble`] and [`NoPlace`], so that both say the same.
 
 use std::path::{Path, PathBuf};
 
@@ -17,21 +16,21 @@ use crate::model::changelog::{
 use crate::model::declared::ChangelogTable;
 use crate::model::{slashed, RenderContext, WalkRow};
 
-/// A finding of the family `changelog`, one variant per kind.
+/// A finding of the family `changelog`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ChangelogFinding {
-    /// A crate's preamble, the lines above its first version heading, differs from the one the
-    /// manifest determines.
+    /// The lines above a crate's first version heading differ from the preamble that the manifest
+    /// gives.
     PreambleDiffers {
-        /// The preamble the manifest determines.
+        /// The preamble that the manifest gives.
         expected: Preamble,
     },
-    /// The declared assembled path is the changelog of a crate, and no file is there.
+    /// `[changelog] assembled` names the changelog of a crate.
     AssembledIsACrateChangelog {
         /// The crate's Component.
         component: String,
     },
-    /// A `[walk]` row keeps out a crate's changelog, which the tree holds.
+    /// A `[walk]` row keeps out a changelog that exists.
     ChangelogKeptOut {
         /// The row.
         row: WalkRow,
@@ -42,22 +41,22 @@ pub enum ChangelogFinding {
     NoChangelog {
         /// The crate's Component.
         component: String,
-        /// The preamble the manifest determines, which the file opens with.
+        /// The preamble that the manifest gives, to open the file with.
         expected: Preamble,
     },
-    /// A file at the declared assembled path opens with the generated header, and no changelog is
-    /// assembled.
+    /// A file at the path of the assembled changelog still has the generated header, although the
+    /// project no longer assembles one.
     StaleAssembled,
-    /// A Component's `Cargo.toml` gives the changelog checks nothing they can use.
+    /// The changelog checks cannot use a Component's `Cargo.toml`.
     Cargo {
-        /// Why, as the read recorded it.
+        /// What stands in the way.
         trouble: CargoTrouble,
     },
     /// A line of a crate's changelog is no entry, no version heading and no continuation.
     UnreadLine,
     /// A crate's changelog holds no `## Next release`.
     NoNextRelease,
-    /// A section is out of order.
+    /// A section is out of order, or appears twice.
     OutOfOrder {
         /// What the section's heading names.
         section: Heading,
@@ -67,17 +66,17 @@ pub enum ChangelogFinding {
         /// What the section's heading names.
         section: Heading,
     },
-    /// The assembled file has no place for an entry.
+    /// An entry that the assembled changelog would leave out.
     NoPlace {
-        /// Why, as the rule of what the assembled file keeps decides it.
+        /// Why it would be left out.
         cause: NoPlace,
     },
-    /// An entry's tag writes a word that is no class.
+    /// An entry's tag has an unknown word where the class goes.
     NoClass {
-        /// The word in the class's place, as the entry writes it.
+        /// That word, as written.
         word: String,
     },
-    /// A released version does not follow the next lower one by its highest class.
+    /// A version does not follow the next lower one by the highest class of its entries.
     Bump {
         /// The version judged.
         version: Version,
@@ -85,17 +84,18 @@ pub enum ChangelogFinding {
         previous: Version,
         /// The highest class of its entries.
         class: Class,
-        /// Under the lockstep, the Component whose entry carries the class, the first in the
-        /// manifest's order; `None` where each crate's file is judged alone.
+        /// If all crates share one version, the first Component in the manifest's order whose entry
+        /// carries the class. `None` if each file is judged alone.
         carrier: Option<String>,
-        /// The versions the class admits after `previous`, empty where it admits none.
+        /// The versions the class gives after `previous`. Empty if the number to raise is already
+        /// the largest.
         admitted: Vec<Version>,
     },
-    /// Cargo refuses a pattern of a crate's `include` or `exclude`, so it packages nothing.
+    /// Cargo refuses a pattern in a crate's `include` or `exclude`, and then packages nothing.
     PatternRefused {
         /// The package.
         package: String,
-        /// `cargo-reader`'s error, naming the pattern and why Cargo refuses it.
+        /// The error of `cargo-reader`, which names the pattern.
         error: String,
     },
     /// A crate's `include` packages no changelog.
@@ -110,8 +110,7 @@ pub enum ChangelogFinding {
     },
 }
 
-/// The preamble the manifest determines for one crate, as [`expected_preamble`] renders it from
-/// these bricks.
+/// What the preamble of one crate is written from, by [`expected_preamble`].
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Preamble {
     /// The manifest's `[changelog]` table.
@@ -123,15 +122,14 @@ pub struct Preamble {
 }
 
 impl Preamble {
-    /// Its text.
+    /// The preamble itself.
     pub fn text(&self) -> String {
         expected_preamble(&self.table, &self.package, self.assembled.as_deref())
     }
 }
 
 impl ChangelogFinding {
-    /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints
-    /// them. No context changes them.
+    /// What is wrong and what to do about it. The context changes nothing here.
     pub fn texts(&self, _: &RenderContext) -> (String, String) {
         match self {
             ChangelogFinding::PreambleDiffers { expected } => (
@@ -241,8 +239,8 @@ impl ChangelogFinding {
     }
 }
 
-/// The texts of a `Cargo.toml` the read could not use: the statement names the file and the cause,
-/// and the repair is the one [`CargoTrouble::repair`] gives, which the writers' refusal states too.
+/// The texts of a `Cargo.toml` that the checks cannot use. The repair comes from `model`, because
+/// the writers' refusal gives it too.
 fn cargo_texts(trouble: &CargoTrouble) -> (String, String) {
     let shown = |file: &Path| slashed(file);
     match trouble {
@@ -280,7 +278,6 @@ fn cargo_texts(trouble: &CargoTrouble) -> (String, String) {
     }
 }
 
-/// The texts of a release that does not follow the next lower version by its highest class.
 fn bump_texts(
     version: Version,
     previous: Version,
@@ -294,7 +291,8 @@ fn bump_texts(
         admitted
             .iter()
             .map(|v| {
-                // A patch released without an entry has no heading, so this number may be taken.
+                // Lower patch numbers may belong to releases without an entry, so do not insist on
+                // this one.
                 let same_series = (v.major, v.minor) == (previous.major, previous.minor);
                 let higher = if same_series {
                     ", or a higher patch number"
@@ -306,9 +304,8 @@ fn bump_texts(
             .collect::<Vec<_>>()
             .join(" or ")
     };
-    // Under the lockstep the class is the highest over every crate, and the finding sits in the
-    // first crate holding the version, which may hold a lower one, so the statement names the
-    // crate whose entry carries it.
+    // The finding sits in the first crate that holds the version. The entry with the highest class
+    // can be in another, so name that one.
     let (class_of, action) = match carrier {
         Some(carrier) => (
             format!(
@@ -348,20 +345,12 @@ mod tests {
         .clone()
     }
 
-    /// The statement of `kind`.
     fn what(kind: ChangelogFinding) -> String {
         kind.texts(&RenderContext::default()).0
     }
 
-    /// The claim: each kind's statement names its bricks, as the checks' tests read them before
-    /// the kinds were variants: the section, the Component, the row and the `Cargo.toml`, the
-    /// package, and the error `cargo-reader` gave. Mutations checked, each caught: in `texts`,
-    /// `the changelog of `{component}`")` made `the changelog of `a`")`, `keeps out the changelog
-    /// of `{component}`, which` made `` `{row}` `` in its place, and `since {error}, which Cargo`
-    /// made `since the pattern, which Cargo`; in `cargo_texts`, `cannot read `{}`: {reason}"` made
-    /// `cannot read `{}`"`, and the statement of `Missing` made that of `NoPackage`; in `model`,
-    /// `Heading`'s `Display` of `NextRelease` made `"next"`, and `CargoUnreadable`'s of `NotText`
-    /// made `"its bytes"`.
+    /// The texts are compared whole, so that one which stops naming its crate, file or cause is
+    /// noticed.
     #[test]
     fn each_kind_states_its_bricks() {
         let cargo = PathBuf::from("a/Cargo.toml");
@@ -489,12 +478,8 @@ mod tests {
         Version::parse(text).expect("a version")
     }
 
-    /// The claim: a bump's statement names each version its class admits, joined by `or`, or says
-    /// that it admits none; under the lockstep it names the class over every changelog crate and
-    /// the Component that carries it, and its repair says so, while a file judged alone names
-    /// neither. Mutations checked, each caught: in `bump_texts`, `let gives = if
-    /// admitted.is_empty() {` made `let gives = if false {`; `.join(" or ")` made `.join(", ")`;
-    /// and `match carrier {` made `match carrier.filter(|_| false) {`.
+    /// The second release is judged alone, so its texts must not send the reader to other crates.
+    /// Its class gives no version, and the text has to say so instead of ending in an empty list.
     #[test]
     fn a_bump_names_what_its_class_admits_and_who_carries_it() {
         let (what, action) = bump_texts(
@@ -517,7 +502,6 @@ mod tests {
              version, since the number it bumps is the largest a version holds"
         );
         assert!(!action.contains("every changelog crate"), "{action}");
-        // The number that a patch gives may belong to a release without an entry.
         let patch = [v("0.2.1")];
         let (what, _) = bump_texts(v("0.3.0"), v("0.2.0"), Class::Patch, None, &patch);
         assert!(what.ends_with("gives `0.2.1`, or a higher patch number"));

@@ -1,19 +1,18 @@
-//! The findings of the family `registers`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings about register homes and their entries, with the text each prints, per
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.
+//! The type is internal. An extension reads a finding through the methods of
+//! [`Finding`](crate::Finding) and builds only its `Custom`.
 
 use std::path::{Path, PathBuf};
 
 use crate::model::{slashed, Judged, RenderContext, MANIFEST_NAME};
 
-/// The removal of a directory standing at a file's path: git lists no empty directory, so it
-/// holds a file the same run may judge, which is moved out before the directory goes.
+/// Git lists no empty directory, so one that stands at a file's path holds something. Removing the
+/// directory alone would delete that.
 const MOVE_OUT: &str = "move out what the directory holds, then remove it";
 
-/// A finding of the family `registers`, one variant per kind: a home's shape, its options, what
-/// it holds, and the shape of each entry it holds.
+/// What can be wrong with a register's home, its options or one of its entries.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum RegistersFinding {
     /// A register.toml beside a heading register, which has no per-instance option.
@@ -68,7 +67,8 @@ pub enum RegistersFinding {
     },
     /// The home of a register that has retired, whose entries someone has to read.
     RetiredHome {
-        /// The register, `rejected` or `tripwire`.
+        /// The register, `rejected` or `tripwire`. The repair tests for the first alone, so a third
+        /// name would get the text of the second.
         register: &'static str,
         /// The file or the directory.
         home: PathBuf,
@@ -193,8 +193,7 @@ const SUBSET: &str = "a block opened and closed by a line holding only `---`, at
                       the file, of `key: value` lines with scalar values, each key once";
 
 impl RegistersFinding {
-    /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints
-    /// them.
+    /// What is wrong, and what to do about it, for the tree that `context` describes.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
             RegistersFinding::ConfigBesideHeadingRegister { config, register } => (
@@ -234,7 +233,7 @@ impl RegistersFinding {
                 members,
             } => (
                 format!("the {register} register declares the group `{group}` and there is no directory"),
-                // Git lists no empty directory, so the group's first member is what creates it.
+                // Git lists no empty directory, so a group exists once it holds an entry.
                 format!(
                     "move or write the group's first {} under `{}/`, or remove the group from \
                      the instance's register.toml; the declaration is the grouping, so changing \
@@ -248,8 +247,6 @@ impl RegistersFinding {
                     "`{}` is a directory where the {register} register's introduction would be",
                     s(readme)
                 ),
-                // Git lists no empty directory, so the directory holds a file the same run may
-                // judge; its removal alone would delete what it holds.
                 format!(
                     "{MOVE_OUT}; an introduction is optional, and where the register needs one it \
                      is a file at that path"
@@ -305,8 +302,7 @@ impl RegistersFinding {
             ),
             RegistersFinding::ConfigUnparsed { register, error } => (
                 format!("the {register} register's options do not parse: {error}"),
-                // One repair fits every cause the parser reports, a key other than `groups`, a
-                // value of another type or the key missing: the file's one valid shape.
+                // The file has one valid shape, so one repair serves every cause.
                 "rewrite it as the one key `groups = [\"<group>\", ...]`, naming each group \
                  directory of the instance"
                     .to_string(),
@@ -319,8 +315,7 @@ impl RegistersFinding {
             ),
             RegistersFinding::NotAnEntry { path, register } => (
                 format!("`{}` is not an entry of the {register} register", s(path)),
-                // An entry written with another extension is read as no entry, so its repair is
-                // a rename, where any other file's is a move.
+                // A misnamed entry needs a new name. Any other stray file has to move.
                 "if it is an entry, rename it to end in `.md`; otherwise move it out, since an \
                  instance holds one markdown file per entry, an optional README and its \
                  register.toml"
@@ -333,8 +328,8 @@ impl RegistersFinding {
                 built_in,
             } => (
                 format!("the frontmatter of this {register} entry does not parse: {why}"),
-                // Where the register declares no key, a block that parses is still refused, so
-                // the repair that clears both is the deletion, or the declaration of its keys.
+                // Where the register declares no key, a block that parses is refused as well, so
+                // correcting the block alone would not be enough.
                 match (keys_declared, built_in) {
                     (true, _) => format!("rewrite it as {SUBSET}"),
                     (false, true) => "delete the block".to_string(),
@@ -351,8 +346,8 @@ impl RegistersFinding {
                     declaration(*built_in, "its keys", register)
                 ),
             ),
-            // The parser reads a block with a blank line in it, or with no closing line, as none:
-            // its opening `---` is a thematic break. So the repair names the shape that is read.
+            // A block with a blank line or without a closing line reads as none, per
+            // `design@model@frontmatter-subset`, so the repair describes the shape that is read.
             RegistersFinding::NoFrontmatter { register, keys } => (
                 format!(
                     "this {register} entry carries no frontmatter and the register declares {}",
@@ -437,14 +432,12 @@ impl RegistersFinding {
 }
 
 impl Members {
-    /// What one group holds, as a repair names one.
     fn singular(self) -> &'static str {
         match self {
             Members::Entries => "entry",
         }
     }
 
-    /// What a group holds, as a repair names them.
     fn plural(self) -> &'static str {
         match self {
             Members::Entries => "entries",
@@ -452,9 +445,8 @@ impl Members {
     }
 }
 
-/// The declaration of `what` a register admits, as the tail of a repair: none for a built-in
-/// register, whose metadata is compiled in and whose declaration is refused, per
-/// `design@model@registers-are-declared`.
+/// The end of a repair that offers to declare `what`. It is empty for a built-in register, whose
+/// declaration would be refused, per `design@model@registers-are-declared`.
 fn declaration(built_in: bool, what: &str, register: &str) -> String {
     if built_in {
         String::new()
@@ -463,7 +455,7 @@ fn declaration(built_in: bool, what: &str, register: &str) -> String {
     }
 }
 
-/// The declaration of `what` in a declared register, as the tail of a repair.
+/// The end of a repair that offers to declare `what`, for a register the project declares.
 fn or_declare(what: &str, register: &str) -> String {
     format!(", or declare {what} in {MANIFEST_NAME} under [registers.{register}.metadata]")
 }

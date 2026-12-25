@@ -1,17 +1,13 @@
-//! The findings of a file the manifest declares free of citations, in `[walk.citation-free]`, at
-//! the level `all` or `entries`, and the repair each names.
+//! What `[walk.citation-free]` asks of a file, at the level `all` or `entries`, per
+//! `design@check@citation-free-paths`.
 //!
-//! **The level is asked at three sites, and its rule is this module's alone.** In
-//! `references::judge_part`, [`span_finding`] is asked before a span is resolved, since a span the
-//! level refuses is not resolved, and [`repairs_at`] is asked once after each observation is
-//! judged, over the findings it raised, since every lint keeps reading a matched file and only its
-//! repair changes. [`installed`] reads the installed copies, which `judge_part` never sees. A
-//! change to what a level refuses, or to the repairs it names, is a change of this module, and no
-//! arm of `judge_part` names a level.
+//! The levels are decided in this module alone. `references::judge_part` calls [`span_finding`]
+//! before it resolves a span, because a refused span is not resolved. It calls [`repairs_at`] after
+//! each observation, because every other lint still reads the file and only the repair changes.
+//! [`installed`] reads the installed copies, which `judge_part` never sees.
 //!
-//! **No repair here is the span with its backticks removed**, per
-//! `design@knowledge@plain-text-is-no-repair`: each names a rewrite in words, or a placeholder
-//! in angle brackets for a sentence that illustrates a form, which no level refuses.
+//! No repair here may tell the writer to keep the text without its backticks, per
+//! `design@knowledge@plain-text-is-no-repair`.
 
 use std::path::Path;
 
@@ -22,49 +18,38 @@ use crate::model::{Found, Model};
 use crate::Finding;
 use crate::ReferencesFinding;
 
-/// The repair of every finding a span raises in a file at the level `all`: the reference, and
-/// each lint whose repair elsewhere names a reference form or a `path` form, which the file
-/// refuses. The cost the level accepts: such a file cannot print an existing path of the tree in
-/// backticks.
+/// The repair of every finding in a file at the level `all`, links apart. The writer can name an
+/// existing path of the tree only in words there.
 const ALL_REPAIR: &str = "rewrite the sentence in words, naming what it points at with \
      no reference and no path in backticks, or write a placeholder in angle brackets, as \
      `<kind>@<anchor>@<id>`, where the sentence illustrates a form: [walk.citation-free] all \
      declares this file free of citations. Never keep the span with its backticks removed";
 
-/// The repair of every finding a link raises in a file at the level `all`, whose repairs
-/// elsewhere name a `path` reference or a working document's.
+/// The repair of a link at the level `all`.
 const ALL_LINK_REPAIR: &str = "rewrite the link in words, naming what it points at \
      with no link and no reference: [walk.citation-free] all declares this file free of \
      citations";
 
-/// The repair of every finding a link raises in a file at the level `entries`, whose repairs
-/// elsewhere name a `path` reference under an anchor of the project.
+/// The repair of a link at the level `entries`.
 const ENTRIES_LINK_REPAIR: &str = "rewrite the link in words, naming what it points at with no \
      link, or cite only what every installing project holds, as a path under the anchor `*` \
      or `elsewhere`: [walk.citation-free] entries declares this file free of citations \
      of the project's entries and anchors";
 
-/// What a level's repair adds for an id written as a plain word, which is often the ordinary word
-/// it spells.
+/// Added for an id written as a plain word, which often is the ordinary word it spells.
 const PLAIN_WORD_RENAME: &str = "; where the word is meant as an ordinary term, rename what it \
      names so that its slug is not an ordinary word, a goal through its project's goal-setting";
 
-/// The repair of a span the level `entries` refuses, and of every other finding whose repair
-/// elsewhere names a form of the project's entries or anchors.
+/// The repair at the level `entries` of a span it refuses, and of other findings whose own repair
+/// would propose one.
 const ENTRIES_REPAIR: &str = "rewrite the sentence in words, naming what it points at with no \
      reference, or cite only shared forms: a path under the anchor `*` or `elsewhere`, a \
      register's home under `*`, `register@goal` or `register@work`; where the sentence illustrates a form, \
      write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed";
 
-/// The finding on a span that parses as a reference, in a file at `level`, or `None` where the
-/// level admits it or the file is at none. A span the level admits is resolved by the caller as
-/// anywhere else; one it refuses is not, since its repair is to rewrite it.
-///
-/// At the level `all` every reference is refused, whatever it names and whether or not it
-/// resolves. At the level `entries`, a span is refused by its kind and the anchor it names, as
-/// [`refused_at_entries`] says. A candidate that is no reference, a malformed span or an anchor
-/// in the kind's position, is refused at neither: its own finding is the caller's, with the
-/// repair the level names.
+/// The finding on a reference that the file's level refuses. The caller does not resolve that
+/// reference. `None` if the level admits it, if the file has no level, or if the span is no
+/// complete reference. The caller reports a malformed one itself.
 pub(crate) fn span_finding(
     level: Option<Level>,
     candidate: &Candidate,
@@ -104,11 +89,11 @@ pub enum LevelRefusal {
 /// Why the level `entries` refuses a span.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum EntriesRefusal {
-    /// `instructions@<slug>`, a section of this project's own root CLAUDE.md.
+    /// A section of the project's own root CLAUDE.md, as `instructions@<slug>`.
     InstructionsSection,
-    /// A `planned` reference, a form legal only in a working document.
+    /// A `planned` reference, which only a working document can use.
     Planned,
-    /// A `path` or a `register` reference under an anchor of this project.
+    /// A path or a register's home under an anchor of this project.
     ProjectAnchor,
     /// An entry of any register.
     ProjectEntry,
@@ -131,7 +116,7 @@ impl EntriesRefusal {
 }
 
 impl LevelRefusal {
-    /// The two texts of the finding on `span`.
+    /// What is wrong with `span`, and what to do about it.
     pub(crate) fn texts(self, span: &str) -> (String, String) {
         match self {
             LevelRefusal::All => (
@@ -153,18 +138,11 @@ impl LevelRefusal {
     }
 }
 
-/// Why the level `entries` refuses a span, or `None` where it admits it.
+/// Why the level `entries` refuses a span, or `None` if it admits it. It admits what means the same
+/// in every project, per `design@check@citation-free-paths`.
 ///
-/// Only historical projects can use harness kinds other than `instructions`.
-/// The shared forms include a `path` or a `register`
-/// reference under a reserved anchor, `*` naming what each component carries and
-/// `elsewhere` nothing of the project; and `register@goal` and `register@work`, the root's
-/// homes of the registers only the root carries. **It refuses what names this project**: an entry of
-/// any register, a working document and its headings included; a `path` or a `register` reference
-/// under an anchor of the project, a component's or a location's; a `planned` reference, a form
-/// legal only in a working document; and `instructions@<slug>`, a section of this project's own root
-/// CLAUDE.md. Any other candidate, such as a malformed span, is no reference, and is refused here
-/// by nothing.
+/// A harness kind reaches this function only from a project without a handbook that serves
+/// `claude`. A new kind of candidate falls into the last arm and is admitted.
 fn refused_at_entries(candidate: &Candidate, anchors: &Anchors) -> Option<EntriesRefusal> {
     match candidate {
         Candidate::Harness { kind, .. } if kind.name() == table::INSTRUCTIONS_KIND => {
@@ -182,37 +160,36 @@ fn refused_at_entries(candidate: &Candidate, anchors: &Anchors) -> Option<Entrie
     }
 }
 
-/// The repair a file's level gives every finding of one observation, which each variant of
-/// [`ReferencesFinding`] that carries a `level` holds, and which the finding's texts read in place
-/// of its own repair.
+/// The repair that a file's level sets on a finding, which then replaces the finding's own. The
+/// variants of [`ReferencesFinding`] that can get one hold it as `level`.
 ///
 /// [`ReferencesFinding`]: crate::ReferencesFinding
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct LevelRepair {
-    /// The repair, or none where the level keeps the finding's own.
+    /// The repair, or none if the finding keeps its own.
     pub repair: CitationFreeRepair,
-    /// Whether the advice to rename what an id written as a plain word names follows it.
+    /// Whether to add the advice to rename the entry whose id was written as a plain word.
     pub rename: bool,
 }
 
-/// The repairs a file's level chooses among, and none.
+/// The repair a file's level sets.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum CitationFreeRepair {
     /// The finding keeps its own repair.
     #[default]
     None,
-    /// `ALL_REPAIR`.
+    /// The repair at the level `all`.
     All,
-    /// `ALL_LINK_REPAIR`.
+    /// The repair of a link at the level `all`.
     AllLink,
-    /// `ENTRIES_REPAIR`.
+    /// The repair at the level `entries`.
     Entries,
-    /// `ENTRIES_LINK_REPAIR`.
+    /// The repair of a link at the level `entries`.
     EntriesLink,
 }
 
 impl LevelRepair {
-    /// The repair it names, or `None` where the finding keeps its own.
+    /// The text of the repair, or `None` if the finding keeps its own.
     pub(crate) fn text(&self) -> Option<String> {
         let repair = match self.repair {
             CitationFreeRepair::None => return None,
@@ -226,24 +203,13 @@ impl LevelRepair {
     }
 }
 
-/// Set the repair of each finding `found`, which one observation raised in a file at `level`,
-/// where its own would name a form the level refuses; at no level, leave them.
+/// Replace the repairs of `found`, the findings of one observation, where the file's level would
+/// refuse what they propose. Someone who followed such a repair would meet the next finding.
 ///
-/// **No repair of a matched file names what the file refuses**, since following it would raise
-/// the level's own finding in place of the old one:
-///
-/// - at the level `all`, every repair: each names a reference form or a `path` form. A link's
-///   findings take `ALL_LINK_REPAIR`, and every other finding `ALL_REPAIR`;
-/// - at the level `entries`, every repair but three, which name only what the level admits: a
-///   harness reference's that resolves to nothing, which names the skill, the agent or the
-///   primer it cites; and a wrapped span's and an unquoted reference's whose span the level
-///   admits, which name the span itself, on one line or in backticks. A link's findings take
-///   `ENTRIES_LINK_REPAIR`, and every other finding `ENTRIES_REPAIR`: the id lints name a
-///   reference to an entry, the unanchored-path lint, an anchor in the kind's position and a link
-///   a `path` reference under an anchor of the project, and an admitted `path` or `register`
-///   reference that resolves to nothing an anchor of the project to cite instead.
-///
-/// A finding on an id written as a plain word adds the advice to rename what it names.
+/// At the level `all` this holds for every repair. At `entries` three keep their own, since they
+/// name nothing the level refuses. One is the repair of a harness reference that names nothing. The
+/// others are those of a wrapped span and of a reference without backticks, if the level admits the
+/// reference. An observation added later gets the general repair, which can be wrong for it.
 pub(crate) fn repairs_at(
     level: Option<Level>,
     what: &Observation,
@@ -285,17 +251,11 @@ pub(crate) fn repairs_at(
     }
 }
 
-/// The findings of the level `entries` over the installed copies a glob of it matches.
+/// The findings of the level `entries` in installed copies, per
+/// `design@check@installed-files-outside-the-walk`.
 ///
-/// **An installed copy is read for its backticked spans here, and for no other rule of the
-/// walk**, per `design@check@installed-files-outside-the-walk`: the walk leaves it out,
-/// per `design@check@installed-files-outside-the-walk`, so no lint reads it, a wrapped span and a
-/// reference outside backticks included, and its bytes are judged apart, by the comparison with
-/// the shipped set. A span the level admits is not resolved, since its resolution within the
-/// shipped set is the shipped set's own test. A glob of `all` is matched against the walked files
-/// alone, so a copy is read at the level `entries` or not at all, and a copy that is not text is
-/// read by nothing here: under `check` and `check --staged` the comparison of its bytes reports
-/// it, and `commits` compares no installed file.
+/// Only spans in backticks are read, and an admitted one is not resolved. The project did not write
+/// these files, so no lint applies to them. The level `all` never reaches a copy.
 pub(crate) fn installed(model: &Model, free: &CitationFree, anchors: &Anchors) -> Vec<Finding> {
     let mut out = Vec::new();
     for doc in model.installed() {

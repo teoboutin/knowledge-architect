@@ -1,6 +1,6 @@
 use super::*;
 
-// --- the planned kind, per `design@model@planned-path-form` ----------------------------
+// The `planned` kind, per `design@model@planned-path-form`.
 
 /// A working document's README.md, where a planned path is legal.
 const IN_WORK: &str = "docs/work/a-plan/README.md";
@@ -20,11 +20,8 @@ fn a_planned_path_whose_target_is_absent_is_silent() {
 
 #[test]
 fn a_planned_path_whose_target_exists_names_the_path_form_and_nothing_else() {
-    // The premortem's cause: a file created by unrelated work. The repair asks for the
-    // conversion alone; whether the document still holds is the creating session's to say. That
-    // the repair names nothing else is a claim that it holds nothing of a kind, the "nothing
-    // else" of `design@model@planned-path-form`, so it is compared whole, as
-    // `design@knowledge-architect@cause-text-by-fragment-unless-absence` says of such a claim.
+    // Unrelated work may have created the file. The finding asks for the other form and must not
+    // judge whether the plan still holds, so its repair is compared whole.
     let m = manifest();
     let (found, _) = checked_in(
         &m,
@@ -47,12 +44,7 @@ fn a_planned_path_whose_target_exists_names_the_path_form_and_nothing_else() {
     );
 }
 
-/// The claim: a planned path outside docs/work/, whose target does not exist, is
-/// refused, and its repair asks for the document whose work creates the target, not the path form
-/// that a target which exists is given. The repair is told by a fragment only it holds, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutation checked: in `planned` of
-/// `path@model@src/resolver.rs`, `_ => Cause::PlannedOutsideWork { form: None },` made
-/// `_ => Cause::PlannedOutsideWork { form: Some(path.to_string()) },`.
+/// The target does not exist, so offering the `path` form would lead to the next finding.
 #[test]
 fn a_planned_path_outside_docs_work_is_refused() {
     let m = manifest();
@@ -76,7 +68,6 @@ fn a_planned_path_takes_a_named_anchor_under_the_rules_of_a_path() {
     for (i, expected) in [
         "the anchor `elsewhere`",
         "the anchor `*`",
-        // The unknown anchor, told by the text its variant renders from its bricks.
         "names `nowhere`, which is no anchor of this project",
         "is refused: an upward segment",
         "reaches inside the anchor `a-part`",
@@ -86,10 +77,7 @@ fn a_planned_path_takes_a_named_anchor_under_the_rules_of_a_path() {
     {
         assert!(found[i].contains(expected), "{expected}: {found:#?}");
     }
-    // The repairs of the three anchor findings name only what a planned path accepts: that
-    // they offer no anchor a planned path refuses, `*` and `elsewhere` per
-    // `design@model@planned-path-form`, is a claim that a text holds nothing of a kind, so
-    // each is compared whole, as `design@knowledge-architect@cause-text-by-fragment-unless-absence` says of such a claim.
+    // A repair must not offer an anchor that a planned path refuses, so each is compared whole.
     let action = |f: &String| f.split_once("\n    → ").map(|(_, a)| a.to_string());
     let reserved = "anchor at the anchor that will hold the target; a planned path sits at \
                         one anchor, never `*` or `elsewhere`";
@@ -103,8 +91,7 @@ fn a_planned_path_takes_a_named_anchor_under_the_rules_of_a_path() {
 
 #[test]
 fn an_existing_planned_target_s_repair_carries_the_target_s_kind() {
-    // Applying the repair must raise no slash finding: a directory gets the slash whatever
-    // the planned reference claimed, and a file loses it.
+    // The repair must not lead to a finding about the slash, so its slash follows what is on disk.
     let m = manifest();
     let text = "Directory `planned@a-part@notes/real`, file `planned@a-part@notes/real/a.md/`.\n";
     let (found, _) = checked_in(&m, IN_WORK, text, &tree());
@@ -130,7 +117,6 @@ fn a_planned_id_may_hold_an_at_sign_and_the_kind_is_listed() {
     );
     assert_eq!(counts.references, 1);
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
-    // Under the default harness the four harness kinds follow `planned`.
     assert!(Anchors::of(&m, &[] as &[std::path::PathBuf])
         .kinds_listed()
         .contains("path, planned"));
@@ -151,9 +137,7 @@ fn a_planned_path_s_unknown_anchor_repair_lists_no_working_document() {
         &anchors,
     );
     assert_eq!(found.len(), 1, "{found:#?}");
-    // The listed set is a value of the text, read between its two fragments, and the
-    // working document `a-plan` is a value it must not carry, per
-    // `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
+    // A working document is an anchor too, and no planned path can use it.
     let action = found[0].split_once("\n    → ").map_or("", |(_, a)| a);
     assert!(
         action.contains("the one of a-project, a-part that will hold the target"),
@@ -162,14 +146,9 @@ fn a_planned_path_s_unknown_anchor_repair_lists_no_working_document() {
     assert!(!action.contains("a-plan"), "{action}");
 }
 
-// The claim: the repair of a path at an unknown anchor lists the declared anchors and no
-// working document, and names the form of a file of another project, per
-// `design@model@escape-anchor-elsewhere`: a writer who puts that project's name in the
-// anchor slot meets this finding. The listed set is a value of the text, read between its two
-// fragments, the working document `a-plan` a value it must not carry, and the foreign form a
-// fragment, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutation checked: in
-// `Cause::texts`, the sentence on a file of another project dropped from the
-// `PathUnknownAnchor` repair.
+// A working document takes no `path`, so the repair must not offer one. Someone who writes the name
+// of another project in place of the anchor meets this finding, so it also names the form for that,
+// per `design@model@escape-anchor-elsewhere`.
 #[test]
 fn a_path_s_unknown_anchor_repair_lists_no_working_document() {
     let m = manifest();
@@ -182,7 +161,6 @@ fn a_path_s_unknown_anchor_repair_lists_no_working_document() {
         &anchors,
     );
     assert_eq!(found.len(), 1, "{found:#?}");
-    // The unknown anchor, told by the text its variant renders from its bricks.
     assert!(
         found[0].contains("names `nowhere`, which is no anchor of this project"),
         "{found:#?}"
@@ -222,11 +200,8 @@ fn an_existing_path_in_a_working_document_is_not_offered_the_planned_form() {
     assert!(!found[0].contains("planned@"), "{found:#?}");
 }
 
-/// The claim: an unanchored path that reaches an existing file through a `..` or from a
-/// leading `/` is not offered the planned form, its target followed as `names_this_tree`
-/// follows it. Mutation checked: `.filter_map(|base| followed(base, file))` in the unanchored
-/// arm of `judge_part` replaced by `.map(|base| base.join(file))`, the join that read both
-/// spellings as absent, caught.
+/// If the `..` or the leading `/` were not followed, both files would read as absent and be offered
+/// the planned form.
 #[test]
 fn a_path_reaching_an_existing_file_through_a_climb_or_from_the_root_is_not_planned() {
     let m = manifest();
@@ -265,8 +240,8 @@ fn an_unanchored_path_in_a_working_document_is_offered_the_planned_form() {
 
 #[test]
 fn an_ignored_planned_target_is_exempt_through_the_collector() {
-    // The batch is exactly what the collector gathered: drop the planned kind from it and
-    // the ignored target that exists reads as "now exists".
+    // Answers exactly what `ignore_queries` collects. If that left the kind out, the ignored target
+    // would be reported as existing.
     let m = manifest();
     let text = "It writes `planned@a-part@notes/real/a.md`.\n";
     let anchors = Anchors::of(&m, &[] as &[std::path::PathBuf]);
@@ -279,8 +254,8 @@ fn an_ignored_planned_target_is_exempt_through_the_collector() {
 
 #[test]
 fn a_path_shape_whose_first_segment_names_nothing_here_is_silent() {
-    // A media type, a unit, a git ref, a notation: none names a file or a directory of
-    // this tree from any place it could be read from, so none is a pointer here.
+    // A media type, a unit, a Git ref, a glob. Their first segment names nothing in this tree, so
+    // nobody meant a path of this project.
     let m = manifest();
     let text = "See `application/json`, `km/h`, `origin/main`, `a/b`, `**/*.rs` and \
                     `/usr/bin/env`.\n";
@@ -290,9 +265,8 @@ fn a_path_shape_whose_first_segment_names_nothing_here_is_silent() {
 
 #[test]
 fn a_path_shape_is_read_from_the_root_from_every_anchor_and_beside_its_file() {
-    // One span per place a first segment may sit: the root, a component's directory, the
-    // document's own directory, and above it through an upward segment. A suffix is no
-    // part of the path.
+    // One span for each place a path may be read from: the root, a component, the document's own
+    // directory and, through a `..`, above it. A line number is no part of the path.
     let m = manifest();
     let mut present = tree();
     for p in ["src", "src/main.rs", "notes", "notes/sub", "notes/sub/x.md"] {
@@ -311,17 +285,15 @@ fn a_path_shape_is_read_from_the_root_from_every_anchor_and_beside_its_file() {
         assert_eq!(found.len(), 1, "{span}: {found:#?}");
         assert!(found[0].contains("names no anchor"), "{span}: {found:#?}");
     }
-    // An upward segment past the root names nothing, from the deepest place either, and
-    // an absolute path is read from the root alone.
+    // A `..` above the root leads nowhere, and a leading `/` starts at the root alone.
     for span in ["../../../src/main.rs", "/sub/x.md"] {
         let (found, _) = checked(&m, &format!("See `{span}`.\n"), &present);
         assert_eq!(found, Vec::<String>::new(), "{span}: {found:#?}");
     }
 }
 
-/// The claim: a working document's directory, and every directory under it, is no place a first
-/// segment is read from, from a document outside the working document or inside it, a nested one
-/// included, where a component's directory still is one.
+/// A working document takes no `path`, so a finding about its files would suggest a form that is
+/// refused.
 #[test]
 fn a_plan_directory_is_no_place_a_first_segment_is_read_from() {
     let m = manifest();
@@ -354,7 +326,7 @@ fn a_plan_directory_is_no_place_a_first_segment_is_read_from() {
         let (found, _) = checked_under(vec![(at, text)], &present, &anchors);
         assert_eq!(found, Vec::<String>::new(), "{at}: {found:#?}");
     }
-    // A component's directory stays a place, from a working document as from any other.
+    // A component's directory still counts.
     let (found, _) = checked_under(
         vec![(IN_WORK, "See `notes/real/a.md`.\n")],
         &present,
@@ -366,9 +338,8 @@ fn a_plan_directory_is_no_place_a_first_segment_is_read_from() {
 
 #[test]
 fn an_ignored_first_segment_is_silent_and_asks_git_nothing() {
-    // An ignored directory is in no listing. Asking the ignore rules would cost a spelling
-    // per span and place, and fails outright on a spelling through a symlink, so the lint
-    // answers from the listing alone.
+    // A path into an ignored directory stays silent. Asking Git about every span at every place
+    // would be costly, and Git fails on a path through a symbolic link.
     let m = manifest();
     let anchors = Anchors::of(&m, &[] as &[std::path::PathBuf]);
     let text = "It writes `build/out.bin`.\n";
@@ -386,11 +357,8 @@ fn an_ignored_first_segment_is_silent_and_asks_git_nothing() {
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
 }
 
-/// The claim: a path reference whose path `refused` refuses asks the ignore rules nothing, at
-/// a named anchor and at `*`, while one it accepts is asked. git fails the whole batch over a
-/// path outside the repository, and the resolver reports the shape without an ignore answer.
-/// Mutation checked: removing the test of `refused` from the span arm of `ignore_queries`
-/// puts the three refused spellings in the batch.
+/// Git fails the whole batch over one path outside the repository. The resolver reports the shape
+/// of these without asking.
 #[test]
 fn a_refused_path_shape_asks_the_ignore_rules_nothing() {
     let m = manifest();
@@ -406,9 +374,7 @@ fn a_refused_path_shape_asks_the_ignore_rules_nothing() {
 
 #[test]
 fn a_plan_anchor_is_no_place_a_path_is_read_from() {
-    // A working document's directory is an anchor, and a document outside it reads a path from its
-    // own directory: the working document's anchor changes nothing of a span written elsewhere, so
-    // a span is no finding that depends on some working document being open.
+    // Whether this span is a finding must not depend on some working document being open.
     let m = manifest();
     let mut present = tree();
     for p in [
@@ -452,8 +418,8 @@ fn a_located_path_is_told_to_drop_its_suffix() {
 
 #[test]
 fn a_pointer_span_across_a_line_break_is_a_finding_naming_it_joined() {
-    // Whether it would resolve is not asked: the span is reported for its shape, and
-    // the repair puts it on one line, where this check reads it.
+    // A citation split over two lines is not read as one, so we report it for its shape and show it
+    // joined.
     let m = manifest();
     let text = "The walk in `path@a-part@notes/\nreal/a.md` reads it.\n";
     let (found, counts) = checked(&m, text, &tree());

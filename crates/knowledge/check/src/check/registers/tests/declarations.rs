@@ -1,5 +1,5 @@
-//! The tests of the manifest's declarations as this check reports them: the locations, the
-//! declared paths, the anchors' names, and an anchor inside or at another's register home.
+//! Tests of what the manifest declares: locations, paths, the names of anchors, and an anchor
+//! inside another's register home.
 
 use super::*;
 
@@ -23,8 +23,8 @@ fn a_location_carries_the_registers_it_declares_and_no_others() {
         "{:#?}",
         findings(&manifest, &present)
     );
-    // The last issue can take the whole location with it. A heading
-    // register still needs its authored home and hence its carrier.
+    // The last issue of a location can take the whole directory with it. A heading register still
+    // needs its home, and so the directory.
     assert!(tree_findings(&manifest, &all_of("")).is_empty());
     let with_notes = declaring_full(
         "",
@@ -70,7 +70,7 @@ fn a_location_naming_no_such_register_and_a_component_inside_one_are_each_report
             .any(|f| f.contains("sits inside the location `notes`")),
         "{found:#?}"
     );
-    // The refused component is no anchor: nothing asserts its documents.
+    // The refused component is no anchor, so nothing asks for its documents.
     assert!(
         !found.iter().any(|f| f.contains("`a-part` carries no")),
         "{found:#?}"
@@ -79,8 +79,8 @@ fn a_location_naming_no_such_register_and_a_component_inside_one_are_each_report
 
 #[test]
 fn a_register_declaration_the_manifest_refused_is_reported_here() {
-    // The manifest holds the complaint rather than refusing to load, because a manifest
-    // that will not load reports nothing at all, and nothing at all reads as conformance.
+    // A manifest that fails to load would report nothing, which reads as a pass. So it keeps the
+    // complaint for the run to report.
     let manifest = declaring_full(
         "",
         "[registers.issue]\ndir = \"issues\"\n\n",
@@ -99,10 +99,9 @@ fn a_register_declaration_the_manifest_refused_is_reported_here() {
 
 #[test]
 fn a_declared_path_the_manifest_refused_is_reported_here_and_acted_on_by_nothing() {
-    // A `..` row in `exclude` would otherwise be reported absent and, read as one more
-    // segment, could pass or fail the nesting check for a place it does not name. The
-    // complaint is the one finding: the row is gone, so nothing reports it absent, and a
-    // dot-spelled location is judged at the path it means.
+    // Read as one more segment, a `..` could pass or fail the nesting check for a place the row
+    // does not name. A refused row is dropped, so nothing reports it a second time. The location
+    // spelled with `./` is judged where it points.
     let manifest = declaring_full(
         "",
         "[locations.papers]\npath = \"./docs/papers\"\nregisters = [\"issue\"]\n\n",
@@ -116,7 +115,7 @@ fn a_declared_path_the_manifest_refused_is_reported_here_and_acted_on_by_nothing
     present.push("docs/papers/open-issues".to_string());
     present.push("docs/papers/open-issues/README.md".to_string());
     let found = findings(&manifest, &present);
-    // Every complaint, not the first: two refused rows are two findings.
+    // Every complaint is reported, and not the first alone.
     assert_eq!(found.len(), 2, "{found:#?}");
     assert!(
         found[0].starts_with(MANIFEST_NAME)
@@ -186,10 +185,7 @@ fn an_anchor_name_that_is_ambiguous_or_reserved_is_reported_at_the_manifest() {
     );
 }
 
-/// The claim: a location that names a file is reported with its table's key as TOML writes
-/// it, so `"a.b"` is not printed `[locations.a.b]`, a nested table. Mutation checked: in the
-/// texts of the model's tree finding, `keyed_table("locations", name),` made
-/// `format!("[locations.{name}]"),`; caught.
+/// Printed without its quotes, `a.b` would name a nested table.
 #[test]
 fn a_location_naming_a_file_prints_its_key_as_toml_writes_it() {
     let manifest = declaring_full(
@@ -215,8 +211,8 @@ fn a_location_naming_a_file_prints_its_key_as_toml_writes_it() {
 
 #[test]
 fn a_location_that_names_the_root_or_a_file_is_reported() {
-    // The root is a component, carrying what is attached to it; a file satisfies a
-    // presence test and every home under it then reads as absent.
+    // The root is a component already. A file would pass a test of presence, and every home below
+    // it would then read as absent.
     let manifest = declaring_full(
         "",
         "[locations.here]\npath = \"\"\nregisters = []\n\n",
@@ -228,8 +224,7 @@ fn a_location_that_names_the_root_or_a_file_is_reported() {
     let found = findings(&manifest, &all_of(""));
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("names the project root"), "{found:#?}");
-    // Spelled `.`, the same declaration: one finding, and not a second one saying the
-    // directory `.` does not exist.
+    // Spelled `.`, it must not also be reported as a missing directory.
     let manifest = declaring_full(
         "",
         "[locations.here]\npath = \".\"\nregisters = []\n\n",
@@ -283,8 +278,8 @@ fn a_register_name_no_reference_can_spell_and_the_reserved_kind_are_each_reporte
 
 #[test]
 fn an_anchor_name_no_reference_can_spell_is_reported_at_the_manifest() {
-    // The name a reference spells comes from the path's basename, so a space in the path
-    // makes an anchor nothing can point at.
+    // A reference spells the name of the directory, so a space there makes an anchor that nobody
+    // can cite.
     let manifest = declaring("\"parts/my thing\"");
     let found = findings(&manifest, &all_of(""));
     assert!(
@@ -297,8 +292,7 @@ fn an_anchor_name_no_reference_can_spell_is_reported_at_the_manifest() {
 
 #[test]
 fn a_declaration_the_tool_then_discards_is_complained_about() {
-    // Each of these is stored and read by nobody, so without the complaint it is
-    // configuration that looks applied and is not.
+    // Nothing reads any of these, so without the complaint they would look applied.
     for (body, needle) in [
             (
                 "[registers.issue]\n[registers.issue.metadata.theme]\nvalues = [\"a\"]\n\n",
@@ -326,9 +320,8 @@ fn a_declaration_the_tool_then_discards_is_complained_about() {
 
 #[test]
 fn an_anchor_inside_another_anchor_s_register_home_is_reported() {
-    // The reachable shape: a location declared inside a component's issue directory.
-    // Every file under it would be read as an entry of the OUTER register, and the
-    // findings would name that register and its anchor rather than the declaration.
+    // Every file under the nested location would be read as an entry of the outer issue register,
+    // and reported there instead of at the declaration.
     let manifest = declaring_full(
         "",
         "[locations.nested]\npath = \"docs/open-issues/nested\"\nregisters = [\"issue\"]\n\n",
@@ -342,10 +335,8 @@ fn an_anchor_inside_another_anchor_s_register_home_is_reported() {
     present.push("docs/open-issues/nested/open-issues".to_string());
     present.push("docs/open-issues/nested/open-issues/README.md".to_string());
     present.push("docs/open-issues/nested/scratch.txt".to_string());
-    // The refused location is no anchor. The complaint comes first, nothing is asserted
-    // against `nested` as an anchor, and what its directory then is — a stray
-    // subdirectory of the outer issue register — is reported as that, which is true of
-    // the tree. The phase gate is what keeps those later findings off the report.
+    // The refused location is no anchor, so its directory is reported as an undeclared group of the
+    // outer register. A real run stops at the complaint and never gets to that.
     let model = Model::from_documents(vec![(
         PathBuf::from("docs/open-issues/nested/open-issues/README.md"),
         "# Nested issues\n".to_string(),
@@ -378,8 +369,7 @@ fn an_anchor_inside_another_anchor_s_register_home_is_reported() {
 
 #[test]
 fn an_anchor_at_exactly_another_s_register_home_is_reported() {
-    // At the home, not only inside it: the anchor's directory IS the outer register's
-    // directory, and every file it holds would be read twice.
+    // At the home itself and not only inside it, where every file would be read twice.
     let manifest = declaring_full(
         "",
         "[locations.at]\npath = \"docs/open-issues\"\nregisters = [\"issue\"]\n\n",
@@ -401,8 +391,7 @@ fn an_anchor_at_exactly_another_s_register_home_is_reported() {
 
 #[test]
 fn a_component_inside_a_location_s_home_is_one_finding_and_not_two() {
-    // The pair is refused as a component inside a location, and not judged again for the
-    // home it also sits in: one declaration, one finding.
+    // Refused as a component inside a location, and not a second time for the home it also sits in.
     let manifest = declaring_full(
         "\"notes/open-issues/part\"",
         "[locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
@@ -428,8 +417,7 @@ fn a_component_inside_a_location_s_home_is_one_finding_and_not_two() {
         complaints[0].contains("the component `part` sits inside the location `notes`"),
         "{found:#?}"
     );
-    // What the refused component's directory then is: a stray subdirectory of the
-    // location's issue register, which is true of the tree.
+    // Its directory then reads as an undeclared group of the location's issue register.
     assert!(
         registers_of(&all).contains(&(
             "notes/open-issues/part".to_string(),
@@ -445,9 +433,8 @@ fn a_component_inside_a_location_s_home_is_one_finding_and_not_two() {
 
 #[test]
 fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
-    // A location at a component's `docs/` is deeper than the component, so it would own
-    // every document in the component's homes, and each slug defined there would be
-    // reported as misplaced against a location that carries no such register.
+    // The location is deeper than the component, so it would own every document in the component's
+    // homes. Their entries would be reported as misplaced.
     let manifest = declaring_full(
         "",
         "[locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n\n",
@@ -461,8 +448,7 @@ fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
         .iter()
         .filter(|f| f.contains("`papers`") && f.contains("holds the"))
         .collect();
-    // One finding for the pair, naming every home held rather than one per home: four
-    // findings from one declaration would bury the declaration.
+    // One finding names every home. Four of them would bury the one declaration to repair.
     assert_eq!(holding.len(), 1, "{found:#?}");
     let (_, homes) = holding[0]
         .split_once("the location `papers` at `docs` holds the ")
@@ -477,15 +463,14 @@ fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
 
 #[test]
 fn a_component_inside_another_component_s_register_home_is_reported() {
-    // The same collision between two components: a component declared under the outer
-    // goal home's directory would be both a subdirectory of that home and an anchor.
+    // The component would be an anchor and part of the outer goals at the same time.
     let manifest = declaring("\"docs/goals/nested\"");
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");
     present.push("docs/goals".to_string());
     present.push("docs/goals/README.md".to_string());
     present.push("docs/goals/nested".to_string());
-    // The nested component's own design map would be a second document of the goal home.
+    // Its design map would be a second document of the goals, so it is left out.
     present.extend(
         all_of("docs/goals/nested")
             .into_iter()
@@ -505,10 +490,9 @@ fn a_component_inside_another_component_s_register_home_is_reported() {
 
 #[test]
 fn two_anchors_at_one_path_are_reported_once() {
-    // Two locations at one directory: `Anchors::owning` picks one on a tie, and every
-    // document under the path then belongs to whichever it picked. A component and a
-    // location at one path is the same fact, and it is reported as this rather than as
-    // the component sitting inside the location.
+    // `Anchors::owning` would give every document below the path to one of the two. A component and
+    // a location at one path get this same finding, and not the one about a component inside a
+    // location.
     for (extra, needle) in [
         (
             "[locations.a]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
@@ -550,8 +534,7 @@ fn two_anchors_at_one_path_are_reported_once() {
 
 #[test]
 fn an_anchor_inside_another_s_directory_and_beside_its_homes_is_silent() {
-    // The ordinary case, which the deepest-anchor rule exists for: a location inside a
-    // component, away from every register home, carrying homes of its own.
+    // The ordinary case, a location inside a component and away from its homes, has to stay silent.
     let manifest = declaring_full(
         "",
         "[locations.papers]\npath = \"docs/papers\"\nregisters = [\"issue\"]\n\n\

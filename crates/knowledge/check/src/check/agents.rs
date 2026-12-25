@@ -1,7 +1,8 @@
-//! Validate the adoption of the handbook and the private paths. A tree of
-//! version 0.12.0 and earlier has not adopted it, and only the local file checks
-//! apply there. Its references use the committed definitions in the model.
-//! No finding in this family authorizes a repair.
+//! Whether the project has adopted the handbook, and whether files of one machine stay out of its
+//! commits. None of these findings carries a fix.
+//!
+//! A project from version 0.12.0 or earlier declares no handbook. It is asked to adopt one, for the
+//! worktree rule and, if it serves `claude`, about CLAUDE.local.md.
 
 pub(crate) mod finding;
 
@@ -17,6 +18,11 @@ fn on_file(kind: AgentsFinding, rel: &Path) -> Finding {
     Found::in_file(kind, rel).into()
 }
 
+/// The checks on private paths for a project with a handbook.
+///
+/// The paths are written again here. Keep them in step with `foundation::WORKTREES_RULE` and
+/// `foundation::local_document_ignored`. The latter also answers `Some(false)` when a rule is so
+/// broad that it hides the handbook.
 fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
     let rules = inputs
         .outside
@@ -62,28 +68,26 @@ pub(crate) fn check(manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
             Path::new(".gitignore"),
         ));
     }
+    // Checks placed below this return never run on a project with a handbook.
     if manifest.handbook() {
         check_private_paths(&mut out, inputs);
         return out;
     }
-    // A commit made before the project adopted the handbook owes it nothing. Only a tree
-    // someone can still change is asked to adopt it. See `design@check@shared-entry`.
+    // An old commit cannot be changed to adopt the handbook. Only ask for it in the working tree
+    // and the index, per `design@check@shared-entry`.
     if inputs.compare_entry {
         out.push(on_file(AgentsFinding::NoHandbook, Path::new(MANIFEST_NAME)));
     }
     if !manifest.installed_suite() {
         return out;
     }
-    // **The machine-local instruction file stays out of every commit.** The harness loads it
-    // beside the root CLAUDE.md on one machine alone, so a commit that held it would deliver one
-    // machine's facts to every clone. The rules asked are the `.gitignore` files, which a commit
-    // holds: neither the clone's exclude file nor one developer's global file passes a project,
-    // nor a rule that matches only on a disk that folds case, so the verdict is the same on every
-    // clone of the same files. The file need not exist, since what is judged is that the next one
-    // written is ignored, and a file the index holds is answered by the rules too: where they
-    // cover it, a run over the working tree or the index stops at the phase-2 finding on a tracked
-    // and ignored file. A commit holds no index, so a commit whose tree holds the file is a finding
-    // of its own, whatever the rules say. See `design@check@local-file-ignored`.
+    // The harness loads CLAUDE.local.md on one machine, so a commit would give that machine's facts
+    // to everyone. We ask about the ignore rules even when the file does not exist yet, per
+    // `design@check@local-file-ignored`.
+    //
+    // If the rules cover a file that Git tracks anyway, a run over the working tree or the index
+    // has already stopped in phase 2. A commit has no index, so ask separately whether its tree
+    // holds the file.
     if inputs.local_document_committed {
         out.push(on_file(
             AgentsFinding::LocalFileCommitted,
@@ -141,8 +145,7 @@ mod tests {
         check(manifest, &inputs)
     }
 
-    /// Pool coverage applies even when no harness installs a file.
-    /// Mutation caught by replacing the missing rule condition with `false`.
+    /// Even a project that serves no harness can have worktrees.
     #[test]
     fn the_pool_rule_is_independent_of_the_harness() {
         let project = manifest("[agents]\nharness = []");
@@ -163,7 +166,6 @@ mod tests {
         }
     }
 
-    /// The file of each finding and its kind, in the findings' order.
     fn kinds(found: &[Finding]) -> Vec<(&str, AgentsFinding)> {
         found
             .iter()
@@ -174,14 +176,11 @@ mod tests {
             .collect()
     }
 
-    /// The texts of `kind` under the command `klarch`, over the working tree.
     fn texts(kind: &AgentsFinding) -> (String, String) {
         kind.texts(&RenderContext::default())
     }
 
-    /// The claim: under the `claude` harness, a local instruction file the ignore rules do not
-    /// cover is one finding on its path, naming the line in `.gitignore`; covered, or not asked,
-    /// it is none. Mutation: the guard made `!= Some(true)` reports the case nobody asked.
+    /// `None` means that nobody asked Git, and must not be reported as a missing rule.
     #[test]
     fn an_unignored_local_instruction_file_is_one_finding() {
         let m = manifest("");
@@ -200,9 +199,7 @@ mod tests {
         assert!(run_local(&m, None, false, true).is_empty());
     }
 
-    /// The claim: a judged commit that holds the local instruction file is one finding on its
-    /// path, naming the history edit, even where the ignore rules cover the file. Mutation: the
-    /// guard `if inputs.local_document_committed` made `if false`; caught.
+    /// The ignore rules cover the file here. They must not excuse a commit that already holds it.
     #[test]
     fn a_commit_that_holds_the_local_instruction_file_is_one_finding() {
         let m = manifest("");
@@ -217,7 +214,7 @@ mod tests {
         assert!(action.contains("history"), "{action}");
     }
 
-    /// The claim: under `harness = []` nothing about the agent configuration is checked.
+    /// Without the `claude` harness nothing loads CLAUDE.local.md, so nobody is asked about it.
     #[test]
     fn no_harness_checks_nothing() {
         let m = manifest("\n[agents]\nharness = []\n");

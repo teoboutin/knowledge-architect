@@ -1,5 +1,4 @@
-//! The finding a run of the checker reports: one of phases 1 to 3, which `model` produces, or one
-//! of the last phase, which a check of this crate or an extension produces.
+//! The finding that a run of the checker reports, and how to read it.
 
 use std::fmt;
 use std::path::Path;
@@ -16,18 +15,14 @@ use crate::model::{Custom, Fix, Found, ModelFinding, RenderContext, Source};
 
 /// A finding of a run.
 ///
-/// One variant per family, each wrapping that family's enum in a [`Found`]: `Model` for a finding
-/// of phases 1 to 3, one variant per family of the last phase, `Commits` for the findings
-/// `commits` raises itself, and `Custom`, which is the extensions'. A consumer reads a finding
-/// through [`Finding::source`], [`Finding::texts`], [`Finding::fix`] and [`Finding::custom`], and
-/// an extension builds the variant `Custom` alone. Every other variant, and the family enums, are
-/// internal, as the text a variant renders is: what [`Finding::texts`] returns, and what the binary
-/// prints of a finding, changes in any release, so a project never pins it. The decisions are
+/// Read it through its methods, such as [`Finding::source`], [`Finding::texts`] and
+/// [`Finding::fix`]. An extension builds and matches only `Custom`. The other variants, what they
+/// hold and every text can change in any release, per
 /// `design@knowledge-architect@a-finding-is-an-enum-of-kinds` and
 /// `design@knowledge-architect@printed-output-internal-unless-named`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Finding {
-    /// A finding of phases 1 to 3, or of a reader of `model`.
+    /// A finding of phases 1 to 3, or of a reader in `model`.
     Model(ModelFinding),
     /// A finding of the family `agents`.
     Agents(Found<AgentsFinding>),
@@ -43,14 +38,14 @@ pub enum Finding {
     Changelog(Found<ChangelogFinding>),
     /// A finding of the family `versions`.
     Versions(Found<VersionsFinding>),
-    /// A finding `commits` raises itself.
+    /// A finding that `commits` raises itself, beside those of the trees it judges.
     Commits(Found<CommitsFinding>),
-    /// A finding whose text its producer wrote: an extension's.
+    /// An extension's finding, with the texts it wrote.
     Custom(Custom),
 }
 
-/// Apply `$body` to the [`Found`] of any variant of a family, or `$custom` to a [`Custom`], and
-/// `$model` to a [`ModelFinding`].
+/// Run the first expression on the [`Found`] of any family. The other two are for the variants that
+/// hold no `Found`.
 macro_rules! by_variant {
     ($finding:expr, $found:ident => $body:expr, $model:ident => $on_model:expr, $custom:ident => $on_custom:expr) => {
         match $finding {
@@ -69,7 +64,7 @@ macro_rules! by_variant {
 }
 
 impl Finding {
-    /// Where the finding is, or `None` for a finding with no place.
+    /// Where the finding is, or `None` if it has no place.
     pub fn source(&self) -> Option<&Source> {
         by_variant!(self,
             found => found.source.as_ref(),
@@ -77,7 +72,7 @@ impl Finding {
             custom => custom.source.as_ref())
     }
 
-    /// The source, where it is mutable: `commits` sets the commit of each finding of a commit.
+    /// The same, to change it. `commits` sets the commit here.
     pub fn source_mut(&mut self) -> Option<&mut Source> {
         by_variant!(self,
             found => found.source.as_mut(),
@@ -85,10 +80,10 @@ impl Finding {
             custom => custom.source.as_mut())
     }
 
-    /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints them.
+    /// What is wrong and what to do about it, for a run over the tree that `context` describes.
     ///
-    /// A caller outside this project passes `&Default::default()`, the texts of a run of `klarch`
-    /// over the working tree: the context's type is internal.
+    /// Outside this project, pass `&Default::default()`, which gives the texts of `klarch` over the
+    /// working tree. The type of the context is internal.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         by_variant!(self,
             found => found.kind.texts(context),
@@ -96,7 +91,7 @@ impl Finding {
             custom => custom.texts(context))
     }
 
-    /// The finding as its producer wrote it, where it is a [`Custom`], of `model` or of this run.
+    /// The finding as its producer wrote it, if it is a [`Custom`], also one that `model` holds.
     pub fn custom(&self) -> Option<&Custom> {
         by_variant!(self,
             _found => None,
@@ -104,12 +99,12 @@ impl Finding {
             custom => Some(custom))
     }
 
-    /// The file it is in, where its source is a file.
+    /// The file it is in, if it is in a file.
     pub fn path(&self) -> Option<&Path> {
         self.source().and_then(Source::path)
     }
 
-    /// The repair as data, where `check --fix` may apply it.
+    /// The repair that `check --fix` can apply, if there is one.
     pub fn fix(&self) -> Option<&Fix> {
         by_variant!(self,
             found => found.fix.as_ref(),
@@ -117,19 +112,19 @@ impl Finding {
             custom => custom.fix.as_ref())
     }
 
-    /// Its location as a run prints it, empty for a finding with no place.
+    /// Its location as a run prints it. Empty if it has no place.
     pub fn location(&self) -> String {
         self.source().map(Source::location).unwrap_or_default()
     }
 
-    /// The line it starts at, where it has one.
+    /// The line it starts at, if it has one.
     pub fn line(&self) -> Option<u32> {
         self.source().and_then(Source::line)
     }
 
-    /// The family that produced it, as the `checked:` line names the families of the last phase;
-    /// `model` for a finding of phases 1 to 3, `commits` for one `commits` raises itself, and an
-    /// extension's check name for its `Custom`.
+    /// The name of the check that raised it, as the `checked:` line prints it. It is `model` for
+    /// phases 1 to 3, `commits` for a finding that command raises itself, and an extension's own
+    /// name for its check.
     pub fn check(&self) -> &'static str {
         match self {
             Finding::Model(finding) => finding.custom().map_or("model", |c| c.check),
@@ -180,9 +175,9 @@ impl From<ModelFinding> for Finding {
 }
 
 impl Finding {
-    /// The finding's two lines as the run that judged `context`'s tree prints them: its location
-    /// and its statement, then its repair. Internal, as the texts are; a caller outside this project
-    /// passes `&Default::default()`, as for the texts.
+    /// The finding as a run over the tree that `context` describes prints it, with its location and
+    /// what is wrong, then what to do. The text can change in any release. Outside this project,
+    /// pass `&Default::default()`.
     pub fn rendered(&self, context: &RenderContext) -> String {
         match self {
             Finding::Model(finding) => finding.rendered(context),
@@ -195,8 +190,7 @@ impl Finding {
     }
 }
 
-/// The finding's two lines, rendered for the working tree under the command `klarch`, as
-/// [`Finding::rendered`] gives them. Internal, as the texts are.
+/// The finding as `klarch` prints it over the working tree. The text can change in any release.
 impl fmt::Display for Finding {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.rendered(&RenderContext::default()))

@@ -1,5 +1,5 @@
-//! The tests of the register homes: the shape each register's home takes, its optional
-//! introduction and its retired index, its subdocuments, its groups and its options file.
+//! Tests of the home of a register: its shape, its introduction, its documents, its groups and its
+//! options file.
 
 use super::*;
 
@@ -21,22 +21,18 @@ fn each_missing_home_is_reported_at_the_path_it_belongs_at() {
         file: PathBuf::from(format!("{dir}.md")),
         dir: PathBuf::from(dir),
     };
-    // An empty file register's directory may be absent until its first entry, which a fresh
-    // checkout shows once its last issue is closed: no finding is owed.
+    // Closing the last issue removes the directory from a fresh checkout.
     let mut present = all_of("");
     present.retain(|p| !p.starts_with("docs/open-issues"));
     let found = tree_findings(&manifest, &present);
     assert!(found.is_empty(), "{found:#?}");
-    // The goals home is required of the root, which carries the register `goal` alone. This
-    // finding's text and the next one's, which each variant renders from its bricks, are
-    // internal, and are compared whole here as a unit of the renderer.
+    // The root alone owes a goals home.
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");
     let found = tree_findings(&manifest, &present);
     let kind = no_heading_home("goal", "docs/goals");
     assert_eq!(found, [("docs/goals.md".to_string(), kind.clone())]);
     assert_eq!(what(&kind), "the anchor `a-project` carries no goal home");
-    // A required document of a Component.
     let mut present = all_of("");
     present.retain(|p| p != "README.md");
     let found = tree_findings(&manifest, &present);
@@ -54,8 +50,8 @@ fn each_missing_home_is_reported_at_the_path_it_belongs_at() {
 
 #[test]
 fn the_retired_file_shape_of_a_file_register_is_named_as_what_it_was() {
-    // The one migration a project meets: a tracker that was a document becomes a
-    // directory of entries, and the old file left beside it is read by nothing.
+    // An old tracker in one file, left beside the directory that replaced it, would be read by
+    // nothing.
     let manifest = declaring("");
     let mut present = all_of("");
     present.push("docs/open-issues.md".to_string());
@@ -66,8 +62,6 @@ fn the_retired_file_shape_of_a_file_register_is_named_as_what_it_was() {
         dir: PathBuf::from("docs/open-issues"),
     };
     assert_eq!(found, [("docs/open-issues.md".to_string(), kind.clone())]);
-    // The text the variant renders from its bricks names the file as the retired shape of
-    // its register.
     let (what, _) = kind.texts(&RenderContext::default());
     assert!(
         what.contains("is the retired file shape of the issue register"),
@@ -75,9 +69,8 @@ fn the_retired_file_shape_of_a_file_register_is_named_as_what_it_was() {
     );
 }
 
-/// The findings of this family alone over a listing, its documents and its options, each as its
-/// location and its kind, under `manifest`: the earlier phases are not run, so a test of the
-/// reserved paths does not depend on what phase 2 asks of the same tree.
+/// The findings of this check alone. The earlier phases do not run, since they may find something
+/// in the same tree.
 fn shapes_over<S: AsRef<str>>(
     manifest: &Manifest,
     present: &[S],
@@ -105,9 +98,7 @@ fn shapes_over<S: AsRef<str>>(
     registers_of(&check(&model, manifest, &inputs).0)
 }
 
-/// The claim: a file register's introduction is optional, so a home holding an entry and no
-/// README is judged by its entries alone. Mutation: `reserved` reporting a README that is not
-/// there, caught.
+/// The introduction is optional, so a missing README.md must not be reported.
 #[test]
 fn a_file_register_without_an_introduction_owes_none() {
     let manifest = declaring("");
@@ -122,11 +113,8 @@ fn a_file_register_without_an_introduction_owes_none() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// The claims: a directory standing where a file, directory or `work` register's introduction
-/// would be is one finding naming its removal and no second finding reading it
-/// as a group; and the statement names the path. Mutations: `reserved`'s README test given
-/// `if false {`, and `directory_contents`'s skip `if *path == home.readme || *path ==
-/// home.index {` given `if *path == home.index {`, each caught.
+/// The directory gets one repair, its removal. Read as a group as well, it would also have to be
+/// declared.
 #[test]
 fn a_directory_at_the_introduction_s_path_is_refused() {
     for (readme, register) in [
@@ -156,8 +144,8 @@ fn a_directory_at_the_introduction_s_path_is_refused() {
     }
 }
 
-/// The claims: an index at the root of a file or `work` register is refused and the refusal names the
-/// migration; a directory at that path is refused with its removal as the repair.
+/// A migration removes a file at this path. A directory has to be removed by hand, so its repair
+/// differs.
 #[test]
 fn a_retired_index_is_refused() {
     for (index, register) in [
@@ -198,7 +186,7 @@ fn a_retired_index_is_refused() {
     }
 }
 
-/// The tree holding `docs`, with the root component's own documents.
+/// The findings about retired homes in a tree that holds `docs` beside a complete root component.
 fn retired_over(manifest: &Manifest, docs: &[(&str, &str)]) -> Vec<(String, RegistersFinding)> {
     let mut present = all_of("");
     for (path, _) in docs {
@@ -225,10 +213,12 @@ fn papers(registers: &str, declared: &str) -> Manifest {
     declaring_full("", &extra, "[]", "[]", "[]", "[]")
 }
 
-/// An old home is one finding, as a file or a directory, at a component and at a location that no
-/// longer names the register. It is known by an entry, under any title, or by its title once the
-/// entries are gone. None of its entries is a finding, since that would stop the run before the
-/// rest of the record is judged.
+/// An old home is reported once, whether it is a file or a directory, at a component or at a
+/// location that no longer names the register. An entry gives it away under any title. Once the
+/// entries are gone, its title does.
+///
+/// None of its entries may be a finding, since that would stop the run before the rest of the
+/// record is judged.
 #[test]
 fn the_home_of_a_retired_register_is_reported_once_and_hides_nothing() {
     let retired = |register, home: &str| {
@@ -275,8 +265,8 @@ fn the_home_of_a_retired_register_is_reported_once_and_hides_nothing() {
     }
 }
 
-/// The names `rejected` and `tripwires` are free for anything that does not read as an old home,
-/// and a register the project declares there keeps its entries.
+/// A project may use the names `rejected` and `tripwires` for something else, or declare a register
+/// there whose entries still count.
 #[test]
 fn a_live_file_is_never_taken_for_the_home_of_a_retired_register() {
     assert_eq!(
@@ -316,9 +306,7 @@ fn a_live_file_is_never_taken_for_the_home_of_a_retired_register() {
     assert_eq!(sites.len(), 1, "{sites:?}");
 }
 
-/// The claim: a former index is never read as an entry, so it raises no
-/// finding of an entry's shape. Mutation: `is_entry`'s `&& *rel != home.index` dropped, caught by
-/// the title and introduction owed by an issue.
+/// Read as an entry, a former index would also be reported for its missing title and introduction.
 #[test]
 fn a_former_index_is_never_read_as_an_entry() {
     let index = "docs/open-issues/index.md";
@@ -338,9 +326,8 @@ fn a_former_index_is_never_read_as_an_entry() {
     );
 }
 
-/// The claim: the refusal of a retired index names the migration's preview and application with
-/// the project's command, and under `check --staged`, which judges what git would commit, the
-/// staging of the removal the working-tree migration leaves unstaged.
+/// The migration changes the working tree and leaves the removal unstaged. `check --staged` judges
+/// what Git would commit, so there the repair also asks to stage it.
 #[test]
 fn the_retired_index_repair_names_the_migration() {
     use crate::check::Judged;
@@ -377,7 +364,7 @@ fn the_retired_index_repair_names_the_migration() {
 #[test]
 fn a_heading_register_carries_exactly_one_home_shape() {
     let manifest = declaring("");
-    // Both shapes at once: the entries have two candidate places to land.
+    // With both shapes, a new goal could land in either.
     let mut present = all_of("");
     present.push("docs/goals".to_string());
     present.push("docs/goals/README.md".to_string());
@@ -393,7 +380,6 @@ fn a_heading_register_carries_exactly_one_home_shape() {
             }
         )]
     );
-    // The directory shape alone, headed by its README: nothing is owed.
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");
     present.push("docs/goals".to_string());
@@ -403,8 +389,7 @@ fn a_heading_register_carries_exactly_one_home_shape() {
 
 #[test]
 fn a_register_options_file_beside_a_heading_register_is_reported() {
-    // A heading register has no per-instance option, so a file declaring one took effect
-    // nowhere. Silent, it reads as configuration that did.
+    // Nothing would read this file, and it would look like configuration that took effect.
     let manifest = declaring("");
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");
@@ -432,9 +417,8 @@ fn a_register_options_file_beside_a_heading_register_is_reported() {
     );
 }
 
-/// The claim: a subdocument a directory home's README does not link is one finding at the
-/// README, naming the subdocument and the register. Mutation: `RegistersFinding::texts`'
-/// `is not linked from its {register} README` given `is not linked from its README`, caught.
+/// The finding sits at the README.md that owes the link, so its text has to name the document and
+/// the register.
 #[test]
 fn a_directory_home_readme_must_link_every_subdocument_of_any_heading_register() {
     let manifest = declaring("");
@@ -459,7 +443,6 @@ fn a_directory_home_readme_must_link_every_subdocument_of_any_heading_register()
         register: "goal".to_string(),
     };
     assert_eq!(found, [("docs/goals/README.md".to_string(), kind.clone())]);
-    // The statement names the subdocument and the register whose README owes the link.
     assert_eq!(
         texts(&kind).0,
         "`docs/goals/goal-one.md` is not linked from its goal README"
@@ -468,9 +451,7 @@ fn a_directory_home_readme_must_link_every_subdocument_of_any_heading_register()
 
 #[test]
 fn a_subdocument_is_a_markdown_file_this_anchor_owns_and_nothing_else() {
-    // A Rust source under the home is held by the model like any other document and is
-    // no subdocument, so the README is not asked to link it. An anchor nested under the
-    // home is refused at resolution and is no anchor, so no second exclusion is needed.
+    // The model also holds the Rust files of a home, and the README.md owes them no link.
     let manifest = declaring("");
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");
@@ -527,8 +508,6 @@ fn a_group_is_declared_in_the_instance_and_asserted_in_both_directions() {
         found,
         [("docs/open-issues/a-group".to_string(), undeclared.clone())]
     );
-    // This finding's text and the next one's, which each variant renders from its bricks, are
-    // compared whole as a unit of the renderer.
     assert_eq!(
         texts(&undeclared).0,
         "`a-group` is a subdirectory of the issue register and is no declared group"
@@ -594,11 +573,8 @@ fn a_group_inside_a_group_and_a_file_of_another_suffix_are_each_reported() {
     );
 }
 
-/// The claims: a register.toml that does not parse is one finding, whose statement carries the
-/// parser's cause and whose action names the file's one valid shape, whatever the cause; and a
-/// group directory beside it gets no finding of its own, since whether it is declared is
-/// unknown. Mutation: `RegistersFinding::texts`' `do not parse: {error}` given `do not parse`,
-/// caught.
+/// When the options cannot be read, nobody knows whether `a-group` is declared, so it must not be
+/// reported. The file has one valid shape, so the three causes share a repair.
 #[test]
 fn a_register_options_file_that_does_not_parse_is_reported_rather_than_ignored() {
     let manifest = declaring("");
@@ -620,7 +596,6 @@ fn a_register_options_file_that_does_not_parse_is_reported_rather_than_ignored()
             register: "issue".to_string(),
             error: error.clone(),
         };
-        // The statement carries the parser's cause.
         assert_eq!(
             texts(&kind).0,
             format!("the issue register's options do not parse: {error}")
@@ -630,7 +605,6 @@ fn a_register_options_file_that_does_not_parse_is_reported_rather_than_ignored()
             [("docs/open-issues/register.toml".to_string(), kind.clone())],
             "{text:?}"
         );
-        // One repair whatever the cause.
         assert!(
             texts(&kind)
                 .1
@@ -640,12 +614,8 @@ fn a_register_options_file_that_does_not_parse_is_reported_rather_than_ignored()
     }
 }
 
-/// The claim: a register's options whose bytes are not UTF-8 are one finding, naming their
-/// re-encoding, and the groups they would declare are unknown, so no subdirectory of the
-/// instance is reported as an undeclared group. Mutations,
-/// each caught: `config`'s test `if inputs.configs_not_text.contains(&home.config) {` given
-/// `if false {`, which reads the options as absent and reports the subdirectory; and its
-/// `return None;` given `return Some(BTreeSet::new());`, which reports it too.
+/// Taken for absent, the options would declare no group, and the directory would be reported as
+/// undeclared.
 #[test]
 fn options_that_are_not_utf8_are_one_finding_and_declare_no_group_read() {
     let manifest = declaring("");
@@ -696,9 +666,8 @@ fn options_that_are_not_utf8_are_one_finding_and_declare_no_group_read() {
     );
 }
 
-/// The claim: a file of another suffix in an instance names the rename of an entry beside
-/// the move of anything else, and a declared group with no directory names its first entry,
-/// since git lists no empty directory. Mutations: either action without its case fails.
+/// An entry with another extension needs a new name, where any other file has to move. Git lists no
+/// empty directory, so writing the first entry is what creates a missing group.
 #[test]
 fn a_stray_file_and_an_absent_group_name_the_repair_git_can_record() {
     let manifest = declaring("");
@@ -747,9 +716,8 @@ fn a_stray_file_and_an_absent_group_name_the_repair_git_can_record() {
 
 #[test]
 fn a_register_home_the_walk_does_not_read_is_reported_at_the_row_that_takes_it() {
-    // One `[walk]` row would otherwise take a whole register out of the regime: the home
-    // is there, its entries are there, and no document under it is in the model, so
-    // every entry-shape assertion judges nothing and the run is green.
+    // The register would leave the check without a sign. Its files exist, none of them is in the
+    // model, and every check of an entry passes over nothing.
     for (row, list) in [
         (WalkList::SkipDirs, "skip_dirs"),
         (WalkList::Exclude, "exclude"),
@@ -778,8 +746,8 @@ fn a_register_home_the_walk_does_not_read_is_reported_at_the_row_that_takes_it()
 
 #[test]
 fn two_registers_of_one_anchor_may_not_share_a_home() {
-    // The first register asked answers for every entry in the shared home, and every
-    // reference of the other kind resolves to nothing for ever with nothing said.
+    // One of the two would answer for every entry of the shared home, and no citation of the other
+    // would ever resolve.
     let manifest = declaring_full(
             "",
             "[registers.note]\nscope = \"component\"\nshape = \"heading\"\nlevel = 3\ndir = \"design\"\n\n",
@@ -795,7 +763,7 @@ fn two_registers_of_one_anchor_may_not_share_a_home() {
 
 #[test]
 fn a_register_directory_that_is_not_one_plain_segment_is_reported() {
-    // `..` puts the home outside the anchor and the real one is then read by nothing.
+    // With `..` the home would lie outside the anchor, and nothing would read the real one.
     for dir in ["", "..", "a/b", "Design"] {
         let manifest = declaring_full(
             "",
@@ -816,8 +784,8 @@ fn a_register_directory_that_is_not_one_plain_segment_is_reported() {
 
 #[test]
 fn a_directory_wearing_a_component_document_s_name_is_reported() {
-    // A presence test is satisfied and the walk never reads a directory as a document,
-    // so every claim that should live in it is outside every check.
+    // The directory passes a test of presence, but the walk never reads it as a document, so
+    // nothing in it is checked.
     let manifest = declaring("");
     let mut present = all_of("");
     present.push("README.md/inside.md".to_string());
@@ -835,9 +803,8 @@ fn a_directory_wearing_a_component_document_s_name_is_reported() {
 
 #[test]
 fn a_directory_wearing_a_home_s_or_a_head_s_name_is_neither() {
-    // A directory named like the file home is no file home, and one named like the
-    // README is no head: the survey records each path's kind, and both impostors land
-    // in the no-home and no-head arms by fact.
+    // A directory with the name of the file home is no home, and one named README.md introduces
+    // nothing.
     let manifest = declaring("");
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");

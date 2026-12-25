@@ -1,59 +1,55 @@
-//! The checker of knowledge-architect, as a library: every check over a project's documents, and the
-//! logic of the commands of the binary `klarch` that run them, behind typed
-//! functions with no argument parser in them.
+//! The checker of knowledge-architect as a library: the checks of a project's documents, and the
+//! commands of `klarch` that run them, without an argument parser.
 //!
-//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
-//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
-//! re-exports, may change in any release, with no entry in its changelog, per
+//! Internal. knowledge-architect's own crates use this library, and it is not intended for use
+//! outside knowledge-architect. Its API may change in any release without an entry in its
+//! changelog, except for what a crate of the consumer interface re-exports, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! The checker reads a project's documents once, through git's listing, into one model. Every
-//! check is then a pure function over that model: it touches no file and spawns no process.
-//! The project's `knowledge-architect.toml` declares what is checked, and nothing about a
-//! project is compiled in. The decisions behind the design, with their arguments, are in the
-//! repository, <https://github.com/teoboutin/knowledge-architect>, at
-//! `register@check@design`.
+//! A project depends on `knowledge-architect` instead. That crate re-exports what an extension
+//! needs from here, and its documentation shows how to write one. `knowledge-architect-testing`
+//! re-exports [`run`] for the tests of an extension.
 //!
-//! **A project does not name this package**: it pins `knowledge-architect`, whose binary and library
-//! are built on it, and whose documentation shows how to write an extension. The items here reach
-//! that library's consumers through its re-exports, and [`run`] reaches an extension's tests through
-//! `knowledge-architect-testing`.
+//! The checker reads the documents of a project once, as Git lists them, into one model. Each check
+//! is a function of that model and of what was gathered with it. It opens no file and starts no
+//! process. The project's `knowledge-architect.toml` declares what is checked. The design and its
+//! reasons are in the repository, <https://github.com/teoboutin/knowledge-architect>, at
+//! `register@check@design`.
 //!
 //! | module | for |
 //! | --- | --- |
-//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`Finding`], [`ModelFinding`] and the types a finding holds, [`Custom`], [`Source`], [`CommitId`], [`Region`], [`Position`], [`Fix`], [`Found`] and [`RenderContext`], [`MANIFEST_NAME`], [`CHECKER_VERSION`], [`component_dir`], [`CRATE_DIR`], [`PACKAGE`]; and, for this repository's crates and tests, the family enums of the findings and their bricks |
-//! | [`commands`] | the logic of `check`, `index`, `model` and `commits` as typed functions, gathering a run's inputs, refusing a build from another checkout or another version |
-//! | [`extension`] | writing an extension: the two traits, what `check` hands them, and what they return |
-//! | [`document`] | reading a document's parse: prose regions, scopes, code spans, observations |
-//! | [`run`] | driving a run's phases and reading what the last one reports, as the binary does |
+//! | the crate root | the types every caller meets, such as [`Manifest`], [`Model`], [`Document`] and [`Finding`], and what this library says about its own build |
+//! | [`commands`] | running `check`, `generate` (the function [`commands::index`]), `model` and `commits`, and refusing a binary of another checkout or version |
+//! | [`extension`] | writing an extension |
+//! | [`document`] | reading a parsed document |
+//! | [`run`] | driving the phases of a run |
+//!
+//! The root also exports the kinds of findings of each family, for the crates and tests of this
+//! repository.
 
-// A `pub` item no consumer can reach is refused, so an item is public only through the
-// re-exports below and the role modules, per `design@knowledge-architect@api-facade`.
+// Report a `pub` item that nobody can reach, so that the public API is what is exported below, per
+// `design@knowledge-architect@api-facade`.
 #![warn(unreachable_pub)]
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// Do not remove this as unused. Reading the variable makes Cargo build again when the checkout
+// changes, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`. Outside this
+// repository it is not set, which changes nothing.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-// The implementation modules. They are private: what a consumer uses is re-exported below
-// and by the role modules, so a file can move without changing a public path.
+// Keep these private, and export what a caller needs below or in one of the public modules. A file
+// can then move without breaking a path.
 mod build_origin;
 mod check;
 mod currency;
 #[cfg(test)]
 mod links;
 
-// Every git invocation is the `git` crate's, per
-// `principle@git-is-reached-through-the-shared-library`. Named `git` here, so the modules that ask it
-// read `crate::git::...` as when it was a module of this crate.
+// Call Git through this crate only, per `principle@git-is-reached-through-the-shared-library`.
 use knowledge_architect_git as git;
 
-// What phases 1 to 3 read and what they build are the `model` crate's, which every module here
-// names `crate::model`.
 use knowledge_architect_model as model;
 
-// The role modules: one per kind of consumer.
+// One public module for each kind of use.
 pub mod commands;
 pub mod document;
 pub mod extension;
@@ -74,28 +70,27 @@ pub use model::{
     Position, Region, RenderContext, Source, MANIFEST_NAME,
 };
 
-/// The version of this library, which is the checker's version whatever binary links it.
+/// The version of the checker, whatever binary links it.
 ///
-/// It is the value `[project] checker-version` must hold for [`commands::refuse_another_version`] to
-/// accept a project. A test that copies a mock project out of its library's directory, where `"fixture"`
-/// is refused, writes this value into the copy's manifest. In an extension's crate, `CARGO_PKG_VERSION` is the extension's version, not this
-/// one.
+/// `[project] checker-version` has to hold it for [`commands::refuse_another_version`] to accept a
+/// project. A test that copies a test project elsewhere writes this into the copy, since
+/// `"fixture"` is refused there. Do not use `CARGO_PKG_VERSION` in an extension's crate for that.
+/// It is the version of the extension.
 pub const CHECKER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// The directory of the Component this library belongs to: its own crate directory, evaluated at
-/// build time.
+/// The source directory of this library at build time, as a path.
 ///
-/// A binary built from this library hands it to the walk with the directories of its other
-/// libraries, so the tool's own fixtures are read as data, per
-/// `design@check@checker-directories-are-compiled-in`. Once the library is consumed as a published
-/// crate, the directory is outside the tree being checked and exempts nothing.
+/// A binary passes it to the commands with those of its other libraries, so that the strings in the
+/// checker's own tests are not read as citations, per
+/// `design@check@checker-directories-are-compiled-in`. In a project that uses the published crate,
+/// the directory lies outside the project and changes nothing.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)
 }
 
-/// This crate's directory at build time, which a binary compares with the tree it runs over, per
-/// `design@check@a-foreign-build-is-refused`.
+/// The source directory of this library at build time. A binary compares it with the project it
+/// runs on, per `design@check@a-foreign-build-is-refused`.
 pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
-/// This crate's package name, as its `Cargo.toml` declares it.
+/// The name of this package.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");

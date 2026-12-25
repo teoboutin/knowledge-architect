@@ -1,31 +1,21 @@
-//! Every reference is judged against what the resolver says of it, and every relative markdown link
-//! is a navigation row that resolves beside its file.
+//! Turn what the resolver says of each reference and link into findings, and report pointers that
+//! are not written as references.
 //!
-//! The resolver is `model::resolve`, which says what a reference names or why it names nothing.
-//! This module turns each cause into a finding at its site, and adds the lints over what the
-//! reference form leaves out.
+//! `model::resolve` decides what a reference names, or why it names nothing. The lints look for
+//! what it never sees.
 //!
-//! **Nothing that points into this project passes unregistered.** A span with no `@` that is
-//! shaped like a path, and whose first segment names a file or a directory of this tree, is
-//! reported as unanchored, per `design@check@unanchored-path-first-segment-here`; a span whose
-//! first segment names nothing here is another tool's notation, and is silent. The candidate rule
-//! is `design@model@at-span-candidate-rule`. A slug with a hash sign in backticks,
-//! `` `<word>#<word>` ``, is read by no lint, per `design@check@hash-slug-span-read-by-no-lint`.
+//! | Written | Design |
+//! | --- | --- |
+//! | A path without an anchor | `design@check@unanchored-path-first-segment-here` |
+//! | A reference without backticks | `design@check@reference-shape-outside-span` |
+//! | An entry's id alone in backticks | `design@check@backticked-bare-id` |
+//! | An entry's id as a plain word | `design@check@plain-word-lint` |
 //!
-//! **A defined id is written as its reference, or it is a finding.** Three lints read what the
-//! reference form leaves out: a reference-shaped token outside backticks, per
-//! `design@check@reference-shape-outside-span`, and an id the entity table defines written in
-//! backticks alone, per `design@check@backticked-bare-id`, or as a plain word, per
-//! `design@check@plain-word-lint`. Each matches
-//! this project's ids only, so another project's id, or one whose entry has left, is silent.
+//! A name that this project does not know is ignored, since it may belong to another tool or
+//! project. So is a slug with one hash sign, per `design@check@hash-slug-span-read-by-no-lint`.
 //!
-//! **A file `[walk.citation-free]` matches is judged at its level**, `all` or `entries`: the level
-//! is asked in [`judge_part`] before a span is resolved and after each observation is judged, and
-//! its rule is `super::citation_free`'s, as the goals home's rule is asked here and held apart.
-//!
-//! **The definition-site findings are not this family's.** Misplaced, malformed and duplicate
-//! definitions are found while the table is built, and `model`'s `foundation` reports them: where a
-//! definition may sit is a question about a register's shape.
+//! Misplaced, malformed and duplicate definitions are reported in phase 3, when `model` builds the
+//! entity table.
 
 pub(crate) mod finding;
 mod goals;
@@ -53,14 +43,13 @@ use super::Inputs;
 use crate::model::declared::CitationFree;
 use crate::model::resolve::{self, assert_target, in_work_directory, is_navigation, refused};
 
-/// The finding at a site for a reference the resolver refuses, in the two texts of its cause as
-/// they read at `rel`, so a repair names a form legal at that site alone where one completes it.
+/// The finding on a reference that the resolver refuses. It keeps `rel`, because some repairs are
+/// legal in that document only.
 fn reported(cause: &resolve::Cause, rel: &Path, line: u32, span: &str) -> Finding {
     unresolved(cause, rel, line, span, false)
 }
 
-/// The finding of a reference the resolver refuses, its repair the goals home's where
-/// `goals_home`.
+/// The same, with the goals home's repair if `goals_home`.
 fn unresolved(
     cause: &resolve::Cause,
     rel: &Path,
@@ -78,14 +67,11 @@ fn unresolved(
     Found::at(kind, rel, line).into()
 }
 
-/// A finding of this family at a line of `rel`.
 fn at(kind: ReferencesFinding, rel: &Path, line: u32) -> Finding {
     Found::at(kind, rel, line).into()
 }
 
-/// What the check looked at: the entities the table holds, the reference occurrences it
-/// judged (every kind, the escape and generic forms included), and the relative markdown links
-/// it resolved.
+/// What the check looked at, for the summary. `references` includes those at `elsewhere` and `*`.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Counts {
     pub entities: usize,
@@ -106,11 +92,7 @@ pub(crate) fn check(
     (out, counts)
 }
 
-/// The same, over a stated anchor list, for a test.
-///
-/// What `check` derives from the manifest, a test states directly: every component carries
-/// every register, so the anchor-lacks-register arm is reachable only through an anchor with a
-/// declared register subset, the shape a location takes.
+/// `check`, with anchors and a citation-free table that the test states itself.
 #[cfg(test)]
 pub(crate) fn check_under(
     model: &Model,
@@ -137,13 +119,8 @@ fn check_entities(
     judge(model.documents(), entities, anchors, inputs, free)
 }
 
-/// The same, over a stated document list and a stated entity table.
-///
-/// **The two are separated because a commit message is judged against a table it is no part
-/// of.** A message is a document under the regime, per
-/// `design@check@a-commit-message-is-a-document`, and the entities it names are defined by the
-/// tree it commits — so the table is built from that tree's model and the documents judged
-/// against it are these. `check_under` is the case where the two coincide.
+/// Judge these documents against a stated entity table. For a commit message the two differ, since
+/// the tree of the commit defines the entries, per `design@check@a-commit-message-is-a-document`.
 pub(crate) fn judge(
     docs: &[crate::model::Document],
     entities: &Entities,
@@ -154,28 +131,22 @@ pub(crate) fn judge(
     judge_part(docs, entities, anchors, inputs, free, Part::All)
 }
 
-/// Which findings a judgement writes.
-///
-/// A commit message is judged against two trees, and the two families combine differently there,
-/// per `design@check@message-references-resolve-in-either-tree`: a reference finding survives where
-/// both trees refuse it, a lint finding where either tree holds what its span names.
-/// `commands::history` asks for each family apart.
+/// Which findings to return. For a commit message, `commands::history` judges two trees and
+/// combines the two parts in different ways, per
+/// `design@check@message-references-resolve-in-either-tree`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Part {
     All,
-    /// The references, the links and the wrapped spans.
+    /// References, links and spans across a line break.
     References,
-    /// The unanchored path. The three lints on a defined id
-    /// written outside its reference form are not this part's: a judgement against two trees
-    /// runs them once over both, through [`judge_ids`].
+    /// Paths without an anchor. The lints on ids are missing here, because `commits` runs them once
+    /// over both trees with [`judge_ids`].
     Lints,
 }
 
-/// The same, writing only the findings of one part.
+/// The same, for one part of the findings.
 ///
-/// `free` is what `[walk.citation-free]` declares: a document a glob of it matches is judged at
-/// that level, as `super::citation_free` says. A commit message is matched by no glob, so its
-/// caller passes an empty table.
+/// Pass an empty `free` for a commit message. No glob of `[walk.citation-free]` may match it.
 pub(crate) fn judge_part(
     docs: &[crate::model::Document],
     entities: &Entities,
@@ -200,17 +171,14 @@ pub(crate) fn judge_part(
     for doc in docs {
         let nav = is_navigation(&doc.rel);
         let goals_of = goals_home_owner(&doc.rel, anchors);
-        // The file's level is asked twice per observation, both times through
-        // `citation_free`: whether it refuses a span, before the span is resolved; and, once the
-        // observation is judged, which repair each of its findings names.
         let level = free.level(&doc.rel);
         for l in &doc.observations {
             let before = out.len();
             match &l.what {
                 Observation::Span(span) if references => {
                     let candidate = table::candidate(span, anchors);
-                    // A span the file's level refuses is not resolved: its repair is to rewrite
-                    // it, and at the level `all` no span is resolved.
+                    // Do not resolve a span that the level refuses. Its repair is to rewrite the
+                    // sentence.
                     if let Some(found) = citation_free::span_finding(
                         level, &candidate, &doc.rel, l.line, span, anchors,
                     ) {
@@ -233,8 +201,9 @@ pub(crate) fn judge_part(
                             let refused_here = citation.is_some();
                             out.extend(citation);
                             if goals_of.is_some() && (kind.is_path() || kind.is_planned()) {
-                                // Refused by the citation check above, whatever it names: its own
-                                // repairs would send the writer to another form refused here.
+                                // The citation check refused it above, whatever it names. The
+                                // resolver's repair would propose another form that a goals home
+                                // refuses.
                             } else if let Err(cause) = resolve::reference(
                                 &kind,
                                 anchor,
@@ -262,7 +231,6 @@ pub(crate) fn judge_part(
                                 ));
                             }
                             if let Err(cause) = resolve::harness(&kind, owner, id, entities) {
-                                // A harness reference is refused in a goals home whatever it names.
                                 let in_home = goals_of.is_some();
                                 out.push(reported_in(
                                     &cause, &doc.rel, l.line, span, in_home, in_home,
@@ -298,10 +266,10 @@ pub(crate) fn judge_part(
                     if !names_this_tree(span, &doc.rel, anchors, inputs) {
                         continue;
                     }
-                    // In a working document a path that does not exist yet is usually one the
-                    // work will create, so the repair names the form for it there.
-                    // A path that exists is cited as one, so the planned form is offered only
-                    // when nothing at the span's file exists, read as `names_this_tree` reads it.
+                    // In a working document, a path that does not exist is usually one that the
+                    // work will create, so offer the planned form. Look for it from every anchor
+                    // and from the document's own directory. `names_this_tree` leaves out the
+                    // working documents.
                     let file = span
                         .split_once([':', '#'])
                         .map_or(span.as_str(), |(f, _)| f);
@@ -339,9 +307,8 @@ pub(crate) fn judge_part(
                     &doc.rel,
                     l.line,
                 )),
-                // Markdown documents only: in Rust prose a markdown link is rustdoc's
-                // mechanism, resolved by rustdoc against the crate namespace, and this
-                // check reading those as index rows would report every intra-doc link.
+                // Only in Markdown. In a Rust comment a link is rustdoc's, and every link to an
+                // item would be reported.
                 Observation::Link(target)
                     if references && doc.is_markdown() && !anchors.handbook_source(&doc.rel) =>
                 {
@@ -358,8 +325,13 @@ pub(crate) fn judge_part(
                         inputs,
                     );
                 }
+                // Any other observation ends here without a finding. A lint for a new one needs an
+                // arm above.
                 _ => {}
             }
+            // Every finding has to pass here, or a citation-free file proposes a form that it
+            // refuses. An arm that raises a finding must not `continue`, unless the finding carries
+            // no `level`.
             citation_free::repairs_at(level, &l.what, anchors, &mut out[before..]);
         }
     }

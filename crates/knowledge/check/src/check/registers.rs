@@ -1,29 +1,13 @@
-//! Every anchor carries the registers it owes, in the shape that register has.
+//! Judges the home of each register: the files it holds, its groups, and the title, metadata and
+//! sections of its entries.
 //!
-//! A component has a required design home. Its issue and grounding
-//! directories can wait for the first entry. A named location carries
-//! the registers the project declares there.
+//! An earlier phase has already stopped the run if an anchor or a required home is missing, or if a
+//! definition sits where none may. We judge the shape of what is there. A file register without a
+//! directory is empty and has nothing to judge.
 //!
-//! **Heading, file and document checks.** A heading register has the two homes
-//! of `design@check@heading-register-two-shapes`: the single file, or the directory whose `README.md`
-//! links every subdocument. A file register has one home, a directory holding one file per
-//! entry beside an optional hand-written `README.md` and an optional `register.toml`; the
-//! entries' frontmatter, title and sections are asserted here, per
-//! `design@check@a-file-register-is-a-directory-of-entries` and
-//! `design@model@frontmatter-subset`. In docs/work/ each working document is a directory
-//! whose `README.md` opens with its title. It owes no section; what else it holds is its
-//! authors', and its `material/` is read by no check of content.
-//!
-//! **A file or document home owes no navigation file.** Its introduction is optional, and
-//! a directory at the introduction's path is still refused. Its generated `index.md` is retired:
-//! the path stays reserved at the root of the home, refused there and never read as an entry: a former index read as one
-//! would be judged as an entry with no title. `migration registers` removes a verified one.
-//! Such a home may also be absent until its first entry; phase 2 judges that.
-//!
-//! **Whether what is there exists is not this check's question.** An anchor or a home that is
-//! not there is a finding of phase 2, and a definition sitting where none may is
-//! the entity table's, phase 3; both stop the run before this check reads anything. What is
-//! asserted here is the shape of what the earlier phases found present.
+//! See `design@check@a-file-register-is-a-directory-of-entries`,
+//! `design@check@heading-register-two-shapes` and, for docs/work/,
+//! `design@model@plan-document-directory`.
 
 pub(crate) mod finding;
 
@@ -56,7 +40,9 @@ pub(crate) struct Counts {
     pub entries: usize,
 }
 
-/// The per-instance options, the only file a register instance carries beside its entries.
+/// The options of one register home, read from its `register.toml`. The repair of
+/// [`RegistersFinding::ConfigUnparsed`] gives `groups` as the only key, so change it when you add
+/// one.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RegisterConfig {
@@ -68,7 +54,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> (Vec
     check_under(model, manifest, inputs, &anchors)
 }
 
-/// The same, over a stated anchor list, for a test that needs anchors no manifest declares.
+/// The same, over anchors the caller states.
 pub(crate) fn check_under(
     model: &Model,
     manifest: &Manifest,
@@ -82,8 +68,6 @@ pub(crate) fn check_under(
         ..Counts::default()
     };
 
-    // Whether an anchor and its homes EXIST is phase 2's question, judged before this
-    // phase runs; what is asserted here is the shape of what is there.
     for anchor in anchors.all() {
         for name in &anchor.registers {
             let Some(register) = anchors.registers().by_name(name) else {
@@ -99,10 +83,10 @@ pub(crate) fn check_under(
                     counts.entries +=
                         file_home(&mut out, anchor, register, &home, model, anchors, inputs);
                 }
-                // A named heading of a working document is judged where it is defined, in the
-                // entity table.
-                // Subject structure is checked when collecting definition sites, and a missing
-                // internal heading by `internal_headings`.
+                // The entity table judges a named heading of a working document. The model judges
+                // the structure of subjects, and [`internal_headings`] reports one without
+                // headings. Nothing reports a `register.toml` beside a subject register, per
+                // `design@check@groups-are-subdirectories`.
                 Shape::Subject | Shape::Section => {}
                 Shape::Document => {
                     counts.entries += work_home(&mut out, register, &home, model, anchors, inputs);
@@ -111,8 +95,8 @@ pub(crate) fn check_under(
         }
     }
 
-    // Reported whether or not it still holds entries, since a reader has to decide what becomes
-    // of its reasoning.
+    // Reported even once its entries are gone, since a reader has to decide what becomes of its
+    // reasoning.
     for (register, home) in anchors.retired_homes(model) {
         let found = RegistersFinding::RetiredHome {
             register,
@@ -126,8 +110,8 @@ pub(crate) fn check_under(
 
 /// Each subject with no internal heading.
 ///
-/// The hierarchy reads such a subject whole, so this is judged beside the other content and
-/// keeps no reader from the record, per `design@model@establish-subject-structure`.
+/// Such a subject can still be read whole, so we report it with the other content and stop no phase
+/// for it. See `design@model@establish-subject-structure`.
 pub(crate) fn internal_headings(entities: &Entities, anchors: &Anchors) -> Vec<Finding> {
     let mut out = Vec::new();
     for (anchor, register, _) in anchors.instances() {
@@ -148,7 +132,7 @@ pub(crate) fn internal_headings(entities: &Entities, anchors: &Anchors) -> Vec<F
     out
 }
 
-/// A heading register: exactly one home shape, and a directory home naming every subdocument.
+/// Judges a heading register's directory, whose README.md has to link every document in it.
 #[allow(clippy::too_many_arguments)]
 fn heading_home(
     out: &mut Vec<Finding>,
@@ -159,8 +143,7 @@ fn heading_home(
     anchors: &Anchors,
     inputs: &Inputs,
 ) {
-    // A heading register has no per-instance option, so a file declaring one is a grouping
-    // nothing reads. Left silent it looks like configuration that took effect.
+    // Nothing reads this file. Without a finding it would look like configuration that took effect.
     if inputs.present.contains(&home.config) {
         out.push(
             Found::in_file(
@@ -173,8 +156,8 @@ fn heading_home(
             .into(),
         );
     }
-    // The directory shape with its head present is the one shape with something to assert
-    // beyond existence; phase 2 has already reported a missing head.
+    // A register kept in one file has nothing more to judge, and phase 2 reports a missing
+    // README.md.
     let dir_home = inputs.directories.contains(&home.dir);
     let headed =
         inputs.present.contains(&home.readme) && !inputs.directories.contains(&home.readme);
@@ -182,10 +165,9 @@ fn heading_home(
         return;
     }
     let linked = linked_documents(model, &home.readme, &home.dir);
-    // Enumerated from the model rather than from the listing: a subdocument is what
-    // the walk covers, so a gitignored scratch file owes no naming, a directory is
-    // never one, and a document owned by an anchor nested under this directory is
-    // that anchor's rather than a subdocument of this home.
+    // Only a document the walk reads owes a link, so an ignored scratch file does not. The manifest
+    // refuses an anchor declared inside a register's home, so comparing the owner should exclude
+    // nothing.
     let mut subdocuments: Vec<&PathBuf> = model
         .documents()
         .iter()
@@ -214,9 +196,7 @@ fn heading_home(
     }
 }
 
-/// A file register: the directory, its reserved files, its groups, and every entry.
-///
-/// Returns how many entries were judged.
+/// Judges a file register's directory and each entry in it. Returns the number of entries judged.
 #[allow(clippy::too_many_arguments)]
 fn file_home(
     out: &mut Vec<Finding>,
@@ -227,20 +207,17 @@ fn file_home(
     anchors: &Anchors,
     inputs: &Inputs,
 ) -> usize {
-    // An empty register's directory may be absent, and anything else there is phase 2's; there
-    // is no shape to assert in none.
+    // A fresh checkout has no directory for an empty register.
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
     reserved(out, register, home, inputs);
 
-    // `None` where the options could not be read: the declared groups are unknown, and a
-    // finding that follows only from them would name a repair the file may already hold.
+    // `None` when the options could not be read. Reporting an undeclared group would then ask for a
+    // repair that the file may already hold.
     let groups = config(out, register, home, inputs);
-    // What sits under an anchor nested inside this home is that anchor's, as the heading
-    // shape reads it: the nesting is refused by the manifest, and reading the nested
-    // anchor's files as entries of this register would report the refusal's consequences
-    // against the wrong register and the wrong anchor, nine times over.
+    // A file of an anchor nested in this home would be judged as an entry of the wrong register.
+    // The manifest refuses such an anchor, so this should exclude nothing.
     let owned = |rel: &Path| anchors.owns_entry(anchor, rel);
     directory_contents(out, register, home, groups.as_ref(), inputs, &owned);
 
@@ -255,14 +232,11 @@ fn file_home(
     judged
 }
 
-/// The directory docs/work/: its reserved files, and the title of each working document's
-/// `README.md`.
+/// Judges docs/work/: its reserved paths, and the title of each working document's README.md, which
+/// a listing prints. Returns the number of documents judged.
 ///
-/// Which directories are working documents, and what else docs/work/ may hold, is phase 2's; one
-/// with no `README.md` is reported there. A working document owes no section, and its other files,
-/// nested ones included, are its authors' to shape, so only the title a listing prints is asserted.
-/// An index inside one, an archived listing in its material say, is its own and no reserved path.
-/// Returns how many were judged.
+/// Phase 2 reports a document without a README.md. The other files of a document are its authors'
+/// to shape, and an `index.md` among them is no reserved path.
 fn work_home(
     out: &mut Vec<Finding>,
     register: &Register,
@@ -303,7 +277,6 @@ fn work_home(
     judged
 }
 
-/// The headings of a document, by level and text, in order.
 fn headings(doc: &Document) -> Vec<(u8, &str)> {
     doc.observations
         .iter()
@@ -314,11 +287,8 @@ fn headings(doc: &Document) -> Vec<(u8, &str)> {
         .collect()
 }
 
-/// The two paths a file or document home reserves at its root: its optional introduction,
-/// which may be absent but is no directory, and its retired index.
-///
-/// Anything at the index's path is refused, so a listing nobody regenerates cannot drift from
-/// its entries unnoticed.
+/// Reports a directory at the path of the optional introduction, and anything at the path of the
+/// retired index. A listing that nobody regenerates would drift from its entries.
 fn reserved(out: &mut Vec<Finding>, register: &Register, home: &Home, inputs: &Inputs) {
     if inputs.directories.contains(&home.readme) {
         out.push(
@@ -348,9 +318,9 @@ fn reserved(out: &mut Vec<Finding>, register: &Register, home: &Home, inputs: &I
     }
 }
 
-/// The declared groups of one instance, and the verdicts on the file that declares them, per
-/// `design@check@groups-are-subdirectories`. `None` where the file's bytes are not UTF-8 or
-/// its text does not parse, so what it declares is unknown.
+/// Reads the groups that the options file declares, per `design@check@groups-are-subdirectories`,
+/// and reports a file it cannot read. Returns `None` for such a file, and an empty set when there
+/// is none.
 fn config(
     out: &mut Vec<Finding>,
     register: &Register,
@@ -390,11 +360,10 @@ fn config(
     }
 }
 
-/// Every subdirectory is a declared group, every declared group is a subdirectory, groups
-/// nest one level, and nothing but an entry and the options file sits in the instance.
+/// Compares the directories of the home with the declared groups, both ways, and reports a nested
+/// directory and any file that is neither Markdown nor the options file.
 ///
-/// `owned` says whether a path under the home belongs to this instance's anchor; what a
-/// nested anchor owns is left to it.
+/// `owned` says whether a path belongs to the anchor of this home.
 fn directory_contents(
     out: &mut Vec<Finding>,
     register: &Register,
@@ -419,9 +388,8 @@ fn directory_contents(
             .to_string_lossy()
             .to_string();
         if inputs.directories.contains(path) {
-            // A directory at the README's or the index's path is `reserved`'s finding, with
-            // its removal as the repair; read as a group, it would get a second repair that
-            // contradicts the first.
+            // `reserved` already asks to remove a directory at these paths. Read as a group, it
+            // would get a second repair that contradicts the first.
             if *path == home.readme || *path == home.index {
                 continue;
             }
@@ -483,10 +451,8 @@ fn directory_contents(
     }
 }
 
-/// Whether a walked document is an entry of this instance.
-///
-/// The retired index stays excluded: a tree still holding one, tolerated or refused, would
-/// otherwise have it judged as an entry with no title or owed section.
+/// Whether a document is an entry of this home. The retired index is none, or it would also be
+/// reported for its missing title.
 fn is_entry(rel: &Path, home: &Home) -> bool {
     if !rel.starts_with(&home.dir) || rel.extension().is_none_or(|e| e != "md") {
         return false;
@@ -494,18 +460,15 @@ fn is_entry(rel: &Path, home: &Home) -> bool {
     *rel != home.readme && *rel != home.index
 }
 
-/// One entry: its frontmatter, its title, its sections and the subsections its kind owes.
-///
-/// `sections` are the level-two sections the entry owes at its anchor, per
-/// `Anchor::sections_of`.
+/// Judges one entry: its metadata, its title and `sections`, the level-two sections it owes. An
+/// issue also owes an introduction.
 fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: &Document) {
     let declared: Vec<String> = register.metadata.iter().map(|(k, _)| k.clone()).collect();
     let issue = (register.name == ISSUE_REGISTER).then(|| IssueBody::read(doc));
     let name = || register.name.clone();
     let mut push = |kind: RegistersFinding| out.push(Found::in_file(kind, &doc.rel).into());
-    // A built-in register's metadata is compiled in, and a declaration of it is refused, per
-    // `design@model@registers-are-declared`: only a declared register can be given a key, so the
-    // repair offers the declaration where `built_in` is false.
+    // `built_in` tells the repair whether it can offer to declare a key. The metadata of a built-in
+    // register is compiled in, per `design@model@registers-are-declared`.
     match &doc.parsed.frontmatter {
         Some(Err(why)) => push(RegistersFinding::FrontmatterUnparsed {
             register: name(),
@@ -513,13 +476,12 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
             keys_declared: !declared.is_empty(),
             built_in: register.built_in,
         }),
-        // Where the register declares no key, a block that parses is refused.
         Some(Ok(_)) if declared.is_empty() => push(RegistersFinding::FrontmatterNotDeclared {
             register: name(),
             built_in: register.built_in,
         }),
-        // The parser reads a block with a blank line in it, or with no closing line, as none: its
-        // opening `---` is a thematic break. So the repair names the shape that is read.
+        // A block with a blank line in it or without a closing line reads as no frontmatter, per
+        // `design@model@frontmatter-subset`, so it ends up here.
         None if !declared.is_empty() => push(RegistersFinding::NoFrontmatter {
             register: name(),
             keys: declared.clone(),
@@ -574,9 +536,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
         &sections.iter().map(String::as_str).collect::<Vec<_>>(),
         &headings,
     );
-    // An issue's `## Supplement` is its last level-two section: the record search and `show
-    // --without-supplement` give the entry up to that heading alone, so a section after it would
-    // leave with it, per `design@check@a-file-register-is-a-directory-of-entries`.
+    // `show --without-supplement` and the record search stop at this heading, so a section after it
+    // would be cut with it.
     let Some(issue) = issue else { return };
     let after = supplement_heading(doc).and_then(|at| {
         doc.observations.iter().find_map(|l| match &l.what {
@@ -606,7 +567,8 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
     }
 }
 
-/// Every owed level-two section is present in the declared order, among `headings`.
+/// Reports each owed level-two section that is absent or out of the declared order. Other sections
+/// may stand between them.
 fn in_order(
     out: &mut Vec<Finding>,
     doc: &Document,
@@ -638,8 +600,5 @@ fn in_order(
     }
 }
 
-// The tests are a file of their own, a child module, which keeps every item's reach, so that
-// this module and its tests each read whole in one pass, per
-// `design@methodology@module-split-guidelines`.
 #[cfg(test)]
 mod tests;

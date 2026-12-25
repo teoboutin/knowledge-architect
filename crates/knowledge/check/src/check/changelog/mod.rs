@@ -1,12 +1,8 @@
-//! The changelog checks, opt-in: each finding over the changelog crates, their `Cargo.toml` and
-//! their `CHANGELOG.md`, all of the last phase.
+//! The changelog checks, which a project asks for with a `[changelog]` table, per
+//! `design@check@changelog-opt-in`.
 //!
-//! The parse and every rendering are `model`'s, and raise nothing, so a tool that asks for a
-//! complete model answers over a malformed entry; what they record is judged here. A project whose
-//! manifest declares no `[changelog]` is asked nothing, per `design@check@changelog-opt-in`. The
-//! bump check and the `include` check are
-//! modules of their own, since each reads an external reference, Cargo's semver and Cargo's
-//! `include` patterns.
+//! Reading a malformed changelog raises nothing in `model`, so that other commands can still
+//! answer. Whatever it records there has to be reported here, or nobody learns of it.
 
 mod bump;
 pub(crate) mod finding;
@@ -23,7 +19,6 @@ use std::path::Path;
 use super::Inputs;
 use finding::{ChangelogFinding, Preamble};
 
-/// Every changelog finding, or none where the manifest declares no `[changelog]`.
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let Some(table) = manifest.changelog() else {
         return Vec::new();
@@ -62,6 +57,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
                 }
                 read.push((crate_, log));
             }
+            // An assembled file is generated, so the walk leaves it out and it is never among the
+            // documents, even if it exists. Test for it before saying that the crate has no
+            // changelog.
             None if assembled == Some(rel.as_path()) => out.push(
                 Found::in_file(
                     ChangelogFinding::AssembledIsACrateChangelog {
@@ -105,11 +103,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     out
 }
 
-/// The finding of a file at the declared assembled path that opens with the generated header
-/// where no file is assembled, with fewer than two changelog crates: no writer writes it again and
-/// no other check compares it, so its stale text would stand judged by nothing, per
-/// `design@check@generated-header-at-an-unassembled-path`. A crate's own changelog at that path is
-/// judged by the grammar instead.
+/// A leftover assembled changelog, in a project with fewer than two changelog crates. See
+/// `design@check@generated-header-at-an-unassembled-path`. If the path is a crate's own changelog,
+/// `grammar` judges it.
 fn stale_assembled(table: &ChangelogTable, crates: &[Crate], model: &Model) -> Option<Finding> {
     let path = table.assembled();
     if crates.iter().any(|c| c.changelog() == path) {
@@ -122,9 +118,7 @@ fn stale_assembled(table: &ChangelogTable, crates: &[Crate], model: &Model) -> O
         .then(|| Found::in_file(ChangelogFinding::StaleAssembled, path).into())
 }
 
-/// The findings of the grammar over one crate's changelog: each unread line, a missing
-/// `## Next release`, each section out of order or with no entry, and each entry whose tag the
-/// version or the manifest refuses.
+/// The findings on the lines, sections and entries of one crate's changelog.
 fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Vec<Finding>) {
     let rel = crate_.changelog();
     let at = |kind: ChangelogFinding, line: u32| -> Finding { Found::at(kind, &rel, line).into() };
@@ -171,8 +165,8 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
         if unclassed {
             continue;
         }
-        // An entry the assembled file has no place for is stated by its cause's texts, `model`'s,
-        // which the writers' refusal states too, per `design@model@cause-words-in-the-resolver`.
+        // The words for an entry without a place come from `model`, because the writers use them
+        // too, per `design@model@cause-words-in-the-resolver`.
         for entry in &section.entries {
             if let Some(cause) = no_place(table, &crate_.component, section.heading, entry) {
                 out.push(at(ChangelogFinding::NoPlace { cause }, entry.line));
@@ -200,8 +194,6 @@ mod tests {
     use std::collections::{HashMap, HashSet};
     use std::path::PathBuf;
 
-    /// The preamble of the crate `package` under the table of `findings_over`, with no file
-    /// assembled.
     fn preamble(package: &str) -> String {
         format!(
             "# Changelog of {package}\n\nThis file holds the entries of this crate only.\n\n\
@@ -209,10 +201,9 @@ mod tests {
         )
     }
 
-    /// The changelog findings of a project of the Components `a` and `b`, its manifest's
-    /// `[changelog]` table holding `table` beside `categories = ["M"]`, each file of `files`
-    /// present and each Markdown one walked, but those `skip` lists, in the order the check
-    /// produces them.
+    /// The findings over the Components `a` and `b`, in the order the check produces them. `table`
+    /// is added to a `[changelog]` table whose only category is M. The files in `skip` exist and
+    /// are left out of the walk.
     fn findings_over(table: &str, skip: &[&str], files: &[(&str, &str)]) -> Vec<Finding> {
         let skips = skip
             .iter()
@@ -267,12 +258,10 @@ mod tests {
         check(&model, &manifest, &inputs)
     }
 
-    /// The finding `kind` at the one-based `line` of `file`.
     fn at(kind: ChangelogFinding, file: &str, line: u32) -> Finding {
         Found::at(kind, file, line).into()
     }
 
-    /// The finding `kind` about `file` as a whole.
     fn in_file(kind: ChangelogFinding, file: &str) -> Finding {
         Found::in_file(kind, file).into()
     }
@@ -283,7 +272,7 @@ mod tests {
 
     const PUBLISHED_A: &str = "[package]\nname = \"pa\"\nversion = \"0.1.0\"\n";
 
-    /// The findings over the one crate `a`, whose changelog holds `body` below its preamble.
+    /// The findings over the single crate `a`, with `body` below its preamble.
     fn grammar_of(body: &str) -> Vec<Finding> {
         let log = format!("{}\n\n{body}", preamble("pa"));
         findings_over(
@@ -293,11 +282,7 @@ mod tests {
         )
     }
 
-    /// The claim: a changelog with no `## Next release` is a finding at its first version heading,
-    /// and an empty one is none, nor a finding of a section with no entry. Mutations checked, each
-    /// caught: in `grammar`, `.any(|s| s.heading == Heading::NextRelease)` made `.any(|s| s.heading
-    /// == Heading::NextRelease || true)`; and `if section.entries.is_empty() && section.heading !=
-    /// Heading::NextRelease {` made `if section.entries.is_empty() {`.
+    /// A project between two releases has nothing to announce yet, so the section may be empty.
     #[test]
     fn next_release_is_required_and_may_be_empty() {
         assert_eq!(
@@ -310,11 +295,7 @@ mod tests {
         );
     }
 
-    /// The claim: a `## Next release` after a version heading, or a second one, is out of order,
-    /// and a version written twice is out of order at its second heading, since each released
-    /// version is written once. Mutations checked, each caught: in `grammar`,
-    /// `(_, Heading::NextRelease) => false,` made `=> true,`; and
-    /// `(Some(Heading::Version(p)), Heading::Version(v)) => v < p,` made `=> v <= p,`.
+    /// The repeated version catches an order check that accepts equal neighbours.
     #[test]
     fn a_next_release_after_a_version_and_a_version_twice_are_out_of_order() {
         assert_eq!(
@@ -344,10 +325,7 @@ mod tests {
         );
     }
 
-    /// The claim: an assembled path that is a crate's changelog, where that file is not there, is
-    /// a finding saying so, never that the crate holds no changelog. Mutation checked: in
-    /// `check`, `None if assembled == Some(rel.as_path()) => out.push(` made
-    /// `None if false => out.push(`; caught.
+    /// Otherwise the user would be told to write a file where the assembled changelog belongs.
     #[test]
     fn an_assembled_path_that_is_a_crate_s_changelog_is_named_as_such() {
         let b_log = format!("{}\n\n## Next release\n", preamble("pb"));
@@ -384,11 +362,8 @@ mod tests {
         );
     }
 
-    /// The claim: a crate whose changelog the tree does not hold is a finding at that path,
-    /// carrying the preamble the manifest determines, which its repair quotes; and one whose
-    /// preamble differs from it is a finding at its first line carrying the same. Mutations
-    /// checked, each caught: in `check`, `if log.preamble.trim_end() != expected.text() {` made
-    /// `if false {`; and `assembled: assembled.map(Path::to_path_buf),` made `assembled: None,`.
+    /// The repair quotes the preamble. With two crates it has to mention the assembled changelog,
+    /// or the user would write a file that fails again.
     #[test]
     fn a_missing_or_differing_changelog_carries_the_expected_preamble() {
         let files = |a_log: &str| {
@@ -444,10 +419,8 @@ mod tests {
         );
     }
 
-    /// The claim: a `Cargo.toml` that a `[walk]` row keeps out, a listed Component with no
-    /// `Cargo.toml`, and one whose `Cargo.toml` declares no package are each a finding at that
-    /// file carrying the trouble the read recorded, the row named by its list and its path.
-    /// Mutation checked: in `check`, `trouble.file(),` made `std::path::Path::new("Cargo.toml"),`; caught.
+    /// Each finding sits at the `Cargo.toml` in question and says why it could not be used, since
+    /// the repairs differ.
     #[test]
     fn a_cargo_toml_the_checks_cannot_use_is_a_finding_naming_why() {
         assert_eq!(
@@ -492,12 +465,8 @@ mod tests {
         );
     }
 
-    /// The claim: with fewer than two changelog crates, a walked file at the declared assembled
-    /// path that opens with the generated header is a finding naming its deletion, and a
-    /// hand-written one is none, nor a crate's own changelog at that path, which the grammar
-    /// judges. Mutations checked, each caught: in `check`, `if assembled.is_none() {` made
-    /// `if false {`; and in `stale_assembled`, `if crates.iter().any(|c| c.changelog() == path)
-    /// {` made `if false {`.
+    /// A handwritten file at that path must not be reported, because the repair is to delete it.
+    /// The last case is a crate's own changelog at that path.
     #[test]
     fn a_generated_file_at_the_assembled_path_with_nothing_assembled_is_a_finding() {
         let a_log = format!("{}\n\n## Next release\n", preamble("pa"));

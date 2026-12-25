@@ -1,29 +1,31 @@
-//! The findings of the family `generated`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of the family `generated` and their texts, per
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.
+//! The variants can change in any release. Outside this project, read a finding through the methods
+//! of [`Finding`](crate::Finding).
 
 use crate::model::RenderContext;
 
-/// A finding of the family `generated`, one variant per kind: a generated file that differs from
-/// what it would be generated as now. Its source is the file.
+/// A finding of the family `generated`, about a generated file or about the sources it is made
+/// from.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum GeneratedFinding {
-    /// The declaration cannot supply a usable map entry.
+    /// A component or a location has no usable description for the project map.
     Description {
-        /// Whether the declaration describes a component or a location.
+        /// Whether it is a component. Otherwise it is a location.
         component: bool,
-        /// Anchor name.
+        /// The name of its anchor.
         name: String,
     },
-    /// An obsolete file in the owned handbook.
+    /// A file in a directory that the handbook owns belongs to no page of the edition.
     Retired,
-    /// The project sources did not produce a complete edition.
+    /// The handbook is incomplete, or cannot be assembled from the project's sources, for the
+    /// reason given.
     Handbook(String),
-    /// A declaration or its publication destination needs repair.
+    /// The reading copies of the principles and assumptions cannot be generated, for the reason
+    /// given.
     Foundations(String),
-    /// The file is absent, git listing it or not.
+    /// The file is absent, even if Git still lists it.
     Missing {
         /// What writes it.
         repair: GeneratedRepair,
@@ -33,35 +35,35 @@ pub enum GeneratedFinding {
         /// What writes it.
         repair: GeneratedRepair,
     },
-    /// A directory stands at the file's path, which no writer replaces.
+    /// A directory stands at the file's path. No writer replaces a directory.
     Directory {
         /// What writes the file once the directory is gone.
         repair: GeneratedRepair,
     },
-    /// The file differs from what it would be generated as, from the line its source names.
+    /// The file differs from what would be generated now, first at the line of the finding.
     OutOfDate {
         /// What writes it.
         repair: GeneratedRepair,
     },
 }
 
-/// What writes a generated file again, by who generates it.
+/// How to write a generated file again.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum GeneratedRepair {
-    /// A file an extension generates: the command that writes it, which depends on the tree judged,
-    /// then the action the extension gave in [`Generated::action`](crate::extension::Generated).
+    /// A file of an extension. The text is the extension's own
+    /// [`Generated::action`](crate::extension::Generated), printed after the command that writes
+    /// the file.
     Extension(&'static str),
-    /// The generated root introduction or a page of the handbook.
+    /// The root introduction, a page of the handbook or an agent definition.
     Handbook,
-    /// An assembled changelog the writer can replace.
+    /// A reading copy, or an assembled changelog that the writers may replace.
     Index,
-    /// An assembled changelog that the writers refuse to replace, one with no generated header or
-    /// not text: the file moved away, then `index`.
+    /// An assembled changelog that the writers refuse to replace, because it has no generated
+    /// header or is not text. Somebody has to move it first.
     MoveAwayThenIndex,
 }
 
 impl GeneratedRepair {
-    /// The repair, as the run that judged `context`'s tree prints it.
     fn text(&self, context: &RenderContext) -> String {
         match self {
             GeneratedRepair::Extension(action) => {
@@ -76,8 +78,8 @@ impl GeneratedRepair {
         }
     }
 
-    // See `design@check@index-takes-no-dry-run`. Only an existing output
-    // can contain a direct edit. Keep missing-file instructions short.
+    // The repair of a file that exists and may hold a direct edit, which regeneration would
+    // discard. The handbook's warns about that, per `design@check@index-takes-no-dry-run`.
     fn replacing(&self, context: &RenderContext) -> String {
         let action = self.text(context);
         if !matches!(self, Self::Handbook) {
@@ -96,8 +98,7 @@ impl GeneratedRepair {
 }
 
 impl GeneratedFinding {
-    /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints
-    /// them.
+    /// What is wrong and what to do about it, for a run over the tree that `context` describes.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
             GeneratedFinding::Description { component, name } => (
