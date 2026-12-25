@@ -1,11 +1,11 @@
-//! Rules of the dependency graph a build would not report, read from cargo: a dependency added against
-//! one of them passes every other gate.
+//! Rules about our own dependencies. A dependency against one of them builds and passes every other
+//! gate.
 
 use std::path::Path;
 use std::process::Command;
 
-/// The packages a normal dependency of `package` reaches, as `cargo tree` prints them. A dev-dependency
-/// builds into no consumer, so it does not count.
+/// The packages that `package` needs, directly or not, as `cargo tree` prints them.
+/// Dev-dependencies are left out, since no user of the crate builds them.
 fn normal_tree(package: &str) -> String {
     let cargo = std::env::var_os("CARGO").expect("cargo sets CARGO for a test it runs");
     let out = Command::new(cargo)
@@ -21,8 +21,8 @@ fn normal_tree(package: &str) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// The claim of `design@model@no-check-below-the-model` and `design@query@query-depends-on-no-check`:
-/// the tools over the record need the model and no check.
+/// Reading and querying the record must not need the checks. See
+/// `design@model@no-check-below-the-model` and `design@query@query-depends-on-no-check`.
 #[test]
 fn no_crate_below_the_tools_depends_on_the_checks() {
     for package in ["knowledge-architect-model", "knowledge-architect-query"] {
@@ -31,8 +31,8 @@ fn no_crate_below_the_tools_depends_on_the_checks() {
     }
 }
 
-/// Per `design@knowledge-architect@testing-crate`, no crate of the workspace names this one, a
-/// dev-dependency included, so the graph holds no cycle and a build pulls in nothing of it.
+/// No other crate names this one, not even as a dev-dependency. The graph would have a cycle, or a
+/// build would pull in our test crate. See `design@knowledge-architect@testing-crate`.
 #[test]
 fn no_crate_of_the_workspace_depends_on_this_one() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

@@ -1,9 +1,6 @@
-//! `klarch history`, run as a caller runs it: in a git repository with no manifest, where `check`
-//! is refused, and in a project whose manifest the binary refuses, per
+//! `klarch history`, run as a caller runs it, in a repository without a manifest and in a project.
+//! It also works where most commands need a project, per
 //! `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
-//!
-//! A repository with no manifest is built by each test with git, in a directory of its own; a
-//! project with a manifest is a copy of the mock `minimal`.
 
 mod support;
 
@@ -31,8 +28,7 @@ impl Repo {
         repo
     }
 
-    /// One git command in the repository, which must succeed, with an identity of its own and
-    /// none of the variables that would point git elsewhere; its stdout.
+    /// What one Git command in the repository prints. It must succeed.
     fn git(&self, args: &[&str]) -> String {
         git_in(&self.dir, args)
     }
@@ -43,7 +39,7 @@ impl Repo {
         std::fs::write(path, bytes).expect("a written file");
     }
 
-    /// Stage everything and commit it; the new commit's id.
+    /// Stages and commits everything. Returns the commit's identifier.
     fn commit(&self, subject: &str) -> String {
         self.git(&["add", "-A"]);
         self.git(&["commit", "-q", "--allow-empty", "-m", subject]);
@@ -80,16 +76,15 @@ fn git_in(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// A blob of `n` bytes that no other test writes, so its id is its own.
+/// `n` bytes of `tag` and a line break, so `n + 1` bytes.
 fn big(n: usize, tag: u8) -> Vec<u8> {
     let mut bytes = vec![tag; n];
     bytes.push(b'\n');
     bytes
 }
 
-/// The claim (C10): in a repository with no manifest, `history list-large-paths --base <rev>` runs
-/// and exits 0 over a range that adds a blob at or above the size, from a subdirectory too, while
-/// `check` there is refused; outside every repository, `history` exits 2.
+/// `history` runs without a manifest, from a subdirectory too, where `check` is refused. Outside
+/// every repository it exits with 2.
 #[test]
 fn history_runs_with_no_manifest_where_check_is_refused() {
     let repo = Repo::new("no-manifest");
@@ -129,7 +124,7 @@ fn history_runs_with_no_manifest_where_check_is_refused() {
     assert!(err.contains("lies in no git work tree"), "{err}");
 }
 
-/// A copy of `minimal` with one commit, its manifest's text replaced by `edit` of the pinned text.
+/// A copy of `minimal` with one commit. `edit` changes its manifest, which pins this version.
 fn committed_project(tag: &str, edit: impl Fn(&str) -> String) -> Sandbox {
     let sandbox = Sandbox::new(tag, "minimal");
     let path = sandbox.path("knowledge-architect.toml");
@@ -140,8 +135,7 @@ fn committed_project(tag: &str, edit: impl Fn(&str) -> String) -> Sandbox {
     sandbox
 }
 
-/// The claim (C9, its first site, `klarch`): in a project whose manifest pins another version,
-/// `history` exits 2 with the version refusal, though it would run there otherwise.
+/// `history` needs no manifest, but one that pins another version still refuses it.
 #[test]
 fn history_is_refused_where_the_manifest_pins_another_version() {
     let pinned = |text: &str| {
@@ -156,11 +150,10 @@ fn history_is_refused_where_the_manifest_pins_another_version() {
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
-/// The claim (H7 of the adversarial review of slice 1's steps 2 to 4, in the milestone's decided
-/// design of the dispatch): a git repository of its own nested in a project's directory, with no
-/// manifest of its own, is governed by no manifest: the project's pin of another version refuses
-/// nothing there, the project's `[project] base` is not its base, and `--base` runs it; in the
-/// project itself, the same manifest still refuses.
+/// Somebody makes a trial repository inside a project. The project's manifest does not govern it,
+/// so neither its pin nor its base may play a part there, per
+/// `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`. With `--base` the command
+/// runs.
 #[test]
 fn a_repository_nested_in_a_project_is_governed_by_no_manifest() {
     let sandbox = committed_project("history-nested", |text| {
@@ -188,8 +181,8 @@ fn a_repository_nested_in_a_project_is_governed_by_no_manifest() {
     assert!(err.contains("0.0.1"), "{err}");
 }
 
-/// The claim (C11, its refusal): a manifest that cannot be read refuses `history`, exit 2, naming
-/// the manifest, rather than running it as where no manifest is found.
+/// A manifest that cannot be read is not the same as none. `history` is refused and the message
+/// names the file.
 #[test]
 fn a_manifest_that_cannot_be_read_refuses_history() {
     let sandbox = committed_project("history-unreadable", |text| format!("{text}\n[walk\n"));
@@ -199,9 +192,7 @@ fn a_manifest_that_cannot_be_read_refuses_history() {
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
-/// The claim (C11, with a manifest): `[project] base` is the base where no `--base` is given,
-/// and `--base` overrides it. Mutation checked, in `run` of `path@cli@src/cli/mod.rs`:
-/// `manifest.base(),` made `None,`; caught.
+/// The base of the manifest serves without `--base`, and `--base` replaces it.
 #[test]
 fn the_manifest_s_base_serves_and_the_argument_overrides_it() {
     let sandbox = committed_project("history-base", |text| {
@@ -215,17 +206,10 @@ fn the_manifest_s_base_serves_and_the_argument_overrides_it() {
     assert!(out.contains(", base HEAD\n"), "{out}");
 }
 
-/// The claim (C14): `list-large-paths` reports each blob the range adds at or above the size, each
-/// path it is added under with the commits that add it there, alive or dead at HEAD, and leaves
-/// out a blob below the size and one the base already holds; a blob added as `big1`, copied to
-/// `big2`, then `big1` deleted, is reported under both paths, `big1` dead; with no blob at or above
-/// the size it exits 1. It writes nothing: the refs and the object count are unchanged. Mutations
-/// checked: in `list_large_paths` of `path@history@src/large_paths.rs`, the exit code
-/// `ExitCode::from(1)` made `ExitCode::SUCCESS`; the two C14 names, alive read as the blob itself
-/// among HEAD's tree's entries, `holds_file(&head_tree, &added.path, &mut read)` made
-/// `read(&head_tree).map(|entries| entries.iter().any(|e| e.id == blob.id))`; and in `added_blobs`
-/// of `path@git@src/history.rs`, the blobs read by `rev-list --objects <base>..<head>` in place of
-/// `git log --raw`, which names `big2` alone and, naming no commit, HEAD for each; each caught.
+/// A large file was copied and then deleted under its first name. It is reported under both names,
+/// each with the commit that added it, and `big1` as dead. A small file and one that the base
+/// already holds are left out. The command changes nothing in the repository. Without a large file
+/// it exits with 1.
 #[test]
 fn a_copied_blob_is_reported_under_both_paths_the_deleted_one_dead() {
     let repo = Repo::new("copied");
@@ -276,12 +260,8 @@ fn a_copied_blob_is_reported_under_both_paths_the_deleted_one_dead() {
     assert!(out.contains(": 0 blob(s)\n"), "{out}");
 }
 
-/// The claim (C14, the range): the range starts at the merge base of the base and HEAD, not at
-/// the base: where the base has moved past the branch point and adds the same blob as the branch,
-/// the blob is still reported, under the branch's path, and the range printed opens at the branch
-/// point. Mutation checked, in `range` of `path@history@src/range.rs`: `merge_base,` made
-/// `merge_base: { let _ = merge_base; base_commit.clone() },`, which reads the base's tree as the
-/// range's start; caught.
+/// The base has moved on and holds the same large file. The range starts where the branch left the
+/// base and not at the base, so the file is still reported under the branch's path.
 #[test]
 fn the_range_starts_at_the_merge_base_where_the_base_moved_past_the_branch_point() {
     let repo = Repo::new("moved-base");
@@ -313,10 +293,7 @@ fn the_range_starts_at_the_merge_base_where_the_base_moved_past_the_branch_point
     );
 }
 
-/// The claim (C11, with no manifest): with no `--base` and no manifest, the run exits 2 naming
-/// both repairs, and a `--base` that names no commit exits 2 with git's reason. Regression guard
-/// of the base's refusal, whose discriminating test is the unit test of
-/// `path@history@src/range.rs`.
+/// With no manifest and no `--base`, the message names both places where the base can be given.
 #[test]
 fn with_no_base_the_run_names_both_repairs() {
     let repo = Repo::new("no-base");
@@ -332,14 +309,9 @@ fn with_no_base_the_run_names_both_repairs() {
     assert!(err.contains("`nowhere` names no commit"), "{err}");
 }
 
-/// The claim (C21): with no merge base of the base and HEAD, the run of `list-large-paths`, and
-/// in the shallow clone of `reword` too, exits 2 naming both causes,
-/// and, in a clone `--depth 2` of a branch of three commits, `git fetch --unshallow`; in a full
-/// repository whose base shares no commit with HEAD, no such repair. Mutation checked, in `range`
-/// of `path@history@src/range.rs`: `Err(no_merge_base(base, shallow))` made
-/// `Ok::<Range, String>(Range { base: base.to_string(), merge_base: head.clone(), head })`
-/// followed by `.or(Err(no_merge_base(base, shallow)))`, which reads the absent merge base as an
-/// empty range; caught.
+/// The base and HEAD share no commit. In a shallow clone the message says so and gives `git fetch
+/// --unshallow`, for `reword` as well. In a full clone the histories are unrelated and that command
+/// would not help.
 #[test]
 fn with_no_merge_base_the_run_names_both_causes_and_the_unshallow() {
     let source = Repo::new("shallow-source");
@@ -395,10 +367,9 @@ fn with_no_merge_base_the_run_names_both_causes_and_the_unshallow() {
     assert!(!err.contains("git fetch --unshallow"), "{err}");
 }
 
-/// The claim: `history`, whose crate holds the fifth copy of the writer, ends with exit 2 and
-/// reports nothing on stderr when its stdout is closed, per `design@cli@exit-code-ladder`. Mutation
-/// checked, in `path@history@src/output.rs`: `std::process::exit(2)` made
-/// `std::process::exit(0)`; caught.
+/// `history` has a copy of its own of the function that prints, per
+/// `design@knowledge-architect@output-nobody-reads`. When the reader has closed the pipe, it ends
+/// with 2 and says nothing.
 #[test]
 fn a_closed_stdout_ends_history_with_exit_2() {
     let repo = Repo::new("closed-stdout");
@@ -429,11 +400,8 @@ fn a_closed_stdout_ends_history_with_exit_2() {
     );
 }
 
-/// The claim (C6): in a repository with no manifest the binary runs `move-commits` with no hook,
-/// and a conflict stops the plan run, exit 1, naming the commit and the path, no ref moved.
-/// Mutation checked, in `replay` of `path@history@src/replay.rs`: `} else if !conflicted.is_empty() {`
-/// made `} else if false {`, which leaves the conflicted tree to the verification; caught, the
-/// message naming no conflict.
+/// Without a manifest no file can be generated again, so any conflict stops the plan. It names the
+/// path, and no ref moves.
 #[test]
 fn with_no_manifest_a_conflict_stops_the_move() {
     let repo = Repo::new("no-manifest-conflict");

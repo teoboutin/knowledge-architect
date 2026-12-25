@@ -1,8 +1,5 @@
-//! `klarch transcript show --redact`, run as a caller runs it, over transcripts each test writes,
-//! per `design@transcript@show-redacts-private-data`.
-//!
-//! Each test runs in a copy of a mock project under `path@testing@tests/projects/`, as the tests of
-//! `path@testing@tests/transcript.rs` do, with the transcripts written outside it.
+//! `klarch transcript show --redact`, run as a caller runs it, over transcripts that each test
+//! writes, per `design@transcript@show-redacts-private-data`.
 
 mod links;
 mod support;
@@ -14,17 +11,15 @@ use std::process::Command;
 use support::{klarch, run_with_env, Sandbox};
 use transcript_fixtures::{harness_root, printed_lines, transcript, transcript_dir};
 
-// ---- `show --redact` -------------------------------------------------------------------------
-//
-// Every run of `--redact` sets `XDG_CONFIG_HOME` and `APPDATA` to directories of its own, under
-// its sandbox, a `klarch-` guard, and `HOME` too, but in the runs that test an unset or an empty
-// one, so no test reads the machine's `redact.toml` or home; and `USER` and `USERNAME` to a name
-// of its own. The runs of the golden comparison, without `--redact`, read neither.
+// `Redacting::show` gives the program a home, a configuration directory and a user name of the
+// test's own. A test that runs `--redact` in another way has to set `HOME`, `USERPROFILE`,
+// `XDG_CONFIG_HOME` and `APPDATA` too, or it reads the home and the redact.toml of the machine. The
+// hostname is always the machine's.
 
-/// The user name every run of `--redact` gives.
+/// The user name that `Redacting::show` gives.
 const REDACT_USER: &str = "klarchuser";
 
-/// The session every fixture of `--redact` writes.
+/// The session that `Redacting::session` writes and `Redacting::show` opens.
 const REDACT_ID: &str = "d0d0d0d0-0000-0000-0000-000000000080";
 
 /// A text as it sits inside a JSON string.
@@ -227,7 +222,7 @@ fn transcript_redact_prints_each_row_s_placeholder_and_counts_it() {
     );
 }
 
-/// The key of the file reaches the replacement.
+/// `paths-outside-project` in redact.toml takes effect.
 #[test]
 fn transcript_redact_the_opt_in_writes_the_paths_outside_the_project() {
     let r = Redacting::new("redact-outside");
@@ -420,8 +415,8 @@ fn transcript_redact_refuses_what_it_cannot_read_before_any_output() {
     }
 }
 
-/// The golden outputs of `show` over the case `labels`, taken with the binary before `--redact`
-/// existed, with the paths of the transcript directory spelled with the system's separator.
+/// A stored output of `show` over the case `labels`, with the paths of its transcripts spelled with
+/// the system's separator. An intended change of the output has to be made there too.
 fn golden(name: &str, json: bool) -> String {
     let text = std::fs::read_to_string(transcript_dir().join("tests/golden").join(name))
         .expect("a golden output");
@@ -441,10 +436,8 @@ fn golden(name: &str, json: bool) -> String {
     })
 }
 
-/// The claim: plain and JSON output with children and tools, and full text,
-/// match the captured fixtures including tool evidence on JSON rows. The run with the subagents and the tools reaches every print site a plain run
-/// reaches, so no plain run is compared. Mutation checked in `emit` of
-/// `path@transcript@src/command.rs`: the arm `None =>` printing a space after the line; caught.
+/// Without `--redact` the output is the stored one, byte for byte. The runs with the subagents and
+/// the tools reach every place that a plain run prints from, so there is no plain run.
 #[test]
 fn transcript_without_redact_show_prints_what_it_printed() {
     for (n, (args, name, json)) in [
@@ -620,9 +613,8 @@ fn transcript_redact_refusal_messages_are_redacted_and_counted() {
     }
 }
 
-/// Configuration failures cannot disclose the malformed private term or
-/// the path to the unreadable file before redaction is ready.
-/// Mutations restore the TOML diagnostic and the configuration path.
+/// The configuration is read before anything can be redacted. So its errors must not show the text
+/// of a broken redact.toml or the path of the file.
 #[test]
 fn transcript_redact_setup_keeps_terms_and_paths_private() {
     let mut r = Redacting::new("redact-setup");
@@ -645,8 +637,8 @@ fn transcript_redact_setup_keeps_terms_and_paths_private() {
         std::fs::create_dir(&path).unwrap();
     }
     check("cannot read redact.toml");
-    // A dangling configuration link names a file the owner meant to
-    // use. Dropping the metadata check would proceed with no terms.
+    // A link that leads nowhere is a file that the owner meant to use. Taken for a missing one, it
+    // would let their terms be printed.
     #[cfg(unix)]
     {
         let path = r.xdg.join("knowledge-architect/redact.toml");
@@ -656,10 +648,8 @@ fn transcript_redact_setup_keeps_terms_and_paths_private() {
     }
 }
 
-/// An error opening the transcript directory must honor configured
-/// private terms. The control confirms the diagnostic contains the term
-/// when requested without redaction.
-/// Mutation probe bypasses the command error redaction.
+/// An error about the transcript directory is redacted too. The first run shows that the message
+/// would hold the term.
 #[test]
 fn transcript_redact_protects_transcript_directory_errors() {
     let mut r = Redacting::new("redact-directory");
@@ -720,10 +710,9 @@ fn persisted_preview() {
     );
 }
 
-/// Matching and redaction cover separate linked roots, command
-/// outcomes and damaged input. Mutation probe limits redaction roots
-/// to the current checkout. Dropping verified temporary-directory aliases
-/// exposes the alternate path even when Git recorded the canonical one.
+/// A linked checkout is the project as well. Its path is hidden in a command, in its directory and
+/// in a damaged line. So is its path through a link to the temporary directory, which git never
+/// recorded.
 #[test]
 fn codex_linked_redaction() {
     let r = Redacting::new("codex-linked");

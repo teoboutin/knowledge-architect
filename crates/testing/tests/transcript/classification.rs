@@ -1,3 +1,4 @@
+//! Which lines `search` and `show` select by their label.
 use super::*;
 
 /// `search` keeps lines by role and by tool, and a tool's results with its calls.
@@ -25,9 +26,9 @@ fn transcript_search_selects_by_role_and_by_tool() {
     );
 }
 
-/// `--from` starts at the owner's line it names, that line included; the owner count holds the
-/// lines typed mid-turn; `search` reads subagents under `--subagents`, and `--tool` keeps tool lines
-/// alone.
+/// `--from` includes the line that it names. The count of the owner's messages includes those typed
+/// while the agent worked. `search` reads subagents only with `--subagents`, and `--tool` keeps
+/// tool lines alone.
 #[test]
 fn transcript_from_counts_and_search_scopes_hold() {
     let (stdout, _, code) = transcript(
@@ -129,7 +130,7 @@ fn transcript_the_owner_s_words_match_across_a_non_breaking_space() {
     assert_eq!(code, 1);
 }
 
-/// The claim: `--role tool` keeps the tool lines, as `--tools` does, rather than keep nothing.
+/// `--role tool` finds the tool lines without `--tools`.
 #[test]
 fn transcript_search_role_tool_keeps_the_tool_lines() {
     let (stdout, _, code) = transcript(
@@ -150,8 +151,8 @@ fn transcript_search_role_tool_keeps_the_tool_lines() {
     assert_eq!(code, 1, "{stdout}");
 }
 
-/// The claim: `show --subagents` prints a subagent's tool calls and results under `--tools` alone,
-/// as it does the session's own.
+/// A subagent's tool calls and results are printed only with `--tools`, as those of the session
+/// are.
 #[test]
 fn transcript_a_subagent_s_tool_lines_show_under_tools_alone() {
     let call = "[c0ffee00 L2 tool Bash ";
@@ -172,7 +173,7 @@ fn transcript_a_subagent_s_tool_lines_show_under_tools_alone() {
     assert!(stdout.contains(call), "{stdout}");
 }
 
-/// Only one of two identical messages is attributable owner input.
+/// A compaction can repeat the owner's words in its summary. Only the original is the owner's.
 #[test]
 fn summary_is_not_owner_input() {
     let owner = transcript_line("a", "aaaaaaaa", "the chosen direction");
@@ -193,9 +194,9 @@ fn summary_is_not_owner_input() {
     assert!(out.contains("L1 owner"), "{out}");
 }
 
-/// The claim: `--conversation` leaves out the texts the harness or another agent inserted, in the
-/// session and in its subagents, and counts them. It keeps the owner's answers and queued words, a
-/// subagent's assignment, and every line whose author the reader could not place.
+/// `--conversation` leaves out the texts that the harness or another agent inserted, in subagents
+/// too, and counts them. It keeps the owner's answers and queued words, the assignment of a
+/// subagent, and every line whose author is unknown, since that could be the owner.
 #[test]
 fn transcript_show_conversation_leaves_out_what_was_inserted_and_counts_it() {
     let args = ["show", "eeeeeeee", "--subagents", "--conversation"];
@@ -261,8 +262,8 @@ fn transcript_show_conversation_leaves_out_what_was_inserted_and_counts_it() {
     assert!(stdout.contains("[L7 injected peer "), "{stdout}");
 }
 
-/// An agent opens by the name `search` prints. Its lines are numbered in its own file, and the
-/// bounds follow them. Before, a reader had to print every agent of the session.
+/// An agent opens by the name that `search` prints. Its lines are numbered in its own file, and the
+/// bounds go by those numbers.
 #[test]
 fn an_agent_opens_by_the_name_search_prints() {
     let (stdout, _, code) = transcript("labels", "agent-one", &["show", "eeeeeeee/f00dcafe0001"]);

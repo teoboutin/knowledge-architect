@@ -1,9 +1,12 @@
-//! Sanitised local histories, without a running harness.
+//! Sessions of Codex, written for these tests and read beside one of Claude Code. No harness runs.
 use super::*;
 
 const CLAUDE: &str = "aaaaaaaa-old";
 const CODEX: &str = "aaaaaaaa-new";
 
+/// A project with one session of Claude Code and three Codex files. `parent` is a session whose id
+/// begins like that of the first. `child` is its agent, and its file opens with records copied from
+/// the parent. `sibling` ran in a directory whose name only begins like the project's.
 fn mixed(tag: &str) -> (Sandbox, PathBuf) {
     let (project, home) = transcript_config(
         tag,
@@ -64,8 +67,9 @@ fn query(project: &Sandbox, home: &Path, args: &[&str], expected: i32) -> String
     out
 }
 
-/// Project scope includes a descendant and excludes a sibling. A collision requires a provider,
-/// even with no configured harness.
+/// A session in a directory below the project belongs to it, and one in a sibling does not. If
+/// sessions of both harnesses begin alike, the name needs its provider. The manifest enables
+/// neither harness.
 #[test]
 fn mixed_history() {
     let (project, home) = mixed("mixed");
@@ -131,8 +135,8 @@ fn conversation_keeps_an_aborted_turn() {
     );
 }
 
-/// Preserve physical lines and distinct repeated owner messages. A copied parent action cannot
-/// become a child's.
+/// Entries keep the line numbers of their file, and a message that the owner repeated is printed
+/// twice. A call that the child's file copied from its parent is not the child's.
 #[test]
 fn child_and_evidence() {
     let (project, home) = mixed("codex-evidence");
@@ -183,8 +187,8 @@ fn child_and_evidence() {
     assert!(redacted.contains("child report") && !redacted.contains("private-marker"));
 }
 
-/// Dropping an output, replaying an ordinal and leaving a record half written cannot yield a clean
-/// transcript. A session still running looks like this too, so none of it asks for a report.
+/// A missing output, a repeated ordinal and a half-written last line are each named. A session that
+/// is still running looks like this too, so no report is asked for.
 #[test]
 fn missing_and_repeated() {
     let (project, home) = mixed("codex-gaps");
@@ -212,8 +216,8 @@ fn missing_and_repeated() {
     assert_eq!(out.matches("same words").count(), 3);
 }
 
-/// Only live registrations connect separate checkouts. A stale registration pointing at a reused
-/// directory cannot import history.
+/// A separate checkout counts while git confirms it. Its old path brings in no history once another
+/// directory stands there.
 #[test]
 fn verified_linked_history() {
     let (project, home) = mixed("linked-codex");
@@ -247,7 +251,8 @@ fn verified_linked_history() {
     assert!(!rows.contains("same words"), "{rows}");
 }
 
-/// Neither an orphan nor a foreign task start supplies evidence of ownership.
+/// A child that names no parent is still listed. The start of another thread's task does not make
+/// the copied calls its own.
 #[test]
 fn orphaned_history() {
     let (project, home) = mixed("codex-orphan");
@@ -365,8 +370,8 @@ fn duplicate_thread() {
     assert!(out.contains("names 2 sessions"), "{out}");
 }
 
-/// Missing, empty and unreadable stores have distinct outcomes. The other available reader survives
-/// failure.
+/// A missing, an empty and an unreadable store give different answers, and the store of the other
+/// harness is still read.
 #[test]
 fn independent_stores() {
     let (project, home) = mixed("codex-storage");

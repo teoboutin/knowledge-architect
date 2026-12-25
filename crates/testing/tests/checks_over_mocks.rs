@@ -1,14 +1,9 @@
-//! `check` driven through its public API over whole projects, not over strings.
+//! `check` over whole projects, through its library. The mocks under `path@testing@tests/projects/`
+//! are complete projects, so a run goes through the walk, the exclusions and a layout other than
+//! ours, which made-up text would not.
 //!
-//! A mock project under `path@testing@tests/projects/` is a complete project: it carries its
-//! own `knowledge-architect.toml` and its own documents, and it declares no table but the built-in ones.
-//! That is what makes these tests worth more than the in-memory ones: a fixture written as a
-//! string cannot exercise the walk, the exclusions, or a layout different from this repository's.
-//!
-//! **A test states what the tree holds, in a copy.** A run reads its committed generated files
-//! from the tree, and no caller assembles what it reads, per `design@check@inputs-are-gathered`, so a
-//! test about a generated file that is absent, current or edited makes that state in a copy of
-//! the mock, a git repository of its own, and runs over it.
+//! A test about a generated file that is absent or edited changes a copy of the mock and runs over
+//! that. No test puts together what a run reads, per `design@check@inputs-are-gathered`.
 
 mod mocks;
 
@@ -24,7 +19,7 @@ use knowledge_architect_model as km;
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
 
 fn git(dir: &Path, args: &[&str]) {
-    // The variables that would point it elsewhere are removed: a suite run from a commit hook inherits them.
+    // A Git hook or `git rebase -x` can set these, and Git would then work in another repository.
     let out = Command::new("git")
         .args(args)
         .env_remove("GIT_DIR")
@@ -40,11 +35,10 @@ fn git(dir: &Path, args: &[&str]) {
     );
 }
 
-/// A copy of a mock whose generated files `state` writes before git lists them, with its manifest.
-/// The copy is removed when its guard is dropped.
+/// A copy of a mock in a repository of its own, with its manifest. `state` may change the files
+/// before the run. The copy goes when its guard is dropped.
 ///
-/// It sits in the target directory under a random name, so two runs over one target directory do
-/// not meet.
+/// The name is random, so that two runs over one target directory do not meet.
 fn copy(tag: &str, name: &str, state: impl FnOnce(&Path)) -> (tempfile::TempDir, Manifest) {
     // Cargo makes this directory when it builds the test, and not again once it is removed.
     let target_tmp = Path::new(env!("CARGO_TARGET_TMPDIR"));
@@ -68,13 +62,12 @@ fn findings(manifest: &Manifest) -> Vec<Finding> {
     run_with(&model, manifest, &gathered.inputs(), &[]).findings
 }
 
-/// A project that carries what it declares reports nothing, over every built-in check.
+/// The mocks that should pass do, over every built-in check.
 #[test]
 fn the_conformant_mocks_report_nothing_over_every_built_in_check() {
     for name in ["minimal", "dirhome", "core"] {
-        // The copy publishes the handbook alone, so any other committed generated file that has
-        // gone stale fails here, and so does a former register index the check stops
-        // tolerating.
+        // The copy publishes the handbook and no other generated file. So a stale one that is
+        // committed in the mock fails here.
         let (_scratch, manifest) = copy(name, name, |_| {});
         let model = Model::build(&manifest, &[]).expect("a model");
         let gathered = Gathered::over(&manifest, &model).expect("what a run reads");
@@ -99,9 +92,8 @@ mod planted {
         Preamble, ReferencesFinding, Region, RegistersFinding, Source,
     };
 
-    /// The generated files this project would have if they were current: the reading copies of
-    /// the principles and assumptions its subjects declare, and the assembled changelog. No
-    /// register index is generated any longer.
+    /// The generated files of this project as they should be, without the handbook: the collected
+    /// principles and assumptions, and the assembled changelog.
     fn current_generated(manifest: &Manifest) -> HashMap<PathBuf, String> {
         let model = Model::build(manifest, &[]).expect("a model");
         let anchors = km::table::Anchors::of(manifest, model.listing());
@@ -116,7 +108,7 @@ mod planted {
             .collect()
     }
 
-    /// Writes each file of a generated set into a copy.
+    /// Writes `files` into a copy.
     fn write_all(dir: &Path, files: &HashMap<PathBuf, String>) {
         for (rel, text) in files {
             let path = dir.join(rel);
@@ -135,7 +127,7 @@ mod planted {
         })
     }
 
-    /// The findings over a copy with every generated file current but for what `edit` does to the set.
+    /// The findings over a copy whose generated files are current except for what `edit` changes.
     fn edited(tag: &str, edit: impl FnOnce(&mut HashMap<PathBuf, String>)) -> Vec<Finding> {
         let (_scratch, manifest) = copy(tag, "planted", |dir| {
             let mut want = current_generated(&Manifest::load(dir).expect("the manifest"));
@@ -145,7 +137,7 @@ mod planted {
         super::findings(&manifest)
     }
 
-    /// The findings over a copy whose tree holds no generated file, computed once per run.
+    /// The findings over a copy with no generated file except the handbook, computed once.
     fn none() -> Vec<Finding> {
         static FOUND: OnceLock<Vec<Finding>> = OnceLock::new();
         FOUND
@@ -161,7 +153,7 @@ mod planted {
             .clone()
     }
 
-    /// The findings over the copy `current` makes, computed once per run.
+    /// The findings over the copy that `current` makes, computed once.
     fn findings() -> Vec<Finding> {
         static FOUND: OnceLock<Vec<Finding>> = OnceLock::new();
         FOUND
@@ -172,9 +164,9 @@ mod planted {
             .clone()
     }
 
-    /// The finding with the one brick a test cannot build set to `None`: the `link` of
-    /// `Cause::AtDocument`, a `DocumentLink`, whose fields are private and which no public function
-    /// builds. Every other brick is compared as the run raises it.
+    /// The finding without the `link` of `Cause::AtDocument`, which no public function builds.
+    /// `a_document_named_as_the_anchor_of_a_path_carries_the_link_that_works_inside_it` looks for
+    /// the link.
     fn comparable(mut f: Finding) -> Finding {
         if let Finding::References(Found {
             kind:
@@ -190,7 +182,7 @@ mod planted {
         f
     }
 
-    /// A one-line region of a file of the tree the run judged.
+    /// A line of a file in the tree that the run judged.
     fn line(path: &str, line: u32) -> Option<Source> {
         let at = Position { line, column: None };
         Some(Source::File {
@@ -200,7 +192,7 @@ mod planted {
         })
     }
 
-    /// A file of the tree the run judged, as a whole.
+    /// A whole file of the tree that the run judged.
     fn whole(path: &str) -> Option<Source> {
         Some(Source::File {
             commit: None,
@@ -225,10 +217,10 @@ mod planted {
         texts.iter().map(|t| t.to_string()).collect()
     }
 
-    /// The area holding the decisions of the root and what they rely on.
+    /// The design area of the root, whose subjects, principles and assumptions rely on others.
     const RECORDED: &str = "docs/design/recorded.md";
 
-    /// The area holding a list under each retired label.
+    /// The design area with a list under each retired label.
     const RETIRED: &str = "docs/design/retired-lists.md";
 
     /// A list under a retired label, which the finding quotes as `text`.
@@ -252,8 +244,8 @@ mod planted {
         Finding::Changelog(found(kind, source))
     }
 
-    /// The repair a file's level of `[walk.citation-free]` gives a finding, with no advice to
-    /// rename.
+    /// The repair that the level of a file in `[walk.citation-free]` gives a finding, without the
+    /// advice to rename.
     fn level(repair: CitationFreeRepair) -> LevelRepair {
         LevelRepair {
             repair,
@@ -261,7 +253,7 @@ mod planted {
         }
     }
 
-    /// The level's repair of an id written as a plain word, with the advice to rename.
+    /// The same with the advice to rename, for an id written as a plain word.
     fn renamed(repair: CitationFreeRepair) -> LevelRepair {
         LevelRepair {
             repair,
@@ -269,7 +261,7 @@ mod planted {
         }
     }
 
-    /// A span the resolver refuses, in a file that is no goals home, at `path` and `at`.
+    /// A citation that does not resolve, in a file that holds no goals.
     fn unresolved(span: &str, cause: Cause, path: &str, at: u32, repair: LevelRepair) -> Finding {
         references(
             ReferencesFinding::Unresolved {
@@ -313,7 +305,8 @@ mod planted {
         )
     }
 
-    /// Every current kind name, as a finding of an anchor in the kind's position lists them.
+    /// Every kind, as the finding on an anchor in the kind's place lists them. Add a new kind here
+    /// by hand.
     const KINDS: &str =
         "goal, design, grounding, issue, work, design-area, grounding-area, principle, assumption, path, planned, register";
 
@@ -379,7 +372,7 @@ mod planted {
         )
     }
 
-    /// `planted-goal` written outside its reference form, `how`.
+    /// The id `planted-goal` written outside its citation, in the way that `how` names.
     fn goal_id(how: IdForm, path: &str, at: u32, repair: LevelRepair) -> Finding {
         references(
             ReferencesFinding::IdOutsideForm {
@@ -404,7 +397,7 @@ mod planted {
         )
     }
 
-    /// A generated file missing, which `generate` writes with the bytes `generated` holds for it.
+    /// A generated file that is missing, with the fix that writes it.
     fn missing(path: &str, generated: &HashMap<PathBuf, String>) -> Finding {
         Finding::Generated(Found {
             kind: GeneratedFinding::Missing {
@@ -427,23 +420,22 @@ mod planted {
     }
 
     /// Every defect planted in this project, under the name of the check that reports it. Each
-    /// finding is written whole, with its source and its fix, as a run over the copy `none` makes
-    /// raises it.
+    /// finding is complete, with its place and its fix, as a run over the copy of `none` raises it.
     ///
-    /// `every_check_has_a_row_and_the_run_is_their_sum` compares the table with that run exactly, so
-    /// a finding needs no test of its own to be compared again. Say in a comment beside it what the
-    /// case is for. A case that must raise nothing goes in
-    /// `what_no_check_may_report_is_there_and_walked`. The findings of `agents` have copies of
-    /// their own.
+    /// `every_check_has_a_row_and_the_run_is_their_sum` compares the whole table with that run, so
+    /// a finding listed here needs no test of its own. Say in a comment beside it what the case is
+    /// for. When a check gains a new kind of finding, nothing here asks for a case, so remember to
+    /// plant one. Text that must raise nothing goes in
+    /// `what_no_check_may_report_is_there_and_walked`.
     ///
-    /// A missing home stops a run in phase 2 and a misplaced id in phase 3. Both are planted in
-    /// `unsound`.
+    /// The findings of `agents` are tested in copies of their own. A missing home stops a run in
+    /// phase 2 and a misplaced id in phase 3, so `unsound` holds those.
     static PLANTED: LazyLock<[(&str, Vec<Finding>); 5]> = LazyLock::new(|| {
         planted(&Manifest::load(&source("planted")).expect("the mock's manifest"))
     });
 
-    /// The table `PLANTED` holds, built over `manifest`, the project's, whose generated files and
-    /// `[changelog]` table the bricks and the fixes of its findings carry.
+    /// Builds `PLANTED`. The expected changelog opening and the text of the fixes come from
+    /// `manifest`.
     fn planted(manifest: &Manifest) -> [(&'static str, Vec<Finding>); 5] {
         let generated = current_generated(manifest);
         let table = manifest.changelog().expect("a `[changelog]` table").clone();
@@ -454,26 +446,22 @@ mod planted {
             (
                 "lists",
                 vec![
-                    // In docs/design/retired-lists.md, a list under each retired label: the
-                    // premises, once with items and once with none, a near spelling of that label,
-                    // and the scope, on an embedded principle and an embedded
-                    // assumption. The principle after them explains its scope in a sentence, which
-                    // is no list.
+                    // docs/design/retired-lists.md. Premises with items, without items and under a
+                    // nearly correct label, then a scope on a principle and on an assumption.
                     retired(Label::ReliesOn, "**Relies on:**", RETIRED, 7),
                     retired(Label::ReliesOn, "**Relies on:**", RETIRED, 13),
                     retired(Label::ReliesOn, "**Relies on**:", RETIRED, 19),
                     retired(Label::Constrains, "**Constrains:**", RETIRED, 25),
                     retired(Label::Constrains, "**Constrains:**", RETIRED, 31),
-                    // In notes/lists.md, outside every entry.
+                    // notes/lists.md, outside every entry.
                     retired(Label::Constrains, "**Constrains:**", "notes/lists.md", 5),
                 ],
             ),
             (
                 "references",
                 vec![
-                    // In notes/structure.md, one reference of each shape the resolver tells
-                    // apart: dangling, unknown anchor, two and four segments, an anchor and a
-                    // reserved anchor in kind position.
+                    // notes/structure.md. An undefined subject, an unknown anchor, two and four
+                    // segments, then an anchor and `*` in the place of the kind.
                     unresolved(
                         "design@planted@dangling-anchor",
                         undefined("design", "dangling-anchor", "design home"),
@@ -513,11 +501,9 @@ mod planted {
                         kept,
                     ),
                     anchor_in_kind("*@notes/p.md", "*", "notes/structure.md", 15, kept),
-                    // Then the path shapes: a dangling one, the unanchored bare form, a wrong kind
-                    // claim, an escape that resolves here, a root pointer reaching inside the
-                    // component, a generic pointer nothing carries; a dangling issue
-                    // reference, a link outside a navigation home, and the retired `@` escape
-                    // with its empty head.
+                    // The same file. Paths and an issue that lead nowhere or are written in the
+                    // wrong form, a link outside a navigation document, and the `@` form of earlier
+                    // versions, whose kind is empty.
                     unresolved(
                         "path@planted@notes/missing.md",
                         Cause::Missing {
@@ -573,9 +559,8 @@ mod planted {
                         43,
                         kept,
                     ),
-                    // In notes/plans.md, five refusals: a working document's README.md, its
-                    // directory and a nested file cited by path, a document named as a path's
-                    // anchor, and the anchor `plans` of earlier versions.
+                    // notes/plans.md. A working document has a citation of its own and may not be
+                    // cited by path. `plans` was the anchor of earlier versions.
                     unresolved(
                         "path@planted@docs/work/a-spec/README.md",
                         Cause::DocumentByPath {
@@ -627,7 +612,7 @@ mod planted {
                         "notes/plans.md",
                         10,
                     ),
-                    // And a heading of a working document cited from outside docs/work/.
+                    // A heading of a working document, cited from outside docs/work/.
                     unresolved(
                         "work@m-one@planted-thread",
                         Cause::OutsideWork {
@@ -639,9 +624,8 @@ mod planted {
                         12,
                         kept,
                     ),
-                    // In docs/design/recorded.md, a premise a subject relies on and one an embedded
-                    // assumption relies on, neither defined. A premise is a citation, so its
-                    // target is resolved like any other. The premises that resolve are silent.
+                    // docs/design/recorded.md. What a subject or an assumption relies on is a
+                    // citation too and has to resolve.
                     unresolved(
                         "design@planted@no-such-premise",
                         undefined("design", "no-such-premise", "design home"),
@@ -656,13 +640,13 @@ mod planted {
                         29,
                         kept,
                     ),
-                    // In notes/ids.md, a defined id written outside its reference form, once per
-                    // lint.
+                    // notes/ids.md. An id that is defined, written outside its citation in three
+                    // ways.
                     unquoted("goal@planted-goal", "notes/ids.md", 5, kept),
                     goal_id(IdForm::Bare, "notes/ids.md", 7, kept),
                     goal_id(IdForm::Plain, "notes/ids.md", 9, kept),
-                    // In docs/goals.md, a design head cited from a goals home, which resolves and
-                    // is refused there, per `design@check@goals-home-cites-only-goals-and-root-homes`.
+                    // docs/goals.md. The citation resolves, and goals may not hold it, per
+                    // `design@check@goals-home-cites-only-goals-and-root-homes`.
                     references(
                         ReferencesFinding::GoalsHomeCitation {
                             span: s("design@planted@twice-defined"),
@@ -672,10 +656,8 @@ mod planted {
                         "docs/goals.md",
                         7,
                     ),
-                    // Under free/, the files `[walk.citation-free]` matches, one case each. At the
-                    // level `all`: a reference that resolves and one that dangles, each the
-                    // level's finding; an id lint, the unanchored path, a malformed span, an
-                    // anchor in the kind's position, a link and a wrapped span, each named a
+                    // free/, the files that `[walk.citation-free]` covers. At the level `all` even
+                    // a citation that resolves is refused, and the repair of each other case is a
                     // rewrite in words.
                     refused(
                         "design@planted@twice-defined",
@@ -713,9 +695,9 @@ mod planted {
                         level(CitationFreeRepair::AllLink),
                     ),
                     wrapped("design@planted@twice-defined", "free/all-forms.md", 9, all),
-                    // At the level `entries`: what names an entry or an anchor of the project, and
-                    // an admitted span that dangles; the id lints and the other lints, as in any
-                    // file.
+                    // At the level `entries`, a citation of this project's own entries or anchors
+                    // is refused. One that the level admits still has to resolve. The other rules
+                    // apply as in any file.
                     refused(
                         "design@planted@twice-defined",
                         LevelRefusal::Entries(EntriesRefusal::ProjectEntry),
@@ -788,7 +770,7 @@ mod planted {
                         13,
                         entries,
                     ),
-                    // An admitted span, wrapped or outside backticks, keeps its own repair.
+                    // The level admits this citation, so it keeps its ordinary repair.
                     wrapped(
                         "path@elsewhere@another-project/README.md",
                         "free/entries-forms.md",
@@ -801,7 +783,7 @@ mod planted {
                         19,
                         kept,
                     ),
-                    // And the dangling span of the file no glob matches.
+                    // A file that no level covers.
                     unresolved(
                         "design@planted@no-such-decision",
                         undefined("design", "no-such-decision", "design home"),
@@ -814,9 +796,11 @@ mod planted {
             (
                 "registers",
                 vec![
-                    // One defect per shape assertion over what is there: an undeclared kind, a
-                    // missing introduction, a supplement followed by a section, an undeclared
-                    // group, a file of another suffix, and frontmatter that does not parse.
+                    // docs/open-issues/. A kind that is not accepted, no introduction, a
+                    // supplement that is not last, an undeclared group, a file of another type,
+                    // and frontmatter that repeats a key.
+                    //
+                    // A subject without a heading inside has a test of its own below.
                     registers(
                         RegistersFinding::UnacceptedValue {
                             key: s("kind"),
@@ -867,16 +851,14 @@ mod planted {
                         },
                         "docs/open-issues/two-kinds.md",
                     ),
-                    // No home owes an index, and the widget's, holding an entry and no README,
-                    // owes no introduction either: neither is a finding.
+                    // The home of the widget has an entry and no README, and that is no defect.
                 ],
             ),
             (
                 "generated",
                 vec![
-                    // The two reading copies and the assembled changelog: this copy holds none
-                    // of them, so each is reported missing, and its fix writes what the generator
-                    // writes. No register index is generated, so none is missing.
+                    // This copy holds none of the three, so each is missing, and its fix holds the
+                    // text that the generator writes.
                     missing(PRINCIPLES, &generated),
                     missing(ASSUMPTIONS, &generated),
                     missing(CHANGELOG, &generated),
@@ -885,10 +867,9 @@ mod planted {
             (
                 "changelog",
                 vec![
-                    // In parts/widget/CHANGELOG.md, one defect per rule of the grammar: an
-                    // undeclared category, a category the Component is not admitted to, a class
-                    // that is none, a section out of order, an entry with no tag in a classed
-                    // version, and a section with no entry.
+                    // parts/widget/CHANGELOG.md. An undeclared category, one that the component may
+                    // not use, a class that does not exist, a section out of order, an entry
+                    // without a tag in a version with classes, and an empty section.
                     changelog(
                         ChangelogFinding::NoPlace {
                             cause: NoPlace::Undeclared {
@@ -932,9 +913,9 @@ mod planted {
                         },
                         line("parts/widget/CHANGELOG.md", 25),
                     ),
-                    // In parts/gizmo/CHANGELOG.md, a preamble that does not name the assembled
-                    // file, and a minor release after 0.2.1 numbered 0.4.0; in its Cargo.toml, an
-                    // `include` that packages no changelog.
+                    // parts/gizmo. An opening that does not name the assembled file, a minor
+                    // release numbered 0.4.0 after 0.2.1, and a Cargo.toml whose `include` leaves
+                    // the changelog out of the package.
                     changelog(
                         ChangelogFinding::PreambleDiffers {
                             expected: Preamble {
@@ -969,11 +950,11 @@ mod planted {
     #[test]
     fn every_check_has_a_row_and_the_run_is_their_sum() {
         let table = &*PLANTED;
-        // Read off `CHECKS` rather than off the table, so a check added to the library with no
-        // planted defect fails here instead of being absent from both.
+        // Read from `CHECKS`, so a new check with no planted defect fails here instead of being
+        // absent from both.
         for name in CHECKS {
-            // Their findings are tested in separate copies. `versions` compares nothing here, since
-            // a mock pins "fixture".
+            // `agents` is tested in copies of its own. `versions` compares nothing in a mock, which
+            // pins "fixture".
             if name == "agents" || name == "versions" {
                 continue;
             }
@@ -982,7 +963,7 @@ mod planted {
                 "{name} has no row: every check owes a planted defect"
             );
         }
-        // A finding names its family, so the row it sits in is checked, not this table's word.
+        // A finding knows its check, so one in the wrong row fails.
         for (name, planted) in table {
             for finding in planted {
                 assert_eq!(
@@ -992,9 +973,7 @@ mod planted {
                 );
             }
         }
-        // And nothing is invented by running them together: each planted finding is raised once
-        // and each raised finding is planted once, so the whole run is the rows' findings and
-        // nothing else.
+        // Each planted finding is raised once, and nothing else is raised.
         let whole: Vec<Finding> = none().into_iter().map(comparable).collect();
         for (name, planted) in table {
             for finding in planted {
@@ -1016,9 +995,8 @@ mod planted {
         }
     }
 
-    /// Text that no check may report. `every_check_has_a_row_and_the_run_is_their_sum` shows that
-    /// nothing is reported there. It would show the same if the text were gone or the file left
-    /// out of the walk, so this test reads each line from a file the run walked.
+    /// Text that no check may report. The comparison above would also pass if the text were gone or
+    /// its file were not walked, so this test reads each line from a file that the run walked.
     #[test]
     fn what_no_check_may_report_is_there_and_walked() {
         let (_scratch, manifest) = current();
@@ -1035,7 +1013,7 @@ mod planted {
             ),
             // A sentence about the scope of a principle, which is no list.
             (RETIRED, 37, "Constrains: every Component"),
-            // Two old forms that nothing reads: an id behind a hash sign, and an entry's number.
+            // Old forms that nothing reads: an id behind a hash sign, and an entry's number.
             ("notes/structure.md", 17, "`planted#twice-defined`"),
             ("notes/structure.md", 19, "`#twice-defined`"),
             ("notes/structure.md", 21, "R99"),
@@ -1066,8 +1044,8 @@ mod planted {
             .exists());
     }
 
-    /// The table leaves out one part of the finding on a working document named as the anchor of
-    /// a path: the link that would reach the file from inside the document.
+    /// `PLANTED` leaves out the link that would reach the file from inside the working document,
+    /// see `comparable`.
     #[test]
     fn a_document_named_as_the_anchor_of_a_path_carries_the_link_that_works_inside_it() {
         let found = findings()
@@ -1088,19 +1066,17 @@ mod planted {
         );
     }
 
-    /// The reading copies of the embedded declarations, committed current.
+    /// The collected principles and assumptions.
     const PRINCIPLES: &str = "docs/principles.md";
     const ASSUMPTIONS: &str = "docs/assumptions.md";
 
-    /// The assembled changelog. Its committed copy is the
-    /// planted stale one, last written before the command's rename, so a run over the mock in
-    /// place carries a finding of the family `generated`.
+    /// The assembled changelog. The copy in the mock is stale on purpose, because its first line
+    /// still names `klarch index`, the earlier name of `klarch generate`.
     const CHANGELOG: &str = "notes/CHANGELOG.md";
 
-    /// The committed reading copies are current, and the committed changelog differs from
-    /// its generation by the banner alone, the command's former name, so a planted defect that
-    /// drifts to current, or a body that drifts from its sources, fails here. And the mock
-    /// keeps no register index: none is generated, so none is the planted state of one.
+    /// The changelog in the mock has to stay stale by its first line alone, and the two collections
+    /// have to stay current. The mock holds no register index either, which earlier versions
+    /// generated.
     #[test]
     fn the_committed_changelog_is_stale_by_its_banner_and_no_register_index_remains() {
         let manifest = Manifest::load(&source("planted")).expect("the mock's manifest");
@@ -1147,8 +1123,8 @@ mod planted {
             .collect()
     }
 
-    /// The finding that the assembled changelog is out of date from `at`, with the fix that
-    /// writes what the generator writes.
+    /// The finding that the assembled changelog is out of date from line `at`, with the fix that
+    /// writes it again.
     fn stale_at(at: u32) -> Finding {
         let manifest = Manifest::load(&source("planted")).expect("the mock's manifest");
         Finding::Generated(Found {
@@ -1163,8 +1139,7 @@ mod planted {
         })
     }
 
-    /// A copy of the mock as committed carries its planted stale changelog, reported from the
-    /// banner, the line that differs.
+    /// The stale changelog of the mock is reported at its first line, the one that differs.
     #[test]
     fn the_committed_changelog_is_out_of_date_from_its_banner() {
         let (_scratch, manifest) = copy("committed", "planted", |_| {});
@@ -1172,8 +1147,7 @@ mod planted {
         assert_eq!(out_of_date(&found), [&stale_at(1)], "{found:#?}");
     }
 
-    /// The comparison is exact to the byte: a generated file that differs from its regeneration
-    /// by one trailing line break alone is out of date, from the line after its last.
+    /// One more line break at the end is enough to make a generated file out of date.
     #[test]
     fn a_generated_file_that_differs_by_a_trailing_line_break_is_out_of_date() {
         let path = PathBuf::from(CHANGELOG);
@@ -1183,16 +1157,13 @@ mod planted {
             let text = format!("{}\n", c[&path]);
             c.insert(path.clone(), text);
         });
-        // The added break is an empty line after the last, and the file differs after it.
+        // The added line break makes an empty last line, and the two texts differ after it.
         let after = u32::try_from(lines + 2).expect("a line number");
         assert_eq!(out_of_date(&edited), [&stale_at(after)], "{edited:#?}");
     }
 
-    /// An edit that keeps the file's length is out of date too, the comparison reading the
-    /// bytes, and it is reported at the line that was edited.
-    ///
-    /// The edit is in the body rather than in the banner, because the banner is the one line a
-    /// generator that produced nothing at all would still get right.
+    /// An edit that keeps the length of the file is found, at its line. The edit is in the body,
+    /// because a generator that wrote nothing but the first line would still get that one right.
     #[test]
     fn a_generated_file_edited_to_the_same_length_is_out_of_date_at_the_edited_line() {
         let path = PathBuf::from(CHANGELOG);
@@ -1212,8 +1183,8 @@ mod planted {
         assert_eq!(out_of_date(&edited), [&stale_at(at)], "{edited:#?}");
     }
 
-    /// The findings of the family `generated` over a copy whose generated files are current but
-    /// for what `edit` does to the tree.
+    /// The findings on generated files, over a copy whose generated files were current before
+    /// `edit` changed the tree.
     fn generated_after(tag: &str, edit: impl FnOnce(&Path)) -> Vec<Finding> {
         let (_scratch, manifest) = copy(tag, "planted", |dir| {
             write_all(
@@ -1228,9 +1199,8 @@ mod planted {
             .collect()
     }
 
-    /// The claim: editing a declaration in its subject makes its reading copy alone out of date,
-    /// from the line that differs, and the fix writes the edited sentence there. Unedited, the
-    /// same tree has no finding of the family.
+    /// Editing a principle in its subject makes the collected copy out of date at the line that
+    /// repeats it, and the fix writes the edited sentence there.
     #[test]
     fn an_edited_declaration_makes_its_reading_copy_out_of_date() {
         let before = "It applies to every Component.";
@@ -1267,8 +1237,8 @@ mod planted {
         );
     }
 
-    /// The claim: a register written by hand at a reading copy's path is refused rather than
-    /// offered for replacement, since the guidance in it may exist nowhere else.
+    /// A file that somebody wrote at the path of a collection gets no fix, since its text may exist
+    /// nowhere else.
     #[test]
     fn an_authored_register_at_a_reading_copy_s_path_is_never_offered_for_replacement() {
         for rel in [PRINCIPLES, ASSUMPTIONS] {
@@ -1288,8 +1258,8 @@ mod planted {
         }
     }
 
-    /// The claim: a subject with no internal heading is a finding at its heading, and the subjects
-    /// that hold one are silent.
+    /// A subject with no heading inside it is reported at its own heading, and the other subjects
+    /// are not.
     #[test]
     fn a_subject_with_no_internal_heading_is_reported() {
         let structure = |tag: &str| {
@@ -1315,7 +1285,7 @@ mod planted {
         assert_eq!(structure("no-heading"), [line(RECORDED, 3)]);
     }
 
-    /// The findings of the copy `current` makes whose file is under free/.
+    /// The findings under free/ in the copy that `current` makes.
     fn free_findings() -> Vec<Finding> {
         findings()
             .into_iter()
@@ -1323,8 +1293,7 @@ mod planted {
             .collect()
     }
 
-    /// The repair's text of the one finding of `free` at `rel` and `line`, for a claim on its
-    /// wording.
+    /// The text of the repair of the one finding of `free` at `rel` and `line`.
     fn repair(free: &[Finding], rel: &str, line: u32) -> String {
         let hits: Vec<&Finding> = free
             .iter()
@@ -1334,10 +1303,9 @@ mod planted {
         hits[0].texts(&RenderContext::default()).1
     }
 
-    /// The repair of an id in a citation-free file asks for a rewrite in words at both levels. It must
-    /// not name the reference, which the file refuses too. `PLANTED` compares the findings
-    /// themselves, and this reads their text, as
-    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence` asks of an absence.
+    /// An id in a citation-free file has to be rewritten in words. A repair that named its citation
+    /// would lead to the next finding, since the file refuses that too. `PLANTED` compares values
+    /// and cannot see this, so the text is read here.
     #[test]
     fn the_id_lints_name_a_rewrite_at_both_levels() {
         let free = free_findings();
@@ -1361,16 +1329,15 @@ mod planted {
         assert!(repair(&free, "free/all-ids.md", 7).contains("rename what it names"));
     }
 
-    /// Removing the backticks would hide a citation from the checker and leave it for the reader, so no
-    /// repair under free/ may propose it. At the level `all` each asks for a rewrite in words. It
-    /// reads the text for the reason given above.
+    /// Without its backticks a citation is hidden from the checker and still there for the reader,
+    /// so no repair under free/ may propose that. At the level `all` each asks for a rewrite in
+    /// words.
     #[test]
     fn no_repair_of_a_citation_free_file_is_the_span_without_its_backticks() {
         let free = free_findings();
         assert!(!free.is_empty());
         for f in &free {
-            // The span with its backticks removed is the span in the repair's text outside
-            // backticks: a reference the repair names in backticks keeps them.
+            // Every second piece is text outside backticks, where the span must not appear.
             let (what, action) = f.texts(&RenderContext::default());
             let span = what.split('`').nth(1).expect("a finding names its span");
             let plain: String = action.split('`').step_by(2).collect();
@@ -1391,9 +1358,8 @@ mod planted {
         assert!(repair(&free, "free/all-forms.md", 7).starts_with("rewrite the link in words"));
     }
 
-    /// Following a repair at the level `entries` must not raise the level's own finding, so none
-    /// names a form the level refuses. A wrapped span and a reference outside backticks that the
-    /// level admits keep their own repair, which names the span.
+    /// Following a repair at the level `entries` must not raise the next finding, so none names a
+    /// form that the level refuses. A citation that it admits keeps its ordinary repair.
     #[test]
     fn no_repair_at_the_level_entries_names_a_form_it_refuses() {
         let free = free_findings();
@@ -1427,10 +1393,8 @@ mod planted {
             .starts_with("write it in backticks, as `path@elsewhere@another-project/README.md`"));
     }
 
-    /// The claim: a declaration of `[walk.citation-free]` changes no count of the summary line, a
-    /// span the level refuses counting as a reference judged as one it admits does. Measured as
-    /// the references counted over the mock with its table and over a copy without it. Mutation
-    /// checked, caught: in `judge_part`, the count of a span the level refuses removed.
+    /// A citation that a level refuses still counts as judged in the summary. The number is
+    /// compared with a copy whose manifest has no `[walk.citation-free]`.
     #[test]
     fn the_declaration_changes_no_count_of_references() {
         let counted = |tag: &str, strip: bool| {

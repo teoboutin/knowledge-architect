@@ -1,4 +1,4 @@
-//! The refusal a command prints when an extension cannot prepare over the working tree.
+//! What a command prints when an extension cannot prepare over the working tree.
 
 mod mocks;
 
@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use knowledge_architect::extension::{DumpRow, Extension, Prepared, Purpose, Resolution, Tree};
 use knowledge_architect::{cli, Manifest, Model};
 
-/// An extension that can prepare for nothing, with its own reason.
+/// An extension that can never prepare, with its own reason.
 struct NeverPrepares;
 
 impl Extension for NeverPrepares {
@@ -39,8 +39,8 @@ impl Extension for NeverPrepares {
     }
 }
 
-/// Run git in `dir`, with the per-user ignore file pinned away, and the variables that would point it
-/// at another repository removed, as the binary tests do.
+/// Runs Git in `dir`, without the user's ignore file and without the variables that name another
+/// repository.
 fn git(dir: &Path, args: &[&str]) {
     let status = std::process::Command::new("git")
         .args(["-c", "core.excludesFile=/dev/null"])
@@ -54,8 +54,7 @@ fn git(dir: &Path, args: &[&str]) {
     assert!(status.success(), "git {args:?}");
 }
 
-/// `check` and `generate` over the working tree refuse an extension that cannot prepare with its
-/// reason and, under it, what to do, as the commands over a staged tree do.
+/// `check` and `generate` print the reason that the extension gives and, under it, what to do.
 #[test]
 fn an_extension_that_cannot_prepare_is_refused_with_its_repair() {
     let scratch =

@@ -1,6 +1,6 @@
-//! What `klarch init` writes for a Rust project, per `design@cli@rust-scaffold`: it is formatted,
-//! it builds and runs the checker, and the gates command of the CI example parses as the gates
-//! library declares its flags.
+//! A project that `klarch init` writes, formatted, built and checked as its first contributor
+//! would, per `design@testing@new-project-built-by-a-test`. The gates command of our CI example is
+//! parsed too.
 
 use std::path::Path;
 use std::process::{Command, ExitCode};
@@ -9,15 +9,17 @@ use clap::Parser;
 use knowledge_architect::cli::{self, InitArgs};
 use knowledge_architect_gates::GatesArgs;
 
-// This target links no library of its package, so it reads the variable itself.
+// Builds this test again when another checkout shares the target directory, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. The library of this package reads
+// the variable as well, but this test does not link it.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-/// A cargo command in `dir`, offline, building into `target`, with none of the variables cargo set
-/// for this test's own build, which would describe this workspace rather than the scaffold. The
-/// toolchain this test runs under is kept, through rustup's own variable.
+/// Runs cargo offline in `dir` and builds into `target`. The variables that cargo set for this test
+/// describe this workspace, so they are removed. `RUSTUP_TOOLCHAIN` stays, and with it the
+/// toolchain.
 ///
-/// `target` is the caller's, since the scaffold's own one, which its `.gitignore` covers, would put
-/// the build in the temporary directory with the scaffold.
+/// The target directory of the new project itself would lie in the temporary directory, which is
+/// often in memory.
 fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output {
     let mut command = Command::new(std::env::var_os("CARGO").unwrap_or("cargo".into()));
     for (key, _) in std::env::vars_os() {
@@ -31,8 +33,8 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
         .current_dir(dir)
         .env("CARGO_NET_OFFLINE", "true")
         .env("CARGO_TARGET_DIR", target)
-        // The aliases of the new project build in release. What is optimised is of no interest here,
-        // and it more than doubled the processor time of the build.
+        // The aliases of the new project build in release. Optimising more than doubled the
+        // processor time and shows nothing here.
         .env("CARGO_PROFILE_RELEASE_OPT_LEVEL", "0")
         .output()
         .expect("cargo runs")
@@ -52,8 +54,8 @@ fn init(root: &Path) {
     assert_eq!(code, ExitCode::SUCCESS);
 }
 
-/// The first gate a new project runs is `fmt`. Nothing here formats the template, which is no
-/// module of ours, and one unformatted line made every new project fail.
+/// `fmt` is the first gate of a new project. No gate of ours formats the templates, and one
+/// unformatted line made every new project fail.
 #[test]
 fn a_new_project_is_formatted() {
     let scratch = tempfile::TempDir::with_prefix("klarch-scaffold-").expect("a scratch directory");
@@ -72,18 +74,16 @@ fn a_new_project_is_formatted() {
     );
 }
 
-/// A project written by `init` builds against this workspace's crates, and its
-/// `cargo klarch check` passes: a change to the gates library or `check` that the shipped
-/// snippets do not follow fails it, per `design@cli@rust-scaffold`. Once the
-/// project's pin names another version, its `cargo klarch history` exits 2, while in a repository
-/// of its own nested in the project, and in one outside every project, it runs.
-// It runs in the default suite while it takes at most 60 seconds on the owner's workstation, a
-// threshold the owner accepted; past it, it is marked ignored and where it runs goes to the owner.
+/// A new project builds against the crates of this workspace and passes `cargo klarch check`. A
+/// change to them that the templates do not follow fails here. The test also runs `mutate`,
+/// `history` and the gates from the new project, which spares another build. This one is the most
+/// expensive of the suite.
+///
+/// Beyond 60 seconds on the owner's workstation, ask them where the test should run.
 #[test]
 fn a_project_written_by_init_rust_builds_and_checks() {
-    // The project sits in the temporary directory, outside this repository, and its build in the
-    // target directory, on disk: the temporary directory is often held in memory, and the build
-    // takes hundreds of megabytes of it. A fresh directory, so two runs do not meet.
+    // The project lies outside this repository. Its build needs hundreds of megabytes, so it goes
+    // into the target directory, under a new name for each run.
     let scratch = tempfile::TempDir::with_prefix("klarch-scaffold-").expect("a scratch directory");
     let root = scratch.path().join("probe");
     // Cargo makes this directory when it builds the test, and not again once it is removed.
@@ -107,13 +107,13 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         workspace.join("crates/mutate"),
     ));
     std::fs::write(&manifest, text).expect("the patch is written");
-    // Without a lock Cargo passes over a version withdrawn from crates.io, and the next one may not
-    // be on this machine, so this test once failed on every branch at the same time. With ours it
-    // builds the versions this workspace was built with.
+    // Without a lock file Cargo passes over a version withdrawn from crates.io, and the next one
+    // may not be on this machine. The test once failed on every branch that way. Ours names
+    // versions that this workspace was built with.
     std::fs::copy(workspace.join("Cargo.lock"), root.join("Cargo.lock"))
         .expect("the lock is copied");
 
-    // The `x` alias builds the crate and names its own commands, which the CI workflow runs.
+    // The `x` alias builds the crate. The CI example runs its commands.
     let help = cargo(&root, &["x", "--help"]);
     assert!(
         help.status.success(),
@@ -141,7 +141,7 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         "{out}{}",
         String::from_utf8_lossy(&check.stderr)
     );
-    // In a project whose manifest pins another version, `history` meets the version refusal.
+    // `history` refuses a project whose manifest pins another version.
     let pin = root.join("knowledge-architect.toml");
     let text = std::fs::read_to_string(&pin).expect("init wrote the manifest");
     let version = format!("checker-version = \"{}\"", env!("CARGO_PKG_VERSION"));
@@ -155,10 +155,8 @@ fn a_project_written_by_init_rust_builds_and_checks() {
     let err = String::from_utf8_lossy(&history.stderr);
     assert_eq!(history.status.code(), Some(2), "{err}");
     assert!(err.contains("0.0.1"), "{err}");
-    // It runs where the repository has no manifest: in a
-    // repository of its own nested in the project, whose pin it then meets nowhere, and in one
-    // outside every project, the binary the alias built run there. Each holds one empty commit,
-    // so the range adds nothing and the run exits 1.
+    // It runs in a repository without a manifest, both inside that project and outside every
+    // project. The range is empty, so the exit code is 1.
     let repository = |dir: &Path| {
         std::fs::create_dir_all(dir).expect("a directory");
         for args in [
@@ -248,8 +246,8 @@ fn a_project_written_by_init_rust_builds_and_checks() {
     );
 }
 
-/// The CI workflow's gates command parses as the gates library declares its flags: a flag the
-/// library renamed or dropped fails here instead of in every project's CI.
+/// A flag that the gates library renames or drops would otherwise break the CI of the projects that
+/// copied the example.
 #[test]
 fn the_ci_workflow_runs_flags_the_gates_library_declares() {
     #[derive(Parser)]

@@ -1,16 +1,14 @@
-//! What design subjects, their embedded principles and assumptions, and the older record formats
-//! ask of a project, run through `klarch` as a caller runs it: the structure of a design area, one
-//! identity per declaration across the project, reliance declared where it is used, reading copies
-//! that never replace authored text, and records of version 0.12.0.
+//! What design subjects, principles and assumptions ask of a project, what its registers ask, and
+//! what happens to records of version 0.12.0. The tests run `klarch` as a caller does.
 //!
-//! Most tests run in a copy of the mock `core`, whose design map lists the area `choices`, with a
+//! Most of them use a copy of the mock `core`, whose design map lists the area `choices`, with a
 //! second area, `premises`, that the test writes.
 
 mod support;
 
 use support::{core_with_a_part, run_in, source, Sandbox};
 
-/// The root's design map, listing the area of `core` and the one the tests write.
+/// The design map of the root, with the area of `core` and the one that the tests write.
 const MAP: (&str, &str) = (
     "docs/design/README.md",
     "# Design — core-mock\n\n- `design-area@core-mock@choices`\n\
@@ -20,7 +18,7 @@ const MAP: (&str, &str) = (
 /// The area the tests write.
 const PREMISES: &str = "docs/design/premises.md";
 
-/// `core_with_a_part` whose root holds `area` as its second design area, then `extra`.
+/// `core_with_a_part` whose root holds `area` as its second design area, with the files of `extra`.
 fn sandbox(tag: &str, area: &str, extra: &[(&str, &str)]) -> Sandbox {
     let mut files = vec![MAP, (PREMISES, area)];
     files.extend_from_slice(extra);
@@ -34,7 +32,7 @@ fn run(project: &Sandbox, args: &[&str], expected: i32) -> String {
     out
 }
 
-/// Add `tables` to the manifest.
+/// Adds `tables` to the manifest and stages.
 fn declare(project: &Sandbox, tables: &str) {
     let manifest = "knowledge-architect.toml";
     let text = std::fs::read_to_string(project.path(manifest)).unwrap();
@@ -45,7 +43,7 @@ fn declare(project: &Sandbox, tables: &str) {
     project.stage();
 }
 
-/// The line of `text` holding `needle`, counted from one, which is the only one that does.
+/// The number of the one line of `text` that holds `needle`. It panics if several do or none.
 fn line_in(text: &str, needle: &str) -> usize {
     let lines: Vec<_> = (1..)
         .zip(text.lines())
@@ -56,15 +54,16 @@ fn line_in(text: &str, needle: &str) -> usize {
     lines[0]
 }
 
-/// The line of `out` reporting at `site`, which is `<file>:<line>`, that holds every fragment.
+/// Whether a line of `out` reports at `site`, written `<file>:<line>` or `<file>`, and holds every
+/// fragment.
 fn reported(out: &str, site: &str, fragments: &[&str]) -> bool {
     let prefix = format!("{site}  ");
     out.lines()
         .any(|l| l.starts_with(&prefix) && fragments.iter().all(|f| l.contains(f)))
 }
 
-/// Whether a subject register is invalid at `site` for a reason holding `fragment`, which the
-/// line after the finding gives.
+/// Whether `out` reports an invalid subject register at `site`, for a reason that holds `fragment`.
+/// The reason stands on the line after the finding.
 fn invalid(out: &str, site: &str, fragment: &str) -> bool {
     let finding = format!("{site}  invalid subject register");
     let lines: Vec<_> = out.lines().collect();
@@ -73,9 +72,9 @@ fn invalid(out: &str, site: &str, fragment: &str) -> bool {
         .any(|pair| pair[0] == finding && pair[1].contains(fragment))
 }
 
-/// The claim: a principle and an assumption may share an identifier with each other and with a
-/// subject, since the kind distinguishes them. A second definition of one kind is a finding at
-/// both sites, in one register or across components, and no collection picks a winner.
+/// A principle, an assumption and a subject may share an id, because a citation names the kind. Two
+/// principles may not, even in different components. Both places are reported, and `show` picks
+/// neither.
 #[test]
 fn a_declaration_has_one_definition_across_the_project() {
     let area = "# Premises\n\n## A topic `subject:shared-name`\n\n\
@@ -125,9 +124,9 @@ fn a_declaration_has_one_definition_across_the_project() {
     }
 }
 
-/// The claim: an authored file, or a directory, where a reading copy goes is never replaced.
-/// `check` reports it, `generate` and `check --fix` refuse and change no file, and once the
-/// original is moved aside generation writes the copy.
+/// A person may have written a file, or a directory, where a collection of principles or
+/// assumptions goes. No command replaces it. Once it is moved aside, `generate` writes the
+/// collection.
 #[test]
 fn a_reading_copy_never_replaces_authored_text() {
     use support::fixtures::working_files;
@@ -162,8 +161,8 @@ fn a_reading_copy_never_replaces_authored_text() {
     }
 }
 
-/// An existing original can fail to decode. Treating that as a missing
-/// reading copy would silently replace the author's only text.
+/// A file that is not UTF-8 still exists. Treating it as a missing copy would replace the only text
+/// of its author.
 #[test]
 fn generation_preserves_an_undecodable_original() {
     let project = Sandbox::new("undecodable-copy", "core");
@@ -191,8 +190,8 @@ fn generation_preserves_an_undecodable_original() {
     }
 }
 
-/// The claim: a reading copy defines nothing. A declaration added to one is out of date, resolves
-/// no citation, and goes when the copy is generated again.
+/// A collected copy defines nothing. A principle added to it resolves no citation, and goes when
+/// the copy is generated again.
 #[test]
 fn a_reading_copy_defines_nothing() {
     let project = Sandbox::new("edited-copy", "core");
@@ -217,9 +216,8 @@ fn a_reading_copy_defines_nothing() {
     );
 }
 
-/// The claim: a project cannot declare a register named after an embedded kind, and the finding
-/// names it, while a declared heading register holding the same identifier as a declaration is the
-/// negative control that passes.
+/// A project cannot declare a register named `principle` or `assumption`. In a register of another
+/// name it may use an id that an assumption has.
 #[test]
 fn the_embedded_kinds_are_reserved_against_declarations() {
     let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
@@ -262,7 +260,8 @@ fn the_embedded_kinds_are_reserved_against_declarations() {
     run(&control, &["check"], 0);
 }
 
-/// The claim: the goals home cites no principle and no assumption, though both resolve.
+/// Goals may cite no principle and no assumption, though both resolve, per
+/// `design@check@goals-home-cites-only-goals-and-root-homes`.
 #[test]
 fn a_goal_cites_no_declaration() {
     let goals = "# Goals — core-mock\n\n### A goal `##a-goal-here`\n\n\
@@ -286,9 +285,9 @@ fn a_goal_cites_no_declaration() {
     assert!(out.contains("FAILED: 2 findings above"), "{out}");
 }
 
-/// The claim: subjects of design, of grounding and of a register the project declares, principles
-/// and assumptions each stand on either side of a reliance. At each target the lookup names the innermost passage
-/// making the claim and gives the line of each bullet exactly once.
+/// A subject of design, of grounding or of a register the project declares, a principle and an
+/// assumption can each rely on any of these kinds, its own included. Looking one up shows the line
+/// of each reliance once, under the innermost passage that makes it.
 #[test]
 fn every_ordered_pair_of_kinds_may_rely() {
     let targets = [
@@ -389,8 +388,8 @@ fn every_ordered_pair_of_kinds_may_rely() {
     }
 }
 
-/// The claim: a project that keeps its readings of a specification in a register of its own can
-/// find what depends on one before changing it, and see from the inventory which need care. A
+/// A project can keep its readings of a specification in a register of its own. Before changing
+/// one, a reader can find what depends on it, and the inventory shows which readings need care. A
 /// reading that goes away is missed where it was used.
 #[test]
 fn a_projects_own_readings_carry_warnings_and_support_designs() {
@@ -515,8 +514,9 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
     assert!(!design.contains("Implementation gaps"), "{design}");
 }
 
-/// A related example beside a dependency remains a separate way back
-/// to the argument. An invalid neighbouring map must not hide either site.
+/// A subject can rely on another one and also mention it in a comparison. Lookup shows both places,
+/// each for what it is. If a broken map elsewhere keeps it from telling them apart, it says so and
+/// still shows both.
 #[test]
 fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
     let area = "# Premises\n\n\
@@ -564,8 +564,8 @@ fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
         "{result}"
     );
 
-    // A broken collection still prevents reading a declaration by name.
-    // Keep the failure explicit and the incoming sites available.
+    // A principle cannot be read by its name while a map is broken. The error has to say which one,
+    // and still list where the principle is cited.
     let (_, error, code) = project.run(&["show", "principle@restore-promptly"]);
     assert_eq!(code, 2, "{error}");
     assert!(error.contains("Repair design under part"), "{error}");
@@ -573,9 +573,8 @@ fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
     assert!(error.contains(&citation), "{error}");
 }
 
-/// The claim: a reliance names one permitted premise, once per passage, inside a passage that can
-/// rely, and never itself. Each mistake is a finding at its bullet, and the same premise named by
-/// the subject and by a declaration inside it is two claims rather than a repetition.
+/// Each wrong form of a reliance is reported at its line. The subject and the assumption inside it
+/// both rely on `one-decision`, and that is no repetition, because each speaks for itself.
 #[test]
 fn a_reliance_keeps_every_requirement() {
     let area = "# Premises\n\n\
@@ -631,9 +630,9 @@ fn a_reliance_keeps_every_requirement() {
     );
 }
 
-/// The claim: `init` supplies current reading copies; a second `init` refuses at the existing
-/// manifest and changes no byte; and prose already at a copy's path is kept, by the later
-/// generation too. The reserved word is refused as a project name.
+/// `init` writes the collected principles and assumptions. A second `init` refuses and changes
+/// nothing. It also refuses where a person already wrote a file at the path of a collection.
+/// `assumption` cannot be the name of a project.
 #[test]
 fn init_supplies_the_reading_copies_and_keeps_what_exists() {
     let scratch = tempfile::TempDir::with_prefix("klarch-assumption-init-").expect("scratch");
@@ -691,8 +690,8 @@ fn init_supplies_the_reading_copies_and_keeps_what_exists() {
     assert!(!reserved.exists(), "{out}{err}");
 }
 
-/// Optional groups are not entries. A goal includes its own subheadings and ends
-/// before the next group, in either layout of the goal home.
+/// A group of goals is no goal. Looking up a goal shows its own subheadings and ends before the
+/// next group, whether the goals are in one file or in a directory.
 #[test]
 fn goal_lookup_stops_at_the_next_group() {
     let goals = concat!(
@@ -783,9 +782,9 @@ fn a_plan_owns_its_documents_and_links_to_unchecked_material() {
     assert!(out.contains("survey.md") && out.contains(steps), "{out}");
 }
 
-/// The claim: the records of version 0.12.0 hide nothing. One run names each retired home, each
-/// citation into it, the old issue and whatever else is wrong, and the other commands work. A home
-/// without entries is still named, since its text was meant for the designs.
+/// A project that still has records of version 0.12.0 hears of everything in one run, and the other
+/// commands work. An old home without entries is named too, since its text was meant for the
+/// designs.
 #[test]
 fn old_records_are_reported_with_everything_else() {
     use support::fixtures::commit_all;
@@ -859,9 +858,8 @@ Too slow.
     assert!(out.contains("this register has retired"), "{out}");
 }
 
-/// The claim: a project that deletes the old CLAUDE.md before it adopts the handbook is told to
-/// adopt, and never to write that file again. Mutation checked: `CLAUDE.md` added to
-/// `COMPONENT_DOCUMENTS` of `path@model@src/manifest.rs`; caught.
+/// Someone who deletes the old CLAUDE.md first is told to adopt the handbook, and never to write
+/// that file again.
 #[test]
 fn removing_claude_md_first_still_leads_to_the_handbook() {
     let project = Sandbox::new("claude-md-first", "core");
@@ -872,8 +870,8 @@ fn removing_claude_md_first_still_leads_to_the_handbook() {
     assert!(!out.contains("CLAUDE.md  "), "{out}");
 }
 
-/// A project that already has goals sees them in its first AGENTS.md. Otherwise the first check
-/// after adoption would call the file it was just given out of date.
+/// The first AGENTS.md lists the goals that the project already has. Otherwise the first check
+/// would call the file it was just given out of date.
 #[test]
 fn adopting_the_handbook_lists_the_goals_the_project_has() {
     let project = Sandbox::seeded(
@@ -890,7 +888,7 @@ fn adopting_the_handbook_lists_the_goals_the_project_has() {
     assert!(!out.contains("AGENTS.md"), "{out}");
 }
 
-/// Take the handbook away from `project`, which then serves Claude as version 0.12.0 did.
+/// Takes the handbook away from `project`, which then serves Claude as version 0.12.0 did.
 fn to_the_old_layout(project: &Sandbox) {
     let manifest = std::fs::read_to_string(project.path("knowledge-architect.toml"))
         .expect("the manifest")
@@ -906,8 +904,9 @@ fn to_the_old_layout(project: &Sandbox) {
     project.stage();
 }
 
-/// Only clean committed listings of declared homes can leave. Staged content has its
-/// own lifetime, even when a working copy has already been migrated.
+/// The migration removes an old listing only if it is committed and unchanged. A file in the
+/// archive of a working document is no listing. What is staged stays staged, whatever happens to
+/// the working copy.
 #[test]
 fn register_migration_leaves_unverified_and_archived_files_alone() {
     use support::fixtures::{index_lines, working_files};
@@ -982,8 +981,8 @@ fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
     assert!(run(&["show", "register@work"]).contains("Reopened"));
 }
 
-/// Changing entry titles before migration can leave a stale listing. Git
-/// preserves that version, whereas an unstaged edit may exist nowhere else.
+/// A listing is removed when Git holds it, even if its text is not what we generated. An untracked
+/// file or an uncommitted edit may exist nowhere else, so it is left for a person to inspect.
 #[test]
 fn register_retirement_uses_git_ownership_instead_of_the_former_format() {
     let project = Sandbox::with_old_records("register-status");
@@ -1040,8 +1039,8 @@ fn the_last_subject_can_take_the_location_itself_with_it() {
     assert!(out.contains("game-design"), "{out}");
 }
 
-/// The claim: the maps set the reading order at every level, an intermediate area introduces its
-/// children, and the principles are collected in that order rather than by name.
+/// The design maps set the reading order at every level, and the principles are collected in that
+/// order too, not by name.
 #[test]
 fn nested_areas_are_read_in_the_order_of_their_maps() {
     let project = Sandbox::seeded(
@@ -1106,8 +1105,8 @@ fn nested_areas_are_read_in_the_order_of_their_maps() {
     );
 }
 
-/// The claim: a map lists each immediate child once, in a bullet that starts with its reference.
-/// A link or a mention in prose lists nothing, and a directory of areas owes a map of its own.
+/// A map lists each area directly below it once, in a bullet that starts with the citation. A link
+/// or a mention in a sentence lists nothing. A directory of areas needs a map of its own.
 #[test]
 fn a_design_map_lists_each_child_once() {
     let map = MAP.0;
@@ -1161,9 +1160,9 @@ fn a_design_map_lists_each_child_once() {
     );
 }
 
-/// The claim: one marked limitation inside a principle reaches a reader who selects by tag, opens
-/// the principle, reads its generated copy, or opens or is assigned an argument relying on it. A
-/// subject that only relies on it stays out of the inventory.
+/// A gap marked inside a principle has to reach whoever selects by tag, opens the principle, reads
+/// its collected copy, or opens or is assigned a subject that relies on it. That subject is not
+/// listed as having a gap itself.
 #[test]
 fn an_implementation_gap_reaches_each_reader_of_its_principle() {
     let area = "# Premises\n\nShared premise.\n\n\
@@ -1226,7 +1225,7 @@ fn an_implementation_gap_reaches_each_reader_of_its_principle() {
         );
     }
 
-    // An empty selection is a negative answer. An unsupported or unreadable one is refused.
+    // An empty selection is an answer. One that is not supported or cannot be read is refused.
     run(&project, &["show", nested, "--tag", "warning"], 1);
     for reference in [
         "register@core-mock@issue",
@@ -1242,9 +1241,8 @@ fn an_implementation_gap_reaches_each_reader_of_its_principle() {
     run(&project, &every, 2);
 }
 
-/// The claim: inside a design area each heading that reads as a declaration and is none is a
-/// finding at its line. The markers of the earlier layout are among them, and a heading shown in a
-/// fence is not.
+/// A heading in a design area that looks like a declaration and is none is reported at its line, in
+/// the form of the earlier layout too. One shown in a code block is not.
 #[test]
 fn a_design_area_reports_each_unreadable_heading() {
     let cases = [
@@ -1309,9 +1307,9 @@ fn a_design_area_reports_each_unreadable_heading() {
     );
 }
 
-/// A project works through a large record and some subjects have no internal heading yet. `check`
-/// fails and says so, and everything else keeps working: a broken citation is found in the same
-/// run, the subject opens, principles are listed and the generated files are written.
+/// A project works through a large record, and some subjects have no heading inside yet. `check`
+/// says so, and everything else keeps working. A broken citation is found in the same run, the
+/// subject opens, principles are listed and the files are generated.
 #[test]
 fn a_subject_without_an_internal_heading_hides_nothing_else() {
     let project = Sandbox::new("bare-subject", "core");
@@ -1341,7 +1339,8 @@ fn a_subject_without_an_internal_heading_hides_nothing_else() {
     run(&project, &["generate"], 0);
 }
 
-/// Design, grounding and a custom register that chose the subject shape owe their headings.
+/// Grounding, and a project's own register of subjects, owe a heading inside each subject like
+/// design does.
 #[test]
 fn every_subject_register_owes_internal_headings() {
     let project = Sandbox::new("bare-registers", "core");

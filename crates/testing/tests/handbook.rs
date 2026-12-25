@@ -1,4 +1,5 @@
-//! Exercise edition ownership against two independently edited trees.
+//! The handbook that a project generates from its own sources, also where the index and the working
+//! tree differ.
 mod support;
 use std::fs;
 use support::Sandbox;
@@ -85,8 +86,8 @@ fn invalid_source_blocks_publication_and_retirement() {
     assert!(!repo.path(OLD).exists() && !repo.path(extra).exists() && repo.path(NEW).exists());
 }
 
-/// A replay may recompute the assembled changelog. It cannot replace a historical
-/// edition with today's prose, even if it would now generate different files.
+/// When a rewrite of history generates the files of a commit again, it must not replace the
+/// handbook of an old commit by today's.
 #[test]
 fn historical_editions_are_not_rewritten() {
     let repo = fixture();
@@ -148,14 +149,14 @@ fn navigation_uses_the_published_position_and_staged_destinations() {
     ok(&repo, &["check"]);
 }
 
-/// AGENTS.md follows the goals of the tree it is generated for. A title can link to a
-/// document beside the goals, and that link would lead nowhere from the root.
+/// AGENTS.md lists the goals of the tree it is generated for. A title can link to a document beside
+/// the goals. That link would lead nowhere from the root, so only its text is kept.
 #[test]
 fn the_introduction_lists_the_goals_of_the_selected_tree() {
     let goals = "docs/goals.md";
     let repo = fixture();
     let entry = || fs::read_to_string(repo.path("AGENTS.md")).unwrap();
-    // Written past the sandbox, which would publish the introduction itself.
+    // Not through `Sandbox::write`, which would publish AGENTS.md itself.
     let edit = |text: &str| fs::write(repo.path(goals), text).unwrap();
     edit("# Goals\n");
     ok(&repo, &["generate"]);
@@ -177,7 +178,7 @@ fn the_introduction_lists_the_goals_of_the_selected_tree() {
             && !staged.contains("later-idea"),
         "{staged}"
     );
-    // A goal without its slug would be missing from the list, so nothing is written.
+    // A goal without its id would be missing from the list, so nothing is written.
     let before = entry();
     edit("# Goals\n\n### Unnamed\n");
     let (out, err, code) = repo.run(&["generate"]);

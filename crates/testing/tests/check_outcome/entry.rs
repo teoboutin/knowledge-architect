@@ -1,4 +1,5 @@
-//! Current entry findings, their phase, and independence from index generation.
+//! `check`, `check --fix` and `generate` where AGENTS.md or a page of the handbook is edited, stale
+//! or missing.
 use crate::runner;
 use crate::support::fixtures::{
     changed_lines, commit_all, index_lines, stale_page, tree_bytes, FIX_PAGE, UNRESOLVED_NOTE,
@@ -14,7 +15,7 @@ use knowledge_architect_check::{
 };
 use std::path::{Path, PathBuf};
 
-/// The judgement a run of `check` reached, which every test here expects it to.
+/// The judgement of a run that must reach one.
 fn judged(outcome: &CheckOutcome) -> &Judgement {
     outcome
         .judgement()
@@ -26,7 +27,7 @@ fn check(dir: &Path, mode: CheckMode) -> CheckOutcome {
     runner::check(dir, mode).unwrap_or_else(|e| panic!("check {mode:?} runs: {e}"))
 }
 
-/// Whether `finding` reports the published AGENTS.md as out of date.
+/// Whether `finding` reports AGENTS.md as out of date.
 fn stale_entry(finding: &Finding) -> bool {
     finding.path() == Some(Path::new("AGENTS.md"))
         && matches!(
@@ -38,10 +39,9 @@ fn stale_entry(finding: &Finding) -> bool {
         )
 }
 
-/// The claim, per `design@check@shared-entry`: a project someone can still change is asked to adopt
-/// the handbook, whatever harness it serves, and a commit made before the adoption is not.
-/// Mutation checked: the guard on `compare_entry` in `path@check@src/check/agents.rs` made `if true`
-/// fails the commit, and made `if false` passes the live trees; both caught.
+/// A project that publishes no handbook is asked to adopt it, whatever harness it serves. A commit
+/// made before the adoption is not, since only rewriting history could repair it. See
+/// `design@check@shared-entry`.
 #[test]
 fn adoption_is_asked_of_a_live_tree_and_never_of_a_commit() {
     for harness in ["[]", "[\"claude\"]"] {
@@ -81,13 +81,8 @@ fn adoption_is_asked_of_a_live_tree_and_never_of_a_commit() {
     }
 }
 
-/// The claim: `check --fix` over a tree that stops at phases 1 to 3 writes nothing, the root entry
-/// and a stale generated file included, and its judgement is the stop, per
-/// `design@check@fixes-after-a-full-check`: the fixes are those a full check's findings carry, and a
-/// stopped run carries none. Mutation checked: in `foundation` of
-/// `path@model@src/phases.rs`, the phase-2 stop's `if !findings.is_empty() {` made `if false {`
-/// writes the index; caught. The gate of `fix_then_check` made `if false {`
-/// survives, since no finding of a stopped run carries a fix: it guards no write here.
+/// With a required document missing, the run stops in phase 2 and writes nothing. The stale page
+/// and the edited AGENTS.md stay as they are. See `design@check@fixes-after-a-full-check`.
 #[test]
 fn check_fix_over_a_stopped_tree_writes_nothing() {
     let sandbox = stale_page("fix-before-the-gate");
@@ -112,8 +107,7 @@ fn check_fix_over_a_stopped_tree_writes_nothing() {
     );
 }
 
-/// The claim: an edited root entry is reported first alongside a reference
-/// finding. Stopping at the entry alone would hide the second defect.
+/// An edited AGENTS.md does not hide a broken citation. Both are reported, AGENTS.md first.
 #[test]
 fn a_differing_entry_is_listed_beside_a_reference_finding() {
     let sandbox = Sandbox::new("entry-differs", "minimal");
@@ -138,7 +132,8 @@ fn a_differing_entry_is_listed_beside_a_reference_finding() {
     assert_eq!(reference.path(), Some(Path::new("docs/note.md")));
 }
 
-/// Regeneration repairs the handbook even if its root introduction is damaged.
+/// `generate` writes AGENTS.md and the handbook again after someone edited AGENTS.md. With
+/// `--staged` it changes the index alone.
 #[test]
 fn generation_repairs_the_handbook_and_its_entry() {
     for mode in [IndexMode::Working, IndexMode::Staged] {
@@ -164,11 +159,7 @@ fn generation_repairs_the_handbook_and_its_entry() {
     }
 }
 
-/// The claim: a refused declaration stops fixes in phase 1.
-/// Mutation checked in foundation in model's phases.rs.
-/// `if !complaints.is_empty() {` made `if false {` judges the last phase; caught. The early return
-/// of `fix_then_check` made `if false {` survives, here and in the binary test this one was moved
-/// from: the gate after it stops the run at phase 1 with no fix to apply.
+/// A table that nobody claims stops the run in phase 1, and `--fix` writes nothing then either.
 #[test]
 fn check_fix_over_a_refused_manifest_writes_nothing() {
     let sandbox = Sandbox::new("fix-refused", "minimal");
@@ -188,9 +179,8 @@ fn check_fix_over_a_refused_manifest_writes_nothing() {
     assert_eq!(tree_bytes(&sandbox.dir), before);
 }
 
-/// `check` in `mode` over the project at `dir`, given the checker directories the binary hands
-/// it: those of the libraries this crate links of the ones `klarch` compiles in, which is what
-/// gives the summary its `checker source:` data. The runner gives none.
+/// `check` with the directories of checker source that `klarch` gives it, as far as this crate
+/// links them. The functions of `runner` give none, and the report then names no checker source.
 fn check_with_checker_dirs(dir: &Path, mode: CheckMode) -> CheckOutcome {
     let dirs = [
         knowledge_architect::component_dir(),
@@ -203,8 +193,8 @@ fn check_with_checker_dirs(dir: &Path, mode: CheckMode) -> CheckOutcome {
     commands::check(&manifest, mode, &checker, &mut []).expect("check runs")
 }
 
-/// The claim: a damaged staged entry is reported while the working
-/// copy passes independently and both runs report the same checker sources.
+/// `check --staged` judges AGENTS.md as staged, even if the working copy is right. It also
+/// recognises the checker's own source like `check` does.
 #[test]
 fn check_staged_compares_the_entry_and_names_the_checker_source() {
     let sandbox = Sandbox::new("staged-entry", "dirhome");

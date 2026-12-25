@@ -1,6 +1,6 @@
-//! `check` compares the tools a project builds with the version its manifest pins, per
-//! `design@check@library-versions-compared`. A trial stayed green without the gate `doc`, since the
-//! gates library was older than the checker.
+//! `check` compares the versions of our tools in the lock file with the pin in the manifest, per
+//! `design@check@library-versions-compared`. An older gates library lacks some gates, and nothing
+//! else would say so.
 
 mod support;
 
@@ -9,8 +9,9 @@ use support::Sandbox;
 const PINNED: &str = env!("CARGO_PKG_VERSION");
 const OLD: &str = "0.0.1";
 
-/// A lock file whose tools have the pinned version, but for those named here, which have the old
-/// one.
+/// A lock file with our tools at the pinned version, except those in `old`, which have the old one.
+/// The four suffixes stand again in two tests below. If `check` compares another tool, add it by
+/// hand in all three places.
 fn lock(old: &[&str]) -> String {
     let mut text = "version = 4\n\n[[package]]\nname = \"clap\"\nversion = \"4.5.0\"\n".to_string();
     for name in ["", "-gates", "-mutate", "-testing"] {

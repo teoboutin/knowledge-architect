@@ -1,6 +1,7 @@
-//! The refusal of an extension that cannot prepare a commit's tree for the hook of a rewrite that
-//! changes trees. A file of its own, since `cli::run` reads the history of the repository the
-//! working directory is in, and the test sets the working directory of its process.
+//! An extension that cannot prepare for a commit stops the rewrite that moves it.
+//!
+//! Keep this test alone in its file. It changes the working directory of the process, because
+//! `cli::run` works on the repository it finds there.
 
 mod mocks;
 
@@ -12,7 +13,7 @@ use knowledge_architect::cli::{self, HistoryArgs, HistoryMoveCommitsArgs, Histor
 use knowledge_architect::extension::{DumpRow, Extension, Prepared, Purpose, Resolution, Tree};
 use knowledge_architect::{Manifest, Model};
 
-/// An extension that prepares no tree, with its own reason.
+/// An extension that can never prepare, with its own reason.
 struct NeverPrepares;
 
 impl Extension for NeverPrepares {
@@ -43,8 +44,8 @@ impl Extension for NeverPrepares {
     }
 }
 
-/// Run git in `dir` with a fixed identity, the per-user ignore file pinned away, and the
-/// variables that would point it at another repository removed; its trimmed stdout.
+/// Runs Git in `dir` with a fixed identity, without the user's ignore file and without the
+/// variables that name another repository. Returns what it prints, trimmed.
 fn git(dir: &Path, args: &[&str]) -> String {
     let out = std::process::Command::new("git")
         .args(["-c", "core.excludesFile=/dev/null"])
@@ -74,11 +75,8 @@ fn git(dir: &Path, args: &[&str]) -> String {
         .to_string()
 }
 
-/// The claim (C16, its second half): an extension of the binary that refuses to prepare the tree
-/// of a replayed commit, which the hook prepares with `Purpose::Index`, stops the rewrite, exit 1,
-/// and no ref moves. Mutation checked, in `generated_files_of_commit` of
-/// `path@check@src/commands/history/tree.rs`: the `generated_list(` call's `.map_err(|r| {` arm
-/// made to answer an empty list; caught.
+/// Moving a commit generates its files again, and the extension has to prepare for that. If it
+/// cannot, the run exits with 1 and no ref moves, with `--apply` as well.
 #[test]
 fn an_extension_that_cannot_prepare_a_commit_s_tree_stops_the_rewrite() {
     let scratch =

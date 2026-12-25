@@ -1,19 +1,15 @@
-//! The changelog checks through the binary, over a copy of `core` grown into a project of two
-//! crates: the root's package and the Component `lib`, in lockstep, `[changelog]` declaring the
-//! assembled file at `ALL-CHANGES.md`. The tests of slice 3 of the per-crate changelogs whose state
-//! no committed fixture holds: the opt-in, the parse that stops no phase, the assembled file
-//! missing, stale and written, the writers' refusals, the preamble left unwritten, and what a
-//! changelog crate's files give.
+//! The checks of the changelogs and the writers of the assembled file, run through the binary. The
+//! project is a copy of `core` with two crates of the same version, the root's package and the
+//! component `lib`. Each test needs a state that no committed mock holds.
 
 mod support;
 
 use support::Sandbox;
 
-/// The table this project declares.
+/// The `[changelog]` table of this project.
 const TABLE: &str = "\n[changelog]\nassembled = \"ALL-CHANGES.md\"\ncategories = [\"Migration\", \"New features\"]\n";
 
-/// The preamble of the crate `package`, where the assembled file is named, as the manifest above
-/// determines it.
+/// The preamble that [`TABLE`] and the two crates prescribe for `package`.
 fn preamble(package: &str) -> String {
     format!(
         "# Changelog of {package}\n\nThis file holds the entries of this crate only. The changelog \
@@ -30,8 +26,8 @@ fn changelog(package: &str, body: &str) -> String {
 const ROOT_BODY: &str = "## Next release\n\n- Migration, minor: the root moves.\n\n## 0.1.0\n\n- New features, minor: the root's first.\n";
 const LIB_BODY: &str = "## Next release\n\n- New features, patch: the library adds\n  over two lines.\n\n## 0.1.0\n\n- Migration, minor: the library's first.\n";
 
-/// The project of two crates, its manifest declaring `table`, staged, its register indexes written
-/// and staged. The assembled file is not written.
+/// The project of two crates, with `table` in its manifest, staged. Its assembled file is not
+/// written.
 fn project(tag: &str, table: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "core");
     let manifest =
@@ -69,7 +65,7 @@ fn project(tag: &str, table: &str) -> Sandbox {
     sandbox
 }
 
-/// The project with its assembled file written by `index`, staged, which `check` passes.
+/// The project with its assembled file written by `generate` and staged. `check` passes over it.
 fn current(tag: &str) -> Sandbox {
     let sandbox = project(tag, TABLE);
     let (out, err, code) = sandbox.run(&["generate"]);
@@ -84,10 +80,9 @@ fn read(sandbox: &Sandbox, rel: &str) -> String {
     std::fs::read_to_string(sandbox.path(rel)).expect("a file of the project")
 }
 
-/// The claim: a project with published crates, each `CHANGELOG.md` of another shape,
-/// that declares no `[changelog]`, yields no changelog finding, names no such check, and has no file
-/// assembled. Mutation checked, caught: in `run` of `path@check@src/check/mod.rs`,
-/// `.filter(|c| *c != "changelog" || manifest.changelog().is_some())` made `.filter(|_| true)`.
+/// A project that publishes crates and keeps changelogs of another shape, without a `[changelog]`
+/// table, hears nothing of these checks and gets no assembled file. See
+/// `design@check@changelog-opt-in`.
 #[test]
 fn a_project_that_declares_no_changelog_is_asked_nothing() {
     let sandbox = project("changelog-opt-in", "");
@@ -108,11 +103,8 @@ fn a_project_that_declares_no_changelog_is_asked_nothing() {
     assert_eq!(read(&sandbox, "CHANGELOG.md"), other);
 }
 
-/// The claim: with two changelog crates, a missing assembled file and a stale one are
-/// each a finding, and `check --fix` writes it in the layout of the assembled file. Mutation
-/// checked, caught: in `check` of `path@check@src/check/generated.rs`,
-/// `crate::model::changelog::assembled_file(manifest, model)` made
-/// `None::<(std::path::PathBuf, String)>`, so the assembled file is compared with nothing.
+/// A missing assembled file and a stale one are both findings. `check --fix` writes the file, which
+/// is tried here on the missing one.
 #[test]
 fn a_missing_or_stale_assembled_file_is_a_finding_and_check_fix_writes_it() {
     let sandbox = project("changelog-assembled", TABLE);
@@ -155,9 +147,8 @@ fn a_missing_or_stale_assembled_file_is_a_finding_and_check_fix_writes_it() {
     );
 }
 
-/// The claim: with one changelog crate, nothing is assembled, whatever the
-/// key, and its preamble names no assembled file. Mutation checked, caught: in
-/// `Crates::assembled`, `(self.crates.len() >= 2)` made `(self.crates.len() >= 1)`.
+/// With one changelog crate nothing is assembled, though the table names a path. See
+/// `design@model@assembled-changelog-from-two-crates`.
 #[test]
 fn with_one_changelog_crate_nothing_is_assembled() {
     let sandbox = project(
@@ -179,12 +170,8 @@ fn with_one_changelog_crate_nothing_is_assembled() {
     assert!(!sandbox.path("ALL-CHANGES.md").exists(), "{out}");
 }
 
-/// The claim: a changelog holding a misspelt category and a line of no grammar stops no
-/// phase, so `id` answers over it, and the last phase reports each line. Mutations
-/// checked, each caught: in `check` of `path@model@src/tree.rs`, phase 2, a finding pushed for each
-/// unread line of each changelog crate's file, after `declarations(&mut out, model, manifest, inputs);`;
-/// and in `grammar` of `path@check@src/check/changelog/mod.rs`, `for unread in &log.unread {` made
-/// `for unread in log.unread.iter().take(0) {`, and its repair, `Unread::REPAIR`, made `""`.
+/// A misspelt category or a line that is no entry must not stop the run early, which would hide the
+/// other findings of the last phase. That phase reports each line, and `id` still answers.
 #[test]
 fn a_malformed_changelog_stops_no_phase() {
     let sandbox = current("changelog-malformed");
@@ -216,20 +203,15 @@ fn a_malformed_changelog_stops_no_phase() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim, the writers' refusals, first half: each writer refuses to write the assembled file
-/// over a file at its path, in the tree it writes, that lacks the generated header, and writes no
-/// byte of any generated file; and the check's finding on that file names the repair the writers
-/// accept, moving the file away, for each tree it judges. Mutations checked, each caught: in
-/// `refusal` of `path@model@src/changelogs/refusal.rs`,
-/// `|| committed.is_some_and(|text| hand_written(text))` made `|| false`; and in `check` of
-/// `path@check@src/check/generated.rs`, `let action = if hand_written {` made
-/// `let action = if false {`.
+/// A file at the assembled path without the generated header is taken for somebody's own, per
+/// `design@model@assembled-file-not-overwritten`. No writer replaces it or writes anything else,
+/// and the finding says to move it away, which the writers then accept.
 #[test]
 fn every_writer_refuses_over_a_file_without_the_generated_header() {
     let sandbox = current("changelog-hand-written");
     let hand = "# Changes written by hand\n";
     sandbox.write("ALL-CHANGES.md", hand);
-    // The refusal also leaves a local legacy listing alone.
+    // The refusal also leaves an old listing alone, one that nothing generates any more.
     let index = "lib/docs/open-issues/index.md";
     let stale = "stale\n".to_string();
     sandbox.write(index, &stale);
@@ -249,7 +231,7 @@ fn every_writer_refuses_over_a_file_without_the_generated_header() {
         assert_eq!(read(&sandbox, "ALL-CHANGES.md"), hand, "{args:?}");
         assert_eq!(read(&sandbox, index), stale, "{args:?}");
     }
-    // Nothing was staged either: the index holds the bytes written by hand.
+    // Nothing was staged either. The index holds the bytes written by hand.
     let staged = sandbox
         .git_command(&["show", ":ALL-CHANGES.md"])
         .output()
@@ -270,12 +252,9 @@ fn every_writer_refuses_over_a_file_without_the_generated_header() {
     }
 }
 
-/// The claim, the writers' refusals, second half: each writer refuses while a changelog holds an
-/// unread line, or an entry whose category the manifest does not declare, naming the line, and
-/// writes no byte. Mutations checked, each caught: in `omitted` of
-/// `path@model@src/changelogs/render.rs`, `if let Some(unread) = log.unread.first() {` made
-/// `if let Some(unread) = log.unread.first().filter(|_| false) {`; and
-/// `.find(|e| place(table, component, section.heading, e).is_none())` made `.find(|_| false)`.
+/// The assembled file has no room for a line that is no entry, or for an entry of a category the
+/// manifest does not declare. Every writer refuses and names the line, or a reader of the assembled
+/// file would miss it.
 #[test]
 fn every_writer_refuses_while_a_line_would_be_omitted() {
     for (tag, body, line) in [
@@ -314,12 +293,9 @@ fn every_writer_refuses_while_a_line_would_be_omitted() {
     }
 }
 
-/// The claim: each writer refuses while a changelog's preamble holds a line the preamble the
-/// manifest determines lacks, naming the line and its repair, and writes no byte, since the
-/// assembled file would omit it: the entries under a misspelled `## Next Release`, which the
-/// parse leaves in the preamble, and a paragraph above the first version heading. Mutation
-/// checked: in `omitted` of `path@model@src/changelogs/render.rs`,
-/// `.position(|line| !known.contains(&line.trim_end()))` made `.position(|_| false)`; caught.
+/// `## Next Release` with a capital R is no version heading, so its entries count as part of the
+/// preamble. The assembled file would lose them, like any other extra line above the first heading.
+/// Every writer refuses.
 #[test]
 fn every_writer_refuses_while_the_preamble_holds_a_line_the_manifest_s_lacks() {
     for (tag, text, line) in [
@@ -373,10 +349,8 @@ fn every_writer_refuses_while_the_preamble_holds_a_line_the_manifest_s_lacks() {
     }
 }
 
-/// The claim: each writer refuses while a `[walk]` row keeps out a changelog the tree holds, naming
-/// the row, and writes no byte, since the assembled file would omit that crate's entries.
-/// Mutation checked, caught: in `generated_list` of `path@check@src/commands/history/tree.rs`, the
-/// argument `inputs.present,` of `refusal` made `&Default::default(),`.
+/// If a `[walk]` row keeps a changelog out, the assembled file would lack all entries of that
+/// crate. Every writer refuses and names the row.
 #[test]
 fn every_writer_refuses_while_a_changelog_is_kept_out() {
     let sandbox = current("changelog-refuse-kept-out");
@@ -402,15 +376,8 @@ fn every_writer_refuses_while_a_changelog_is_kept_out() {
     }
 }
 
-/// The claim: a preamble that differs, by lacking lines of the expected one, is a finding whose
-/// repair gives the expected text whole, and `check --fix` writes no byte of the crate's changelog
-/// and does not refuse, since the assembled file omits nothing. Mutations checked, each caught: in
-/// `check` of `path@check@src/check/changelog/mod.rs`,
-/// `expected_preamble(table, &crate_.package, assembled)` made
-/// `expected_preamble(table, &crate_.package, None)`, so the repair gives another text; and in
-/// `omitted` of `path@model@src/changelogs/render.rs`,
-/// `.position(|line| !known.contains(&line.trim_end()))` made
-/// `.position(|_| log.preamble != expected)`, so any preamble that differs refuses.
+/// Lines missing from a preamble cost the assembled file nothing, so `check --fix` does not refuse.
+/// It leaves the changelog alone, and the finding gives the expected preamble whole.
 #[test]
 fn a_preamble_that_differs_is_a_finding_check_fix_does_not_repair() {
     let sandbox = current("changelog-preamble");
@@ -433,12 +400,8 @@ fn a_preamble_that_differs_is_a_finding_check_fix_does_not_repair() {
     assert_eq!(read(&sandbox, "lib/CHANGELOG.md"), edited);
 }
 
-/// The claim: a changelog crate whose `CHANGELOG.md` a `[walk]` row keeps out is a
-/// finding naming the row, never one that reports it missing; one whose `CHANGELOG.md` is not
-/// there is reported missing. Mutation checked, caught: in `check` of
-/// `path@check@src/check/changelog/mod.rs`, `.filter(|_| inputs.present.contains(&rel))` made
-/// `.filter(|_| false)`, so the file kept out is reported missing; and the finding's repair,
-/// `KEPT_OUT_CHANGELOG_REPAIR`, made `""`.
+/// A changelog that a `[walk]` row keeps out is there, so the finding names the row. Only one that
+/// is not there is reported missing.
 #[test]
 fn a_changelog_a_walk_row_keeps_out_is_named_by_the_row() {
     let sandbox = current("changelog-kept-out");
@@ -471,12 +434,8 @@ fn a_changelog_a_walk_row_keeps_out_is_named_by_the_row() {
     );
 }
 
-/// The claim: a changelog crate whose `Cargo.toml` `cargo-reader` refuses
-/// is a finding carrying its reason, of the last phase, so `id` answers over it. Mutation checked,
-/// caught: in `read` of `path@model@src/changelogs/crates.rs`,
-/// `out.trouble.push(unreadable(e.to_string()));` made `let _ = e;`. The finding's repair is the
-/// writers' with the clause the check alone adds; mutation checked, caught: in `trouble` of
-/// `path@check@src/check/changelog/mod.rs`, the format string made `"{}"`.
+/// A `Cargo.toml` that cannot be used is a finding of the last phase with the reason, so `id` still
+/// answers. The finding also says that the crate counts as no changelog crate until then.
 #[test]
 fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
     let sandbox = current("changelog-refused-cargo");
@@ -499,13 +458,9 @@ fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: where the staged tree holds a line the assembled file would omit and the working tree
-/// has repaired it, `check --fix` refuses only where it would write a generated file, and then
-/// names staging the working copy as a repair; with nothing to write, it runs the check, which
-/// passes. Mutations checked, each caught: in `fix_then_check` of
-/// `path@check@src/commands/mod.rs`, `if staged_differs && !written_here.is_empty() {` made
-/// `if staged_differs {`; and the refusal's last line,
-/// `→ where the working tree already holds the repair: stage it, and run`, made `→`.
+/// The index holds a line that the assembled file would omit, and the working tree has repaired it.
+/// `check --fix` refuses only if it has a generated file to write, and then says that staging the
+/// repair is a way out.
 #[test]
 fn check_fix_over_a_staged_defect_the_working_tree_repaired() {
     let sandbox = current("changelog-fix-staged-defect");

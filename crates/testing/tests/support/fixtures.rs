@@ -1,14 +1,13 @@
-//! The fixtures the tests of the checker's commands share, in `binary.rs` and in
-//! `check_outcome.rs`: a throwaway repository with its history, the small projects written into
-//! it, and the readers of a tree's bytes and of git's index.
+//! Fixtures for the tests of the checker's commands: a throwaway repository with its history, small
+//! projects to write into it, and functions that read the files of a tree and git's index.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use super::{pinned, run_in, Sandbox};
 
-/// One git command in `dir`, with the variables that would point it elsewhere removed: a suite run
-/// from a commit hook inherits them, and would otherwise write into the outer repository.
+/// Runs git in `dir`, without the variables that would point it elsewhere. A suite run from a
+/// commit hook inherits them, and git would write into the outer repository.
 pub fn git(dir: &Path, args: &[&str]) {
     let status = Command::new("git")
         .args(args)
@@ -21,18 +20,15 @@ pub fn git(dir: &Path, args: &[&str]) {
     assert!(status.success(), "git {args:?}");
 }
 
-/// A reference to a decision no home defines, for a document to carry.
+/// A document that cites a design subject nobody defined.
 pub const DANGLING: &str =
     "# Another mock document\n\nIt points at `design@minimal@no-such-thing`.\n";
 
-/// A throwaway repository holding a project the checks find nothing wrong with.
+/// A throwaway repository, for a project in which the checks find nothing.
 ///
-/// **The mock projects under `path@testing@tests/projects/` are not used here.** A commit whose
-/// tree fails fails the range, and `dirhome` is the mock over which every family
-/// runs and finds nothing — so a copy of it could serve as a base. The project below is written out anyway, because each test
-/// below states the exact findings its commits carry, and a mock's contents are shared with
-/// every other test over it: a document added here for one commit's sake would move another
-/// test's counts.
+/// Its tests state the exact findings of their commits. So the project is written here and not
+/// copied from a mock. Other tests share the mocks, and a document added there for one commit would
+/// change what those tests find.
 pub struct History {
     /// The project's own directory, which is where every command is run.
     pub dir: PathBuf,
@@ -46,11 +42,8 @@ impl History {
         Self::at(tag, "")
     }
 
-    /// The same, with the project `under` a subdirectory of its repository.
-    ///
-    /// A project vendored that way is what the manifest's `find` already supports, and every
-    /// git question the per-commit read asks has to be answered project-relative rather than
-    /// repository-relative.
+    /// The same, with the project in the directory `under` of its repository. A command that reads
+    /// commits then has to translate between the paths of the project and those of the repository.
     pub fn at(tag: &str, under: &str) -> Self {
         let repo =
             tempfile::TempDir::with_prefix(format!("klarch-{tag}-")).expect("a scratch directory");
@@ -62,15 +55,13 @@ impl History {
         std::fs::create_dir_all(&dir).expect("a temporary directory");
         let history = History { dir, repo };
         history.git(&["init", "-q"]);
-        // An identity in the repository's own configuration, not the machine's: a fixture
-        // that read the developer's would fail wherever none is set, which is every runner.
+        // The identity is the repository's own, since a CI runner has none.
         history.git(&["config", "user.name", "fixture"]);
         history.git(&["config", "user.email", "fixture@example.invalid"]);
         history
     }
 
-    /// One git command at the REPOSITORY root, which is where `init`, `add` and `commit`
-    /// belong: `add -A` run inside a subdirectory stages that subdirectory alone.
+    /// Runs git at the root of the repository, which is not `dir` for a project in a subdirectory.
     pub fn git(&self, args: &[&str]) {
         let out = Command::new("git")
             .args(args)
@@ -93,7 +84,7 @@ impl History {
         }
     }
 
-    /// The same, for bytes that are not text: a blob the walk reads as a document.
+    /// The same for bytes that are not text.
     pub fn write_bytes(&self, rel: &str, bytes: &[u8]) {
         let path = self.dir.join(rel);
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("the parent directory");
@@ -108,28 +99,21 @@ impl History {
         run_in(&self.dir, args)
     }
 
-    /// Regenerate the indexes, stage everything, and commit with this message.
+    /// Stages everything, runs `generate` and commits with this message. Returns the short id.
     ///
-    /// The indexes are regenerated first because the `generated` family compares their text: a
-    /// commit that adds or deletes a register entry and leaves the index alone has a tree
-    /// that fails, and every such commit would fail the range for its tree rather than for
-    /// what the test planted.
+    /// `check` compares the generated files with their sources. A commit that changed a goal and
+    /// left AGENTS.md alone would fail for that, and not for what the test planted.
     pub fn commit(&self, message: &str) -> String {
-        // **Staged, then regenerated, then staged again.** The walk is git's listing, so a
-        // deleted file the index still holds is walked and its register entry still counted:
-        // regenerating before the deletion is staged writes the listing the tree no longer
-        // has. A tree whose manifest this tool refuses to load regenerates no index, and neither
-        // does a tree that stops at phase 2, such as one holding a symlink; tests commit both
-        // shapes on purpose, so the run's own code is not asserted.
+        // Stage before `generate` too. It reads git's listing, where a deleted file stays until
+        // then. Some tests commit a manifest that does not load or a tree that stops at phase 2.
+        // `generate` refuses both, so its exit code is not asserted.
         self.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
         self.run(&["generate"]);
         self.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
         let file = self.repo.path().join("message.txt");
         std::fs::write(&file, message).expect("a message file");
         let path = file.to_string_lossy().into_owned();
-        // `--allow-empty`, because a test commits a message over a tree it did not change:
-        // the subject here is the message, and a tree edit per commit would be noise the
-        // reader has to discount.
+        // A test of a message may change no file.
         self.git(&[
             "commit",
             "-q",
@@ -148,8 +132,7 @@ impl History {
     }
 }
 
-/// A working document's `README.md`: its title and one paragraph. A working document owes no
-/// section, so nothing else is written.
+/// The README.md of a working document, with a title and one paragraph. It needs no section.
 pub fn work_document(title: &str, intro: &str) -> String {
     format!("# {title}\n\n{intro}\n")
 }
@@ -160,10 +143,10 @@ pub fn item_document(title: &str, slug: &str) -> String {
     format!("# {title} `##{slug}`\n\nOne document of its plan.\n")
 }
 
-/// Everything a project owes, written out, with one design subject and one issue entry.
+/// A project that passes, with one design subject and one issue.
 ///
-/// `unloadable` writes a `[project]` key the grammar does not know, so the manifest does not
-/// load and the commit fails the range.
+/// `unloadable` adds an unknown key to the manifest. It then does not load, and the commit fails
+/// the range.
 pub fn tiny_project(history: &History, unloadable: bool) {
     let rule = "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\n";
     history.write(".gitignore", rule);
@@ -227,9 +210,8 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     );
 }
 
-/// `tiny_project`, with `[commits] refuse-branch-shas = true` in its manifest, and
-/// `[project] base = "base"`, the option's base, a ref the test creates where a run reads it
-/// rather than a `--base`.
+/// `tiny_project` with `[commits] refuse-branch-shas = true` and `[project] base = "base"`. If a
+/// run takes its base from the manifest, the test has to create the ref `base` first.
 pub fn tiny_project_refusing_branch_shas(history: &History) {
     tiny_project(history, false);
     let manifest = history.dir.join("knowledge-architect.toml");
@@ -248,16 +230,15 @@ pub fn tiny_project_refusing_branch_shas(history: &History) {
     .expect("the manifest is rewritten");
 }
 
-/// The case of an ignore refusal over a span that its own tree holds, as its repair names it.
+/// How the repair for an ignored path begins if the citation can be right in a tree that holds the
+/// path.
 pub const CORRECT_SPAN_REPAIR: &str = "where a tree the span is judged in holds the path git's \
      reason names, the span is correct, and git, which answers about the working tree alone, \
      refuses it because the working tree holds a symbolic link or a submodule in its place";
 
-/// The working document `a-milestone` of a `tiny_project_refusing_branch_shas`, under `history`'s
-/// project, with a nested document `<name>/README.md` for each of `names`, its title naming the
-/// item
-/// `<name>`. Its README.md links none of them, so a document moved under `material/` leaves no
-/// link dangling.
+/// A `tiny_project_refusing_branch_shas` with the working document `a-milestone`. For each of
+/// `names` it holds a document `<name>/README.md` whose title names the item `<name>`. Its own
+/// README.md links none of them, so a test can move one under `material/` without breaking a link.
 pub fn plan_with_documents(history: &History, names: &[&str]) {
     let m = "docs/work/a-milestone";
     tiny_project_refusing_branch_shas(history);
@@ -324,10 +305,9 @@ pub const FIX_INTRODUCTION: &str = ".knowledge-architect/handbook-src/introducti
 /// The generated root entry, a second generated file whose source is independent of the page's.
 pub const FIX_ENTRY: &str = "AGENTS.md";
 
-/// A copy of `minimal` whose handbook has one project method, its generated files
-/// written by `generate` and staged, so the tree passes. Register indexes are no longer
-/// generated, so the handbook supplies several generated files whose sources can be edited
-/// apart: `FIX_SOURCE` for `FIX_PAGE` and `FIX_INTRODUCTION` for `FIX_ENTRY`.
+/// A copy of `minimal` whose handbook has one project method, generated and staged, so that it
+/// passes. Two of its generated files have sources that can be edited apart: `FIX_PAGE` comes from
+/// `FIX_SOURCE` and `FIX_ENTRY` from `FIX_INTRODUCTION`.
 pub fn handbook_project(tag: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "minimal");
     sandbox.write(".knowledge-architect/handbook-src/project.md", "");
@@ -357,9 +337,9 @@ pub fn stale_page(tag: &str) -> Sandbox {
 /// A note citing what no entry defines, so a tree has a finding of the reference check.
 pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.\n";
 
-/// A historical Claude installation. Freeze only the definitions these histories cite.
-/// In particular the review heading must be present even if today's guidance shares
-/// no wording or headings with the historical one.
+/// A project as an installer for Claude Code left it before the handbook. The files under .claude/
+/// are written here with only the definitions that these histories cite, so that they do not follow
+/// a change in today's methods.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
     // Generate the collected pages before adding legacy-only section definitions.
@@ -460,9 +440,9 @@ pub const WORKING_ENTRY: &str =
 const GAME_LOCATION: &str = "[locations.gdd]\ndescription = \"Test gdd records\"\n\
     path = \"game-design\"\nregisters = [\"game-design\"]\n\n";
 
-/// The manifest of a project that declares an `opt-in` subject register at a location's own path,
-/// per `design@model@home-at-the-carrier-path`: the layout a game project keeps its game design
-/// in, one area per directory.
+/// The manifest of a project that keeps its game design at a location, as a subject register in the
+/// location's own directory, with one directory for each area. See
+/// `design@model@home-at-the-carrier-path`.
 pub const GAME_MANIFEST: &str =
     "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = []\n\n\
@@ -510,8 +490,8 @@ pub const GAME_FILES: [(&str, &str); 7] = [
     ),
 ];
 
-/// The same game design attached to the root Component, at its docs/game-design/, with no location:
-/// a copy of the `core` mock, staged.
+/// The same game design in the root component, under docs/game-design/ and without a location: a
+/// copy of the `core` mock, staged.
 pub fn attached_game_sandbox(tag: &str) -> Sandbox {
     let manifest = GAME_MANIFEST.replace(GAME_LOCATION, "").replace(
         "dir = \".\"\n",
@@ -542,7 +522,7 @@ pub fn attached_game_sandbox(tag: &str) -> Sandbox {
     Sandbox::seeded(tag, "core", &seeded)
 }
 
-/// A copy of the `core` mock holding that game design, its indexes generated, staged.
+/// A copy of the `core` mock holding that game design, with its files generated, staged.
 pub fn game_sandbox(tag: &str) -> Sandbox {
     let sandbox = Sandbox::seeded(tag, "core", &GAME_FILES);
     let (stdout, stderr, code) = sandbox.run(&["generate"]);

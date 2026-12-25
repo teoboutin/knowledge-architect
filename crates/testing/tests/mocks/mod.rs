@@ -1,8 +1,7 @@
 //! Copies of the mock projects under `path@testing@tests/projects/`, each with its handbook.
 //!
-//! A mock declares the handbook and holds its sources. The pages are absent, since every edit of
-//! a method would change them in each mock, so a copy publishes them and the sources alone do not
-//! pass `check`.
+//! A mock holds the sources of its handbook and not the pages, since every edit of a method would
+//! change them in each mock. So a mock itself does not pass `check`. Judge a copy.
 
 // Each test file that includes this module uses what it needs of it.
 #![allow(dead_code)]

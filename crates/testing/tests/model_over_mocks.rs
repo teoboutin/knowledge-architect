@@ -1,15 +1,9 @@
-//! `model` driven through its public API over whole projects, not over strings.
+//! The library `model`, run over whole mock projects from `path@testing@tests/projects/`. A fixture
+//! in a string cannot show the walk, the exclusions or a layout unlike this repository's.
 //!
-//! A mock project under `path@testing@tests/projects/` is a complete project: it carries its
-//! own `knowledge-architect.toml` and its own documents, and it declares no table but the built-in ones.
-//! That is what makes these tests worth more than the in-memory ones: a fixture written as a
-//! string cannot exercise the walk, the exclusions, or a layout different from this repository's.
-//!
-//! These tests build their models under this repository's own worktree, so git answers about
-//! the mock's files out of this repository's own listing, which is
-//! `--cached --others --exclude-standard`: a new fixture file is in it whether or not it is
-//! staged, an ignore rule is what takes one out, and a deletion has to be staged or the path
-//! stays in the listing with no bytes behind it.
+//! Most models here are built inside this repository, so git answers from our own listing, which is
+//! `--cached --others --exclude-standard`. A new fixture file is in it before it is staged, unless
+//! an ignore rule covers it. Stage a deletion, or the path stays in the listing without a file.
 
 mod links;
 
@@ -71,9 +65,8 @@ fn the_walk_obeys_the_project_that_declares_it() {
     );
 }
 
-/// The walk holds every authored markdown document of a working document, nested ones included, and
-/// leaves out the former index of working documents and every file of a working document's
-/// material/, markdown or Rust among them.
+/// The walk holds every markdown file of a working document, nested ones included, and nothing
+/// under its material/.
 #[test]
 fn the_plans_index_and_material_are_outside_the_walk() {
     let names = walked(&model("dirhome"));
@@ -97,14 +90,10 @@ fn the_plans_index_and_material_are_outside_the_walk() {
     );
 }
 
-/// A former register index, which a project may still hold, leaves the walk because the
-/// tool derives its reserved path from the register instances, and no manifest row names one;
-/// and it is no longer a path the tool generates.
-///
-/// Both halves matter. Inside the walk, the rows of a listing would be read as this project's
-/// own claims, or as an entry with no title; inside the inverse assertion of `uncovered`, they
-/// would be reported as a file no checker reads. The mock declares one `skip-files` row and it
-/// names neither index.
+/// A project may still hold the register indexes that earlier versions generated. The walk leaves
+/// them out by itself, since their rows would read as the project's own claims. They are not
+/// reported as files that no checker reads, and `generate` does not write them. The mock's
+/// `skip-files` names none of them.
 #[test]
 fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
     let sandbox = support::Sandbox::new("former-index", "minimal");
@@ -156,10 +145,9 @@ fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
     }
 }
 
-/// A working document's material stays in the listing, so a link into it resolves, and out of the walk, so it
-/// defines nothing and nothing in it is reported. Several of these files hold a citation of
-/// nothing or a second definition. Each is named here, since a file that went missing would raise
-/// nothing either.
+/// The material of a working document stays in the listing, so a link into it resolves. It is out
+/// of the walk, so nothing in it is reported. Many of these files cite what does not exist. The
+/// test names each one, because a missing file would raise nothing either.
 #[test]
 fn a_plan_s_material_is_present_and_unwalked() {
     let manifest = mock("dirhome");
@@ -204,8 +192,7 @@ fn a_plan_s_material_is_present_and_unwalked() {
 #[test]
 fn each_of_the_three_exclusion_kinds_removes_its_file() {
     let names = walked(&model("minimal"));
-    // A directory name, a path, and a filename — one document each, and each planted with a
-    // slug definition that would collide if it were walked.
+    // A directory name, a path and a file name. The mock holds one file for each.
     assert!(!names.iter().any(|n| n.starts_with("build/")), "skip-dirs");
     assert!(!names.iter().any(|n| n.starts_with("vendor/")), "exclude");
     assert!(
@@ -216,8 +203,8 @@ fn each_of_the_three_exclusion_kinds_removes_its_file() {
 
 #[test]
 fn a_suffix_the_tool_cannot_parse_is_not_walked() {
-    // The walk is markdown and Rust, compiled in rather than declared, so the mock's own TOML
-    // manifest and its rules text are both outside it whatever the manifest says.
+    // The walk reads markdown and Rust, and no manifest key adds a kind of file. The mock has TOML
+    // files to show it. It has none of the other two kinds, so their assertions cannot fail today.
     let names = walked(&model("minimal"));
     assert!(!names.iter().any(|n| n.ends_with(".txt")));
     assert!(!names.iter().any(|n| n.ends_with(".tsv")));
@@ -226,8 +213,8 @@ fn a_suffix_the_tool_cannot_parse_is_not_walked() {
 
 #[test]
 fn the_survey_records_which_paths_are_directories() {
-    // The kind is a fact of the listing rather than an inference from entries beneath a
-    // path, which could not tell an empty directory from a file.
+    // Guessing which paths are directories from the entries below them would take an empty one for
+    // a file.
     let manifest = mock("minimal");
     let model = Model::build(&manifest, &[]).expect("a model");
     let survey = km::listing::survey(&manifest, &model).expect("a survey");
@@ -239,8 +226,8 @@ fn the_survey_records_which_paths_are_directories() {
 
 #[test]
 fn a_location_outside_every_component_is_read_by_the_listings() {
-    // What a location is for: a directory carrying a subset of the registers and nothing else
-    // a component carries. Undeclared, this entry is in no listing and nobody finds it.
+    // A location carries some registers outside every component. If it were not declared, this
+    // issue would be in no listing.
     use km::declared::ISSUE_REGISTER;
     use km::table::{Anchors, Entities, Kind};
 
@@ -251,8 +238,8 @@ fn a_location_outside_every_component_is_read_by_the_listings() {
     let rows = km::table::records(&model, &anchors, &entities, &Kind::new(ISSUE_REGISTER));
     let here: Vec<_> = rows.iter().filter(|r| r.anchor == "notes").collect();
     assert_eq!(here.len(), 1, "{rows:#?}");
-    // The kind comes out of the entry's own frontmatter, which is what the register declares,
-    // and the anchor is the location rather than the component above it.
+    // The kind is the one in the entry's frontmatter. The anchor is the location, and not the
+    // component above it.
     assert_eq!(here[0].metadata.as_deref(), Some("observation"));
     assert_eq!(here[0].title, "The notes are not a component");
     assert_eq!(here[0].id, "the-notes-are-not-a-component");
@@ -260,15 +247,14 @@ fn a_location_outside_every_component_is_read_by_the_listings() {
         here[0].site.file,
         PathBuf::from("notes/open-issues/the-notes-are-not-a-component.md")
     );
-    // The component's own instance is a second anchor, so the two are not one listing.
+    // The component has issues of its own, under its own anchor.
     assert!(rows.iter().any(|r| r.anchor == "minimal"), "{rows:#?}");
 }
 
 #[test]
 fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file() {
-    // The fenced block in that document holds a heading-shaped definition of each form and a
-    // placeholder reference, which is what a document explaining the convention holds. None is an
-    // observation; the real definitions and pointers elsewhere in the project are.
+    // docs/design/recorded.md holds a fenced block with a definition of each form and a placeholder
+    // reference, as a document that explains the notation would. None of them counts.
     use km::table::{Anchors, Entities, Kind};
 
     let manifest = mock("minimal");
@@ -320,7 +306,8 @@ fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file(
     );
 }
 
-/// An observation carries the line of the file it sits on, its kind and what it names.
+/// Each observation has the number of its line in the file. A finding would lead to the wrong place
+/// otherwise.
 #[test]
 fn observations_come_out_of_a_real_walk_with_real_line_numbers() {
     let model = model("minimal");
@@ -364,9 +351,9 @@ fn observations_come_out_of_a_real_walk_with_real_line_numbers() {
     span("code/lib.rs", 1, "design@minimal@mock-anchor");
 }
 
-/// The claim: a premise belongs to the nearest enclosing declaration, the subject above its
-/// embedded principle and the principle inside it, and carries the explanation written with it. A
-/// subject and a declaration it holds may rely on each other.
+/// A premise belongs to the nearest declaration around it. That is the subject, or the principle or
+/// assumption inside it. It carries the explanation written below it. A subject and a declaration
+/// that it holds may rely on each other.
 #[test]
 fn a_premise_belongs_to_the_declaration_that_holds_it() {
     use km::table::{Anchors, Entities};
@@ -413,8 +400,8 @@ fn a_premise_belongs_to_the_declaration_that_holds_it() {
     );
 }
 
-/// The claim: an area divided further is read through the map of each level, and each area is
-/// named by its whole path.
+/// An area that is divided further is found through the map of each level, and named by its whole
+/// path.
 #[test]
 fn a_nested_area_is_named_by_its_whole_path() {
     use km::table::{Anchors, Entities, Kind};
@@ -476,8 +463,8 @@ mod unsound {
         }
     }
 
-    /// The findings of phase 2 over the project, which is where its run stops, each as its
-    /// source and its kind; a finding of another family fails the test.
+    /// The findings of phase 2, where a run over this project stops, each as its source and its
+    /// kind. Panics at a finding of another family.
     fn phase_two() -> Vec<(Option<Source>, TreeFinding)> {
         let manifest = mock("unsound");
         let model = Model::build(&manifest, &[]).expect("a model");
@@ -499,8 +486,7 @@ mod unsound {
             .collect()
     }
 
-    /// The stop holds the order a run prints: phase 2 is one family, `tree`, whose findings are
-    /// put in the order of their source, the file's path, then the line.
+    /// The findings of phase 2 come in the order of their path and then of their line.
     #[test]
     fn the_stop_keeps_phase_two_s_order() {
         let found = phase_two();
@@ -528,8 +514,8 @@ mod unsound {
         assert_eq!(first_files, want, "{found:#?}");
     }
 
-    /// The findings of the entity table, phase 3, over the project.
-    /// The definition findings of `unsound`, each with its source.
+    /// The definition findings of phase 3, each with its source. They are read from the entity
+    /// table, since a run over this project stops before it.
     fn phase_three() -> Vec<(Option<Source>, EntityFinding)> {
         let manifest = mock("unsound");
         let model = Model::build(&manifest, &[]).expect("a model");
@@ -573,18 +559,17 @@ mod unsound {
         }
     }
 
-    /// Every assertion of phase 2 has its planted defect in the mock, each one finding of its
-    /// kind at its place, and nothing else is reported.
+    /// Every defect that the mock plants for phase 2 is reported at its place, and nothing else is.
+    /// Phase 2 has more kinds of finding than the mock plants, and those need tests of their own.
     #[test]
     fn every_phase_two_assertion_has_a_planted_defect_and_nothing_else_is_reported() {
         let p = |path: &str| PathBuf::from(path);
         let s = |text: &str| text.to_string();
         let in_plans = |path: &str| TreeFinding::StrayInEntries { path: p(path) };
         let want: Vec<(Option<Source>, TreeFinding)> = vec![
-            // A location carries the registers it declares and nothing else, so a missing
-            // heading home is a finding against the location. Its issue directory is absent
-            // too, which is no finding: a file register holding no entry needs no directory. Its
-            // missing design map is phase 3's, read with the subjects.
+            // The location lacks the home of its heading register. Its missing issue directory is
+            // no finding, since a file register without entries needs none. Its missing design map
+            // is found in phase 3.
             (
                 file("agent-config/decisions.md"),
                 TreeFinding::NoHeadingHome {
@@ -602,12 +587,10 @@ mod unsound {
                     dir: p("docs/open-issues"),
                 },
             ),
-            // The layout of docs/work/, each phase 2 because its working documents are read off the
-            // tree: a directory with no README, four files written beside the documents rather than
-            // in one, and a name no citation can spell. A markdown file anywhere in a document is
-            // an authored one, so a-defective-plan's slice file and its search/verdicts.md are no
-            // finding. Neither are the documents named like the location `agent-config` and the
-            // component `the-widget`, per `design@model@anchor-names-unique`.
+            // The layout of docs/work/. A document may hold any markdown file, so a-slice-file.md
+            // of a-defective-plan is no finding, and any file at all under its material/. Documents
+            // may also be named like the location `agent-config` and the component `the-widget`,
+            // per `design@model@anchor-names-unique`.
             (
                 file("docs/work/Not_An_Id"),
                 TreeFinding::UnspellableDocument {
@@ -638,8 +621,7 @@ mod unsound {
                 in_plans("docs/work/register.toml"),
             ),
             (file("docs/work/stray.md"), in_plans("docs/work/stray.md")),
-            // A working document carries what it holds inside its own directory, so a file beside a
-            // directory is never its single-file shape, and the layout check names it.
+            // A file beside the directory `the-widget/` is no part of that document.
             (
                 file("docs/work/the-widget.md"),
                 in_plans("docs/work/the-widget.md"),
@@ -661,10 +643,10 @@ mod unsound {
                     },
                 },
             ),
-            // A setext heading, which markdown reads and the scanner does not, per
-            // `design@model@headings-open-with-hash-marks`.
+            // A heading underlined with `=` or `-`, which markdown reads and our scanner does not,
+            // per `design@model@headings-open-with-hash-marks`.
             (line("notes/structure.md", 7), TreeFinding::UnreadHeading),
-            // A design home in the single file earlier formats allowed.
+            // A design home as the single file that earlier formats allowed.
             (
                 file("parts/the-widget/docs/design.md"),
                 TreeFinding::RetiredFileHome {
@@ -673,8 +655,9 @@ mod unsound {
                     dir: p("parts/the-widget/docs/design"),
                 },
             ),
-            // A goals home in a Component, which the root alone carries, holding a goal, per
-            // `design@model@goal-register-carried-by-the-root-alone`: its repair moves the goal.
+            // A goals home in a component, holding a goal. Only the root carries goals, per
+            // `design@model@goal-register-carried-by-the-root-alone`, and the repair moves the
+            // goal.
             (
                 file("parts/the-widget/docs/goals.md"),
                 TreeFinding::ForeignRootHome {
@@ -690,7 +673,7 @@ mod unsound {
 
     #[test]
     fn a_slug_defined_twice_in_one_instance_is_reported_at_both_sites() {
-        // A rename that left one behind. The reader who opens either copy is told about the
+        // Someone renamed an entry and left a copy behind. Whoever opens either one learns of the
         // other.
         let all = phase_three();
         for (entity, path, first, second) in [
@@ -715,9 +698,8 @@ mod unsound {
 
     #[test]
     fn a_misplaced_definition_is_reported_where_it_stands_and_defines_nothing() {
-        // Four shapes over a real walk: a level-four heading, a line head and a table cell
-        // inside the goals home, and a level-three heading in a file that is no register
-        // home.
+        // Five places where no slug may stand: a heading at the wrong level, the start of a line, a
+        // table cell, a file that is no register home and the middle of a line.
         let all = phase_three();
         let at = |slug: &str, how: Misplacement| one_found(&all, |k| misplaced(k, slug, &how)).0;
         assert_eq!(at("too-deep", Misplacement::Level(4)), line(GOALS, 9));
@@ -736,10 +718,9 @@ mod unsound {
             matches!(k, EntityFinding::UnspellableEntryFile { .. })
         });
         assert_eq!(file, self::file("docs/open-issues/Not_An_Id.md"));
-        // A working document's items: any heading of an authored document may name one, so a slug
-        // on a subsection heading of the README defines an item and is no finding; and every
-        // authored document of a working document, nested ones included, shares one namespace, so
-        // an id defined in two of them is a duplicate at both sites.
+        // Any heading of a working document may name an item, so a slug on a subsection is no
+        // finding. All documents of a working document share their identifiers, nested ones
+        // included, so one that is defined in two of them is reported at both.
         assert!(
             !all.iter().any(|(_, k)| matches!(
                 k,
@@ -764,7 +745,8 @@ mod unsound {
                 "docs/work/a-defective-plan/deliberation.md",
             ],
         );
-        // The archived document cannot create a collision, though it defines the id again.
+        // An archived document cannot collide. Its text is read here to show that it does define
+        // the identifier again.
         let model = model("unsound");
         let archived = model
             .listing()
@@ -777,8 +759,7 @@ mod unsound {
         assert!(!all
             .iter()
             .any(|(_, k)| duplicate_of(k, "work@a-defective-plan@frozen-twice")));
-        // An id of one segment, reported where it is defined, per
-        // `design@model@two-segment-ids`.
+        // An identifier of one segment, per `design@model@two-segment-ids`.
         let (lonely, _) = one_found(
             &all,
             |k| matches!(k, EntityFinding::OneSegment { id } if id == "lonely"),
@@ -792,14 +773,15 @@ mod unsound {
             lonely.as_ref().and_then(Source::line).is_some(),
             "{lonely:#?}"
         );
-        // The goal in the Component's goals home defines nothing at phase 3, since the root alone
-        // carries the register; phase 2 stops a run first, with the repair.
+        // The goal in the component's goals home defines nothing in phase 3 either. A run stops in
+        // phase 2 before that and gives the repair.
         let widget = Misplacement::NoHome {
             file: PathBuf::from("parts/the-widget/docs/goals.md"),
             owner: "the-widget".to_string(),
         };
         one_found(&all, |k| misplaced(k, "widget-goal", &widget));
-        // A former design slug defines nothing, in a home of subjects or in the retired file.
+        // A design slug of the former format defines nothing, whether in a home of subjects or in
+        // the single file.
         for (slug, path, at) in [
             ("old-marker", SUBJECTS, 29),
             ("widget-decision", "parts/the-widget/docs/design.md", 3),
@@ -810,7 +792,7 @@ mod unsound {
             );
             assert_eq!(found, line(path, at));
         }
-        // Beside the defects of the subject registers, which the next test lists whole.
+        // The next test compares the defects of the subject registers.
         let slugs = all
             .iter()
             .filter(|(_, k)| !matches!(k, EntityFinding::SubjectStructure { .. }))
@@ -818,9 +800,8 @@ mod unsound {
         assert_eq!(slugs, 19, "{all:#?}");
     }
 
-    /// Every defect of a design home has its planted case, each a finding at the line to repair,
-    /// and nothing else is reported: the maps', the subjects' and their headings', and the
-    /// premises'. Each reason is told by a fragment.
+    /// Every defect that the mock plants in a design home, in its map, its subjects and their
+    /// headings, and its premises. Each is reported at the line to repair, and nothing else is.
     #[test]
     fn every_defect_of_a_design_home_is_reported_where_it_stands() {
         let map = "docs/design/README.md";
@@ -897,9 +878,8 @@ mod unsound {
 
     #[test]
     fn a_heading_at_the_register_level_with_no_slug_is_reported_and_defines_nothing() {
-        // A tripwire or a decision written without its slug reads as an entry, and nothing
-        // lists it. The goal register's level is three; the level-one title and the
-        // level-four heading beside it owe nothing.
+        // An entry written without its slug is in no listing, so it has to be reported. Goals are
+        // headings of level three. The title and the level-four heading beside it need no slug.
         let all = phase_three();
         let (at, lost) = one_found(&all, |k| {
             matches!(
@@ -917,8 +897,8 @@ mod unsound {
         );
     }
 
-    /// The negative half of the gate: the projects that reach phase 4 have nothing in the
-    /// first three, so a stop is never mistaken for a pass and a pass never hides a stop.
+    /// A run over these projects reaches phase 4, whose findings other tests compare. A finding in
+    /// an earlier phase would stop it.
     #[test]
     fn planted_and_dirhome_are_complete_through_phase_three() {
         for name in ["planted", "dirhome"] {
@@ -935,10 +915,9 @@ mod checker {
     use super::links::link_dir;
     use super::*;
 
-    /// The root is canonicalised before the prefix test, so a checkout reached through a
-    /// symlink still finds the checker's directory inside it. Without the canonicalisation
-    /// the joined path starts with the link and the real directory starts with its target,
-    /// and nothing is exempt.
+    /// A checkout can be reached through a symbolic link. Its root then differs in spelling from
+    /// the directory of the checker, and nothing would be exempt unless both are made canonical
+    /// first.
     #[test]
     fn a_symlinked_root_still_finds_the_checker_directory_inside_it() {
         let real = mock("planted").root().to_path_buf();

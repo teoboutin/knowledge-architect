@@ -1,9 +1,13 @@
-//! `klarch`, run as a caller runs it, with no extension registered, per
-//! `design@cli@the-commands-are-a-library-module`.
+//! `klarch`, run as a caller runs it, with no extension registered. The tests here look at exit
+//! codes, printed text, arguments and the environment. What a check finds or a command writes is
+//! compared as values in `path@testing@tests/check_outcome.rs` and its modules, per
+//! `design@testing@binary-tests-in-testing`.
 //!
-//! The commands' mock projects sit under `path@testing@tests/projects/`, and a test runs in a copy of
-//! one, since `"fixture"` is refused here: `klarch` links nothing of this crate, per
-//! `design@check@checked-sentinel-values`.
+//! Some tests have a namesake there. The name covers both, so here it can promise more than the
+//! test checks, for example that nothing was written.
+//!
+//! A test over a mock runs in a copy, which pins this binary's version. The binary refuses the
+//! `"fixture"` of the mock itself, per `design@check@checked-sentinel-values`.
 
 mod links;
 mod support;
@@ -17,13 +21,13 @@ use support::{
     run_with_env, worklist_issue, worklist_project, Sandbox,
 };
 
-/// Stdout, stderr and the exit code of one run in one mock project.
+/// Stdout, stderr and the exit code of one run in a fresh copy of the mock `name`.
 fn run(name: &str, args: &[&str]) -> (String, String, i32) {
     let project = project(name);
     project.run(args)
 }
 
-/// The same, with `PATH` replaced, which is how the missing-`git` case is stated.
+/// One run in `dir` with `PATH` replaced, as on a machine without `git`.
 fn run_with_path(dir: &Path, args: &[&str], path: &Path) -> (String, String, i32) {
     run_with_env(dir, args, &[("PATH", path)])
 }
@@ -46,10 +50,9 @@ fn the_binary_passes_over_a_project_that_declares_only_what_it_reads() {
     assert!(out.ends_with("PASSED: no findings\n"), "{out}");
 }
 
-/// `klarch` compiles in the directory of each Component whose library it links and whose
-/// source is the checker's, so their string literals are read as data,
-/// per `design@check@checker-directories-are-compiled-in`. Over this checkout the summary names each
-/// directory and counts their walked Rust files, whatever the run finds.
+/// The checker reads the strings of its own source as data. The line `checker source:` shows a
+/// contributor which directories that covers, per
+/// `design@check@checker-directories-are-compiled-in`.
 #[test]
 fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() {
     let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -74,6 +77,8 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
             .filter(|l| l.starts_with(dir) && l.ends_with(".rs") && !l.contains("/tests/projects/"))
             .count()
     };
+    // The crates that `main` lists in `linked`, in its order. When you add one, add it here, to the
+    // `cargo clean` line below and to a test of a tree that holds a linked crate.
     let dirs = [
         "crates/cli",
         "crates/knowledge/check",
@@ -99,9 +104,7 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
     );
 }
 
-/// The claim: a table no extension of the binary reads fails the run at phase 1, with exit 1. The
-/// finding, its key and its phase are `the_binary_refuses_a_table_no_extension_of_it_claims` of
-/// `path@testing@tests/check_outcome/check_phases.rs`.
+/// A table that no extension reads fails the run in phase 1, with exit 1 and not 2.
 #[test]
 fn the_binary_refuses_a_table_no_extension_of_it_claims() {
     let sandbox = project("core");
@@ -142,7 +145,7 @@ It explains itself here.
 Another body, and a reference nothing defines: `design@minimal@no-such-decision`.
 ";
 
-/// PLANTED: one entry declaring `kind` twice, so the block is refused and the row has no kind.
+/// An issue that declares `kind` twice. Its block is refused, so its row has no kind.
 const TWO_KINDS: &str = "\
 ---
 kind: defect
@@ -153,12 +156,12 @@ kind: task
 Two values for one thing, and whichever reader looks first decides.
 ";
 
-/// A register of headings that every component carries, declared by the project: the built-in one of
-/// that shape, `goal`, sits at the root alone.
+/// A heading register that every component carries. The built-in one, `goal`, belongs to the root
+/// alone.
 const RULE_REGISTER: &str =
     "\n[registers.rule]\nscope = \"component\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 3\n";
 
-/// A copy of `dirhome` that declares `RULE_REGISTER`, its home the one file docs/rules.md.
+/// A copy of `dirhome` that declares [`RULE_REGISTER`] and holds it as the one file docs/rules.md.
 fn with_rules(tag: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "dirhome");
     let manifest =
@@ -185,13 +188,9 @@ fn walked_count(stdout: &str) -> usize {
         .unwrap_or_else(|| panic!("a number: {line}"))
 }
 
-// ---------------------------------------------------------------------------------------
-// Commit messages: `commits`
-// ---------------------------------------------------------------------------------------
-
 #[test]
 fn check_takes_no_selection() {
-    // Every check runs on every run, in the phases; a selection would cut across them.
+    // Every check runs on every run, in phases. A selection would cut across them.
     let (stdout, stderr, code) = run("planted", &["check", "--only", "references"]);
     assert!(stderr.contains("--only"), "{stderr}");
     assert!(stdout.is_empty(), "nothing was checked: {stdout}");
@@ -200,17 +199,13 @@ fn check_takes_no_selection() {
 
 #[test]
 fn no_subcommand_is_not_success() {
-    // A tool whose default is to exit 0 having done nothing is the silent false negative
-    // every check here exists to prevent.
+    // Exit 0 from a run that did nothing would look like a passed check.
     let (_, stderr, code) = run("planted", &[]);
     assert_eq!(code, 2, "{stderr}");
 }
 
-/// The verdict counts what was printed, and the count is the exit code's own predicate.
-///
-/// A count tracked beside the findings could disagree with the list and with the exit code.
-/// This reads both off the same run and compares them, so a second source of truth for
-/// "did it fail" cannot be introduced without failing here.
+/// A verdict counted apart from the printed findings could disagree with them and with the exit
+/// code.
 #[test]
 fn the_verdict_counts_the_findings_it_printed() {
     let (stdout, _, code) = run("planted", &["check"]);
@@ -222,8 +217,8 @@ fn the_verdict_counts_the_findings_it_printed() {
         .parse()
         .unwrap_or_else(|_| panic!("the verdict names a count: {last:?}"));
 
-    // A finding is two lines: the finding, then its indented `→` action. Counting the actions
-    // counts the findings without parsing the finding lines themselves.
+    // Each finding prints its repair after a `→` on a line of its own, so these lines count the
+    // findings.
     let printed = stdout
         .lines()
         .filter(|l| l.trim_start().starts_with('→'))
@@ -238,16 +233,12 @@ fn the_verdict_counts_the_findings_it_printed() {
     );
 }
 
-/// The claim: `issues` prints one row per issue entry with the four columns in order, and each
-/// filter keeps only what it names.
-///
-/// Recorded mutation, `cargo mutate run` over `path@check@src/commands/mod.rs`: turning the `--kind`
-/// filter's `is_none_or` into `is_some_and` empties every unfiltered listing, and turning the
-/// row's `metadata` cell into a constant makes every kind read alike. Both are caught here.
+/// `issues` prints one row per issue, and each filter keeps only what it names. The listing without
+/// a filter comes first, since a mistake in a filter can also empty that one.
 #[test]
 fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     let sandbox = Sandbox::new("issues", "minimal");
-    // The fixture's own entries are replaced, so the rows below are this test's.
+    // The mock's own entries go, so the rows below are this test's.
     std::fs::remove_file(sandbox.path("docs/open-issues/the-mock-has-one-issue.md"))
         .expect("the fixture's own entry");
     std::fs::remove_file(sandbox.path("notes/open-issues/the-notes-are-not-a-component.md"))
@@ -265,7 +256,7 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
         vec!["kind", "anchor", "id", "title"],
         "{all}"
     );
-    // Sorted by kind then id, so `-` (the refused block) comes before `defect` before `task`.
+    // Sorted by kind, then by id. A refused block shows `-`, which sorts first.
     assert_eq!(rows.len(), 5, "{all}");
     assert_eq!(rows[4], "3 in all");
     assert!(rows[1].starts_with("-  "), "{all}");
@@ -274,10 +265,9 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     assert!(!rows[1].contains("two-kinds   "), "{all}");
     assert!(rows[2].starts_with("defect"), "{all}");
     assert!(rows[3].starts_with("task"), "{all}");
-    // The anchor column tells the two instances apart.
+    // The anchor column tells the two registers apart.
     assert!(rows[1].contains("notes"), "{all}");
     assert!(rows[2].contains("minimal"), "{all}");
-    // No goal is an issue.
     assert!(!all.contains("mock-goal"), "{all}");
 
     let (one_kind, _, code) = sandbox.run(&["issues", "--kind", "task"]);
@@ -295,7 +285,7 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     assert_eq!(searched.lines().count(), 3, "{searched}");
     assert!(searched.contains("the-second-thing"), "{searched}");
 
-    // A search without a row is a negative answer, and the header still says what was looked for.
+    // A search without a result exits 1 and still prints the header.
     let (none, _, code) = sandbox.run(&["issues", "nothing-matches-this"]);
     assert_eq!(code, 1, "{none}");
     assert!(
@@ -303,8 +293,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
         "{none}"
     );
 
-    // An empty list exits 0, whole or of one anchor, per `design@cli@exit-code-ladder`. A kind or a
-    // text makes it a search. A name that does not exist is refused, as is an anchor without issues.
+    // An empty list exits 0. A kind or a text makes it a search, which exits 1, per
+    // `design@cli@exit-code-ladder`.
     for entry in [
         "docs/open-issues/the-first-thing.md",
         "docs/open-issues/the-second-thing.md",
@@ -324,6 +314,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
         assert!(none.contains("(no entry)"), "{none}");
     }
 
+    // A name that does not exist, or an anchor without that register, exits 2. A typing mistake
+    // would otherwise look like an answer.
     for (args, named) in [
         (&["issues", "--kind", "defcet"][..], "defect, observation"),
         (
@@ -340,8 +332,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
         assert!(out.is_empty() && stderr.contains(named), "{out}{stderr}");
     }
 
-    // An issue whose file name is no identifier gets no row. The list is then not empty, and an
-    // exit 0 would hide the issue.
+    // An issue whose file name is no identifier gets no row, whether or not its text can be read.
+    // The list is then not empty, and exit 0 would hide the issue.
     let nameless = sandbox.path("docs/open-issues/nameless.md");
     for content in [FIRST_ISSUE.as_bytes(), b"# Not UTF-8 \xff\n"] {
         std::fs::write(&nameless, content).expect("an issue");
@@ -353,10 +345,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     }
 }
 
-/// `anchors` prints every anchor a project has, of every kind, each register a declared anchor
-/// carries with its home, and exits 0 when every home it prints exists. `planted` is clean
-/// through phase 2 and holds every kind: two Components, a location and two working
-/// documents.
+/// `anchors` prints anchors of every kind, with the home of each register they carry, and exits 0
+/// when all those homes exist. The mock `planted` has every kind of anchor.
 #[test]
 fn anchors_lists_every_anchor_kind_with_its_homes() {
     let (out, stderr, code) = run("planted", &["anchors"]);
@@ -374,7 +364,6 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
             "no line for the {kind} `{name}`:\n{out}"
         );
     }
-    // A register line names its home as the tree holds it.
     assert!(
         out.lines().any(|l| l
             .split_whitespace()
@@ -382,8 +371,8 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
         "{out}"
     );
     assert!(!out.contains("missing"), "{out}");
-    // The root Component's path is `.`, and it lists the directory of working documents. A
-    // working document lists no register, since its headings live in its own files.
+    // The root is at `.` and lists the directory of working documents. A working document lists no
+    // register, since its headings live in its own files.
     assert!(out.lines().any(|l| l == "planted  component  ."), "{out}");
     let after = |head: &str| {
         out.split('\n')
@@ -396,8 +385,7 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
     assert!(after("planted ").contains(&"work  docs/work/"), "{out}");
     assert!(after("m-one ").is_empty(), "{out}");
     assert!(after("a-spec ").is_empty(), "{out}");
-    // Each is listed at its directory. A nested file
-    // and anything under material/ is no anchor, so no line names it.
+    // Each is listed at its directory. Its nested documents and its material are no anchors.
     assert!(
         out.lines()
             .any(|l| l == "a-spec  working document  docs/work/a-spec"),
@@ -414,10 +402,9 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
     );
 }
 
-/// The claim: `show` prints an item wherever its authored document sits in the working document's
-/// directory, with every reference to it: one of a working document's deliberation.md, cited from
-/// its README.md; one of a nested document's deliberation.md, cited from a sibling nested document;
-/// and one on a nested document's title, cited from the working document's README.md.
+/// A reader finds an item of a working document, and who cites it, in whichever file of the
+/// document's directory it is written: its deliberation.md, that of a nested document, or the title
+/// of a nested document.
 #[test]
 fn show_prints_an_item_of_any_file_of_a_plan_s_directory_with_its_citers() {
     for (reference, site, citer) in [
@@ -452,8 +439,8 @@ fn show_prints_an_item_of_any_file_of_a_plan_s_directory_with_its_citers() {
     }
 }
 
-/// A home that is a directory is printed as the directory, for a subject register and for a
-/// heading register in its directory shape, and a conformant project exits 0.
+/// A home that is a directory is printed as that directory, for a subject register and for a
+/// heading register.
 #[test]
 fn anchors_prints_a_register_s_directory_home() {
     let (out, stderr, code) = run("dirhome", &["anchors"]);
@@ -467,9 +454,8 @@ fn anchors_prints_a_register_s_directory_home() {
     }
 }
 
-/// A directory with no README is still its register's home, as `check` judges it: the absent
-/// README is a finding of its own, not a missing home. Tried on a subject register, whose README
-/// is its map, and on a heading register.
+/// A directory without its README is still the home, as `check` judges it. The missing README is a
+/// finding of its own. A subject register is tried too, since its README is its map.
 #[test]
 fn anchors_prints_a_directory_home_without_its_readme() {
     for (register, home) in [("design", "docs/design/"), ("goal", "docs/goals/")] {
@@ -487,9 +473,8 @@ fn anchors_prints_a_directory_home_without_its_readme() {
     }
 }
 
-/// A file register's directory is its home when it holds an entry and nothing else, the entry in
-/// a group: the directory is what `check` judges, not its optional README, its register.toml or
-/// a top-level file.
+/// One entry in a group makes the directory the home of a file register. It needs no README, no
+/// register.toml and no entry directly in it.
 #[test]
 fn anchors_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
     let sandbox = Sandbox::new("anchors-file-grouped-only", "dirhome");
@@ -507,8 +492,9 @@ fn anchors_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
     );
 }
 
-/// The claim: someone about to retire a working document finds in one lookup every other document that
-/// cites it, whole or by one of its headings, without the citations it makes of its own headings.
+/// Someone about to retire a working document finds in one lookup every other document that cites
+/// it, as a whole or by one of its headings. The citations it makes of its own headings are left
+/// out.
 #[test]
 fn show_of_a_working_document_lists_the_citations_of_its_headings() {
     let (out, stderr, code) = run("dirhome", &["show", "work@a-milestone"]);
@@ -526,7 +512,7 @@ fn show_of_a_working_document_lists_the_citations_of_its_headings() {
     );
 }
 
-/// The directory docs/work/ with no README is still its home, as for a file register's.
+/// The directory docs/work/ is a home without its README too.
 #[test]
 fn anchors_prints_the_directory_of_working_documents_without_its_readme() {
     let sandbox = Sandbox::new("anchors-plans-no-readme", "dirhome");
@@ -541,7 +527,7 @@ fn anchors_prints_the_directory_of_working_documents_without_its_readme() {
     );
 }
 
-/// A home directory that holds its README alone is held: the README is a file under it.
+/// A directory that holds only its README is a home, although the register has no entry.
 #[test]
 fn anchors_prints_a_home_holding_only_its_readme() {
     let sandbox = Sandbox::new("anchors-readme-only", "dirhome");
@@ -563,9 +549,8 @@ fn anchors_prints_a_home_holding_only_its_readme() {
     );
 }
 
-/// A sibling directory whose name only begins with the home's name is not the home: with the issue
-/// directory renamed with a suffix, the home is the declared destination, which an empty file
-/// register may lack, and never the sibling.
+/// A directory whose name only begins with the home's name is not the home. The home of the issues
+/// is renamed here. An empty file register may lack its directory, so the expected one is printed.
 #[test]
 fn anchors_does_not_take_a_sibling_with_the_home_s_prefix_for_the_home() {
     let sandbox = Sandbox::new("anchors-prefix-sibling", "dirhome");
@@ -585,7 +570,7 @@ fn anchors_does_not_take_a_sibling_with_the_home_s_prefix_for_the_home() {
     assert!(!out.contains("docs/open-issues-old"), "{out}");
 }
 
-/// A heading register held in both shapes prints both, as `check` reports the pair.
+/// A heading register held in both shapes prints both. `check` reports the pair.
 #[test]
 fn anchors_prints_both_shapes_of_a_heading_home() {
     let sandbox = Sandbox::new("anchors-both", "dirhome");
@@ -601,10 +586,9 @@ fn anchors_prints_both_shapes_of_a_heading_home() {
     );
 }
 
-/// A heading home the tree does not hold is printed `missing`, and the run is a negative answer,
-/// exit 1, per `design@cli@exit-code-ladder`. `unsound` plants a location whose issue directory is
-/// not there: an empty file register may lack its directory, so its line names the destination the
-/// first entry creates.
+/// A heading register without its home is printed `missing`, with exit 1, per
+/// `design@cli@exit-code-ladder`. An empty file register may lack its directory, so its line names
+/// the place that the first entry will create. The location of `unsound` has one of each.
 #[test]
 fn anchors_marks_a_missing_home_and_exits_one() {
     let (out, stderr, code) = run("unsound", &["anchors"]);
@@ -619,7 +603,7 @@ fn anchors_marks_a_missing_home_and_exits_one() {
         ["issue", "agent-config/open-issues/"],
         "{out}"
     );
-    // A heading register's missing home: the location lacks the home of its declared `note`.
+    // The heading register `note` has no home.
     assert!(
         out.lines()
             .any(|l| l.split_whitespace().eq(["note", "missing"])),
@@ -627,12 +611,8 @@ fn anchors_marks_a_missing_home_and_exits_one() {
     );
 }
 
-/// The claim: `--group` keeps the rows whose entry sits in the group it names, and drops the
-/// ungrouped ones.
-///
-/// The only grouped ISSUE instance in any mock is `dirhome`'s, and it is read in a copy
-/// of it. Both directions are asserted, because a filter that
-/// dropped every row would satisfy a test that only checked the grouped entry was gone.
+/// `--group` keeps the rows of the group it names. The grouped entry is looked for too, since a
+/// filter that dropped every row would also drop the ungrouped one.
 #[test]
 fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
     let (all, stderr, code) = run("dirhome", &["issues"]);
@@ -645,7 +625,8 @@ fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
     assert!(grouped.contains("a-grouped-entry"), "{grouped}");
     assert!(!grouped.contains("an-ungrouped-entry"), "{grouped}");
 
-    // A group that no issue is in is a mistake, and the message names those that exist.
+    // Asking for issues where none can be, at an anchor or in a group, is a mistake. The message
+    // names the groups that exist.
     let (none, stderr, code) = run("planted", &["issues", "m-one"]);
     assert_eq!(code, 2, "a working document never holds issues: {none}");
     assert!(stderr.contains("no such register"), "{stderr}");
@@ -657,15 +638,13 @@ fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
     );
 }
 
-/// The claim: `show` prints a file entry whole and a heading entry's section, lists every inbound
-/// reference as `file:line`, exits 1 on a reference that resolves to nothing and 2 on an argument
-/// that is not reference-shaped.
+/// `show` prints an issue whole and a goal with the opening above it, then every place that cites
+/// it. A reference to nothing exits 1, and an argument that is no reference exits 2.
 #[test]
 fn show_prints_the_entry_and_what_points_at_it() {
     let sandbox = Sandbox::new("show", "minimal");
     sandbox.write("docs/open-issues/the-second-thing.md", SECOND_ISSUE);
 
-    // A file entry: the file whole, frontmatter included.
     let (entry, stderr, code) = sandbox.run(&["show", "issue@minimal@the-second-thing"]);
     assert_eq!(code, 0, "{stderr}");
     assert!(entry.contains("kind: task"), "{entry}");
@@ -675,7 +654,7 @@ fn show_prints_the_entry_and_what_points_at_it() {
         "{entry}"
     );
 
-    // A heading entry: that heading's section after the opening it shares, and not the whole file.
+    // The section of that heading, after the opening of its file.
     let (heading, _, code) = sandbox.run(&["show", "goal@mock-goal"]);
     assert_eq!(code, 0, "{heading}");
     assert!(heading.contains("`##mock-goal`"), "{heading}");
@@ -684,18 +663,17 @@ fn show_prints_the_entry_and_what_points_at_it() {
         "the opening names its source: {heading}"
     );
 
-    // The inbound half: a note names a decision, and that decision's `show` finds it.
+    // The note notes/a.md cites this decision.
     let (inbound, _, code) = sandbox.run(&["show", "design@minimal@mock-anchor"]);
     assert_eq!(code, 0, "{inbound}");
     assert!(inbound.contains("referenced at:"), "{inbound}");
     assert!(inbound.contains("notes/a.md:"), "{inbound}");
 
-    // An entry nothing points at says so, rather than printing an empty list.
+    // An entry that nothing cites says so instead of printing an empty list.
     let (alone, _, code) = sandbox.run(&["show", "issue@minimal@the-second-thing"]);
     assert_eq!(code, 0, "{alone}");
     assert!(alone.contains("referenced by nothing"), "{alone}");
 
-    // The two failures are different questions and different codes.
     let (gone, _, code) = sandbox.run(&["show", "issue@minimal@no-such-entry"]);
     assert_eq!(code, 1, "{gone}");
     assert!(gone.contains("resolves to nothing"), "{gone}");
@@ -705,10 +683,8 @@ fn show_prints_the_entry_and_what_points_at_it() {
     }
 }
 
-/// The scope of the request determines which opening text accompanies
-/// the answer, independently of the size of any particular register.
-/// A subject or an area comes with the introductions above it, never
-/// with the navigation of a map or the body of a neighbour.
+/// A subject or an area comes with the introductions above it, never with the navigation of a map
+/// or the body of a neighbour.
 #[test]
 fn show_design_context_tracks_the_requested_scope() {
     let sandbox = Sandbox::new("design-context", "dirhome");
@@ -810,8 +786,9 @@ fn show_design_context_tracks_the_requested_scope() {
     assert!(!area.contains("Unrelated premise."));
 }
 
-/// A reader of one goal receives the opening and the group around it, never the condition of
-/// another group. The register shows both groups where they apply and says that it lists titles.
+/// A reader of one goal receives the opening and the introduction of its group, never the condition
+/// of another group. The listing shows each condition above the goals it governs, and points to the
+/// file since it gives only titles.
 #[test]
 fn a_goal_comes_with_the_commitments_it_shares() {
     let sandbox = Sandbox::seeded(
@@ -866,8 +843,8 @@ fn a_goal_comes_with_the_commitments_it_shares() {
     );
 }
 
-/// A file cited through `*` has readers who never wrote its component's name. Someone moving it
-/// has to find them, and the generic citation has to lead to the files it speaks about.
+/// A file cited through `*` has readers who never wrote its component's name. Someone moving it has
+/// to find them, and the generic citation has to lead to the files it speaks about.
 #[test]
 fn show_connects_a_path_of_every_component_with_each_copy() {
     let sandbox = with_rules("show-every-path");
@@ -886,15 +863,9 @@ fn show_connects_a_path_of_every_component_with_each_copy() {
     assert!(none.contains("resolves in no component"), "{none}");
 }
 
-/// The claim, per `design@query@show-prints-whole-unless-asked-without-supplement`: `show` prints an
-/// issue entry whole, its supplement included, and `show --without-supplement` prints it up to its
-/// `## Supplement`, then one line giving the words below the heading, each reference they hold,
-/// listed apart, or none, and the command that prints the entry whole, then what points at it; an
-/// entry with no supplement prints whole either way. Mutations checked with `cargo x mutate`, each
-/// caught: in `show`, `let body = if without_supplement {` made `let body = if false {`; in
-/// `supplement_line`, `below.split_whitespace().count()` made `below.split_whitespace().count() + 2`,
-/// the separator `", "` made `" "`, and the empty case's `String::new()` made
-/// `", citing".to_string()`.
+/// `show --without-supplement` stops at `## Supplement` and says how much it left out and what that
+/// part cites, since such a citation may be why the issue came up in a search. See
+/// `design@query@show-prints-whole-unless-asked-without-supplement`.
 #[test]
 fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omits() {
     let sandbox = Sandbox::new("show-supplement", "minimal");
@@ -920,7 +891,7 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
     );
     assert!(!cut.contains("Five words of the runs"), "{cut}");
 
-    // Two references, listed apart; and a supplement with no word and no reference.
+    // An issue whose supplement holds two references, then one whose supplement is empty.
     sandbox.write(
         "docs/open-issues/two-references.md",
         "---\nkind: task\n---\n# Two references\n\nC.\n\n\
@@ -969,12 +940,9 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
     assert_eq!(plain, whole);
 }
 
-/// The claim, per `design@model@register-home-reference`: `show` on a `register` reference prints
-/// the home the tree holds, a file for a heading home in one file and a directory for one split
-/// into a directory, with the register's shape, then every site that cites it; one the check
-/// refuses resolves to nothing with the check's finding, its statement then its repair. Mutations
-/// checked, and caught: the `listed(&file)` branch disabled; the two texts of the cause swapped in
-/// the register arm of `show`.
+/// `show` on a register reference prints the home that the tree holds, with the register's shape
+/// and every place that cites it, per `design@model@register-home-reference`. For a reference that
+/// the check refuses it prints the check's finding.
 #[test]
 fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     let sandbox = with_rules("show-register");
@@ -989,10 +957,10 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     assert!(file.contains("dirhome: docs/rules.md"), "{file}");
     assert!(file.contains("Heading"), "{file}");
     assert!(file.contains("docs/notes.md:3"), "{file}");
-    // A citation through `*` names this component's home too.
+    // A citation through `*` includes this component's home.
     assert!(file.contains("docs/notes.md:5"), "{file}");
-    // One line per home of the anchor named, and under `*` one per component: never a
-    // location's or a working document's.
+    // Only the home at the named anchor. Under `*` there is one line per component and none for a
+    // working document.
     assert!(!file.contains("a-spec:"), "{file}");
     let (every, stderr, code) = sandbox.run(&["show", "register@*@design"]);
     assert_eq!(code, 0, "{stderr}");
@@ -1026,7 +994,8 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
         refused.contains("`a-spec`, which carries no register"),
         "{refused}"
     );
-    // The statement follows "resolves to nothing:", and the repair follows the arrow.
+    // What is wrong comes first, and the repair follows the arrow. They are two texts that could be
+    // swapped.
     assert!(
         refused.contains("resolves to nothing: `register@a-spec@rule` names"),
         "{refused}"
@@ -1037,13 +1006,8 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     );
 }
 
-/// The claim, per `design@model@register-home-reference`: `show` prints only a home the tree
-/// holds in one of its two shapes, as `anchors` and `check` read it, so a file at the path of a
-/// heading home's directory, and a directory at the path of its file, hold neither shape.
-/// Mutations checked, in `show` of `path@query@src/show.rs`: `.any(|l| l == p)` of `listed` made
-/// `.any(|l| l == p || l.starts_with(p))`, which prints `docs/rules.md` for the directory
-/// planted there; and `l.starts_with(p) && l != p` of `holds_dir` made `l.starts_with(p)`, which
-/// prints `docs/rules/` for the file planted there; each caught.
+/// A file at the path of a heading home's directory, or a directory at the path of its file, is not
+/// the home. A comparison of how the paths begin would take either for it.
 #[test]
 fn show_of_a_register_reference_takes_no_path_of_the_other_shape_for_the_home() {
     let sandbox = with_rules("show-register-other-shape");
@@ -1059,11 +1023,8 @@ fn show_of_a_register_reference_takes_no_path_of_the_other_shape_for_the_home() 
     );
 }
 
-/// The claim, per `design@model@planned-path-form`: `show` on a planned reference resolves whether
-/// or not the target exists, says which, and lists the working documents that cite it, which are
-/// the sites a conversion edits; one the check refuses resolves to nothing with the check's
-/// finding, its statement then its repair. Mutation checked, and caught: the two texts of the cause
-/// swapped in the planned arm of `show`.
+/// `show` on a planned path says whether the target exists now and lists the working documents that
+/// cite it, which are the places to edit once it does. See `design@model@planned-path-form`.
 #[test]
 fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     let sandbox = Sandbox::new("show-planned", "minimal");
@@ -1077,10 +1038,11 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     assert_eq!(code, 0, "{stderr}");
     assert!(absent.contains("does not hold the target"), "{absent}");
     assert!(absent.contains("docs/work/README.md:5"), "{absent}");
-    // The slash is a kind claim, not another target: both citations are listed.
+    // The slash says that the target is a directory. It is still the same target.
     assert!(absent.contains("docs/work/README.md:7"), "{absent}");
 
-    // The path the planned form converts to lists the planned citations: the sites to edit.
+    // The path that a planned reference will turn into lists the planned citations, since those are
+    // to be edited.
     let (path, _, code) = sandbox.run(&["show", "path@minimal@code/lib.rs"]);
     assert_eq!(code, 0, "{path}");
     assert!(
@@ -1089,7 +1051,6 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     );
     assert!(path.contains("docs/work/README.md:5"), "{path}");
 
-    // A reference the check refuses resolves to nothing here too.
     let (refused, _, code) = sandbox.run(&["show", "planned@minimal@../x.rs"]);
     assert_eq!(code, 1, "{refused}");
     assert!(
@@ -1112,8 +1073,8 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
 /// that checkout's texts into it. Someone who only reads can use the binary at hand. See
 /// `design@check@a-foreign-build-is-refused`.
 ///
-/// The copy stands for the second checkout: a crate declaring the binary's package name at the
-/// path relative to the tree `cli` has in this repository.
+/// The sandbox stands for the second checkout. It holds a crate with the binary's package name at
+/// the place that `cli` has in this repository.
 #[test]
 fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
     let sandbox = Sandbox::seeded(
@@ -1132,6 +1093,9 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
         "--base",
         "HEAD",
     ];
+    // These commands judge by the rules of the build or write its texts. Those below read, or work
+    // on what belongs to no checkout. Nothing asks for a new command here, so add it to one of the
+    // two lists.
     for command in [
         &["check"][..],
         &["check", "--fix"],
@@ -1149,7 +1113,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
         assert_eq!(code, 2, "{command:?}: {out}{stderr}");
         assert!(stderr.contains("built from another checkout"), "{stderr}");
         assert!(
-            // The profile of the clean is the binary's, which is this test's.
+            // The binary has the profile of this test.
             stderr.contains(&format!(
                 "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-mutate -p knowledge-architect-methodology`",
                 if cfg!(debug_assertions) {
@@ -1183,8 +1147,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
     }
 }
 
-/// The claim: the refusal covers every library the binary links, the git crate's included, so a
-/// tree holding the git crate at another path than the binary was built from is refused too.
+/// Any crate that the binary links gives another checkout away, here the git crate.
 #[test]
 fn a_tree_holding_the_git_crate_at_another_path_than_the_binarys_is_refused() {
     let sandbox = Sandbox::seeded(
@@ -1204,8 +1167,7 @@ fn a_tree_holding_the_git_crate_at_another_path_than_the_binarys_is_refused() {
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
-/// The claim: the refusal covers each crate that holds a command's logic, so a tree holding one at
-/// another path than the binary was built from is refused.
+/// The same for crates that hold the logic of a command.
 #[test]
 fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused() {
     for (directory, name) in [
@@ -1231,11 +1193,8 @@ fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused(
     }
 }
 
-/// The claim: the refusal covers each library a command's crate links that no other test of the
-/// refusal seeds, so a tree holding one at another path than the binary was built from is refused.
-/// Mutation checks, in `main`'s list `linked`: the crate directory of the row of `history` made
-/// `knowledge_architect_worktree_pool::CRATE_DIR`, and those of `cargo-reader` and `worktree-pool`
-/// each made `knowledge_architect_model::CRATE_DIR`, are each caught.
+/// The same for the other linked libraries. A row of `linked` in `main` pairs a crate directory
+/// with a package by hand, and these tests notice a wrong pair.
 #[test]
 fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused() {
     for (directory, name) in [
@@ -1263,8 +1222,7 @@ fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused()
     }
 }
 
-/// The claim: the refusal covers the model crate too, so a tree holding it at another path than the
-/// binary was built from is refused.
+/// The same for the model crate.
 #[test]
 fn a_tree_holding_the_model_crate_at_another_path_than_the_binarys_is_refused() {
     let sandbox = Sandbox::seeded(
@@ -1284,10 +1242,8 @@ fn a_tree_holding_the_model_crate_at_another_path_than_the_binarys_is_refused() 
     assert!(out.is_empty(), "nothing ran: {out}");
 }
 
-/// The claim: no `git` on the path is exit 2 naming git, never an empty walk.
-///
-/// An empty walk is the dangerous answer: a project with no document is reported as one with
-/// nothing wrong, which is the failure class this tool exists to prevent.
+/// Without `git` on the path the run stops and says so. With an empty list of files, the project
+/// would pass as one with nothing wrong.
 #[test]
 fn a_run_with_no_git_on_the_path_is_exit_two_naming_git() {
     let sandbox = project("minimal");
@@ -1299,7 +1255,7 @@ fn a_run_with_no_git_on_the_path_is_exit_two_naming_git() {
     assert!(!stdout.contains("PASSED"), "{stdout}");
 }
 
-/// The claim: a project directory outside any git worktree is exit 2 carrying git's own reason.
+/// Outside a Git worktree the run stops with Git's own reason.
 #[test]
 fn a_project_outside_a_worktree_is_exit_two_carrying_gits_reason() {
     let sandbox = Sandbox::without_git("no-worktree", "minimal");
@@ -1312,17 +1268,13 @@ fn a_project_outside_a_worktree_is_exit_two_carrying_gits_reason() {
     assert!(!stdout.contains("PASSED"), "{stdout}");
 }
 
-/// The claim: the developer's own global ignore file does not decide what is walked.
-///
-/// `core.excludesFile` lives in the home directory and is no part of any project, so a line in
-/// it would take an untracked live document out of every check on one clone and not on another.
-/// The run is pinned against it, and this states the pin by giving the run a home directory
-/// whose git configuration ignores one of the fixture's files.
+/// A contributor's own ignore file is no part of the project. If it counted, an untracked document
+/// would be checked on one machine and not on another. The run gets a home directory whose Git
+/// configuration ignores one of the documents.
 #[test]
 fn a_per_user_ignore_file_does_not_decide_the_walk() {
-    // The document is left UNTRACKED on purpose: the ignore rules act on untracked files
-    // alone, so a staged one would be listed whatever any ignore file said and the test would
-    // pass over the pin without touching it.
+    // The document is left untracked on purpose. Ignore rules do not touch a staged file, so with
+    // one this test would pass whatever the checker does.
     let sandbox = Sandbox::new("global-ignore", "minimal");
     sandbox.write("notes/scratch.md", DANGLING);
     let home = sandbox.outside("home");
@@ -1340,17 +1292,13 @@ fn a_per_user_ignore_file_does_not_decide_the_walk() {
     assert_eq!(code, 1, "the document stays live: {out}{stderr}");
     assert!(out.contains("no-such-thing"), "{out}");
 
-    // The same run without the fake home, so the count is the same either way.
+    // The same count without that home directory.
     let (plain, _, _) = sandbox.run(&["check"]);
     assert_eq!(walked_count(&out), walked_count(&plain));
 }
 
-/// The claim: a project written this way has nothing wrong with it, so a commit over it is
-/// judged and contributes no finding of its tree.
-///
-/// Every test below reads a planted finding out of a run whose other findings are none. With
-/// a tree that failed, every commit would carry its tree's findings and each test's counts
-/// would be counts of the fixture.
+/// The tests of `commits` below read the findings they planted out of a run. This project must
+/// therefore have none of its own.
 #[test]
 fn the_fixture_project_is_one_the_checks_find_nothing_wrong_with() {
     let history = History::new("commit-clean");
@@ -1361,8 +1309,8 @@ fn the_fixture_project_is_one_the_checks_find_nothing_wrong_with() {
     assert!(stdout.contains("PASSED: no findings"), "{stdout}");
 }
 
-/// The claim: `--help` opens with the binary's own description, not with the doc comment the
-/// library writes for a binary's author about the command enum.
+/// `--help` opens with the description of the binary. The library's doc comment on the command enum
+/// is written for authors of other binaries.
 #[test]
 fn help_opens_with_the_binarys_description() {
     let description = |flag: &str| {
@@ -1384,10 +1332,8 @@ fn help_opens_with_the_binarys_description() {
     assert_eq!(description("-h"), description("--help"));
 }
 
-/// The claim: the count line of `commits` counts a commit whose message alone carries findings
-/// as failed, beside the commit before it that passed, and alone in a range of its own. Its verdict
-/// and its findings are
-/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of the same name.
+/// A commit whose message alone has findings counts as failed, beside one that passes and in a
+/// range of its own.
 #[test]
 fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     let history = History::new("commit-message-fails");
@@ -1405,11 +1351,8 @@ fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     );
 }
 
-/// The claim: a range whose one commit's message holds a span git refuses to be asked about,
-/// one beyond a symbolic link, is judged and exits 1, its count line counting that commit failed,
-/// rather than stopping with exit 2. Its verdict and its finding are
-/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of
-/// the same name.
+/// Git refuses to answer about a path beyond a symbolic link. The one commit fails with exit 1, and
+/// the run does not stop with 2.
 #[test]
 fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     let history = History::new("commit-message-beyond-link");
@@ -1422,12 +1365,9 @@ fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     assert!(stdout.contains("1 commit, 0 passed, 1 failed"), "{stdout}");
 }
 
-/// The claim: a message's ignore batch that git refuses fails the run, though nothing else is wrong
-/// with the commit: the count line counts the commit failed, the verdict line counts the refusal,
-/// and the run exits 1. The commit's tree holds the target as a file under a directory, so the span
-/// resolves; the working tree then holds that directory as a symbolic link, which git refuses to
-/// be asked through. The finding and its repair are
-/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of the same name.
+/// Git's refusal to say whether a path is ignored fails the run even if nothing else is wrong. The
+/// commit holds `link/` as a directory, so its reference resolves. The working tree then has a link
+/// in its place, and Git refuses to look through it.
 #[test]
 fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
     let history = History::new("commit-message-refused-alone");
@@ -1447,12 +1387,8 @@ fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
     );
 }
 
-/// The claim, per `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`: a branch
-/// whose later commit replaces a directory by a symbolic link exits 1 under `commits`, its count
-/// line counting failed the earlier commit whose message names a path under that directory and
-/// passed the later one. That the tip passes `check`, the finding and its repair, which names no
-/// reword, are
-/// `path@testing@tests/check_outcome/commits_messages.rs`'s test of the same name.
+/// The reference is right in its own commit and is refused because a later commit made the
+/// directory a link. See `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`.
 #[test]
 fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_reword() {
     let history = History::new("commit-message-tip-link");
@@ -1475,12 +1411,8 @@ fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_rewo
     assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
 }
 
-/// The claim: a commit whose manifest does not load fails the run with exit 1, its count line
-/// counting it failed and the commit after it passed, and the verdict line says `FAILED`. Which
-/// commit failed, and the finding with its repair, are
-/// `path@testing@tests/check_outcome/commits_trees.rs`'s, in its test of the same name.
-///
-/// A run that passed over it would take the message out of the regime with exit 0.
+/// A commit whose manifest does not load fails the run, and the next commit is still judged. A run
+/// that passed over it would leave its message unread and exit 0.
 #[test]
 fn a_commit_whose_manifest_does_not_load_fails_the_run_and_the_next_one_is_judged() {
     let history = History::new("commit-premigration");
@@ -1496,8 +1428,7 @@ fn a_commit_whose_manifest_does_not_load_fails_the_run_and_the_next_one_is_judge
     assert!(last.starts_with("FAILED"), "{last}");
 }
 
-/// The claim: `check --staged` over an index that holds no manifest refuses with the cause and,
-/// on the line under it, the repair that fits it: staging the manifest.
+/// An index without a manifest is refused with the repair that fits, staging it.
 #[test]
 fn check_staged_names_the_repair_of_a_manifest_the_index_lacks() {
     let history = History::new("staged-no-manifest");
@@ -1515,10 +1446,8 @@ fn check_staged_names_the_repair_of_a_manifest_the_index_lacks() {
     );
 }
 
-/// The claim: a commit whose tree carries a finding fails the run with exit 1, its count line
-/// counting it failed and the commit after it passed. The findings of its tree and of its message
-/// are printed, which no other test of this file would notice. Their variants
-/// are `path@testing@tests/check_outcome/commits_trees.rs`'s, in its test of the same name.
+/// The findings of a commit's tree and of its message are printed, which no other test of this file
+/// would notice. The commit after it passes.
 #[test]
 fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     let history = History::new("commit-middle-fails");
@@ -1542,17 +1471,14 @@ fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
 }
 
-/// The claim: a last commit whose tree stops before the last phase fails the run like any other
-/// commit, with exit 1 and the verdict line `FAILED`. Its verdict, which says its message was
-/// judged against nothing, and its one finding are
-/// `path@testing@tests/check_outcome/commits_trees.rs`'s, in its test of the same name.
+/// A last commit whose tree stops the run before the last phase fails like any other.
 #[test]
 fn a_last_commit_whose_tree_stops_before_the_last_phase_fails_and_its_message_is_unjudged() {
     let history = History::new("commit-stopped-last");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    // The new decision is defined in a file the walk cannot read, so against the table the
-    // reference would dangle; the message is right, and the tree is what is wrong.
+    // The decision is defined in a file that is not UTF-8, so its reference in the message would
+    // dangle. The message is right, and the tree is what is wrong.
     history.write_bytes(
         "docs/new.md",
         b"# New\n\n## A new decision `subject:new-one`\n\ncaf\xe9\n",
@@ -1564,16 +1490,12 @@ fn a_last_commit_whose_tree_stops_before_the_last_phase_fails_and_its_message_is
     assert!(last.starts_with("FAILED"), "{last}");
 }
 
-/// The claim: the range's last commit is judged like every other: its failing tree fails the run
-/// with exit 1 and the verdict line `FAILED`. The finding naming the commit is
-/// `path@testing@tests/check_outcome/commits_trees.rs`'s, in its test of the same name.
+/// The last commit of the range is judged like every other.
 #[test]
 fn a_last_commit_whose_tree_fails_is_a_finding_of_the_run() {
     let history = History::new("commit-head-fails");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    // A live document naming a decision nothing defines: one `references` finding, in the
-    // tree rather than in the message.
     history.write(
         "docs/note.md",
         "# A note\n\nIt names `design@tiny@no-such-decision`.\n",
@@ -1585,10 +1507,7 @@ fn a_last_commit_whose_tree_fails_is_a_finding_of_the_run() {
     assert!(last.starts_with("FAILED"), "{last}");
 }
 
-/// The claim: where HEAD sits changes nothing. A HEAD checked out inside the range is judged
-/// like any other commit: its failing tree fails the run with exit 1 and the verdict line
-/// `FAILED`. The finding naming it is `path@testing@tests/check_outcome/commits_trees.rs`'s, in
-/// its test of the same name.
+/// A HEAD checked out inside the range is judged like any other commit.
 #[test]
 fn a_head_inside_the_range_is_judged_like_any_other_commit() {
     let history = History::new("commit-head-inside");
@@ -1608,10 +1527,7 @@ fn a_head_inside_the_range_is_judged_like_any_other_commit() {
     assert!(verdict.starts_with("FAILED"), "{verdict}");
 }
 
-/// The claim: a last commit whose tree cannot be assembled at all fails the run like any other
-/// commit's, with exit 1 and the verdict line `FAILED`. The verdicts of it and of the commit
-/// before it are `path@testing@tests/check_outcome/commits_trees.rs`'s, in its test of the same
-/// name.
+/// A last commit whose manifest does not load fails the run like any other.
 #[test]
 fn a_last_commit_whose_manifest_does_not_load_is_a_finding_of_the_run() {
     let history = History::new("commit-last-unloadable");
@@ -1620,9 +1536,8 @@ fn a_last_commit_whose_manifest_does_not_load_is_a_finding_of_the_run() {
     history.commit("A subject line\n\nIt records `design@tiny@tiny-anchor`.\n");
     tiny_project(&history, true);
     history.commit("The manifest goes back to a shape this tool refuses\n");
-    // The working tree gets a manifest again: the binary locates its project by reading one,
-    // so a tree whose manifest does not load refuses before any range is walked. What is under
-    // test is the last commit's tree, which keeps it.
+    // The working tree gets a manifest that loads, since the binary finds its project by reading
+    // one. The last commit keeps the bad one.
     tiny_project(&history, false);
 
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
@@ -1656,9 +1571,11 @@ fn a_range_that_does_not_resolve_could_not_run() {
     );
 }
 
-/// A reader that closes the pipe early ends the run quietly with exit 2, never with a panic
-/// on stderr: `cargo klarch model | head` is how a citation is located, and the panic the
-/// standard print macros raise on a broken pipe made that idiom print a backtrace hint.
+/// `cargo klarch model | head` is how one looks for a citation. When `head` closes the pipe the run
+/// must end without a panic, per `design@knowledge-architect@output-nobody-reads`.
+///
+/// Several crates hold a copy of the function that writes, and each copy needs such a test. This
+/// one and the next cover the copy of `check`.
 #[test]
 fn a_closed_stdout_ends_the_run_quietly_with_exit_2() {
     let project = project("planted");
@@ -1678,10 +1595,8 @@ fn a_closed_stdout_ends_the_run_quietly_with_exit_2() {
     );
 }
 
-/// The claim: `check`, whose renderer prints a failing report, ends with exit 2 on a closed stdout
-/// and not with the report's 1, per `design@cli@exit-code-ladder`: the renderer's writer ends the
-/// run before it returns a verdict. Mutation checked: `std::process::exit(2)` made
-/// `std::process::exit(1)` on a broken pipe in `path@check@src/commands/output.rs`; caught.
+/// A failing `check` whose report nobody received exits 2 and not 1, per
+/// `design@cli@exit-code-ladder`.
 #[test]
 fn a_closed_stdout_ends_a_failing_check_with_exit_2() {
     let project = project("planted");
@@ -1701,8 +1616,7 @@ fn a_closed_stdout_ends_a_failing_check_with_exit_2() {
     );
 }
 
-/// The claim: a command of `query`, which holds a copy of the writer, ends the same way, per
-/// `design@cli@exit-code-ladder`. Mutation checked: exit 0 in that copy.
+/// This covers the copy of `query`.
 #[test]
 fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
     let project = project("planted");
@@ -1722,9 +1636,7 @@ fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
     );
 }
 
-/// The claim: a writer refuses over an incomplete model. `generate` over `unsound`, which stops at
-/// phase 2, exits 2 and says why. That it writes nothing is the test of the same name in
-/// `path@testing@tests/check_outcome/generated.rs`.
+/// `generate` refuses over an incomplete model, here of a project that stops in phase 2.
 #[test]
 fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
     let sandbox = Sandbox::new("index-refuses", "unsound");
@@ -1734,9 +1646,8 @@ fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
     assert!(err.contains("Nothing was written."), "{err}");
 }
 
-/// The claim: `--version` answers from any directory, project or not, with the version of the
-/// package the binary was built from, so a session can ask which checker ran rather than read the
-/// project's pin. Shown to fail before the flag existed: clap refused the argument and exited 2.
+/// `--version` answers outside a project too, so a session can ask which checker ran without
+/// reading the project's pin.
 #[test]
 fn the_binary_reports_its_version_from_anywhere() {
     let nowhere = tempfile::TempDir::with_prefix("klarch-version-").expect("a scratch directory");
@@ -1749,9 +1660,8 @@ fn the_binary_reports_its_version_from_anywhere() {
     );
 }
 
-/// The claim: with nothing to fix, `check --fix` prints exactly what `check` prints and exits as
-/// it does. Mutation checked: an install run whenever the project serves a harness is still
-/// silent here, but printing a header before the report fails the comparison.
+/// With nothing to fix, `check --fix` prints exactly what `check` prints, without a header of its
+/// own.
 #[test]
 fn check_fix_with_nothing_to_fix_is_a_plain_check() {
     let sandbox = Sandbox::new("fix-nothing", "minimal");
@@ -1761,18 +1671,14 @@ fn check_fix_with_nothing_to_fix_is_a_plain_check() {
     assert_eq!(fixed, plain);
 }
 
-/// The claim: `--fix` belongs to `check` alone; `commits` judges history and refuses it, which
-/// clap answers with exit 2.
+/// `commits` judges history, so it takes no `--fix`.
 #[test]
 fn commits_takes_no_fix() {
     let (_, err, code) = run("minimal", &["commits", "--fix", "HEAD"]);
     assert_eq!(code, 2, "{err}");
 }
 
-/// The claim: a `--fix` run that refuses a symlinked destination, with nothing written, exits 2 and
-/// names the symlink. Mutation checked: exiting 1 whatever was written fails the code. That nothing
-/// is written through the link is the test of the same name in
-/// `path@testing@tests/check_outcome/generated.rs`.
+/// `check --fix` refuses to write through a symbolic link, which here leads out of the project.
 #[test]
 fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     let sandbox = stale_page("fix-symlink");
@@ -1787,7 +1693,7 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
             &format!("skip-files = [\"notes/generated.md\", \"{FIX_PAGE}\"]"),
         ),
     );
-    // After the manifest, whose write publishes the page again.
+    // After the manifest, since writing one publishes the page again.
     std::fs::remove_file(sandbox.path(FIX_PAGE)).expect("the page is removed");
     link_file(&outside, sandbox.path(FIX_PAGE));
     sandbox.stage();
@@ -1796,12 +1702,8 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     assert!(err.contains("symlink"), "{err}");
 }
 
-/// The claim: a finding in a file git does not track is followed by one note naming the file
-/// as untracked, above the verdict, and naming the findings' own repairs for a file that belongs
-/// to the project, since the walk reads it whether or not it is committed; a finding in a tracked
-/// file brings no note. The untracked set the note names is
-/// `a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it` of
-/// `path@testing@tests/check_outcome/check_phases.rs`.
+/// The walk reads a file whether or not it is committed. So a note above the verdict names the
+/// files with findings that Git does not track, and says to repair one that belongs to the project.
 #[test]
 fn a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it() {
     // Each finding is an unanchored path into `docs/`, a directory the mock holds.
@@ -1844,10 +1746,8 @@ fn a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it() {
     );
 }
 
-/// The claim: a finding with no line, from a run stopped at phase 2, is noted like any other,
-/// and a line break in the untracked name is escaped, so the note stays one line. The phase and
-/// the untracked set are `the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name` of
-/// `path@testing@tests/check_outcome/check_phases.rs`.
+/// A finding without a line, from a run stopped in phase 2, gets the note too. A line break in the
+/// name is escaped, so the note stays one line.
 #[test]
 fn the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name() {
     let mut cases = vec![(
@@ -1874,8 +1774,8 @@ fn the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name() {
     }
 }
 
-/// Write a copy's manifest with `[project] checker-version` set to `value` exactly, bypassing
-/// the pinning every other write of a manifest goes through.
+/// Writes the copy's `checker-version` as `value`, or removes the line if `value` is empty.
+/// `Sandbox::write` would pin this binary's version instead.
 fn pin_copy_to(sandbox: &Sandbox, value: &str) {
     let path = sandbox.path("knowledge-architect.toml");
     let text = std::fs::read_to_string(&path).expect("the manifest");
@@ -1889,10 +1789,8 @@ fn pin_copy_to(sandbox: &Sandbox, value: &str) {
     std::fs::write(&path, replaced).expect("the manifest is rewritten");
 }
 
-/// The claim: over a copy of a mock, a pin the binary does not satisfy refuses the run with exit
-/// 2 and a message opening with the case: the binary older or newer than the pin, `"fixture"`
-/// outside a library, `"self"` where the checker is not built; the pin equal to the binary's
-/// version passes. Per `design@check@installed-binary-version-check`.
+/// Each reason to refuse a pin has a message of its own, per
+/// `design@check@installed-binary-version-check`.
 #[test]
 fn a_copy_whose_pin_this_binary_does_not_satisfy_refuses_the_run() {
     let version = env!("CARGO_PKG_VERSION");
@@ -1925,8 +1823,7 @@ fn a_copy_whose_pin_this_binary_does_not_satisfy_refuses_the_run() {
     }
 }
 
-/// The claim: with no key, every command refuses with the key's complaint, a command that reads
-/// nothing included.
+/// A command that only reads complains about the missing key too, and not `check` alone.
 #[test]
 fn a_manifest_without_the_key_refuses_every_command() {
     let sandbox = Sandbox::new("pin-absent", "minimal");
@@ -1945,7 +1842,7 @@ fn a_manifest_without_the_key_refuses_every_command() {
     }
 }
 
-/// The claim: setup over a project pinning another version refuses, and writes nothing.
+/// `setup` over a project that pins another version refuses before it writes anything.
 #[test]
 fn setup_refuses_another_version_and_writes_nothing() {
     let sandbox = Sandbox::new("pin-install", "minimal");
@@ -1960,8 +1857,8 @@ fn setup_refuses_another_version_and_writes_nothing() {
     assert_eq!(before, tree_bytes(&sandbox.dir));
 }
 
-/// The claim: the foreign-build refusal comes before the pin's, so over a second checkout whose
-/// manifest pins another version, the message names the checkout, not the version.
+/// Over a second checkout that also pins another version, the message names the checkout and not
+/// the version.
 #[test]
 fn a_foreign_build_is_refused_before_its_pin_is_read() {
     let sandbox = Sandbox::seeded(
@@ -1997,10 +1894,9 @@ fn a_manifest_of_a_later_version_is_refused_by_its_version_first() {
     assert!(version.is_some() && version < field, "{err}");
 }
 
-/// Someone tries something in a repository of its own inside a project. The search for a manifest
-/// finds the project around it. `check --fix` once wrote there, and `commits` said PASSED about the
-/// newest commit of that project, per
-/// `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
+/// Someone makes a trial repository inside a project, and the search for a manifest finds the
+/// project around it. `check --fix` once wrote there, and `commits` said PASSED about the newest
+/// commit of that project, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
 #[test]
 fn no_command_acts_on_the_project_around_another_repository() {
     let sandbox = Sandbox::new("around", "core");
@@ -2027,7 +1923,7 @@ fn no_command_acts_on_the_project_around_another_repository() {
         }
     }
     assert_eq!(before, tree_bytes(&sandbox.dir));
-    // The project's own `.git` directory is no other repository.
+    // The project's own `.git` directory belongs to no other repository.
     let (out, err, code) = run_in(&sandbox.path(".git"), &["show", "register@goal"]);
     assert_eq!(code, 0, "{out}{err}");
 
@@ -2061,10 +1957,10 @@ fn an_unreadable_manifest_around_another_repository_does_not_matter_there() {
     assert!(err.contains("TOML parse error"), "{err}");
 }
 
-/// The variable that tells this test executable to answer as a program of a project would.
+/// Set when [`locate_refuses_the_project_around_another_repository`] starts this test executable.
 const LOCATE_CHILD: &str = "KNOWLEDGE_ARCHITECT_BINARY_TEST_LOCATE_CHILD";
 
-/// Not a test of its own: [`locate_refuses_the_project_around_another_repository`] starts it.
+/// Not a test of its own. [`locate_refuses_the_project_around_another_repository`] starts it.
 #[test]
 fn locate_child_entry() {
     if std::env::var_os(LOCATE_CHILD).is_some() {
@@ -2099,8 +1995,8 @@ fn locate_refuses_the_project_around_another_repository() {
     assert!(trial.contains("another Git work tree"), "{trial}");
 }
 
-/// The claim: a commit made through `Sandbox::git` carries the sandbox's identity, not the
-/// machine's, so no test's git command depends on the identity of the machine it runs on.
+/// A commit made through `Sandbox::git` carries the sandbox's identity, so no test depends on the
+/// machine having one.
 #[test]
 fn a_sandbox_commit_carries_the_sandbox_identity() {
     let sandbox = Sandbox::new("sandbox-identity", "core");
@@ -2116,12 +2012,13 @@ fn a_sandbox_commit_carries_the_sandbox_identity() {
     );
 }
 
-/// The claim: `check --staged` run as a pre-commit hook judges the index the commit records, which
-/// git names by `GIT_INDEX_FILE`: `.git/index` for a commit of what is staged, a lock file of its
-/// own for `commit -a` and for `commit <paths>`, which leave `.git/index` holding what was staged
-/// before; and the same in a linked worktree, whose hook git also gives `GIT_DIR`. Per
-/// `design@git@index-file-variable-kept`; the forms of `git commit` a hook is covered for are those
-/// this test runs.
+/// As a pre-commit hook, `check --staged` has to judge the index that the commit records. Git names
+/// it in `GIT_INDEX_FILE`. It is `.git/index` for a commit of what is staged, and a lock file for
+/// `commit -a` and `commit <paths>`, which leave `.git/index` with what was staged before. In a
+/// linked worktree Git gives the hook `GIT_DIR` too.
+///
+/// The forms of `git commit` that this test runs are those we cover. See
+/// `design@git@index-file-variable-kept`.
 #[test]
 fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
     let sandbox = Sandbox::new("staged-hook", "dirhome");
@@ -2134,7 +2031,8 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
         format!("#!/bin/sh\nexec '{}' check --staged\n", klarch().display()),
     )
     .expect("the hook");
-    // Windows has no Unix mode bits, per `design@knowledge-architect@platform-skips`, and git runs a script there without one.
+    // Windows has no Unix mode bits, per `design@knowledge-architect@platform-skips`, and Git runs
+    // a script there without one.
     let make_executable = |_script: &Path| {
         #[cfg(unix)]
         {
@@ -2144,9 +2042,9 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
         }
     };
     make_executable(&hook);
-    // The hooks directory is named on the command line, so a machine's own `core.hooksPath`
-    // decides nothing here. It lies outside the walk only once ignored; it is ignored before
-    // the hook runs, as an untracked file the walk would read.
+    // The hooks directory is named on the command line, so a machine's own `core.hooksPath` decides
+    // nothing here. It lies inside the project, so it is ignored before the hook runs. The walk
+    // would read an untracked file.
     std::fs::write(sandbox.path(".git/info/exclude"), "hooks/\n").expect("the exclude file");
     let hooks_path = format!("core.hooksPath={}", hooks.display());
     let commit_in = |dir: &Path, args: &[&str]| {
@@ -2168,15 +2066,15 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
     let readme = std::fs::read_to_string(sandbox.path("README.md")).expect("the README");
     let dangling = format!("{readme}\nIt leans on `design@dirhome@no-such-entry` too.\n");
 
-    // A plain commit of a staged dangling reference: the hook reads `.git/index`.
+    // `commit` of a staged dangling reference. The hook reads `.git/index`.
     sandbox.write("README.md", &dangling);
     sandbox.git(&["add", "README.md"]);
     let (passed, out) = commit(&["-m", "staged"]);
     assert!(!passed, "the hook refuses the staged tree: {out}");
     assert!(out.contains("no-such-entry"), "{out}");
 
-    // `commit -a` of a sound working tree over that index: the hook reads the lock file, which
-    // holds the working tree's README, so the commit is made.
+    // `commit -a` of a sound working tree over that index. The hook reads the lock file, so the
+    // commit is made.
     sandbox.write("README.md", &format!("{readme}\nOne more sentence.\n"));
     let (passed, out) = commit(&["-a", "-m", "sound"]);
     assert!(
@@ -2184,8 +2082,8 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
         "the hook passes the tree `commit -a` records: {out}"
     );
 
-    // `commit -a` of a dangling reference over a sound index: `.git/index` passes, and the hook
-    // must refuse the tree the commit records all the same.
+    // `commit -a` of a dangling reference over a sound index. A hook that read `.git/index` would
+    // pass it.
     sandbox.write("README.md", &dangling);
     let (passed, out) = commit(&["-a", "-m", "unstaged"]);
     assert!(
@@ -2194,8 +2092,7 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
     );
     assert!(out.contains("no-such-entry"), "{out}");
 
-    // `commit <paths>` reads a lock file of its own too: the dangling README named, refused;
-    // a sound one named, over the same index, passed.
+    // `commit <paths>` has a lock file of its own too.
     let (passed, out) = commit(&["-m", "named", "README.md"]);
     assert!(
         !passed,
@@ -2209,15 +2106,13 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
         "the hook passes the tree `commit <paths>` records: {out}"
     );
 
-    // A plain commit of a sound staged README passes.
     sandbox.write("README.md", &format!("{readme}\nA staged sentence.\n"));
     sandbox.git(&["add", "README.md"]);
     let (passed, out) = commit(&["-m", "staged, sound"]);
     assert!(passed, "the hook passes the staged tree: {out}");
 
-    // The variants the goal admits beside `-m` and `-q`: a message from `-F`, one from the
-    // editor, a run without `-q`, and `--` before the paths, each refused over a failing tree
-    // and passed over a sound one.
+    // The same with a message from `-F` or from the editor, without `-q`, and with `--` before the
+    // paths.
     let message = hooks.join("message.txt");
     std::fs::write(&message, "from a file\n").expect("the message file");
     let editor = hooks.join("editor.sh");
@@ -2266,8 +2161,7 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
         assert!(passed, "{variant:?} passes a sound tree: {out}");
     }
 
-    // A linked worktree, whose hook git also gives `GIT_DIR`: each form refuses a failing tree
-    // and passes a sound one.
+    // A linked worktree, where Git also gives the hook `GIT_DIR`.
     let linked = sandbox.outside("linked");
     sandbox.git(&[
         "worktree",
@@ -2315,9 +2209,8 @@ fn check_staged_as_a_pre_commit_hook_judges_the_index_the_commit_records() {
     }
 }
 
-/// The claim: a `GIT_DIR` naming another repository in the caller's environment changes nothing:
-/// the checker asks git about the repository the project's directory lies in. Per
-/// `design@git@repository-variables-dropped`.
+/// The checker asks Git about the repository that the project's directory lies in, whatever
+/// repository the caller's environment names. See `design@git@repository-variables-dropped`.
 #[test]
 fn a_git_dir_in_the_environment_does_not_redirect_the_walk() {
     let sandbox = Sandbox::new("git-dir-env", "dirhome");
@@ -2352,7 +2245,7 @@ fn a_git_dir_in_the_environment_does_not_redirect_the_walk() {
     assert_eq!(code, 0, "GIT_WORK_TREE names another tree: {out}{stderr}");
 }
 
-/// The claim: an index holding an unmerged path is refused with exit 2, naming the path once.
+/// An index with an unmerged path is refused, and the message names the path once.
 #[test]
 fn check_staged_refuses_an_unmerged_index() {
     let sandbox = Sandbox::new("staged-unmerged", "dirhome");
@@ -2370,9 +2263,8 @@ fn check_staged_refuses_an_unmerged_index() {
     sandbox.git(&["checkout", "-q", &base]);
     sandbox.write("README.md", &format!("{readme}\nMain.\n"));
     commit_all(&sandbox, "main");
-    // The merge conflicts and exits 1; the index it leaves is the subject. It runs through
-    // `git_command`, which gives it the sandbox's identity, and its output is kept for the
-    // assertion below.
+    // The merge has to conflict, so `git_command` runs it, which does not require success. It also
+    // gives the sandbox's identity, without which the merge would not start.
     let merge = sandbox
         .git_command(&["merge", "-q", "side"])
         .output()
@@ -2400,10 +2292,8 @@ fn check_staged_refuses_an_unmerged_index() {
     );
 }
 
-/// `design@check@index-staged-write`: `generate --staged` exits 2 when git's index lock is held, saying
-/// that nothing was staged, and when phases 1 to 3 of the staged tree find anything. That git's
-/// index is unchanged is the test of the same name in
-/// `path@testing@tests/check_outcome/generated.rs`.
+/// `generate --staged` stages nothing if the index is locked or the staged tree has a finding in
+/// phases 1 to 3, per `design@check@index-staged-write`.
 #[test]
 fn index_staged_refuses_with_the_index_unchanged() {
     let sandbox = handbook_project("index-staged-refused");
@@ -2425,7 +2315,7 @@ fn index_staged_refuses_with_the_index_unchanged() {
     );
     std::fs::remove_file(&lock).expect("the lock released");
 
-    // A gitlink staged in the index stops the staged tree in phase 2, per
+    // A staged submodule stops the staged tree in phase 2, per
     // `design@model@links-are-no-documents`.
     let head = Command::new("git")
         .args(["rev-parse", "HEAD"])
@@ -2447,10 +2337,8 @@ fn index_staged_refuses_with_the_index_unchanged() {
     );
 }
 
-/// The claim: `check --fix` exits 2 where the index differs from HEAD and the two trees need
-/// different generated files, and prints the refusal naming each file and both repairs. That
-/// nothing is written is the test of the same name in
-/// `path@testing@tests/check_outcome/generated.rs`.
+/// `check --fix` refuses if the index differs from HEAD and the working tree and the staged tree
+/// need different generated files. It names each file and both repairs.
 #[test]
 fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     let sandbox = handbook_project("fix-differs");
@@ -2474,8 +2362,7 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     );
 }
 
-/// The claim: `--fix` with `--staged` is refused with exit 2 before anything is read: run where no
-/// project is, it is clap that answers.
+/// clap refuses `--fix` with `--staged`, even where there is no project.
 #[test]
 fn fix_with_staged_is_refused_before_anything_is_read() {
     let nowhere = tempfile::TempDir::with_prefix("klarch-nowhere-").expect("a scratch directory");
@@ -2484,10 +2371,8 @@ fn fix_with_staged_is_refused_before_anything_is_read() {
     assert!(stderr.contains("cannot be used with"), "{stderr}");
 }
 
-/// The claim: `generate --staged` exits 2 on a generated path the index holds as a gitlink, a
-/// symlink or a directory, naming which, though a walk row hides the path from the survey. A
-/// directory at a handbook page stops the edition before anything is staged. That git's index is
-/// unchanged is the test of the same name in `path@testing@tests/check_outcome/generated.rs`.
+/// A `[walk]` row hides this page, so no finding tells that something else is staged in its place.
+/// `generate --staged` has to notice a submodule, a symbolic link or a directory by itself.
 #[test]
 fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
     let sandbox = handbook_project("index-staged-kinds");
@@ -2553,11 +2438,8 @@ fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
     assert!(stderr.contains(&format!("blocks {FIX_PAGE}")), "{stderr}");
 }
 
-/// The claim: an `opt-in` subject register at a location's own path keeps its areas and subjects
-/// under that one anchor, which `anchors` lists with no anchor per area; `show` finds the citations
-/// of a subject from another area and of an area as a whole, and lists the home's outline, one row
-/// per area and per subject. That the check finds nothing and no listing is generated is the test
-/// of the same name in `path@testing@tests/check_outcome/generated.rs`.
+/// An `opt-in` subject register can sit at a location's own path. Its areas and subjects are cited
+/// under that one anchor, and an area is no anchor of its own.
 #[test]
 fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
     let sandbox = game_sandbox("subject-register");
@@ -2594,12 +2476,8 @@ fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
     );
 }
 
-/// The claim: an `opt-in` register the project attaches to a Component is carried by that
-/// Component at its `docs/<dir>/`, so the same game design sits under the root's docs/ with no
-/// location, its home listed by `anchors` under the root, and `show` finds an area's citations,
-/// per `design@model@a-component-carries-what-a-project-attaches`. That the check finds nothing,
-/// and reports a file standing at the home, is the test of the same name in
-/// `path@testing@tests/check_outcome/generated.rs`.
+/// The same register attached to a component sits in the component's docs/, with no location. See
+/// `design@model@a-component-carries-what-a-project-attaches`.
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
     let sandbox = attached_game_sandbox("component-attached");
@@ -2615,10 +2493,8 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
     );
 }
 
-/// The claim: each home of a subject register kept by two homes lists, through `show`, its own
-/// subjects alone; and a component-scoped subject register has its home at the root's
-/// `docs/<dir>/`, as `anchors` lists it. That the check finds nothing in either tree is the test of
-/// the same name in `path@testing@tests/check_outcome/generated.rs`.
+/// When one register has two homes, `show` lists for each only its own subjects. A component-scoped
+/// subject register has its home in the root's docs/.
 #[test]
 fn each_home_of_a_subject_register_lists_its_own_subjects() {
     let sandbox = two_homes_sandbox("subject-two-homes");
@@ -2643,14 +2519,12 @@ fn each_home_of_a_subject_register_lists_its_own_subjects() {
     assert!(out.lines().any(|l| l == "  region  docs/regions/"), "{out}");
 }
 
-/// AC4 of the spec of the graded entries' assembly: `id` answers a free id with exit 0, lists
-/// every entity defining an id with exit 1, reports an argument outside the grammar with exit 1,
-/// and refuses an incomplete model with exit 2. Mutation checked: the call of
-/// `complete_working_tree` in `id` deleted, which answers `free` over a tree missing a map.
+/// `id` answers `free` with exit 0, and 1 if an id is defined or is no identifier. Over an
+/// incomplete model it must refuse, since the id may be defined where the model does not show it.
 #[test]
 fn id_answers_free_defined_and_malformed_ids_and_refuses_an_incomplete_model() {
     let (sandbox, _) = worklist_project("id-lookup");
-    // The design entry `first-head` of the root, and an issue of the same id in `widget`.
+    // The root has a design subject `first-head`, and `widget` gets an issue with the same id.
     sandbox.write(
         "widget/docs/open-issues/first-head.md",
         &worklist_issue("nothing"),
@@ -2677,13 +2551,13 @@ fn id_answers_free_defined_and_malformed_ids_and_refuses_an_incomplete_model() {
         "{stdout}"
     );
 
-    // Each answer alone gives its own exit: a defined id, and a malformed one.
+    // Each of the other two answers alone: a defined id, then one that is no identifier.
     let (stdout, _, code) = sandbox.run(&["id", "first-head"]);
     assert_eq!(code, 1, "{stdout}");
     let (stdout, _, code) = sandbox.run(&["id", "two"]);
     assert_eq!(code, 1, "{stdout}");
 
-    // A phase-3 finding: the map of a design home that still holds an area, deleted and staged.
+    // A design home that still holds an area loses its map, which is a finding of phase 3.
     std::fs::remove_file(sandbox.path("widget/docs/design/README.md")).expect("a map removed");
     sandbox.stage();
     let (stdout, stderr, code) = sandbox.run(&["id", "no-such-thing"]);
@@ -2697,11 +2571,8 @@ fn id_answers_free_defined_and_malformed_ids_and_refuses_an_incomplete_model() {
     assert!(!stderr.contains("Nothing was written"), "{stderr}");
 }
 
-/// `id` refuses an argument holding `@` with the repair of giving the id alone, beside the grammar,
-/// a goal's reference included, and refuses a malformed id without `@` with the grammar alone; the
-/// exit code stays 1. Mutation checked: in `not_an_id` of `id`, the condition
-/// `candidate.contains('@')` replaced by `true`, which adds the repair to `two`; and by `false`,
-/// which drops it from the references.
+/// For an argument with an `@`, a goal's reference included, the message adds that the id has to be
+/// given alone. A malformed id without one gets the grammar only.
 #[test]
 fn id_names_the_repair_of_an_argument_given_as_a_reference() {
     let (sandbox, _) = worklist_project("id-reference");
@@ -2721,8 +2592,7 @@ fn id_names_the_repair_of_an_argument_given_as_a_reference() {
     );
 }
 
-/// The claim: `klarch` lists the checker's library among those it links, so a copy of it at another
-/// path than the binary's is refused, and the refusal names its package.
+/// The same refusal as for the other linked crates, for the checker's own library.
 #[test]
 fn a_copy_of_the_checker_s_library_is_refused() {
     let sandbox = Sandbox::seeded(
@@ -2747,7 +2617,7 @@ fn check_fix_with_staged_is_refused_in_a_tree_it_leaves_as_it_was() {
     refused_with_an_untouched_tree(&sandbox, &["check", "--fix", "--staged"]);
 }
 
-/// A command line of the shipped declaration, so the walk below names no command.
+/// The shipped commands, so the walk below needs no list of them.
 #[derive(clap::Parser)]
 struct Declared {
     #[command(subcommand)]
@@ -2771,9 +2641,8 @@ fn leaves(command: &clap::Command, path: Vec<String>, out: &mut Vec<Vec<String>>
     }
 }
 
-/// The claim of `design@cli@arguments-parse-through-clap`, over every command the declaration
-/// holds, a future one included: an argument the command does not declare is exit 2, and the
-/// project is left as it was.
+/// Covers every command that the binary declares, a new one included. An argument it does not know
+/// is refused and the project stays as it was, per `design@cli@arguments-parse-through-clap`.
 #[test]
 fn every_command_refuses_an_argument_it_does_not_declare() {
     use clap::CommandFactory;
@@ -2794,13 +2663,8 @@ fn a_command_missing_a_required_argument_is_refused() {
     refused_with_an_untouched_tree(&sandbox, &["show"]);
 }
 
-// --- the register `goal` is the root's alone, and is cited with no anchor ----------------------
-
-/// The claim: `show` resolves a goal and the root's goals home in the forms with no anchor, as the
-/// check does, and lists each citation; `id` prints a goal in that form; an anchored form is
-/// refused by `show` as malformed. Mutation checked: `spelled` of `path@model@src/entity.rs`
-/// spelling every reference with its anchor, `if anchor.is_empty() || root_register(kind) ||`
-/// made `if anchor.is_empty() ||`, which makes `id` print `goal@core-mock@core-goal`; caught.
+/// Only the root has goals, so a goal is cited without an anchor. `show` and `id` use that form,
+/// and `show` refuses the forms with an anchor.
 #[test]
 fn show_and_id_answer_a_goal_in_the_form_with_no_anchor() {
     let sandbox = core_with_a_part(
@@ -2837,15 +2701,12 @@ fn show_and_id_answer_a_goal_in_the_form_with_no_anchor() {
     assert!(!out.contains("goal@core-mock@"), "{out}");
 }
 
-/// The variable that tells this test executable it was started by [`show_in_a_child`]: the
-/// project's directory, the checker directory or nothing, and the reference, separated by the unit
-/// separator.
+/// Set when [`show_in_a_child`] starts this test executable. It holds the project's directory, the
+/// checker directory or nothing, and the reference, separated by U+001F.
 const SHOW_CHILD: &str = "KNOWLEDGE_ARCHITECT_BINARY_TEST_SHOW_CHILD";
 
-/// Not a test of its own: does nothing unless started by [`show_in_a_child`]. Then it runs `show`
-/// through `cli::run` with the checker directory it is given, and exits 0 where `show` returned
-/// `ExitCode::SUCCESS` and 1 for any other code; an `Err` from `cli::run` panics, which fails the
-/// child.
+/// Not a test of its own. [`show_in_a_child`] starts it. The child exits 0 where `show` returned
+/// `ExitCode::SUCCESS` and 1 for any other code.
 #[test]
 fn show_child_entry() {
     let Ok(joined) = std::env::var(SHOW_CHILD) else {
@@ -2876,10 +2737,9 @@ fn show_child_entry() {
     });
 }
 
-/// The stdout of `show` run through `cli::run` over `root`, with `checker` as its checker
-/// directory, in a child process of this test executable: `show` writes to the process's stdout,
-/// which a test in process cannot read. This harness, [`SHOW_CHILD`] and [`show_child_entry`] exist
-/// because a typed command prints rather than returning its data,
+/// What `show` prints when it is run through `cli::run` with `checker` as the checker directory. It
+/// prints to the stdout of the process, which a test cannot read from inside, so it runs in a
+/// child. See
 /// `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 fn show_in_a_child(root: &Path, checker: Option<&Path>, reference: &str) -> String {
     let checker = checker.map(|c| c.display().to_string()).unwrap_or_default();
@@ -2905,13 +2765,9 @@ fn show_in_a_child(root: &Path, checker: Option<&Path>, reference: &str) -> Stri
     stdout
 }
 
-/// The claim: `cli::run` hands `show` the checker directories it is given, so a reference in an
-/// unbound string literal under one of them is not listed among the entry's citations, per
-/// `design@check@checker-source-literals-are-data`; with none, it is. The binary's own
-/// directories lie outside every sandbox, so this calls `cli::run`, in a child process whose
-/// stdout it reads. Mutation checked: in `run` of `path@cli@src/cli/mod.rs`,
-/// `query::show(manifest, &args.reference, checker)` made
-/// `query::show(manifest, &args.reference, &[])`; caught.
+/// `cli::run` has to pass the checker directories on to `show`. A reference in a string there is
+/// data and not a citation, per `design@check@checker-source-literals-are-data`. The binary's own
+/// directories lie outside every sandbox, so this calls the library.
 #[test]
 fn run_hands_show_the_checker_directories() {
     let sandbox = Sandbox::new("run-checker-show", "minimal");
@@ -2928,19 +2784,16 @@ fn run_hands_show_the_checker_directories() {
     assert!(live.contains("tool/src/lib.rs:2"), "{live}");
 }
 
-/// The claim: a working directory that no longer exists is exit 2, naming the working directory
-/// as what could not be read. Mutation checked: in `locate` of `path@cli@src/cli/mod.rs`,
-/// `format!("cannot read the working directory: {e}")` made `{ let _ = e; String::new() }`,
-/// which prints `error: ` alone; caught. For Linux alone, where a program can start in a working directory
-/// that is removed and asking for its path fails, per `design@knowledge-architect@platform-skips`.
+/// If the working directory is gone, the error says that this is what could not be read. The test
+/// is for Linux, where a program can start in a removed directory and then fails to ask for its
+/// path, per `design@knowledge-architect@platform-skips`.
 #[cfg(target_os = "linux")]
 #[test]
 fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
     let scratch = tempfile::TempDir::with_prefix("klarch-gone-cwd-").expect("a scratch directory");
     let dir = scratch.path().join("gone");
     std::fs::create_dir(&dir).expect("the directory");
-    // The shell enters the directory and removes it, so the binary starts in a working directory
-    // that is gone, which `current_dir` cannot read.
+    // The shell enters the directory, removes it and starts the binary there.
     let out = Command::new("sh")
         .arg("-c")
         .arg("cd \"$1\" && rmdir \"$1\" && exec \"$2\" anchors")
@@ -2958,9 +2811,8 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
     );
 }
 
-/// The claim: a file at the path of a home's other shape is no home: a file beside a file
-/// register's directory, or beside docs/work/, named as a heading home's file would be,
-/// and a file at a heading register's directory path.
+/// A file at the path of a home's other shape is no home: docs/open-issues.md and docs/work.md for
+/// registers kept in a directory, and a file docs/rules for one kept in docs/rules.md.
 #[test]
 fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
     let sandbox = with_rules("anchors-other-shape");
@@ -2987,17 +2839,9 @@ fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
     );
 }
 
-/// The claim: `show` takes a reference in backticks, as one is written in a document; a path
-/// reference naming no anchor is a negative answer, exit 1, naming the anchors; and the citations
-/// of a Component's home of a register, named and through `*`, are listed in the order of their
-/// sites, by file then by line. Mutations checked, in `path@query@src/show.rs`: in `show`,
-/// `let reference = reference.trim_matches('`');` made `let reference: &str = reference;`, which
-/// refuses the reference as not one; the `no anchor is named` arm's `ExitCode::FAILURE` made
-/// `ExitCode::SUCCESS`; in `cited_at` of `path@query@src/reverse.rs`, the `sort_by` of the sites removed, which lists the named
-/// citation before the one through `*` above it; and
-/// `sites.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));` made
-/// `sites.sort_by(|a, b| a.line.cmp(&b.line));`, which lists `docs/notes.md:3` before
-/// `README.md:6`; each caught.
+/// A reference can be pasted with its backticks. The citations of a register are listed by file and
+/// then by line, those through `*` among them. A path under an unknown anchor exits 1 and names the
+/// anchors that exist.
 #[test]
 fn show_takes_backticks_answers_no_anchor_with_one_and_orders_its_citations() {
     let sandbox = with_rules("show-forms");
@@ -3006,7 +2850,7 @@ fn show_takes_backticks_answers_no_anchor_with_one_and_orders_its_citations() {
         "# Notes\n\nEvery component's rules sit in `register@*@rule`.\n\n\
          This one's sit in `register@dirhome@rule`.\n",
     );
-    // A later line in a file whose path sorts first: the order is by file before line.
+    // README.md sorts first and is cited on a later line, so an order by line alone would show.
     let readme = std::fs::read_to_string(sandbox.path("README.md")).expect("the README");
     assert_eq!(readme.lines().count(), 4, "{readme}");
     sandbox.write(

@@ -1,10 +1,9 @@
-//! `klarch partition` divides a register with no harness enabled in the manifest.
+//! `klarch partition` in projects whose manifest enables no harness.
 mod support;
 
 use support::worklist_project;
 
-/// The claim: `partition` answers in a project whose `[agents] harness` is empty, gives an
-/// inventory without the text of the entries, and adds the text under `--bodies`.
+/// The inventory leaves out the text of the entries, and `--bodies` adds it.
 #[test]
 fn partition_needs_no_harness() {
     let (repo, _) = worklist_project("partition-only");
@@ -32,9 +31,9 @@ fn partition_needs_no_harness() {
     );
 }
 
-/// A register without entries is a whole collection with nothing in it, so `partition` exits 0, as
-/// `show` of it does, and so is the part of it under one anchor. See `design@cli@exit-code-ladder`.
-/// A heading that leaves nothing exits 2, since it may be misspelled.
+/// A register without entries is an answer, so `partition` exits 0, also for the part of it under
+/// one anchor. A heading that matches nothing exits 2, since it may be misspelled. See
+/// `design@cli@exit-code-ladder`.
 #[test]
 fn a_whole_register_without_entries_exits_0() {
     let (repo, _) = worklist_project("partition-empty");
@@ -52,7 +51,7 @@ fn a_whole_register_without_entries_exits_0() {
 }
 
 /// A register that could not be read is not an empty one. `partition` then exits 2 and names the
-/// place, so nobody concludes that there is no goal to examine. See `design@cli@exit-code-ladder`.
+/// place, so nobody concludes that there is no goal to examine.
 #[test]
 fn a_register_nobody_could_read_is_not_called_empty() {
     let (repo, _) = worklist_project("partition-unread");
@@ -71,8 +70,8 @@ fn a_register_nobody_could_read_is_not_called_empty() {
     refused("docs/goals.md cannot be read");
 }
 
-/// The claim: the entries of a register split over documents are divided in the order its README
-/// links them, which is the order its owner chose, and not by file name.
+/// The entries follow the order in which the README links the documents, which the owner chose, and
+/// not the file names.
 #[test]
 fn partition_follows_the_order_of_the_readme() {
     let (repo, _) = worklist_project("partition-order");

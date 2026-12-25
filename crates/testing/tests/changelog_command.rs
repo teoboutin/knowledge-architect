@@ -1,14 +1,10 @@
-//! `klarch changelog` through the binary, over a mock consumer: a copy of `core` given a Cargo
-//! package of its own, whose dependencies are path dependencies on mock published packages outside
-//! it, as a registry's sources are outside a consumer. Three of them stand for one project,
-//! `knowledge-architect`, `-gates` and `-mutate`, with one `repository`, the first depending on
-//! neither of the other two, as the real `knowledge-architect` does not; one stands for another
-//! project; and three set no `repository`, one of them shipping no changelog and one holding the
-//! defects the output cannot hold. The tests of slice 4 of the per-crate changelogs.
+//! `klarch changelog` through the binary. The consumer is a copy of `core` with a Cargo package of
+//! its own. Its dependencies are the mock packages of [`PACKAGES`], outside the project as a
+//! registry's sources are.
 //!
-//! A path dependency's package is reported by `cargo metadata` as a registry one is, a
-//! `manifest_path` at its source, per `grounding@cargo-reader@metadata-resolution`, and
-//! needs no network.
+//! They are path dependencies, which `cargo metadata` reports like those of a registry, with a
+//! `manifest_path` at the source, and which need no network. See
+//! `grounding@cargo-reader@metadata-resolution`.
 
 mod support;
 
@@ -18,11 +14,14 @@ use std::process::Command;
 
 use support::Sandbox;
 
-/// The `repository` of the mock project the three packages stand for.
+/// The `repository` that three of the mock packages share.
 const KA: &str = "https://example.org/knowledge-architect";
 
 /// Each mock package: its name, its `repository`, and its `CHANGELOG.md` below the preamble, or
 /// `None` where it ships none.
+///
+/// The packages of [`KA`] do not depend on each other, so only the shared `repository` can bring
+/// one to the others. `defects` holds what the output has no place for.
 const PACKAGES: &[(&str, Option<&str>, Option<&str>)] = &[
     (
         "knowledge-architect",
@@ -68,7 +67,7 @@ const PACKAGES: &[(&str, Option<&str>, Option<&str>)] = &[
     ),
 ];
 
-/// A crate's preamble, as the publisher's manifest determines it.
+/// A crate's preamble, as its publisher's manifest determines it.
 fn preamble(package: &str) -> String {
     format!(
         "# Changelog of {package}\n\nThis file holds the entries of this crate only. The changelog \
@@ -80,8 +79,8 @@ fn preamble(package: &str) -> String {
 /// The version every mock package starts at, which the consumer requires exactly.
 const VERSION: &str = "0.2.0";
 
-/// The mock consumer, its lock file generated offline: a copy of `core`, which `klarch` runs over,
-/// holding the package `consumer`, and the mock packages under `deps/` outside the project.
+/// The mock consumer, its lock file generated offline. The mock packages lie under `deps/`, outside
+/// the project.
 fn consumer(tag: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "core");
     let mut dependencies = String::new();
@@ -116,8 +115,8 @@ fn consumer(tag: &str) -> Sandbox {
     sandbox
 }
 
-/// A package's `Cargo.toml`, with a `[workspace]` table of its own, so cargo searches no
-/// directory above it for one, whatever the temporary directory sits under.
+/// A package's `Cargo.toml`. With a `[workspace]` table of its own, Cargo searches no directory
+/// above it for one, wherever the temporary directory is.
 fn package_manifest(name: &str, version: &str, repository: &str) -> String {
     format!(
         "[package]\nname = \"{name}\"\nversion = \"{version}\"\nedition = \"2021\"\n{repository}\n\
@@ -150,7 +149,7 @@ fn cargo(dir: &Path, args: &[&str]) {
     );
 }
 
-/// Every file under `dir`, `.git` apart, with its bytes.
+/// Every file under `dir` with its bytes, without `.git`.
 fn files(dir: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     let mut out = BTreeMap::new();
     let mut stack = vec![dir.to_path_buf()];
@@ -177,17 +176,15 @@ fn snapshot(sandbox: &Sandbox) -> BTreeMap<PathBuf, Vec<u8>> {
     all
 }
 
-/// The layout of the three packages of `KA` over (0.1.0, 0.2.0].
+/// What is printed for the packages of [`KA`] above 0.1.0.
 const KA_TWO: &str =
     "## 0.2.0\n\n### Migration\n\n#### knowledge-architect\n\n- minor: ka two moves.\n\n\
     #### knowledge-architect-gates\n\n- patch: gates two moves.\n\n### New features\n\n\
     #### knowledge-architect\n\n- minor: ka two adds.\n";
 
-/// Claim 1 of slice 4, the selection: the packages of the named package's `repository` and no
-/// other; the named package alone where it sets none; and exactly the named set where `--package`
-/// is given. A name the graph does not hold is a could-not-run. Mutations checked, each caught: in
-/// `select` of `path@query@src/changelog.rs`, `if package.repository.as_ref() == Some(repository) {`
-/// made `if true {`; and `names.sort_unstable();` removed.
+/// The selection is every package with the `repository` of the one named, or that one alone if it
+/// sets none. With `--package` it is the names given and no other. See
+/// `design@query@changelog-selects-by-repository`.
 #[test]
 fn the_selection_is_the_repository_s_packages_or_the_named_set() {
     let sandbox = consumer("changelog-selection");
@@ -242,11 +239,9 @@ fn the_selection_is_the_repository_s_packages_or_the_named_set() {
     }
 }
 
-/// Claim 2 of slice 4, the range: the versions in (`--from`, `--to`], and with `--to` absent
-/// every version above `--from`, `Next release` excluded, in the assembled layout, the named
-/// package first, then the others by package name. Mutation checked: in `assemble` of
-/// `path@query@src/changelog.rs`, `.filter(|s| range.contains(s.heading))` made
-/// `.filter(|_| true)`; caught.
+/// `--from` is the version the project comes from, so its section is left out. That of `--to` is
+/// printed, and `Next release` never is. See `design@query@changelog-range-excludes-the-old-pin`.
+/// The named package comes first, then the others by name.
 #[test]
 fn the_output_is_the_range_in_the_assembled_layout() {
     let sandbox = consumer("changelog-range");
@@ -291,13 +286,10 @@ fn the_output_is_the_range_in_the_assembled_layout() {
     assert!(err.contains("`--to` is not above `--from`"), "{err}");
 }
 
-/// Claim 3 of slice 4, the order of the pin move, and claim 4, no write: after the pin's edit, the
-/// command run before `cargo fetch` fails with cargo's message and a repair naming the fetch; run
-/// after it, it prints the new version's section. No run writes a file of the consumer or of its
-/// dependencies, `Cargo.lock` included, and a consumer with no lock file is refused rather than
-/// given one. Mutation checked: in `changelog` of `path@query@src/changelog.rs`,
-/// `run_metadata(manifest.root(), &["--locked", "--offline"])` made
-/// `run_metadata(manifest.root(), &["--offline"])`; caught.
+/// Between the edit of the version and `cargo fetch` the lock file is stale, and the command says
+/// to fetch first. No run writes a file of the consumer or of its dependencies, not even a missing
+/// or stale `Cargo.lock`, which Cargo would write without `--locked`. See
+/// `design@query@changelog-runs-cargo-locked-and-offline`.
 #[test]
 fn the_command_runs_after_the_fetch_and_writes_nothing() {
     let sandbox = consumer("changelog-pin-move");
@@ -306,7 +298,7 @@ fn the_command_runs_after_the_fetch_and_writes_nothing() {
     assert_eq!(code, 0, "{err}");
     assert!(snapshot(&sandbox) == before, "the run wrote nothing");
 
-    // The pin's edit: the new version of the dependency, and the consumer's requirement.
+    // The edit of an upgrade: the dependency in its new version, and the consumer's requirement.
     let ka = sandbox.outside("deps/knowledge-architect");
     write(
         &ka.join("Cargo.toml"),
@@ -422,13 +414,10 @@ fn the_command_reaches_no_network() {
     );
 }
 
-/// Claim 5 of slice 4, what the output cannot hold is reported, never dropped: a selected package
-/// with no `CHANGELOG.md`, a line of a preamble the read does not take, every unread line whatever
-/// its section, and, in a section of the range, an entry with no place, each with its file and,
-/// but for the missing file, its line, the rest of the layout still printed, and exit 1; an entry
-/// with no place below the range is not reported. Mutation checked: in `changelog` of
-/// `path@query@src/changelog.rs`, `Ok(ExitCode::from(code))` made `Ok(ExitCode::SUCCESS)`;
-/// caught.
+/// A reader of an upgrade would miss an entry that is dropped without a word. So what has no place
+/// in the output is listed after it, with exit 1. An unread line is listed whatever its section,
+/// since it may be a damaged version heading. An entry without a tag below the range is not. See
+/// `design@query@changelog-reports-what-it-cannot-print`.
 #[test]
 fn what_the_output_cannot_hold_is_reported_after_it() {
     let sandbox = consumer("changelog-unheld");
@@ -482,12 +471,9 @@ fn what_the_output_cannot_hold_is_reported_after_it() {
     );
 }
 
-/// Claim 3 of the repairs of slice 4's first review: the command reads the Cargo project the
-/// project's root holds, never one of a package enclosing it. A project whose root holds no
-/// `Cargo.toml` is refused, exit 2, saying the command reads the graph of the root's
-/// `Cargo.toml`, naming no `cargo fetch`, even nested in the directory of the consumer's package. Mutation checked: in
-/// `changelog` of `path@query@src/changelog.rs`, `if !cargo_toml.is_file() {` made `if false {`;
-/// caught.
+/// A documentation project can sit inside the directory of a Cargo package. Cargo would search
+/// upwards and answer for that package, so a root without a `Cargo.toml` is refused. `cargo fetch`
+/// would not help and is not mentioned. See `design@query@changelog-reads-the-root-s-graph`.
 #[test]
 fn a_root_with_no_cargo_project_is_refused() {
     let sandbox = consumer("changelog-no-cargo");

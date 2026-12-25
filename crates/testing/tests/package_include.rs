@@ -1,16 +1,11 @@
-//! What each published crate's package holds, read from its Cargo.toml: a crate that declares no
-//! `include` ships every file of its directory, and passes every other gate.
+//! A crate whose Cargo.toml has no `include` ships every file of its directory, tests and design
+//! documents too, and the other gates pass. See
+//! `design@knowledge-architect@package-include-whitelist`.
 
 use std::path::Path;
 
-/// Per `design@knowledge-architect@package-include-whitelist`: each
-/// crate under crates/ declares `include` in its Cargo.toml, a list that is not empty. Without it,
-/// Cargo packages every file of the crate's directory, its test fixtures and design documents
-/// included. The check named `changelog` does not hold this: it asks only that the package holds the
-/// crate's CHANGELOG.md, which a crate with no `include` does.
-///
-/// The crates are the workspace's members, since a component can hold other crates in directories
-/// below its own. A listing of crates/ alone misses those.
+/// The crates come from the members of the workspace. A listing of crates/ would miss those in
+/// directories below another crate.
 #[test]
 fn every_crate_under_crates_declares_include() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

@@ -1,9 +1,9 @@
-//! A reference whose id, or whose path after its anchor, carries a line suffix or a fragment,
-//! checked through `check`'s public API over a whole project: each resolution path names the
-//! repair of the suffix where the entry or the file exists and only the suffix fails, and a
-//! written form that resolves passes, an ignored path among them. The resolver's own tests hold
-//! each cause and its texts; this one holds the cause each finding of a run carries, and the
-//! answers of the ignore batch the run gathers from git.
+//! References whose id or path ends in a line number or a fragment, such as `:12` or `#top`,
+//! checked over a whole project. If only the suffix fails, the repair says to drop it. A form that
+//! resolves as written passes.
+//!
+//! The causes and their texts are tested beside the resolver. These tests show which cause a run
+//! reports, and that it asks git properly which paths are ignored.
 
 mod mocks;
 
@@ -20,8 +20,8 @@ use knowledge_architect_model::resolve::Cause;
 use knowledge_architect_testing::run_with;
 
 fn git(dir: &Path, args: &[&str]) {
-    // The variables that would point it elsewhere are removed: a suite run from a commit hook
-    // inherits them.
+    // A suite that a commit hook starts inherits these variables, which lead to the outer
+    // repository.
     let out = Command::new("git")
         .args(args)
         .env_remove("GIT_DIR")
@@ -43,9 +43,8 @@ fn write(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).expect("a written file");
 }
 
-/// A copy of `core` with an ignored file and the documents given.
-/// The copy is removed when its guard is dropped. It sits in the target directory under a random
-/// name, so two runs over one target directory do not meet.
+/// A copy of the mock `core` with an ignored file, gen/out.md, and `documents`. It lies in the
+/// target directory under a random name and is removed when its guard is dropped.
 fn project(tag: &str, documents: &[(&str, &str)]) -> (tempfile::TempDir, Manifest) {
     // Cargo makes this directory when it builds the test, and not again once it is removed.
     let target_tmp = Path::new(env!("CARGO_TARGET_TMPDIR"));
@@ -84,8 +83,8 @@ fn findings_in(manifest: &Manifest, rel: &str) -> Vec<Finding> {
         .collect()
 }
 
-/// The finding that `span`, at line `line` of `rel`, a file no level of `[walk.citation-free]`
-/// matches, resolves to nothing for `cause`.
+/// The finding that `span`, at line `line` of `rel`, resolves to nothing for `cause`. It expects
+/// that no level of `[walk.citation-free]` matches `rel`.
 fn unresolved(rel: &str, line: u32, span: &str, cause: Cause) -> Finding {
     let at = Position { line, column: None };
     Finding::References(Found {
@@ -108,16 +107,8 @@ fn unresolved(rel: &str, line: u32, span: &str, cause: Cause) -> Finding {
     })
 }
 
-/// The claim: for each resolution path, a register kind, a `register` home, `path` under a named anchor and under `*`, and `planned`, a
-/// reference whose entry or file exists and whose suffix alone fails is told to drop the suffix,
-/// naming the form without it; and one whose rest fails too keeps the repair of what fails, the
-/// sentence on the suffix after it. The project's design entry is `one-decision`. Each finding
-/// carries its span and the cause `Located` with the form, which its repair names: which cause an
-/// arm returns is told by the `Cause` value, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutations checked, each caught: the call to `located` in
-/// `path` of `path@model@src/resolver.rs` made `resolve(path)`, which gives `README.md` the
-/// `Missing` cause; and in `located`, the form `entity::spelled(kind, anchor, bare)` made
-/// `entity::spelled(kind, anchor, id)`, which names the form with its suffix.
+/// An entry, a register or a path that exists and is cited with a suffix. The repair gives the form
+/// without the suffix, which someone can copy.
 #[test]
 fn each_resolution_path_names_the_repair_of_a_suffix() {
     let spans = [
@@ -156,15 +147,9 @@ fn each_resolution_path_names_the_repair_of_a_suffix() {
     assert_eq!(findings_in(&m, "notes.md"), want);
 }
 
-/// The claim: a suffixed reference whose written form resolves passes, as it would with no
-/// suffix: a path under a directory the ignore rules cover, whose written spelling git reports
-/// ignored, and a planned path in a working document whose target does not exist. A planned path
-/// pointing into a file that exists beside them is reported, so the working document is read; its
-/// cause, `PointsIntoExisting`, carries the file and the form its repair names, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutations checked, each caught: in `located` of
-/// `path@model@src/resolver.rs`, `written.is_ok() || ` removed, which tells the ignored path to
-/// drop its suffix; and in `planned_in_work`, the `PointsIntoExisting` cause returned as
-/// `NowExists`, whose repair names no point inside the file.
+/// Two references that resolve as written, suffix included: a path in an ignored directory, and a
+/// planned path whose file does not exist yet. The other planned path points into an existing file.
+/// It is reported, which shows that the run read the working document.
 #[test]
 fn a_suffixed_reference_whose_written_form_resolves_passes() {
     let plans = "# Plans\n\nIt writes `planned@core-mock@new.md#a-head`.\n\
@@ -194,12 +179,8 @@ fn a_suffixed_reference_whose_written_form_resolves_passes() {
     );
 }
 
-/// The claim: a suffixed path whose spelling without the suffix climbs out of the root, as `..#a`,
-/// is a finding of the run, the refusal of its shape held under the cause of a suffix, and the run
-/// gathers its ignore batch from git without an error. Mutation
-/// checked: in
-/// `ignore_queries` of `path@model@src/resolver.rs`, `&& refused(bare).is_none()` removed, which
-/// makes the gathering fail with git's `outside repository`.
+/// Without its suffix `..#a` climbs out of the root. If the run asked git whether that path is
+/// ignored, git would stop it with `outside repository`. The reference has to be refused before.
 #[test]
 fn a_suffixed_upward_segment_is_a_finding_and_no_failed_run() {
     let (_scratch, m) = project(

@@ -1,9 +1,8 @@
-//! Citation-free globs apply to documents alone.
+//! No glob of `[walk.citation-free]` applies to a commit message.
 mod support;
 use support::Sandbox;
 
-/// A copy of `minimal` whose manifest declares `[walk.citation-free]` with `table`,
-/// staged.
+/// A copy of `minimal` with `table` under `[walk.citation-free]`, staged.
 fn declaring(tag: &str, table: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "minimal");
     let manifest =
@@ -16,7 +15,7 @@ fn declaring(tag: &str, table: &str) -> Sandbox {
     sandbox
 }
 
-/// Commit what the sandbox holds, staged, with `message`, and return the commit's SHA.
+/// Commits everything under `message` and returns the commit's identifier.
 fn commit(sandbox: &Sandbox, message: &str) -> String {
     sandbox.stage();
     sandbox.git(&["commit", "-q", "-m", message]);
@@ -30,11 +29,9 @@ fn commit(sandbox: &Sandbox, message: &str) -> String {
         .to_string()
 }
 
-/// The claim: a commit message is matched by no glob of `[walk.citation-free]`, so a reference in
-/// it is judged as anywhere else though a glob matches the name the message is judged under.
-/// The glob also matches a walked file of that name, which holds no reference, so the tree passes.
-/// Mutation checked, caught: in `commands::history`, the message judged under the commit's own
-/// table, `primary.manifest.citation_free().clone()`, in place of an empty one.
+/// A message is parsed under the name `commit-message.md`. A glob that matches this name must not
+/// forbid the citations of the message. The project holds a file of the same name, without a
+/// citation, so that its tree passes.
 #[test]
 fn a_commit_message_is_matched_by_no_glob() {
     let sandbox = declaring("free-message", "all = [\"commit-message.md\"]");

@@ -1,10 +1,10 @@
-//! The tests of the checker's commands, `check` in its three modes, `commits` and `index`, over the library: each runs a command as the binary's dispatch does,
-//! with no extension registered, and asserts on the outcome it returns, the findings' variants and
-//! sources, the files written and the fixes, per
-//! `design@knowledge-architect@cause-text-by-fragment-unless-absence`. What the binary
-//! prints of them, its verdict line and its exit codes, stays tested in `path@testing@tests/binary.rs`.
+//! The commands `check`, `commits` and `generate`, which is `index` in the library, called through
+//! the library as the binary calls them, with no extension registered. The tests compare the values
+//! these return, such as the findings and their sources, and the files written, per
+//! `design@testing@binary-tests-in-testing`. The printed text and the exit codes are tested in
+//! `path@testing@tests/binary.rs`, where some tests have a namesake of one here.
 //!
-//! A test file at the root of `tests/` is a crate root, so its modules under
+//! A file at the root of tests/ is a crate root, so its modules under
 //! `path@testing@tests/check_outcome/` are named by their paths.
 
 mod links;
@@ -37,15 +37,12 @@ fn findings_of(outcome: CheckOutcome) -> Vec<Finding> {
     }
 }
 
-/// The claim: no family of the checker yields `Custom`, the variant an extension raises, in
-/// either of its places, `Finding::Custom` and the `Custom` of `ModelFinding`: over a copy of each
-/// mock project, over a copy that does not ignore its machine notes, and over a
-/// range of `commits` whose message names nothing, every finding's `Finding::custom` is `None`. Each
-/// family is asserted present where a run must carry it, so the claim is not made over empty runs:
-/// `planted` holds a defect of every family of the last phase but `agents`, `unsound` stops at
-/// phase 2, the served copy carries an `agents` finding, and the range a finding of its message.
-/// Mutation checked: `compare` of `path@check@src/check/generated.rs` raising a missing generated
-/// file as `Custom`; caught.
+/// The author of an extension picks out its findings with `Finding::custom`. A check of ours that
+/// raised `Custom`, in `Finding` or in `ModelFinding`, would appear among them.
+///
+/// Runs without findings would prove nothing, so for each family but two a run is asserted to hold
+/// one. No run has a finding of `versions` or `commits`. A new family has to be added by hand, to
+/// the runs and to those assertions.
 #[test]
 fn no_family_of_the_checker_yields_custom() {
     let mut runs: Vec<(String, Vec<Finding>)> = Vec::new();

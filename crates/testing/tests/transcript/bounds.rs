@@ -1,7 +1,8 @@
+//! Where `transcript show` starts and ends.
 use super::*;
 
-/// The claim: `--from-line` starts at the first kept line at that number or after it, the agent's
-/// included; past the last kept line it prints the header and exits 1; with `--from` it is refused.
+/// `--from-line` starts at the first line shown with that number or a higher one. Past the last one
+/// it prints the header and exits 1. It is refused beside `--from`.
 #[test]
 fn transcript_show_starts_at_a_line_number() {
     let (stdout, _, code) = transcript(
@@ -48,7 +49,7 @@ fn transcript_show_starts_at_a_line_number() {
     assert_eq!(code, 2, "{stderr}");
 }
 
-/// The claim: `--from` matches only a line the owner typed, so words the agent wrote start nothing.
+/// `--from` looks only at what the owner typed, so the agent's words start nothing.
 #[test]
 fn transcript_from_matches_no_line_the_agent_wrote() {
     let (stdout, _, code) = transcript(
@@ -133,9 +134,8 @@ fn show_to(tag: &str, args: &[&str]) -> (String, String, i32) {
     run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
 }
 
-/// The claim: `--to TEXT` matches its words as `--from` does, whitespace folded, so a tab between
-/// the words of the owner's line ends it; and a line the owner queued is a line the owner typed,
-/// which ends it too.
+/// `--to` folds white space as `--from` does, so a tab in the owner's line matches a space. A line
+/// that the owner queued counts as typed.
 #[test]
 fn transcript_show_ends_at_folded_words_and_at_a_queued_line() {
     let id = "e1e1e1e1-0000-0000-0000-000000000071";
@@ -178,9 +178,8 @@ fn transcript_show_ends_at_folded_words_and_at_a_queued_line() {
     assert!(stdout.contains("owner-queued"), "{stdout}");
 }
 
-/// The claim: `--to TEXT` ends after the first line the owner typed after the first line printed
-/// that holds TEXT, and a line of another label holding TEXT, the agent's, does not end it; with
-/// `--from` and the same words it ends at the next such line, not at the start.
+/// `--to` ends after the first line that the owner typed with these words. The first line printed
+/// does not count, so `--from` can have the same words. The agent quoting them ends nothing.
 #[test]
 fn transcript_show_ends_after_the_owner_s_words() {
     let (stdout, stderr, code) = show_to("to-text", &["--to", "end words"]);
@@ -191,8 +190,8 @@ fn transcript_show_ends_after_the_owner_s_words() {
     assert_eq!(printed_lines(&stdout), ["[L4", "[L5", "[L6"], "{stdout}");
 }
 
-/// The claim: `--to-line N` ends after the last kept line numbered N or below, a line not kept
-/// counting for nothing.
+/// `--to-line N` ends at the last line shown with the number N or a lower one. Lines left out do
+/// not count.
 #[test]
 fn transcript_show_ends_at_a_line_number() {
     let (stdout, stderr, code) = show_to("to-line", &["--to-line", "4"]);
@@ -206,21 +205,21 @@ fn transcript_show_ends_at_a_line_number() {
     assert_eq!(printed_lines(&stdout), ["[L1", "[L2", "[L3"], "{stdout}");
 }
 
-/// The claim: `--to` and `--to-line` together are refused with exit 2 while parsing.
+/// `--to` and `--to-line` together are refused.
 #[test]
 fn transcript_show_refuses_both_ends() {
     let (stdout, stderr, code) = show_to("to-both", &["--to", "end words", "--to-line", "4"]);
     assert_eq!(code, 2, "{stdout}{stderr}");
     assert!(stdout.is_empty(), "{stdout}");
-    // Clap's own message, so the refusal is the parse's and not `cli::run`'s.
+    // Clap's own words, so the refusal comes from parsing.
     assert!(
         stderr.contains("cannot be used with") && stderr.contains("--to-line"),
         "{stderr}"
     );
 }
 
-/// An end that reaches no line prints the header and the `no-line` message naming `--to` or
-/// `--to-line` and what it looked for, in text and in `--json`, and exits 1.
+/// An end that reaches no line prints the header and what it looked for, in text and in `--json`,
+/// and exits 1.
 #[test]
 fn transcript_show_an_end_that_reaches_no_line_exits_1() {
     let (stdout, stderr, code) = show_to("to-none", &["--to", "nowhere"]);
@@ -266,9 +265,8 @@ fn transcript_show_an_end_that_reaches_no_line_exits_1() {
     );
 }
 
-/// Under `--subagents`, each attached subagent's lines print after the session's end, as they print
-/// after its last line without an end. A regression guard: the end is applied to the session's
-/// entries before the subagents are read, so no one-site mutation of `end` reaches them.
+/// The end applies to the session alone. Its subagents are printed after it as they are without
+/// one.
 #[test]
 fn transcript_show_prints_the_subagents_after_the_end() {
     let (stdout, stderr, code) = show_to("to-subagents", &["--to", "end words", "--subagents"]);
