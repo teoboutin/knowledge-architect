@@ -90,7 +90,7 @@ const STAGE_REPAIR: &str = "repair what the reason names, and run again";
 impl Unloadable {
     /// The error of a command that cannot run over this tree. The second line is indented to stand
     /// under the `error: ` that the caller prints.
-    fn refusal(&self, lead: &str, judged: check::Judged) -> String {
+    pub(super) fn refusal(&self, lead: &str, judged: check::Judged) -> String {
         format!("{lead}: {}\n       {}", self.why(), self.repair(judged))
     }
 }

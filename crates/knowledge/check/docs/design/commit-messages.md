@@ -87,14 +87,25 @@ applies.
 
 ### When there is no usable parent
 
-The first commit of a repository has none. A parent whose manifest cannot be
-interpreted counts as none too, because nothing after the manifest was read. If it
-belongs to the range, it has already failed. A message in the next commit is then
-judged against its own tree, and may be reported for an issue it rightly closed.
+The first commit of a repository has none, and one that adopts these tools has a parent
+without a project. A parent whose manifest cannot be interpreted counts as none too,
+because nothing after the manifest was read. The message is then judged against its own
+tree, and may be reported for an issue it rightly closed.
 
-The parent just before the range is a different matter. If it cannot be assembled,
-the run currently continues without saying so. See
-`issue@check@a-parent-tree-that-cannot-be-assembled-serves-as-no-parent`.
+If that happens, the line of the commit names the parent and why it could not be read. The
+finding alone would send the author to correct a citation that may be right. The unread
+parent is no finding of its own, because the first commit of a branch that upgrades the
+checker usually has one. Every such branch would fail.
+
+The parent is also named if Git refuses to say which of the paths its documents mention are
+ignored. Git answers about the working tree, where a directory of the parent may have
+become a symbolic link since. The parent may be sound, so this does not stop the run. See
+`issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`.
+
+If Git cannot list the parent's tree, the run stops with its reason, per
+`design@git@failed-git-is-an-error`. A damaged repository that lost only the contents of a
+file in the parent goes unnoticed here, and a citation of what that file defined is
+reported.
 
 ### Crossing into the present form of records
 

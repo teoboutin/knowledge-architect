@@ -8,7 +8,7 @@
 pub(crate) mod finding;
 mod tree;
 
-use finding::CommitsFinding;
+use finding::{CommitsFinding, Unloadable};
 pub(super) use tree::{check_staged, generated_list, index_staged, staged_generated};
 use tree::{commit_tree, Assembly, Depth};
 pub use tree::{generated_files_of_commit, NotGenerated};
@@ -22,7 +22,7 @@ use crate::extension::{Extension, Purpose};
 use crate::git::{ObjectId, Source};
 use crate::model::table::Entities;
 use crate::model::{slashed, CommitId, Found, Region, Source as FindingSource};
-use crate::{Finding, Manifest, Model};
+use crate::{Finding, Manifest, Model, ReferencesFinding};
 
 /// The name a message is parsed under. Its suffix selects the Markdown grammar. No reader sees it,
 /// since [`relabelled`] replaces it.
@@ -221,11 +221,13 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// - `range` has no start, does not resolve or reaches the end of a shallow clone;
 /// - there is no range and HEAD names no commit;
 /// - Git cannot say what HEAD or the first parent of a commit is, or cannot read a message;
+/// - Git cannot list the tree of a parent, which may be a commit of the range that got a finding for
+///   it just before;
 /// - the option above is on, and the base names no commit, shares no merge base with the newest
 ///   commit, as in a clone that is too shallow, or Git cannot list the branch.
 ///
-/// A commit whose tree does not load is a finding and no error. So is a refusal of Git to say which
-/// paths of a message are ignored.
+/// A commit whose tree does not load is by itself a finding and no error. So is a refusal of Git to
+/// say which paths of a message are ignored.
 pub fn commits(
     manifest: &Manifest,
     range: Option<&str>,
@@ -388,27 +390,44 @@ pub fn commits(
         }
 
         // The previous commit's tree serves when it is the first parent. Otherwise, as at the start
-        // of the range, we read the parent's from Git. A parent that cannot be assembled is dropped
-        // in silence, see `issue@check@a-parent-tree-that-cannot-be-assembled-serves-as-no-parent`.
+        // of the range, we read the parent's from Git.
+        let mut parent_unread = None;
         let parent_owned = match (&previous, &first_parent) {
             (Some((seen, _, _)), Some(parent)) if seen == parent => None,
-            (_, Some(parent)) => {
-                commit_tree(
-                    root,
-                    Source::Commit(parent),
-                    &checker_rel,
-                    extensions,
-                    Depth::References,
-                    Purpose::Commit,
-                )
-                .ok()
-                // Nothing of the tree was read when phase 1 stopped.
-                .filter(|a| a.stopped != Some(check::Phase::Resolution))
-                .map(|a| {
-                    let e = Entities::build(&a.model, &a.anchors());
-                    (a, e)
-                })
-            }
+            (_, Some(parent)) => match commit_tree(
+                root,
+                Source::Commit(parent),
+                &checker_rel,
+                extensions,
+                Depth::References,
+                Purpose::Commit,
+            ) {
+                Ok(a) => match a.manifest.complaints().first() {
+                    // Nothing after the manifest was read, so the tree would seem to be empty.
+                    Some(complaint) => {
+                        let complaint = Finding::from(complaint.clone());
+                        parent_unread = Some((parent, complaint.texts(&context).0));
+                        None
+                    }
+                    None => {
+                        let e = Entities::build(&a.model, &a.anchors());
+                        Some((a, e))
+                    }
+                },
+                // It held no project, so there was nothing to cite.
+                Err(Unloadable::ManifestAbsent) => None,
+                Err(cause @ Unloadable::Git { .. }) => {
+                    let lead = format!("the parent of {short} cannot be read");
+                    return Err(cause.refusal(&lead, check::Judged::Commit));
+                }
+                // This fails nothing by itself. A refused manifest is expected where a branch
+                // starts with an upgrade of the checker. `IgnoreUnasked` comes from Git too, but
+                // its answer depends on the working tree, and the parent may be sound.
+                Err(cause) => {
+                    parent_unread = Some((parent, cause.why()));
+                    None
+                }
+            },
             (_, None) => None,
         };
         let parent = match (&previous, &first_parent, &parent_owned) {
@@ -437,6 +456,18 @@ pub fn commits(
         if !found.is_empty() {
             causes.push(CommitCause::MessageFindings {
                 findings: found.len(),
+            });
+        }
+        // Such a finding tells the author to change the citation. It may be right, and nothing else
+        // would say so.
+        let unresolved = found.iter().any(|f| {
+            matches!(f, Finding::References(r)
+                if matches!(r.kind, ReferencesFinding::Unresolved { .. }))
+        });
+        if let Some((parent, reason)) = parent_unread.filter(|_| unresolved) {
+            causes.push(CommitCause::ParentUnread {
+                parent: CommitId(parent.to_string()),
+                reason,
             });
         }
         findings.extend(relabelled(found, sha));

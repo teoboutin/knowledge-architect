@@ -517,8 +517,9 @@ project requires every commit to pass a new checker, put the upgrade and
 its repairs first. See `design@check@every-commit-judged-by-the-tip-checker`.
 A message's references resolve against its
 commit's tree **or its first parent's**, which is what lets a commit that closes an issue name it; a
-parent whose manifest fails phase 1 is not read, and serves as no parent, per
-`design@check@message-references-resolve-in-either-tree`. No hook judges a message before the
+parent whose manifest is missing or refused serves as no parent, per
+`design@check@message-references-resolve-in-either-tree`. If the parent has a manifest but could not be read, and a citation then does
+not resolve, the line of the commit names the parent and the reason, since the citation may be right. No hook judges a message before the
 commit exists: `commits` with no range, which judges HEAD alone, is run after each commit, and a
 finding in the newest commit is repaired by an amend, per
 `design@check@one-command-judges-messages-after-the-commit`. `commits HEAD`, one revision, is
