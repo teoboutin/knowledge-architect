@@ -69,6 +69,13 @@ The facts a design starts from:
   2026-11-26-knowledge-architect-intake-twenty-files-klarch-workflow). The second file reports that
   the owner declined to take the combination in as a tool.
 
+- On 24 December 2026 the last parts of our record were migrated at once, by one writer for each area, in a worktree and on a branch of its
+  own. Putting them together showed two mistakes that no conflict or failing test reported.
+  - An agent moved its branch to the new tip with `git reset` and kept its older files. Its commit removed three repairs that had
+    just been merged, with their tests. The number of tests fell from 1,823 to 1,813, which gave it away. Tell writers to rebase, and
+    compare what a branch changes with the commit its files come from.
+  - Two branches repaired the same problem in different ways, each right alone. Only a conflict in one line showed it.
+
 The current pool gives each worker a separate checkout and scratch directory.
 
 ## Why it matters

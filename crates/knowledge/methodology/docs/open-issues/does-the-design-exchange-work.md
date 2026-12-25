@@ -8,6 +8,12 @@ at that". Nobody has tried it on real work. The owner wrote that it "will certai
 measure whether it works as I want", and that they need "a bit more hands on experience to clarify my expectations". On reading the new section they said that it "looks right overall. I'll judge the details later on". They did not expect to have
 the time in the days around the release.
 
+Before the release they had named two aspects of design where we might fall short, and called them "really critical".
+
+- "agents questioning my words and premises of proposed solutions"
+- "agents involving me in design discussions while bringing sufficiently detailed explanations of proposals, flagging alternatives when relevant,
+  and weighting costs, while accounting for goals and assumptions"
+
 ## How to try it
 
 Take part in a real design discussion, in a project that has the 0.13 handbook, on a choice with more than one serious answer. Choose a session about that
@@ -32,5 +38,7 @@ The owner also wants to try the whole loop on a new feature in a project whose r
 - The owner wants to "clarify the record and maybe goals with my expectations on this subject". The record now has what they have said so far. We proposed to
   leave `goal@design-with-agents-as-counterparts` and `goal@owner-participation-in-design` alone until the trial shows what they should say.
 - A comparison with a discussion led by the 0.12 skill would show more than a reading of the text. See `design@methodology@structure-the-flow`.
+- We also proposed to try the same small tasks with and without the handbook, to see which parts change the result and which could go. The
+  owner was to help choose such trials, and that has not been discussed again.
 
 The issue can close when the owner has said, after such a discussion, what works and what they expect, and the method, the record and if needed the goals say it.

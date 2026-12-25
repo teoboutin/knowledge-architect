@@ -53,7 +53,7 @@ that method addresses? Then follow what the Plan method says about retirement. I
 - give the smaller questions above another home,
 - see whether migration-method.md and migration-report.md hold something that the handbook page on
   recovering knowledge lacks,
-- redirect `work@record-migration`, which cites this plan, and
+- save the exchange of 23 to 25 December 2026, as the next section explains, and
 - keep the commands of the next section somewhere that stays. They are the only pointers to the exchange with the owner up to Q1447.
 
 ## Where to recover the discussion
@@ -83,6 +83,17 @@ git show "$discussion:.knowledge-architect/history/foundations-and-assessment/RE
 judgement=$(git log -1 --format=%H --fixed-strings --grep='Archive the discussion of approval and independent judgement')
 git show "$judgement:.knowledge-architect/history/independent-judgement/README.md"
 ```
+
+### The part that is not archived yet
+
+Q1448 to Q1479, on leaving delegation to the harnesses, are in Git history too, added in 6d0f642c3. The exchange after them, from Q1480, is only in
+the session on the owner's machine. It covers the migration of our record, release 0.13 and the assessment of the methods, and many designs
+cite its questions. Claude Code deletes a session after 30 days by default. Read it with
+
+    cargo klarch transcript show c751a0e2 --conversation --full --redact
+
+It also deals with other projects of the owner. This repository is public, so ask them what may be published before you
+commit a selection. The Record method says how.
 
 ## Which document covers what?
 
