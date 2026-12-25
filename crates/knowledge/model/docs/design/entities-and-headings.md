@@ -38,10 +38,6 @@ A file register such as the issues has one entry per file, under
 themselves and their named headings. A project can declare further
 registers, and their kinds join the same table.
 
-Historical trees can bring the instructions once installed for Claude.
-`design@model@harness-kinds` says when the model still reads them. New
-records have no use for them.
-
 ### Why are paths and register homes resolved elsewhere?
 
 A citation of a file asks whether the tree holds that file, and a citation
@@ -97,9 +93,7 @@ contributors have relied on for renames that no command performs.
 
 Goals, principles and assumptions belong to the whole project. The tool
 fixes that, so an anchor would repeat what the kind already says. See
-`design@model@root-register-reference-has-no-anchor`. The kinds of the
-retired Claude instructions omitted it for a similar reason, explained in
-`design@model@harness-kinds-cited-without-anchor`.
+`design@model@root-register-reference-has-no-anchor`.
 
 ### Why an at sign?
 

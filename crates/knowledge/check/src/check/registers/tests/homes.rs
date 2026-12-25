@@ -92,7 +92,6 @@ fn shapes_over<S: AsRef<str>>(
         links: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
-        local_document_committed: false,
         compare_entry: true,
     };
     registers_of(&check(&model, manifest, &inputs).0)
@@ -646,7 +645,6 @@ fn options_that_are_not_utf8_are_one_finding_and_declare_no_group_read() {
         links: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
-        local_document_committed: false,
         compare_entry: true,
     };
     let found = check(&Model::from_documents(Vec::new()), &manifest, &inputs).0;

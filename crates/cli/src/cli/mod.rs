@@ -368,7 +368,7 @@ pub struct ShowArgs {
     /// Print an issue entry up to its `## Supplement`, followed by one line giving the words
     /// omitted, every reference they hold, and the command that prints the entry whole, then every
     /// reference to the entry. An entry with no supplement, an entry of another register, and a
-    /// `path`, `register`, `planned` or harness reference print as without the option.
+    /// `path`, `register` or `planned` reference print as without the option.
     #[arg(long)]
     pub without_supplement: bool,
     /// List the headings carrying this tag, with their subjects. Give a design register, such as

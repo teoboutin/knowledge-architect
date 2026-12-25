@@ -213,10 +213,7 @@ fn supplement(anchors: &Anchors, doc: &Document) -> Option<Supplement> {
         let Observation::Span(span) = &l.what else {
             continue;
         };
-        let reads = matches!(
-            candidate(span, anchors),
-            Candidate::Reference { .. } | Candidate::Harness { .. }
-        );
+        let reads = matches!(candidate(span, anchors), Candidate::Reference { .. });
         if reads && !references.contains(span) {
             references.push(span.clone());
         }
@@ -268,7 +265,7 @@ impl Record {
 ///
 /// The same grammar decides here and in the check of references what is a reference.
 ///
-/// The key is a kind, an anchor and an id. A harness kind has its owner in place of the anchor. A
+/// The key is a kind, an anchor and an id. A
 /// path is keyed without its trailing slash, since `x` and `x/` name one target. A planned citation
 /// is keyed under `planned`, and [`Inbound::of`] adds it to the path it will name.
 pub struct Inbound(BTreeMap<(Kind, String, String), Vec<Site>>);
@@ -311,7 +308,6 @@ impl Inbound {
     /// Add the site under what `text` names, if it is a reference.
     fn add(&mut self, text: &str, file: &Path, line: u32, anchors: &Anchors) {
         let (kind, anchor, id) = match candidate(text, anchors) {
-            Candidate::Harness { kind, owner, id } => (kind, owner, id),
             Candidate::Reference { kind, anchor, id } => {
                 let id = if kind.takes_a_path() {
                     id.trim_end_matches('/')
@@ -754,7 +750,7 @@ mod tests {
         let text = "---\nkind: defect\n---\n# A broken thing\n\n## Summary\n\nSee `issue@notes@other-thing`.\n\n\
                     ```md\n## Supplement\n```\n\n### Supplement\n\nNot one.\n## Supplement\n\nRuns: \
                     `path@notes@runs.txt`, `issue@notes@other-thing`, `path@notes@runs.txt`, `a@b`, \
-                    `skill@knowledge-architect-design`.\n";
+                    `goal@a-purpose`.\n";
         let found = rows(vec![("notes/open-issues/a-broken-thing.md", text)], "issue");
         let supplement = found[0].supplement.as_ref().expect("a supplement");
         assert_eq!(supplement.line, 17, "{text}");
@@ -763,7 +759,7 @@ mod tests {
             [
                 "path@notes@runs.txt",
                 "issue@notes@other-thing",
-                "skill@knowledge-architect-design"
+                "goal@a-purpose"
             ]
             .map(String::from)
             .to_vec()
@@ -776,9 +772,7 @@ mod tests {
         assert!(found[0]
             .supplement_text()
             .starts_with("## Supplement\n\nRuns:"));
-        assert!(found[0]
-            .supplement_text()
-            .ends_with("`skill@knowledge-architect-design`."));
+        assert!(found[0].supplement_text().ends_with("`goal@a-purpose`."));
         let reading = "# A reading\n\n## Reading\n\nIt reads.\n\n## Supplement\n\nMore.\n";
         let found = rows(vec![("notes/readings/a-reading.md", reading)], "reading");
         assert_eq!(found.len(), 1, "{found:#?}");

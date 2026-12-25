@@ -78,3 +78,51 @@ from the check.
 The material/ directory of a working document can take the old directory intact, so the cost to an
 adopter is small compared with maintaining a second representation in the model.
 The owner preferred instructions for moving a plan by hand.
+
+### Some old commits of ours need an old program
+
+Many commits of our main branch from December 2026 have the key `legacy-records` in their
+manifest. The current program refuses it, so `commits` cannot judge them. Build the
+program from such a commit to examine it.
+
+## An old pointer must not find a new meaning `subject:harness-kinds`
+
+Up to version 0.12.0 we installed skills, agents and a primer for Claude, and a record
+could cite a section of any of them, or of the CLAUDE.md at the root. The handbook
+replaced those files and supplies nothing to cite.
+
+Suppose an old passage cites a skill called “release steps” and the project
+now has a design subject with the same name. Reading the citation as the design would
+make it resolve and hide the fact that its reader arrives somewhere else.
+Ignoring it would be just as quiet. The words `skill`, `agent`, `primer` and
+`instructions` therefore remain reserved at the start of a citation, and no
+register or component can take one as its name. A citation that begins with one is
+reported in every tree, whatever harnesses the project serves.
+
+### What a citation of an instruction could have been for
+
+A handbook page tells a contributor how to work. It can change for every
+project at the next upgrade, so it cannot justify a decision made in one of
+them. When one of these pointers turns up, ask what it did for its reader.
+
+| What the pointer did | What serves it now |
+| --- | --- |
+| Gave the reason for a local choice | A record of this project that makes the argument |
+| Sent someone to a procedure | The name of the activity, or a link where the project writes navigation |
+| Repeated advice the reader already has | Nothing |
+
+The checker reports the pointer and leaves the choice to a contributor. An
+entry with a matching name is no evidence that it makes the same argument.
+
+### Why nothing reads the old files any more
+
+Version 0.13.0 still resolved such a citation in a tree without the handbook, against the
+files that 0.12 had installed there. That let `commits` judge each old commit with the instructions
+it contained. It could help only a project that had converted the rest of its record and kept
+the old installation. A tree of 0.12 itself stops earlier, on its plans or its design files. We knew
+of no such project, and the upgrade we recommend adopts the handbook first. So we removed the reader in
+December 2026.
+
+The old files are now ordinary documents of the project. One with a slug on its headings is
+reported until somebody deletes it, as the changelog of 0.13.0 asks. In a project that has adopted the handbook
+that was already so.

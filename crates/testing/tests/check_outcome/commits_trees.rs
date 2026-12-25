@@ -10,8 +10,8 @@ use knowledge_architect_check::commands::{
 };
 use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
-    CommitId, CommitsFinding, Finding, Found, ModelFinding, ReferencesFinding, Region, Source,
-    Unloadable,
+    AgentsFinding, CommitId, CommitsFinding, Finding, Found, ModelFinding, ReferencesFinding,
+    Region, Source, Unloadable,
 };
 use knowledge_architect_model::document::Trouble;
 use knowledge_architect_model::TreeFinding;
@@ -1098,40 +1098,34 @@ fn a_project_vendored_under_its_repository_is_judged_from_its_own_paths() {
     assert_eq!(verdict(&outcome, &sha), &CommitVerdict::Passed);
 }
 
-/// In an old commit that serves Claude, the root CLAUDE.md defines names. A manifest that keeps it
-/// out of the walk therefore stops the commit in phase 2, per
-/// `design@model@installed-entities-from-the-tree`.
+/// Git reads the ignore files from the disk, so every commit of a range is judged with those of the
+/// working tree. Repairing the rules there lets an old commit pass unchanged. See
+/// `design@check@local-file-ignored`.
 #[test]
-fn commits_reports_a_tree_whose_row_keeps_the_root_claude_md_out() {
-    let history = History::new("commit-row-claude");
-    tiny_project_serving_claude(&history);
+fn commits_asks_the_working_tree_s_rules() {
+    let history = History::new("local-commits");
+    tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    let manifest = std::fs::read_to_string(history.dir.join("knowledge-architect.toml"))
-        .expect("the manifest");
+    history.write("notes/more.md", "# More\n");
+    history.commit("A note\n");
+    let rules = std::fs::read_to_string(history.dir.join(".gitignore")).expect("the rules");
     history.write(
-        "knowledge-architect.toml",
-        &manifest.replace("skip-files = []", "skip-files = [\"CLAUDE.md\"]"),
+        ".gitignore",
+        &format!("{rules}!/.knowledge-architect/local.md\n"),
     );
-    let sha = history.commit("A row keeps the root document out\n");
-    let outcome = judged(&history, &base);
-    assert_eq!(
-        verdict(&outcome, &sha),
-        &failed([CommitCause::Stopped {
-            phase: Phase::Tree,
-            findings: 1
-        }])
-    );
+    let findings = judged(&history, &base).findings;
     assert!(
         matches!(
-            outcome.findings.as_slice(),
-            [Finding::Model(ModelFinding::Tree(Found {
-                kind: TreeFinding::RootInstructionsOutsideWalk { by_row: true, .. },
+            findings.as_slice(),
+            [Finding::Agents(Found {
+                kind: AgentsFinding::PrivateRules,
                 ..
-            }))]
+            })]
         ),
-        "{:#?}",
-        outcome.findings
+        "{findings:#?}"
     );
+    history.write(".gitignore", &rules);
+    assert_eq!(judged(&history, &base).findings, []);
 }
 
 /// The version that an old commit pins is not compared. Otherwise moving the pin would fail every
@@ -1163,52 +1157,6 @@ fn commits_compares_no_historical_pin() {
             (moved, CommitVerdict::Passed)
         ]
     );
-    assert_eq!(outcome.findings, vec![]);
-}
-
-/// The installed files of an old commit define names even if its manifest kept their directory out
-/// of the walk, per `design@model@installed-entities-from-the-tree`.
-#[test]
-fn a_skipped_installed_namespace_still_defines_in_history() {
-    let history = History::new("skipped-installed");
-    tiny_project_serving_claude(&history);
-    history.write(
-        "knowledge-architect.toml",
-        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
-         [walk]\nskip-dirs = [\".claude/knowledge-architect\"]\nskip-files = []\nexclude = []\n\n\
-         [agents]\nharness = [\"claude\"]\n",
-    );
-    let base = history.commit("The project is created\n");
-    history.write("docs/notes.md", "# Notes\n\nSee `primer@room-to-judge`.\n");
-    history.commit("Cite a section of the primer\n");
-    let range = runner::commits(&history.dir, &format!("{base}..HEAD")).expect("commits runs");
-    assert!(!range.failed(), "{:?}", range.findings);
-}
-
-/// A branch renames a section of an installed skill and corrects the citation in the same commit.
-/// Each commit has to be judged with the files it held, or one of them would fail.
-#[test]
-fn a_branch_that_renames_an_installed_section_passes_commits_on_every_commit() {
-    let history = History::new("commits-own-copies");
-    tiny_project_serving_claude(&history);
-    let base = history.commit("The project is created\n");
-    history.write(
-        "docs/notes.md",
-        "# Notes\n\n\
-         See `skill@knowledge-architect-review@review-axes`.\n",
-    );
-    history.commit("Cite a section of an installed skill\n");
-    let skill = ".claude/skills/knowledge-architect-review/SKILL.md";
-    let text = std::fs::read_to_string(history.dir.join(skill)).expect("the installed skill");
-    assert_eq!(text.matches("`##review-axes`").count(), 1, "{text}");
-    history.write(skill, &text.replace("`##review-axes`", "`##the-axes`"));
-    history.write(
-        "docs/notes.md",
-        "# Notes\n\n\
-         See `skill@knowledge-architect-review@the-axes`.\n",
-    );
-    history.commit("Rename the section and repair its citation\n");
-    let outcome = judged(&history, &base);
     assert_eq!(outcome.findings, vec![]);
 }
 

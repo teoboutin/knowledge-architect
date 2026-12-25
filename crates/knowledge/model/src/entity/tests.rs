@@ -1,4 +1,3 @@
-use super::sections::{frontmatter_name, NameLine};
 use super::*;
 use crate::finding::RenderContext;
 use std::path::PathBuf;
@@ -16,6 +15,13 @@ fn located(e: &Entities) -> Vec<(String, EntityFinding)> {
     e.definition_findings()
         .iter()
         .map(|f| (f.location(), entity(f).clone()))
+        .collect()
+}
+
+fn whats(e: &Entities) -> Vec<EntityFinding> {
+    e.definition_findings()
+        .iter()
+        .map(|f| entity(f).clone())
         .collect()
 }
 
@@ -1181,272 +1187,6 @@ fn an_anchor_name_is_spellable_exactly_when_the_pattern_accepts_it() {
     }
 }
 
-// The kinds of the layout of version 0.12, per `design@model@harness-kinds`.
-
-/// The table of walked documents and installed copies. The fixture serves Claude, since it has no
-/// `[agents]` table, and has no handbook.
-fn harness_table(walked: Vec<(&str, &str)>, installed: Vec<(&str, &str)>) -> Entities {
-    let anchors = anchors();
-    let walked = walked
-        .into_iter()
-        .map(|(p, t)| (PathBuf::from(p), t.to_string()))
-        .collect();
-    let mut model = Model::from_documents(mapped(walked, &anchors));
-    model.set_installed(
-        installed
-            .into_iter()
-            .map(|(p, t)| (PathBuf::from(p), t.to_string()))
-            .collect(),
-    );
-    Entities::build(&model, &anchors)
-}
-
-fn whats(e: &Entities) -> Vec<EntityFinding> {
-    e.definition_findings()
-        .iter()
-        .map(|f| entity(f).clone())
-        .collect()
-}
-
-/// Without the installed copies, a citation of an installed skill would dangle in every project
-/// that has them.
-#[test]
-fn a_skill_is_defined_from_the_walk_and_from_an_installed_copy() {
-    let own = "---\nname: my-skill\n---\n# Mine\n\n## Its part `##its-part`\n";
-    let installed = "---\nname: knowledge-architect-review\n---\n# Review\n\n\
-                     ## The axes `##review-axes`\n";
-    let e = harness_table(
-        vec![(".claude/skills/my-skill/SKILL.md", own)],
-        vec![(
-            ".claude/skills/knowledge-architect-review/SKILL.md",
-            installed,
-        )],
-    );
-    assert!(e.definition_findings().is_empty(), "{:#?}", whats(&e));
-    let skill = Kind::new(SKILL_KIND);
-    assert!(e.defines(&skill, "", "my-skill"));
-    assert!(e.defines(&skill, "my-skill", "its-part"));
-    assert!(e.defines(&skill, "", "knowledge-architect-review"));
-    assert!(e.defines(&skill, "knowledge-architect-review", "review-axes"));
-    assert!(!e.defines(&skill, "my-skill", "review-axes"));
-}
-
-/// Claude scanned the directory recursively, and took a file with no `name` for documentation.
-#[test]
-fn an_agent_is_a_named_file_at_any_depth_and_a_file_with_no_name_is_none() {
-    let agent = "---\nname: a-reviewer\ndescription: d\n---\n# A\n\n## Its steps `##its-steps`\n";
-    let nested = "---\nname: deep-one\n---\n# D\n";
-    let readme = "# Agents\n\nWhat sits here.\n";
-    let e = harness_table(
-        vec![
-            (".claude/agents/a-reviewer.md", agent),
-            (".claude/agents/review/deep-one.md", nested),
-            (".claude/agents/README.md", readme),
-        ],
-        vec![],
-    );
-    assert!(e.definition_findings().is_empty(), "{:#?}", whats(&e));
-    let kind = Kind::new(AGENT_KIND);
-    assert!(e.defines(&kind, "", "a-reviewer"));
-    assert!(e.defines(&kind, "a-reviewer", "its-steps"));
-    assert!(e.defines(&kind, "", "deep-one"));
-    assert!(!e.defines(&kind, "", "README"));
-}
-
-/// They belong to no skill or agent, so their sections have an empty owner.
-#[test]
-fn the_primer_and_the_root_instructions_define_their_sections() {
-    let e = harness_table(
-        vec![("CLAUDE.md", "# P\n\n## Git `##git-workflow`\n")],
-        vec![(
-            PRIMER_PATH,
-            "# Primer\n\n## Room to judge `##room-to-judge`\n",
-        )],
-    );
-    assert!(e.definition_findings().is_empty(), "{:#?}", whats(&e));
-    assert!(e.defines(&Kind::new(INSTRUCTIONS_KIND), "", "git-workflow"));
-    assert!(e.defines(&Kind::new(PRIMER_KIND), "", "room-to-judge"));
-}
-
-/// A fenced heading owes nothing, since it is an example.
-#[test]
-fn a_section_home_owes_a_slug_on_every_level_two_heading() {
-    let skill = "# S\n\n## Bare\n\n### Deep `##too-deep`\n\n```\n## Fenced\n```\n";
-    let e = harness_table(vec![(".claude/skills/a-skill/SKILL.md", skill)], vec![]);
-    let found = whats(&e);
-    assert_eq!(found.len(), 2, "{found:#?}");
-    assert_eq!(
-        found[0],
-        EntityFinding::UnsluggedSection {
-            text: "Bare".to_string(),
-            file: SectionFile::Skill,
-        }
-    );
-    assert!(
-        action(&found[0]).contains("end it with its slug"),
-        "{}",
-        action(&found[0])
-    );
-    assert!(
-        matches!(
-            &found[1],
-            EntityFinding::MisplacedSection { id, file: SectionFile::Skill, .. }
-                if id == "too-deep"
-        ),
-        "{found:#?}"
-    );
-    assert!(what(&found[0]).contains("heading \"Bare\""), "{found:#?}");
-    assert!(
-        what(&found[1]).contains("`##too-deep` is written")
-            && what(&found[1]).contains("and defines nothing"),
-        "{found:#?}"
-    );
-    assert!(!e.defines(&Kind::new(SKILL_KIND), "a-skill", "too-deep"));
-}
-
-/// A citation uses the name of the directory or the file. If the frontmatter gives another, its
-/// reader could ask Claude for a name it does not know. A skill needs no `name`.
-#[test]
-fn a_name_its_frontmatter_contradicts_is_a_finding() {
-    let e = harness_table(
-        vec![
-            (
-                ".claude/skills/a-skill/SKILL.md",
-                "---\nname: other-one\n---\n# S\n",
-            ),
-            (
-                ".claude/agents/an-agent.md",
-                "---\nname: b-agent\n---\n# A\n",
-            ),
-            (
-                ".claude/agents/t-agent.md",
-                "---\nname: t-agent\nname: t-agent\n---\n# T\n",
-            ),
-            (
-                ".claude/skills/plain-skill/SKILL.md",
-                "---\ndescription: d\n---\n# P\n",
-            ),
-        ],
-        vec![],
-    );
-    let found = whats(&e);
-    assert_eq!(found.len(), 3, "{found:#?}");
-    for expected in [
-        EntityFinding::NameMismatch {
-            kind: HarnessKind::Skill,
-            set: "other-one".to_string(),
-            name: "a-skill".to_string(),
-        },
-        EntityFinding::NameMismatch {
-            kind: HarnessKind::Agent,
-            set: "b-agent".to_string(),
-            name: "an-agent".to_string(),
-        },
-        EntityFinding::NameSetTwice {
-            kind: HarnessKind::Agent,
-            name: "t-agent".to_string(),
-        },
-    ] {
-        assert!(found.contains(&expected), "{expected:?}: {found:#?}");
-    }
-    assert!(e.defines(&Kind::new(SKILL_KIND), "", "plain-skill"));
-}
-
-/// No citation can spell such a name, so the file defines nothing.
-#[test]
-fn a_name_outside_the_id_grammar_is_a_finding() {
-    let e = harness_table(vec![(".claude/skills/My_Skill/SKILL.md", "# S\n")], vec![]);
-    assert_eq!(
-        whats(&e),
-        vec![EntityFinding::UnspellableHarnessName {
-            kind: HarnessKind::Skill,
-            name: "My_Skill".to_string(),
-        }]
-    );
-    assert!(!e.defines(&Kind::new(SKILL_KIND), "", "My_Skill"));
-}
-
-/// The checker's own frontmatter reader refuses the list and the folded text here. The name has to
-/// be found all the same.
-#[test]
-fn the_name_line_is_read_alone() {
-    let yaml = "---\nname: \"a-skill\"\ntools: [Read, Grep]\ndescription: >\n  folded\n---\n";
-    assert_eq!(frontmatter_name(yaml), NameLine::One("a-skill".to_string()));
-    assert_eq!(frontmatter_name("# no block\n"), NameLine::Absent);
-    assert_eq!(frontmatter_name("---\nname: x\n"), NameLine::Absent);
-    assert_eq!(
-        frontmatter_name("---\nname: x\nname: y\n---\n"),
-        NameLine::Twice
-    );
-    // A YAML comment ends an unquoted value, and a quoted value ends at its closing quote.
-    assert_eq!(
-        frontmatter_name("---\nname: deploy  # the command\n---\n"),
-        NameLine::One("deploy".to_string())
-    );
-    assert_eq!(
-        frontmatter_name("---\nname: \"my-skill\"   # it\n---\n"),
-        NameLine::One("my-skill".to_string())
-    );
-    // A blank line is part of the block, an indented `name:` belongs to a nested mapping, and an
-    // empty value is no name.
-    assert_eq!(
-        frontmatter_name("---\ndescription: d\n\nname: x\n---\n"),
-        NameLine::One("x".to_string())
-    );
-    assert_eq!(
-        frontmatter_name("---\nmetadata:\n  name: x\n---\n"),
-        NameLine::Absent
-    );
-    assert_eq!(frontmatter_name("---\nname:\n---\n"), NameLine::Absent);
-}
-
-/// A span with another number of segments is told the right forms. In a project that serves no
-/// harness, the four words are ordinary text.
-#[test]
-fn a_harness_kind_takes_its_arities_and_no_other() {
-    let a = anchors();
-    let harness = |span: &'static str| match candidate(span, &a) {
-        Candidate::Harness { kind, owner, id } => Some((kind.name().to_string(), owner, id)),
-        _ => None,
-    };
-    assert_eq!(harness("skill@x"), Some(("skill".into(), "", "x")));
-    assert_eq!(harness("skill@x@part"), Some(("skill".into(), "x", "part")));
-    assert_eq!(harness("agent@y"), Some(("agent".into(), "", "y")));
-    assert_eq!(harness("agent@y@part"), Some(("agent".into(), "y", "part")));
-    assert_eq!(harness("primer@part"), Some(("primer".into(), "", "part")));
-    assert_eq!(
-        harness("instructions@part"),
-        Some(("instructions".into(), "", "part"))
-    );
-    for span in [
-        "skill@x@part@more",
-        "agent@y@a@b",
-        "primer@x@part",
-        "instructions@x@part",
-        "skill@",
-        "skill@x@",
-        "primer@",
-    ] {
-        assert!(
-            matches!(candidate(span, &a), Candidate::Malformed { .. }),
-            "{span}"
-        );
-    }
-    let none =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
-                [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
-    let quiet =
-        Anchors::declared(&Manifest::parse(Path::new("/nowhere"), none).expect("a declaration"));
-    for span in [
-        "skill@x",
-        "agent@y@part",
-        "primer@part",
-        "instructions@part",
-    ] {
-        assert_eq!(candidate(span, &quiet), Candidate::NotOne, "{span}");
-    }
-}
-
 /// The heading's kind has no spelling of its own, so `spelled` has to write the same first word for
 /// both.
 #[test]
@@ -1482,183 +1222,7 @@ fn a_working_document_and_its_headings_share_one_kind_word() {
     );
 }
 
-/// The project cannot repair a copy of our text, so a finding there would ask for the impossible.
-#[test]
-fn an_installed_copy_defines_and_reports_nothing() {
-    let e = harness_table(
-        vec![],
-        vec![(
-            ".claude/skills/knowledge-architect-old/SKILL.md",
-            "---\nname: other\n---\n# Old\n\n## Unslugged\n\n## Slugged `##slugged-part`\n",
-        )],
-    );
-    assert!(e.definition_findings().is_empty(), "{:#?}", whats(&e));
-    assert!(e.defines(
-        &Kind::new(SKILL_KIND),
-        "knowledge-architect-old",
-        "slugged-part"
-    ));
-}
-
-/// `report_duplicates` runs over the whole table and leaves out the installed copies by itself. A
-/// walked file that collides with a copy is still told.
-#[test]
-fn a_slug_an_installed_copy_defines_twice_reports_nothing() {
-    let twice = "---\nname: knowledge-architect-old\n---\n# Old\n\n\
-                 ## One `##twice-over`\n\n## Two `##twice-over`\n";
-    let path = ".claude/skills/knowledge-architect-old/SKILL.md";
-    let e = harness_table(vec![], vec![(path, twice)]);
-    assert!(e.definition_findings().is_empty(), "{:#?}", whats(&e));
-}
-
-/// The blank line matters. The checker's own frontmatter reader refuses the block, so the line that
-/// looks like a heading reaches the table as one.
-#[test]
-fn a_frontmatter_line_is_no_section_heading() {
-    let agent = "---\nname: my-agent\n\n## The tools it may use\ntools: Read\n---\n# A\n";
-    let e = harness_table(vec![(".claude/agents/my-agent.md", agent)], vec![]);
-    assert!(e.definition_findings().is_empty(), "{:#?}", whats(&e));
-    assert!(e.defines(&Kind::new(AGENT_KIND), "", "my-agent"));
-}
-
-/// The agent is `dup.md`, which no citation can spell. Stripping every `.md` would define `dup` for
-/// a file with another name.
-#[test]
-fn an_agent_s_id_strips_one_suffix() {
-    let e = harness_table(
-        vec![(".claude/agents/dup.md.md", "---\nname: dup\n---\n# D\n")],
-        vec![],
-    );
-    let found = whats(&e);
-    assert!(
-        found.contains(&EntityFinding::UnspellableHarnessName {
-            kind: HarnessKind::Agent,
-            name: "dup.md".to_string(),
-        }),
-        "{found:#?}"
-    );
-    assert!(!e.defines(&Kind::new(AGENT_KIND), "", "dup"));
-}
-
-/// Such a slug is misplaced, per `design@model@harness-kinds`, and must not pass unread. The kinds
-/// offered in a repair leave out the four words too.
-#[test]
-fn under_no_harness_a_section_home_is_an_ordinary_document() {
-    let none =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
-                [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
-    let quiet =
-        Anchors::declared(&Manifest::parse(Path::new("/nowhere"), none).expect("a declaration"));
-    let e = table_under(
-        vec![
-            ("CLAUDE.md", "# P\n\n## Git `##git-workflow`\n"),
-            (".claude/skills/s/SKILL.md", "# S\n\n## Part `##part`\n"),
-        ],
-        &quiet,
-    );
-    assert_eq!(e.definition_findings().len(), 2, "{:#?}", whats(&e));
-    assert!(!quiet.kinds_listed().contains(SKILL_KIND));
-    assert!(anchors()
-        .kinds_listed()
-        .ends_with("skill, agent, primer, instructions"));
-}
-
-/// A CLAUDE.md of a component and a file deeper in a skill are ordinary documents.
-#[test]
-fn only_the_root_claude_md_and_a_direct_skill_are_section_homes() {
-    assert_eq!(
-        SectionHome::of(Path::new("CLAUDE.md"), ""),
-        Some(SectionHome::Instructions)
-    );
-    assert_eq!(SectionHome::of(Path::new("crates/x/CLAUDE.md"), ""), None);
-    assert_eq!(
-        SectionHome::of(Path::new(".claude/skills/a/SKILL.md"), ""),
-        Some(SectionHome::Skill("a".to_string()))
-    );
-    assert_eq!(
-        SectionHome::of(Path::new(".claude/skills/a/b/SKILL.md"), ""),
-        None
-    );
-    assert_eq!(
-        SectionHome::of(Path::new(".claude/skills/a/other.md"), ""),
-        None
-    );
-}
-
-/// They have two files and one name, so a citation would have two targets.
-#[test]
-fn two_agents_of_one_name_are_a_duplicate() {
-    let e = harness_table(
-        vec![
-            (
-                ".claude/agents/a/twin-agent.md",
-                "---\nname: twin-agent\n---\n# T\n",
-            ),
-            (
-                ".claude/agents/b/twin-agent.md",
-                "---\nname: twin-agent\n---\n# T\n",
-            ),
-        ],
-        vec![],
-    );
-    let found = whats(&e);
-    assert_eq!(found.len(), 2, "{found:#?}");
-    assert!(
-        found.iter().all(|k| matches!(
-            k,
-            EntityFinding::Duplicate { named, others } if named == "agent@twin-agent" && others.len() == 1
-        )),
-        "{found:#?}"
-    );
-}
-
-/// A reader knows this file as the root CLAUDE.md, and not as a section home.
-#[test]
-fn an_unslugged_heading_names_its_file() {
-    let e = harness_table(vec![("CLAUDE.md", "# P\n\n## Bare\n")], vec![]);
-    let found = whats(&e);
-    assert_eq!(
-        found,
-        vec![EntityFinding::UnsluggedSection {
-            text: "Bare".to_string(),
-            file: SectionFile::Instructions,
-        }]
-    );
-    assert!(what(&found[0]).contains("heading \"Bare\""), "{found:#?}");
-}
-
-/// Claude Code's documentation said that it loads neither, per
-/// `design@model@installed-entities-from-the-tree`. The id grammar refuses `synced`, and only the
-/// prefix needs a rule. `synced-notes` shows that the rule takes no more than that.
-#[test]
-fn a_skill_name_the_harness_reserves_is_a_finding() {
-    let e = harness_table(
-        vec![
-            (".claude/skills/synced/SKILL.md", "# S\n"),
-            (".claude/skills/anthropic-skills-x/SKILL.md", "# A\n"),
-            (".claude/skills/synced-notes/SKILL.md", "# N\n"),
-        ],
-        vec![],
-    );
-    let found = whats(&e);
-    assert_eq!(found.len(), 2, "{found:#?}");
-    assert!(
-        found.contains(&EntityFinding::UnspellableHarnessName {
-            kind: HarnessKind::Skill,
-            name: "synced".to_string(),
-        }),
-        "{found:#?}"
-    );
-    assert!(
-        found.contains(&EntityFinding::ReservedSkillName {
-            name: "anthropic-skills-x".to_string(),
-        }),
-        "{found:#?}"
-    );
-}
-
-/// The definition findings of a project that serves Claude, so that the root CLAUDE.md is a section
-/// home. The table needs the documents alone, and no file system.
+/// The definition findings over `docs`. The table needs the documents alone, and no file system.
 fn misplaced(docs: Vec<(&str, &str)>) -> Vec<ModelFinding> {
     let (e, _) = work_table(docs);
     e.definition_findings().to_vec()
@@ -1669,8 +1233,7 @@ fn misplaced(docs: Vec<(&str, &str)>) -> Vec<ModelFinding> {
 fn slug_and_forms(k: &EntityFinding) -> Option<(&str, &[String])> {
     match k {
         EntityFinding::MisplacedSlug { id, forms, .. }
-        | EntityFinding::MisplacedWorkHeading { id, forms, .. }
-        | EntityFinding::MisplacedSection { id, forms, .. } => Some((id, forms)),
+        | EntityFinding::MisplacedWorkHeading { id, forms, .. } => Some((id, forms)),
         _ => None,
     }
 }
@@ -1690,35 +1253,6 @@ fn forms(f: &ModelFinding) -> Vec<String> {
     slug_and_forms(entity(f))
         .map(|(_, forms)| forms.to_vec())
         .unwrap_or_else(|| panic!("not a misplaced slug: {f:#?}"))
-}
-
-/// The writer meant a pointer, so moving the slug would be the wrong repair. See
-/// `design@check@finding-names-the-repair`.
-#[test]
-fn a_slug_in_a_working_document_naming_a_section_of_the_root_instructions_names_its_reference() {
-    let found = misplaced(vec![
-        (
-            "CLAUDE.md",
-            "# The project\n\n## Git `##git-workflow`\n\nAll work happens on a branch.\n",
-        ),
-        (
-            "docs/work/a-spec/README.md",
-            "# A spec\n\nThe branch follows `##git-workflow` of the root CLAUDE.md.\n",
-        ),
-    ]);
-    let f = one_finding(&found, "git-workflow");
-    assert_eq!(
-        f.path().expect("a path"),
-        Path::new("docs/work/a-spec/README.md")
-    );
-    assert!(
-        matches!(
-            entity(&f),
-            EntityFinding::MisplacedWorkHeading { at: SlugSite::Inline, document, .. } if document == "a-spec"
-        ),
-        "{f:#?}"
-    );
-    assert_eq!(forms(&f), vec!["instructions@git-workflow"], "{f:#?}");
 }
 
 /// The findings are sorted by line after they are found, and the forms are filled in by index. An
@@ -1773,15 +1307,10 @@ fn a_heading_can_be_named_from_a_sibling_document() {
     }
 }
 
-/// Every form is offered, since only the writer knows which entity was meant. The slug in CLAUDE.md
-/// takes another path through the code than the one in the design area.
+/// Every form is offered, since only the writer knows which entity was meant.
 #[test]
 fn a_slug_naming_several_entities_names_each_form() {
     let found = misplaced(vec![
-        (
-            "CLAUDE.md",
-            "# The project\n\n## Git `##git-workflow`\n\nAs `##git-workflow` says.\n",
-        ),
         MAP,
         (
             AREA_FILE,
@@ -1802,38 +1331,27 @@ fn a_slug_naming_several_entities_names_each_form() {
         ],
         "{f:#?}"
     );
-    let f = one_finding(&found, "git-workflow");
-    assert!(
-        matches!(
-            entity(&f),
-            EntityFinding::MisplacedSection {
-                file: SectionFile::Instructions,
-                ..
-            }
-        ),
-        "{f:#?}"
-    );
-    assert_eq!(forms(&f), vec!["instructions@git-workflow"], "{f:#?}");
 }
 
-/// The subject has the same name as the cited skill, and the repair must not offer it. The harness
-/// list makes no difference, since the handbook retires these kinds.
+/// The subject has the same name as the cited skill, and the repair must not offer it. Neither the
+/// harness list nor the handbook makes a difference.
 #[test]
 fn retired_citations() {
-    for agents in [
-        "",
-        "[]",
-        r#"["claude"]"#,
-        r#"["codex"]"#,
-        r#"["claude","codex"]"#,
+    for (handbook, agents) in [
+        ("handbook = \"v1\"\n", ""),
+        ("handbook = \"v1\"\n", r#"["claude", "codex"]"#),
+        ("", ""),
+        ("", "[]"),
     ] {
-        let mut text=String::from("[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"example\"\ncomponents = []\n[walk]\nskip-dirs = []\nskip-files = []\n");
+        let mut text = format!(
+            "[project]\n{handbook}checker-version = \"fixture\"\nname = \"example\"\n\
+             components = []\n[walk]\nskip-dirs = []\nskip-files = []\n"
+        );
         if !agents.is_empty() {
             text.push_str(&format!("[agents]\nharness = {agents}\n"));
         }
         let m = Manifest::parse(Path::new("/nowhere"), &text).unwrap();
         assert!(m.complaints().is_empty());
-        assert!(!m.owned(Path::new(PRIMER_PATH)));
         let a = Anchors::declared(&m);
         let e = table_under(
             vec![
@@ -1862,7 +1380,7 @@ fn retired_citations() {
             "instructions@same-name",
         ] {
             let Candidate::Malformed { repair, .. } = candidate(span, &a) else {
-                panic!("{agents} allowed {span}")
+                panic!("{text} allowed {span}")
             };
             assert!(repair.contains("by its path") && !repair.contains("same-name"));
         }

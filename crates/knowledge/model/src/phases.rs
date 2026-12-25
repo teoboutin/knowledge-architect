@@ -280,10 +280,9 @@ pub fn worktrees_ignored(manifest: &Manifest) -> Result<bool, String> {
 
 /// Whether the `.gitignore` files keep the machine-local instruction file out of commits.
 ///
-/// With the handbook the file is local.md in .knowledge-architect/, and the answer is also `false`
-/// if the rules cover one of the handbook's files that has to be committed. In the layout of
-/// versions up to 0.12.0 it is [`LOCAL_AGENT_DOCUMENT`](crate::manifest::LOCAL_AGENT_DOCUMENT). The
-/// answer is `None` for a project with neither.
+/// The file is local.md in .knowledge-architect/, and the answer is also `false` if the rules cover
+/// one of the handbook's files that has to be committed. The answer is `None` for a project that has
+/// not adopted the handbook.
 ///
 /// The clone's exclude file and the user's own rules do not count, and case matters on every disk,
 /// so every clone of the same files gets the same answer. A file the index already holds is judged
@@ -294,28 +293,23 @@ pub fn worktrees_ignored(manifest: &Manifest) -> Result<bool, String> {
 ///
 /// The reason as text where Git refuses the question.
 pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, String> {
-    if manifest.handbook() {
-        // The first alone has to be covered. The others are the files of the handbook that have to be
-        // committed, listed here by hand.
-        let asked = [
-            &LOCAL_DOCUMENT_RULE[1..],
-            ".knowledge-architect/handbook-src/methodology.toml",
-            ".knowledge-architect/handbook-src/introduction.md",
-            ".knowledge-architect/handbook-src/project.md",
-            ".knowledge-architect/handbook/README.md",
-            "AGENTS.md",
-        ]
-        .map(String::from);
-        let covered = crate::git::covered_by_gitignore_files(manifest.root(), &asked)
-            .map_err(|e| e.to_string())?;
-        return Ok(Some(covered.len() == 1 && covered.contains(&asked[0])));
-    }
-    if !manifest.installed_suite() {
+    if !manifest.handbook() {
         return Ok(None);
     }
-    crate::git::gitignore_files_cover(manifest.root(), crate::manifest::LOCAL_AGENT_DOCUMENT)
-        .map(Some)
-        .map_err(|e| e.to_string())
+    // The first alone has to be covered. The others are the files of the handbook that have to be
+    // committed, listed here by hand.
+    let asked = [
+        &LOCAL_DOCUMENT_RULE[1..],
+        ".knowledge-architect/handbook-src/methodology.toml",
+        ".knowledge-architect/handbook-src/introduction.md",
+        ".knowledge-architect/handbook-src/project.md",
+        ".knowledge-architect/handbook/README.md",
+        "AGENTS.md",
+    ]
+    .map(String::from);
+    let covered = crate::git::covered_by_gitignore_files(manifest.root(), &asked)
+        .map_err(|e| e.to_string())?;
+    Ok(Some(covered.len() == 1 && covered.contains(&asked[0])))
 }
 
 /// Gather the working tree and run phases 1 to 3. Returns the observations and the checked indexes.
@@ -557,68 +551,6 @@ mod phase_tests {
         sorted.sort();
         assert_eq!(sources.len(), 3, "{:#?}", stop.findings);
         assert_eq!(sources, sorted);
-    }
-
-    /// The model cannot read a root CLAUDE.md that the walk leaves out, so the run stops, whether a
-    /// row or an extension's generated list leaves it out. It does not stop for a project that
-    /// serves no harness. A file that does not exist is reported as a missing document and not also
-    /// as outside the walk.
-    #[test]
-    fn a_root_claude_md_a_walk_row_keeps_out_stops_the_run_at_phase_two() {
-        let declaring = |agents: &str, rows: &str| {
-            let text = format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
-                 {agents}\n[walk]\n{rows}\n"
-            );
-            Manifest::parse(std::path::Path::new("/nowhere"), &text).expect("a declaration")
-        };
-        let outside_the_walk = |f: &ModelFinding| {
-            matches!(
-                f,
-                ModelFinding::Tree(tree)
-                    if matches!(tree.kind, crate::TreeFinding::RootInstructionsOutsideWalk { .. })
-            )
-        };
-        let says = |manifest: &Manifest| {
-            foundation_over(manifest, complete_tree(), &designed(SOUND, &[]))
-                .err()
-                .map(|stop| {
-                    assert_eq!(stop.phase, Phase::Tree, "{:#?}", stop.findings);
-                    stop.findings.iter().any(outside_the_walk)
-                })
-        };
-        let skip_file = "skip-dirs = []\nskip-files = [\"CLAUDE.md\"]\nexclude = []";
-        let exclude = "skip-dirs = []\nskip-files = []\nexclude = [\"CLAUDE.md\"]";
-        let none = "skip-dirs = []\nskip-files = []\nexclude = []";
-        assert_eq!(says(&declaring("", skip_file)), Some(true));
-        assert_eq!(says(&declaring("", exclude)), Some(true));
-        assert_eq!(says(&declaring("", none)), None);
-        assert_ne!(
-            says(&declaring("[agents]\nharness = []\n", skip_file)),
-            Some(true)
-        );
-        let mut absent = complete_tree();
-        absent.remove(&PathBuf::from("CLAUDE.md"));
-        let stop = foundation_over(
-            &declaring("", skip_file),
-            absent,
-            &Model::from_documents(Vec::new()),
-        )
-        .expect_err("the required document is missing");
-        assert!(
-            !stop.findings.iter().any(outside_the_walk),
-            "{:#?}",
-            stop.findings
-        );
-        let mut generated = declaring("", none);
-        crate::contribution::contribute(
-            &mut generated,
-            crate::contribution::Contribution {
-                generated: vec![PathBuf::from("CLAUDE.md")],
-                ..Default::default()
-            },
-        );
-        assert_eq!(says(&generated), Some(true));
     }
 
     #[test]

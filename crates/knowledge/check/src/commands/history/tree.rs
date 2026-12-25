@@ -38,9 +38,6 @@ pub(super) struct Assembly {
     /// Whether the ignore rules of the working tree cover the private instruction file and none of
     /// the handbook's files that have to be committed. `None` for a project with neither.
     pub(super) local_document_ignored: Option<bool>,
-    /// Whether this is a commit that holds the private instruction file that Claude read up to
-    /// version 0.12.0.
-    pub(super) local_document_committed: bool,
     /// What is wrong with the tree: the findings of every check at [`Depth::Judged`], those of
     /// phases 1 to 3 at [`Depth::Gated`] and nothing at [`Depth::References`].
     pub(super) trouble: Vec<Finding>,
@@ -79,7 +76,6 @@ impl Assembly {
             links: &self.survey.links,
             worktrees_ignored: self.worktrees_ignored,
             local_document_ignored: self.local_document_ignored,
-            local_document_committed: self.local_document_committed,
             compare_entry: self.compare_entry,
         }
     }
@@ -193,13 +189,6 @@ fn read_tree(
         .filter(|rel| !crate::model::listing::skipped(rel, walk) && !walk.skip_files.contains(rel))
         .cloned()
         .collect();
-    // The definitions that old versions installed are read even where the walk excludes them.
-    wanted.extend(
-        files
-            .iter()
-            .filter(|rel| manifest.owned(rel) && rel.extension().is_some_and(|e| e == "md"))
-            .cloned(),
-    );
     // The material of a plan is among these files though it defines nothing. The survey needs it to
     // answer links into it.
     wanted.sort();
@@ -306,7 +295,6 @@ pub(super) fn commit_tree(
             tracked_and_ignored: Vec::new(),
             worktrees_ignored: true,
             local_document_ignored: None,
-            local_document_committed: false,
             trouble: trouble.into_iter().map(Finding::from).collect(),
             stopped: Some(check::Phase::Resolution),
             compare_entry: false,
@@ -335,14 +323,6 @@ pub(super) fn commit_tree(
         });
     let generated =
         crate::model::generated::generated_paths(&manifest, &changelog_crates, &read.listing);
-    // Files that old versions installed are outside the walk, per
-    // `design@check@installed-files-outside-the-walk`. Their text is still used below to resolve
-    // citations.
-    let installed: Vec<PathBuf> = files
-        .iter()
-        .filter(|f| manifest.owned(f))
-        .cloned()
-        .collect();
     // `Model::build` leaves out the same groups of files. Change both lists together, or `check`
     // and `commits` read different documents. The survey keeps these files, so links to them
     // resolve.
@@ -351,7 +331,6 @@ pub(super) fn commit_tree(
         &manifest,
         &read.listing,
     ));
-    excluded.extend(installed.iter().cloned());
     excluded.extend(anchors.subject_material(&read.listing));
     excluded.extend(
         files
@@ -404,14 +383,6 @@ pub(super) fn commit_tree(
     }
     let mut model = Model::from_documents_under(docs, checker);
     model.set_changelog_crates(changelog_crates);
-    // Use the definitions installed in this tree, and not those on disk.
-    model.set_installed(
-        installed
-            .iter()
-            .filter(|rel| rel.extension().is_some_and(|e| e == "md"))
-            .filter_map(|rel| blobs.get(rel).map(|text| (rel.clone(), text.clone())))
-            .collect(),
-    );
     // The first needs the file repaired and the second the repository, per
     // `design@check@finding-names-the-repair`.
     for rel in missing {
@@ -467,13 +438,6 @@ pub(super) fn commit_tree(
         .map_err(|e| Unloadable::git(GitRead::WorktreesIgnored, e))?;
     let local_document_ignored = crate::model::foundation::local_document_ignored(&manifest)
         .map_err(|e| Unloadable::git(GitRead::LocalDocumentIgnored, e))?;
-    // In the working tree and the index, a tracked file that the rules cover is found as tracked
-    // and ignored. A commit has no index to ask, so look for the file itself.
-    let local_document_committed = matches!(source, Source::Commit(_))
-        && manifest.installed_suite()
-        && read
-            .listing
-            .contains(&PathBuf::from(crate::model::declared::LOCAL_AGENT_DOCUMENT));
     let staged = source == Source::Index;
     let tracked_and_ignored = if staged {
         crate::git::tracked_and_ignored(root)
@@ -495,7 +459,6 @@ pub(super) fn commit_tree(
         tracked_and_ignored,
         worktrees_ignored,
         local_document_ignored,
-        local_document_committed,
         trouble: Vec::new(),
         stopped: None,
         compare_entry: staged,

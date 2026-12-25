@@ -840,18 +840,6 @@ Too slow.
     assert!(out.contains("this register has retired"), "{out}");
 }
 
-/// Someone who deletes the old CLAUDE.md first is told to adopt the handbook, and never to write
-/// that file again.
-#[test]
-fn removing_claude_md_first_still_leads_to_the_handbook() {
-    let project = Sandbox::new("claude-md-first", "core");
-    to_the_old_layout(&project);
-    let (out, err, code) = project.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(out.contains("setup --handbook"), "{out}");
-    assert!(!out.contains("CLAUDE.md  "), "{out}");
-}
-
 /// The first AGENTS.md lists the goals that the project already has. Otherwise the first check
 /// would call the file it was just given out of date.
 #[test]
@@ -879,10 +867,7 @@ fn to_the_old_layout(project: &Sandbox) {
     std::fs::remove_dir_all(project.path(".knowledge-architect")).expect("the handbook removed");
     std::fs::remove_file(project.path("AGENTS.md")).expect("the entry removed");
     project.write("knowledge-architect.toml", &manifest);
-    project.write(
-        ".gitignore",
-        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
-    );
+    project.write(".gitignore", "/.knowledge-architect/worktrees/\n");
     project.stage();
 }
 

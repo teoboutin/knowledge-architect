@@ -372,7 +372,6 @@ mod tests {
                 links: &[],
                 worktrees_ignored: true,
                 local_document_ignored: None,
-                local_document_committed: false,
                 compare_entry: true,
             };
             foundation(&Model::from_documents(Vec::new()), &manifest, &inputs)

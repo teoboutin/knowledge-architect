@@ -15,11 +15,6 @@ use crate::slashed;
 /// A finding on the manifest: a declaration that is refused, or one that is missing.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ManifestFinding {
-    /// `[changelog] assembled` names a path in the installer's namespace.
-    AssembledInNamespace {
-        /// The path, normalised.
-        path: PathBuf,
-    },
     /// A declared path is not spelled the way git lists one.
     PathRefused {
         /// The list it is declared in, as its caller names it.
@@ -542,15 +537,6 @@ impl ManifestFinding {
         let registers = |name: &str| keyed_table("registers", name);
         let locations = |name: &str| keyed_table("locations", name);
         let (what, action): (String, String) = match self {
-            ManifestFinding::AssembledInNamespace { path } => (
-                format!(
-                    "[changelog] assembled names `{}`, in the installer's namespace",
-                    slashed(path)
-                ),
-                "name a path outside it: version 0.12.0 deleted the files there that it had not \
-                 installed"
-                    .into(),
-            ),
             ManifestFinding::PathRefused { list, path, why } => {
                 let why = match why {
                     PathRefusal::ParentSegment => "spells a `..` segment",
@@ -840,11 +826,11 @@ impl ManifestFinding {
             ),
             ManifestFinding::HarnessKindRegister { name } => (
                 format!(
-                    "`{name}` is a kind of the agent harness, a skill, an agent or a section of \
-                     the primer or of the root CLAUDE.md"
+                    "`{name}` is reserved for the citations of an instruction file that version \
+                     0.12.0 installed"
                 ),
-                "rename the register; a reference whose kind segment is this word names the \
-                 harness's entity and never reaches the register"
+                "rename the register; an old citation that opens with the word would otherwise \
+                 seem to name one of its entries"
                     .into(),
             ),
             ManifestFinding::ReservedKindRegister { name } if super::Registers::is_retired(name) => {

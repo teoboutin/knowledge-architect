@@ -328,10 +328,7 @@ An admitted citation is resolved like any other. A refused one is not, since
 correcting its target would only lead to the refusal.
 
 The level was introduced for the instructions we used to install, whose
-parts usefully cited one another. In their historical copies, the citations
-of skills, agents and the primer are admitted and those of the root
-CLAUDE.md are refused, under
-`design@check@installed-files-outside-the-walk`.
+parts usefully cited one another.
 
 ### How can such a file explain a citation?
 

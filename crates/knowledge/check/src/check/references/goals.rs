@@ -11,20 +11,17 @@ pub(super) fn goals_home_owner<'a>(rel: &Path, anchors: &'a Anchors) -> Option<&
 /// The finding on a reference that a goals home may not cite, per
 /// `design@check@goals-home-cites-only-goals-and-root-homes`.
 ///
-/// `target` is its kind and its anchor. Pass `None` for a harness reference, which is always
-/// refused. Whether the reference resolves is reported apart, except for a `path` or a `planned`
-/// one, which `judge_part` does not resolve here.
+/// Whether the reference resolves is reported apart, except for a `path` or a `planned` one, which
+/// `judge_part` does not resolve here.
 pub(super) fn goals_home_citation(
     rel: &Path,
     line: u32,
     span: &str,
     owner: &table::Anchor,
-    target: Option<(&Kind, &str)>,
+    (kind, anchor): (&Kind, &str),
 ) -> Option<Finding> {
-    if let Some((kind, anchor)) = target {
-        if admitted_in_goals_home(owner, kind.name(), anchor) {
-            return None;
-        }
+    if admitted_in_goals_home(owner, kind.name(), anchor) {
+        return None;
     }
     Some(at(
         ReferencesFinding::GoalsHomeCitation {

@@ -10,20 +10,6 @@ use crate::entity::{self, ESCAPE_ANCHOR};
 use crate::finding::slashed;
 use crate::manifest::{MANIFEST_NAME, WORK_DIR, WORK_REGISTER};
 
-/// The repair for a skill or an agent that no file defines. A reference in an old revision resolves
-/// against the definitions of that revision, so for one of ours the definition is the first thing
-/// to restore.
-fn missing_owner_repair(kind: impl std::fmt::Display, name: &str) -> String {
-    if name.starts_with(crate::manifest::OWNED_PREFIX) {
-        format!(
-            "restore the definition from the matching historical version if the installed {kind} is missing; otherwise name an \
-             existing {kind}, or repair the reference"
-        )
-    } else {
-        format!("name an existing {kind}, or repair the reference")
-    }
-}
-
 /// Why a reference resolves to nothing.
 ///
 /// Each variant holds what its two texts need beyond the span. A `String` such as `listed` or
@@ -80,36 +66,6 @@ pub enum Cause {
         id: String,
         /// The register's home, in words, as the repair names it.
         home: String,
-    },
-    /// A harness reference to a section of a skill or an agent that no file defines.
-    NoOwner {
-        /// The harness kind, `skill` or `agent`.
-        kind: String,
-        /// The skill's or the agent's name, as written.
-        owner: String,
-    },
-    /// A harness reference to a section the skill or the agent it names does not define.
-    NoOwnerSection {
-        /// The harness kind, `skill` or `agent`.
-        kind: String,
-        /// The skill's or the agent's name.
-        owner: String,
-        /// The section's slug, as written.
-        id: String,
-    },
-    /// A harness reference to a whole skill or agent that no file defines.
-    NoNamed {
-        /// The harness kind, `skill` or `agent`.
-        kind: String,
-        /// The name, as written.
-        id: String,
-    },
-    /// A reference to a section of the primer or of the root instructions that it does not define.
-    NoSection {
-        /// The document in words: "the primer" or "the root CLAUDE.md".
-        document: &'static str,
-        /// The section's slug, as written.
-        id: String,
     },
     /// A `register` reference names no register of the project.
     NoRegister {
@@ -414,43 +370,6 @@ impl Cause {
                     ),
                 )
             }
-            NoOwner { kind, owner } => (
-                format!("`{span}` is referenced and no {kind} is named `{owner}`"),
-                missing_owner_repair(kind, owner),
-            ),
-            NoOwnerSection { kind, owner, id } => (
-                format!(
-                    "`{span}` is referenced and the {kind} `{owner}` defines no section `{id}`"
-                ),
-                if owner.starts_with(crate::manifest::OWNED_PREFIX) {
-                    format!(
-                        "restore the definition from the matching historical version if the installed {kind} is stale; otherwise \
-                         repair the reference"
-                    )
-                } else {
-                    format!(
-                        "end a level-2 heading of the {kind} `{owner}` with that slug, or repair \
-                         the reference"
-                    )
-                },
-            ),
-            NoNamed { kind, id } => (
-                format!("`{span}` is referenced and no {kind} is named `{id}`"),
-                missing_owner_repair(kind, id),
-            ),
-            NoSection { document, id } => (
-                format!("`{span}` is referenced and {document} defines no section `{id}`"),
-                if *document == "the primer" {
-                    "restore the definition from the matching historical version if the installed primer is stale; otherwise repair \
-                     the reference"
-                        .to_string()
-                } else {
-                    format!(
-                        "end a level-2 heading of {document} with that slug, or repair the \
-                         reference"
-                    )
-                },
-            ),
             NoRegister { id, .. } if crate::manifest::Registers::is_retired(id) => (
                 format!("`{span}` names the `{id}` register, which has retired"),
                 "reconsider what this citation explained. Cite the design subject that carries the \

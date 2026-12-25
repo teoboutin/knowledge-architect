@@ -17,14 +17,6 @@ use crate::walk::NameRefusal;
 /// declaration names in vain.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum TreeFinding {
-    /// The root CLAUDE.md is kept out of the walk, by a walk row, an extension's generated list,
-    /// or both.
-    RootInstructionsOutsideWalk {
-        /// A row of `[walk]` keeps it out.
-        by_row: bool,
-        /// An extension generates it.
-        by_extension: bool,
-    },
     /// A document whose parse cannot be trusted, with the cause the parse names.
     Unparsed {
         /// The cause, with its repair.
@@ -147,13 +139,7 @@ pub enum TreeFinding {
         /// The anchor that carries it.
         anchor: String,
     },
-    /// A glob of `[walk.citation-free] entries` that matches only installed files that are not
-    /// markdown.
-    GlobMatchesUnreadInstalled {
-        /// The glob.
-        glob: String,
-    },
-    /// A glob of `[walk.citation-free]` that matches no file it is matched against.
+    /// A glob of `[walk.citation-free]` that matches no file the walk reads.
     GlobMatchesNothing {
         /// The glob.
         glob: String,
@@ -269,31 +255,6 @@ impl TreeFinding {
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         let s = |p: &Path| slashed(p);
         match self {
-            TreeFinding::RootInstructionsOutsideWalk {
-                by_row,
-                by_extension,
-            } => {
-                let mut repairs = Vec::new();
-                if *by_row {
-                    repairs.push("remove the row of [walk] that keeps it out");
-                }
-                if *by_extension {
-                    repairs.push(
-                        "change the table of the extension that generates it, so that it \
-                         generates another file",
-                    );
-                }
-                (
-                    "the root CLAUDE.md is outside the walk, so the model lacks what it defines \
-                     and its import of the installed primer cannot be read"
-                        .to_string(),
-                    format!(
-                        "{}; or, where the project runs no agent under the `claude` harness, \
-                         declare `harness = []` in [agents]",
-                        repairs.join(", and ")
-                    ),
-                )
-            }
             TreeFinding::Unparsed { trouble } => trouble.texts(),
             TreeFinding::UnreadHeading => (
                 "markdown reads a heading here that the checker does not read".to_string(),
@@ -482,34 +443,16 @@ impl TreeFinding {
                  of is walked is a register every assertion passes over in silence"
                     .to_string(),
             ),
-            TreeFinding::GlobMatchesUnreadInstalled { glob } => (
+            TreeFinding::GlobMatchesNothing { glob, level } => (
                 format!(
-                    "`{glob}` in [walk.citation-free] entries matches only installed files that \
-                     are not markdown, which no level reads"
+                    "`{glob}` in [walk.citation-free] {} matches no file the walk reads",
+                    level.key()
                 ),
-                "delete the glob, or correct it so it matches a file the walk reads or an \
-                 installed markdown copy: the level reads the installed primer, skills and \
-                 agents, and no saved workflow"
+                "delete the glob, or correct it so it matches a file the walk reads; a glob that \
+                 matches nothing declares nothing, and silently covers whatever is created at a \
+                 matching path next"
                     .to_string(),
             ),
-            TreeFinding::GlobMatchesNothing { glob, level } => {
-                let (what, files) = match level {
-                    Level::All => ("matches no file the walk reads", "a file the walk reads"),
-                    Level::Entries => (
-                        "matches no file the walk reads and no installed copy",
-                        "a file the walk reads or an installed markdown copy",
-                    ),
-                };
-                (
-                    format!("`{glob}` in [walk.citation-free] {} {what}", level.key()),
-                    format!(
-                        "delete the glob, or correct it so it matches {files}; a glob that \
-                         matches nothing declares nothing, and silently covers whatever is \
-                         created at a matching path next. An installed copy is matched by \
-                         `entries` alone"
-                    ),
-                )
-            }
             TreeFinding::MatchedAtBothLevels { all, entries } => (
                 format!(
                     "the file is matched by `{all}` in [walk.citation-free] all and by \

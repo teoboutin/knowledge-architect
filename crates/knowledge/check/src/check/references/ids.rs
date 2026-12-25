@@ -124,10 +124,9 @@ fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, Strin
                         && t.anchors.registers().area_register(kind.name()).is_none()
                 })
                 .filter(move |(kind, anchor)| {
-                    kind.is_harness()
-                        || t.entities
-                            .resolve_from(t.anchors, kind, anchor, id, Some(rel))
-                            == table::Resolution::Resolved
+                    t.entities
+                        .resolve_from(t.anchors, kind, anchor, id, Some(rel))
+                        == table::Resolution::Resolved
                 })
         })
         .map(|(kind, anchor)| (kind.name().to_string(), anchor.to_string()))
@@ -164,9 +163,6 @@ fn written_reference(token: &str, anchors: &Anchors) -> bool {
                     } else {
                         table::is_entry_id(id)
                     })
-        }
-        Candidate::Harness { owner, id, .. } => {
-            (owner.is_empty() || table::is_entry_id(owner)) && table::is_entry_id(id)
         }
         _ => false,
     }

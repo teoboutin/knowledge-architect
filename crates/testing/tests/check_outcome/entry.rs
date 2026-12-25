@@ -52,12 +52,7 @@ fn adoption_is_asked_of_a_live_tree_and_never_of_a_commit() {
             .replace("handbook = \"v1\"\n", "")
             .replace("harness = []", &format!("harness = {harness}"));
         sandbox.write("knowledge-architect.toml", &manifest);
-        // What version 0.12.0 asked of a project that serves Claude.
-        sandbox.write("CLAUDE.md", "# core\n");
-        sandbox.write(
-            ".gitignore",
-            "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
-        );
+        sandbox.write(".gitignore", "/.knowledge-architect/worktrees/\n");
         for dir in [".knowledge-architect", ".claude"] {
             if sandbox.path(dir).exists() {
                 std::fs::remove_dir_all(sandbox.path(dir)).expect("the handbook removed");

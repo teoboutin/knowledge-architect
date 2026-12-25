@@ -155,8 +155,7 @@ enum Asked<'a> {
         tag: DesignTag,
         bodies: bool,
     },
-    /// Anything else, a register included. A harness reference has its owner for the anchor, as in
-    /// the keys of `Entities`.
+    /// Anything else, a register included.
     Entry {
         kind: Kind,
         anchor: &'a str,
@@ -190,7 +189,6 @@ fn asked<'a>(
     }
     let (kind, anchor, id) = match crate::model::table::candidate(reference, anchors) {
         Candidate::Reference { kind, anchor, id } => (kind, anchor, id),
-        Candidate::Harness { kind, owner, id } => (kind, owner, id),
         Candidate::Malformed { why, .. } => {
             return Err(format!("{reference} is malformed: {why}"));
         }
@@ -259,27 +257,6 @@ fn show_entry(
             }
             line!(text, "{}", reading.trim_end());
             found = true;
-        }
-    } else if kind.is_harness() {
-        // Print a skill or an agent whole, and a section up to the next heading of its level or
-        // above. The file can be an installed copy, which the walk leaves out.
-        if let Some(site) = entities.sites(&kind, anchor, id).first() {
-            let doc = model
-                .documents()
-                .iter()
-                .chain(model.installed())
-                .find(|d| d.rel == site.file);
-            if let Some(doc) = doc {
-                let body = if kind.is_named() && anchor.is_empty() {
-                    doc.text.trim_end().to_string()
-                } else {
-                    section_text(doc, site.line)
-                };
-                line!(text, "{reference}  {site}");
-                line!(text);
-                line!(text, "{body}");
-                found = true;
-            }
         }
     } else if kind.takes_a_path() {
         // A directory and a file outside the walk exist too. They resolve, with no text to print.
@@ -463,8 +440,7 @@ fn show_entry(
 /// `design@query@say-where-a-missing-identifier-exists`.
 fn nothing_there(project: &Project<'_>, (kind, anchor, id): &EntryKey, reference: &str) -> String {
     let mut answer = format!("{reference} resolves to nothing");
-    // The anchor of a harness reference is the name of a skill or an agent.
-    if !kind.is_harness() && project.anchors.by_name(anchor).is_none() {
+    if project.anchors.by_name(anchor).is_none() {
         answer.push_str(&format!(
             ": no component, location or working document is named {anchor}"
         ));
@@ -751,21 +727,6 @@ pub(crate) fn supplement_line(
     ))
 }
 
-/// The original Markdown of the section that starts at `line`.
-fn section_text(doc: &crate::model::Document, line: u32) -> String {
-    let Some(scope) = doc.parsed.scope_at(line) else {
-        return String::new();
-    };
-    doc.text
-        .lines()
-        .skip(line.saturating_sub(1) as usize)
-        .take((scope.last - line + 1) as usize)
-        .collect::<Vec<_>>()
-        .join("\n")
-        .trim_end()
-        .to_string()
-}
-
 #[cfg(test)]
 mod tests {
     #[test]
@@ -863,16 +824,5 @@ skip-files = []
                 ]
             );
         }
-    }
-
-    /// The shell fence inside the longer fence does not close it, so the heading there is text. The
-    /// next real heading is indented and of a higher level, and still ends the section.
-    #[test]
-    fn a_section_runs_to_the_next_heading_outside_a_fence() {
-        let text = "# T\n\n## A `##a-section`\n\n````\n```sh\n## In the fence\n````\n\nend of A\n\n  # Next\n\nafter\n";
-        let model = crate::Model::from_documents(vec![("test.md".into(), text.into())]);
-        let section = super::section_text(&model.documents()[0], 3);
-        assert!(section.contains("end of A"), "{section}");
-        assert!(!section.contains("after"), "{section}");
     }
 }

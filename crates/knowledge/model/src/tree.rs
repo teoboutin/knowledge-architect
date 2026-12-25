@@ -23,32 +23,6 @@ pub use finding::{TreeFinding, WalkList};
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Vec<ModelFinding> {
     let mut out = Vec::new();
 
-    // Where the files that an older version installed are in use, a CLAUDE.md kept out of the walk
-    // takes its definitions with it. Each cause has its own repair. A `[walk]` row is the
-    // project's, and an extension computes its list from the table the project gives it. A project
-    // that runs no agent under `claude` can declare no harness instead.
-    //
-    // `issue@model@the-walk-may-exclude-a-file-the-model-requires` proposes a rule for every
-    // required file.
-    let root_document = std::path::Path::new(crate::manifest::AGENT_DOCUMENT);
-    let by_row = crate::walk::kept_out(root_document, manifest.walk());
-    let by_extension = manifest
-        .extension_generated()
-        .iter()
-        .any(|g| g == root_document);
-    if manifest.installed_suite()
-        && inputs.present.contains(root_document)
-        && (by_row || by_extension)
-    {
-        out.push(ModelFinding::from(Found::in_file(
-            TreeFinding::RootInstructionsOutsideWalk {
-                by_row,
-                by_extension,
-            },
-            root_document,
-        )));
-    }
-
     // A file nobody could read would otherwise look like a clean one, per
     // `design@model@a-failed-parse-is-loud`.
     for doc in model.documents() {
@@ -412,43 +386,12 @@ fn outside_the_walk(
 }
 
 /// Match each glob against the files its level reads, per `design@model@citation-free-globs`.
-///
-/// Installed Markdown copies count by the paths Git lists. A copy that is missing or cannot be
-/// read can still be what the glob means, and calling the glob unused would suggest deleting it.
-fn citation_free(
-    out: &mut Vec<ModelFinding>,
-    model: &Model,
-    manifest: &Manifest,
-    inputs: &TreeInputs,
-) {
+fn citation_free(out: &mut Vec<ModelFinding>, model: &Model, manifest: &Manifest) {
     use crate::citation_free::Level;
     let free = manifest.citation_free();
     let walked: Vec<&Path> = model.documents().iter().map(|d| d.rel.as_path()).collect();
-    let mut listed: Vec<&Path> = inputs
-        .present
-        .iter()
-        .filter(|rel| manifest.owned(rel) && !inputs.directories.contains(*rel))
-        .map(PathBuf::as_path)
-        .collect();
-    listed.sort();
-    let (installed, unread): (Vec<&Path>, Vec<&Path>) = listed
-        .into_iter()
-        .partition(|rel| rel.extension().is_some_and(|e| e == "md"));
     for (level, glob) in free.globs() {
-        let against = match level {
-            Level::All => walked.clone(),
-            Level::Entries => walked.iter().chain(&installed).copied().collect(),
-        };
-        if against.iter().any(|rel| glob.matches(rel)) {
-            continue;
-        }
-        if level == Level::Entries && unread.iter().any(|rel| glob.matches(rel)) {
-            out.push(ModelFinding::from(Found::in_file(
-                TreeFinding::GlobMatchesUnreadInstalled {
-                    glob: glob.as_str().to_string(),
-                },
-                MANIFEST_NAME,
-            )));
+        if walked.iter().any(|rel| glob.matches(rel)) {
             continue;
         }
         out.push(ModelFinding::from(Found::in_file(
@@ -533,7 +476,7 @@ fn declarations(
         }
     }
 
-    citation_free(out, model, manifest, inputs);
+    citation_free(out, model, manifest);
 
     // The walk reads such a file, against what the ignore rule tells a reader. See
     // `design@model@tracked-and-ignored-is-a-finding`.

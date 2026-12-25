@@ -92,7 +92,6 @@ impl Gathered {
         Inputs {
             worktrees_ignored: self.tree.worktrees_ignored(),
             local_document_ignored: self.tree.local_document_ignored(),
-            local_document_committed: false,
             compare_entry: true,
             committed: &self.committed,
             configs: &self.configs,

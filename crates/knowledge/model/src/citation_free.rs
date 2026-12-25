@@ -24,13 +24,10 @@ pub(crate) struct Declared {
 /// What a citation-free file may hold.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Level {
-    /// No reference at all. A span that parses as one is a finding whether or not it resolves. This
-    /// level applies to the files the walk reads.
+    /// No reference at all. A span that parses as one is a finding whether or not it resolves.
     All,
     /// No reference to an entry or to an anchor of the project. A span's kind and its anchor decide
-    /// whether it is allowed. One that is allowed is resolved as in any other file the walk reads,
-    /// and not at all in an installed copy. This level applies to the files the walk reads and to
-    /// the installed Markdown copies, which the walk leaves out.
+    /// whether it is allowed. One that is allowed is resolved as in any other file.
     Entries,
 }
 
@@ -184,8 +181,7 @@ pub struct CitationFree {
 
 impl CitationFree {
     /// The level of the file `rel`, or `None` where no glob matches it. A file matched at both
-    /// levels gets `all`, the stricter one. Do not ask this about an installed copy, since only the
-    /// globs of `entries` apply to it.
+    /// levels gets `all`, the stricter one.
     pub fn level(&self, rel: &Path) -> Option<Level> {
         if self.all.iter().any(|g| g.matches(rel)) {
             Some(Level::All)

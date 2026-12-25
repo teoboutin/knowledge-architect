@@ -27,9 +27,7 @@ use crate::scan::{Observation, SlugSite};
 
 use crate::design::DeclarationKind;
 mod finding;
-mod sections;
-pub use finding::{EntityFinding, HarnessKind, HeadingHome, Misplacement, SectionFile};
-use sections::SectionHome;
+pub use finding::{EntityFinding, HeadingHome, Misplacement};
 
 /// A kind that is not a register: a file or directory, defined by the tree itself.
 pub(crate) const PATH_KIND: &str = "path";
@@ -42,25 +40,10 @@ pub(crate) const PLANNED_KIND: &str = "planned";
 /// anchors and is never in the table. See `design@model@register-home-reference`.
 pub const REGISTER_KIND: &str = "register";
 
-/// The kind of a skill of the harness, and of its sections.
-pub(crate) const SKILL_KIND: &str = "skill";
-
-/// The kind of a subagent of the harness, and of its sections.
-pub(crate) const AGENT_KIND: &str = "agent";
-
-/// The kind of a section of the installed primer.
-pub(crate) const PRIMER_KIND: &str = "primer";
-
-/// The kind of a section of the project's root instructions, its root CLAUDE.md.
-pub const INSTRUCTIONS_KIND: &str = "instructions";
-
-/// The kinds of the files that version 0.12.0 installed for Claude, cited with no anchor. They stay
-/// reserved in every project. See `design@model@harness-kinds`.
-pub(crate) const HARNESS_KINDS: [&str; 4] =
-    [SKILL_KIND, AGENT_KIND, PRIMER_KIND, INSTRUCTIONS_KIND];
-
-/// The path of the primer, as version 0.12.0 installed it.
-const PRIMER_PATH: &str = ".claude/knowledge-architect/PRIMER.md";
+/// The kinds of the files that version 0.12.0 installed for Claude, which nothing defines any more.
+/// They stay reserved, so that an old citation is reported and finds no new meaning. See
+/// `design@model@harness-kinds`.
+pub(crate) const HARNESS_KINDS: [&str; 4] = ["skill", "agent", "primer", "instructions"];
 
 /// What a reference names, as its first segment spells it.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -115,17 +98,6 @@ impl Kind {
     /// The word a reference spells.
     pub fn name(&self) -> &str {
         &self.0
-    }
-
-    /// Whether this is `skill`, `agent`, `primer` or `instructions`, which version 0.12.0 resolved.
-    pub fn is_harness(&self) -> bool {
-        HARNESS_KINDS.contains(&&*self.0)
-    }
-
-    /// Whether this is a skill or an agent, which has a name of its own. The other harness kinds
-    /// have sections alone.
-    pub fn is_named(&self) -> bool {
-        &*self.0 == SKILL_KIND || &*self.0 == AGENT_KIND
     }
 }
 
@@ -193,8 +165,8 @@ pub fn is_entity_id(id: &str) -> bool {
     ENTITY_ID.is_match(id)
 }
 
-/// Whether an entry can have this id: a register entry, a working document or one of its headings,
-/// a skill, an agent or a section.
+/// Whether an entry can have this id: a register entry, a working document or one of its
+/// headings.
 pub fn is_entry_id(id: &str) -> bool {
     ENTRY_ID.is_match(id)
 }
@@ -333,19 +305,7 @@ pub struct Anchors {
     // does not read, so the documents cannot tell.
     present_subjects: std::collections::HashSet<PathBuf>,
     registers: Registers,
-    /// How a citation of an old harness kind is read.
-    sections: SectionPolicy,
     handbook: bool,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum SectionPolicy {
-    /// The files version 0.12.0 installed define it.
-    Installed,
-    /// It is ordinary text.
-    Absent,
-    /// It is reported.
-    Retired,
 }
 
 /// Whether a document at the place of a retired register's home reads as one: an entry with an
@@ -415,13 +375,6 @@ impl Anchors {
             registers,
             present_subjects,
             handbook: manifest.handbook(),
-            sections: if manifest.handbook() {
-                SectionPolicy::Retired
-            } else if manifest.installed_suite() {
-                SectionPolicy::Installed
-            } else {
-                SectionPolicy::Absent
-            },
         }
     }
 
@@ -439,14 +392,7 @@ impl Anchors {
             registers,
             present_subjects: Default::default(),
             handbook: false,
-            sections: SectionPolicy::Absent,
         }
-    }
-
-    /// Whether the harness kinds are resolved here, as in a tree with the Claude files of version
-    /// 0.12.0 and no handbook.
-    pub(crate) fn serves_harness(&self) -> bool {
-        self.sections == SectionPolicy::Installed
     }
 
     /// Every anchor, in the order [`Anchors::of`] builds them.
@@ -501,9 +447,8 @@ impl Anchors {
         &self.registers
     }
 
-    /// The kind a word names in this project, or `None`. The four harness words are kinds only in a
-    /// tree with the Claude files of version 0.12.0. Elsewhere [`candidate`] decides whether a
-    /// citation headed by one is reported.
+    /// The kind a word names in this project, or `None`. A retired word names none, and
+    /// [`candidate`] reports a citation headed by one.
     pub fn kind(&self, word: &str) -> Option<Kind> {
         if DeclarationKind::named(word).is_some() || self.registers.area_register(word).is_some() {
             return Some(Kind::new(word));
@@ -516,9 +461,6 @@ impl Anchors {
         }
         if word == REGISTER_KIND {
             return Some(Kind::register());
-        }
-        if self.serves_harness() && HARNESS_KINDS.contains(&word) {
-            return Some(Kind::new(word));
         }
         self.registers
             .by_name(word)
@@ -547,9 +489,6 @@ impl Anchors {
         names.push(PATH_KIND);
         names.push(PLANNED_KIND);
         names.push(REGISTER_KIND);
-        if self.serves_harness() {
-            names.extend(HARNESS_KINDS);
-        }
         names.join(", ")
     }
 
@@ -813,16 +752,6 @@ pub enum Candidate<'a> {
     },
     /// Not a reference, and nothing to report.
     NotOne,
-    /// A reference of a harness kind, which names no anchor. `kind`, `owner` and `id` are its key
-    /// in the entity table.
-    Harness {
-        /// The harness kind its first segment names.
-        kind: Kind,
-        /// The skill or the agent a section belongs to; empty where there is none.
-        owner: &'a str,
-        /// The name, or the section's slug.
-        id: &'a str,
-    },
 }
 
 /// Spell the reference to an entry as a document writes it. The anchor is left out where it is
@@ -872,7 +801,7 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
             repair: GENERIC_REPAIR,
         };
     }
-    if anchors.sections == SectionPolicy::Retired && HARNESS_KINDS.contains(&head) {
+    if HARNESS_KINDS.contains(&head) {
         return Candidate::Malformed {
             why: "a skill, an agent or an instruction file is no longer an entry of the record",
             repair:
@@ -929,9 +858,6 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
         }
         return Candidate::NotOne;
     };
-    if kind.is_harness() {
-        return harness_candidate(kind, rest);
-    }
     if kind.name() == WORK_REGISTER {
         return work_candidate(kind, rest, anchors);
     }
@@ -1077,49 +1003,6 @@ fn root_register_candidate<'a>(kind: Kind, rest: &'a str, anchors: &'a Anchors) 
     }
 }
 
-/// Read a reference of a harness kind, where `rest` is the span after the kind. A skill or an agent
-/// takes its name, and the slug of a section after it if one is meant. The primer and the root
-/// instructions take a slug alone.
-fn harness_candidate(kind: Kind, rest: &str) -> Candidate<'_> {
-    let repair = match kind.name() {
-        SKILL_KIND => {
-            "write `skill@<name>` for a skill, or `skill@<name>@<slug>` for one of its \
-                       sections"
-        }
-        AGENT_KIND => {
-            "write `agent@<name>` for an agent, or `agent@<name>@<slug>` for one of its \
-                       sections"
-        }
-        PRIMER_KIND => "write `primer@<slug>` for a section of the primer",
-        _ => "write `instructions@<slug>` for a section of the root CLAUDE.md",
-    };
-    let segments: Vec<&str> = rest.split('@').collect();
-    if segments.iter().any(|s| s.is_empty()) {
-        return Candidate::Malformed {
-            why: "a segment is empty",
-            repair,
-        };
-    }
-    match (kind.is_named(), segments.as_slice()) {
-        (_, [id]) => Candidate::Harness {
-            kind,
-            owner: "",
-            id,
-        },
-        (true, [owner, id]) => Candidate::Harness { kind, owner, id },
-        (true, _) => Candidate::Malformed {
-            why: "four or more segments; a skill or an agent is cited by its name and a section's \
-                  slug",
-            repair,
-        },
-        (false, _) => Candidate::Malformed {
-            why: "three or more segments; the primer and the root CLAUDE.md are cited by a \
-                  section's slug alone",
-            repair,
-        },
-    }
-}
-
 /// Why a reference to a table kind resolves to nothing, or that it resolves.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Resolution {
@@ -1176,11 +1059,8 @@ impl Entities {
         out.heading_definitions(model, anchors);
         out.subject_definitions(model, anchors);
         out.file_definitions(model, anchors);
-        if anchors.serves_harness() {
-            out.harness_definitions(model);
-        }
         out.name_pointer_forms();
-        out.report_duplicates(model);
+        out.report_duplicates();
         out
     }
 
@@ -1262,11 +1142,6 @@ impl Entities {
     fn heading_definitions(&mut self, model: &Model, anchors: &Anchors) {
         let retired = anchors.retired_homes(model);
         for doc in model.documents() {
-            // The sections of these files belong to the harness kinds, whatever anchor holds the
-            // file. `harness_definitions` reads them.
-            if anchors.serves_harness() && SectionHome::of(&doc.rel, &doc.text).is_some() {
-                continue;
-            }
             // `check` reports a retired home as a whole. Its entries define nothing, and saying
             // so of each would hide the rest of the record from every command.
             if retired.iter().any(|(_, home)| doc.rel.starts_with(home)) {
@@ -1585,17 +1460,15 @@ impl Entities {
         }
     }
 
-    fn report_duplicates(&mut self, model: &Model) {
+    fn report_duplicates(&mut self) {
         let mut found = Vec::new();
-        // An installed copy reports nothing, as `harness_definitions` says.
-        let installed = |file: &Path| model.installed().iter().any(|d| d.rel == file);
         for ((kind, anchor, id), sites) in &self.defined {
             if sites.len() < 2 {
                 continue;
             }
             // Report each site and name the others, so that a reader of either copy learns of the
             // other.
-            for site in sites.iter().filter(|s| !installed(&s.file)) {
+            for site in sites {
                 let others: Vec<Site> = sites.iter().filter(|s| *s != site).cloned().collect();
                 let named = spelled(kind.name(), anchor, id);
                 found.push(
@@ -1686,8 +1559,7 @@ impl Entities {
             .collect()
     }
 
-    /// Whether the table defines this entity. For a harness kind `anchor` is the owner, or empty
-    /// where there is none.
+    /// Whether the table defines this entity.
     pub(crate) fn defines(&self, kind: &Kind, anchor: &str, id: &str) -> bool {
         self.defined
             .contains_key(&(kind.clone(), anchor.to_string(), id.to_string()))
@@ -1701,9 +1573,7 @@ impl Entities {
             .unwrap_or_default()
     }
 
-    /// Every id the table defines, with each kind and anchor that defines it. For a section of a
-    /// skill or an agent the anchor is its owner. For the other entities of the harness kinds it is
-    /// empty.
+    /// Every id the table defines, with each kind and anchor that defines it.
     pub fn by_id(&self) -> std::collections::HashMap<&str, Vec<(&Kind, &str)>> {
         let mut out: std::collections::HashMap<&str, Vec<(&Kind, &str)>> = Default::default();
         for (kind, anchor, id) in self.defined.keys() {

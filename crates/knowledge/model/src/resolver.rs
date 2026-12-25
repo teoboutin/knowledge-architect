@@ -1,8 +1,7 @@
 //! Resolves a reference to what it names, or to the cause of its failure.
 //!
 //! [`table`] looks an entry up, [`path`] and [`planned`] look at the listing of the tree,
-//! [`register`] asks which anchor carries a register and [`harness`] finds a skill, an agent or a
-//! section. Each returns an [`Outcome`] and writes no finding, per `design@model@resolver-outcome`.
+//! [`register`] asks which anchor carries a register. Each returns an [`Outcome`] and writes no finding, per `design@model@resolver-outcome`.
 //! Which part of a broken reference its cause names, and what happens to a line number or a
 //! fragment after the id, is explained in `design@model@an-unresolved-reference-is-reported`.
 //! The causes and their texts are in resolver/cause.rs.
@@ -26,7 +25,7 @@ pub use cause::{Cause, DocumentLink};
 /// What a reference names, once it resolves.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
-    /// An entry the entity table holds, of a table kind or a harness kind.
+    /// An entry the entity table holds.
     Entity,
     /// A register's home under the anchor named, or every Component's under `*`. It may be
     /// missing. Whether it has to exist is for the check of the tree.
@@ -80,8 +79,7 @@ pub fn link_target(rel: &Path, file_part: &str) -> Result<PathBuf, &'static str>
 /// What the resolver returns for a reference: its target, or the cause of its failure.
 pub type Outcome = Result<Target, Cause>;
 
-/// Resolves a reference of any kind but the harness kinds, which [`harness`] takes. One given here
-/// is read as a table kind.
+/// Resolves a reference of any kind.
 ///
 /// # Errors
 ///
@@ -215,55 +213,6 @@ fn table_written(
             })
         }
     }
-}
-
-/// Resolves a reference to a skill, an agent, a section of either, or a section of the primer or of
-/// the root instructions.
-///
-/// Where a skill or an agent is missing, the cause names it and not the section, since its name is
-/// what needs repair.
-///
-/// # Errors
-///
-/// Returns [`Cause::NoOwner`], [`Cause::NoOwnerSection`], [`Cause::NoNamed`] or
-/// [`Cause::NoSection`] where nothing is defined under the reference. Where the id carries a line
-/// suffix or a fragment, the cause is [`Cause::Located`] or [`Cause::Suffixed`].
-pub fn harness(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> Outcome {
-    let resolve = |id: &str| harness_written(kind, owner, id, entities);
-    located(resolve(id), kind.name(), owner, id, resolve)
-}
-
-/// A reference of a harness kind, its suffix read as part of the id.
-fn harness_written(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> Outcome {
-    if entities.defines(kind, owner, id) {
-        return Ok(Target::Entity);
-    }
-    Err(if !owner.is_empty() && !entities.defines(kind, "", owner) {
-        Cause::NoOwner {
-            kind: kind.to_string(),
-            owner: owner.to_string(),
-        }
-    } else if !owner.is_empty() {
-        Cause::NoOwnerSection {
-            kind: kind.to_string(),
-            owner: owner.to_string(),
-            id: id.to_string(),
-        }
-    } else if kind.is_named() {
-        Cause::NoNamed {
-            kind: kind.to_string(),
-            id: id.to_string(),
-        }
-    } else {
-        Cause::NoSection {
-            document: if kind.name() == entity::PRIMER_KIND {
-                "the primer"
-            } else {
-                "the root CLAUDE.md"
-            },
-            id: id.to_string(),
-        }
-    })
 }
 
 /// Resolves a `register` reference to the home where an anchor keeps a register, whatever shape it

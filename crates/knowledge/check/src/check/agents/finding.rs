@@ -4,7 +4,6 @@
 //! The variants can change in any release. Outside this project, read a finding through the methods
 //! of [`Finding`](crate::Finding).
 
-use crate::model::declared::LOCAL_AGENT_DOCUMENT;
 use crate::model::RenderContext;
 
 /// A finding of the family `agents`.
@@ -16,10 +15,6 @@ pub enum AgentsFinding {
     PrivatePath,
     /// The ignore rules miss a private path, or hide the handbook with it.
     PrivateRules,
-    /// A commit holds the instruction file of one machine.
-    LocalFileCommitted,
-    /// The `.gitignore` files do not cover the instruction file of one machine.
-    LocalFileNotIgnored,
     /// The project's `.gitignore` lacks an effective rule for the worktree pool.
     WorktreesNotIgnored,
 }
@@ -48,36 +43,12 @@ impl AgentsFinding {
                     context.command
                 ),
             ),
-            AgentsFinding::LocalFileCommitted => (
-                format!(
-                    "this commit holds {LOCAL_AGENT_DOCUMENT} at the project's root, the \
-                     machine-local instruction file the `claude` harness loads, which no commit \
-                     may hold"
-                ),
-                format!(
-                    "remove {LOCAL_AGENT_DOCUMENT} from the commit that added it and from every \
-                     later commit of the branch, by an edit of the branch's history, and keep the \
-                     line `{LOCAL_AGENT_DOCUMENT}` in the .gitignore at the project's root"
-                ),
-            ),
             AgentsFinding::WorktreesNotIgnored => (
                 "the project lacks an effective anchored ignore rule for the worktree pool"
                     .to_string(),
                 format!(
                     "add `{}` at the end of the project’s .gitignore",
                     crate::model::foundation::WORKTREES_RULE
-                ),
-            ),
-            AgentsFinding::LocalFileNotIgnored => (
-                format!(
-                    "the .gitignore files do not cover {LOCAL_AGENT_DOCUMENT} at the project's \
-                     root, the machine-local instruction file the `claude` harness loads, which \
-                     no commit may hold"
-                ),
-                format!(
-                    "add the line `{LOCAL_AGENT_DOCUMENT}` to the .gitignore at the project's \
-                     root; if git tracks the file, also run `git rm --cached \
-                     {LOCAL_AGENT_DOCUMENT}`"
                 ),
             ),
         }

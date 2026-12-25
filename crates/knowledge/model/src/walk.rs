@@ -16,7 +16,7 @@ use crate::tree::WalkList;
 /// `generated` are taken out.
 ///
 /// The caller puts into `generated` every path that leaves the walk without a row: generated
-/// files, retired listings, material, archived excerpts and installed copies. Derive it from the
+/// files, retired listings, material and archived excerpts. Derive it from the
 /// declarations, so that a new register cannot bring its material or its listing into the walk.
 pub fn live_files(
     root: &Path,

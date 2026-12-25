@@ -221,7 +221,7 @@ mod tests {
         let previous = Manifest::parse(Path::new("."), text).unwrap();
         let declared = text.replace("[project]", "[project]\nhandbook='v1'");
         let current = Manifest::parse(Path::new("."), &declared).unwrap();
-        assert!(previous.installed_suite() && !current.installed_suite());
+        assert!(!previous.handbook() && current.handbook());
         assert_eq!(classify(&previous, Path::new("AGENTS.md")), None);
         assert_eq!(
             classify(&current, Path::new("AGENTS.md")),

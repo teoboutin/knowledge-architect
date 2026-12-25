@@ -152,7 +152,6 @@ fn found_over<S: AsRef<str>>(
         links: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
-        local_document_committed: false,
         compare_entry: true,
     };
     // A real run stops at the first phase that finds something. Here this check runs as well, so a

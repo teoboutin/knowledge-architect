@@ -201,8 +201,8 @@ fn git(root: &Path, args: &[&str]) {
     );
 }
 
-/// Each tree is judged by its own files. A commit from before the handbook passes `commits` with the
-/// instructions it had, and `check --staged` ignores what only the working tree changed. A citation of
+/// Each tree is judged by its own files. A commit from before the handbook passes `commits`, which
+/// does not ask it to adopt one, and `check --staged` ignores what only the working tree changed. A citation of
 /// an old skill is reported and never rewritten.
 #[test]
 fn old_and_new() {
@@ -226,18 +226,18 @@ fn old_and_new() {
     fs::write(root.join("CLAUDE.md"), format!("@{PRIMER}\n")).unwrap();
     fs::write(
         root.join(".gitignore"),
-        "CLAUDE.local.md\n/.knowledge-architect/worktrees/\n",
+        "/.knowledge-architect/worktrees/\n",
     )
     .unwrap();
     fs::create_dir_all(root.join(PRIMER).parent().unwrap()).unwrap();
     fs::write(root.join(PRIMER), "# Old primer\n").unwrap();
     let skill = ".claude/skills/knowledge-architect-example/SKILL.md";
     fs::create_dir_all(root.join(skill).parent().unwrap()).unwrap();
-    fs::write(root.join(skill), "# Example\n\n## Old `##same-name`\n").unwrap();
-    let old = "`skill@knowledge-architect-example@same-name`";
-    fs::write(root.join("README.md"), format!("# Example\n\n{old}\n")).unwrap();
+    fs::write(root.join(skill), "# Example\n").unwrap();
     git(root, &["add", "."]);
     git(root, &["commit", "-qm", "Record old instructions"]);
+    let old = "`skill@knowledge-architect-example@same-name`";
+    fs::write(root.join("README.md"), format!("# Example\n\n{old}\n")).unwrap();
     fs::remove_file(root.join(skill)).unwrap();
     fs::remove_file(root.join(PRIMER)).unwrap();
     fs::remove_file(root.join("CLAUDE.md")).unwrap();

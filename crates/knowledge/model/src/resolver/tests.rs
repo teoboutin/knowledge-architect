@@ -403,63 +403,6 @@ fn a_suffixed_table_reference_is_told_to_drop_its_suffix() {
     ));
 }
 
-/// The same for the three repairs of `harness`: a section of a skill, a whole skill and a
-/// section of the root instructions.
-#[test]
-fn a_suffixed_harness_reference_is_told_to_drop_its_suffix() {
-    let m = manifest();
-    let anchors = Anchors::of(&m, &[] as &[PathBuf]);
-    assert!(anchors.serves_harness());
-    let model = Model::from_documents(vec![
-        (
-            PathBuf::from(".claude/skills/demo-x/SKILL.md"),
-            "---\nname: demo-x\ndescription: A demo.\n---\n\n# Demo\n\n## A part `##a-part`\n"
-                .to_string(),
-        ),
-        (
-            PathBuf::from("CLAUDE.md"),
-            "# Rules\n\n## Some rules `##some-rules`\n".to_string(),
-        ),
-    ]);
-    let entities = Entities::build(&model, &anchors);
-    let skill = Kind::new("skill");
-    let instructions = Kind::new("instructions");
-    assert_eq!(
-        harness(&skill, "demo-x", "a-part:3", &entities),
-        located("skill@demo-x@a-part")
-    );
-    assert_eq!(
-        harness(&skill, "", "demo-x#top", &entities),
-        located("skill@demo-x")
-    );
-    assert_eq!(
-        harness(&instructions, "", "some-rules:3-4", &entities),
-        located("instructions@some-rules")
-    );
-    assert_eq!(
-        harness(&skill, "demo-x", "no-part#x", &entities),
-        suffixed(Cause::NoOwnerSection {
-            kind: "skill".to_string(),
-            owner: "demo-x".to_string(),
-            id: "no-part".to_string(),
-        })
-    );
-    assert_eq!(
-        harness(&skill, "", "no-skill:3", &entities),
-        suffixed(Cause::NoNamed {
-            kind: "skill".to_string(),
-            id: "no-skill".to_string(),
-        })
-    );
-    assert_eq!(
-        harness(&instructions, "", "no-rules#x", &entities),
-        suffixed(Cause::NoSection {
-            document: "the root CLAUDE.md",
-            id: "no-rules".to_string(),
-        })
-    );
-}
-
 /// The form without the suffix keeps the slash of a directory. A suffix alone must be refused,
 /// or it would be read as a file of that name. A file whose name really ends like a suffix
 /// resolves as written.
