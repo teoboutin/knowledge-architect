@@ -38,8 +38,7 @@ pub enum Literals {
 /// A run of prose from consecutive lines of a file.
 ///
 /// A Markdown file has exactly one, holding the whole text. A Rust file has one per run of comment
-/// lines and one per run of lines of string literals read as prose, without the markers. Two
-/// literals on neighbouring lines share a region.
+/// lines and one per string literal read as prose, without the markers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Prose {
     /// Markdown. In a Rust file this is a comment's content, not its source line.
@@ -165,8 +164,7 @@ pub struct Parsed {
     /// The file's prose regions. See [`Prose`].
     pub prose: Vec<Prose>,
     /// The file's sections or items, and its preamble where it has one. A nested item comes after
-    /// the one that holds it unless both start on the same line, and [`Parsed::scope_at`] depends
-    /// on that.
+    /// the one that holds it, and [`Parsed::scope_at`] depends on that.
     pub scopes: Vec<Scope>,
     /// The file lines inside a Markdown code block, fence lines included. In a Rust file these are
     /// blocks inside comments and string literals. The lines of a frontmatter block count too.
@@ -307,8 +305,8 @@ impl Parsed {
         matches!(scope.kind, ScopeKind::Section(_)).then_some(scope)
     }
 
-    /// The innermost scope holding a line. Of several items around it this takes the last, which
-    /// is the innermost one as long as a nested item is listed after the one holding it.
+    /// The innermost scope holding a line. Of several items around it this takes the last, since a
+    /// nested item is listed after the one holding it.
     pub fn scope_at(&self, line: u32) -> Option<&Scope> {
         self.scopes
             .iter()

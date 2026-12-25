@@ -50,27 +50,25 @@ pub fn parse(text: &str, literals: Literals) -> Parsed {
     collected.collect(root, false, 0);
     let Collected {
         mut comments,
+        attributes,
         mut items,
         mut names,
         too_deep,
         ..
     } = collected;
     comments.sort_by_key(|c| c.first);
-    items.sort_by_key(|i| (i.0, i.1));
+    // `Parsed::scope_at` takes the last item around a line, so of two that open on one line the
+    // longer comes first.
+    items.sort_by_key(|i| (i.0, std::cmp::Reverse(i.1)));
 
     // The grammar makes a doc comment and an attribute siblings of the item below them. An item's
     // scope reaches up over them, so that a claim in the comment and the name it documents share a
-    // scope. An attribute is known here by its line starting with `#[`, so one that spans several
-    // lines stops the reach.
+    // scope.
     let attached: std::collections::HashSet<u32> = comments
         .iter()
-        .filter(|c| c.comment)
+        .filter(|c| c.literal.is_none())
         .map(|c| c.first)
-        .chain(
-            text.lines()
-                .enumerate()
-                .filter_map(|(i, l)| l.trim_start().starts_with("#[").then_some(i as u32 + 1)),
-        )
+        .chain(attributes)
         .collect();
     let mut prose = runs(comments);
     let mut scopes: Vec<Scope> = Vec::new();
@@ -88,8 +86,10 @@ pub fn parse(text: &str, literals: Literals) -> Parsed {
             .map(|(_, prev_last, _)| *prev_last + 1)
             .max()
             .unwrap_or(1);
+        // Of the items that open on one line, the comment above documents the first.
+        let leads = i == 0 || items[i - 1].0 != *first;
         let mut top = *first;
-        while top > floor && attached.contains(&(top - 1)) {
+        while leads && top > floor && attached.contains(&(top - 1)) {
             top -= 1;
         }
         scopes.push(Scope {
@@ -157,10 +157,10 @@ fn tree(text: &str) -> Option<tree_sitter::Tree> {
 struct CommentLine {
     first: u32,
     text: String,
-    /// Whether it comes from a comment and not from a string literal. A comment above an item
-    /// documents it and a string inside its body does not, so only a comment extends an item's
-    /// scope. `runs` keeps the two in separate regions.
-    comment: bool,
+    /// The offset of the string literal it comes from, or `None` for a comment. A comment above an
+    /// item documents it and a string inside its body does not, so only a comment extends an item's
+    /// scope. `runs` gives each literal a region of its own.
+    literal: Option<usize>,
 }
 
 /// Node kinds that bind their initialiser to a name, which makes a string in it data. The case for
@@ -204,6 +204,8 @@ struct Collected<'a> {
     src: &'a str,
     literals: Literals,
     comments: Vec<CommentLine>,
+    /// Every line of each attribute.
+    attributes: Vec<u32>,
     /// The first line, the last line and the name of each item.
     items: Vec<(u32, u32, String)>,
     names: Vec<(u32, String)>,
@@ -218,6 +220,10 @@ impl Collected<'_> {
         }
         let mut cursor = node.walk();
         for child in node.children(&mut cursor) {
+            if child.kind() == "attribute_item" {
+                let (first, last) = (child.start_position().row, child.end_position().row);
+                self.attributes.extend(first as u32 + 1..=last as u32 + 1);
+            }
             match child.kind() {
                 "string_literal" | "raw_string_literal"
                     if self.literals == Literals::Prose && !in_binding =>
@@ -243,7 +249,7 @@ impl Collected<'_> {
                     if let Some(at) = at {
                         for (i, line) in text.split('\n').enumerate() {
                             self.comments.push(CommentLine {
-                                comment: false,
+                                literal: Some(child.start_byte()),
                                 first: at + i as u32,
                                 text: line.to_string(),
                             });
@@ -283,7 +289,7 @@ impl Collected<'_> {
                     // from the line right after it, and join it to one that follows a blank line.
                     for (i, line) in body.trim_end_matches(['\n', '\r']).split('\n').enumerate() {
                         self.comments.push(CommentLine {
-                            comment: true,
+                            literal: None,
                             first: at + i as u32,
                             // Only the space after the marker goes. More would flatten the
                             // indentation that Markdown reads as nesting.
@@ -344,10 +350,16 @@ fn named_child<'a>(node: Node<'a>, kind: &str) -> Option<Node<'a>> {
 }
 
 /// The text of a comment that has no content node, without its markers. Left in place, the `*`
-/// that opens a line of a block comment would hide a blockquote after it.
+/// that opens a line of a block comment would hide a blockquote after it. After `//` it opens a
+/// list item.
 fn strip_plain(text: &str) -> String {
     let t = text.trim_start();
-    for marker in ["///", "//!", "//", "/*!", "/**", "/*"] {
+    for marker in ["///", "//!", "//"] {
+        if let Some(rest) = t.strip_prefix(marker) {
+            return rest.to_string();
+        }
+    }
+    for marker in ["/*!", "/**", "/*"] {
         if let Some(rest) = t.strip_prefix(marker) {
             let body = rest.trim_end_matches("*/");
             return body
@@ -379,13 +391,13 @@ fn strip_star(line: &str) -> &str {
 /// ends the region.
 fn runs(comments: Vec<CommentLine>) -> Vec<Prose> {
     let mut out: Vec<Prose> = Vec::new();
-    let mut origin: Option<bool> = None;
+    let mut origin = None;
     for c in comments {
-        // A comment and a string on the next line stay apart. Joined, an unmatched backtick in the
-        // comment would open a code span that swallows the string, and any citation in it. Two
-        // strings on neighbouring lines are joined and can do this to each other.
-        let joins = origin == Some(c.comment);
-        origin = Some(c.comment);
+        // A literal stays apart from a comment or another literal on the next line. Joined, an
+        // unmatched backtick in the first would pair with one in the second, and a name in
+        // backticks there would be read as a plain word.
+        let joins = origin == Some(c.literal);
+        origin = Some(c.literal);
         match out.last_mut() {
             Some(p) if joins && p.lines.last() == Some(&(c.first - 1)) => {
                 p.text.push('\n');
@@ -427,6 +439,7 @@ mod tests {
             "arguments",
             "parameter",
             "closure_parameters",
+            "attribute_item",
         ];
         for kind in ITEMS.iter().chain(&BINDINGS).chain(&NAMES).chain(&asked) {
             assert_ne!(
@@ -663,11 +676,11 @@ mod tests {
     fn an_item_scope_reaches_up_over_its_doc_comment_and_attributes() {
         // A claim in the doc comment and the name below it must land in one scope, or a quote
         // written in the comment does not count for the name.
-        const SRC: &str = "/// documented\n#[test]\nfn f() {}\n";
+        const SRC: &str = "/// documented\n#[test]\n#[allow(\n    dead_code\n)]\nfn f() {}\n";
         let p = parse(SRC);
         let s = p.scope_at(1).expect("a scope holds the doc line");
         assert_eq!(s.kind, ScopeKind::Item);
-        assert_eq!((s.first, s.last), (1, 3));
+        assert_eq!((s.first, s.last), (1, 6));
     }
 
     #[test]
@@ -714,6 +727,25 @@ mod tests {
             .collect();
         assert_eq!(names, vec!["outer", "inner"]);
         assert_eq!(p.scope_at(2).map(|s| s.name.as_str()), Some("inner"));
+        let p = parse("/// documented\nmod outer { fn inner() {}\n}\n");
+        assert_eq!(p.scope_at(1).map(|s| s.name.as_str()), Some("outer"));
+        assert_eq!(p.scope_at(2).map(|s| s.name.as_str()), Some("inner"));
+    }
+
+    #[test]
+    fn two_literals_on_neighbouring_lines_are_two_regions() {
+        const SRC: &str = "fn f() {\n    g(\"a stray ` here\");\n    g(\"see `a-name` too\");\n}\n";
+        let p = parse(SRC);
+        assert_eq!(p.prose.len(), 2, "{:?}", p.prose);
+        assert_eq!(p.prose[1].code.len(), 1, "{:?}", p.prose);
+    }
+
+    /// The `*` of a block comment's inner line is decoration, and after `//` it opens a list item.
+    #[test]
+    fn a_star_opens_a_list_item_in_a_line_comment_alone() {
+        let p = parse("// * an item\nfn f() {}\n\n/* one\n * two\n */\nfn g() {}\n");
+        assert_eq!(p.prose[0].text, "* an item");
+        assert_eq!(p.prose[1].text, "one\ntwo\n");
     }
 
     #[test]
