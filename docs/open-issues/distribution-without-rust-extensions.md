@@ -3,41 +3,27 @@ kind: question
 ---
 # Could a versioned installation of klarch replace embedding it for most projects?
 
-A project currently builds its own maintenance binary to pin klarch and
-register Rust extensions. The owner identifies Thaum's verbatim citation
-checks as the current reason for needing extensions. Could built-in checks
-and manifest customization cover that use while letting projects select
-a locally installed executable independently of their own builds?
+A project currently builds its own maintenance binary, to pin klarch and to register Rust extensions. The owner identifies Thaum's
+verbatim citation checks as the current reason for needing extensions, and would prefer to retire extensions eventually if manifest
+options can meet those needs. A project could then select an executable installed on the machine, independently of its own build.
 
-The owner would prefer to retire Rust extensions eventually if manifest
-options can meet those needs. This would also let users keep the same
-executable across edits to their workspace. The replacement and the
-decision to retire extensions remain open.
+Neither the replacement nor the end of extensions is decided. Keeping the current arrangement is a possible outcome.
 
-## Context
+## What to compare
 
-Compare the existing Cargo integration with a version-specific installation
-selected by the project. Investigate how a clean checkout, CI and an agent
-in a linked worktree would obtain and verify the intended version. Include
-two worktrees using different pins, a broken project build, an upgrade
-and concurrent operations. An installed executable can still be replaced.
-Check how an upgrade affects active operations and later invocations.
+Judge this from the side of an adopting project.
 
-## Why it matters
+| Embedding gives | An installation could give |
+| --- | --- |
+| The version is selected by Cargo | The tools are not rebuilt with each project |
+| A project can supply its own checks | They are available while the workspace fails to compile |
+| No further versions to install and manage | The same executable stays in place across edits to the workspace and its build directory |
 
-A reusable installation could avoid rebuilding the tools with
-each project, make it available while the workspace fails to compile and
-keep the running program independent of changes to the build directory.
-Embedding already gives adopters Cargo's version selection and a way to
-supply their own checks. Compare those benefits and the cost of installing
-and managing additional versions from an adopter's perspective.
-
-## Possible resolution
-
-Establish which integration needs still require project Rust code and
-decide which installation route to recommend. Preserve the consequences
-for existing adopters, including how they could retain required checks.
-Keeping the current arrangement is a possible outcome.
+- How would a clean checkout, CI and an agent in a linked worktree obtain and verify the intended version?
+- Include two worktrees with different pins, a broken project build, an upgrade and concurrent operations. An installed
+  executable can still be replaced, so check how an upgrade affects active operations and later invocations.
+- Which needs still require Rust code of the project? How could existing adopters keep the checks they require? Which way of installing
+  would we recommend?
 
 ## Leads
 

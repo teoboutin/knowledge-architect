@@ -21,7 +21,8 @@ about 238,000 to 168,000 words, and 205 false ones were corrected. The record is
 
 ## Where to start
 
-We propose the open issues. They are short to check and easy to restore. Many still have the sections "Context", "Ruled out" and "Possible
+We propose the open issues. They are short to check and easy to restore. Those of the project itself and of `cli`, `gates`, `testing`,
+`harnesses` and `xtask` were read with this question on 25 December 2026. Many still have the sections "Context", "Ruled out" and "Possible
 resolution" of an older form, with paths that no longer exist. A shortened issue has to keep its observation, how to reproduce it
 and the choice left open.
 

@@ -31,8 +31,8 @@ agents, which the reports contradict.
   agents still did.
 - **Launching children in the foreground** blocks the agent that launches
   them. We decided against asking for it.
-- **Our roles** now ask an agent to launch no others and to stop its commands
-  before replying. In the trials of
+- **Our roles** now ask an agent to launch others only if its assignment asks
+  for it, and to stop its commands before replying. In the trials of
   `grounding@harnesses@native-delivery-trial` none launched an agent. An agent
   without one of our roles gets neither instruction.
 
