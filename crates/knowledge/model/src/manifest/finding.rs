@@ -318,6 +318,11 @@ pub enum ManifestFinding {
         /// The category.
         category: String,
     },
+    /// A row of `[changelog.category-components]` names no Component.
+    EmptyCategoryRow {
+        /// The category.
+        category: String,
+    },
     /// A value of `[changelog]` that the preamble writes holds a line break.
     PreambleLineBreak {
         /// The key.
@@ -1060,6 +1065,15 @@ impl ManifestFinding {
                 ),
                 "declare the category in [changelog] categories, or remove its row; the row \
                  restricts nothing until then"
+                    .into(),
+            ),
+            ManifestFinding::EmptyCategoryRow { category } => (
+                format!(
+                    "[changelog.category-components] names no component for `{category}`, so no \
+                     changelog could hold an entry of that category"
+                ),
+                "name the components whose changelogs may use the category, or remove the row to \
+                 admit it in all of them"
                     .into(),
             ),
             ManifestFinding::PreambleLineBreak { key, value } => {

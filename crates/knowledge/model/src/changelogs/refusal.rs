@@ -324,26 +324,6 @@ mod tests {
         );
     }
 
-    /// An empty list of Components would tell the author nothing. Moving the entry would not help
-    /// either, so the repair is to widen the row.
-    #[test]
-    fn an_entry_of_a_category_its_row_admits_for_no_component_is_refused_so() {
-        let restricted = "## Next release\n\n- W, patch: a workflow change\n";
-        assert_eq!(
-            told(
-                refused_under("", [restricted, CLEAN], &[]),
-                "a/CHANGELOG.md:11: "
-            ),
-            (
-                format!(
-                    "the category `W` is admitted for no Component by \
-                     [changelog.category-components], and this is the changelog of `a`{OMITS}"
-                ),
-                "add this Component to the category's row".to_string(),
-            )
-        );
-    }
-
     /// Each cause has a statement and a repair of its own. The entry without a tag names its
     /// version, `Next release` included.
     #[test]

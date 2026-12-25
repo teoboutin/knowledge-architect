@@ -49,6 +49,9 @@
   if an anchor of the project and an entry's id or an area's path follow it. It used to pass, and `klarch show` left it out of the
   list of uses. A citation of a register that you removed from the manifest is reported too. Write one of the kinds
   that the finding lists.
+- minor: `check` refuses a row of `[changelog.category-components]` that names no component, such as `Workflow = []`.
+  It used to report each entry of that category instead, since no changelog could hold one. Name a component, or remove the
+  row to admit the category in every changelog.
 
 ### New features
 

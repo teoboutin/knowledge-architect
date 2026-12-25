@@ -148,6 +148,9 @@ Versions with no category and no class: 0.1.0.
   gives the relative link to write. Before, it gave the link only for a path that began at the document's own name.
 - New features, minor: `check`, `generate` and the lookups report a symlink that replaced a tracked file as soon as it is
   there. Before you staged it, they read the text behind it as if it were the project's, even from outside the project.
+- Migration, minor: `check` refuses a row of `[changelog.category-components]` that names no component, such as `Workflow = []`.
+  It used to report each entry of that category instead, since no changelog could hold one. Name a component, or remove the
+  row to admit the category in every changelog.
 
 ## 0.13.0
 
