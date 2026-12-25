@@ -128,6 +128,17 @@ link hides which component it depends on.
 Links to web addresses are not followed. Links in Rust comments are left to
 rustdoc, which resolves them against the names of the crate.
 
+### What counts as a link?
+
+The visitor clicks what the forge renders, so the Markdown parser decides. The
+checker once looked for links with patterns, one line at a time. It missed every link
+whose text went on to the next line, and it reported targets that a renderer
+reads differently.
+
+Brackets that Markdown leaves as text get no finding, even if their author meant
+a link. An example is `[t](a(b)`, whose parenthesis is never closed. The page
+shows the brackets, so its author can see the mistake.
+
 ### Two forms have a cost
 
 The owner has noted that keeping both links and citations takes engineering

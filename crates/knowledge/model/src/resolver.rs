@@ -364,8 +364,8 @@ fn relative(here: &Path, target: &Path) -> Option<String> {
 /// Added to a repair where a relative link from `site` reaches the target. Empty elsewhere.
 fn link_clause(link: &Option<DocumentLink>, site: Option<&Path>) -> String {
     match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
-        // The scanner reads a bare target only while its parentheses balance within three levels,
-        // per `MD_LINK` of `path@model@src/scan.rs`. In angle brackets it reads any number of them.
+        // A bare target may hold parentheses only if they balance, per
+        // `grounding@model@bare-links`. In angle brackets any are read.
         Some(rel) if rel.contains(['(', ')']) => {
             format!("; from this document, reach the file by a relative link, `[{rel}](<{rel}>)`")
         }

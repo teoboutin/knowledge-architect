@@ -412,8 +412,8 @@ asked to leave out.
 The model blanks the opening block before parsing and leaves later ones to
 be read as Markdown. Blanking preserves the position of every following
 character, so findings still point at the right place. An ordinary document
-that opens with a thematic break remains ambiguous, and a heading between it
-and the next break can be lost in silence. A design area escapes this
+that opens with a thematic break remains ambiguous, and a heading or a link
+between it and the next break can be lost in silence. A design area escapes this
 because the checker requires it to open with its title.
 
 An issue can begin with metadata. Its entry is the whole file, including

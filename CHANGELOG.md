@@ -40,6 +40,11 @@
 - patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
   The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
   under it only their line. A script that reads a path on every line has to remember the last one.
+- minor: `check` finds links as CommonMark defines them, so it now reads a link whose text or target goes on to the
+  next line, the page behind a badge such as `[![build](badge.svg)](ci.md)`, and a target that holds `<`. Expect new findings
+  if one of these leads to a missing file, or is a relative link in a document that may hold none. A backslash
+  before a parenthesis is no longer taken for part of the file name. Brackets that a renderer shows as text, such as
+  `[t](a(b)` or a definition written directly below a line of text, are no longer reported.
 
 ### New features
 
