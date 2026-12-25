@@ -422,9 +422,8 @@ impl RegistersFinding {
             ),
             RegistersFinding::SupplementNotLast { register, next } => (
                 format!("this {register} entry's `## Supplement` is followed by `{next}`"),
-                "move `## Supplement` to the end of the entry: the record search and `show \
-                 --without-supplement` give the entry up to that heading alone, so what follows \
-                 it is cut with it"
+                "move `## Supplement` to the end of the entry: `show --without-supplement` prints \
+                 the entry up to that heading alone, so what follows it is cut with it"
                     .to_string(),
             ),
         }
