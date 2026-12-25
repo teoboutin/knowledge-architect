@@ -5,7 +5,7 @@ as in Q1533. This says where to read those exchanges. They are historical eviden
 
 ## Where can I read what the owner said in December 2026? `subject:exchanges-with-the-owner`
 
-### Seven selections are in Git history
+### Eight selections are in Git history
 
 Each was added in one commit and removed in a later one. They hold the text of the owner and of the agent, with progress updates and without tool
 calls. Read a reply together with the proposal it answers, and with later corrections.
@@ -19,12 +19,10 @@ calls. Read a reply together with the proposal it answers, and with later correc
 | `6d0f642c3` | .knowledge-architect/history/2026-12-23-native-delegation/README.md | L3 to L2739 of a new session. Leaving delegation to the harnesses, Q1448 to Q1479 |
 | `6556d9990` | .knowledge-architect/history/2026-12-23-removing-the-worker-manager/README.md | L2756 to L5453 of it. Removing the worker manager and older support. No numbered question |
 | `b128471cf` | .knowledge-architect/history/2026-12-25-release-0.13-and-after/README.md | L5479 to L31130 of it. Release 0.13 and the work around it, Q1480 to Q1608. Most numbers between Q1546 and Q1595 are left out, since they concern another project. |
+| `ee568e60e` | .knowledge-architect/history/2026-12-25-release-0.14-and-after/README.md | L31186 to L36758 of it. Agent habits, release 0.14, and the methods Contribute and Setup, Q1609 to Q1651 |
 
 For example, `git show b128471cf:.knowledge-architect/history/2026-12-25-release-0.13-and-after/README.md` prints one. The question numbers
 started more than once, so use the L number to name a message.
-
-The exchange of 25 December from Q1609 on is not among them. It is in session `c751a0e2-77d7-5b47-b0b9-269bc21254c5`,
-from L31186. `cargo klarch transcript show` can print it on the owner's machine until the harness deletes it.
 
 ### The plan they belonged to
 
