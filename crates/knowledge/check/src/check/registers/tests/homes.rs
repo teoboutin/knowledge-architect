@@ -387,34 +387,36 @@ fn a_heading_register_carries_exactly_one_home_shape() {
     assert!(findings(&manifest, &present).is_empty());
 }
 
+/// Nothing reads such a file, and it would look like configuration that took effect.
 #[test]
-fn a_register_options_file_beside_a_heading_register_is_reported() {
-    // Nothing would read this file, and it would look like configuration that took effect.
+fn a_register_options_file_beside_a_register_that_reads_none_is_reported() {
     let manifest = declaring("");
-    let mut present = all_of("");
-    present.retain(|p| p != "docs/goals.md");
-    present.push("docs/goals".to_string());
-    present.push("docs/goals/README.md".to_string());
-    present.push("docs/goals/register.toml".to_string());
-    let found = kinds_over(
-        &manifest,
-        &present,
-        Model::from_documents(vec![(
-            PathBuf::from("docs/goals/README.md"),
-            "# Goals\n".to_string(),
-        )]),
-        &[("docs/goals/register.toml", "groups = []\n")],
-    );
-    assert_eq!(
-        found,
-        [(
-            "docs/goals/register.toml".to_string(),
-            RegistersFinding::ConfigBesideHeadingRegister {
-                config: PathBuf::from("docs/goals/register.toml"),
-                register: "goal".to_string(),
-            }
-        )]
-    );
+    for (dir, register) in [("docs/goals", "goal"), ("docs/design", "design")] {
+        let mut present = all_of("");
+        if register == "goal" {
+            present.retain(|p| p != "docs/goals.md");
+            present.push("docs/goals".to_string());
+            present.push("docs/goals/README.md".to_string());
+        }
+        let config = format!("{dir}/register.toml");
+        present.push(config.clone());
+        let found = kinds_over(
+            &manifest,
+            &present,
+            Model::from_documents(Vec::new()),
+            &[(&config, "groups = []\n")],
+        );
+        assert_eq!(
+            found,
+            [(
+                config.clone(),
+                RegistersFinding::UnreadConfig {
+                    config: PathBuf::from(&config),
+                    register: register.to_string(),
+                }
+            )]
+        );
+    }
 }
 
 /// The finding sits at the README.md that owes the link, so its text has to name the document and

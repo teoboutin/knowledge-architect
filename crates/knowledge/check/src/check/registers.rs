@@ -77,6 +77,7 @@ pub(crate) fn check_under(
             let home = anchor.home_of(register);
             match register.shape {
                 Shape::Heading => {
+                    unread_config(&mut out, register, &home, inputs);
                     heading_home(&mut out, anchor, register, &home, model, anchors, inputs)
                 }
                 Shape::File => {
@@ -85,9 +86,11 @@ pub(crate) fn check_under(
                 }
                 // The entity table judges a named heading of a working document. The model judges
                 // the structure of subjects, and [`internal_headings`] reports one without
-                // headings. Nothing reports a `register.toml` beside a subject register, per
-                // `design@check@groups-are-subdirectories`.
-                Shape::Subject | Shape::Section => {}
+                // headings.
+                Shape::Subject => unread_config(&mut out, register, &home, inputs),
+                // Its home is the directory of a working document, whose authors shape its files.
+                Shape::Section => {}
+                // Phase 2 already reports any file lying directly in docs/work/ but its README.md.
                 Shape::Document => {
                     counts.entries += work_home(&mut out, register, &home, model, anchors, inputs);
                 }
@@ -132,6 +135,24 @@ pub(crate) fn internal_headings(entities: &Entities, anchors: &Anchors) -> Vec<F
     out
 }
 
+/// Reports a `register.toml` in the home of a heading or subject register. Nothing reads it there,
+/// and without a finding it would look like configuration that took effect. See
+/// `design@check@groups-are-subdirectories`.
+fn unread_config(out: &mut Vec<Finding>, register: &Register, home: &Home, inputs: &Inputs) {
+    if inputs.present.contains(&home.config) {
+        out.push(
+            Found::in_file(
+                RegistersFinding::UnreadConfig {
+                    config: home.config.clone(),
+                    register: register.name.clone(),
+                },
+                &home.config,
+            )
+            .into(),
+        );
+    }
+}
+
 /// Judges a heading register's directory, whose README.md has to link every document in it.
 #[allow(clippy::too_many_arguments)]
 fn heading_home(
@@ -143,19 +164,6 @@ fn heading_home(
     anchors: &Anchors,
     inputs: &Inputs,
 ) {
-    // Nothing reads this file. Without a finding it would look like configuration that took effect.
-    if inputs.present.contains(&home.config) {
-        out.push(
-            Found::in_file(
-                RegistersFinding::ConfigBesideHeadingRegister {
-                    config: home.config.clone(),
-                    register: register.name.clone(),
-                },
-                &home.config,
-            )
-            .into(),
-        );
-    }
     // A register kept in one file has nothing more to judge, and phase 2 reports a missing
     // README.md.
     let dir_home = inputs.directories.contains(&home.dir);

@@ -215,8 +215,8 @@ The [register trials and consolidation map](material/migration/registers.md)
 recover why a plan can be free to evolve while keeping one identity.
 The goal citation question is resolved. A goal cannot cite a plan.
 Plan items are narrower still. Only plan documents may cite them.
-The checker can ignore a configuration file beside a design map.
-See `issue@check@ignored-subject-settings`.
+The checker ignored a configuration file beside a design map. It has
+since been made to report one. See `design@check@groups-are-subdirectories`.
 
 A plan recognises material/ only at its root. Subject registers
 recognise it at any depth. I would keep the documented root location
