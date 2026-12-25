@@ -612,10 +612,11 @@ fn a_link_target_followed_by_spaces_is_recorded() {
 }
 
 #[test]
-fn an_escaped_backtick_or_a_longer_run_does_not_hide_a_wrapped_span_after_it() {
+fn an_escaped_backtick_or_another_run_does_not_hide_a_wrapped_span_after_it() {
     for first in [
         "an escaped \\` then `path@a@",
         "a `` x ` y `` then `path@a@",
+        "a lone `` then `path@a@",
     ] {
         let text = format!("{first}\nb.md` here\n");
         assert_eq!(wrapped(&text), vec!["path@a@b.md".to_string()], "{first}");

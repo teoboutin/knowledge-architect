@@ -87,8 +87,15 @@ impl Prose {
     /// Valid only while `code` is sorted by start and disjoint. `md::analyse` makes it so. `code`
     /// is public and another caller may hold it in any order, so `is_code` tries every range.
     pub(crate) fn in_code_span(&self, offset: usize) -> bool {
+        self.code_span_at(offset).is_some()
+    }
+
+    /// The inline code span around a byte offset in `text`, under the condition of
+    /// [`Prose::in_code_span`].
+    pub(crate) fn code_span_at(&self, offset: usize) -> Option<(usize, usize)> {
         let i = self.code.partition_point(|&(a, _)| a <= offset);
-        i > 0 && offset < self.code[i - 1].1
+        let span = *self.code[..i].last()?;
+        (offset < span.1).then_some(span)
     }
 
     /// The file line a byte offset into `text` falls on.
