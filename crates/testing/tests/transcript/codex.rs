@@ -398,11 +398,12 @@ fn independent_stores() {
 }
 
 /// Codex records one answer in up to three event types. It is one entry. A call of an MCP tool is a
-/// single completed item that holds the request and the result, and both are kept. Private
+/// single completed item that holds the request and the result, and both are kept. So are the files
+/// that a patch changed. Private
 /// reasoning is left out in both its forms, and none of these ordinary records is reported as a
 /// gap.
 #[test]
-fn one_answer_and_the_whole_mcp_call() {
+fn one_answer_and_the_whole_of_a_call_and_a_file_change() {
     let (project, home) = mixed("codex-mcp");
     let path = home.join("sessions/2026/12/17/rollout-parent.jsonl");
     let mut text = std::fs::read_to_string(&path).unwrap();
@@ -413,6 +414,7 @@ fn one_answer_and_the_whole_mcp_call() {
 {"ordinal":13,"type":"event_msg","payload":{"type":"item_completed","item":{"id":"m","type":"McpToolCall","server":"project","tool":"inspect","status":"completed","arguments":{"id":"job-7"},"result":{"content":[{"text":"what it found"}]}}}}
 {"ordinal":14,"type":"response_item","payload":{"type":"reasoning","text":"private-thought"}}
 {"ordinal":15,"type":"event_msg","payload":{"type":"item_completed","item":{"id":"r","type":"Reasoning","content":"private-thought"}}}
+{"ordinal":16,"type":"event_msg","payload":{"type":"item_completed","item":{"id":"f","type":"FileChange","status":"completed","changes":{"/p/lib.rs":{"type":"update","unified_diff":"@@ -1 +1 @@\n-old\n+new\n"}},"stdout":"patch-output","stderr":"patch-warning"}}}
 "#,
     );
     std::fs::write(&path, text).unwrap();
@@ -423,11 +425,13 @@ fn one_answer_and_the_whole_mcp_call() {
         !out.contains("# unrecognised") && !out.contains("# new kinds"),
         "{out}"
     );
-    let call: serde_json::Value = out
-        .lines()
-        .map(|l| serde_json::from_str(l).unwrap())
-        .find(|v: &serde_json::Value| v["tool_id"] == "m")
-        .expect("the call");
+    let entry = |id: &str| -> serde_json::Value {
+        out.lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .find(|v: &serde_json::Value| v["tool_id"] == id)
+            .expect("the entry")
+    };
+    let call = entry("m");
     let shown = call["text"].as_str().unwrap();
     assert!(
         shown.contains("job-7") && shown.contains("what it found"),
@@ -436,6 +440,12 @@ fn one_answer_and_the_whole_mcp_call() {
     assert_eq!(call["label"], "tool inspect");
     assert_eq!(call["actor"], "Tool");
     assert_eq!(call["is_error"], false);
+    let change = entry("f");
+    let shown = change["text"].as_str().unwrap();
+    for part in ["/p/lib.rs", "+new", "patch-output", "patch-warning"] {
+        assert!(shown.contains(part), "{part} in {shown}");
+    }
+    assert_eq!(change["label"], "tool FileChange");
 }
 
 #[test]

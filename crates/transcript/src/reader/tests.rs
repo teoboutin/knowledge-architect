@@ -188,15 +188,26 @@ const COMPACTED: &str = r#"{"type":"user","uuid":"m2","parentUuid":"m1","message
 const RESTART: &str = r#"{"type":"system","subtype":"local_command","uuid":"r1","content":"<command-name>/restart</command-name>\n<command-message>restart</command-message>\n<command-args></command-args>"}"#;
 const RESTARTED: &str = r#"{"type":"system","subtype":"local_command","uuid":"r2","parentUuid":"r1","content":"<local-command-stdout>Successfully updated</local-command-stdout>"}"#;
 
-/// Without `commandRun` only the tags tell a command and its output. An output tag on a line that
+/// Without `commandRun` the tags tell a command and its output, or `submitUuid` the command. An output tag on a line that
 /// follows no command may have been pasted.
 #[test]
 fn a_command_with_no_command_run_is_named_by_its_tags() {
+    let refused = r#"{"type":"system","subtype":"local_command","uuid":"x1","submitUuid":"s","content":"/exit"}"#;
+    let refusal = r#"{"type":"system","subtype":"local_command","uuid":"x2","parentUuid":"x1","content":"<local-command-stdout>no /exit here</local-command-stdout>"}"#;
     let stray = r#"{"type":"user","uuid":"m3","parentUuid":"zz","message":{"content":"<local-command-stdout>pasted</local-command-stdout>"}}"#;
     let stray_system = r#"{"type":"system","subtype":"local_command","uuid":"r3","parentUuid":"zz","content":"<local-command-stdout>x</local-command-stdout>"}"#;
     let owned = |l: &str, t: &str| (l.to_string(), t.to_string());
     assert_eq!(
-        labelled(&[COMPACT, COMPACTED, RESTART, RESTARTED, stray, stray_system]),
+        labelled(&[
+            COMPACT,
+            COMPACTED,
+            RESTART,
+            RESTARTED,
+            refused,
+            refusal,
+            stray,
+            stray_system
+        ]),
         [
             owned("owner-command", "/compact keep it short"),
             owned(
@@ -207,6 +218,11 @@ fn a_command_with_no_command_run_is_named_by_its_tags() {
             owned(
                 "injected command-output",
                 "<local-command-stdout>Successfully updated</local-command-stdout>"
+            ),
+            owned("owner-command", "/exit"),
+            owned(
+                "injected command-output",
+                "<local-command-stdout>no /exit here</local-command-stdout>"
             ),
             owned(
                 "unlabelled",
@@ -332,6 +348,11 @@ fn a_local_command_line_that_prints_nothing_is_reported() {
     let stray = r#"{"type":"system","subtype":"local_command","uuid":"u2","parentUuid":"zz","content":"<local-command-stdout>x</local-command-stdout>"}"#;
     assert_eq!(reported(&[unknown], false), gap);
     assert_eq!(reported(&[stray], false), gap);
+    // `submitUuid` and the slash together mark a refused command. Either alone does not.
+    let unsent = r#"{"type":"system","subtype":"local_command","uuid":"u3","content":"/exit"}"#;
+    let no_slash = r#"{"type":"system","subtype":"local_command","uuid":"u4","submitUuid":"s","content":"exit"}"#;
+    assert_eq!(reported(&[unsent], false), gap);
+    assert_eq!(reported(&[no_slash], false), gap);
     let echo = r#"{"type":"user","uuid":"e3","message":{"content":"<command-name>/clear</command-name>"}}"#;
     let run = r#"{"type":"system","subtype":"local_command","uuid":"e4","parentUuid":"e3","commandRun":{"command":"clear","args":""}}"#;
     let of_echo = r#"{"type":"system","subtype":"local_command","uuid":"e5","parentUuid":"e3","content":"<local-command-stdout>OUT</local-command-stdout>"}"#;

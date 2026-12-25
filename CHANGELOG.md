@@ -91,6 +91,8 @@
   texts in one `cuts` object. They printed one object for each, before the first row.
 - patch: `transcript` finds a session of Claude Code whose directory was removed, such as an old worktree,
   also where the recorded path goes through a symbolic link. On Windows it missed every session of a removed directory.
+- patch: `transcript` prints a command that Claude Code refused, such as `/exit` under remote control, and with
+  `--tools` the files that Codex changed. The header only asked you to report these lines.
 - patch: in a project whose `[agents] harness` lists `codex`, `check` and `generate` say when AGENTS.md
   exceeds 30,000 bytes. Codex reads 32,768 by default and drops the rest. The command still succeeds.
 - patch: the finding on an entry's id alone in backticks, and the one on a citation of an entry that does

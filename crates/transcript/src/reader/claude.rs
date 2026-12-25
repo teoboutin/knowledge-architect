@@ -688,7 +688,10 @@ impl Labelling<'_> {
                         if consumed.contains(uuid) {
                             continue;
                         }
-                        if !self.in_subagent && text.starts_with(COMMAND_NAME_TAG) {
+                        // A command that this client refuses, such as `/exit` under remote
+                        // control, comes as typed, without a tag. `submitUuid` marks it.
+                        let refused = value.get("submitUuid").is_some() && text.starts_with('/');
+                        if !self.in_subagent && (refused || text.starts_with(COMMAND_NAME_TAG)) {
                             self.commands.insert(uuid.to_string());
                             entries.push(entry(Label::OwnerCommand, command_text(&text), None));
                         } else if !self.in_subagent

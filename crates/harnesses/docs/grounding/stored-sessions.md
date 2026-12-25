@@ -79,6 +79,7 @@ It can be a message, a tool's result, a text of the harness or a message from an
 | None of these, in an agent's file | The text its caller gave it |
 
 `/compact`, `/restart` and commands run with `!` can come without any field. Their text then opens with a tag such as `<command-name>` or `<bash-input>`.
+A command that the client refuses can lack the tag too. `/exit` under remote control was a `system` line of subtype `local_command` with the text as typed and a `submitUuid`. We saw one, in 2.1.346.
 
 ### A message of a person need not be in their words
 
