@@ -85,9 +85,9 @@ components would offer the groups of one to the others.
 
 Subject registers have areas, and a working document can hold directories without
 declaring them. The checker reports a `register.toml` beside a heading
-register, since it would look like configuration that took effect.
-It does not look beside a design, grounding or custom subject register,
-so the same file passes there unread.
+register or a subject map, since it would look like configuration that
+took effect. Any other file beside a subject map passes, such as a survey,
+because it does not claim to configure anything.
 
 ## Why must an issue use a declared kind? `subject:issue-kind-list-closed`
 

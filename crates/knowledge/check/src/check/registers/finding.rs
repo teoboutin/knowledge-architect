@@ -15,8 +15,8 @@ const MOVE_OUT: &str = "move out what the directory holds, then remove it";
 /// What can be wrong with a register's home, its options or one of its entries.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum RegistersFinding {
-    /// A register.toml beside a heading register, which has no per-instance option.
-    ConfigBesideHeadingRegister {
+    /// A register.toml beside a heading or subject register, which reads no options.
+    UnreadConfig {
         /// The options file.
         config: PathBuf,
         /// The register.
@@ -196,13 +196,13 @@ impl RegistersFinding {
     /// What is wrong, and what to do about it, for the tree that `context` describes.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
-            RegistersFinding::ConfigBesideHeadingRegister { config, register } => (
+            RegistersFinding::UnreadConfig { config, register } => (
                 format!(
-                    "`{}` sits beside the {register} register, which is a heading register",
+                    "`{}` sits beside the {register} register, which reads no such file",
                     s(config)
                 ),
-                "delete it; per-instance options belong to a file register, and a heading \
-                 register has none"
+                "delete it, since it has no effect; only a file register, such as the issue \
+                 register, reads a register.toml"
                     .to_string(),
             ),
             RegistersFinding::UnlinkedSubdocument {
