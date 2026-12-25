@@ -46,16 +46,17 @@
 //!
 //! [`process`] is the spawn helper the gates use, for a project's other commands.
 
-// Never run the real gates from a test of this workspace, since the test gate would run the suite again. The
-// runs from end to end are in `path@xtask@tests/gates_bin.rs`, over a fake project. Print with `say` and
-// `complain`, so that a closed pipe causes no panic.
+// Never run the real gates from a test of this workspace, since the test gate would run the suite
+// again. `path@xtask@tests/gates_bin.rs` runs a fake project from end to end.
+//
+// Print with `say` and `complain`. `println!` panics when the reader of a pipe has gone.
 
 // A `pub` item no user can reach is refused, per `design@knowledge-architect@api-facade`.
 #![warn(unreachable_pub)]
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// Cargo rebuilds this crate when another checkout builds it, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. Outside this repository the
+// variable is unset, which is fine.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod clean;

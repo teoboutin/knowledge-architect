@@ -1,22 +1,14 @@
-//! Clippy for another system than the machine's, as a gate a project adds to its list.
-//!
-//! It rests on how the `cc` crate and clippy behave for a target the machine cannot link, per
-//! `grounding@knowledge-architect@clippy-for-another-system`. Why it is offered, and outside the
-//! recommended list, is `design@gates@cross-clippy-gate`.
+//! Clippy for another system than the machine's, as a gate that a project can add to its list.
+//! `design@gates@cross-clippy-gate` says what it finds and why it is not in the recommended list.
 
 use crate::distill::Distiller;
 use crate::gates::{Check, Gate};
 
-/// The program named as the compiler and the archiver of the target: it succeeds and makes nothing.
+/// Named as the C compiler and archiver of the target. It succeeds and makes nothing.
 const STUB: &str = "true";
 
-/// The gate that runs clippy, warnings denied, for `target`, a target triple such as
-/// `x86_64-pc-windows-gnu`, over the whole workspace and every cargo target of it. It is a gate for
-/// another system, so it answers `None` on a machine whose own system, one of Linux, macOS and Windows, is
-/// the target's, whatever the target's architecture and its C library; a target of any other system gets
-/// the gate on every machine. On an `x86_64` Linux machine,
-/// `aarch64-unknown-linux-gnu` and `x86_64-unknown-linux-musl` get no gate, and the code particular to
-/// them is judged by none. A project that wants it adds it to its list:
+/// A gate that runs Clippy on the whole workspace for `target`, a triple such as
+/// `x86_64-pc-windows-gnu`, with warnings denied. Add it to your list:
 ///
 /// ```
 /// use knowledge_architect_gates::{cross_clippy, rust_project, Checker};
@@ -26,20 +18,25 @@ const STUB: &str = "true";
 /// gates.extend(cross_clippy("x86_64-pc-windows-gnu"));
 /// ```
 ///
-/// The gate's name is `clippy-<target>`. The toolchain that runs it must hold the target's standard
-/// library: `rustup target add <target>`, or the `targets` of the project's `rust-toolchain.toml`.
+/// It returns `None` on a machine that runs the target's own system, one of Linux, macOS and
+/// Windows. The processor and the C library do not count, so an `x86_64` Linux machine gets no gate
+/// for `aarch64-unknown-linux-gnu`, and code particular to that target is not checked. A target of
+/// any other system gets the gate on every machine.
 ///
-/// No cross compiler is needed: clippy links nothing, so the gate's `envs` name the program `true`,
-/// which must be on the path, as the target's C compiler, C++ compiler and archiver, in the two spellings
-/// that name the target, which the `cc` crate reads before any other, and empty `RUSTC_WRAPPER`, since a wrapper such as `sccache` can refuse it. A
-/// build script that compiles C then succeeds with nothing compiled; one that looks for a library or
-/// runs the compiler to choose a feature can fail, or be answered wrongly. A project with a real cross
-/// compiler removes those variables from the gate's `envs`. An `-msvc` target fails under the stub.
+/// The gate is named `clippy-<target>`. It needs the target's standard library, from
+/// `rustup target add <target>` or the `targets` of your `rust-toolchain.toml`.
+///
+/// It needs no cross compiler, since Clippy links nothing. Its `envs` name the program `true`,
+/// which must be on the path, as the target's C and C++ compiler and archiver. They also empty
+/// `RUSTC_WRAPPER`, since a wrapper such as `sccache` can refuse that program. A build script that
+/// compiles C then succeeds with nothing compiled. One that looks for a library or asks the
+/// compiler what it supports can fail or get a wrong answer. If you have a real cross compiler,
+/// remove these variables from the gate's `envs`. An `-msvc` target fails with `true`.
 pub fn cross_clippy(target: &str) -> Option<Gate> {
     gate_on(target, std::env::consts::OS)
 }
 
-/// [`cross_clippy`] on a machine of the system `machine`, spelled as `std::env::consts::OS`.
+/// [`cross_clippy`] on a machine whose `std::env::consts::OS` is `machine`.
 fn gate_on(target: &str, machine: &str) -> Option<Gate> {
     if system(target) == Some(machine) {
         return None;
@@ -54,9 +51,9 @@ fn gate_on(target: &str, machine: &str) -> Option<Gate> {
         "-D",
         "warnings",
     ];
-    // The `cc` crate reads a variable spelled with the target's hyphens before the one spelled with
-    // underscores, so a gate that set the second alone would give way to a compiler the caller
-    // exported under the first.
+    // Set both spellings. The `cc` crate reads the one with hyphens first, so a compiler that the
+    // caller exported under it would win. See
+    // `grounding@knowledge-architect@clippy-for-another-system`.
     let spellings = [target.to_owned(), target.replace('-', "_")];
     let mut envs: Vec<(String, String)> = ["CC", "CXX", "AR"]
         .iter()
@@ -77,9 +74,8 @@ fn gate_on(target: &str, machine: &str) -> Option<Gate> {
     })
 }
 
-/// The system of a target triple, spelled as `std::env::consts::OS`, where it is one of the three a
-/// machine of a project commonly is. Any other target, Android's two environments of Linux among
-/// them, has none, so no machine's own clippy stands for it.
+/// The system of a target as `std::env::consts::OS` spells it, for the three that a developer's
+/// machine commonly runs. Any other has none, Android included although its triple names Linux.
 fn system(target: &str) -> Option<&'static str> {
     let segments: Vec<&str> = target.split('-').collect();
     if segments.contains(&"windows") {

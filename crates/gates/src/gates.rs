@@ -1,8 +1,7 @@
-//! Running the gates: each one in order, every byte of its output in a log, the useful part of what
-//! failed, and one verdict from how each gate itself ended.
+//! Runs the gates in order, keeps their logs and prints the report.
 //!
-//! What a run promises is `design@gates@verdict-from-each-gate-s-own-result`, and what it shows is
-//! `design@gates@distill-over-full-logs`.
+//! What a pass tells is `design@gates@verdict-from-each-gate-s-own-result`. What the report shows
+//! is `design@gates@distill-over-full-logs`.
 
 use crate::distill::{ancestry_hint, distill_test, plain, slow_tests, without_progress, Distiller};
 use crate::process::{announce, announcement, capture, complain, say, Spec};
@@ -33,86 +32,85 @@ pub struct GatesArgs {
     pub merge_ready: bool,
 }
 
-/// One gate: a name for the log file and the summary, what it checks, and how its failure is
-/// shown.
+/// One gate of a project's list.
 #[derive(Clone, Debug)]
 pub struct Gate {
-    /// The gate's name, which names its log, `target/gates/<name>.log`.
+    /// The gate's name. Its log is `target/gates/<name>.log`, so two gates of one name would
+    /// overwrite each other's.
     pub name: String,
     /// What the gate checks.
     pub check: Check,
     /// Whether the gate runs only under `--merge-ready`.
     pub merge_ready_only: bool,
-    /// How a failure of this gate is shown.
+    /// What the report shows if it fails.
     pub distiller: Distiller,
 }
 
 /// What a gate checks.
 #[derive(Clone, Debug)]
 pub enum Check {
-    /// A command the gate runs: it passes when the command exits with success.
+    /// A command. The gate passes if it exits with success.
     Command {
-        /// The program the gate runs.
+        /// The program.
         program: String,
         /// Its arguments.
         args: Vec<String>,
-        /// Variables set in the child's environment, beside the one it inherits: a variable of the
-        /// same name as an inherited one replaces its value. What the child does not inherit, such as
-        /// `GIT_INDEX_FILE`, is listed at [`Spec`]. A gate that needs it sets it here.
+        /// Variables to set for the command. Each replaces an inherited one of the same name.
+        /// [`Spec`] lists what the command does not inherit, such as `GIT_INDEX_FILE`. A gate that
+        /// needs one of those sets it here.
         envs: Vec<(String, String)>,
-        /// Whether the command resolves dependencies, and so takes `--locked` under `--locked` and
-        /// under `--merge-ready`.
+        /// Whether the command resolves dependencies. It then gets `--locked` when the run has
+        /// `--locked` or `--merge-ready`.
         resolves: bool,
     },
     /// Git reports no change in the working tree: no modified, staged or untracked file, and no
-    /// index entry marked assume-unchanged or skip-worktree, which `git status` does not report.
+    /// index entry marked assume-unchanged or skip-worktree, which `git status` does not show. The
+    /// output names each path that fails it.
     ///
-    /// What a caller meets:
-    ///
-    /// - **An ignored file passes.** Those under `src`, `tests`, `benches` and `examples`, and any
+    /// - An ignored file passes. Those under `src`, `tests`, `benches` and `examples`, and any
     ///   `build.rs`, are named at the end of the report, since a build may need them and the commit
     ///   does not hold them.
-    /// - It reads the whole worktree the project lies in, whatever directory of it the project is.
-    /// - It reads the tree once, when its gate runs. A file that a later gate writes is not seen.
-    /// - It fails where git cannot answer, and while `GIT_INDEX_FILE` is set.
-    /// - It reads the project's ignore files and the clone's `.git/info/exclude`, never the user's own
-    ///   ignore file, so a file only that one ignores fails it.
-    /// - Inside a submodule it sees another commit and changed tracked files. It sees neither an
-    ///   untracked file nor an edit behind a mark.
-    /// - It always fails in a sparse checkout, which marks every entry it leaves out, and under
+    /// - It judges the whole worktree, even if the project is in a directory below its top.
+    /// - It looks once. A file that a later gate writes is not seen.
+    /// - It fails if Git cannot answer, and while `GIT_INDEX_FILE` is set.
+    /// - It reads the project's ignore files and the clone's `.git/info/exclude`, and not the
+    ///   user's own ignore file. A file that only the user ignores fails it.
+    /// - In a submodule it sees another commit and changed tracked files. It sees no untracked file
+    ///   there and no edit behind a mark.
+    /// - It always fails in a sparse checkout, which marks every entry it leaves out, and with
     ///   `core.ignoreStat=true`.
-    /// - The project has to ignore `target/`, where the gates before this one have written their logs.
-    ///   So does whoever redirects the report to a file in the tree.
-    ///
-    /// Its output names each path that fails it, under its cause.
+    /// - The project has to ignore `target/`, since the logs are there. If you redirect the report
+    ///   to a file in the tree, ignore that too.
     CleanTree,
 }
 
-/// How a Rust project runs its checker through cargo: the package whose binary is the checker,
-/// and the arguments before the checker's command, if the binary takes the checker's commands
-/// under a command of its own.
+/// How to run the checker of a project through Cargo.
 #[derive(Clone, Copy, Debug)]
 pub struct Checker<'a> {
-    /// The package of the binary that runs the checker, such as `xtask`.
+    /// The package of the binary that holds the checker, such as `xtask`.
     pub package: &'a str,
-    /// The arguments before the checker's command, such as `["klarch"]`.
+    /// The arguments before the checker's own command, such as `["klarch"]`. Empty if there are
+    /// none.
     pub prefix: &'a [&'a str],
 }
 
-/// The recommended gates of a Rust project that uses the checker, in cost order: the rebase
-/// check and the clean tree, both behind `--merge-ready`, formatting, the document check, the commit messages of the branch,
-/// clippy, the documentation build with rustdoc's warnings denied, and the tests. `base` is the
-/// main branch as git names it, such as origin/main. A project adds, removes or reorders gates in
-/// the list it is given.
+/// The recommended gates of a Rust project that uses the checker, the cheap ones first. `base` is
+/// the main branch as Git names it, such as `origin/main`. Add, remove or reorder gates in the list
+/// you get.
 ///
-/// The `doc` gate denies the warnings through its own `CARGO_ENCODED_RUSTDOCFLAGS`, set to `-D` and
-/// `warnings` joined by the byte 0x1f. Cargo reads that variable first of its sources of rustdoc
-/// flags and, while it is set, even empty, ignores `RUSTDOCFLAGS` and the project's configured
-/// rustdoc flags; in the gate's child it replaces one the caller exported. So no flag the caller
-/// exported or the project configured reaches rustdoc in that gate. A project whose documentation
-/// needs a rustdoc flag of its own adds it to that variable in the doc gate's `envs`, after
-/// `warnings`, each argument separated from the next by the byte 0x1f, as
-/// `"-D\u{1f}warnings\u{1f}--cfg\u{1f}docsrs"`.
+/// | Gate | What it checks |
+/// | --- | --- |
+/// | `rebased`, `clean` | HEAD contains `base`, and the tree is clean. `--merge-ready` only. |
+/// | `fmt` | The formatting |
+/// | `check`, `commits` | The documents, and the commits of the branch |
+/// | `clippy` | Clippy, with warnings denied |
+/// | `doc` | The documentation, with rustdoc's warnings denied |
+/// | `test` | The tests |
+///
+/// The `doc` gate ignores the rustdoc flags of your configuration and environment. It denies
+/// warnings through `CARGO_ENCODED_RUSTDOCFLAGS`, and Cargo then reads no other source of flags. If
+/// your documentation needs a flag, add it to that variable in the gate's `envs`, with the byte
+/// 0x1f between arguments, as in `"-D\u{1f}warnings\u{1f}--cfg\u{1f}docsrs"`.
 pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
     let owned = |args: &[&str]| args.iter().map(|a| (*a).to_owned()).collect::<Vec<_>>();
     let checker_args = |command: &[&str]| {
@@ -135,8 +133,7 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
     let range = format!("{base}..HEAD");
     vec![
         Gate {
-            // First, with `clean`, because neither builds anything. Only before a merge, because a
-            // branch behind main is normal while it is worked on, per
+            // Only before a merge, since a branch behind main is normal while it is worked on. See
             // `design@gates@merge-checks-behind-one-flag`.
             merge_ready_only: true,
             ..gate(
@@ -149,8 +146,8 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
                 },
             )
         },
-        // Before every gate that reads the files on disk, since what they judge should be the
-        // commit. It is read once: a file changed while the later gates run is not seen.
+        // Before the gates that read the files, since what they judge should be the commit. It looks
+        // once, so a file that a later gate changes is not seen.
         Gate {
             name: "clean".to_owned(),
             check: Check::CleanTree,
@@ -164,8 +161,7 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
             false,
             Distiller::Whole,
         ),
-        // The explicit package form rather than a cargo alias, so the gate does not depend on
-        // the alias file being present.
+        // The package and not the alias `cargo klarch`, which a project may not have.
         gate(
             "check",
             "cargo",
@@ -173,9 +169,7 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
             true,
             Distiller::Whole,
         ),
-        // The branch's own commits, each message and tree judged against that commit's tree.
-        // It runs after `check` because that gate builds the binary this one invokes, and
-        // before clippy because it is cheaper than a workspace lint pass.
+        // After `check`, which builds the binary that this one runs.
         gate(
             "commits",
             "cargo",
@@ -197,9 +191,9 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
             true,
             Distiller::WithoutProgress,
         ),
-        // The variable Cargo reads before every other source of rustdoc flags, so nothing the caller
-        // exported drops the denial, per `design@gates@doc-gate-denial`. After clippy, since clippy
-        // reports a missing doc more fully and both report it.
+        // Keep this variable. With `RUSTDOCFLAGS` a caller's environment can switch the denial off,
+        // see `design@gates@doc-gate-denial`. After `clippy`, which explains a missing comment
+        // better when both report it.
         Gate {
             name: "doc".to_owned(),
             check: Check::Command {
@@ -214,7 +208,8 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
             merge_ready_only: false,
             distiller: Distiller::WithoutProgress,
         },
-        // `--no-fail-fast` even under the gates' own `--fail-fast`, per `design@gates@gates-run-all`.
+        // Without `--no-fail-fast` Cargo hides every test binary after the first that fails, per
+        // `design@gates@gates-run-all`. The run's own `--fail-fast` does not change that.
         gate(
             "test",
             "cargo",
@@ -225,7 +220,7 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
     ]
 }
 
-/// The gates this run executes: every gate, minus the merge checks unless the flag asks for them.
+/// The gates of this run. The merge checks take part only with `--merge-ready`.
 fn selected(gates: &[Gate], merge_ready: bool) -> Vec<&Gate> {
     gates
         .iter()
@@ -233,17 +228,15 @@ fn selected(gates: &[Gate], merge_ready: bool) -> Vec<&Gate> {
         .collect()
 }
 
-/// Whether the commands that resolve dependencies take `--locked`: under `--locked`, and under
-/// `--merge-ready`, since at a merge `Cargo.lock` is committed, so a drift is what must fail, per
-/// `design@gates@merge-checks-behind-one-flag`.
+/// `--merge-ready` implies `--locked`, since a merged commit would lack a change that a gate made
+/// to `Cargo.lock`.
 fn locked(args: &GatesArgs) -> bool {
     args.locked || args.merge_ready
 }
 
-/// A command's arguments, with `--locked` inserted when asked for and the command resolves.
-///
-/// The flag is cargo's, so it goes before the first `--`: after it, it would be an argument
-/// of the child cargo runs, which `check` and `clippy` would refuse or ignore.
+/// A command's arguments, with `--locked` if the run asks for it and the command resolves
+/// dependencies. It goes before the first `--`. After it, it would reach the program that Cargo
+/// runs.
 fn gate_args(args: &[String], resolves: bool, locked: bool) -> Vec<&str> {
     let mut args: Vec<&str> = args.iter().map(String::as_str).collect();
     if locked && resolves {
@@ -253,24 +246,24 @@ fn gate_args(args: &[String], resolves: bool, locked: bool) -> Vec<&str> {
     args
 }
 
-/// Whether this run is a step of a GitHub Actions job, whose runner sets `GITHUB_ACTIONS` to `true`.
-/// Its log then needs each gate marked, per `design@gates@distill-over-full-logs`.
+/// Whether this is a step of GitHub Actions. Its log then marks each gate, per
+/// `design@gates@distill-over-full-logs`.
 fn under_actions() -> bool {
     std::env::var("GITHUB_ACTIONS").is_ok_and(|v| v == "true")
 }
 
-/// How one gate ended.
+/// How one gate ended. If you add a way, look at `passed` and `closing_line`, and at what `run`
+/// logs and extracts. They name single variants, so the compiler does not ask.
 #[derive(Debug)]
 enum End {
     Passed,
-    /// With what the system says of the end of its command, such as `exit status: 101`. The clean
-    /// tree has no command, and nothing to say there.
+    /// With the exit status of its command. The clean tree has no command.
     Failed(Option<ExitStatus>),
     /// Its command could not be started.
     NotStarted(std::io::Error),
 }
 
-/// A gate that this run reached, with everything it said.
+/// A gate that this run reached, and what it said.
 struct Outcome<'a> {
     gate: &'a Gate,
     end: End,
@@ -288,14 +281,15 @@ impl Outcome<'_> {
     }
 }
 
-/// Runs `gates` from the project `root`, writes every gate's full output under
-/// `<root>/target/gates/`, prints one verdict line per gate and an extract per failure, and
-/// returns the run's exit code: success when every gate ran and passed; 1 when a gate failed or
-/// could not be started; 2 when no gate ran because the log directory cannot be created.
+/// Runs `gates` from the project `root`. It writes the output of each to `<root>/target/gates/`,
+/// prints a line for each and the useful part of what failed, and returns the exit code.
+///
+/// The code is success if every gate that ran passed. It is 1 if a gate failed or could not be
+/// started, and 2 if none ran because the log directory cannot be created.
 ///
 /// The last line of the report says `gates ok` or `gates FAILED` and names the gates that failed. A
-/// report without it comes from a run that was stopped before its end. The logs an earlier run left
-/// for these gates are removed first, so a log that exists is from this run.
+/// report without it comes from a run that was stopped. The run first removes the logs that an
+/// earlier run left for these gates, so a log that exists is its own.
 pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     let actions = under_actions();
     let log_dir = root.join("target/gates");
@@ -304,7 +298,7 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     }
 
     for gate in gates {
-        // A gate this run does not reach would otherwise show the log of an earlier one.
+        // The log of a gate that this run does not reach would look like its result.
         let _ = std::fs::remove_file(log_path(&log_dir, &gate.name));
     }
 
@@ -319,8 +313,8 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
                 say(&format!("::group::{}\n", gate.name));
             }
             if args.full {
-                // The live stream needs an attributing header; the self-erasing
-                // announce would be swallowed by the first streamed line anyway.
+                // The line of `announce` is meant to be overwritten, and the output of the gate
+                // would overwrite it.
                 say(&format!(
                     "\n\u{2500}\u{2500} {} \u{2500}\u{2500}\n",
                     gate.name
@@ -371,15 +365,13 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
                 .then(|| std::fs::write(log, &outcome.output).err())
                 .flatten()
             {
-                // A lost log must not lose the run: the verdict and the extract still
-                // carry the result, so report the loss and carry on.
+                // Go on without the log. The verdict and the extract still give the result.
                 complain(&format!(
                     "gates: could not write {}.log: {error}",
                     outcome.name()
                 ));
             }
-            // The group ends before the verdict line, so the line stays visible with the
-            // group folded; the error annotation follows it.
+            // End the group first, or GitHub would fold the verdict away with it.
             if actions {
                 say("::endgroup::\n");
             }
@@ -390,8 +382,7 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
         },
     );
 
-    // Everything from here to the exit reads the outcomes and cannot change them, per
-    // `design@gates@verdict-from-each-gate-s-own-result`.
+    // Nothing below can change an outcome, per `design@gates@verdict-from-each-gate-s-own-result`.
     for test_outcome in outcomes
         .iter()
         .filter(|outcome| outcome.gate.distiller == Distiller::Tests)
@@ -414,14 +405,14 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
         }
     }
 
-    // A clean tree that passes says something only when there is a file the reader should know of.
+    // A clean tree can pass and still name ignored files that a build may need.
     for outcome in outcomes.iter().filter(|outcome| outcome.passed()) {
         if matches!(outcome.gate.check, Check::CleanTree) && !outcome.output.is_empty() {
             say(&format!("\n{}", String::from_utf8_lossy(&outcome.output)));
         }
     }
 
-    // Last, because agents read the end of a saved report.
+    // Keep it last, because agents read the end of a saved report.
     say(&closing_line(
         gates,
         &selected,
@@ -435,7 +426,7 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     }
 }
 
-/// The line that ends every report: the verdict, the gates that failed and those that did not run.
+/// The last line of the report: the verdict, the gates that failed and those that did not run.
 fn closing_line(list: &[Gate], selected: &[&Gate], outcomes: &[Outcome], took: Duration) -> String {
     if verdict(outcomes) {
         let passed = format!("\ngates ok: {} passed in {}", outcomes.len(), seconds(took));
@@ -461,7 +452,7 @@ fn closing_line(list: &[Gate], selected: &[&Gate], outcomes: &[Outcome], took: D
             _ => outcome.name().to_owned(),
         })
         .collect();
-    // The gates run in order, so those not reached are the last ones.
+    // The gates run in order, so the ones not reached are the last.
     let not_reached: Vec<&str> = selected[outcomes.len()..]
         .iter()
         .map(|gate| gate.name.as_str())
@@ -477,15 +468,13 @@ fn seconds(took: Duration) -> String {
     format!("{:.1}s", took.as_secs_f64())
 }
 
-/// The error annotation a failed gate prints under Actions, which the job summary lists by the
-/// gate's name.
+/// The error that GitHub Actions lists in the summary of the job.
 fn error_annotation(name: &str) -> String {
     format!("::error title={name}::{name} FAILED; its full log is target/gates/{name}.log\n")
 }
 
-/// Runs each gate in order and reports it as it ends. A gate whose command cannot be started is
-/// reported like the others and counts as failed. With `fail_fast` the first gate that does not pass
-/// ends the run.
+/// Runs the gates in order and reports each as it ends. A gate that cannot be started counts as
+/// failed. With `fail_fast` the first gate that does not pass ends the run.
 fn execute<'a>(
     gates: &[&'a Gate],
     fail_fast: bool,
@@ -512,8 +501,8 @@ fn execute<'a>(
     outcomes
 }
 
-/// The whole exit contract: true iff every gate that ran passed. Nothing about output
-/// handling participates, per `design@gates@verdict-from-each-gate-s-own-result`.
+/// Decides the exit code. Keep the output of the gates out of it, since a mistake in shortening it
+/// must not turn a failure into a pass.
 fn verdict(outcomes: &[Outcome]) -> bool {
     outcomes.iter().all(Outcome::passed)
 }
@@ -530,24 +519,22 @@ fn verdict_line(outcome: &Outcome) -> String {
     }
 }
 
-/// A gate's verdict line as it is printed, padded to the width of the announce line of that gate, so
-/// overwriting it leaves no tail whatever the length of the name.
+/// The verdict line, long enough to cover the line that announced the gate, whatever the length of
+/// its name.
 fn printed_verdict(outcome: &Outcome) -> String {
     let width = announcement(outcome.name()).chars().count();
     format!("{:<width$}\n", verdict_line(outcome))
 }
 
-/// What a failed gate shows on stdout: the gate's distiller over the full text, headed by
-/// the log path. A distiller chooses what to print and nothing more, per
-/// `design@gates@distill-over-full-logs`; the log always holds every byte.
+/// What the report shows of a failed gate. It only chooses what to print.
 fn extract(outcome: &Outcome) -> String {
     let text = plain(&String::from_utf8_lossy(&outcome.output));
     let distilled = match &outcome.gate.distiller {
         Distiller::WithoutProgress => without_progress(&text),
         Distiller::Tests => distill_test(&text),
-        // `merge-base --is-ancestor` answers "no" by its exit code alone and prints nothing.
+        // `git merge-base --is-ancestor` prints nothing when the answer is no.
         Distiller::Ancestry { base } if text.trim().is_empty() => ancestry_hint(base),
-        // A formatter's and the checker's reports are already meant to be read whole.
+        // A new `Distiller` also lands here until you give it an arm.
         _ => text,
     };
     format!(
@@ -562,7 +549,7 @@ fn log_path(log_dir: &Path, name: &str) -> std::path::PathBuf {
     log_dir.join(format!("{name}.log"))
 }
 
-/// A run that could not start. It exits 2, which tells it from a gate that failed.
+/// Exits 2, since no gate ran.
 fn abort(message: &str) -> ExitCode {
     complain(&format!("gates: {message}"));
     ExitCode::from(2)
@@ -586,8 +573,7 @@ mod tests {
         }
     }
 
-    /// The program, the arguments, the variables and the resolve flag of a gate that runs a
-    /// command; a test that reaches another gate is wrong.
+    /// The parts of a gate that runs a command.
     fn command(gate: &Gate) -> (&str, &[String], &[(String, String)], bool) {
         match &gate.check {
             Check::Command {
@@ -628,7 +614,7 @@ mod tests {
         }
     }
 
-    /// On a terminal the verdict is printed over the line that announced the gate.
+    /// On a terminal the verdict overwrites the line that announced the gate.
     #[test]
     fn a_printed_verdict_covers_the_announce_line() {
         for name in ["fmt", "clippy-x86_64-pc-windows-gnu"] {
@@ -694,7 +680,7 @@ mod tests {
         );
     }
 
-    /// The default run gives a complete list of what to repair.
+    /// The default run gives the complete list of what to repair.
     #[test]
     fn a_failing_gate_does_not_stop_the_ones_after_it() {
         let (a, b) = (gate("a", Distiller::Whole), gate("b", Distiller::Whole));
@@ -710,8 +696,8 @@ mod tests {
         );
     }
 
-    /// A gate that cannot start stops the run too, and it fails it. Such a gate once had no
-    /// outcome, and only a separate flag kept the run from passing.
+    /// With `fail_fast` a gate that cannot start ends the run like a failure, and the run must not
+    /// pass.
     #[test]
     fn fail_fast_stops_at_a_failure_and_at_a_gate_that_cannot_start() {
         let (a, b) = (gate("a", Distiller::Whole), gate("b", Distiller::Whole));
@@ -736,7 +722,8 @@ mod tests {
         }
     }
 
-    /// With `--fix` it would repair a generated file and pass a tree that nobody committed.
+    /// `--fix` would repair a generated file here, and the gate would pass a tree that nobody
+    /// committed.
     #[test]
     fn the_check_gate_runs_check_without_fix() {
         let gates = rust_project(
@@ -755,7 +742,8 @@ mod tests {
         assert!(!args.iter().any(|arg| arg == "--fix"));
     }
 
-    /// Projects build their list from this one, so a gate that disappears here disappears there.
+    /// Projects build their list from this one, so a gate that disappears here disappears there
+    /// too.
     #[test]
     fn the_rust_list_is_in_cost_order_and_holds_the_range_check() {
         let gates = rust_project(
@@ -808,7 +796,7 @@ mod tests {
         assert!(envs.is_empty());
     }
 
-    /// Another way to deny the warnings can be switched off by the caller's environment. See
+    /// Denied in another way, the caller's environment can switch it off. See
     /// `design@gates@doc-gate-denial`.
     #[test]
     fn the_doc_gate_denies_rustdoc_warnings() {
