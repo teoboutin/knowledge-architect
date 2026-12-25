@@ -76,7 +76,7 @@ one:
   which `design@check@quotation-read-by-no-id-lint` exempts from the lints on ids, but the finding
   it met was the misplaced-slug finding, which that head does not name, and changing the owner's
   words to clear it kept no quotation verbatim. This instance matches the mechanism above word for
-  word;
+  word. Since December 2026 the misplaced-slug finding leaves quotations alone too;
 - thaum's tripwire audit, 2026-11-01: about 60 horizons naming a file whose deletion an occasion
   counts from were written with bare paths in the application commit, beside no issue entry; the
   routing reviewer caught it, and after the review 17 plain paths stand beside an issue entry that

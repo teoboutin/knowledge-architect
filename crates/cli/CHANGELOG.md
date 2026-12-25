@@ -120,6 +120,8 @@ Versions with no category and no class: 0.1.0.
   if an anchor of the project and an entry's id or an area's path follow it. It used to pass, and `klarch show` left it out of the
   list of uses. A citation of a register that you removed from the manifest is reported too. Write one of the kinds
   that the finding lists.
+- New features, patch: `check` and `commits` no longer report a slug in the form of a definition, `##<slug>`, in a quotation,
+  between double quotation marks or in a blockquote. The finding asked to move or delete it, which would have changed someone else's words.
 
 ## 0.13.0
 

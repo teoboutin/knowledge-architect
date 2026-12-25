@@ -204,6 +204,28 @@ fn a_slug_is_recorded_with_its_site_at_every_heading_level_a_cell_and_a_line_hea
     assert_eq!(defs("write it as `##<slug>` at the end"), Vec::new());
 }
 
+/// The finding on a misplaced slug asks to move or delete it, and either would alter a quotation.
+#[test]
+fn a_slug_in_a_quotation_is_not_recorded_unless_it_defines_a_heading() {
+    assert_eq!(
+        defs("They wrote: \"rename `##some-goal` please\".\n\n> keep `##other-goal` as it is\n"),
+        vec![]
+    );
+    // A wrapped quotation can bring the slug to the head of its line.
+    assert_eq!(
+        defs("They wrote: \"rename\n`##some-goal` please\".\n"),
+        vec![]
+    );
+    assert_eq!(
+        defs("They wrote \"rename it\", so `##some-goal` goes.\n"),
+        vec![("some-goal".to_string(), SlugSite::Inline)]
+    );
+    assert_eq!(
+        defs("### A screen of 5\" width `##wide-screen`\n"),
+        vec![("wide-screen".to_string(), SlugSite::Heading(3))]
+    );
+}
+
 #[test]
 fn an_id_is_lowercase_words_joined_by_single_hyphens() {
     assert_eq!(

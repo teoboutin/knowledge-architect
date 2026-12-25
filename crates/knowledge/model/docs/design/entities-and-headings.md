@@ -274,7 +274,7 @@ conversion. It would leave the project unable to tell which entries still
 had to move, and the conversion with no recognisable end. Reporting the old
 form turns the remaining work into a list.
 
-### What does a code fence change?
+### What do a code fence and a quotation change?
 
 A heading inside a fence shows readers what a heading looks like. It opens
 no section, so it defines nothing, and a slug inside a fence isn't reported
@@ -283,10 +283,13 @@ either. Citations inside a fence are still checked, for reasons given in
 entries on purpose, whereas a sample definition cannot be meant as a second
 definition of a real one.
 
-A blockquote has no such exemption today. A quoted passage that contains a
-slug is reported as though its author had tried to define an entry. That
-leaves a faithful quotation with no good repair and is tracked in
-`issue@model@a-slug-in-a-quotation-is-reported-as-a-misplaced-definition`.
+A slug in a quotation isn't reported either, whether double quotation marks or
+a blockquote show that the words are someone else's. The repair would be to
+move or delete it, and the writer may do neither to the words of another
+person. In one record a session removed the backticks from the owner's message
+to satisfy the check. Quotations are recognised as in
+`design@check@quotation-read-by-no-id-lint`. The slug at the end of a heading
+still counts, or a quotation mark left open in a title would hide an entry.
 
 ## Give entries names that ordinary prose rarely uses `subject:two-segment-ids`
 

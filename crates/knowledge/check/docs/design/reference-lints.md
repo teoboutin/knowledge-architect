@@ -190,9 +190,10 @@ not recognised, because they are also apostrophes.
 A pointer the writer places inside quotation marks goes unchecked. That is
 the price of not altering anyone's words.
 
-The exemption covers only these three lints. A complete citation in
-backticks is still resolved inside a quotation, so quoting an old message
-that cites a removed entry produces a finding. Exact spellings kept as
+The exemption covers these three lints and the finding on a slug that defines
+nothing, under `design@model@a-slug-elsewhere-defines-nothing`. A complete
+citation in backticks is still resolved inside a quotation, so quoting an old
+message that cites a removed entry produces a finding. Exact spellings kept as
 evidence are discussed in `design@methodology@plain-text-exceptions`.
 
 ## Leave a name with one hash sign to other tools `subject:hash-slug-span-read-by-no-lint`
