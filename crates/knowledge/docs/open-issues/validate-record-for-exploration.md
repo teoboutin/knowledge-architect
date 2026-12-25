@@ -12,8 +12,8 @@ limits are in `design@knowledge@validity-for-exploration`.
 `show`, `list`, `id` and `partition` refuse while the first
 three phases of the check find something anywhere in the project. That
 covers unreadable sources, missing homes and broken or repeated
-definitions. `path@testing@tests/broken_record.rs` tries each damaged
-record with every command.
+definitions. `path@testing@tests/broken_record.rs` tries each command on
+two damaged records and one command on each of the others.
 
 ## What the three phases still let through
 

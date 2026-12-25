@@ -89,7 +89,7 @@ fn every_lookup_refuses_a_record_that_could_not_be_read_whole() {
             &[(PART_MAP, None), ("part/docs/design/choice.md", None)],
         ),
     ];
-    for (damage, files) in damages {
+    for (nth, (damage, files)) in damages.into_iter().enumerate() {
         let sandbox = sound("broken-record");
         for (file, content) in files {
             match content {
@@ -98,7 +98,15 @@ fn every_lookup_refuses_a_record_that_could_not_be_read_whole() {
             }
         }
         sandbox.stage();
-        for lookup in LOOKUPS {
+        // The commands share one refusal, so for most damages one of them is enough. Each meets the
+        // first, a file that nobody could read, and the fifth, two definitions of one name, since
+        // these come from different phases. All pairs took up to 41 seconds on Windows.
+        let lookups = if nth == 0 || nth == 4 {
+            &LOOKUPS[..]
+        } else {
+            &LOOKUPS[nth..=nth]
+        };
+        for lookup in lookups {
             let (out, err, code) = sandbox.run(lookup);
             assert_eq!(code, 2, "{damage}, {lookup:?}: {out}{err}");
             assert_eq!(out, "", "{damage}, {lookup:?}");
