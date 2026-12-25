@@ -2,7 +2,7 @@
 //! `design@cli@the-commands-are-a-library-module`.
 use super::project::{
     history_without_manifest, mutation_root, nearest, refuse_an_enclosing_project, work_tree_top,
-    Reach,
+    working_directory, Reach,
 };
 use super::*;
 use knowledge_architect_model::declared::Pin;
@@ -44,27 +44,50 @@ impl<'a> Embedding<'a> {
         command: Command,
         extensions: &mut [Box<dyn Extension>],
     ) -> Result<ExitCode, String> {
+        self.dispatch_in(&working_directory()?, command, extensions)
+    }
+
+    /// The same for the project that `dir` belongs to, so that a test can choose one. The working
+    /// directory is shared by every test of a process.
+    pub(crate) fn dispatch_in(
+        &self,
+        dir: &Path,
+        command: Command,
+        extensions: &mut [Box<dyn Extension>],
+    ) -> Result<ExitCode, String> {
         // `design@cli@a-manifest-above-the-work-tree-is-another-repository-s` says why these commands run
         // without a project.
         let command = match command {
             Command::Mutate { command } => {
-                return Ok(knowledge_architect_mutate::run(&mutation_root()?, &command));
+                return Ok(knowledge_architect_mutate::run(
+                    &mutation_root(dir)?,
+                    &command,
+                ));
             }
-            Command::Init(args) => {
+            Command::Init(mut args) => {
+                // `init` refuses components without a PATH, so it has to see that none was given.
+                if args.components.is_empty() {
+                    args.path.get_or_insert_default();
+                }
+                args.path = args.path.map(|path| dir.join(path));
                 return init(
                     args,
                     self.libraries,
                     self.packages,
                     self.checker,
                     extensions,
-                )
+                );
+            }
+            Command::NewComponent(mut args) => {
+                args.dir = dir.join(args.dir);
+                Command::NewComponent(args)
             }
             other => other,
         };
-        let found = nearest();
+        let found = nearest(dir);
         let command = match command {
-            Command::History(args) if history_without_manifest(&found) => {
-                let top = work_tree_top("history")?;
+            Command::History(args) if history_without_manifest(dir, &found) => {
+                let top = work_tree_top(dir, "history")?;
                 // Without a manifest there is no declared base, and nothing says which files are
                 // generated, so a rewrite regenerates none and any conflict stops it.
                 return knowledge_architect_history::run(&top, &args.verb.typed()?, None, None);
@@ -77,7 +100,7 @@ impl<'a> Embedding<'a> {
             Command::Worktree(_) => Reach::Repository,
             _ => Reach::WorkTree,
         };
-        refuse_an_enclosing_project(&root, reach)?;
+        refuse_an_enclosing_project(dir, &root, reach)?;
         let own_build = refuse_a_foreign_build(&root, self.libraries, self.packages);
         let foreign = own_build.is_err();
         if speaks_for_the_build(&command) {

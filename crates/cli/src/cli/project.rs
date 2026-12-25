@@ -21,17 +21,17 @@ use crate::{FindError, Manifest};
 /// [`refuse_another_version`]: super::refuse_another_version
 /// [`Embedding::dispatch`]: super::Embedding::dispatch
 pub fn locate() -> Result<Manifest, String> {
-    let root = nearest().map_err(|e| e.to_string())?;
-    refuse_an_enclosing_project(&root, Reach::WorkTree)?;
+    let cwd = working_directory()?;
+    let root = nearest(&cwd).map_err(|e| e.to_string())?;
+    refuse_an_enclosing_project(&cwd, &root, Reach::WorkTree)?;
     Manifest::load(&root)
 }
 
-/// The root of the nearest project at or above the working directory, whichever repository it lies
-/// in. Its manifest is not read yet, since that of another repository may be one this version
-/// cannot read, and is no concern of the caller.
-pub(super) fn nearest() -> Result<PathBuf, FindError> {
-    let cwd = working_directory().map_err(FindError::Unreadable)?;
-    knowledge_architect_model::declared::nearest_root(&cwd)
+/// The root of the nearest project at or above `dir`, whichever repository it lies in. Its manifest
+/// is not read yet, since that of another repository may be one this version cannot read, and is no
+/// concern of the caller.
+pub(super) fn nearest(dir: &Path) -> Result<PathBuf, FindError> {
+    knowledge_architect_model::declared::nearest_root(dir)
 }
 
 /// Whether `history` runs without a manifest, given what [`nearest`] found: none, or one that belongs
@@ -40,15 +40,15 @@ pub(super) fn nearest() -> Result<PathBuf, FindError> {
 /// Where a directory on the way up cannot be searched, a manifest of this repository may lie there,
 /// so the answer is `false` and `history` is refused like every command. Outside every work tree it is
 /// `true`, and `history` then says why it cannot run.
-pub(super) fn history_without_manifest(found: &Result<PathBuf, FindError>) -> bool {
+pub(super) fn history_without_manifest(dir: &Path, found: &Result<PathBuf, FindError>) -> bool {
     match found {
         Err(FindError::NotFound { .. }) => true,
         Err(FindError::Unreadable(_)) => false,
-        Ok(root) => !work_tree_top("history").is_ok_and(|top| holds(&top, root)),
+        Ok(root) => !work_tree_top(dir, "history").is_ok_and(|top| holds(&top, root)),
     }
 }
 
-/// How near a project has to be to the working directory for a command to act on it.
+/// How near a project has to be to the directory of the caller for a command to act on it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Reach {
     /// In the same work tree, so that the files a command reads are those in front of the caller.
@@ -59,13 +59,16 @@ pub(super) enum Reach {
 }
 
 /// Refuse where the project at `root` belongs to another work tree, or another repository, than
-/// the working directory. The search for a manifest goes up past a repository without one, and a
-/// command would then read or write the project around it.
+/// `dir`. The search for a manifest goes up past a repository without one, and a command would then
+/// read or write the project around it.
 ///
 /// A project outside Git passes. Each command says itself what it needs Git for.
-pub(super) fn refuse_an_enclosing_project(root: &Path, reach: Reach) -> Result<(), String> {
-    let cwd = working_directory()?;
-    let top = top_level(&cwd)?;
+pub(super) fn refuse_an_enclosing_project(
+    dir: &Path,
+    root: &Path,
+    reach: Reach,
+) -> Result<(), String> {
+    let top = top_level(dir)?;
     if top.as_ref().is_some_and(|top| holds(top, root)) {
         return Ok(());
     }
@@ -74,7 +77,7 @@ pub(super) fn refuse_an_enclosing_project(root: &Path, reach: Reach) -> Result<(
         if top_level(root)?.is_none() {
             return Ok(());
         }
-        if same_repository(&cwd, root)? {
+        if same_repository(dir, root)? {
             return Ok(());
         }
     }
@@ -83,32 +86,31 @@ pub(super) fn refuse_an_enclosing_project(root: &Path, reach: Reach) -> Result<(
          was done.\n       To work on that project, run the command there. To work here, this \
          work tree needs a {} of its own",
         root.display(),
-        top.unwrap_or(cwd).display(),
+        top.as_deref().unwrap_or(dir).display(),
         crate::MANIFEST_NAME,
     ))
 }
 
-/// The top level of the Git work tree the working directory lies in. `history` starts
-/// there, never from the manifest's root: a commit can change a path outside the project's
-/// directory where the manifest sits below the top level.
-pub(super) fn work_tree_top(command: &str) -> Result<PathBuf, String> {
-    let cwd = working_directory()?;
-    top_level(&cwd)?.ok_or_else(|| {
+/// The top level of the Git work tree that `dir` lies in. `history` starts there, never from the
+/// manifest's root: a commit can change a path outside the project's directory where the manifest
+/// sits below the top level.
+pub(super) fn work_tree_top(dir: &Path, command: &str) -> Result<PathBuf, String> {
+    top_level(dir)?.ok_or_else(|| {
         format!(
             "{} lies in no git work tree: `{command}` works on the repository the working \
              directory is in",
-            cwd.display()
+            dir.display()
         )
     })
 }
 
-/// The directory where the paths of `mutate` start: the project the working directory is in, as in a
-/// maintenance binary, and the top of the Git work tree where there is no project. A project outside
-/// this work tree says nothing about it.
-pub(super) fn mutation_root() -> Result<PathBuf, String> {
-    let top = work_tree_top("mutate")?;
+/// The directory where the paths of `mutate` start: the project `dir` is in, as in a maintenance
+/// binary, and the top of the Git work tree where there is no project. A project outside this work
+/// tree says nothing about it.
+pub(super) fn mutation_root(dir: &Path) -> Result<PathBuf, String> {
+    let top = work_tree_top(dir, "mutate")?;
     let end = canonical(&top);
-    let project = canonical(&working_directory()?)
+    let project = canonical(dir)
         .ancestors()
         .take_while(|dir| dir.starts_with(&end))
         .find(|dir| dir.join(crate::MANIFEST_NAME).is_file())
@@ -116,7 +118,7 @@ pub(super) fn mutation_root() -> Result<PathBuf, String> {
     Ok(project.unwrap_or(top))
 }
 
-fn working_directory() -> Result<PathBuf, String> {
+pub(super) fn working_directory() -> Result<PathBuf, String> {
     std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))
 }
 

@@ -20,13 +20,14 @@ much of that time back from this alone. The other gain is that a test compares v
 
 ## What is in the way
 
-- `klarch` parses its arguments in `main`. A function that takes a list of words has to do it.
 - `query`, `transcript`, `worktree`, `history` and `init` print as they work. See
   `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 - A command that nobody listens to ends the process, which would end the test program too.
 
 ## Leads
 
+- A test that compares the text of a refusal can use `Sandbox::refusal` now. If it also checks that nothing was printed, as
+  `path@testing@tests/broken_record.rs` does, that part needs the program.
 - Go command by command, beginning with one that only reads. Its tests can move out of binary.rs at the same time, per
   `issue@testing@binary-rs-is-past-one-read`.
 - The owner proposed that the few tests of the program be a gate of their own in `cargo x gates`, or that we simply trust a layer that thin.

@@ -522,11 +522,11 @@ pub fn run(
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()),
         Command::Mutate { command } => Ok(knowledge_architect_mutate::run(
-            &project::mutation_root()?,
+            &project::mutation_root(manifest.root())?,
             &command,
         )),
         Command::History(args) => {
-            let top = project::work_tree_top("history")?;
+            let top = project::work_tree_top(manifest.root(), "history")?;
             let command = args.verb.typed()?;
             // It runs on the tree of each new commit, for a rewrite that changes trees.
             let hook = generated_files::GeneratedFiles::new(manifest.root(), checker, extensions)?;

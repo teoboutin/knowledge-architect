@@ -873,5 +873,6 @@ with no changelog entry, per `design@knowledge-architect@printed-output-internal
 ## What to respect
 
 **An item is public only through the facade**: `path@cli@src/lib.rs`, the module `cli` and the re-exports of
-the checker's library, per `design@knowledge-architect@api-facade`. Read `register@cli@design` before changing how the
+the checker's library, per `design@knowledge-architect@api-facade`. The module `klarch` is public for our own
+program and tests alone. Read `register@cli@design` before changing how the
 command line works.

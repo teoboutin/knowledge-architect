@@ -78,8 +78,7 @@ a copy.
 
 ## How do tests run `klarch`, and what should replace that? `subject:nested-cargo-builds-the-binary`
 
-Many tests start the program once for each case, because the arguments are parsed in `main` and
-most commands print as they work.
+Many tests start the program once for each case, because most commands print as they work.
 
 ### Most of them should run inside the test process `tag:implementation-gap`
 
@@ -87,10 +86,19 @@ On 14 December 2026 the owner called the present state "a significant architectu
 a run that prints nothing, the program would be "a shim around those functions". We could then trust it, or "just do a few smoke tests" of it. They expected
 this to "save a bit of test time already". Starting processes takes much of the time on Windows.
 
-On 24 December they agreed to make it the direction for most tests, with a few that start the program, and to carry it out after the release. Nothing has
-been converted for it yet. The commands of the checker already return what they found, so a new test can call
-the library. The other commands still print.
+On 24 December they agreed to make it the direction for most tests, with a few that start the program, and to carry it out after the release. The commands of the checker already return what they found, so a new test can call
+the library. The other commands still print, and what goes to stdout cannot be read from inside the test.
 `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary` has the figures and what is in the way.
+
+### What can run inside it today
+
+`path@cli@src/klarch.rs` has a function that parses a list of words and one that runs the command over a given directory. The
+program calls the same two. The directory is an argument because all tests of a process share its working directory. The
+directory given to `init` or `new-component` starts at the given one too. A message file for `history` still starts at the
+working directory of the process, so a test has to give an absolute path.
+
+A command that refuses returns its reason as a text, and `refusal_in` in `path@testing@tests/support/mod.rs` hands that to a test. A test that also has to see
+that nothing was printed still starts the program.
 
 ### A few tests will still need the program
 

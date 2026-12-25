@@ -90,6 +90,20 @@ pub fn run_in(dir: &Path, args: &[&str]) -> (String, String, i32) {
     recorded(out)
 }
 
+/// The reason `klarch` gives for refusing `args` in a directory, without starting the program. It
+/// exits 2 with this text. What a command prints before it refuses is not seen here.
+///
+/// Panics if clap refuses the arguments, or if the command runs.
+pub fn refusal_in(dir: &Path, args: &[&str]) -> String {
+    use knowledge_architect::klarch;
+    let words = std::iter::once("klarch").chain(args.iter().copied());
+    let command = klarch::parse(words).unwrap_or_else(|e| panic!("{args:?}: {e}"));
+    match klarch::run(command, dir) {
+        Ok(code) => panic!("{args:?} ran, with {code:?}"),
+        Err(why) => why,
+    }
+}
+
 /// The run's stdout and stderr as text, and its exit code.
 fn recorded(out: std::process::Output) -> (String, String, i32) {
     let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
@@ -268,6 +282,11 @@ impl Sandbox {
 
     pub fn run(&self, args: &[&str]) -> (String, String, i32) {
         run_in(&self.dir, args)
+    }
+
+    /// [`refusal_in`] the copy.
+    pub fn refusal(&self, args: &[&str]) -> String {
+        refusal_in(&self.dir, args)
     }
 }
 
