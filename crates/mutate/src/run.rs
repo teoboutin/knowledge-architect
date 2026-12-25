@@ -15,8 +15,8 @@ use crate::output::runs_rust_tests;
 use crate::print::{complain, say};
 use crate::RunArgs;
 
-/// The recovery record of the repository that holds `root`, or `None`, said, when git cannot name
-/// its directory: the run has not started, so the caller exits 2.
+/// The recovery record of the repository that holds `root`. Where git cannot name its directory, this
+/// prints so and the caller exits with 2.
 fn locate_record(root: &Path) -> Option<Record> {
     match record_dir(root) {
         Some(dir) => Some(Record::at(dir)),
@@ -43,7 +43,6 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         ..args.clone()
     };
     let file = args.file.as_str();
-    // An empty probe names no command; refused before anything is claimed, as a bad argument.
     let probe = args.build.as_deref().map(probe_words);
     if probe.as_ref().is_some_and(Vec::is_empty) {
         complain!("--build was given an empty command");
@@ -64,9 +63,9 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         return ExitCode::from(2);
     };
     let interrupt = Interrupt::watch();
-    // Claiming the directory is atomic, so of two runs racing here exactly one proceeds. Checking
-    // for a record and then writing one is not the same thing: both runs pass the check, both
-    // write, and the files left behind mix the two runs.
+    // Where the claim fails, the record can be another run's, so leave it alone. After a claim that
+    // succeeds, every return has to clear the record, or leave it because the file needs it. A record
+    // left behind refuses every later run.
     if let Err(e) = record.claim() {
         complain!(
             "cannot claim the mutation record at {}: {e}\n\
@@ -91,10 +90,9 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
 
     if let Err(e) = record.write_target(&target, &mutant) {
         complain!("cannot write the mutant: {e}");
-        // A write that fails before opening the file, as on a read-only target, leaves it as it
-        // was, and the record then protects nothing and would block every later run. A write that
-        // fails after the open has truncated the file, and the record holds the only copy of its
-        // content, so it stays.
+        // A write that fails before it opens the file, as on a read-only one, changed nothing, and the
+        // record would only block later runs. One that fails later has emptied the file, and the
+        // record then holds the only copy of its content.
         if fs::read_to_string(&target).ok().as_deref() == Some(pre_image.as_str()) {
             let _ = record.clear();
             return ExitCode::from(2);
@@ -126,6 +124,7 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
     };
     say!("{file}: {verdict}");
     interrupt.end_if_received();
+    // A new verdict that answers nothing has to be listed here, or the run counts as completed.
     match (verdict, left) {
         (Verdict::None(_), _) | (_, Left::Unrestored) => ExitCode::FAILURE,
         _ => ExitCode::SUCCESS,
@@ -153,9 +152,8 @@ fn prepare(
 
     if !args.no_baseline {
         baseline(root, args, probe, interrupt)?;
-        // The baseline can run for minutes, and an editor or a formatter may save the file
-        // meanwhile. The mutant was planned from the content read before it, so writing it now
-        // would replace that save.
+        // The baseline can take minutes, and an editor or a formatter may save the file meanwhile. The
+        // mutant comes from the earlier content and would replace that save.
         if fs::read_to_string(target).ok().as_deref() != Some(pre_image.as_str()) {
             return Err(format!(
                 "{file} changed while the baseline ran; nothing was written. Run again over the \
@@ -182,7 +180,7 @@ fn plan(
     pre_image: &str,
 ) -> Result<(String, Option<String>), String> {
     let file = args.file.as_str();
-    // The declaration of the arguments admits exactly one of the two forms.
+    // clap admits exactly one of the two forms. A third one would arrive here as an empty `--replace`.
     let Some(path) = &args.patch else {
         let old = args.replace.as_deref().unwrap_or_default();
         let new = args.with.as_deref().unwrap_or_default();
@@ -206,8 +204,8 @@ fn plan(
              names"
         ));
     }
-    // Applied to a scratch copy, so that a patch whose context moved never reaches the tree and
-    // the record is complete before the file is touched.
+    // Applied to a copy, so that a patch that does not fit never reaches the file, and the record is
+    // complete before the file is touched.
     let mutant = apply_to_scratch(record, pre_image, file, &patch)
         .map_err(|e| format!("the patch does not apply to {file}:\n{e}"))?;
     if mutant == pre_image {
@@ -233,12 +231,11 @@ fn as_git_spells_it(file: &str) -> String {
 }
 
 /// `patch` with only its `---` and `+++` lines and its hunks, for a reversal by hand. Those lines
-/// name `a/<file>` and `b/<file>`, also where the caller's name a file at the root without `a/`,
-/// since the printed `-p1` takes one directory away.
+/// name `a/<file>` and `b/<file>` even where the caller's have no `a/`, since the printed `-p1` takes
+/// one directory away.
 ///
-/// Under a `diff --git` line, Git takes the paths from the top of the repository. In a project
-/// below it, `git apply -R` then skips the file as one outside the directory, says nothing and
-/// succeeds, with the mutation still there.
+/// Under a `diff --git` line, Git takes the paths from the top of the repository. In a project below
+/// it, `git apply -R` then leaves the mutation there, says nothing and succeeds. Git 2.53.0.
 fn patch_for_reverse(patch: &str, file: &str) -> String {
     patch
         .split_inclusive('\n')
@@ -448,9 +445,8 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
     };
     let current = match fs::read(target) {
         Ok(bytes) => bytes,
-        // The command deleted the target. Writing the pre-image back cannot remove anything,
-        // because there is nothing there to remove, and refusing would strand the record and
-        // block every later run.
+        // The command deleted the target. Nothing is there to lose, and refusing would leave the record
+        // to block every later run.
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             // A dangling symlink reads as not found, and `fs::write` would follow it out of the
             // project.
@@ -497,9 +493,8 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
     };
     match verdict {
         RestoreVerdict::Safe => {
-            // The command may have replaced the path with a symlink since the run began, and
-            // `fs::write` follows one — over whatever sits at the far end, which has included
-            // this record's own files.
+            // The command may have put a symlink here that leads to the same text, as to the record's
+            // own `mutant`, and `fs::write` would follow it.
             if fs::symlink_metadata(target).is_ok_and(|m| m.file_type().is_symlink()) {
                 complain!(
                     "{file} is now a symlink; refusing to write through it. The pre-image is at \
@@ -527,15 +522,10 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
             Left::Other
         }
         RestoreVerdict::FileChanged => {
-            // Writing the pre-image here would take the concurrent edit with it. The record stays
-            // on disk so nothing is lost and the repair is the caller's to choose.
-            //
-            // There is deliberately no automatic discharge. `git apply --check` succeeding was
-            // tried as a proof that the mutant had gone, and it is not one: a patch applies
-            // wherever its text can be placed, at any offset, so a command that duplicated the
-            // region satisfied the check while the mutant sat at the site — and the record, the
-            // only copy of the pre-image, was then deleted. Discharging is the caller's word,
-            // through `--discard`, which writes nothing.
+            // Writing the pre-image would lose somebody's edit, so the record stays and the caller
+            // chooses. Never drop the record because `git apply --check` accepts the patch. Git finds
+            // a place for it wherever its text fits, so a copy of the region is enough while the
+            // mutant is still there. See `design@mutate@restore-by-comparison`.
             let patch = record.dir.join("mutation.patch");
             complain!(
                 "{file} changed while the mutation was applied, so it is NOT the mutant this run \
@@ -544,14 +534,11 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
             );
             if patch.is_file() {
                 let shown = patch.strip_prefix(root).unwrap_or(&patch).display();
-                // A reverse matches the hunk's three context lines, so an edit within them makes
-                // it refuse. `-C1` narrows that to one line either side and recovers an edit two
-                // or more lines away; an edit adjacent to the mutation, or on it, reverses under
-                // neither, as `design@mutate@restore-by-comparison` records the measurement.
-                // Without `-p1`, Git guesses how many directories to take off the name, and guesses
-                // wrong for `pkg/m.py` in a project that is itself in a directory `pkg`, per
-                // `grounding@version-control@applying-a-patch`. Git for Windows would turn every
-                // line ending of the file into its own without the setting.
+                // `-C1` asks for one line of context instead of three, and so allows an edit two or
+                // three lines away. Without `-p1`, Git guesses how many directories to take off the
+                // name, and guesses wrong for `pkg/m.py` in a project that is itself in a directory
+                // `pkg`. See `grounding@version-control@applying-a-patch`. Without the setting, Git
+                // for Windows turns every line ending of the file into its own.
                 complain!(
                     "To reverse just the mutation, keeping your edit, in {}:\n  \
                      git -c core.autocrlf=false apply -R -p1 {shown}\n\
@@ -575,10 +562,8 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
         say!("no mutation record; nothing to restore");
         return ExitCode::SUCCESS;
     }
-    // A restore during a live run puts the pre-image back underneath it, so that run's command is
-    // measured over unmutated code and reports SURVIVED with its `mutation applied` line already
-    // printed — both trust anchors present, both wrong. This guards `--discard` as well, since
-    // dropping a live run's record deletes the only copy of its pre-image.
+    // Restoring under a live run would have its command measure the original, and it would report
+    // SURVIVED. `--discard` is refused too, since the record holds the only copy of the original.
     if record.owner_is_alive() {
         complain!(
             "the run that claimed the record at {} is still going. Restoring now would un-mutate \
@@ -588,9 +573,7 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
         );
         return ExitCode::from(2);
     }
-    // The escape for a mutation the caller unwound by some route this tool cannot recognise.
-    // It writes nothing to the target, so it cannot lose content whatever the tree holds; all
-    // it discards is the harness's claim that something may still be applied.
+    // Only the caller can say that the mutation is gone. This writes nothing to the target.
     if discard {
         let dir = record.dir.clone();
         match record.clear() {
@@ -604,9 +587,8 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
             }
         }
     }
-    // Claimed but never completed: a run was interrupted between taking the directory and writing
-    // the record, which is before it touches the target. Nothing is mutated, and only the claim
-    // is in the way.
+    // The run was stopped before its record was complete, so before it touched the target. Only the
+    // claim is in the way.
     if !record.exists() {
         complain!(
             "the record at {} is incomplete, so the run that claimed it never reached the target. \
@@ -620,7 +602,7 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
             if root
                 .canonicalize()
                 .is_ok_and(|p| p.as_os_str().as_encoded_bytes() == saved) => {}
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => (), // earlier record format
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => (), // written by 0.12 or older
         saved => {
             complain!(
                 "the record is of a run whose paths start at {}, and here they start at {}. Run \
@@ -637,9 +619,7 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
         Ok(r) => r,
         Err(e) => {
             complain!("cannot read the recovery record: {e}");
-            // 1, not 2. The record still stands and the target may still hold the mutant, and
-            // both of those are what 1 means here. This is the one restore failure that has
-            // already passed the preconditions.
+            // 1 and not 2, since the target may still hold the mutant.
             return ExitCode::FAILURE;
         }
     };
@@ -650,12 +630,10 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
     }
 }
 
-/// Applies `patch` to `pre_image` in a scratch repository and returns the result, so the mutant
-/// is known before the real file is touched.
+/// Applies `patch` to `pre_image` in a scratch repository and returns the result.
 ///
-/// The scratch is [`Record::scratch`], inside the claim: no other run meets it, and a run killed
-/// here leaves it in the claim that `restore --discard` drops whole. A removal that fails leaves it
-/// there too, until the record is cleared.
+/// The scratch is [`Record::scratch`], inside the claim. No other run meets it there, and
+/// `restore --discard` removes it with the claim if this run is killed here.
 fn apply_to_scratch(
     record: &Record,
     pre_image: &str,
@@ -670,7 +648,9 @@ fn apply_to_scratch(
 
 /// The paths a patch names in its `---`, `+++` and `diff --git` lines, without their `a/` and `b/`
 /// prefixes, `/dev/null` left out. A `diff --git` line separates its two names by a space, which
-/// `file` can hold too, so a line that names it twice is recognised whole.
+/// `file` can hold too, so a line that names it twice is recognised whole. A removed line that starts
+/// with two dashes and a space is taken for a header, see
+/// `issue@mutate@two-limits-found-while-reading-the-last-repairs`.
 fn patch_paths(patch: &str, file: &str) -> Vec<String> {
     let mut paths = Vec::new();
     let both = format!("diff --git a/{file} b/{file}");
@@ -701,8 +681,8 @@ fn patch_paths(patch: &str, file: &str) -> Vec<String> {
 fn apply_in(dir: &Path, pre_image: &str, rel_path: &str, patch: &str) -> Result<String, String> {
     fs::create_dir(dir).map_err(|e| e.to_string())?;
 
-    // The repository is a directory of the scratch, and the patch sits beside it, so no target
-    // path, a root file or a directory named `m.patch` included, meets the patch's own path.
+    // The patch sits beside the repository and not in it, since a target can have any name, `m.patch`
+    // included.
     let tree = dir.join("tree");
     let staged = tree.join(rel_path);
     if let Some(parent) = staged.parent() {
@@ -712,8 +692,8 @@ fn apply_in(dir: &Path, pre_image: &str, rel_path: &str, patch: &str) -> Result<
     fs::write(dir.join("m.patch"), patch).map_err(|e| e.to_string())?;
 
     git_in(&tree, &["init", "-q", "."])?;
-    // `info/attributes` goes before the machine's attributes and before the target's own, where it is a
-    // `.gitattributes`. The directory is the template's, which a machine can leave without it.
+    // `info/attributes` wins over the machine's attributes and over the target itself where that is a
+    // `.gitattributes`. A machine's template can leave the directory out.
     let info = tree.join(".git/info");
     fs::create_dir_all(&info).map_err(|e| e.to_string())?;
     fs::write(info.join("attributes"), ATTRIBUTES).map_err(|e| e.to_string())?;
@@ -721,24 +701,20 @@ fn apply_in(dir: &Path, pre_image: &str, rel_path: &str, patch: &str) -> Result<
     fs::read_to_string(&staged).map_err(|e| e.to_string())
 }
 
-/// The attributes of the scratch's repository: every file is the bytes it holds, with no conversion. A file that is
-/// no text takes none under `core.autocrlf` either.
+/// The attributes of the scratch's repository. Every file is the bytes it holds: no line ending is
+/// converted, not even under `core.autocrlf`, which Git for Windows turns on, and no keyword, filter
+/// or encoding applies.
 const ATTRIBUTES: &str = "* -text -ident -filter -working-tree-encoding\n";
 
-/// Runs git in `dir`, the scratch's repository, about that repository. Git started from a hook, an
-/// alias or a rebase exports the variables of its own repository: under them `init` writes to that
-/// repository's configuration, and in a linked worktree marks it bare, and `apply` takes its paths
-/// from that repository's work tree. `GIT_INDEX_FILE` needs no removal, since neither call reads an
-/// index.
+/// Runs git in `dir`, the scratch's repository, so that a patch gives the same mutant on every
+/// machine, per `design@mutate@git-converts-no-line-ending`. [`ATTRIBUTES`] does a part of it. Of the
+/// two options here, the first keeps the spaces at the end of an added line, and the second refuses a
+/// context line that differs in its spaces.
 ///
-/// It converts nothing that the machine's git is set to convert, per
-/// `design@mutate@git-converts-no-line-ending`: under [`ATTRIBUTES`], no line ending, neither by an
-/// attribute nor by `core.autocrlf`, which Git for Windows sets to `true` by default, no keyword, no
-/// filter and no encoding; no whitespace, which `apply.whitespace=fix` strips from an added line; and no
-/// context line that differs by its spaces, which `apply.ignoreWhitespace=change` takes. `apply` would
-/// otherwise write a mutant other
-/// than the one the patch names, and a patch that changes nothing would give one, whose verdict is
-/// `SURVIVED`.
+/// Git started from a hook, an alias or a rebase exports the variables of its own repository. With them
+/// `init` writes to that repository's configuration, and from a linked worktree marks it bare, and
+/// `apply` takes its paths from that repository's work tree. `GIT_INDEX_FILE` may stay, since neither
+/// call reads an index.
 fn git_in(dir: &Path, args: &[&str]) -> Result<(), String> {
     let mut command = Command::new("git");
     command

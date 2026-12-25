@@ -1,8 +1,7 @@
-//! The harness: planning a mutation, reversing it, and the record that survives a kill.
+//! Planning a mutation, reversing it, and the record that survives a kill.
 //!
-//! The patch tests run real `git apply`, because a generated patch is only correct if the tool
-//! that consumes it accepts it: hunk arithmetic that is wrong by one produces a patch that reads
-//! plausibly and applies to nothing.
+//! The patch tests run the real `git apply`, since a hunk header that is wrong by one still looks
+//! right.
 
 mod links;
 mod live;
@@ -37,8 +36,7 @@ fn plan_replace_substitutes_exactly_one_site() {
 
 #[test]
 fn plan_replace_refuses_an_absent_pattern() {
-    // The recorded failure: a scripted edit matched no text because the target line had been
-    // rewrapped, and the run that followed reported a surviving mutation over unmutated code.
+    // As when a formatter has wrapped the line that the caller meant.
     assert_eq!(
         plan_replace("alpha\nbeta\n", "delta", "DELTA"),
         Err(PlanError::NotFound)
@@ -47,7 +45,6 @@ fn plan_replace_refuses_an_absent_pattern() {
 
 #[test]
 fn plan_replace_refuses_a_repeated_pattern_and_names_the_count() {
-    // `str::replace` would edit all three; a presence check cannot see the difference.
     assert_eq!(
         plan_replace("x\nx\nx\n", "x", "y"),
         Err(PlanError::NotUnique(3))
@@ -56,9 +53,8 @@ fn plan_replace_refuses_a_repeated_pattern_and_names_the_count() {
 
 #[test]
 fn plan_replace_counts_overlapping_placements() {
-    // `AAAA` offers two positions for `AAA`, so it names no single site. `str::matches` counts
-    // non-overlapping matches and reports one, which would let the mutation through with a
-    // verdict about whichever placement `replacen` happened to take.
+    // `str::matches` counts one here, and the mutation would then take the first of the two places
+    // without a word.
     assert_eq!(
         plan_replace("AAAA", "AAA", "B"),
         Err(PlanError::NotUnique(2))
@@ -68,8 +64,7 @@ fn plan_replace_counts_overlapping_placements() {
 
 #[test]
 fn plan_replace_counts_placements_across_multibyte_text() {
-    // The scan steps one byte at a time to catch overlaps, so it must skip to the next character
-    // boundary or `find` panics on a slice starting inside a character.
+    // A search that goes on byte by byte would panic on a slice that starts inside the `é`.
     assert_eq!(
         plan_replace("héllo héllo", "héllo", "x"),
         Err(PlanError::NotUnique(2))
@@ -105,7 +100,7 @@ fn apply_and_reverse(pre: &str, post: &str) -> (String, String) {
     let dir = scratch.path();
     let git = |args: &[&str]| {
         let out = Command::new("git")
-            // The patch is compared byte for byte, and `apply` converts under the machine's setting, per
+            // The patch is compared byte for byte, and the machine's setting could convert it, per
             // `design@mutate@git-converts-no-line-ending`.
             .args(["-c", "core.autocrlf=false"])
             .args(args)
@@ -219,8 +214,8 @@ fn identical_texts_yield_no_patch() {
 
 #[test]
 fn the_hunk_carries_three_context_lines_either_side() {
-    // Context is what `git apply -R` matches on, so its width is the measured bound on which
-    // concurrent edits a reverse survives. A patch with less context reverses less often.
+    // `git apply -R` refuses when one of these lines was edited. More of them would refuse edits
+    // further away. With one alone, the `-C1` that a refused restore prints would gain nothing.
     let pre: String = (0..20).map(|n| format!("line {n}\n")).collect();
     let post = pre.replace("line 10", "MUTANT");
     let patch = single_hunk_diff(&pre, &post, "f.rs").expect("the texts differ");
@@ -246,7 +241,7 @@ fn the_hunk_carries_three_context_lines_either_side() {
     );
 }
 
-// ---- restore_verdict: the only branch that writes is the one that cannot lose anything ----
+// ---- restore_verdict: when the file may be overwritten ----
 
 #[test]
 fn restore_is_safe_only_when_the_file_is_the_recorded_mutant() {
@@ -258,7 +253,7 @@ fn restore_is_safe_only_when_the_file_is_the_recorded_mutant() {
 
 #[test]
 fn restore_reports_already_restored_when_the_file_holds_the_pre_image() {
-    // A run killed between writing the record and writing the mutant leaves exactly this.
+    // As a run killed between writing the record and writing the mutant leaves it.
     assert_eq!(
         restore_verdict("PRE", "MUTANT", "PRE"),
         RestoreVerdict::AlreadyRestored
@@ -267,8 +262,7 @@ fn restore_reports_already_restored_when_the_file_holds_the_pre_image() {
 
 #[test]
 fn restore_refuses_when_the_file_changed_under_the_harness() {
-    // Writing the pre-image here would take the concurrent edit with it, which is the content
-    // loss this harness exists to make impossible.
+    // Writing the pre-image here would lose the edit.
     assert_eq!(
         restore_verdict("MUTANT PLUS AN EDIT", "MUTANT", "PRE"),
         RestoreVerdict::FileChanged
@@ -302,9 +296,7 @@ fn the_record_round_trips() {
 
 #[test]
 fn a_half_written_record_does_not_read_as_present() {
-    // What `cargo mutate restore` rests on: a record reporting itself present has its pre-image.
-    // Testing the write order directly would need to observe an interruption, so the guarantee
-    // is carried by `exists()` requiring every file instead.
+    // `restore` writes nothing back from a record that does not read as present.
     let scratch = temp_dir("partial");
     let dir = scratch.path();
     let record = Record::at(dir.join("current"));
@@ -334,9 +326,7 @@ fn a_half_written_record_does_not_read_as_present() {
 
 #[test]
 fn the_record_holds_the_pre_image_before_it_is_complete() {
-    // Every file the record needs is on disk once `write` returns, which is what makes a record
-    // found after a hard kill usable. `exists()` is what enforces completeness, per the test
-    // above; this one checks that `write` produces all of it.
+    // This sees what is there after `write`, and not in which order it was written.
     let scratch = temp_dir("order");
     let dir = scratch.path();
     let record = Record::at(dir.join("current"));
@@ -348,8 +338,7 @@ fn the_record_holds_the_pre_image_before_it_is_complete() {
     assert!(record.dir.join("pre-image").is_file());
     assert!(record.dir.join("mutant").is_file());
     assert!(record.exists());
-    // No patch was supplied, so none is recorded and `read` reports its absence rather than
-    // inventing one.
+    // `read` says that there was no patch.
     assert_eq!(record.read().expect("reading").patch, None);
 }
 
@@ -357,9 +346,8 @@ fn the_record_holds_the_pre_image_before_it_is_complete() {
 
 #[test]
 fn an_absolute_path_is_refused() {
-    // `Path::join` discards the root when its argument is absolute, so this would mutate a file
-    // outside the repository and the patch's `a/`/`b/` headers would name nothing.
-    // A file that exists, so the path alone refuses it, spelled as an absolute path of each system.
+    // `Path::join` drops the root when its argument is absolute. This file exists, so only its path is
+    // a reason to refuse it.
     let outside = std::env::current_exe().expect("the test executable");
     let why = target_is_mutable(Path::new("/repo"), outside.to_str().expect("a UTF-8 path"))
         .expect_err("refused");
@@ -374,8 +362,7 @@ fn a_path_climbing_out_of_the_repository_is_refused() {
 
 #[test]
 fn a_symlinked_target_is_refused() {
-    // `fs::write` follows a symlink, so a restore would write the pre-image over whatever sits at
-    // the far end rather than over the mutation.
+    // A restore would write through the link.
     let scratch = temp_dir("symlink");
     let dir = scratch.path();
     fs::write(dir.join("real.rs"), "content\n").expect("writing");
@@ -389,9 +376,8 @@ fn a_symlinked_target_is_refused() {
 
 #[test]
 fn a_second_claim_on_one_record_fails() {
-    // The guarantee is atomicity, not politeness: two runs that both got past a check-then-write
-    // leave four files mixing two runs, and a restore then writes one run's pre-image into the
-    // other run's file.
+    // Two runs that both got past would mix their files in one record, and a restore could then write
+    // the original of one into the file of the other.
     let scratch = temp_dir("claim");
     let dir = scratch.path();
     let record = Record::at(dir.join("current"));
@@ -414,8 +400,7 @@ fn a_claim_is_visible_before_the_record_is_complete() {
 
 #[test]
 fn a_record_this_process_claimed_does_not_read_as_owned_by_a_live_run() {
-    // `owner_is_alive` gates `restore`. Reporting the calling process as a live owner would make
-    // every restore refuse.
+    // Otherwise a process could never restore from a record of its own.
     let scratch = temp_dir("owner");
     let dir = scratch.path();
     let record = Record::at(dir.join("current"));
@@ -446,8 +431,7 @@ fn a_record_a_live_process_claimed_reads_as_owned_by_a_live_run() {
     assert!(record.owner_is_alive(), "the child is running");
 }
 
-// The claim: the record lives in the git directory of the repository that holds the root, where
-// neither `cargo clean` nor `git clean` reaches and the checker's walk never looks.
+// Neither `cargo clean` nor `git clean` reaches there.
 #[test]
 fn the_record_lives_in_the_git_directory() {
     let scratch = temp_dir("gitdir");
@@ -469,8 +453,7 @@ fn the_record_lives_in_the_git_directory() {
     assert!(record.ends_with("knowledge-architect-mutate"));
 }
 
-// The claim: completeness is checked per file: a record with its manifest and pre-image but no
-// mutant does not read as present.
+// Without the mutant, `restore` has nothing to compare the file with.
 #[test]
 fn a_record_without_its_mutant_does_not_read_as_present() {
     let scratch = temp_dir("nomutant");

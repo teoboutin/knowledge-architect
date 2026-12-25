@@ -51,12 +51,12 @@ pub(crate) struct Finished {
     pub(crate) output: Output,
 }
 
-/// Runs `command` from `root` and shows `heading` before its output. An error says why there is no
-/// result, as when it cannot start. The heading is not shown then.
+/// Runs `command` from `root` and shows `heading` above its output. An error says why there is no
+/// result, as when the command cannot start. The heading is not shown then.
 ///
-/// The caller hands the heading over because the file can hold the mutant already. A line that the
-/// caller printed itself would wait for a reader that has stalled, and nothing would restore the
-/// file meanwhile, not even after a signal.
+/// Hand over what belongs above the output, and do not print it before the call. The file can hold
+/// the mutant already. A line of the caller's own would wait for a reader that has stalled, and
+/// nothing would restore the file meanwhile, not even after a signal.
 pub(crate) fn run(
     root: &Path,
     heading: &str,
@@ -65,8 +65,9 @@ pub(crate) fn run(
 ) -> Result<Finished, String> {
     let cannot = |e: std::io::Error| format!("cannot run {:?}: {e}", command[0]);
     let mut child = Command::new(&command[0]);
-    // As the gates do, since the command is usually the same tests: one that makes a repository would
-    // otherwise write into the one that Git names for a hook. See `design@gates@gates-scrub-rustc-bootstrap`.
+    // The command is usually a test, and one that makes a repository would otherwise write into the
+    // one that Git names for a hook. The gates do the same, see
+    // `design@gates@gates-scrub-rustc-bootstrap`.
     for variable in REPOSITORY_VARIABLES {
         child.env_remove(variable);
     }
