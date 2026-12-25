@@ -75,7 +75,8 @@ groups and nobody compared them with a flat list. They could merge if one of the
 | A project's gates command | Its exit code, and the full output of each gate under target/gates/ |
 | `mutate run` | The exit codes, the line `mutation applied to <file>, first changed line <n>`, and the line `<file>: <verdict>, <evidence>`. The verdict is `caught`, `SURVIVED`, `unmutatable here` or `no verdict`. The evidence can change. |
 
-Everything else can change without notice, JSON included. A finding says how to repair something, and that wording has to be free to improve.
+Everything else can change without notice, JSON included. The owner's rule is that we "build nothing for someone
+relying on" our printed text. A finding says how to repair something, and that wording has to be free to improve.
 
 ### Our own guidance can quote any of it
 
@@ -125,7 +126,8 @@ The words stay in the crate that knows the cause, since `show` explains an unres
 
 ### An extension uses one variant, `Custom`
 
-It holds the check's name, the kind, the place, two texts and a fix. Extensions build and match only this one. Our
+It holds the check's name, the kind, the place, two texts and a fix. Extensions build and match only this one. The owner
+chose that over letting them build ours too, which would have let an extension reuse our repair texts and made every field of a variant part of the interface. Our
 own variants are public so that our tests can reach them, and are documented as internal. A user reads any finding through its methods
 or prints it. Then we can remove a check or change what a variant holds without breaking anyone. We know one project whose
 tests match on one of ours.

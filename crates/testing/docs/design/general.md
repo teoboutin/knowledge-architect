@@ -94,7 +94,7 @@ On 14 December 2026 the owner called the present state "a significant architectu
 a run that prints nothing, the program would be "a shim around those functions". We could then trust it, or "just do a few smoke tests" of it. They expected
 this to "save a bit of test time already". Starting processes takes much of the time on Windows.
 
-So most tests should move, with a few that start the program. This is planned for after the release of 0.13. The commands of the checker, of `query`, of the worktree pool and of `transcript` already return what they found, so a new test can call
+So most tests should move, with a few that start the program. The owner put it off until after the release of 0.13. The commands of the checker, of `query`, of the worktree pool and of `transcript` already return what they found, so a new test can call
 the library. The other commands still print, and what goes to stdout cannot be read from inside the test.
 `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary` has the figures and what is in the way.
 

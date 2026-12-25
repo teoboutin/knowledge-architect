@@ -146,7 +146,7 @@ removed with every test passing. Test it directly, or drop it.
 ### One test covers every command
 
 It gives each command, future ones included, an argument that does not exist, and compares the project before and after.
-We do not test the other kinds of refusal over every command, because a test of every breach would cost
+The owner declined to test the other kinds of refusal over every command, because a test of every breach would cost
 more effort than is reasonable.
 
 ### The declarations are together, in this crate

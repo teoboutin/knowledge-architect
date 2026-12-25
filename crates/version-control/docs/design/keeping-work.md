@@ -43,7 +43,8 @@ Since December 2026 we keep to these limits. The quotations are the owner's.
 - There are "infinite adversarial cases that are hard to handle, and often not very
   likely". A tool may fail outside its intended conditions, and should notice
   early when that is cheap.
-- A history command can expect that nobody else is writing the refs it rewrites. The
+- A history command can expect that nobody else is writing the refs it rewrites. This was the owner's own
+  example. A little effort to notice it and stop early is welcome, and recovering perfectly is not needed. The
   agents who run it can follow such a condition, per `design@knowledge-architect@ask-by-reliance`.
 - Losing data "due to adversarial conditions is sometime ok too". Git itself can delete data
   "under adversarial conditions", and "we have no reason to be more conservative when we are

@@ -110,7 +110,7 @@ range is complete, so a shallow clone is no reason to refuse by itself.
 
 It keeps the old commits. If a branch was started from one of them, move it with
 `move-commits --onto <new branch> --base <old commit>`, or the old commits
-come back with it. The tool these commands were ported from refused here. We do not, since
+come back with it. The tool these commands were ported from refused here. The owner ruled that out, since
 slots of the pool usually sit on commits of the branch. The plan does not mention
 such a ref, per `issue@history@the-plan-names-no-other-ref-in-the-range`.
 

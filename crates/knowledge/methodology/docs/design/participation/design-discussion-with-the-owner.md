@@ -205,6 +205,14 @@ nothing else. The owner had the impression that this happens more often than und
 or ruling 3.9 times in 10,000 words then, and 5.9 times before we went through them. That agrees with the impression. It does not tell which passages had a
 reason, and most of the record was rewritten in between.
 
+We then went through about a hundred passages. Most had a reason, for some we found it in the history, and a few had none. The pass
+also did harm. It removed about a dozen instructions, refusals and permissions of the owner, such as the permission to merge without Windows and the refusal to
+let `init` write a CI workflow. The record had
+named them only as the owner's words, which was what the pass was taking out. A reviewer reported several of them before the merge. The session
+restored some and overlooked others, that permission among them. Readers of the whole commit found the rest later. So whoever repeats such a pass should
+list what the owner instructed, refused, allowed or asked for before editing, and compare the list with the result. Give each point of a review an answer
+before merging.
+
 The test on the sentence is easy to apply. It still leaves a judgement, since someone who has just heard "yes" can write that the owner
 "preferred" a way. So a pick is recorded with both ways named. The reviewers of the record and of the exchange apply the test too.
 

@@ -77,7 +77,7 @@ kept it for now and asked for a discussion, which
 ### We leave 0.x when the owner says so
 
 While the tools are finding their shape, breaking changes are expected. No list of issues has to be finished
-first. There was one once. Whether the tools have found their shape is a judgement, which a finished list does not make for us.
+first. There was one once, and the owner dropped it.
 
 - `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
 - `relies-on` `design@cli@rust-scaffold`

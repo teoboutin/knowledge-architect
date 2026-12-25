@@ -252,8 +252,8 @@ files, and the owner said to clean them. Each skipped slot costs a cold build,
 and someone has to decide what was in it. A new checkout for every take would need no such rule, and would lose every
 build. See `design@worktree-pool@slot-persistence`.
 
-Since 18 December the present contract holds for every slot, existing
-ones included. The owner proposed to treat them as "fully throwable, as soon as they get unlocked".
+On 18 December the owner proposed to treat slots as "fully throwable, as soon as they get unlocked". The agent advised to
+spare the slots that existed then, and they decided to include them, since these too had "only been used as throwable".
 They added that an edit can often be rebuilt from the transcript, as they had done that day. That fails for a
 result that came from outside, or from a command that gives another answer the next
 time. We know of nobody who has missed something from a released slot.
@@ -263,7 +263,7 @@ every experiment, and a new way to fail.
 
 ### No further permission is needed
 
-The take that resets a released slot does not ask the owner. Our earlier caution rested
+The take that resets a released slot does not ask the owner. They settled that on 18 December for all slots. Our earlier caution rested
 on "relatively wrong premises", they said, "that these slots
 can hold valuable content and that deletion is an irreversible action that must go to
 the owner".
@@ -307,9 +307,10 @@ whoever has to be asked. `list` shows no size for scratch.
 ### Who may run it?
 
 An agent may remove free slots after looking at `list`. It asks the owner before deleting a scratch
-directory that another session made, since that can hold the only copy of a report.
+directory that another session made, since that can hold the only copy of a report. The owner allowed
+this on 24 December 2026.
 
-Before 24 December 2026 our texts said that only the owner could decide to prune. No one had asked for it. The owner had agreed to the
+Before that, our texts said that only the owner could decide to prune. No one had asked for it. The owner had agreed to the
 command itself, in a proposal that did not say who may run it, and agents derived the rest. The owner's own comparison was with
 a scratchpad cleared on a timer.
 
