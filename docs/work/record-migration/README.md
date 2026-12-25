@@ -299,8 +299,10 @@ subjects before this branch and have 40 now, in less than half the words. What G
 | `register@history@design` | What the rewriting commands are for and what they promise |
 | `register@worktree-pool@design` | How slots, scratch and feature worktrees work |
 
-Two issues came out of it, `issue@worktree-pool@agents-that-must-commit-have-no-place-in-the-pool`
-and `issue@history@the-plan-of-a-reword-shows-subjects-alone`.
+Two issues came out of it. `issue@worktree-pool@agents-that-must-commit-have-no-place-in-the-pool`
+is open. The other, that the plan of a reword showed only first lines, is settled in
+`design@history@report-before-apply`. What it left is
+`issue@history@a-reword-applied-at-once-has-its-plan-unread`.
 
 Three readers examined this half, and the code changed with it.
 

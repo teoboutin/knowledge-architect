@@ -277,6 +277,12 @@ fn apply_replaces_the_named_messages_and_nothing_else() {
     ]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(
+        out.contains(
+            "    new: one, reworded\n    body: -0 +2 lines\n    blank lines at the end: 0 before, 2 now\n"
+        ),
+        "{out}"
+    );
+    assert!(
         out.contains(&format!("signature dropped: {signed}")),
         "{out}"
     );

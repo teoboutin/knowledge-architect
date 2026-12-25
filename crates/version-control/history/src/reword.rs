@@ -118,6 +118,65 @@ fn worded(refusal: &RewordError) -> String {
     }
 }
 
+/// The lines of the plan on what changes below the subject. There are none if nothing does, or only
+/// the line feed of the last line. They count and do not quote, per
+/// `design@history@report-before-apply`.
+///
+/// Blank lines at the end have a line of their own. Counted with the others, the one that
+/// `git log --format=%B` adds would look like an edit.
+fn body_lines(old: &[u8], new: &[u8]) -> Vec<String> {
+    let (old, old_blank) = body(old);
+    let (new, new_blank) = body(new);
+    let mut lines = Vec::new();
+    if old != new {
+        let kept = common_lines(&old, &new);
+        lines.push(format!(
+            "    body: -{} +{} lines",
+            old.len() - kept,
+            new.len() - kept
+        ));
+    }
+    if old_blank != new_blank {
+        lines.push(format!(
+            "    blank lines at the end: {old_blank} before, {new_blank} now"
+        ));
+    }
+    lines
+}
+
+/// The lines of a message below its subject, and the number of blank lines after the last of them.
+fn body(message: &[u8]) -> (Vec<&[u8]>, usize) {
+    let mut lines: Vec<&[u8]> = message.split(|b| *b == b'\n').skip(1).collect();
+    let text = lines
+        .iter()
+        .rposition(|l| !l.is_empty())
+        .map_or(0, |i| i + 1);
+    // The first of these empty pieces is what follows the line feed of the last line.
+    let blank = (lines.len() - text).saturating_sub(1);
+    lines.truncate(text);
+    (lines, blank)
+}
+
+/// The length of the longest common subsequence of two lists of lines.
+fn common_lines(old: &[&[u8]], new: &[&[u8]]) -> usize {
+    // After each old line, `best[j]` is the answer for the old lines so far and the first `j` new
+    // ones.
+    let mut best = vec![0; new.len() + 1];
+    for a in old {
+        let mut diagonal = 0;
+        for (j, b) in new.iter().enumerate() {
+            let above = best[j + 1];
+            best[j + 1] = if a == b {
+                diagonal + 1
+            } else {
+                above.max(best[j])
+            };
+            diagonal = above;
+        }
+    }
+    best[new.len()]
+}
+
 /// The lines of the plan. They name each signature that is lost and each note that stays behind on
 /// an old commit, since the new commits show neither.
 fn plan_lines(
@@ -146,6 +205,7 @@ fn plan_lines(
                     rewrite::subject(object.message())
                 ));
                 lines.push(format!("    new: {}", rewrite::subject(message)));
+                lines.extend(body_lines(object.message(), message));
             }
             None => lines.push(format!("  {id} {}", rewrite::subject(object.message()))),
         }
@@ -319,6 +379,34 @@ mod tests {
 
     fn id(n: u8) -> ObjectId {
         ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id")
+    }
+
+    /// Someone who meant to change one word sees here that a paragraph is gone. `git log --format=%B`
+    /// gives the old message with one more line feed, and the plan must not call that an edit of
+    /// the text.
+    #[test]
+    fn the_plan_counts_what_changes_below_the_subject() {
+        let old = b"subject\n\nfirst\n\nsecond\nthird\n";
+        for (new, wanted) in [
+            (&b"other\n\nfirst\n\nsecond\nthird\n"[..], &[][..]),
+            (b"subject\n\nsecond\nthird\n", &["    body: -2 +0 lines"]),
+            (
+                b"subject\n\nfirst\n\nnew\nsecond\n3rd\n",
+                &["    body: -1 +2 lines"],
+            ),
+            (
+                b"subject\n\nfirst\n\nsecond\nthird\n\n",
+                &["    blank lines at the end: 0 before, 1 now"],
+            ),
+            (b"subject", &["    body: -5 +0 lines"]),
+        ] {
+            assert_eq!(
+                body_lines(old, new),
+                wanted,
+                "{:?}",
+                String::from_utf8_lossy(new)
+            );
+        }
     }
 
     /// Each case ends in the refusal that says what is wrong. A parent that is not the commit

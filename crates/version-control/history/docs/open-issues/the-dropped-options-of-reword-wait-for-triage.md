@@ -16,7 +16,7 @@ of this command was designed specifically with agents in mind".
 In December 2026, 157 of 275 `reword` calls also ran a script or a substitution in the
 same command, and 68 printed the old message there first. So agents do edit, and build
 the means each time. One such procedure added a blank line to every message, per
-`issue@history@the-plan-of-a-reword-shows-subjects-alone`.
+`design@history@reword-takes-each-message-from-a-file`.
 
 ## The options
 

@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, patch: the plan of `history reword` counts the lines removed and added below the first line of a
+  message, and says when the number of blank lines at its end changes. Before, a body could lose a paragraph
+  without a sign of it.
+
 ## 0.13.0
 
 - Migration, major: this version changes how the record is written, where

@@ -24,10 +24,24 @@ nothing moved. We used to try each commit first. The owner had called such cases
 
 ### Read the messages yourself
 
-The plan of `reword` shows only the first line of each message. Twice in December a
-rewrite had to be undone because the body was damaged, per
-`design@history@old-head-kept`. See
-`issue@history@the-plan-of-a-reword-shows-subjects-alone`.
+The plan of `reword` shows the old and new first line of each message, and below them how
+much changes in the rest.
+
+    body: -2 +3 lines
+    blank lines at the end: 0 before, 1 now
+
+In December 2026 a whole series gained a blank line at the end of each message, and a plan that
+somebody read said nothing of it, per `design@history@reword-takes-each-message-from-a-file`. The counts
+show that, or a paragraph that got lost. They cannot show a word missing from a line you
+wrote anyway, which is what backticks leave when the shell runs them. Read the file for that.
+
+The counts help only someone who reads them. Two messages damaged by backticks that month, per
+`design@history@old-head-kept`, were applied at once, and only the last lines of the output were
+printed. See `issue@history@a-reword-applied-at-once-has-its-plan-unread`.
+
+We print no diff of the messages. People read a long plan less carefully, and the
+owner asked for short output. If damaged messages still get through, find out first whether
+the plan was read. A diff would be missed in the same way.
 
 - `relies-on` `design@cli@exit-code-ladder`
 
