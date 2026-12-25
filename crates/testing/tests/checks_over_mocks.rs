@@ -553,7 +553,7 @@ mod planted {
                     ),
                     link("p.md", "notes/structure.md", 39, kept),
                     malformed(
-                        "@notes/p.md",
+                        "@planted@notes/p.md",
                         "the kind segment is empty",
                         "notes/structure.md",
                         43,

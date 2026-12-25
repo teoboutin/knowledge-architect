@@ -867,9 +867,12 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
     let Some((head, rest)) = span.split_once('@') else {
         return Candidate::NotOne;
     };
-    // Nothing before a path is the retired `@` escape, or a kind somebody forgot. `@word` without a
-    // slash is an annotation or a handle.
-    if head.is_empty() && rest.contains('/') {
+    // Somebody may forget the kind of a citation. Without an anchor in the second place, the span
+    // is the notation of another tool, such as an annotation or a scoped package, `@types/node`.
+    let names_anchor = rest
+        .split_once('@')
+        .is_some_and(|(anchor, _)| is_reserved_anchor(anchor) || anchors.by_name(anchor).is_some());
+    if head.is_empty() && names_anchor {
         return Candidate::Malformed {
             why: "the kind segment is empty",
             repair: GENERIC_REPAIR,

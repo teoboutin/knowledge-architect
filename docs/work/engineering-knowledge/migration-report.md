@@ -255,7 +255,7 @@ scope. Before narrowing it, establish what split heading registers
 use for their maps. See `design@check@links-are-navigation-rows`.
 For scanner collisions I would first compare actual missed mistakes
 with valid examples such as package names. See
-`issue@model@a-span-with-an-empty-head-is-malformed-against-its-head`.
+`design@model@at-span-candidate-rule` for what we chose in December 2026.
 
 ## One model, one verdict
 

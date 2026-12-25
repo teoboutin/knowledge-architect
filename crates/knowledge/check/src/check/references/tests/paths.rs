@@ -191,7 +191,7 @@ fn an_empty_id_names_the_placeholder_and_the_ancestor_spelling() {
     // The other malformed citations keep the general repair.
     for span in [
         "`path@a-project`",
-        "`@notes/p.md`",
+        "`@a-project@notes/p.md`",
         "`design@@x`",
         "`design@a-project@x@y`",
     ] {

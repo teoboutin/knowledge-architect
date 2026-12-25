@@ -116,6 +116,9 @@
 - patch: `history move-commits` refuses when the new base has a file where you have a directory of ignored
   files. Git would delete the directory, and the command did so without a word. A new file beside your ignored files is
   no longer refused, and a refusal names the file in the way instead of the whole directory.
+- patch: `check` and `commits` no longer report the name of a scoped package such as `@types/node`, or an
+  import line such as `@docs/a.md`, as a citation with an empty kind. They still report one whose kind was forgotten,
+  such as `@parser@src/input.rs`.
 
 ### Workflow
 
