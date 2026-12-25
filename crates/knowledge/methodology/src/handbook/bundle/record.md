@@ -86,7 +86,7 @@ experiment and its revision. Keep standing instructions and contracts in
 the maintained project. Autonomous harness memory can keep directing
 work toward an API long after it disappeared.
 
-%% See `design@knowledge@preserving-understanding`. Keep the warning about
+%% See `design@knowledge@preserving-understanding` and `habit@agents@updates-a-useless-statement`. Keep the warning about
 %% reading the code. Without it the question turns into the old test of
 %% what a reader could derive.
 ### What will a reader learn from this statement?

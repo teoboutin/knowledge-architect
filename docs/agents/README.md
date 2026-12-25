@@ -31,3 +31,4 @@ better. `issue@methodology@habits-without-an-answer-in-0-13` names others that h
 - `habit-area@agents@owner` — What agents do with the owner's words and goals
 - `habit-area@agents@claims` — What agents state, and what they take as true
 - `habit-area@agents@knowledge` — What agents do with the designs and texts a project already has
+- `habit-area@agents@code` — What agents do when they write code

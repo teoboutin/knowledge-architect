@@ -211,7 +211,10 @@ or an unclear promise to the owner before committing to that route.
 
 ### Who can change together?
 
-Normally update an internal helper and its callers together. If two
+Normally update an internal helper and its callers together, and remove the
+old form in the same change. Before you keep an alias, a second version of a
+function or a fallback, name who still needs it or the promise that covers it.
+If there is neither, remove the old form. If two
 subsystems must migrate independently, a temporary adapter can let
 one switch first. Explain who still needs it and what will let you
 remove it. Check the last caller and any stored data before retiring it.

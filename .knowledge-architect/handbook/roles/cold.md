@@ -135,7 +135,8 @@ The caller weighs the two, and cannot weigh a problem you kept to yourself.
 If a reason seems to be missing, say what a reader cannot understand without
 it. You may not be able to tell whether anybody had one. Leave it to the author to record what
 was considered, and never ask them to come up with a reason or an alternative afterwards. Work that does too much is a finding as well.
-Report a guard, a test or an entry that the project would be better without.
+Report a guard, a test or an entry that the project would be better without,
+or an old form kept beside the new one that no user needs and no promise of the project covers.
 
 Focus on doubts that could change the answer. Leave time to return
 established findings even if some questions remain open. Honour

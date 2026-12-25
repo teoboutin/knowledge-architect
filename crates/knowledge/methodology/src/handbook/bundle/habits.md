@@ -8,7 +8,7 @@ instructions comes from a published study. Often the agent does not
 notice. Sometimes it does, and carries on. Either way the result looks fine. So an
 instruction has to say exactly what to compare, or someone else has to look.
 
-%% See `habit-area@agents@owner`, `habit-area@agents@claims` and `habit-area@agents@knowledge`.
+%% See `habit-area@agents@owner`, `habit-area@agents@claims`, `habit-area@agents@knowledge` and `habit-area@agents@code`.
 | Habit | How it shows | What helps |
 | --- | --- | --- |
 | Inventing a fact to justify a choice | "Users will expect this" or "someone may call it from a script", when nobody said so and the project holds nothing about it. | Ask where the fact comes from. Let "this is a guess" be a good answer, and ask the owner. A possible use is a good reason to look for one, and no ground for a design. |
@@ -21,6 +21,7 @@ instruction has to say exactly what to compare, or someone else has to look.
 | Contradicting a recorded design without saying so | An alternative that was set aside comes back as a new idea. | Start from the designs of the area and ask of each whether the work still agrees. |
 | Stretching an argument to a new case | One more sentence in an existing design, which its reasons do not support. | Reread the argument with only the new case in mind. |
 | Losing conditions in a rewrite | The shorter text reads better and has lost a limit. | Put both versions side by side. |
+| Keeping the old form for nobody | An alias, a near copy of a function, a reader for an old format or a fallback, and no one who still needs it. | Ask who would still use it, or which promise covers it. Compare with the last release and not with the last commit. |
 | Applying a rule where it was never meant to go | Work done only because a rule asks for it. | Say what the rule is for and what is enough. |
 
 ## When you write an instruction
