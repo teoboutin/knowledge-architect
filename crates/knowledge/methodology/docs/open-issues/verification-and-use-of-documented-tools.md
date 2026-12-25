@@ -35,8 +35,7 @@ read the first instruction as applying to the second. The same primer
 allowed verification by observing a run. Investigate now distinguishes using a
 documented operation from establishing its behaviour or completeness.
 Compare `design@methodology@testing-an-answer` with the
-earlier failures reported in
-`issue@methodology@verify-before-relying-lapses-recur-beyond-the-claim-check`.
+earlier failures it reports.
 There is a real cost to trusting an unsupported inference too.
 
 ## Leads
