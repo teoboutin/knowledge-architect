@@ -34,7 +34,9 @@ pub(crate) type KindRows = BTreeMap<(&'static str, String), KindRow>;
 pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
     let mut count = |place: &'static str, file: &File, entries: &[&Entry]| {
         let mut labels: HashMap<usize, &Label> = HashMap::new();
-        for e in entries {
+        // Of an agent stored twice, only the file that its title names is counted. The entries of
+        // the other one have line numbers of their own.
+        for e in entries.iter().filter(|e| e.other_file.is_none()) {
             labels.entry(e.line).or_insert(&e.label);
         }
         for (i, raw) in file.lines.iter().enumerate() {

@@ -42,6 +42,28 @@ fn agent_id(path: &Path) -> &str {
     stem.strip_prefix("agent-").unwrap_or(stem)
 }
 
+/// Add what a second file of the same agent holds and the first does not. What stays first is the
+/// file with a `.meta.json`, since the title takes the type and the description from it.
+///
+/// Compare the text beside the `uuid`. One line can give several entries, and if two files disagree
+/// about a line, a reader should see both.
+fn join_files(agent: &mut Subagent, mut second: Subagent, dir: &Path) {
+    if agent.agent_type.is_empty() && !second.agent_type.is_empty() {
+        std::mem::swap(agent, &mut second);
+    }
+    fn key(e: &Entry) -> (Option<&str>, &str) {
+        (e.event_id.as_deref(), &e.text)
+    }
+    let known: HashSet<_> = agent.entries.iter().map(key).collect();
+    second.entries.retain(|e| !known.contains(&key(e)));
+    let path = &second.file.path;
+    let file = path.strip_prefix(dir).unwrap_or(path).display().to_string();
+    for entry in &mut second.entries {
+        entry.other_file.get_or_insert_with(|| file.clone());
+    }
+    agent.entries.append(&mut second.entries);
+}
+
 /// The file of an agent, with what the `.meta.json` beside it says.
 pub(crate) struct Subagent {
     pub(crate) file: File,
@@ -384,7 +406,11 @@ impl Corpus {
         paths.sort();
         let start = self.sessions.partition_point(|s| s.file < index);
         match children {
-            Children::Count => paths = count_agents(&mut self.sessions[start..], paths),
+            Children::Count => {
+                let mut ids = HashSet::new();
+                paths.retain(|p| ids.insert(agent_id(p).to_string()));
+                paths = count_agents(&mut self.sessions[start..], paths);
+            }
             // With several sessions, all are read. The call that places an agent can be in another
             // one's file.
             Children::One(name) if self.sessions.len() == start + 1 => {
@@ -392,7 +418,7 @@ impl Corpus {
             }
             _ => {}
         }
-        let mut agents = Vec::new();
+        let mut agents: Vec<(String, Subagent)> = Vec::new();
         for agent_path in paths {
             let file = match File::read(&agent_path) {
                 Ok(file) => file,
@@ -439,17 +465,23 @@ impl Corpus {
                 }
                 entries.insert(0, entry);
             }
-            agents.push((
-                session_id,
-                Subagent {
-                    agent_id,
-                    agent_type: meta_str("agentType").unwrap_or_default(),
-                    description: meta_str("description").unwrap_or_default(),
-                    tool_use_id: meta_str("toolUseId"),
-                    entries,
-                    file,
-                },
-            ));
+            let agent = Subagent {
+                agent_id,
+                agent_type: meta_str("agentType").unwrap_or_default(),
+                description: meta_str("description").unwrap_or_default(),
+                tool_use_id: meta_str("toolUseId"),
+                entries,
+                file,
+            };
+            // Claude Code once stored 54 agents of a session twice, per
+            // `grounding@harnesses@session-files`.
+            match agents
+                .iter_mut()
+                .find(|(_, a)| a.agent_id == agent.agent_id)
+            {
+                Some((_, first)) => join_files(first, agent, &self.dir),
+                None => agents.push((session_id, agent)),
+            }
         }
         // Which session holds each call, whether its own file or an agent's has it.
         let mut call_owner: HashMap<String, usize> = HashMap::new();

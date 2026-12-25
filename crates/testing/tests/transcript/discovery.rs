@@ -724,6 +724,73 @@ fn an_unreadable_agent_file_hides_nothing_else() {
     );
 }
 
+/// Claude Code can store an agent in two files. Under the name that `search` prints both are read,
+/// each message once. Read alone, one file would answer "no line matches" about words in the other.
+/// The plain file also repeats a text under a new `uuid`, and has another text under a `uuid` of the
+/// described file. Neither is a copy, so both are shown.
+#[test]
+fn an_agent_stored_twice_is_one_agent() {
+    let id = "abababab-1";
+    let said = |uuid: &str, text: &str| transcript_line(uuid, id, text);
+    let dir = format!("projects/-p/{id}/subagents");
+    let plain = format!("{dir}/agent-cafe0001ffff.jsonl");
+    let described = format!("{dir}/workflows/wf/agent-cafe0001ffff");
+    let (project, config) = transcript_config(
+        "stored-twice",
+        &[
+            (&format!("projects/-p/{id}.jsonl"), &said("m", "hello")),
+            (
+                &plain,
+                &[
+                    said("a", "word both"),
+                    said("b", "word plain"),
+                    said("d", "word both"),
+                    said("c", "word changed"),
+                ]
+                .concat(),
+            ),
+            (
+                &format!("{described}.jsonl"),
+                &(said("c", "word described") + &said("a", "word both")),
+            ),
+            (
+                &format!("{described}.meta.json"),
+                r#"{"agentType":"reader","description":"reads"}"#,
+            ),
+        ],
+    );
+    let run = |args: &[&str]| {
+        let args = [&["transcript"], args].concat();
+        let (out, err, code) = run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+        assert_eq!(code, 0, "{out}{err}");
+        // Windows separates the parts of a path by `\`.
+        out.replace('\\', "/")
+    };
+    let name = "abababab/cafe0001";
+    let of_the_other = plain.trim_start_matches("projects/");
+    let expected = [
+        format!("{name} L1 owner  word described"),
+        format!("{name} L2 owner  word both"),
+        format!("{name} L2 owner (in {of_the_other})  word plain"),
+        format!("{name} L3 owner (in {of_the_other})  word both"),
+        format!("{name} L4 owner (in {of_the_other})  word changed"),
+    ];
+    for args in [["--session", name], ["--session", "abababab/cafe0001ffff"]] {
+        let out = run(&[&["search", "word"], &args[..]].concat());
+        let hits: Vec<&str> = out.lines().filter(|l| !l.starts_with('#')).collect();
+        assert_eq!(hits, expected, "{out}");
+    }
+    let out = run(&["search", "word", "--subagents"]);
+    let hits: Vec<&str> = out.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(hits, expected, "{out}");
+    let out = run(&["search", "word", "--subagents", "--json"]);
+    assert_eq!(out.matches("\"file\":").count(), 3, "{out}");
+    let out = run(&["show", name]);
+    assert!(out.contains(": reader — reads ("), "{out}");
+    let out = run(&["list"]);
+    assert!(out.contains("subagents 1"), "{out}");
+}
+
 /// `show` opens the files that could hold a session and still answers as if it had read them all.
 /// A fork's file has another name and comes first, so its copy takes the plain handle. A session
 /// with the same first characters moves the numbers too, even when the name given is longer.

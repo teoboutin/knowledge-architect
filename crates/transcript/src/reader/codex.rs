@@ -223,6 +223,7 @@ impl Decoder {
                     .map(str::to_string),
                 label,
                 owner_note: None,
+                other_file: None,
                 text,
                 tool_use_id,
                 timestamp: timestamp.to_owned(),

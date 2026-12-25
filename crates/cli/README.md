@@ -592,7 +592,8 @@ the old path, which `--all-projects` reads.
   Follow that handle to inspect the other run. The filter matches each run separately.
 - **`show <session>`** prints the session's lines in order, each with its line number and its label;
   `<session>` is a handle or a prefix of a `sessionId` that names one session. `show <session>/<agent>` prints one
-  agent, by the name `search --subagents` gives it, and line numbers then count in the agent's own file. `--from` starts at a
+  agent, by the name `search --subagents` gives it, and line numbers then count in the agent's own file. If Claude Code stored
+  the agent in two files, a line that only the second holds comes last and names that file, as `file` with `--json`. `--from` starts at a
   text the owner typed, `--from-line <n>` at the first kept line of the session's own file numbered `n` or
   above, such as the agent's line where a piece of work begins; `--to` ends after the first line the
   owner typed, after the first line printed, that holds a text, so `--from` and `--to` with the same
