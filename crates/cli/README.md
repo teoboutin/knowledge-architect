@@ -621,6 +621,10 @@ command's or a command's such as `/compact`; a recognised top-level SDK prompt
 (`claude -p`) is `unattributed` even if it quotes such text. Other unplaced prompts
 are `dispatch` in a subagent file and `unlabelled` elsewhere.
 
+**A `> ` before a heading means that a text only quotes it.** Such a line, as `> [L99 owner 2026-12-01 10:00]`, belongs to the entry
+above, and so does what follows it. `show` adds the `> ` and ends with the number of lines where it did. The author can also have written one, so
+take the original text from `--json`.
+
 **Look for a note beside `owner` before you quote a line.** `owner (accepted suggestion)` means that the owner sent words the harness
 proposed. `owner (replaced by L618)` means that they edited the message, and line 618 holds the later version. With `--json` the
 note is `owner_note`. Only sessions of Claude Code have them.
