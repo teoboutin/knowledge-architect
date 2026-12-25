@@ -360,7 +360,6 @@ fn an_anchor_inside_another_anchor_s_register_home_is_reported() {
             RegistersFinding::UndeclaredGroup {
                 name: "nested".to_string(),
                 register: "issue".to_string(),
-                members: Members::Entries,
             }
         )),
         "{found:#?}"
@@ -424,7 +423,6 @@ fn a_component_inside_a_location_s_home_is_one_finding_and_not_two() {
             RegistersFinding::UndeclaredGroup {
                 name: "part".to_string(),
                 register: "issue".to_string(),
-                members: Members::Entries,
             }
         )),
         "{found:#?}"

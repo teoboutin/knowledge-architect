@@ -25,7 +25,7 @@ use crate::model::Found;
 use crate::model::Manifest;
 use crate::model::{Document, Model};
 use crate::Finding;
-use finding::{Members, RegistersFinding};
+use finding::RegistersFinding;
 
 use super::Inputs;
 
@@ -50,17 +50,7 @@ struct RegisterConfig {
 }
 
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> (Vec<Finding>, Counts) {
-    let anchors = Anchors::of(manifest, inputs.present);
-    check_under(model, manifest, inputs, &anchors)
-}
-
-/// The same, over anchors the caller states.
-pub(crate) fn check_under(
-    model: &Model,
-    manifest: &Manifest,
-    inputs: &Inputs,
-    anchors: &Anchors,
-) -> (Vec<Finding>, Counts) {
+    let anchors = &Anchors::of(manifest, inputs.present);
     let mut out: Vec<Finding> = Vec::new();
     let mut counts = Counts {
         components: anchors.all().iter().filter(|a| a.is_component).count(),
@@ -409,7 +399,6 @@ fn directory_contents(
                             RegistersFinding::UndeclaredGroup {
                                 name: name.clone(),
                                 register: register.name.clone(),
-                                members: Members::Entries,
                             },
                             path,
                         )
@@ -449,7 +438,6 @@ fn directory_contents(
                         group: group.clone(),
                         dir: dir.clone(),
                         register: register.name.clone(),
-                        members: Members::Entries,
                     },
                     dir,
                 )

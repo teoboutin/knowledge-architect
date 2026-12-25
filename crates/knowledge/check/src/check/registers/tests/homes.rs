@@ -504,7 +504,6 @@ fn a_group_is_declared_in_the_instance_and_asserted_in_both_directions() {
     let undeclared = RegistersFinding::UndeclaredGroup {
         name: "a-group".to_string(),
         register: "issue".to_string(),
-        members: Members::Entries,
     };
     assert_eq!(
         found,
@@ -528,7 +527,6 @@ fn a_group_is_declared_in_the_instance_and_asserted_in_both_directions() {
         group: "gone".to_string(),
         dir: PathBuf::from("docs/open-issues/gone"),
         register: "issue".to_string(),
-        members: Members::Entries,
     };
     assert_eq!(
         found,
@@ -690,7 +688,6 @@ fn a_stray_file_and_an_absent_group_name_the_repair_git_can_record() {
         group: "gone".to_string(),
         dir: PathBuf::from("docs/open-issues/gone"),
         register: "issue".to_string(),
-        members: Members::Entries,
     };
     assert_eq!(
         found,
