@@ -431,6 +431,7 @@ fn fix_then_check(
                 ))
             }
         };
+        configure_again(manifest, extensions);
         if let Some(staged) = staged {
             let differing: Vec<String> = differing_paths(&generated, &staged)
                 .into_iter()
@@ -486,6 +487,12 @@ fn fix_then_check(
         fixed: applied.done,
         end,
     })
+}
+
+/// Let the extensions read the tables of `manifest` again, after they read those of the staged one.
+/// The two can differ, and an extension keeps what it read last.
+pub(super) fn configure_again(manifest: &Manifest, extensions: &mut [Box<dyn Extension>]) {
+    crate::extension::configure(&mut manifest.clone(), extensions);
 }
 
 /// The generated files that the working tree needs, or `None` if they cannot be computed.

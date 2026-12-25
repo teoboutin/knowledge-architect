@@ -714,6 +714,7 @@ pub(in crate::commands) fn index_staged(
             crate::commands::FixedFile::Retired(rel) => (rel, IndexState::Retired),
             crate::commands::FixedFile::Regenerated(rel) => (rel, IndexState::Staged),
         }));
+    crate::commands::configure_again(manifest, extensions);
     // Compare the working copies with what the working tree needs. In a partial commit they rightly
     // differ from the staged files. If `generate` would refuse here, name none. See
     // `design@check@index-staged-write`.

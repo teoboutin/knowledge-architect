@@ -611,6 +611,102 @@ impl Extension for ClaimsRules {
     }
 }
 
+/// Writes the word of its table `[rules]` into word.md.
+#[derive(Clone, Default)]
+struct WritesItsWord {
+    word: String,
+}
+
+impl Extension for WritesItsWord {
+    fn tables(&self) -> &'static [&'static str] {
+        &["rules"]
+    }
+
+    fn resolve(&mut self, manifest: &Manifest) -> Resolution {
+        self.word = manifest
+            .table("rules")
+            .and_then(|rules| rules.get("word")?.as_str())
+            .unwrap_or_default()
+            .to_string();
+        let mut resolution = Resolution::default();
+        resolution.generated.push(PathBuf::from("word.md"));
+        resolution
+    }
+
+    fn checks(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    fn dump(&self, _: &Model) -> Vec<DumpRow> {
+        Vec::new()
+    }
+
+    fn prepare(
+        &mut self,
+        _: &Manifest,
+        _: &Model,
+        _: Tree<'_>,
+        _: Purpose,
+    ) -> Result<Box<dyn Prepared>, String> {
+        Ok(Box::new(self.clone()))
+    }
+}
+
+impl Prepared for WritesItsWord {
+    fn check(&self, _: &Model, _: &Manifest, _: &Inputs) -> ExtensionReport {
+        ExtensionReport::default()
+    }
+
+    fn check_message(&self, _: &Document) -> Vec<Finding> {
+        Vec::new()
+    }
+
+    fn generated(&self, _: &Model, _: &Manifest) -> Vec<knowledge_architect::extension::Generated> {
+        vec![knowledge_architect::extension::Generated {
+            rel: PathBuf::from("word.md"),
+            text: format!("{}\n", self.word),
+            action: "regenerate it",
+        }]
+    }
+}
+
+/// In a partial commit the staged manifest can hold another table than the one on disk. Both
+/// commands read the staged tree and then come back to the working tree. If the extension kept the
+/// staged table, they would call a file on disk stale that is current.
+#[test]
+fn an_extension_reads_the_working_table_again_after_the_staged_one() {
+    let scratch = tempfile::TempDir::with_prefix("klarch-two-tables-").expect("a scratch");
+    let root = scratch.path();
+    copy_tree(&mocks().join("dirhome"), root);
+    git(root, &["init", "-q"]);
+    let path = root.join("knowledge-architect.toml");
+    let text = std::fs::read_to_string(&path).expect("the copy's manifest");
+    let write = |word: &str| {
+        std::fs::write(&path, format!("{text}\n[rules]\nword = \"{word}\"\n")).expect("a manifest");
+        std::fs::write(root.join("word.md"), format!("{word}\n")).expect("the generated file");
+    };
+    write("staged");
+    git(root, &["add", "-A"]);
+    write("working");
+    let mut manifest = Manifest::load(root).expect("the copy's manifest");
+    let mut extensions: Vec<Box<dyn Extension>> = vec![Box::<WritesItsWord>::default()];
+    configure(&mut manifest, &mut extensions);
+
+    let outcome = commands::index(&manifest, IndexMode::Staged, &[], &mut extensions)
+        .expect("generate --staged runs");
+    assert_eq!(outcome.out_of_date, Vec::<PathBuf>::new());
+
+    // A file that both trees need alike gives `--fix` something to write.
+    std::fs::remove_file(root.join("docs/principles.md")).expect("a generated file");
+    let outcome =
+        commands::check(&manifest, CheckMode::Fix, &[], &mut extensions).expect("check --fix runs");
+    let CheckEnd::Judged(judgement) = &outcome.end else {
+        panic!("{outcome:?}");
+    };
+    assert_eq!(outcome.fixed.len(), 1, "{outcome:?}");
+    assert!(!judgement.report.failed(), "{judgement:?}");
+}
+
 /// `query` does not know the extensions, so `cli::run` has to configure the manifest before it
 /// calls a command of it, per `design@query@a-function-takes-a-configured-manifest`. The test uses
 /// `id` because it refuses a table that nobody claims. Most of those commands would answer either
