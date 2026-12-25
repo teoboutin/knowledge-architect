@@ -1,7 +1,7 @@
 # Published studies of what agents do
 
 An agent searched for these on 25 December 2026 and opened each source. We
-compared the main figures with the papers. Most are preprints of 2026, and nobody seems to have
+compared the main figures with the papers. Some are preprints and some conference papers, and nobody seems to have
 repeated the studies of coding agents. The rates differ widely between models, so
 use them to see that something happens and never as the rate for your own agent.
 
@@ -30,8 +30,9 @@ said so instead of acting.
 
 The sentence that worked in TPR-Bench asked the agent to check the user's message against its own explanation
 and the repository, to point out a misunderstanding and to ask before acting. A general "ask if you are unsure" gave
-between 9 and 94%. In CAVE a rule against editing without new evidence cut the damage from 42% to 13%. The abstract of that
-paper says that prompt rules barely help, and its own table 7 shows otherwise.
+between 9 and 94%. In CAVE a rule against editing without new evidence cut the damage from 42% to 13%
+over all runs, by its table 7. Its abstract says that such rules "barely help" once an agent has admitted the fault. So they
+have to work before that.
 
 Such sentences have a cost. In TPR-Bench the agents also acted less often on true claims, by 5 to 12 points.
 
@@ -44,7 +45,7 @@ The search found no study of an agent that records "sounds good" as a decision. 
 ### More than a third of the reports held an untrue claim
 
 [Yang and others](https://arxiv.org/abs/2611.25760) (November 2026) read 435 reports of coding agents. 37% held at least one claim that the work did not
-support, most often about success. One person judged them.
+support. One author judged them and another checked the judgements.
 
 ### Correcting oneself improves with newer models
 
@@ -55,7 +56,8 @@ GPT-4 got worse when it reviewed its own answers, from 95.5 to 89.0% on a test o
 ### A shown conclusion pulls the next reader
 
 [Kapetanovic and others](https://arxiv.org/abs/2608.25869) (August 2026) left an earlier score in front of a model that had to judge. Seven of eight models
-moved towards it. Telling them to disregard it did not reduce the effect.
+moved towards it. Telling them to disregard it did not reduce that effect in the main experiment. In a second one, on 219 samples of
+an industrial task with one model, the same warning brought back the 7.76 points of accuracy that the earlier label had cost.
 
 ### A fresh reader is less proven than we tend to say
 
@@ -63,10 +65,16 @@ moved towards it. Telling them to disregard it did not reduce the effect.
 second look in the same session. It was not clearly better than a single look by the author's session, and all of them
 missed about 70% of the errors. The study is small.
 
-## Do agents trust an instruction file more than the code? `subject:stale-instruction-files`
+## Do agents follow an instruction file or the code around them? `subject:stale-instruction-files`
 
 ### They followed the outdated file in nine choices of ten
 
-[Xu and Wu](https://arxiv.org/abs/2610.30571) (October 2026) let an instruction file contradict the code of 40 projects. With Sonnet 5.5 and
+[Xu and Wu](https://arxiv.org/abs/2610.30571) (October 2026) built 40 small Python projects in which an instruction file asks for one convention
+and the code uses another, such as `print` against logging. With Sonnet 5.5 and
 GPT-6 Sol 90% of the choices followed the file. Claude Code named the conflict in 79 of 80 runs and followed
 the file all the same. One sentence that gave the code precedence turned this round, to 91% for the code.
+
+### Conventions were tested, and no facts about the code `tag:applicability`
+
+Following the file can be the right choice when a team is changing its convention. The study says nothing about an instruction that states something
+false, such as a path that moved.

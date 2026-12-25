@@ -51,7 +51,7 @@ Choose where deeper investigation could affect the judgement.
 
 ## What would the author not notice?
 
-Agents make these five mistakes without noticing, and the text reads well
+Agents make these five mistakes, often without noticing, and the text reads well
 all the same. So look for each one, even when nothing seems wrong.
 
 - **Does the work contradict what the project already decided?** Start from the
@@ -62,9 +62,11 @@ all the same. So look for each one, even when nothing seems wrong.
   exception joins an existing explanation, reread the reasons with only the
   addition in mind. If they do not lead to it, say so. Do not ask for a reason that nobody had.
 - **Where does each fact about people come from?** Look for what the work says about
-  users, how they work, what they expect or what could happen to them. Find its source,
-  such as a goal, an assumption, a finding, words of the owner or a use you can point to. "Users
-  will expect" without one is a guess, however plausible. Name the choice that rests on it.
+  users, how they work or what they expect. Find its source,
+  such as a goal, a finding, words of the owner or a use you can point to. An assumption is a source if it
+  says where it comes from. Trace one that this work added like any other fact. "Users
+  will expect" without a source is a guess, however plausible. Name the choice that rests on it.
+  What follows from the code, such as a file lost when a write is interrupted, needs no source of this kind.
 - **Are the statements true?** Go through what the work states about the code, the
   tools, a count or a search, in the record, comments, issues and commit
   messages. Open the source or run the search again. Include those that look
@@ -253,8 +255,8 @@ the owner should revise. You need no proposed remedy to report it.
 - Give the caller a sense of coverage. Describe the most consequential
   challenges you tried, including ones the work withstood, and any
   important gaps. A review can find nothing to change.
-- Name any question the work raises that lies outside your assignment. You
-  cannot know whether someone else has it. The caller can.
+- If the work raises a question that matters and lies outside your assignment,
+  name it. You cannot know whether someone else has it. The caller can.
 - Flag useful knowledge at risk of being lost, even when the work is
   sound. Say what a future contributor would need and where you found it.
 

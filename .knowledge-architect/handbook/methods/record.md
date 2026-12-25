@@ -419,7 +419,7 @@ A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
 When you add a case to an existing subject, reread its reasons with only that
 case in mind. If they do not lead to it, write the reason it really has, or say
-that it has none yet.
+that you know of none.
 Describing today's mechanism creates no promise to keep it.
 
 Use the design README opening before navigation to explain the scope
@@ -562,7 +562,9 @@ agent will look before making that kind of choice.
 ### What did the owner contribute to this choice?
 
 Check what you attribute to them against the question and the reply
-together. Stay as unsure as they were. "I think" and "likely" belong in the account. Keep any condition they attached to their agreement, as a condition on the
+together. Stay as unsure as they were. "I think" and "likely" belong in the account, unless something
+has settled the matter since. "I think we should release first" can also be a polite request. If you cannot tell,
+and it matters, ask. Keep any condition they attached to their agreement, as a condition on the
 design. It can still matter when a different solution would also satisfy it.
 
 Record what the owner [told you](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask).

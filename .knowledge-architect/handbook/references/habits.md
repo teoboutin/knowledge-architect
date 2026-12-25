@@ -1,20 +1,20 @@
 # What agents tend to do
 
 Read this when you write instructions for agents, assign a reviewer or ask
-why a mistake keeps coming back. Most of these habits were seen again and
-again while several projects were developed with agents. The one about outdated
-instructions comes from a published study. The agent does not
-notice them, and the result looks fine. So an instruction has to say exactly
-what to compare, or someone else has to look.
+why a mistake keeps coming back. We saw most of these habits while several projects were
+developed with agents, some of them many times and some only twice. The one about outdated
+instructions comes from a published study. Often the agent does not
+notice. Sometimes it does, and carries on. Either way the result looks fine. So an
+instruction has to say exactly what to compare, or someone else has to look.
 
 | Habit | How it shows | What helps |
 | --- | --- | --- |
-| Inventing a fact to justify a choice | "Users will expect this" or "someone may call it from a script", when nobody said so and the project holds nothing about it. | Ask where the fact comes from. Let "this is a guess" be a good answer, and ask the owner. |
+| Inventing a fact to justify a choice | "Users will expect this" or "someone may call it from a script", when nobody said so and the project holds nothing about it. | Ask where the fact comes from. Let "this is a guess" be a good answer, and ask the owner. A possible use is a good reason to look for one, and no ground for a design. |
 | Giving too much weight to what the owner says | "Looks right" becomes "the owner decided", and nobody questions the choice again. | Take the owner out of the sentence. Is a reason left? |
 | Losing the owner's doubt | "I think" and "likely" are gone from the record. | Compare with their own words. |
 | Stating false things with confidence | A count, "nothing else uses this" or "the tests pass", written from memory in the same tone as checked facts. | Run it again, open the source or have a fresh reader go through the statements. |
 | Building on a wrong premise | The reasoning is sound and its first statement is not. It may come from the owner, a document, another agent or the agent itself. | Go back to the first statement. Give a reviewer the question and the sources without your conclusion. |
-| Following an instruction that is out of date | The agent notices that the file and the code disagree, and follows the file. | Keep instructions few and current. Say what wins when they disagree with the project. |
+| Following an instruction that is out of date | The agent notices that the file and the code disagree, and follows the file. | Keep instructions few and current. Say what to do when they disagree with the code, since either can be wrong. |
 | Settling a goal by one reading | "The goal requires this", when its words allow something else. | Say which reading you took and what the other one would lead to. |
 | Contradicting a recorded design without saying so | An alternative that was set aside comes back as a new idea. | Start from the designs of the area and ask of each whether the work still agrees. |
 | Stretching an argument to a new case | One more sentence in an existing design, which its reasons do not support. | Reread the argument with only the new case in mind. |
@@ -29,17 +29,20 @@ An agent that gives too much weight to the owner's words will find decisions
 everywhere.
 
 - **Say what to compare with what, and what to do if they differ.** "Be careful" and
-  "ask if you are unsure" help little, since the agent is sure. "Compare the user's last message with the code, and say
-  so before acting if they disagree" changed the behaviour of every coding agent in one study.
+  "ask if you are unsure" help little, since the agent is sure. In one study every coding agent did better when
+  told to check the user's message against its own explanation and the repository, to point out a misunderstanding and to ask before acting.
   It has a cost, as the agent then also questions some things that are true.
-- **Say it where the action happens.** A rule to check each claim before a commit,
-  read hours earlier, was still broken at least once in 103 of 126 sessions whose reports we read.
+- **Say it where the action happens, and do not rely on that alone.** We had a rule to check each claim before a commit. In
+  103 of 126 sessions the agent's own report admitted at least one slip, most of them caught before the merge. The rule had been read hours earlier, and we
+  suspect that this matters. Yet nine of ten sessions still slipped after we repeated it at the commit
+  step. Where a slip is costly, let a tool or a second reader look too.
 - **Ask for something visible in the result**, such as a sentence that still holds without the
   owner in it. A judgement about what someone meant leaves room for the habit.
 - **When you ask for a reason, say what to do if there is none.** An agent that has to
   give a reason will find one. Earlier instructions of ours did this, and records ended up with arguments nobody had held.
-- **Before you remove an instruction, ask which habit it held back.** It may
-  look excessive because it worked. Say in a comment beside it what it protects.
+- **Before you remove an instruction, ask whether it held a habit back.** It may
+  look excessive because it worked. If you keep it for that, say so in a comment beside it. If you find
+  no such habit, do not look for a far-fetched one. Say so and judge the removal on its merits.
 - **Do not write a rule for each habit.** Agents follow rules beyond their
   purpose, which is a habit too.
 
@@ -48,11 +51,11 @@ everywhere.
 A reviewer is an agent with the same habits. Told that a change is safe
 because nothing else calls a function, it may reason from there. Give it the question, the
 work and where to look, and leave your own conclusion out. Asking a reader to
-disregard a conclusion it has seen does not work well.
+disregard a conclusion it has seen is less sure. In one study it helped in some cases and not in others.
 
 You choose the reviewers, and you may not see the question your work raises. A reviewer
-who names a question that nobody was given is doing you a favour. Send
-someone for it.
+who names a question that nobody was given is doing you a favour.
+[Judging findings](../methods/review.md#judge-findings) says what to do with it.
 
 ## Habits of your own project
 

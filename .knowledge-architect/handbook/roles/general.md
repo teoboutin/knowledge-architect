@@ -28,7 +28,8 @@ reader could misunderstand. For an issue alone, check its substance,
 uncertainty and whether another contributor can pursue it.
 
 When judging a change to the record, use the
-[knowledge review](../roles/knowledge.md) guidance on structure.
+[knowledge review](../roles/knowledge.md) guidance on structure, and ask
+[what the author would not notice](../roles/knowledge.md#what-would-the-author-not-notice).
 Check what readers could miss or infer incorrectly from the way
 the project organises and connects the information.
 
@@ -160,8 +161,8 @@ the owner should revise. You need no proposed remedy to report it.
 - Give the caller a sense of coverage. Describe the most consequential
   challenges you tried, including ones the work withstood, and any
   important gaps. A review can find nothing to change.
-- Name any question the work raises that lies outside your assignment. You
-  cannot know whether someone else has it. The caller can.
+- If the work raises a question that matters and lies outside your assignment,
+  name it. You cannot know whether someone else has it. The caller can.
 - Flag useful knowledge at risk of being lost, even when the work is
   sound. Say what a future contributor would need and where you found it.
 

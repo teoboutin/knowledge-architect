@@ -65,9 +65,12 @@ each row.
   that question alone. Launch them together. None of them sees what another
   found, since readers who share findings tend to agree on them.
 %% See `design@methodology@observed-habits` for the trial.
-- **Divide a wide change between several readers of the record.** In a trial, six
-  readers of a one-file change all found the sentence that contradicted a
-  recorded design. In a change of 66 files only two of six did.
+%% Nobody tried dividing. Keep the advice worded as a suggestion until someone has.
+- **Consider several readers of the record for a wide change.** In a small trial, four of six
+  readers of a 66-file change missed a sentence that contradicted a recorded design.
+  We have not tried what follows. Give each reader one area of the record, and let it look through the whole change for
+  what touches the designs there. If you divide by changed file instead, nobody may
+  notice a contradiction with a design elsewhere.
 - **Send the transcript reviewer last**, once you have handled the other
   findings. Only this reader can see whether you acted on them, and whether
   the owner heard what became of them.
@@ -257,6 +260,7 @@ It needs no further permission for this.
    alone, without the comparison. A transcript reader needs the exchange
    and the range to examine.
 
+%% See `habit@agents@reasons-from-a-wrong-premise`. A reviewer builds on what the assignment asserts.
 Copy the paths from what `worktree take` printed. Mistakes slip into paths
 retyped for each reader. Ask about the state of the project instead of
 asserting it. “Does anything else call this function?” leaves the reader free
@@ -409,6 +413,11 @@ You owe each finding a judgement and not a change. A repair can cost more than
 the problem, for example a guard for a case nobody meets or an entry nobody
 would look for. Then decline it and say why. If the finding is right,
 look for a simpler repair than the one suggested.
+
+%% See `design@methodology@observed-habits`. Without "once is enough" each added reader can name another question.
+A reviewer may name a question outside its assignment. Check whether another
+reader already had it. If nobody did, and the answer matters here, send someone
+for it. Once is enough.
 
 When there is a [plan](handbook:methods/plan.md), normally keep substantive
 critiques and review reports in its `material/` directory. A finding

@@ -111,7 +111,7 @@ source = "prose.md"
 
 [[reference]]
 id = "habits"
-description = "Use when writing instructions for agents, assigning a reviewer or asking why the same mistake keeps coming back. Lists what agents tend to do without noticing."
+description = "Use when writing instructions for agents, assigning a reviewer or asking why the same mistake keeps coming back. Lists what agents tend to do and what helps."
 source = "habits.md"
 
 [[reference]]

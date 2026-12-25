@@ -51,8 +51,9 @@ then. An approval covers nothing they did not know. A design may not rest on it 
 [a reason of its own](.knowledge-architect/handbook/methods/record.md#what-did-the-owner-contribute-to-this-choice).
 
 Compare how sure the owner was with how sure the record sounds. "I think",
-"likely" or "most of" have to survive. When a message or the result says that a goal requires
-something, read the goal. Do its words allow another reading, and was the
+"likely" or "most of" have to survive, unless something has settled the matter since or the
+owner was only being polite. When a message or the result says that a goal requires
+something, read the goal. Would another reading of its words have changed the choice? If so, was the
 owner told that one was chosen?
 
 Check the other direction too. Could someone following the record
@@ -200,8 +201,8 @@ the owner should revise. You need no proposed remedy to report it.
 - Give the caller a sense of coverage. Describe the most consequential
   challenges you tried, including ones the work withstood, and any
   important gaps. A review can find nothing to change.
-- Name any question the work raises that lies outside your assignment. You
-  cannot know whether someone else has it. The caller can.
+- If the work raises a question that matters and lies outside your assignment,
+  name it. You cannot know whether someone else has it. The caller can.
 - Flag useful knowledge at risk of being lost, even when the work is
   sound. Say what a future contributor would need and where you found it.
 

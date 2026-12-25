@@ -5,8 +5,8 @@ kind: question
 
 A commit message states counts, search results, what a text says and what the owner decided.
 No tool checks them. `cargo klarch commits` reads only the citations and the like,
-per `design@check@a-commit-message-is-a-document`. The project record reviewer is asked to check
-the account in a message that future readers will rely on. A false claim costs an amend or a rewrite if
+per `design@check@a-commit-message-is-a-document`. The project record reviewer is asked to go through what the work states, commit messages
+included. A false claim costs an amend or a rewrite if
 someone notices, and misleads every later reader of the history otherwise.
 
 Up to 0.12 our instructions required the check. "Before each commit, list every factual claim
@@ -55,7 +55,8 @@ How the claims came to be wrong is worth knowing for whoever writes the cue.
 ## What we suspect
 
 An instruction read once at the start of a long session is not recalled when it binds, and this
-one binds at every commit. A cue at that moment might work better than a firmer rule. The same
+one binds at every commit. A cue at that moment might work better than a firmer rule. In published studies a sentence that says exactly
+what to compare worked and a general call to ask did not, per `grounding@methodology@following-a-wrong-user`. The same
 cue could serve two other habits.
 
 - A commit or a push chained after a failing check.

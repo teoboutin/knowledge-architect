@@ -15,6 +15,7 @@
   from inferences and state the limits of each claim. Preserve the
   reasons that actually informed a choice. If you cannot establish
   them, say what remains uncertain.
+%% See `habit@agents@trusts-an-outdated-instruction`. Asking which side is right matters, since either can be.
 - **Keep the current account accurate.** Separate intended changes from
   what the project does today. When the record and the implementation
   disagree, investigate which needs correction. Make unresolved
@@ -436,7 +437,7 @@ how the parts fit, which properties matter to preserve and why.
 %% See `habit@agents@stretches-an-argument`.
 When you add a case to an existing subject, reread its reasons with only that
 case in mind. If they do not lead to it, write the reason it really has, or say
-that it has none yet.
+that you know of none.
 Describing today's mechanism creates no promise to keep it.
 
 %% See `design@methodology@partition-by-argument` and `design@query@register-partitions`.
@@ -585,10 +586,12 @@ agent will look before making that kind of choice.
 
 %% See `habit@agents@drops-the-owners-hedges`.
 Check what you attribute to them against the question and the reply
-together. Stay as unsure as they were. "I think" and "likely" belong in the account. Keep any condition they attached to their agreement, as a condition on the
+together. Stay as unsure as they were. "I think" and "likely" belong in the account, unless something
+has settled the matter since. "I think we should release first" can also be a polite request. If you cannot tell,
+and it matters, ask. Keep any condition they attached to their agreement, as a condition on the
 design. It can still matter when a different solution would also satisfy it.
 
-%% See `design@methodology@designs-rest-on-argument`.
+%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
 Record what the owner [told you](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask).
 Leave out that they agreed, whatever words they used. It
 belongs in the commit message or the plan. In a design it looks like a

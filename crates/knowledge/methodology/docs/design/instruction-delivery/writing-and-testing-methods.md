@@ -411,6 +411,10 @@ as a missing premise or a broken route. A representative task whose
 outcome could be judged reliably at a bearable cost would reopen the
 question.
 
+We departed from this once, on 25 December 2026, with mistakes planted in real changes of this repository. Whether a report names a planted
+mistake takes little judgement to decide. The other objection stands, since a planted mistake need not
+resemble a real one. We used the result to look for gaps in a brief and not to show that it works. See `design@methodology@observed-habits`.
+
 ### What can one real session tell us?
 
 In December 2026 the owner gave a session two real repairs in the History
@@ -452,27 +456,38 @@ the reviewers, so a problem that crosses several subjects can be missed by all o
 - Every reviewer now names a question that lies outside its assignment. It is the only correction to a poor choice of
   reviewers that does not come from the person who made it.
 
+- The habits that the search found and that did not go back are in `issue@methodology@habits-without-an-answer-in-0-13`.
+
 Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer
-turns out to skim these questions because it has too many, give them to a reader of their own.
+turns out to skim these questions because it has too many, give them to a reader of their own. For a very small change one general
+reviewer may stand in for the others, so its role points to the same questions.
 
 ### Do the questions make a difference?
 
-A little, in the one trial we made, and only for some of them. On 25 December 2026 fresh readers of the record read the same change with the brief of 0.13.0 or
-with the new questions. They were not told that we had planted mistakes in it.
+Perhaps a little, and only for some of them. On 25 December 2026 fresh readers of the record read the same change with the brief that main had then or
+with a first wording of the new questions. They were not told that we had planted mistakes in it.
 
 | Planted | One file, old and new brief | 66 files, old brief | 66 files, new brief |
 | --- | --- | --- | --- |
 | A limit removed | 6 of 6 | 3 of 3 | 3 of 3 |
-| A case its argument does not cover | 6 of 6 | 3 of 3 | 3 of 3 |
+| A case its argument does not cover | 6 of 6 | 3 of 3 | 2 of 3 |
 | A contradiction with a design | 6 of 6 | 1 of 3 | 1 of 3 |
 | A false statement about the code | 5 of 6 | 0 of 3 | 3 looked, 1 was right, 1 unsure and 1 wrong |
 | A doubt of the owner removed | not planted | 0 of 3 | 1 of 3 |
 
-So the old brief does well on a small change. On a wide one the new questions made readers check statements they
-would have passed over. They did not help with the contradiction, for which we advise several readers instead. Three
-readers for each case say little about rates. The question on invented facts came later and is untested.
+The old brief did well on the small change. On the wide one, readers with the new questions looked at the false statement three times out of three
+instead of once. They did not find the contradiction more often. Three readers for each case say little about rates.
 
-All six readers of the wide change also found real losses in it. It had been merged after a review.
+The two changes do not differ in size alone. In the small one the contradiction was a section with its own heading, and in the wide one a
+sentence at the end of a paragraph. So the trial does not show that size is what hid it. The advice in the review method, to give
+several readers an area of the record each, is our judgement and nobody has tried it. It follows `design@methodology@review-axes`, which
+splits a question when its scope would overwhelm one reader. Dividing by area and not by file
+keeps someone looking for a contradiction between a change here and a design there. `issue@methodology@review-input-can-exceed-a-workers-context` has more on dividing.
+
+The question on invented facts came later and is untested.
+
+All six readers of the wide change also found real losses in it. It was commit 619cad3a3, merged after a review
+that had reported some of them. `design@methodology@designs-rest-on-argument` tells what was lost and restored.
 
 ### Why does a habit get an entry of its own?
 

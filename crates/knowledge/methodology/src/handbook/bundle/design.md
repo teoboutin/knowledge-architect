@@ -196,12 +196,14 @@ their choice.
 
 %% See `habit@agents@invents-a-ground`.
 - An argument about who uses the project, how, or what they expect needs a
-  source. It can be a goal, an operating assumption, a finding, something the owner said or
-  a use you can point to. If you have none, it is your guess, even if it sounds obvious.
+  source. It can be a goal, a finding, something the owner said, a use you can point to,
+  or an operating assumption that says where it comes from itself. If you have none, it is your
+  guess, even if it sounds obvious, and writing it down as an assumption does not change that.
   Ask the owner, or argue without it. A design may rest on a guess only if it says so.
 - What the owner proposes is an idea to test, even when they sound sure.
   If another approach serves the need better, argue for it, even when
   theirs would work.
+%% See `habit@agents@reasons-from-a-wrong-premise`.
 - What the owner states as a fact can be mistaken. If the code, a source or
   a trial can settle it, check before you build on it and tell them what you
   found.
@@ -219,7 +221,7 @@ their choice.
   overturn the comparison. A preference of the owner can decide while the
   comparison still holds.
 
-%% See `design@methodology@designs-rest-on-argument`.
+%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
 When the owner chooses between ways that remain open, or against your advice, take
 that way. The choice holds until a new fact or argument separates the ways. Repeating
 what was already weighed reopens nothing.
@@ -265,9 +267,10 @@ something the owner chose earlier.
 
 %% See `habit@agents@contradicts-the-record-unsaid` and `habit@agents@settles-a-goal-by-one-reading`.
 Hold the proposal against the designs of the area once more, since it may have
-changed since you read them. If it contradicts one or brings back an alternative that
-was set aside, show the owner that. If it rests on a goal whose words allow another reading, say which
-reading you took and what the other would lead to.
+changed since you read them. Do this too when you decide alone. If it contradicts one or brings back an
+alternative that was set aside, tell the owner, in the discussion or in your report. If it rests on a
+goal, and another reading of its words would change the choice, say which reading you took and what the
+other would lead to.
 
 Recommend something whenever you can, and leave room for an answer outside
 the ways you showed. A small choice needs only a recommendation and its reason.
