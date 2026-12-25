@@ -544,8 +544,7 @@ fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: 
         &sections.iter().map(String::as_str).collect::<Vec<_>>(),
         &headings,
     );
-    // `show --without-supplement` and the record search stop at this heading, so a section after it
-    // would be cut with it.
+    // `show --without-supplement` stops at this heading, so a section after it would be cut with it.
     let Some(issue) = issue else { return };
     let after = supplement_heading(doc).and_then(|at| {
         doc.observations.iter().find_map(|l| match &l.what {
