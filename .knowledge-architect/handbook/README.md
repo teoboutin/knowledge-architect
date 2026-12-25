@@ -11,6 +11,7 @@
 - [plan](methods/plan.md) — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.
 - [record](methods/record.md) — Use before any change, alongside design, when opening or maintaining issues and when investigation reveals a surprise, discrepancy or costly finding.
 - [review](methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner.
+- [setup](methods/setup.md) — Use when a project adopts knowledge-architect or moves to a newer version, or when its own instructions may work against ours.
 
 ## References
 
@@ -28,7 +29,8 @@
 - [project/published-crate](references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](references/retrospective.md) — Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports.
-- [setup](references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.
+- [setup/harnesses](references/setup/harnesses.md) — Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write, or a failed check looks like a success.
+- [setup/tools](references/setup/tools.md) — Use when installing the tools in a workspace, when a project command does not start or when builds and tests feel slow.
 
 ## Worker roles
 
