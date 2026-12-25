@@ -18,9 +18,5 @@ close to that on 25 December 2026, with about 31,200 bytes, and was then cut to 
 `issue@methodology@startup-instructions-by-role`. When comparing ways to deliver the introduction, test the complete generated file with
 the project's own instructions in each harness. Keep an explicit read where shortening would sacrifice necessary context.
 
-The list of references takes about 3,000 bytes of it, and the methods link to most of them. The handbook index has the same
-list, so a pointer to it could replace this one, at the cost of one more file to open before an agent knows what exists. The owner kept the list whole for 0.14.0 and wants to
-discuss it again before the following release. When they answered, we had told them that nothing else lists the references.
-
 A definition of reviewer independence, given once at dispatch, could replace repeated wording, if it still
 reaches both first reviews and re-checks.
