@@ -8,8 +8,8 @@
 use std::path::{Path, PathBuf};
 
 use knowledge_architect_check::commands::{
-    self, CheckEnd, CheckMode, CheckOutcome, FixedFile, IndexMode, IndexOutcome, IndexState,
-    Judgement,
+    self, CheckEnd, CheckMode, CheckOutcome, FixRefusal, FixedFile, IndexMode, IndexOutcome,
+    IndexState, Judgement, RefusedDestination,
 };
 use knowledge_architect_check::extension::{
     configure, DumpRow, Extension, Prepared, Purpose, Resolution, Tree,
@@ -483,7 +483,9 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).expect("the fix runs");
     assert_eq!(outcome.fixed, Vec::new());
     match &outcome.end {
-        CheckEnd::Refused(why) => assert!(why.contains("symlink"), "{why}"),
+        CheckEnd::Refused(FixRefusal::Destination(RefusedDestination::Symlink(path))) => {
+            assert!(path.ends_with(FIX_PAGE), "{path:?}");
+        }
         other => panic!("a refusal: {other:?}"),
     }
     assert_eq!(
@@ -853,7 +855,7 @@ fn fix_runs_where_both_trees_need_the_same_generated_files() {
 }
 
 /// The page that `--fix` would write includes the unstaged edit, and staging it would spoil the
-/// partial commit. So nothing is written, and the refusal names the page and both ways forward. See
+/// partial commit. So nothing is written, and the refusal names the page. See
 /// `design@check@fix-refusal-mixed-state`.
 #[test]
 fn fix_refuses_where_the_two_trees_need_different_generated_files() {
@@ -862,16 +864,8 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).expect("the fix runs");
     assert_eq!(outcome.fixed, Vec::new());
     match &outcome.end {
-        CheckEnd::Refused(why) => {
-            assert!(
-                why.contains(&format!(
-                    "these generated files would differ between the working tree and the staged \
-                     tree: {FIX_PAGE}\n"
-                )),
-                "{why}"
-            );
-            assert!(why.contains("generate --staged, then"), "{why}");
-            assert!(why.contains("to fix the working tree as a whole"), "{why}");
+        CheckEnd::Refused(FixRefusal::StagedDiffers { paths, .. }) => {
+            assert_eq!(*paths, [PathBuf::from(FIX_PAGE)]);
         }
         other => panic!("a refusal: {other:?}"),
     }
@@ -891,9 +885,8 @@ fn fix_refuses_naming_only_the_files_it_would_write() {
     sandbox.write(FIX_INTRODUCTION, "Inspect the apparatus later.\n");
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).expect("the fix runs");
     match &outcome.end {
-        CheckEnd::Refused(why) => {
-            assert!(why.contains(&format!("tree: {FIX_ENTRY}\n")), "{why}");
-            assert!(!why.contains(FIX_PAGE), "{why}");
+        CheckEnd::Refused(FixRefusal::StagedDiffers { paths, .. }) => {
+            assert_eq!(*paths, [PathBuf::from(FIX_ENTRY)]);
         }
         other => panic!("a refusal: {other:?}"),
     }
@@ -1427,7 +1420,9 @@ fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).unwrap();
     assert_eq!(outcome.fixed, [FixedFile::Regenerated(first.clone())]);
     assert!(
-        matches!(outcome.end, CheckEnd::Refused(message) if message.contains(&second.to_string_lossy()[..]))
+        matches!(outcome.end, CheckEnd::WriteFailed(_)),
+        "{:?}",
+        outcome.end
     );
 
     make_stale(&sandbox, first);

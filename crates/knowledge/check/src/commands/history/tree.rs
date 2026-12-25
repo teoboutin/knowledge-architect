@@ -660,7 +660,7 @@ pub(in crate::commands) fn index_staged(
     // Git would accept any of the files, and the next check would stop because it is both tracked
     // and ignored.
     crate::commands::refuse_ignored(root, generated.iter().map(|(rel, _)| rel.as_path()))
-        .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
+        .map_err(|e| crate::commands::nothing_written(&e))?;
     let mut outcome = IndexOutcome {
         files: Vec::new(),
         out_of_date: Vec::new(),
@@ -693,7 +693,8 @@ pub(in crate::commands) fn index_staged(
         &fixes,
         &listed,
         crate::commands::apply::Destination::Index,
-    )?;
+    )
+    .map_err(|(_, why)| why)?;
     // Nothing was staged. The reason names the cause and may end with a period of its own.
     if let Some(e) = applied.failure {
         outcome.failure = Some(format!(

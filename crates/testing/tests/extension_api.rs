@@ -16,7 +16,7 @@ use knowledge_architect::extension::{
 };
 use knowledge_architect::{cli, Custom, Document, Finding, Fix, Manifest, Model};
 use knowledge_architect_check::commands::{
-    self, CheckEnd, CheckMode, FixedFile, IndexMode, IndexOutcome, IndexState,
+    self, CheckEnd, CheckMode, FixRefusal, FixedFile, IndexMode, IndexOutcome, IndexState,
 };
 use knowledge_architect_check::{CommitId, Source};
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
@@ -490,7 +490,10 @@ fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
         commands::check(&manifest, CheckMode::Fix, &[], &mut extensions).expect("the fix runs");
     assert_eq!(outcome.fixed, []);
     assert!(
-        matches!(&outcome.end, CheckEnd::Refused(why) if why.contains(index)),
+        matches!(
+            &outcome.end,
+            CheckEnd::Refused(FixRefusal::NotAdmitted { path, .. }) if path == Path::new(index)
+        ),
         "{:?}",
         outcome.end
     );

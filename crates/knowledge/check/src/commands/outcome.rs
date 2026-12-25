@@ -9,7 +9,8 @@ use std::path::PathBuf;
 
 use crate::check::{Phase, Report};
 use crate::commands::history::finding::Unloadable;
-use crate::model::{CommitId, RenderContext};
+use crate::model::changelog::Refused;
+use crate::model::{slashed, CommitId, RenderContext};
 use crate::Finding;
 
 /// The judgement of one tree, with what is needed to print it.
@@ -47,11 +48,92 @@ pub enum FixedFile {
 pub enum CheckEnd {
     /// The run judged a tree, which may have stopped at phases 1 to 3.
     Judged(Box<Judgement>),
-    /// `--fix` stopped before the final check. It refused, or a write failed, and
-    /// [`CheckOutcome::fixed`] holds what was already done. The message names the cause.
-    Refused(String),
+    /// `--fix` refused, and wrote nothing.
+    Refused(FixRefusal),
+    /// A write of `--fix` failed, and the final check did not run. [`CheckOutcome::fixed`] holds
+    /// what was written before it. The message names the file and the reason.
+    WriteFailed(String),
     /// `--fix` wrote files, and the final check could not run.
     NotJudged(String),
+}
+
+/// Why `--fix` refused to write.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FixRefusal {
+    /// The generated files of the working tree cannot be computed.
+    NotGenerated(Refused),
+    /// Git could not compare the index with HEAD, for this reason.
+    IndexNotCompared(String),
+    /// The generated files of the staged tree cannot be computed, for this reason, so nobody can
+    /// tell whether the fix would spoil a partial commit.
+    StagedNotGenerated(String),
+    /// The fix would write files that the staged tree needs with other text, per
+    /// `design@check@fix-refusal-mixed-state`.
+    StagedDiffers {
+        /// Those files, relative to the project's root.
+        paths: Vec<PathBuf>,
+        /// The project's command, for the two repairs.
+        command: String,
+    },
+    /// A generated file has a destination that must not be written.
+    Destination(RefusedDestination),
+    /// A finding asks for a write or a removal that is not admitted, per `design@check@fix-scope`,
+    /// or whose destination is unsafe.
+    NotAdmitted {
+        /// The file, as the finding names it.
+        path: PathBuf,
+        /// The whole message. It names a path too, which can be a directory above the file.
+        why: String,
+    },
+}
+
+/// Why a generated file cannot be written where it belongs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RefusedDestination {
+    /// This directory, an absolute path, does not exist.
+    NoDirectory(PathBuf),
+    /// The file, an absolute path, is a symlink.
+    Symlink(PathBuf),
+    /// Git ignores the file, a path relative to the project's root.
+    Ignored(PathBuf),
+    /// Git could not say which files are ignored, for this reason.
+    IgnoreUnasked(String),
+}
+
+impl RefusedDestination {
+    /// The statement and the repair. The caller adds whether anything was written.
+    pub(super) fn texts(&self) -> (String, &'static str) {
+        match self {
+            RefusedDestination::NoDirectory(directory) => (
+                format!(
+                    "{}: the directory this file is generated into is not there.",
+                    directory.display()
+                ),
+                "create that directory, or give the file a path in a directory the tree holds: by \
+                 the configuration of the extension that generates it, or by `[changelog] \
+                 assembled` for the assembled changelog",
+            ),
+            RefusedDestination::Symlink(path) => (
+                format!(
+                    "{}: this generated file is a symlink, and writing would follow it.",
+                    path.display()
+                ),
+                "remove the symlink, and run again: the run writes a regular file in its place",
+            ),
+            RefusedDestination::Ignored(path) => (
+                format!(
+                    "{}: Git ignores this generated file, so no check can read it.",
+                    slashed(path)
+                ),
+                "change the ignore rule so that Git sees the file, stage it if you commit the \
+                 generated files, and run again. Git cannot look inside an ignored directory: for \
+                 one such as `.claude/`, write `.claude/*` followed by `!.claude/agents/`",
+            ),
+            RefusedDestination::IgnoreUnasked(why) => {
+                (why.clone(), "repair what Git reports, and run again")
+            }
+        }
+    }
 }
 
 /// What `check` did, in any of its modes.
@@ -75,7 +157,7 @@ impl CheckOutcome {
     pub fn judgement(&self) -> Option<&Judgement> {
         match &self.end {
             CheckEnd::Judged(judgement) => Some(judgement),
-            CheckEnd::Refused(_) | CheckEnd::NotJudged(_) => None,
+            CheckEnd::Refused(_) | CheckEnd::WriteFailed(_) | CheckEnd::NotJudged(_) => None,
         }
     }
 }
