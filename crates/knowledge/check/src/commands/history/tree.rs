@@ -663,9 +663,9 @@ pub(in crate::commands) fn index_staged(
             ));
         }
     }
-    // Git would accept the file, and the next check would stop because it is both tracked and
-    // ignored.
-    crate::commands::refuse_ignored(&assembly.manifest, &generated)
+    // Git would accept any of the files, and the next check would stop because it is both tracked
+    // and ignored.
+    crate::commands::refuse_ignored(root, generated.iter().map(|(rel, _)| rel.as_path()))
         .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
     let mut outcome = IndexOutcome {
         files: Vec::new(),

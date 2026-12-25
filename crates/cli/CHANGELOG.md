@@ -89,6 +89,8 @@ Versions with no category and no class: 0.1.0.
   too, although git would usually have updated it. Clear the mark first.
 - New features, patch: the plan of `history squash-scattered` names each author who drops out when commits of several
   people become one. Before, the name disappeared from the branch without a word.
+- New features, patch: `generate --staged` refuses an assembled changelog, a collection of principles or assumptions
+  or an extension's file that Git ignores, as it did a page of the handbook. Before, it staged the file and the next `check --staged` stopped.
 - New features, patch: the finding on a heading of a working document cited elsewhere no longer says that
   docs/work/README.md lies outside docs/work/.
 

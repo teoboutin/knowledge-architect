@@ -643,31 +643,35 @@ fn check_destinations(
             ));
         }
     }
-    refuse_ignored(manifest, generated)
+    // The check reads what Git lists. It would call an ignored page missing and send the reader to
+    // `generate`, which would find it on disk and up to date. Projects that ignore all of `.claude/`
+    // meet this. Another ignored file is read from disk and passes here, so it is left alone.
+    refuse_ignored(
+        manifest.root(),
+        generated
+            .iter()
+            .map(|(rel, _)| rel.as_path())
+            .filter(|rel| apply::owned(manifest, rel)),
+    )
 }
 
-/// Refuse a page of the handbook that Git ignores. The check reads what Git lists. It would call
-/// the page missing and send the reader to `generate`, which would find it on disk and up to date.
-/// Projects that ignore all of `.claude/` meet this. Files of extensions and the changelog are not
-/// asked about.
-pub(in crate::commands) fn refuse_ignored(
-    manifest: &Manifest,
-    generated: &[(PathBuf, String)],
+/// Refuse a generated file that Git ignores.
+pub(in crate::commands) fn refuse_ignored<'a>(
+    root: &Path,
+    generated: impl Iterator<Item = &'a Path>,
 ) -> Result<(), (String, &'static str)> {
     const REPAIR: &str =
         "change the ignore rule so that Git sees the file, stage it if you commit the \
                           generated files, and run again. Git cannot \
                           look inside an ignored directory: for one such as `.claude/`, write \
                           `.claude/*` followed by `!.claude/agents/`";
-    let owned: Vec<String> = generated
-        .iter()
-        .filter(|(rel, _)| apply::owned(manifest, rel))
-        .map(|(rel, _)| crate::git::ignore_query(rel, false))
+    let asked: Vec<String> = generated
+        .map(|rel| crate::git::ignore_query(rel, false))
         .collect();
     // Not by exact case, since the listing that lacks the page follows this clone's setting too.
-    let ignored = crate::git::ignored(manifest.root(), &owned)
+    let ignored = crate::git::ignored(root, &asked)
         .map_err(|e| (e.to_string(), "repair what Git reports, and run again"))?;
-    match owned.iter().find(|path| ignored.contains(*path)) {
+    match asked.iter().find(|path| ignored.contains(*path)) {
         Some(path) => Err((
             format!("{path}: Git ignores this generated file, so no check can read it."),
             REPAIR,
