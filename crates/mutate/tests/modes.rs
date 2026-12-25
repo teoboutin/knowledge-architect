@@ -1,15 +1,11 @@
-//! The `run` and `restore` modes end to end, each in a process of its own.
+//! The `run` and `restore` modes, each in a process of its own, since only a process can be killed.
 //!
-//! `harness.rs` covers the harness; claiming the record, the write path, the read-back
-//! assertion, the unwind and `restore` are reachable only by running a mode, and a kill is
-//! observable only on a process. The crate holds a library alone, so each run re-enters this test
-//! executable as its child: `child_entry` parses the arguments a maintenance binary would, runs
-//! the mode over its working directory, and exits with the mode's code.
+//! The crate has no binary. Each run starts this test executable again, and `child_entry` does there
+//! what a maintenance binary would do.
 //!
-//! Every test builds its own sandbox, a git repository in the temporary directory, removed when
-//! the test ends, so a run's record and target stay inside it and never touch this repository.
-//! **The command under `--` is never `cargo`**: a nested cargo would rebuild the workspace inside a
-//! test and contend for the same target directory.
+//! Every test works in a git repository of its own in the temporary directory. The command under `--`
+//! is never `cargo`, which would rebuild the workspace inside a test and contend for the same target
+//! directory.
 
 mod links;
 mod live;
@@ -28,7 +24,7 @@ impl Sandbox {
     fn new(tag: &str) -> Self {
         let dir = tempfile::TempDir::with_prefix(format!("klarch-mutate-modes-{tag}-"))
             .expect("creating the sandbox");
-        // The record lives in the git directory, so the sandbox is a repository of its own.
+        // The record lives in the git directory.
         let init = Command::new("git")
             .args(["init", "-q", "."])
             .current_dir(dir.path())
@@ -55,14 +51,13 @@ impl Sandbox {
         fs::read_to_string(self.root().join(rel)).expect("reading a sandbox file")
     }
 
-    /// Runs the binary in the sandbox. Returns (success, stdout and stderr together).
+    /// Runs a mode in the sandbox. Returns (success, stdout and stderr together).
     fn run(&self, args: &[&str]) -> (bool, String) {
         let (ok, text, _) = self.run_coded(args);
         (ok, text)
     }
 
-    /// The same, keeping the exit code. Success alone cannot tell 1 from 2, and the whole
-    /// point of the ladder is that those two say different things about the tree.
+    /// The same with the exit code, since success alone cannot tell 1 from 2.
     fn run_coded(&self, args: &[&str]) -> (bool, String, i32) {
         let out = child(self.root(), args)
             .output()
@@ -220,8 +215,6 @@ fn a_build_probe_failing_over_the_unmutated_tree_refuses_the_run() {
 
 #[test]
 fn a_failing_build_probe_reports_unmutatable_rather_than_caught() {
-    // The verdict this separates: a command that failed because a test noticed, from one that
-    // failed because the mutant never compiled.
     let s = Sandbox::new("probe");
     s.write(FILE, BODY);
     let (ok, out) = s.run(&[
@@ -302,10 +295,9 @@ fn a_command_that_edits_the_file_stops_the_restore_and_keeps_both_changes() {
 
 #[test]
 fn a_duplicated_region_does_not_discharge_the_record() {
-    // `git apply --check` succeeding was tried as a proof that the mutant had gone. It is not
-    // one: a patch applies wherever its text can be placed, at any offset, so a command that
-    // copies the pre-mutation region satisfies it while the mutant sits at the site. Discharging
-    // on that deleted the only copy of the pre-image and reported success.
+    // The copy at the end is a second place where the patch fits, so `git apply --check` accepts it
+    // while the mutant is still there. An early version dropped the record on that ground, and with it
+    // the only copy of the original.
     let s = Sandbox::new("dup");
     let body: String = (1..=20).map(|n| format!("line {n}\n")).collect();
     let body = body.replace("line 10", "SITE");
@@ -402,9 +394,8 @@ fn a_second_run_is_refused_while_a_record_stands() {
     ignore = "the liveness of a run is read wrongly on Windows, which is development workflow"
 )]
 fn restore_refuses_while_the_owning_run_is_alive() {
-    // Built by hand rather than by racing two runs: the guard is what is under test, and the owner is
-    // a child of this test. A restore here would put the pre-image back underneath a live run, whose
-    // command would then be measured over unmutated code.
+    // The first run leaves its record, and a child of this test stands for its owner. A restore would
+    // put the original back under a live run, whose command would then measure unmutated code.
     let s = Sandbox::new("alive");
     s.write(FILE, BODY);
     s.run(&[
@@ -483,9 +474,7 @@ fn an_incomplete_record_is_reported_rather_than_restored() {
     assert!(!Path::new(&s.record()).exists());
 }
 
-/// The claim: an argument the declaration does not admit exits 2 and touches nothing.
-///
-/// While a usage error shared the code 1, nobody could read from it that the file needs a look.
+/// Code 1 says that the file may need a look, so a bad argument must not give it.
 #[test]
 fn an_argument_the_declaration_does_not_admit_exits_two() {
     let s = Sandbox::new("usage");
@@ -493,7 +482,7 @@ fn an_argument_the_declaration_does_not_admit_exits_two() {
         // An unknown flag, on each subcommand.
         &["run", "--nonsense", "x", "--", "true"],
         &["restore", "--bogus"],
-        // No subcommand at all: `cargo x mutate` alone prints the help and starts nothing.
+        // No subcommand at all.
         &[],
         // Neither mutation form, both forms, and half of one.
         &["run", "--file", FILE, "--", "true"],
@@ -509,8 +498,7 @@ fn an_argument_the_declaration_does_not_admit_exits_two() {
             "true",
         ],
         &["run", "--file", FILE, "--replace", "a", "--", "true"],
-        // `--file` with a flag where its value should be. The hand parser took the next token
-        // whatever it was, so this reported a missing value for the argument it had swallowed.
+        // The value of `--file` is forgotten. The next flag must not be taken for a file name.
         &[
             "run",
             "--file",
@@ -530,7 +518,7 @@ fn an_argument_the_declaration_does_not_admit_exits_two() {
             "{args:?} is a could-not-run, not a tree report: {out}"
         );
     }
-    // And the command after `--` is required, so a run cannot start with nothing to measure.
+    // Nor can a run start without a command to measure.
     let (_, _, code) = s.run_coded(&["run", "--file", FILE, "--replace", "a", "--with", "b"]);
     assert_eq!(code, 2);
 }
@@ -557,9 +545,8 @@ fn child(root: &Path, args: &[&str]) -> Command {
     c
 }
 
-/// Not a test of its own: does nothing unless started by [`child`]. Then it parses the arguments
-/// as a maintenance binary does, clap exiting 2 on a refusal, runs the mode over the working
-/// directory and exits with the mode's code.
+/// Does nothing unless [`child`] started it. Then it parses the arguments as a maintenance binary does,
+/// clap exiting 2 on a refusal, runs the mode over the working directory and exits with its code.
 #[test]
 fn child_entry() {
     let Ok(joined) = std::env::var(CHILD_ARGS) else {
@@ -577,9 +564,7 @@ fn child_entry() {
     std::process::exit(i32::from(code));
 }
 
-// The claim: a run killed while its mutation is applied is restored by `restore`, byte for byte,
-// uncommitted content included, and no content is lost. The sandbox commits nothing, so every byte
-// of the file is uncommitted work.
+// The sandbox commits nothing, so every byte of the file is uncommitted work.
 #[test]
 fn a_run_killed_mid_mutation_is_restored_byte_for_byte() {
     let s = Sandbox::new("killed");
@@ -633,8 +618,7 @@ fn a_run_killed_mid_mutation_is_restored_byte_for_byte() {
     assert!(!s.record().exists(), "{out}");
 }
 
-// The claim: a refused pattern exits 2, leaves the target untouched and removes the record
-// directory the run claimed, for zero and for two occurrences.
+// A claim left by a refusal would block the next run.
 #[test]
 fn a_pattern_that_does_not_occur_once_exits_two_and_claims_nothing() {
     let s = Sandbox::new("refused");
@@ -662,7 +646,6 @@ fn a_pattern_that_does_not_occur_once_exits_two_and_claims_nothing() {
     }
 }
 
-// The claim: a red baseline exits 2, and no mutation is applied.
 #[test]
 fn a_red_baseline_exits_two_before_the_target_is_written() {
     let s = Sandbox::new("red");
@@ -695,8 +678,6 @@ fn a_red_baseline_exits_two_before_the_target_is_written() {
     assert_eq!(s.read(FILE), BODY);
 }
 
-// The claim: `restore` refuses a file changed since the mutation, writes nothing, exits 1, and
-// prints the `git apply -R` commands of the record's patch.
 #[test]
 fn restore_refuses_a_changed_file_and_prints_the_reverse_patch() {
     let s = Sandbox::new("changed");
@@ -730,8 +711,6 @@ fn restore_refuses_a_changed_file_and_prints_the_reverse_patch() {
     assert!(s.record().join("pre-image").is_file());
 }
 
-// The claim: the read-back line names the file and the first changed line, and is printed before
-// the command runs.
 #[test]
 fn the_mutation_is_shown_present_before_the_command_runs() {
     let s = Sandbox::new("shown");
@@ -758,7 +737,6 @@ fn the_mutation_is_shown_present_before_the_command_runs() {
     assert!(shown < ran, "{out}");
 }
 
-// The claim: outside a git repository the run never starts, and exits 2.
 #[test]
 fn outside_a_repository_the_run_exits_two() {
     let s = Sandbox::new("nogit");
@@ -794,8 +772,6 @@ fn outside_a_repository_the_run_exits_two() {
     assert_eq!(s.read(FILE), BODY);
 }
 
-// The claim: the `--patch` form applies a mutation that is not one substitution, runs the command
-// over it and restores the file.
 #[test]
 fn a_patch_mutation_runs_and_restores() {
     let s = Sandbox::new("patch");
@@ -832,8 +808,8 @@ const DELETE_SITE: &str =
 /// The arguments of a `--patch` run over a command that passes.
 const RUN_PATCH: [&str; 7] = ["run", "--file", FILE, "--patch", "m.diff", "--", "true"];
 
-// The claim: a `--patch` run makes nothing in the temporary directory, so one that names a
-// directory that does not exist neither stops the run nor is made by it.
+// What a killed run leaves has to be in the claim, where `--discard` removes it. This temporary
+// directory does not exist, so a run that used it would fail or make it.
 #[test]
 fn a_patch_run_makes_nothing_in_the_temporary_directory() {
     let s = Sandbox::new("patch-tmpdir");
@@ -874,8 +850,8 @@ fn linked_worktree(s: &Sandbox) -> PathBuf {
         &["worktree", "add", "-q", "linked"],
     ] {
         let git = Command::new("git")
-            // The worktree's file is compared byte for byte, and the checkout converts under the
-            // machine's setting, per `design@mutate@git-converts-no-line-ending`.
+            // The file is compared byte for byte, and the machine's setting could convert it at the
+            // checkout, per `design@mutate@git-converts-no-line-ending`.
             .args(["-c", "core.autocrlf=false"])
             .args(args)
             .current_dir(s.root())
@@ -888,8 +864,7 @@ fn linked_worktree(s: &Sandbox) -> PathBuf {
     linked
 }
 
-// The claim: in a linked worktree, whose `.git` is a file and whose git directory is elsewhere, a
-// `--patch` run plans its mutant, restores the file and leaves no record.
+// There `.git` is a file, and the git directory is elsewhere.
 #[test]
 fn a_patch_run_works_in_a_linked_worktree() {
     let s = Sandbox::new("patch-worktree");
@@ -917,7 +892,7 @@ fn a_patch_run_works_in_a_linked_worktree() {
     assert!(!record.exists());
 }
 
-/// What git calls the bytes of `content`, with nothing converted.
+/// The hash that git gives the bytes of `file`, with nothing converted.
 fn blob(root: &Path, file: &str) -> String {
     let out = Command::new("git")
         .args(["hash-object", "--no-filters", "--", file])
@@ -928,12 +903,9 @@ fn blob(root: &Path, file: &str) -> String {
     String::from_utf8(out.stdout).expect("a hash").trim().into()
 }
 
-// The claim: the mutant of a `--patch` run is the one the patch names, and one that changes nothing is
-// refused, whatever the machine's git is set to convert: a line ending by `core.autocrlf`, as Git for
-// Windows sets it, or by the machine's attributes or the target's own, where it is a `.gitattributes`;
-// a keyword, a filter's content and an encoding by the machine's attributes; the trailing spaces of a
-// patch's line by `apply.whitespace`; and a context line that differs by its spaces, by
-// `apply.ignoreWhitespace`. Both ways: LF stays, and CRLF does.
+// In most cases a setting of the machine's git, or the target itself where it is a `.gitattributes`,
+// would convert the content or the patch. The mutant still has to be the one the patch names, byte for
+// byte. A patch that changes nothing, or whose context differs, has to be refused.
 #[test]
 fn a_patch_run_converts_nothing_that_the_machine_s_git_is_set_to_convert() {
     let crlf = BODY.replace('\n', "\r\n");
@@ -1054,8 +1026,7 @@ fn crlf_hunk(patch: &str) -> String {
         .collect()
 }
 
-// The claim: `GIT_DIR` and an absolute `GIT_WORK_TREE` in the caller's environment, as git sets both
-// for an alias run through `--git-dir` and `--work-tree`, do not stop a `--patch` run.
+// Git sets both for an alias that is run through `--git-dir` and `--work-tree`.
 #[test]
 fn a_patch_run_ignores_a_work_tree_the_environment_names() {
     let s = Sandbox::new("patch-work-tree");
@@ -1077,8 +1048,8 @@ fn a_patch_run_ignores_a_work_tree_the_environment_names() {
     assert_eq!(s.read(FILE), BODY);
 }
 
-// The claim: a `--patch` run that git started in a linked worktree, with the `GIT_DIR` git exports
-// there, writes nothing to the repository's configuration, so the main repository is not made bare.
+// Git exports `GIT_DIR` to an alias in a linked worktree. A `git init` that receives it marks the main
+// repository as bare.
 #[test]
 fn a_patch_run_started_by_git_leaves_the_main_repository_as_it_was() {
     let s = Sandbox::new("patch-by-git");
@@ -1128,8 +1099,7 @@ const RUN_ADD_SPACES: [&str; 11] = [
     FILE,
 ];
 
-// The claim: a patch is planned in a repository of its own, so the project's own git configuration
-// does not rewrite the mutant.
+// A patch is applied in a repository of its own, which the project's configuration does not reach.
 #[test]
 fn the_project_s_git_configuration_does_not_rewrite_the_mutant() {
     let s = Sandbox::new("patch-config");
@@ -1143,9 +1113,8 @@ fn the_project_s_git_configuration_does_not_rewrite_the_mutant() {
     assert_eq!(s.read(FILE), BODY);
 }
 
-// The claim: `GIT_COMMON_DIR` and `GIT_OBJECT_DIRECTORY` in the caller's environment reach neither
-// git call that plans the mutant: the configuration of the one does not rewrite the mutant, and
-// nothing is written in the other.
+// The first names a repository whose configuration would rewrite the mutant. The second would receive
+// the objects that git writes.
 #[test]
 fn a_patch_run_ignores_the_common_and_object_directories_the_environment_names() {
     let s = Sandbox::new("patch-common-dir");
@@ -1173,12 +1142,10 @@ fn a_patch_run_ignores_the_common_and_object_directories_the_environment_names()
     assert_eq!(s.read(FILE), BODY);
 }
 
-// The claim: a run killed while it plans its patch leaves its scratch in the record's claim, which
-// `restore` refuses as incomplete and `restore --discard` removes, and nothing in the temporary
-// directory. The target is named as a file of the record, so the claim is shown to hold it in a
-// directory of its own, and `git apply` is a program that kills the run that started it. That program is
-// a shell script, which Windows does not find as `git`, per
-// `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`, so it is left out there, per
+// The target has the name of a file of the record, so a scratch that put it into the claim directly
+// would mix it with the record's files. The `git` here kills the run that asks it to apply. It is a
+// shell script, which Windows does not find as `git`, per
+// `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`, so the test is left out there, per
 // `design@knowledge-architect@platform-skips`.
 #[test]
 #[cfg_attr(
@@ -1190,8 +1157,8 @@ fn a_run_killed_while_planning_its_patch_leaves_its_scratch_in_the_claim_alone()
     s.write("manifest", BODY);
     s.write("m.diff", &DELETE_SITE.replace("src/f.rs", "manifest"));
     s.write("tmp/kept", "");
-    // Written by a process of its own: a program this process holds open for writing while another
-    // test starts a child cannot be run.
+    // Written by another process. A program that this one has open for writing while another test
+    // starts a child cannot be run.
     let stub = "mkdir bin && cat > bin/git && chmod +x bin/git";
     let mut write = Command::new("sh")
         .args(["-c", stub])
@@ -1250,8 +1217,7 @@ fn a_run_killed_while_planning_its_patch_leaves_its_scratch_in_the_claim_alone()
     assert_eq!(s.read("manifest"), BODY);
 }
 
-// The claim: a build probe that cannot be spawned reaches no verdict, exits 1 and restores the
-// file; an empty probe is a bad argument, refused with 2 before anything is claimed.
+// The first has mutated the file and must restore it. The second is a bad argument and starts nothing.
 #[test]
 fn a_probe_that_cannot_run_gives_no_verdict_and_an_empty_one_never_starts() {
     let s = Sandbox::new("probe-odd");
@@ -1303,8 +1269,7 @@ fn args<'a>(rest: &[&'a str]) -> Vec<&'a str> {
         .collect()
 }
 
-// The claim: an edit saved while the baseline runs is kept: the run refuses with 2 and writes
-// nothing.
+// As by an editor or a formatter. The mutant was planned from the content before that edit.
 #[test]
 fn an_edit_saved_during_the_baseline_is_kept() {
     let s = Sandbox::new("baseline-edit");
@@ -1316,8 +1281,7 @@ fn an_edit_saved_during_the_baseline_is_kept() {
     assert!(!s.record().exists(), "{out}");
 }
 
-// The claim: a patch that names another file than `--file`, that does not apply, or that changes
-// nothing, is refused with 2 and its own reason before the baseline runs, and leaves no record.
+// Each is refused before the baseline, which can take minutes.
 #[test]
 fn a_patch_naming_another_file_not_applying_or_changing_nothing_is_refused() {
     let s = Sandbox::new("patch-odd");
@@ -1360,8 +1324,6 @@ fn a_patch_naming_another_file_not_applying_or_changing_nothing_is_refused() {
     }
 }
 
-// The claim: a target reached through a symlinked directory, inside the git directory, or that
-// is no regular file, is refused with 2.
 #[test]
 fn a_target_through_a_symlink_in_git_or_not_a_file_is_refused() {
     let s = Sandbox::new("odd-targets");
@@ -1375,7 +1337,7 @@ fn a_target_through_a_symlink_in_git_or_not_a_file_is_refused() {
     ];
     // Windows has no named pipe in a directory, per `design@knowledge-architect@platform-skips`.
     if cfg!(unix) {
-        // A mutant bypassing FIFO refusal can block on read. Stop that run and count the hang.
+        // Without the refusal, the run would wait on this pipe and the test would hang.
         let fifo = Command::new("mkfifo")
             .arg(s.root().join("pipe"))
             .status()
@@ -1401,9 +1363,8 @@ fn a_target_through_a_symlink_in_git_or_not_a_file_is_refused() {
     assert_eq!(s.read("real/f.rs"), BODY);
 }
 
-// The claim: the restore writes through no symlink the command left at the target, dangling or
-// not, and exits 1 with the record standing. The `ln -s` of Git for Windows copies the file instead, per
-// `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`, so it is left out there, per
+// The `ln -s` of Git for Windows copies the file instead, per
+// `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`, so the test is left out there, per
 // `design@knowledge-architect@platform-skips`.
 #[test]
 #[cfg_attr(
@@ -1453,8 +1414,7 @@ fn a_probe_makes_a_failure_a_catch_and_an_unspawnable_command_no_verdict() {
     assert_eq!(s.read(FILE), BODY);
 }
 
-// The claim: every refusal before the target is written leaves no record behind: an unspawnable
-// baseline, an unreadable target, a read-only target.
+// A record left by a refusal would block every later run.
 #[test]
 fn a_refusal_before_the_write_leaves_no_record() {
     let s = Sandbox::new("refusals");
@@ -1463,9 +1423,8 @@ fn a_refusal_before_the_write_leaves_no_record() {
     assert_eq!(code, 2, "{out}");
     assert!(!s.record().exists(), "unspawnable baseline: {out}");
 
-    // Windows has no Unix mode bits, so the two modes are for the systems that have them, per
-    // `design@knowledge-architect@platform-skips`. Root reads and writes a file whatever its mode,
-    // as in a container, so nothing is refused there.
+    // Windows has no Unix mode bits, per `design@knowledge-architect@platform-skips`. Root reads and
+    // writes a file whatever its mode, as in a container, so nothing is refused there.
     #[cfg(unix)]
     for mode in [0o000, 0o444] {
         use std::os::unix::fs::PermissionsExt;
@@ -1485,8 +1444,7 @@ fn a_refusal_before_the_write_leaves_no_record() {
     }
 }
 
-// The claim: a record whose target already holds the pre-image, as a kill between the record and
-// the write leaves, is cleared by `restore`, which exits 0.
+// A run killed between writing the record and writing the file leaves this.
 #[test]
 fn a_record_over_an_unmutated_file_is_cleared_by_restore() {
     let s = Sandbox::new("already");
@@ -1511,9 +1469,9 @@ fn a_record_over_an_unmutated_file_is_cleared_by_restore() {
     assert!(!s.record().exists(), "{out}");
 }
 
-// The claims: the patch form records its patch, so a restore that refuses a changed file prints the
-// reverse of the caller's own patch; and the record that stands holds its own files alone, nothing
-// of the planning of its mutant.
+// A restore that refuses prints the reverse of the caller's own patch, so the record has to hold it.
+// The list of files shows that nothing of the planning stays. Name a new one in the documentation of
+// `Record::dir` too.
 #[test]
 fn a_patch_run_records_its_patch_for_the_reverse() {
     let s = Sandbox::new("patch-record");
@@ -1599,7 +1557,8 @@ fn a_restored_file_is_newer_than_before_the_run() {
     assert!(now > old + std::time::Duration::from_secs(1800), "{now:?}");
 }
 
-// As under `| head`. A panic on the write would leave the mutant in the file.
+// As under `| head`, where our own writes fail. A panic there would end the run without a verdict,
+// and with the mutant in the file if it came before the restore.
 #[test]
 fn a_reader_that_goes_away_does_not_stop_the_restore() {
     let s = Sandbox::new("closed");
@@ -1653,7 +1612,7 @@ fn a_process_left_in_the_background_does_not_hold_the_run() {
     let _ = Command::new("kill").arg(s.read("pid").trim()).status();
 }
 
-// A hook or `git rebase -x` names its own repository in the environment.
+// A hook or `git rebase -x` names its own repository in the environment. The record must not go there.
 #[test]
 fn the_record_stays_with_the_file_whatever_git_dir_says() {
     let s = Sandbox::new("git-dir");
@@ -1771,7 +1730,7 @@ fn restore_repairs_a_file_that_a_failed_write_cut_short() {
     }
 }
 
-/// The commands that tell signals and programs apart, which Windows does not have.
+/// Signals, and a shell script that stands for a program. Windows has neither.
 #[cfg(unix)]
 mod unix {
     use super::*;

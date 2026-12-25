@@ -1,8 +1,10 @@
-//! The crate's output. Every line goes through these two macros, which ignore a write error: a
-//! reader that closes the pipe truncates the output rather than panicking the run between the
-//! mutation and the restore, where a panic would leave the target mutated.
+//! The two macros for a line of our own. They ignore a write error. On a pipe that its reader closed,
+//! `println!` would panic, and the run would end before it clears its record or gives its verdict.
+//!
+//! Do not use them between writing the mutant and restoring the file, since a stalled reader would
+//! hold it there. Hand the line to `command::run`, per `design@mutate@hard-kill-leaves-the-command`.
 
-/// Writes one line to stdout, as `println!` does, ignoring a write error.
+/// Writes one line to stdout, ignoring a write error.
 macro_rules! say {
     ($($arg:tt)*) => {{
         use std::io::Write as _;
@@ -10,7 +12,7 @@ macro_rules! say {
     }};
 }
 
-/// Writes one line to stderr, as `eprintln!` does, ignoring a write error.
+/// Writes one line to stderr, ignoring a write error.
 macro_rules! complain {
     ($($arg:tt)*) => {{
         use std::io::Write as _;

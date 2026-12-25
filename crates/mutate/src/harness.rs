@@ -1,28 +1,25 @@
-//! The harness: planning a mutation that names one place in one file, and removing it again
-//! without removing anything else, also after a kill.
+//! Plans a mutation that names one place in one file, keeps the record that survives a kill, and
+//! tells whether the file may be restored. See `design@mutate@restore-by-comparison`.
 
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-/// Three lines either side of a change, which is what `diff -u` and `git apply` both default to.
+/// Unchanged lines on each side of a change, as many as `diff -u` writes.
 const CONTEXT: usize = 3;
 
-/// Why a find/replace mutation could not be planned. Every variant refuses before anything is
-/// written: a mutation that cannot be shown to be unique is one whose outcome says nothing.
+/// Why [`plan_replace`] planned no mutation. A run would have been about the unmutated file, or about
+/// another mutation than the one described.
 #[derive(Debug, PartialEq, Eq)]
 pub enum PlanError {
-    /// The pattern is absent. The mutation would silently not apply — the failure that reports
-    /// "nothing caught it" about unmutated code.
+    /// The pattern occurs nowhere, so nothing would be mutated.
     NotFound,
-    /// The pattern occurs more than once, with the count. Replacing all of them is a different
-    /// mutation from the one the author described, and replacing the first is a coin toss.
+    /// The pattern occurs at this many positions, so it does not say which one is meant.
     NotUnique(usize),
-    /// The replacement equals the pattern, so the file would not change and the run would
-    /// measure the unmutated tree.
+    /// The replacement equals the pattern, so the file would not change.
     NoChange,
-    /// An empty pattern matches at every position; the count would be meaningless.
+    /// The pattern is empty and would match everywhere.
     EmptyPattern,
 }
 
@@ -48,11 +45,7 @@ impl std::fmt::Display for PlanError {
     }
 }
 
-/// The mutated source, or why the mutation cannot be shown to name one site.
-///
-/// This is the `--replace` form's whole assertion. `str::replace` replaces every occurrence and
-/// a presence check (`assert old in s`) does not see the difference, which is how a duplicated
-/// edit reaches a file unnoticed.
+/// `source` with `new` in the place of `old`, which has to occur exactly once.
 ///
 /// # Errors
 ///
@@ -74,8 +67,8 @@ pub fn plan_replace(source: &str, old: &str, new: &str) -> Result<String, PlanEr
     }
 }
 
-/// The byte positions `pat` occurs at, overlapping ones included. `AAAA` offers two places for
-/// `AAA`, where `str::matches` reports one.
+/// The byte positions where `pat` starts, overlapping ones included. In `AAAA` there are two places
+/// to change `AAA`, and `str::matches` reports one.
 fn placements(source: &str, pat: &str) -> Vec<usize> {
     source
         .char_indices()
@@ -84,7 +77,7 @@ fn placements(source: &str, pat: &str) -> Vec<usize> {
         .collect()
 }
 
-/// The numbers of the lines on which `pat` starts, for a message. The first ten.
+/// For a message, the line of each place where `pat` starts. The first ten places.
 pub(crate) fn lines_of(source: &str, pat: &str) -> String {
     let all = placements(source, pat);
     let mut lines: Vec<String> = all
@@ -98,10 +91,8 @@ pub(crate) fn lines_of(source: &str, pat: &str) -> String {
     lines.join(", ")
 }
 
-/// Lines without their terminators, plus whether the text ended with one.
-///
-/// Unified diff distinguishes a file ending in a newline from one that does not, and marks the
-/// difference; a generator that drops it produces a patch `git apply` refuses.
+/// The lines of `s` without their newlines, and whether the text ends with one. A patch has to mark
+/// where it does not, or `git apply` refuses it.
 fn split_lines(s: &str) -> (Vec<&str>, bool) {
     let ends_with_newline = s.ends_with('\n');
     let body = if ends_with_newline {
@@ -122,20 +113,18 @@ fn split_lines(s: &str) -> (Vec<&str>, bool) {
     (body.split('\n').collect(), ends_with_newline)
 }
 
-/// A unified diff over one contiguous change, `None` when the two texts are equal.
+/// The change from `pre` to `post` as a unified diff, `None` when the two texts are equal.
 ///
-/// One hunk is enough because the mutations this harness applies are one contiguous edit: the
-/// `--replace` form substitutes one span, and a caller supplying its own patch does not come
-/// here.
+/// There is always one hunk, from the first line that differs to the last. For changes in several
+/// places it also replaces the lines between them.
 ///
-/// The hunk carries `CONTEXT` lines either side. A plain `git apply -R` matches all of them, so
-/// an edit anywhere inside the hunk makes it refuse; `git apply -R -C1` narrows the match to one
-/// line either side and recovers an edit two or more lines from the mutation. Neither reverses an
-/// edit adjacent to the mutated line or on it, as `design@mutate@restore-by-comparison` records.
+/// `path` names the file in the `a/` and `b/` headers. Give it relative to the project's root, and
+/// apply the patch there with `git apply -p1`. Without `-p1`, Git can guess the number of leading
+/// directories wrongly.
 ///
-/// `path` is the path relative to the project's root that the `a/` and `b/` headers name, so the
-/// patch applies with `git apply -p1` run from the project's root. Without `-p1`, Git can guess the
-/// number of leading directories wrongly, per `grounding@version-control@applying-a-patch`.
+/// The hunk carries three lines of context on each side. An edit of one of them makes `git apply -R`
+/// refuse. With `-C1` it refuses only for an edit on the changed lines or next to them. See
+/// `grounding@version-control@applying-a-patch`.
 pub fn single_hunk_diff(pre: &str, post: &str, path: &str) -> Option<String> {
     if pre == post {
         return None;
@@ -143,8 +132,8 @@ pub fn single_hunk_diff(pre: &str, post: &str, path: &str) -> Option<String> {
     let (pre_lines, pre_nl) = split_lines(pre);
     let (post_lines, post_nl) = split_lines(post);
 
-    // The changed span is what survives trimming the lines both texts share at each end. The
-    // suffix is bounded so the two spans cannot overlap when one text is a prefix of the other.
+    // What changed is what remains without the lines that both texts share at each end. The bound
+    // keeps the two ends from overlapping where one text is a prefix of the other.
     let mut prefix = pre_lines
         .iter()
         .zip(post_lines.iter())
@@ -161,11 +150,9 @@ pub fn single_hunk_diff(pre: &str, post: &str, path: &str) -> Option<String> {
             .min(max)
     };
 
-    // A line's terminator is part of it, and `split_lines` dropped it, so two final lines with
-    // equal text but different terminators compare equal here and would be trimmed into the
-    // common region — leaving a hunk with no changed line, which `git apply` reports as a
-    // corrupt patch. When the terminators differ the final line is the changed one, whatever its
-    // text.
+    // `split_lines` dropped the newlines, so a last line that differs only in its newline compares
+    // equal here. It has to count as changed. A hunk with no changed line is a corrupt patch to
+    // `git apply`.
     if pre_nl != post_nl {
         suffix = 0;
         prefix = prefix.min(pre_lines.len().min(post_lines.len()).saturating_sub(1));
@@ -177,7 +164,7 @@ pub fn single_hunk_diff(pre: &str, post: &str, path: &str) -> Option<String> {
     let pre_count = pre_end - start;
     let post_count = post_end - start;
 
-    // Unified diff numbers an empty side 0, not 1: the hunk sits *before* `start`.
+    // An empty side is numbered 0 and not 1, since the hunk sits before `start`.
     let pre_start = if pre_count == 0 { start } else { start + 1 };
     let post_start = if post_count == 0 { start } else { start + 1 };
 
@@ -186,8 +173,7 @@ pub fn single_hunk_diff(pre: &str, post: &str, path: &str) -> Option<String> {
         "@@ -{pre_start},{pre_count} +{post_start},{post_count} @@\n"
     ));
 
-    // A missing final newline is a property of the last line of the *file*, so the marker is
-    // owed only when the hunk actually reaches it.
+    // The marker belongs to the last line of the file, which the hunk does not always reach.
     let mut emit = |sign: char, line: &str, is_last_of: Option<bool>| {
         out.push(sign);
         out.push_str(line);
@@ -231,23 +217,22 @@ pub fn single_hunk_diff(pre: &str, post: &str, path: &str) -> Option<String> {
     Some(out)
 }
 
-/// What restoring the target may do, decided by comparing bytes rather than by patching.
+/// What a restore may do with the target, by comparing its content with the record.
 #[derive(Debug, PartialEq, Eq)]
 pub enum RestoreVerdict {
-    /// The file is byte-identical to the mutant this harness wrote, so writing the pre-image
-    /// back is exact and total: it can neither fail nor remove anything the harness did not put
-    /// there.
+    /// The file holds exactly the recorded mutant, so writing the pre-image back removes nothing but
+    /// the mutation.
     Safe,
-    /// The file already holds the pre-image. A run killed between recording and applying leaves
-    /// this state, and there is nothing to undo.
+    /// The file holds the pre-image, as after a run killed before it wrote the mutant. Nothing is left
+    /// to undo.
     AlreadyRestored,
-    /// Something edited the file while the mutation was applied. Writing the pre-image back
-    /// would take that edit with it, so the harness writes nothing and hands over the patch.
+    /// The file holds something else, such as an edit saved meanwhile. Writing the pre-image back would
+    /// lose it.
     FileChanged,
 }
 
-/// Which of the three states the target is in. The guarantee that a restore loses no content rests here: the
-/// only branch that writes is the one where the file is exactly what this harness produced.
+/// Compares the target's content with the recorded mutant and pre-image. Overwrite the target only on
+/// [`RestoreVerdict::Safe`].
 pub fn restore_verdict(current: &str, recorded_mutant: &str, recorded_pre: &str) -> RestoreVerdict {
     if current == recorded_mutant {
         RestoreVerdict::Safe
@@ -258,12 +243,14 @@ pub fn restore_verdict(current: &str, recorded_mutant: &str, recorded_pre: &str)
     }
 }
 
-/// A recovery record: the pre-image, the mutant, and the mutation's patch under one directory.
-/// Whether one is complete is [`Record::exists`]'s question, and it is answered per file.
+/// The recovery record of one run, in a directory of its own. [`Record::claim`] takes the directory,
+/// and [`Record::write`] puts the pre-image, the mutant and the mutation's patch into it.
 pub struct Record {
-    /// The directory that holds the record's files: `owner-pid`, `pre-image`, `mutant`,
-    /// `manifest`, and `mutation.patch` when the run had a patch to record. While a `--patch` run
-    /// plans its mutant it also holds a directory, which is no part of the record.
+    /// The directory that holds the record's files: `owner-pid`, `pre-image`, `mutant`, `manifest`, and
+    /// `mutation.patch` when there is a patch to record. A run of this crate adds `root`, the root of
+    /// the project, and the mark `writing` while it writes the target, which stays when that write
+    /// fails. While a `--patch` run plans its mutant there is also a directory, which is no part of the
+    /// record.
     pub dir: PathBuf,
 }
 
@@ -286,35 +273,33 @@ impl Record {
         Record { dir: dir.into() }
     }
 
-    /// The directory inside the claim where a `--patch` run plans its mutant. Its name is none of
-    /// the record's files, so no file below it is taken for one of them.
+    /// The directory inside the claim where a `--patch` run plans its mutant. No file of the record may
+    /// take this name.
     pub(crate) fn scratch(&self) -> PathBuf {
         self.dir.join("scratch")
     }
 
-    /// Whether a complete record is present. All three required files are checked rather than
-    /// the manifest alone: the guarantee `cargo x mutate restore` needs is that a record reporting
-    /// itself present has its pre-image on disk, and resting that on the order
-    /// [`Record::write`] happens to use makes it unobservable. Checked this way, a half-written
-    /// record is inert whatever interrupted it.
+    /// Whether the three files that a restore needs are there: the pre-image, the mutant and the
+    /// manifest. What a run left when it was killed before [`Record::write`] reached the manifest does
+    /// not count.
     pub fn exists(&self) -> bool {
         self.dir.join("manifest").is_file()
             && self.dir.join("pre-image").is_file()
             && self.dir.join("mutant").is_file()
     }
 
-    /// Whether the directory is present at all, complete or not. A claim that never became a
-    /// record still blocks the next one, and the caller has to be able to say so.
+    /// Whether the directory is there, complete or not. Even without a complete record in it, it blocks
+    /// the next [`Record::claim`].
     pub fn claimed(&self) -> bool {
         self.dir.exists()
     }
 
-    /// Takes exclusive ownership of the record directory, or fails because someone else holds it.
+    /// Takes the directory for this run, or fails when it is taken. Of two runs that try at the same
+    /// time, exactly one succeeds.
     ///
-    /// `fs::create_dir` is atomic: of two runs racing here exactly one succeeds. Checking
-    /// [`Record::exists`] and then writing is not the same thing — both runs pass the check, both
-    /// write, and the four files end up a mix of two runs, so a restore compares against one run's
-    /// mutant and writes the other run's pre-image into it.
+    /// Asking [`Record::exists`] first and then writing is no substitute. Two runs can both pass that
+    /// question and mix their files, and a restore can then write the original of one into the file of
+    /// the other.
     ///
     /// # Errors
     ///
@@ -328,14 +313,14 @@ impl Record {
             fs::create_dir_all(parent)?;
         }
         fs::create_dir(&self.dir)?;
-        // The owner's pid is how `restore` tells a crashed run from a live one.
+        // By this `restore` tells a run that is still going from one that crashed.
         fs::write(self.dir.join("owner-pid"), std::process::id().to_string())?;
         Ok(())
     }
 
-    /// Whether the run that claimed this record is still running. A restore during a live run
-    /// un-mutates the file under it, so the command's verdict is taken over unmutated code.
-    /// Unreadable or unparsable means no owner, which is the safe answer: it permits the restore.
+    /// Whether the run that claimed this record is still going. A restore would then change the file
+    /// under its command, and its verdict would be about unmutated code. The calling process does not
+    /// count as such a run, and an owner that cannot be read does not either.
     pub fn owner_is_alive(&self) -> bool {
         fs::read_to_string(self.dir.join("owner-pid"))
             .ok()
@@ -343,9 +328,8 @@ impl Record {
             .is_some_and(|pid| pid != std::process::id() && process_is_alive(pid))
     }
 
-    /// Writes the record. Every byte of it lands before the caller touches the target, so a hard
-    /// kill at any later instant leaves the pre-image recoverable — the property
-    /// `cargo x mutate restore` depends on.
+    /// Writes the record. Call it before you change the target, so that a run killed at any later
+    /// moment leaves the pre-image on disk.
     ///
     /// `dir` must exist, as after [`Record::claim`]. A `None` `patch` removes a `mutation.patch`
     /// already there, and a failure of that removal is ignored.
@@ -369,6 +353,8 @@ impl Record {
                 let _ = fs::remove_file(self.dir.join("mutation.patch"));
             }
         }
+        // The manifest goes last. `exists` sees only that a file is there, and this order makes the
+        // others complete by then. No test would notice another order.
         fs::write(self.dir.join("manifest"), target)?;
         Ok(())
     }
@@ -379,7 +365,8 @@ impl Record {
         let mark = self.dir.join("writing");
         // Without the mark a failed write can still be repaired by hand.
         let _ = fs::write(&mark, "");
-        // Never a rename. It can bring an old timestamp back, and Cargo goes on running the mutant.
+        // Never a rename of a copy. That can bring an old time back, and Cargo then goes on running the
+        // mutant, per `grounding@knowledge-architect@rebuild-by-time`.
         fs::write(target, content)?;
         let _ = fs::remove_file(&mark);
         Ok(())
@@ -410,8 +397,8 @@ impl Record {
         })
     }
 
-    /// Removes the record. Called only after the target is back to its pre-image, so a record
-    /// left on disk always means a mutation that was not unwound.
+    /// Removes the record with everything in it. It can hold the only copy of the target's original
+    /// content, so call this once the target holds that again, or when the target was never written.
     ///
     /// # Errors
     ///
@@ -424,16 +411,13 @@ impl Record {
     }
 }
 
-/// The recovery record's directory, inside the git directory of the repository that holds
-/// `root`, as git resolves `knowledge-architect-mutate` there with `git rev-parse --git-path`.
-///
-/// There a record survives a `cargo clean` and a `git clean`, no project ignores it by hand, the
-/// checker's walk never lists it, and each worktree of a repository gets its own. `None` when git
-/// cannot answer, as outside a repository.
-///
-/// `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs` repeats the name, so that a slot's next holder
-/// does not inherit a record. A test there compares the two.
+/// The directory of the recovery record, `knowledge-architect-mutate` in the git directory of the
+/// repository that holds `root`. Each worktree has its own, and neither `cargo clean` nor `git clean`
+/// reaches it. `None` when git cannot answer, as outside a repository.
 pub fn record_dir(root: &Path) -> Option<PathBuf> {
+    // `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs` repeats the name, so that a slot's next holder
+    // does not inherit a record. A test there compares the two by reading this source, so leave the
+    // name on one line with `--git-path`.
     let path = git_answer(
         root,
         &["rev-parse", "--git-path", "knowledge-architect-mutate"],
@@ -442,9 +426,9 @@ pub fn record_dir(root: &Path) -> Option<PathBuf> {
     Some(root.join(path))
 }
 
-/// The variables that point git at another repository's files, the list of
-/// `design@git@repository-variables-dropped`, whose wrapper these calls are past, per
-/// `issue@git@tools-run-git-past-the-wrapper`.
+/// The variables by which git takes another repository than that of its working directory, dropped as
+/// in `design@git@repository-variables-dropped`. Edit the copy in `path@git@src/invocation.rs` too.
+/// `issue@git@tools-run-git-past-the-wrapper` says why there are two.
 pub(crate) const REPOSITORY_VARIABLES: [&str; 5] = [
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -469,8 +453,9 @@ pub(crate) fn git_answer(root: &Path, args: &[&str]) -> Option<String> {
     Some(text.trim_end_matches(['\n', '\r']).to_string())
 }
 
-/// Whether a process with this pid is running. On Linux `/proc` answers; on every other system,
-/// `kill -0`. Where neither answers, the process reads as gone, which permits a restore.
+/// Whether a process with this pid is running. `/proc` answers on Linux, and `kill -0` elsewhere. Where
+/// it cannot be asked, the process reads as gone, which permits a restore. Known wrong answers are in
+/// `issue@mutate@a-run-s-liveness-is-read-wrongly-outside-linux`.
 fn process_is_alive(pid: u32) -> bool {
     if cfg!(target_os = "linux") {
         return Path::new(&format!("/proc/{pid}")).exists();
@@ -483,16 +468,11 @@ fn process_is_alive(pid: u32) -> bool {
         .is_ok_and(|s| s.success())
 }
 
-/// Whether `file` names a location this harness may mutate: inside the project, and reached
-/// without following a symlink.
+/// Whether `file` may be mutated: a regular file of the project at `root`, reached without a symlink.
+/// Returns its path, `root` joined with `file`.
 ///
-/// Both halves are about the restore rather than about tidiness. An absolute path escapes the
-/// project entirely — `Path::join` discards `root` when its argument is absolute — and the
-/// generated patch's `a/`/`b/` headers are then meaningless, so the fallback leg is dead. A
-/// symlink is worse: `fs::write` follows it, so the restore writes the pre-image through the link
-/// and over whatever sits at the far end, which has included the record's own files.
-///
-/// On success, the target's path: `root` joined with `file`.
+/// The restore writes to the same path later. An absolute path or one with `..` would take it out of
+/// the project, and through a symlink it would overwrite whatever lies at the other end.
 ///
 /// # Errors
 ///
@@ -519,8 +499,8 @@ pub fn target_is_mutable(root: &Path, file: &str) -> Result<PathBuf, String> {
             "{file} is inside the git directory; --file names a file of the working tree"
         ));
     }
-    // Every component is checked, not the last alone: a symlinked directory on the way would
-    // take the mutation, and the restore, out of the project.
+    // Every component, since a symlinked directory on the way takes the restore out of the project
+    // too.
     let mut walked = root.to_path_buf();
     for component in rel.components() {
         walked.push(component);

@@ -23,6 +23,7 @@ pub(crate) enum Stream {
 /// Read as it comes, line by line. Knows the summaries of Rust's test harness and of nextest.
 #[derive(Debug, Default)]
 pub(crate) struct Output {
+    /// The unfinished line of each [`Stream`], at the index of its variant.
     partial: [Vec<u8>; 2],
     /// Test binaries that Cargo said it runs, doc tests included.
     announced: usize,
@@ -308,6 +309,8 @@ pub(crate) fn runs_rust_tests(command: &[String]) -> bool {
     }
     while let Some(arg) = args.next() {
         match arg {
+            // The global options of Cargo whose value is the next word. Where one is missing here, its
+            // value is read as the subcommand.
             "--config" | "--color" | "-C" | "-Z" => {
                 args.next();
             }

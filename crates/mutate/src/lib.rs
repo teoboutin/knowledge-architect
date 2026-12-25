@@ -8,8 +8,8 @@
 //! value to [`run`] with the project's root, which it finds itself. The crate's README explains the
 //! two modes and how far to trust a verdict.
 //!
-//! **A verdict is never an exit code.** It is printed, with its evidence, as
-//! `<file>: <verdict>, <evidence>`. [`run`] returns, whatever the verdict:
+//! The verdict is printed with its evidence, as `<file>: <verdict>, <evidence>`, and is never the exit
+//! code. Whatever the verdict, [`run`] returns:
 //!
 //! | code | meaning |
 //! | ---- | ------- |
@@ -17,17 +17,16 @@
 //! | 1 | the run gave no verdict, or the target could not be put back and the record still stands |
 //! | 2 | the run never started: a bad argument, no repository, or a precondition that refused before the target was written |
 //!
-//! The harness is public for a caller that composes its own run. It establishes that the mutation is
-//! in the file and that removing it removes nothing else. Whether the program under test was built
-//! from that file is for the caller to find out.
+//! The harness is public for a caller that composes its own run. It tells whether the mutation is still
+//! in the file, and whether taking it out removes nothing else. Whether the program under test was
+//! built from that file is for the caller to find out.
 
 // A `pub` item no user can reach is refused, per `design@knowledge-architect@api-facade`.
 #![warn(unreachable_pub)]
 
-// Ties this crate's build to the checkout it is built from: cargo rebuilds it, and everything
-// linking it, when `KNOWLEDGE_ARCHITECT_CHECKOUT` changes value, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration sees it unset, and still compiles.
+// Cargo rebuilds this crate, and everything that links it, when `KNOWLEDGE_ARCHITECT_CHECKOUT` changes
+// value, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`. Only this repository's
+// cargo configuration sets it, and without it this still compiles.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 /// Build location for the standard executable's checkout inventory.
@@ -126,14 +125,14 @@ pub struct RestoreArgs {
 
 /// Runs one mode over the project at `root`, and returns the exit code of the table above.
 ///
-/// `root` is the directory the target paths and the commands are relative to: a maintenance
-/// binary passes the project's root, found by the checker's manifest name. The recovery record
-/// lives in the git directory of the repository that holds `root`, per [`record_dir`], so `root`
-/// must lie inside a git working tree.
+/// The paths of `--file` and `--patch` and the commands start at `root`, usually the root of the
+/// project. It has to lie inside a git working tree, whose git directory holds the recovery record,
+/// per [`record_dir`].
 ///
 /// While a mutation runs, SIGINT and SIGTERM are caught, so that the file is put back first. The
-/// function then does not return: it ends the process as the signal would have. A caller that goes
-/// on after a run which nothing interrupted has to end by its own means on a later signal.
+/// function then does not return: it ends the process as the signal would have. After a run which
+/// nothing interrupted, the two signals still no longer end the process, so a caller that goes on
+/// has to end by its own means.
 pub fn run(root: &Path, command: &MutateCommand) -> ExitCode {
     match command {
         MutateCommand::Run(args) => run::run_hand_mutation(root, args),
@@ -152,8 +151,7 @@ mod tests {
         command: MutateCommand,
     }
 
-    // clap's own consistency check over the whole derive, which catches a malformed declaration
-    // at test time rather than at first invocation.
+    // clap's own check, which a malformed declaration otherwise fails only when somebody runs it.
     #[test]
     fn cli_declaration_is_consistent() {
         Cli::command().debug_assert();

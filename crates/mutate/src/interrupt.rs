@@ -36,6 +36,7 @@ impl Interrupt {
         let signal = match self.0.load(Ordering::SeqCst) {
             0 => return,
             signal if signal == SIGINT.unsigned_abs() as usize => SIGINT,
+            // A signal added to `watch` needs an arm here, or the process ends as by SIGTERM.
             _ => SIGTERM,
         };
         if cfg!(windows) {
