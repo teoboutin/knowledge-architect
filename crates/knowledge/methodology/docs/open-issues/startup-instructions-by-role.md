@@ -3,56 +3,40 @@ kind: question
 ---
 # Which startup instructions does each role need?
 
-Agents launched by Claude Code and Codex now receive their role and the
-whole of AGENTS.md. `design@methodology@agent-definitions` accepts that and
-tells them which directions belong to the caller. Whether the cost and the
-extra directions matter in use is still open. Claude Code can leave the
-project instructions out with `omitClaudeMd`, which we have not tried.
+Agents launched by Claude Code and Codex receive their role and the whole of AGENTS.md.
+`design@methodology@agent-definitions` accepts that and tells them which directions belong to
+the caller. Whether the cost and the extra directions matter in use is still open.
 
-Verify by role what reaches workers and the main session after short startup, disabled memory and targeted delivery.
+Every launch pays for text that addresses a main session choosing its work. An investigator pays
+for how to commit. On 25 December 2026 AGENTS.md had 30,171 bytes here, and the role definitions
+between 6,705 and 17,521. The owner reported that agents of Claude Code can load the project
+instructions a second time. `grounding@harnesses@second-agents-file` has one way in which that
+happens.
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+## What removing text could lose
 
-The owner reports that Claude Code subagents can load the project instructions and
-primer again. Reviewers and searchers rarely change the project. Which rules must reach
-each role before it acts, and which can wait until the activity that needs them?
+- A worker needs a rule before its first relevant action, also when its role changes on the way.
+  A reviewer who only writes a report still needs the boundaries on evidence, privacy and
+  scratch files.
+- Suppressing inherited text without distinction can also drop the instructions of the user and
+  of the machine.
+- A harness that cannot load selectively still needs a route that works.
 
-## Context
+## Leads
 
-The suspected mechanism is that “every session” in decision “primer-limit”
-combines a main session choosing work with workers given a narrow brief. A record searcher
-can pay for commit procedure on every dispatch. A reviewer writing a scratch report still
-needs its evidence, privacy and scratch boundaries.
+Claude Code has an `omitClaudeMd` setting for an agent. We have not tried it. Check which user,
+project and local instructions it suppresses in the version you evaluate.
 
-## Why it matters
+Try this division on real assignments.
 
-The cost grows with dispatch count. Suppressing inherited text indiscriminately can also
-lose user and machine instructions. The rule must still reach a worker before its first
-relevant action, including a change of role.
+| Who | What they need at the start |
+| --- | --- |
+| Every reader | The authority of goals, designs and the owner's statements |
+| Whoever does substantive work | Verification, and how to interpret the record |
+| A session that chooses its work | How to choose a method |
+| Whoever writes durable files | Where knowledge goes, and citations |
+| Whoever changes the project | Worktrees, the order of commits and the checks before one. This could wait until the first edit. |
 
-## Possible resolution
-
-Trace each role's dependencies through project instructions, primer, skills and brief.
-Probe what the harness actually loads for each dispatch mode. Decide whether to retain
-the common startup path or separate it, record the reasons and implement any change.
-Keep a working route for harnesses without selective loading.
-
-## Re-entry point
-
-The next design of subagent startup or the dedicated instruction economy pass, before
-removing a startup rule on the assumption that a role does not need it.
-
-## Supplement
-
-Try this division against actual assignments. All readers need the authority of goals,
-decisions and owner statements. Substantive work needs verification and record interpretation.
-Sessions choosing work need skill selection. Writers need knowledge placement and citation
-rules before durable edits. Worktrees, commit order and staged checks could move to a
-separate change procedure read before project edits. Review and development conventions
-could arrive with their respective activities.
-
-The session identified Claude’s `omitClaudeMd: true` as a candidate during the harness
-discussion. Check which user, project and local instructions it suppresses on the version
-being evaluated. Compare a role definition with a dispatch brief for supplying the needed
-subset. Verify the actual text available without relying on a fork of the author’s context.
+Development and review conventions could arrive with those activities. Compare supplying the
+rest in the role definition with supplying it in the assignment. Look at the text an agent
+actually receives. A fork shows nothing here, since it has the author's context.

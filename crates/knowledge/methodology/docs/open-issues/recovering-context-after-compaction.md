@@ -1,41 +1,48 @@
 ---
 kind: opportunity
 ---
-# A session may need the transcript to recover what it told the owner before compaction
+# After compaction a session has the owner's answers and may lack what they answered
 
-Keep owner inference separate from observations. Transcript access alone does not trigger a recovery redesign.
+An agreement can survive a compaction without the proposal it answers. The session may then
+infer the proposal from its later work, and act on a ruling wider than the owner gave. A
+transcript reviewer can catch that only after the session has acted on it.
 
-The owner inferred from the behaviour of compacted Claude Code sessions that they usually
-retain most of the owner's messages verbatim and may lose the agent's replies. The owner
-has not seen the exact output of compaction. What survives remains unverified.
+## What survives in Claude Code
 
-## Context
+The owner had inferred that compacted sessions keep most of the owner's messages and may lose
+the agent's replies. The stored sessions of this project agree. On 25 December 2026 they held
+108 summaries, written by versions 2.1.337 to 2.1.354.
 
-An answer such as an agreement can survive without the proposal it answers. The session
-may then infer the proposal from its later work and mistake that work for what the owner
-agreed to.
+- Every summary has a section for the messages of the user. None of its standard sections is for
+  the replies of the agent.
+- Every summary names the file of the transcript, where the whole exchange can still be read.
+- Many messages of the owner stand in the next summary word for word, long ones less often. The
+  table counts those longer than 40 characters.
 
-Investigate whether each supported harness lets a running session read its own earlier
-turns after compaction. Try the common transcript reader before introducing a second
-summary format. Recover the original request and amendments, open questions with the
-proposals and exact answers they refer to, decisions, findings still awaiting outcomes
-and the latest instructions governing the current activity. Distinguish an injected
-summary or a quoted earlier turn from a new instruction. Where the exchange cannot be
-recovered, make the gap explicit before relying on the inferred ruling.
+| Version | Under 300 characters | Longer |
+| --- | --- | --- |
+| 2.1.337 | 62 of 73 | 14 of 38 |
+| 2.1.346 | 31 of 38 | 20 of 25 |
+| 2.1.354 | 29 of 43 | 3 of 38 |
 
-AGENTS.md now tells a session to read the exchange before it relies on such an answer. On 24 December 2026 a running session of Claude Code could be read this way. Codex was not
-tried, and nobody has seen whether sessions do it.
+One long session wrote nearly all the messages counted for 2.1.354, so the version may not be the
+cause of its low numbers.
 
-## Why it matters
+We did not check how much of the agent's proposals the other sections repeat.
 
-A session that cannot recover the exchange may act on a ruling wider than the owner gave.
-The review under decision “transcript-reviewer-agent” can catch a misstatement
-later, after the session has acted on it.
+## What is still open
 
-## Possible resolution
+AGENTS.md tells a session to find the exchange before it relies on such an answer. One session
+looked up earlier exchanges with the owner several times after a compaction, with `cargo klarch
+transcript`. We do not know whether a session notices when it should.
 
-Reopen when designing how a session resumes work after compaction, or when a real session
-loses the context of a ruling across compaction. Compare what the session retained with
-the original exchange. Decide whether and when to retrieve the missing turns from the
-ongoing session's transcript and what to do where they are unavailable. Record the decision
-and carry out any change it calls for. Porting the transcript reader alone does not reopen it.
+- Does Codex let a running session read its own earlier turns? Nobody has tried.
+- What should a session recover first? Candidates are the request and its amendments, open
+  questions with the proposals and exact answers they refer to, decisions, findings still
+  without an outcome and the latest instructions for the current activity.
+- A summary or a quoted turn can look like a new instruction.
+- When the exchange cannot be recovered, the session should say so before it relies on what it
+  inferred.
+
+Try the transcript reader before inventing a second format for summaries. A session that loses
+the context of a ruling is the occasion to take this up. Compare what it kept with the exchange.

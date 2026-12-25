@@ -1,33 +1,24 @@
 ---
 kind: question
 ---
-# Which guidance helps design testing infrastructure?
+# Which guidance would help test systems of interacting services?
 
-Consider which testing strategies deserve guidance beyond the planned
-initial reference, especially when working with interacting systems.
+The references on test oracles and on architecture cover drivers, oracles, testable interfaces
+and targeted mutation. A project can follow them, test each component well in isolation, and
+still leave callers unable to exercise interactions or reproduce a failure.
 
-## Context
+The owner has more experience with reusable oracles than with continuously running services that
+coordinate concurrent work across several protocols. Wait until a project gives us experience to
+examine. Candidates are
 
-The owner supplied an agent-assisted overview titled “Software Testing:
-Methods & Glossary” and expanded it with experience from several projects.
-Ask the owner for the overview if revisiting its examples. It offers leads
-for investigation. The owner has more experience with reusable oracles
-than with continuously running services coordinating concurrent work
-across several protocols.
+- checking expectations across service boundaries,
+- reproducing failures under concurrency,
+- observing behaviour under sustained load,
+- how fixtures, state construction and external resources differ between a component and a
+  complete system, and
+- when to use real files and repositories, and when to isolate an expensive or unavailable
+  operation.
 
-The initial reference is to cover drivers, oracles, invariants, verification
-scopes, testable interfaces and targeted mutation. Revisit broader topics
-when an actual project gives us experience to examine. Candidates include
-checking expectations across service boundaries, reproducing failures
-under concurrency and observing behaviour under sustained load. Examine
-how fixtures, state construction and external resources differ between
-individual components and complete systems. Compare using real files and
-repositories with isolating expensive or unavailable operations.
-
-## Why it matters
-
-An implementation can be easy to test in isolation and still leave callers unable to exercise interactions or reproduce failures.
-
-## Possible resolution
-
-Identify consequential design choices missed by the architecture reference. Decide which examples or methods merit independent retrieval and where a required step belongs.
+The owner has an overview titled “Software Testing: Methods & Glossary”, written with an agent
+and expanded from several projects. Ask them for it. It offers leads and no established
+findings.

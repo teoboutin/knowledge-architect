@@ -5,17 +5,13 @@ kind: question
 
 A reviewer asked to read a whole contribution may be unable to. Nothing
 tells the main session beforehand how much each reader will have to read.
-The review method says to divide a large refactor and leaves the size to
-judgement.
-
-## Context
+The plan method says to decide how to divide the final reading before the
+range grows large, and leaves the size to judgement.
 
 During the executable methodology integration the binary full-index diff
 against main exceeded 7.5 million bytes. Messages, grounding and session
 excerpts came on top. This measures the prepared material. No run
 established where a particular harness fails.
-
-## Why it matters
 
 A reader who cannot finish can report a gap, but giving another reader the
 same input repeats the problem. A well-formed reply cannot prove that the
