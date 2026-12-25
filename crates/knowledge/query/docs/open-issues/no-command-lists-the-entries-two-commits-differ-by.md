@@ -10,7 +10,7 @@ Sessions take them by grep, sort and diff between two commits.
 
 ## Context
 
-The listings, such as `issues`, read the working tree. The only command that reads the tree of a given
+The listings, such as `list issue`, read the working tree. The only command that reads the tree of a given
 commit is `commits`, which judges and lists nothing.
 
 Instances, both from retrospective files of sessions of thaum, a project that installs the

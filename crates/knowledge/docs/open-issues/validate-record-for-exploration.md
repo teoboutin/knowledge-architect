@@ -9,7 +9,7 @@ limits are in `design@knowledge@validity-for-exploration`.
 
 ## What is built
 
-`show`, `issues`, `anchors`, `id` and `partition` refuse while the first
+`show`, `list`, `anchors`, `id` and `partition` refuse while the first
 three phases of the check find something anywhere in the project. That
 covers unreadable sources, missing homes and broken or repeated
 definitions. `path@testing@tests/broken_record.rs` tries each damaged
@@ -29,7 +29,7 @@ three. The checker reports it in the last phase.
   the homes. After removing the generated principles file, `generate`
   recreated it and exited successfully despite the broken citation.
 - An issue with a missing or misspelled kind is absent from
-  `issues --kind`, although its file could be read. Decide whether a
+  `list issue --kind`, although its file could be read. Decide whether a
   value outside the declared ones belongs in the verdict.
 
 `klarch show 'register@*@design' --tag implementation-gap` lists the

@@ -7,11 +7,9 @@ use std::ops::Range;
 use std::path::Path;
 use std::rc::Rc;
 
-use crate::model::declared::Register;
+use crate::model::declared::{Register, Shape};
 use crate::model::document::Observation;
-use crate::model::table::{
-    records, spelled, Anchor, Anchors, Entities, Kind, RegisterInventory, Site,
-};
+use crate::model::table::{records, spelled, Anchors, Entities, Kind, RegisterInventory, Site};
 use crate::model::{Document, Model};
 use crate::premises::PremiseUse;
 
@@ -44,7 +42,7 @@ impl Partition {
 ///
 /// Edits that are not committed are included.
 ///
-/// `component` is the name of any anchor and keeps only its entries. In a subject register,
+/// `component` is the name of a component or a location and keeps only its entries. In a subject register,
 /// `subject` is the full path of one leaf area. Elsewhere it is the exact text of the level-two
 /// heading above level-three entries.
 ///
@@ -54,8 +52,8 @@ impl Partition {
 /// # Errors
 ///
 /// - The project cannot be read, or one of the first three phases of the check found something.
-/// - No register is named `register`, no anchor is named `component`, or that anchor does not carry
-///   the register.
+/// - No register is named `register`, no component or location is named `component`, or it does not
+///   carry the register.
 /// - No entry matches `subject`.
 pub fn partitions(
     manifest: &crate::Manifest,
@@ -134,23 +132,9 @@ fn select(
     component: Option<&str>,
     subject: Option<&str>,
 ) -> Result<Vec<Item>, String> {
-    if anchors.registers().by_name(register).is_none() {
-        return Err(format!("no register is named {register}"));
-    }
-    if let Some(c) = component {
-        if anchors.by_name(c).is_none() {
-            return Err(format!(
-                "no anchor is named {c}; the anchors are {}",
-                anchors.listed()
-            ));
-        }
-    }
+    let shape = scope(anchors, register, component)?.shape;
     let kind = Kind::new(register);
-    let items = if anchors
-        .registers()
-        .by_name(register)
-        .is_some_and(|r| r.shape == crate::model::declared::Shape::Subject)
-    {
+    let items = if shape == Shape::Subject {
         let mut items = Vec::new();
         for a in anchors
             .all()
@@ -202,30 +186,50 @@ fn select(
                 component.map_or(String::new(), |c| format!(" under {c}")),
             ));
         }
-        confirm_carried(anchors, register, component)?;
     }
 
     Ok(items)
 }
 
-/// Refuse to call `register` empty under an anchor that does not carry it.
-pub(crate) fn confirm_carried(
-    anchors: &Anchors,
+/// The register named `register`, unless it does not exist, or `component` does not or never holds
+/// it. The answer would otherwise look like that of an empty register.
+pub(crate) fn scope<'a>(
+    anchors: &'a Anchors,
     register: &str,
-    under: Option<&str>,
-) -> Result<(), String> {
-    let Some(under) = under else {
-        return Ok(());
+    component: Option<&str>,
+) -> Result<&'a Register, String> {
+    // The named headings of working documents are a register for the model alone.
+    let registers = anchors
+        .registers()
+        .all()
+        .iter()
+        .filter(|r| r.shape != Shape::Section);
+    let Some(found) = registers.clone().find(|r| r.name == register) else {
+        let names: Vec<&str> = registers.map(|r| r.name.as_str()).collect();
+        return Err(format!(
+            "no register is named {register}; the registers are {}",
+            names.join(", ")
+        ));
     };
-    let carried =
-        |(anchor, r, _): &(&Anchor, &Register, _)| anchor.name == under && r.name == register;
-    if anchors.instances().iter().any(carried) {
-        return Ok(());
+    let Some(component) = component else {
+        return Ok(found);
+    };
+    let Some(anchor) = anchors
+        .by_name(component)
+        .filter(|a| !a.is_working_document)
+    else {
+        return Err(format!(
+            "no component or location is named {component}; there are {}",
+            anchors.listed()
+        ));
+    };
+    if !anchor.registers.contains(&found.name) {
+        return Err(format!(
+            "{component} has no register {register}, only {}",
+            anchor.registers.join(", ")
+        ));
     }
-    Err(format!(
-        "no entry of {register} under {under}, which has no such register. `anchors` lists what each \
-         holds."
-    ))
+    Ok(found)
 }
 
 /// The place in reading order of each entry of a heading register, and the introductions that apply
@@ -240,7 +244,7 @@ fn shared_text(
     let mut out = HashMap::new();
     for (anchor, r, _) in anchors.instances() {
         if r.name != register
-            || r.shape != crate::model::declared::Shape::Heading
+            || r.shape != Shape::Heading
             || component.is_some_and(|c| c != anchor.name)
         {
             continue;

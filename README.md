@@ -53,7 +53,7 @@ the checkout with Rust, Cargo and Git 2.43 or newer.
 
 1. `cargo klarch show` with `design@methodology@root-introduction`
 2. `cargo klarch show` with `design@methodology@guidance-selection`
-3. `cargo klarch issues methodology`
+3. `cargo klarch list issue --in methodology`
 4. `cargo klarch check`
 
 The first two show how someone arriving without prior context finds

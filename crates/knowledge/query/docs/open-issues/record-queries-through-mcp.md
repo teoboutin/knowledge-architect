@@ -20,7 +20,7 @@ December 2026 show where answers get long.
 | `show path@…` | 162 | 21,369 | 124,642 | 59 |
 | `show issue@…` | 143 | 2,995 | 33,492 | 1 |
 | `show principles` | 31 | 19,553 | 24,439 | 0 |
-| `issues` | 66 | 8,673 | 84,773 | 32 |
+| `issues`, now `list issue` | 66 | 8,673 | 84,773 | 32 |
 | `partition` | 55 | 34,658 | 1,497,379 | 28 |
 
 Selection would help the long ones more than another route. The counts come

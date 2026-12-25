@@ -178,10 +178,12 @@ Before treating a problem as new, look for earlier measurements,
 causes already ruled out and reasons a repair might have to wait.
 The symptom and its cause can belong to different components.
 
-Try `{{command}} issues missing` to look for “missing” in issue
-titles and identifiers across the project. A first argument that names
-an anchor selects that anchor. Try other terms or search issue bodies
-if a title search misses the symptom.
+Try `{{command}} list issue missing reading` to find the issues with both
+words in the title or identifier, across the project. Add
+`--in <component>` to search one component. The same command
+searches the titles and headings of explanations, as in
+`{{command}} list design missing reading`. Try other words, or search the
+text of the files, if titles miss the symptom.
 
 %% See `design@methodology@code-change-reads-its-record`.
 ### Follow a connection in either direction

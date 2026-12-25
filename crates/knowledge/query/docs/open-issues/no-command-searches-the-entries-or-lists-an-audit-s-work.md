@@ -4,7 +4,8 @@ kind: opportunity
 # No command ranks record entries by keyword matches
 
 The owner proposed ranking entries by how closely they match a list of keywords.
-Today a session searching the entries greps the project.
+`klarch list` finds the entries of a register whose title or headings have every word, in no order of closeness.
+For words in the text a session greps the project.
 
 ## Context
 

@@ -11,7 +11,7 @@ use clap::Parser;
 
 /// Where a newcomer starts, and what every command's exit code means.
 const AFTER_HELP: &str = "\
-Start with `check`, then `show register@goal` and `issues`. Add --help to any command.
+Start with `check`, then `show register@goal` and `list issue`. Add --help to any command.
 
 Exit codes: 0, the command ran. 1, it ran and the answer is negative, such as findings \
 or a search without a result. 2, it could not run, or could not finish printing. The guide says more:
