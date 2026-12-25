@@ -622,6 +622,40 @@ fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
     assert_eq!(judge(&exempt.dir, Working).report.findings, *findings);
 }
 
+/// A rule such as `build/` covers `build` for Git only once the directory exists. The writer who
+/// leaves the slash out must not pass after a build and fail in a fresh clone.
+#[test]
+fn an_ignored_directory_cited_without_its_slash_gets_one_verdict_before_and_after_a_build() {
+    let sandbox = Sandbox::seeded(
+        "ignored-no-slash",
+        "minimal",
+        &[
+            (
+                ".gitignore",
+                "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\nout/\n",
+            ),
+            (
+                "notes/a.md",
+                "# A mock document\n\nIt points at `path@minimal@out`.\n",
+            ),
+        ],
+    );
+    assert_eq!(judge(&sandbox.dir, Working).report.findings, []);
+    sandbox.write("out/made.txt", "built\n");
+    assert_eq!(judge(&sandbox.dir, Working).report.findings, []);
+
+    // A tracked file of that name is no directory, so the rule does not cover it.
+    std::fs::remove_dir_all(sandbox.path("out")).expect("the build output");
+    sandbox.write("out", "a file\n");
+    sandbox.write(
+        "notes/a.md",
+        "# A mock document\n\nIt points at `path@minimal@out/`.\n",
+    );
+    sandbox.write("notes/README.md", "# Notes\n\nThey name `path@*@out`.\n");
+    sandbox.stage();
+    assert_eq!(judge(&sandbox.dir, Working).report.findings, []);
+}
+
 /// Git refuses a whole batch of paths over one that leads through a link or into a submodule, or
 /// that begins like a pattern of its own. Each still has to be a finding on its own line, and the
 /// others have to be judged.

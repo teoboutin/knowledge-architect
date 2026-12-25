@@ -368,7 +368,7 @@ fn a_refused_path_shape_asks_the_ignore_rules_nothing() {
     let model = Model::from_documents(vec![(PathBuf::from("notes/prose.md"), text.into())]);
     assert_eq!(
         crate::model::resolve::ignore_queries(&model, &anchors),
-        vec!["kept.md".to_string()]
+        ["kept.md", "kept.md/"].map(String::from)
     );
 }
 

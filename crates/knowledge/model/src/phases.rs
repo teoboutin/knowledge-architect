@@ -6,7 +6,7 @@
 //! See `design@knowledge@validity-for-exploration`.
 
 use std::collections::HashSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::entity::{Anchors, Entities};
 use crate::finding::{Judged, ModelFinding, RenderContext};
@@ -32,6 +32,24 @@ pub struct TreeInputs<'a> {
     pub refused: &'a [PathBuf],
     /// The listing's symlink and gitlink entries no walk row keeps.
     pub links: &'a [crate::git::Entry],
+}
+
+impl TreeInputs<'_> {
+    /// Whether the ignore rules cover `target`, which the writer claims to be a directory if
+    /// `claims_dir`.
+    ///
+    /// Git applies a rule such as `build/` to `build` only once that directory exists. So a target
+    /// cited without a slash is also ignored if it would be as a directory. Otherwise the answer
+    /// would change with the first build. See `design@model@ignored-targets-are-not-asserted`. A
+    /// target that the tree holds is what it is, and the rule for a directory does not cover a file
+    /// of that name.
+    pub fn ignores(&self, target: &Path, claims_dir: bool) -> bool {
+        let covered = |directory| {
+            self.ignored
+                .contains(&crate::git::ignore_query(target, directory))
+        };
+        covered(claims_dir) || !claims_dir && !self.present.contains(target) && covered(true)
+    }
 }
 
 /// The part of a run that raises a finding. Each of the first three builds an input of the next, so

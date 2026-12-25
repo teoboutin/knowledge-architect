@@ -138,6 +138,8 @@ Versions with no category and no class: 0.1.0.
   `:!`, no longer stops `check` and `generate` with exit 2 and Git's own error. It is judged like any other, and the finding
   names its file and line. If the link is ignored, such as a `target` kept on another disk, a citation below it passes.
   `commits` no longer fails a message that was right in its commit because a directory became a link later.
+- New features, patch: under an ignore rule such as `build/`, a citation of that directory without its slash passes
+  before the directory exists too. It was reported in a fresh clone and passed after a build.
 
 ## 0.13.0
 
