@@ -69,7 +69,7 @@ pub fn assembled_text(
         .collect();
     format!(
         "{GENERATED_HEADER} `{command} generate`\n{}",
-        assembled_body_by_table(table.categories(), &tabled)
+        assembled_body_by_table(&tabled)
     )
 }
 
@@ -77,9 +77,9 @@ pub fn assembled_text(
 /// generated header. Each crate has a table of its own, which places its entries. See
 /// `design@model@assembled-changelog-layout`.
 ///
-/// `crates` holds the Component name, the package name, the table and the parsed file of each.
-/// `categories` gives their order. An entry of a category missing from it is dropped, and
-/// [`unplaced`] does not name it. So pass every category of the tables.
+/// `crates` holds the Component name, the package name, the table and the parsed file of each. The
+/// categories come in the order in which the tables first name them, so those of the first crate
+/// lead.
 ///
 /// `Next release` comes first and then the versions from the highest. Under a version, the crates
 /// whose table lists it as `unclassed` come before the categories. An empty level is left out, and
@@ -87,10 +87,16 @@ pub fn assembled_text(
 ///
 /// The text also leaves out the entries that [`unplaced`] names, the lines of
 /// [`Changelog::unread`] and the preambles.
-pub fn assembled_body_by_table(
-    categories: &[String],
-    crates: &[(&str, &str, &ChangelogTable, &Changelog)],
-) -> String {
+pub fn assembled_body_by_table(crates: &[(&str, &str, &ChangelogTable, &Changelog)]) -> String {
+    let mut categories: Vec<&String> = Vec::new();
+    for category in crates
+        .iter()
+        .flat_map(|(_, _, table, _)| table.categories())
+    {
+        if !categories.contains(&category) {
+            categories.push(category);
+        }
+    }
     let mut versions: Vec<Heading> = Vec::new();
     for (_, _, _, log) in crates {
         for section in &log.sections {
@@ -133,7 +139,7 @@ pub fn assembled_body_by_table(
                 body.push_str(&block(package, &entries(component, table, log, None)));
             }
         }
-        for category in categories {
+        for category in &categories {
             let mut under = String::new();
             // A crate whose table lists the version as unclassed has no entry under a category, so
             // its block is empty.
@@ -783,11 +789,7 @@ mod tests {
         );
         let b =
             parse("# Changelog of b\n\n## 0.2.0\n\n- B, patch: b two.\n\n## 0.1.0\n\n- b one\n");
-        let categories = ["A".to_string(), "B".to_string()];
-        let text = assembled_body_by_table(
-            &categories,
-            &[("a", "a", &a_table, &a), ("b", "b", &b_table, &b)],
-        );
+        let text = assembled_body_by_table(&[("a", "a", &a_table, &a), ("b", "b", &b_table, &b)]);
         assert_eq!(
             text,
             "\n## 0.2.0\n\n### A\n\n#### a\n\n- minor: a two.\n\n### B\n\n#### b\n\n- patch: b two.\n\
