@@ -120,7 +120,7 @@ A goal binds because the owner requires it. A principle offers transferable reas
 states a condition we rely on. Grounding tells us what was observed,
 reported or inferred. A design explains a subject and the choices behind
 it. See [foundations](../references/foundations.md) for how to
-challenge each and when to seek an owner ruling.
+challenge each and when to ask the owner.
 
 Ask what the existing material already explains
 and what would lead a newcomer to it.
@@ -559,19 +559,27 @@ agent will look before making that kind of choice.
 ### What did the owner contribute to this choice?
 
 Check what you attribute to them against the question and the reply
-together. Keep any conditions they attached to their agreement. A condition
-can still matter when a different solution would also satisfy it.
+together. Keep any condition they attached to their agreement, as a condition on the
+design. It can still matter when a different solution would also satisfy it.
 
-If the owner approved the agent's recommendation, ordinary agreement
-can stay in the discussion history.
-Citing that approval as the reason to keep the solution can make
-a later contributor think they need permission to improve it.
+Record what the owner [told you](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask).
+Leave out that they agreed, whatever words they used. It
+belongs in the commit message or the plan. In a design it looks like a
+reason, and a later contributor may think they need permission to improve the solution.
 
-Name the owner's contribution where its source matters. They might
-know how an outside team uses the project, prefer one tradeoff or
-explicitly require a particular outcome. Distinguish those cases.
-For a ruling, make clear what the owner required, under which
-conditions and which choices remain open.
+Take the owner out of the sentence and read what is left.
+
+| Sentence | What is left | What to write |
+| --- | --- | --- |
+| "We skip empty files, which the importer writes when it is interrupted. The owner agreed." | A reason | The same without the last sentence. |
+| "The owner agreed that nothing else needs checking." | Nothing | Look for the reason. If you find none, "We check nothing else, and do not know why." Write that nobody weighed it only if you know that. Never make one up. |
+| "The owner reports that laboratories work offline." | A fact only they could supply | Keep it as their report. It can turn out wrong or change. |
+| "The owner preferred the shorter name. Both would do." | Two ways that would do | Keep it as their pick, with what was weighed. It stands until something new separates the ways. |
+| "The owner requires that no reading is lost." | A requirement, and it binds | Propose a goal, and cite it. If it is too narrow for one, or they decline, keep it here as theirs, with its scope. |
+| "The owner decides when we publish." | Who decides | Keep it, with what it covers. If every contributor has to know, put it in the project's instructions. |
+
+An argument the owner brought is written like any other. Name them for it only
+if a reader would need to know where it came from.
 
 ### How do I write and check a citation?
 

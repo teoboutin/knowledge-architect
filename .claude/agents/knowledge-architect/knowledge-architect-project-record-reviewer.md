@@ -50,6 +50,7 @@ Choose where deeper investigation could affect the judgement.
 | Preservation | Recover the problem behind a surprising removal. Does the replacement still address it? |
 | Discoverability | Start with the reader's question. Could you find the explanation without already knowing its name? |
 | Usefulness | Read a statement the work added or updated, comments in the code included. [What will a reader learn from it?](.knowledge-architect/handbook/methods/record.md#what-will-a-reader-learn-from-this-statement) Look for old sentences whose facts were corrected and that still teach nothing. That you could work something out from the code does not make it useless. |
+| Grounds | Take the owner out of each sentence that says they agreed, decided, chose or preferred. Is a reason left? If not, is it [something only they could give](.knowledge-architect/handbook/methods/record.md#what-did-the-owner-contribute-to-this-choice), such as a fact, a requirement or a pick between two ways that are both named? Otherwise the design rests on their agreement alone. |
 | Uncertainty | Separate observations, inferences and decisions. Did an attractive explanation acquire authority nobody established? |
 
 ## Does the structure help the reader reach the right conclusion?

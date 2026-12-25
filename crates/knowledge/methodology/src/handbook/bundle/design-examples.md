@@ -73,7 +73,7 @@ address in the record.
 The trial explains why the index matters once we support hooks. A
 reader weighing whether to keep hook support needs a further argument.
 Here a commit message reports that the owner required the checker
-to work from a pre-commit hook. Preserve the scope of that ruling.
+to work from a pre-commit hook. That is a requirement, so keep to it within its scope.
 If the reason matters to a change, ask why checking the resulting
 commit later would be inadequate. A missing explanation alone gives
 no authority to drop the capability.

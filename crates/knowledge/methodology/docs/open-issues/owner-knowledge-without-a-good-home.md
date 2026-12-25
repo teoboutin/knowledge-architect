@@ -13,6 +13,8 @@ put or why it was not, and whether a later agent found it.
 
 ## Leads
 
+- **A requirement too narrow for a goal**, or one that the owner declined to make a goal, such as the oldest Git version we support. It
+  stays in the design as theirs, per `design@methodology@designs-rest-on-argument`.
 - **A standing permission**, such as merging without waiting for one of the CI jobs. It is neither a goal nor a
   reason. Today it goes into the project's instructions, where every agent pays for reading it.
 - **A fact about users that matters to several components.** An assumption is declared in one design subject. Does an agent working

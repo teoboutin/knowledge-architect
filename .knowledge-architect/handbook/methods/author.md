@@ -29,7 +29,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
 - **Resolve conflicts with existing responsibilities.** Surface the
   conflict with the owner. Workers raise it with the main session.
   If the owner decides on a standing departure,
-  identify the affected responsibility, the ruling and its scope where
+  identify the affected responsibility, the owner's decision and its scope where
   future readers will encounter the conflict.
 
 ## What would help the reader?

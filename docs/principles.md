@@ -450,7 +450,7 @@ From What do agents do with a rigid rule? `design@knowledge@agents-stretch-rigid
 
 This is for whoever writes or revises guidance on how to develop software. Explain
 what a method achieves, when it helps and where it stops helping, and leave the choice to
-the agent. It can then handle the case that the author did not think of. The owner prefers this and expects it to
+the agent. It can then handle the case that the author did not think of. The owner expects this to
 become more reliable as agents become more capable.
 
 The more a rule costs and rules out, the stronger its reason has to be. The cases below are our
@@ -493,7 +493,7 @@ What to do about the rule depends on its kind.
 | --- | --- |
 | A convention or a technique | Do what serves the reader and say why, where the next reader would wonder. |
 | A failing check, or a project rule stated as mandatory | Do not bypass it quietly. Propose to change it or ask the owner for an exception. |
-| An essential responsibility, a goal, a ruling of the owner or a risk of losing someone's work for good | Keep to it and bring the conflict to the owner. Only they can decide otherwise. |
+| An essential responsibility, a goal, an instruction of the owner, a choice they reserved or a risk of losing someone's work for good | Keep to it and bring the conflict to the owner. Only they can decide otherwise. |
 
 In each case question the rule itself. Propose to change or remove it, or open an
 issue, so that the next person does not meet the conflict alone. When you write a

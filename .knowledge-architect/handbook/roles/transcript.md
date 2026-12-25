@@ -42,6 +42,10 @@ reserved or required. Read a short approval with the question that
 prompted it. Even an exact quotation can make the agent's choice
 look like a lasting requirement.
 
+For each place where the result or a message says that the owner agreed or decided, ask what they had been told by
+then. An approval covers nothing they did not know. A design may not rest on it at all. It needs
+[a reason of its own](../methods/record.md#what-did-the-owner-contribute-to-this-choice).
+
 Check the other direction too. Could someone following the record
 treat an explicit requirement as a preference, or miss a condition
 the owner attached to agreement? Show what the exchange establishes,
