@@ -8,6 +8,10 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+use support::apart_from_the_callers_git;
+
+mod support;
+
 /// A directory with the checker's manifest, by which the tool recognises a project. Its `bin` holds
 /// `path@xtask@src/bin/fake_cargo.rs` under the name `cargo`.
 fn fake_project(name: &str) -> tempfile::TempDir {
@@ -30,7 +34,7 @@ fn fake_project(name: &str) -> tempfile::TempDir {
 }
 
 fn xtask_in(project: &Path, fail_on: &str) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_xtask"));
+    let mut command = apart_from_the_callers_git(env!("CARGO_BIN_EXE_xtask"));
     let inherited = std::env::var_os("PATH").expect("PATH is set");
     let path = std::env::join_paths(
         std::iter::once(project.join("bin")).chain(std::env::split_paths(&inherited)),
@@ -46,13 +50,23 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
         // CI runs this suite in GitHub Actions, where the gates print more.
         .env_remove("GITHUB_ACTIONS")
         .env_remove("CARGO_TERM_COLOR")
-        // In a hook they name the caller's repository. Cargo's runner removes them on Linux and
-        // macOS alone, per `design@knowledge-architect@tests-apart-from-the-callers-git`.
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_INDEX_FILE")
-        .env_remove("GIT_WORK_TREE")
         .stdin(Stdio::null());
     command
+}
+
+/// What a Git command in `project` prints.
+fn git(project: &Path, args: &[&str]) -> String {
+    let out = apart_from_the_callers_git("git")
+        .args(args)
+        .current_dir(project)
+        .output()
+        .expect("git runs");
+    assert!(
+        out.status.success(),
+        "git {args:?}: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
 /// Makes the project a Git repository with a base commit and one commit of a branch on it. With
@@ -61,22 +75,7 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
 ///
 /// A run leaves the tree clean, since the base ignores what a run writes and the fake cargo.
 fn with_history(project: &Path, origin_at: &str) {
-    let git = |args: &[&str]| {
-        let out = Command::new("git")
-            .args(args)
-            .env_remove("GIT_DIR")
-            .env_remove("GIT_INDEX_FILE")
-            .env_remove("GIT_WORK_TREE")
-            .current_dir(project)
-            .output()
-            .expect("git runs");
-        assert!(
-            out.status.success(),
-            "git {args:?}: {}",
-            String::from_utf8_lossy(&out.stderr)
-        );
-        String::from_utf8_lossy(&out.stdout).trim().to_string()
-    };
+    let git = |args: &[&str]| git(project, args);
     git(&["init", "-q"]);
     // A contributor's own settings could change the outcome. With `core.ignoreStat` the gate
     // `clean` would take every entry for a hidden one.
@@ -447,15 +446,7 @@ fn merge_ready_fails_a_tree_that_holds_what_head_does_not() {
         with_history(project, "base");
         std::fs::write(project.join(prepare), "changed\n").expect("a change");
         if case == "hidden" {
-            let out = Command::new("git")
-                .args(["update-index", "--assume-unchanged", prepare])
-                .env_remove("GIT_DIR")
-                .env_remove("GIT_INDEX_FILE")
-                .env_remove("GIT_WORK_TREE")
-                .current_dir(project)
-                .output()
-                .expect("git runs");
-            assert!(out.status.success());
+            git(project, &["update-index", "--assume-unchanged", prepare]);
         }
         let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
         assert!(!status.success(), "{case}: {stdout}");
@@ -501,15 +492,7 @@ fn clean_names_the_rule_for_the_run_s_own_logs() {
     let project = scratch.path();
     with_history(project, "base");
     std::fs::write(project.join(".gitignore"), "bin/\nstdout.txt\n").expect("the ignore file");
-    let commit = Command::new("git")
-        .args(["commit", "-q", "-am", "target/ not ignored"])
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_INDEX_FILE")
-        .env_remove("GIT_WORK_TREE")
-        .current_dir(project)
-        .output()
-        .expect("git runs");
-    assert!(commit.status.success());
+    git(project, &["commit", "-q", "-am", "target/ not ignored"]);
     let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
     assert!(!status.success(), "{stdout}");
     assert!(stdout.contains("  target/gates/"), "{stdout}");

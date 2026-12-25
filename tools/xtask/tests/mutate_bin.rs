@@ -6,7 +6,11 @@
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 use std::path::Path;
-use std::process::{Command, Output};
+use std::process::Output;
+
+use support::apart_from_the_callers_git;
+
+mod support;
 
 /// A Git repository with the checker's manifest, by which xtask recognises a project, and one file
 /// to mutate.
@@ -16,11 +20,8 @@ fn scratch_project(name: &str) -> tempfile::TempDir {
     let dir = scratch.path();
     std::fs::write(dir.join("knowledge-architect.toml"), "").expect("the root marker");
     std::fs::write(dir.join("f.txt"), "one\nSITE\nthree\n").expect("the target");
-    let init = Command::new("git")
+    let init = apart_from_the_callers_git("git")
         .args(["init", "-q", "."])
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_INDEX_FILE")
-        .env_remove("GIT_WORK_TREE")
         .current_dir(dir)
         .status()
         .expect("git init runs");
@@ -29,14 +30,9 @@ fn scratch_project(name: &str) -> tempfile::TempDir {
 }
 
 fn xtask(project: &Path, args: &[&str]) -> (Output, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_xtask"))
+    let out = apart_from_the_callers_git(env!("CARGO_BIN_EXE_xtask"))
         .arg("mutate")
         .args(args)
-        // In a hook they name the caller's repository. Cargo's runner removes them on Linux and
-        // macOS alone.
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_INDEX_FILE")
-        .env_remove("GIT_WORK_TREE")
         .current_dir(project)
         .output()
         .expect("the xtask binary runs");

@@ -3,7 +3,10 @@
 //! checks out CRLF by default. See `design@knowledge-architect@line-endings-of-this-repository`.
 
 use std::path::Path;
-use std::process::Command;
+
+use support::apart_from_the_callers_git;
+
+mod support;
 
 // Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
 // This package has no library that would.
@@ -11,18 +14,13 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 /// What a Git command in `repo` prints with this value of `core.autocrlf`.
 fn git(repo: &Path, autocrlf: &str, args: &[&str]) -> Vec<u8> {
-    let out = Command::new("git")
+    let out = apart_from_the_callers_git("git")
         .args(["-c", &format!("core.autocrlf={autocrlf}")])
         // The machine's own settings must not decide. With `core.safecrlf=true` Git refuses to add
         // the files with CRLF.
         .args(["-c", "core.safecrlf=false", "-c", "core.eol=native"])
         .args(["-c", "core.excludesFile=/dev/null"])
         .args(args)
-        // In a hook they name the caller's repository, whose index `add -A` would replace. Cargo's
-        // runner removes them on Linux and macOS alone.
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_INDEX_FILE")
-        .env_remove("GIT_WORK_TREE")
         .current_dir(repo)
         .output()
         .expect("git runs");
