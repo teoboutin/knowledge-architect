@@ -4,6 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::{FindError, Manifest};
+use knowledge_architect_transcript::Project;
 
 /// The project the working directory belongs to: the nearest directory at or above it that holds a
 /// manifest.
@@ -46,6 +47,25 @@ pub(super) fn history_without_manifest(dir: &Path, found: &Result<PathBuf, FindE
         Err(FindError::Unreadable(_)) => false,
         Ok(root) => !work_tree_top(dir, "history").is_ok_and(|top| holds(&top, root)),
     }
+}
+
+/// What `transcript` takes for the project where no manifest speaks for `dir`, given what
+/// [`nearest`] found. `None` where one does, or where the search for it failed. The command then
+/// goes the way of every other. A manifest around another work tree does not speak for it.
+pub(super) fn transcript_project_without_manifest(
+    dir: &Path,
+    found: &Result<PathBuf, FindError>,
+) -> Result<Option<Project>, String> {
+    if matches!(found, Err(FindError::Unreadable(_))) {
+        return Ok(None);
+    }
+    Ok(match (found, top_level(dir)?) {
+        (Ok(root), Some(top)) if holds(&top, root) => None,
+        // A project outside Git, or a `.git` directory, which `refuse_an_enclosing_project` judges.
+        (Ok(_), None) => None,
+        (_, Some(top)) => Some(Project::WorkTree(top)),
+        (Err(_), None) => Some(Project::Directory(dir.to_path_buf())),
+    })
 }
 
 /// How near a project has to be to the directory of the caller for a command to act on it.
@@ -122,7 +142,8 @@ pub(super) fn working_directory() -> Result<PathBuf, String> {
     std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))
 }
 
-fn top_level(dir: &Path) -> Result<Option<PathBuf>, String> {
+/// `None` outside every Git work tree.
+pub(super) fn top_level(dir: &Path) -> Result<Option<PathBuf>, String> {
     knowledge_architect_git::top_level(dir)
         .map_err(|e| format!("cannot read the top level of the git work tree: {e}"))
 }

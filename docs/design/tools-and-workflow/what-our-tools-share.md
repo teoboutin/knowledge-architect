@@ -97,6 +97,7 @@ there. The search for a manifest goes upwards and finds the real project.
 | `cargo x gates` | The one whose Cargo configuration defines `cargo x`. In a repository inside it, the gates run on the outer project. |
 | `worktree` | The same, except that any work tree of the repository will do. A trial had deleted the reports of the real project, per `design@worktree-pool@the-pool-is-the-repository-s-own`. |
 | `history` | The repository of the current directory. It uses a manifest only if that lies inside. |
+| `transcript` | The one of its manifest, like most commands. In a Git work tree that has none, the repository, and outside Git the current directory. |
 | `klarch mutate` | The nearest project inside the current work tree, or else the work tree. It needs no manifest. |
 
 Until December 2026 `check --fix` and others changed the outer project in that situation. Whoever typed the command meant the

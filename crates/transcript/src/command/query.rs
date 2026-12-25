@@ -3,10 +3,20 @@
 use super::*;
 
 /// The project's directories, which are `root`, the main checkout and every worktree that Git
-/// confirms. Another project can stand at the path of an old one.
+/// confirms. Another project can stand at the path of an old one. Outside Git it is `root` alone.
 pub(super) fn project_roots(root: &Path) -> Result<Vec<PathBuf>, String> {
-    let repo = knowledge_architect_git::registered_worktrees(root)
-        .map_err(|_| "cannot verify project worktrees")?;
+    // Git's own reason can hold a path, and `show --redact` cannot redact yet.
+    let unverified = |_| {
+        "cannot verify project worktrees. This happens in a submodule, with a bare repository and \
+         while GIT_INDEX_FILE is set. `--all-projects` needs them only with `--redact`"
+    };
+    if knowledge_architect_git::top_level(root)
+        .map_err(unverified)?
+        .is_none()
+    {
+        return Ok(vec![root.to_path_buf()]);
+    }
+    let repo = knowledge_architect_git::registered_worktrees(root).map_err(unverified)?;
     let mut roots = vec![root.to_path_buf(), repo.principal];
     for registration in repo.linked {
         if !registration.prunable && registration.verify(&repo.common).is_ok() {

@@ -31,6 +31,11 @@ Versions with no category and no class: 0.1.0.
   you quote a decision. `--role owner` still finds both, and `--json` has the note as `owner_note`.
 - New features, patch: `transcript show` puts `> ` before a line inside a message that looks like the heading of an entry, and
   counts these lines at the end. When an agent quoted an earlier output, the lines after it could be taken for the owner's words.
+- New features, minor: `transcript` runs without a knowledge-architect.toml. In a Git repository it reads the sessions of the
+  repository and its worktrees, and outside Git those of the current directory and below. `list` and `search` then
+  begin with a line that names the directory. Before, it stopped with "no knowledge-architect.toml at or above". In a repository
+  inside a project, such as a trial, it now reads the sessions of that repository, where it refused. A project with a manifest and no Git
+  repository works too.
 - New features, patch: `transcript` reads an agent that Claude Code stored in two files as one agent. `transcript show` and
   `transcript search --session` refused its short name, or read only one of the files under its whole identifier.
   `transcript search --subagents` printed its lines twice, and `transcript list` counted it twice.

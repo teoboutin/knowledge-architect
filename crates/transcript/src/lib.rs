@@ -12,8 +12,8 @@
 //!
 //! The sessions of Claude Code are read under `CLAUDE_CONFIG_DIR`, or under `.claude` of `HOME`
 //! where that is unset or empty, and those of Codex under `CODEX_HOME` or `~/.codex`.
-//! [`ShowOptions::redact`] says what `show --redact` reads besides. The project includes every
-//! worktree that Git confirms.
+//! [`ShowOptions::redact`] says what `show --redact` reads besides. A project in a Git
+//! repository includes every worktree that Git confirms.
 //!
 //! A program that declares these arguments can call [`check_since`] and [`check_pattern`] while it
 //! parses them.
@@ -22,10 +22,10 @@
 //! offers the command, and its library depends on this one, as the example calls it.
 //!
 //! ```no_run
-//! use knowledge_architect_transcript::{transcript, ListOptions, TranscriptVerb};
+//! use knowledge_architect_transcript::{transcript, ListOptions, Project, TranscriptVerb};
 //!
-//! let root = std::path::Path::new(".");
-//! let code = transcript(root, &TranscriptVerb::List(ListOptions::default()))?;
+//! let project = Project::WorkTree(".".into());
+//! let code = transcript(&project, &TranscriptVerb::List(ListOptions::default()))?;
 //! # let _ = code;
 //! # Ok::<(), String>(())
 //! ```
@@ -51,8 +51,8 @@ mod reader;
 mod redact;
 
 pub use command::{
-    check_pattern, check_since, transcript, ListOptions, SearchOptions, ShowFrom, ShowOptions,
-    ShowTo, TranscriptVerb, ROLES,
+    check_pattern, check_since, transcript, ListOptions, Project, SearchOptions, ShowFrom,
+    ShowOptions, ShowTo, TranscriptVerb, ROLES,
 };
 
 /// The directory this crate was built from.

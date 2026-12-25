@@ -1,8 +1,8 @@
 //! What happens before a command runs: finding the project, and refusing a wrong build or version. See
 //! `design@cli@the-commands-are-a-library-module`.
 use super::project::{
-    history_without_manifest, mutation_root, nearest, refuse_an_enclosing_project, work_tree_top,
-    working_directory, Reach,
+    history_without_manifest, mutation_root, nearest, refuse_an_enclosing_project,
+    transcript_project_without_manifest, work_tree_top, working_directory, Reach,
 };
 use super::*;
 use knowledge_architect_model::declared::Pin;
@@ -92,6 +92,10 @@ impl<'a> Embedding<'a> {
                 // generated, so a rewrite regenerates none and any conflict stops it.
                 return knowledge_architect_history::run(&top, &args.verb.typed()?, None, None);
             }
+            Command::Transcript(args) => match transcript_project_without_manifest(dir, &found)? {
+                Some(project) => return read_transcripts(&project, args),
+                None => Command::Transcript(args),
+            },
             other => other,
         };
         let root = found.map_err(|e| e.to_string())?;

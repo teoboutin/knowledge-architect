@@ -240,6 +240,83 @@ fn transcript_a_linked_worktree_reads_the_sessions_of_its_main_checkout() {
     assert!(!stdout.contains("99999999 "), "another project:\n{stdout}");
 }
 
+/// The command needs no manifest, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
+/// In a plain repository a linked worktree finds the sessions of the main checkout. A repository inside
+/// a project is a project of its own. Outside Git, the current directory is one. The header names the
+/// directory, since an empty answer from the wrong place looks like an answer.
+#[test]
+fn transcript_without_a_manifest_reads_the_repository_or_the_directory() {
+    let (sandbox, config) = transcript_case("places", "no-manifest");
+    let list = |dir: &Path, more: &[&str]| {
+        let args = [&["transcript", "list"], more].concat();
+        run_with_env(dir, &args, &[("CLAUDE_CONFIG_DIR", &config)])
+    };
+
+    let trial = sandbox.path("trial");
+    std::fs::create_dir(&trial).expect("a directory");
+    sandbox.git(&["init", "-q", "trial"]);
+    let (stdout, stderr, code) = list(&trial, &[]);
+    assert_eq!(code, 1, "{stdout}{stderr}");
+    assert!(!stdout.contains("88888888 "), "{stdout}");
+    assert!(
+        stdout.starts_with("# project: ") && stdout.contains("trial (a Git repository"),
+        "{stdout}"
+    );
+    let (stdout, _, _) = list(&trial, &["--all-projects"]);
+    assert!(stdout.contains("88888888 "), "{stdout}");
+    assert!(!stdout.contains("# project"), "{stdout}");
+    std::fs::remove_dir_all(&trial).expect("the trial goes");
+
+    let manifest = sandbox.path("knowledge-architect.toml");
+    let declared = std::fs::read(&manifest).expect("the manifest");
+    std::fs::remove_file(&manifest).expect("the manifest goes");
+    sandbox.git(&["add", "-A"]);
+    sandbox.git(&["commit", "-q", "-m", "no project of ours"]);
+    let worktree = sandbox.outside("linked");
+    let linked = worktree.to_str().expect("a UTF-8 path");
+    sandbox.git(&["worktree", "add", "-q", "--detach", linked]);
+    for dir in [&sandbox.dir, &worktree] {
+        let (stdout, stderr, code) = list(dir, &[]);
+        assert_eq!(code, 0, "{stdout}{stderr}");
+        assert!(stdout.contains("88888888 "), "{stdout}");
+        assert!(!stdout.contains("99999999 "), "{stdout}");
+    }
+    let (stdout, _, _) = list(&sandbox.dir, &["--json"]);
+    let first: serde_json::Value =
+        serde_json::from_str(stdout.lines().next().expect("a header")).expect("an object");
+    assert_eq!(first["found_by"], "git", "{stdout}");
+
+    std::fs::remove_dir_all(sandbox.path(".git")).expect("the repository goes");
+    // The session names its branch, although no worktree can be looked up here.
+    let (stdout, stderr, code) = list(&sandbox.dir, &["--branch", "main"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.contains("in no Git work tree"), "{stdout}");
+    assert!(stdout.contains("88888888 "), "{stdout}");
+    assert!(!stdout.contains("99999999 "), "{stdout}");
+    let (stdout, stderr, code) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "show", "zzzzzzzz", "--redact"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert_eq!(code, 1, "{stdout}{stderr}");
+    assert!(stdout.starts_with("# project: <project> ("), "{stdout}");
+    let (stdout, _, _) = run_with_env(
+        &sandbox.dir,
+        &["transcript", "search", "zzzzzzzz"],
+        &[("CLAUDE_CONFIG_DIR", &config)],
+    );
+    assert!(stdout.starts_with("# project: "), "{stdout}");
+
+    // With a manifest and no Git, a subdirectory still belongs to the project around it.
+    std::fs::write(&manifest, declared).expect("the manifest returns");
+    let below = sandbox.path("below");
+    std::fs::create_dir(&below).expect("a directory");
+    let (stdout, stderr, code) = list(&below, &[]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.contains("88888888 "), "{stdout}");
+    assert!(!stdout.contains("# project"), "{stdout}");
+}
+
 /// A subdirectory gives the sessions of the whole project.
 #[test]
 fn transcript_from_a_subdirectory_reads_the_sessions_of_the_project() {
