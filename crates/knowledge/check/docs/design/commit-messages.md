@@ -72,6 +72,14 @@ The allowance covers one step. A later commit that mentions the closed issue is
 reported, because a reader at that point would no longer find it. Describe the issue
 in words there.
 
+A branch meets the same finding when main closed or renamed the entry first. Its
+message was right when written, and after the rebase neither tree has the entry. This
+happened on three branches in December 2026. Say in words what the entry was, and cite
+what replaced it if something did. Citing the successor alone would claim that
+the older commit had it in view. The finding could name the commit that removed the
+entry. `commits` would have to read history before the branch for that, which
+`design@knowledge-architect@no-history-beyond-the-branch` rules out.
+
 Advice about how to write a reference works the other way around. A message can name
 a deleted file by a bare path. The path means something in the parent, so the writer
 is asked to use the full form. If either tree gives the words a meaning, the advice
