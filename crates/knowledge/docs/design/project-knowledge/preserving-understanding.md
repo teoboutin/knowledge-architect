@@ -100,6 +100,25 @@ rules could produce arguments nobody had. If bloat returns, look first at what
 the methods teach before limiting what may be written. The owner has since described how it feeds itself. A
 recorded detail looks important because somebody recorded it. See `habit@agents@magnifies-the-incidental`.
 
+### We ask for more documentation from writers who already write too much
+
+The owner calls this a key observation about the project. A good part of it "is trying to push agents to write more documentation, of higher
+quality, while at the same time acknowledging and coping with the fact that agents often write documentation that is not relevant or
+useful, and tend to write excessive quantities of it". They find that "balancing these two aspects is very hard, and we can accept a few failures and
+occasional lapses. Nothing can ever be perfect."
+
+Both failures showed here on 25 December 2026. A pass over the comments of our code took them from about 238,000 to 168,000 words. Another pass, meant to remove approvals that stood in for reasons, removed about a dozen real instructions
+and permissions of the owner.
+
+We draw the following from it, and nobody has tested it.
+
+- An instruction against one failure can feed the other. "Record more" brings statements nobody needs. "Leave out what is not
+  needed" loses reasons. Before changing such an instruction, ask what it does on the other side.
+- One failure is no reason to change a method. Repeated failures on the same side are, and so is a single one that does serious damage.
+- The two do not cost the same. Someone can remove a useless statement later, though every reader pays for it until then. What only
+  the owner could tell may be gone once the conversation is. So record that first, with the reach they gave it. This says nothing against
+  recording what an agent found itself. That another could find it again is a poor test, as explained above.
+
 ### Correcting a stale statement can keep one that teaches nothing
 
 The owner observed that agents who meet an outdated statement tend to update

@@ -11,7 +11,8 @@ question for a reviewer or a tool that agents use. Ask what each habit
 would do with the new version.
 
 An entry describes a habit. It requires nothing, and it does not call for a
-rule of its own. Often a clearer text, a tool or an independent reader
+rule of its own. A correction in one direction can bring the opposite failure, as `design@knowledge@preserving-understanding` discusses for
+writing too much and too little. Often a clearer text, a tool or an independent reader
 does more. When an instruction exists because of a habit, cite the habit
 beside it in the source. `cargo klarch show` on the entry then lists what
 would be lost by dropping it. That list is only as complete as those comments, so search the handbook too.
