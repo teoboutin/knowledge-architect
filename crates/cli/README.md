@@ -804,7 +804,7 @@ A rewrite needs a branch checked out. The commands look at the commits it adds, 
 | `move-commits` | Moves commits after another one with `--after`, or the whole branch onto a new base with `--onto` |
 | `squash-scattered` | Gathers the named commits into one, or folds each `fixup!`, `amend!` and `squash!` commit into its target with `--fixups` |
 | `backups` | Lists the backups that the first three leave, and drops them |
-| `list-large-paths` | Lists each large file the branch adds, `alive` if HEAD still has it at that path and `dead` if not. The default is 512 KiB, and `--min-bytes` takes `K`, `M` or `G`. |
+| `list-large-paths` | Lists each large file the branch adds, `alive` if HEAD still has it at that path and `dead` if not. The default is 512 KiB, and `--min-bytes` takes `K`, `M` or `G`. A file that a merged branch added and deleted again is not listed, although the history holds it. |
 
 ### Read the plan, then add `--apply`
 
