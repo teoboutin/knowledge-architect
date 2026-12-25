@@ -1,5 +1,6 @@
-//! `klarch transcript`, run as a caller runs it, over stored sessions written for these tests, per
-//! `design@transcript@transcript-command-reads-any-project`.
+//! What `klarch transcript` answers over stored sessions written for these tests, per
+//! `design@transcript@transcript-command-reads-any-project`. The tests in
+//! `path@testing@tests/transcript/program.rs` start the program, and the others call the library.
 
 #[path = "transcript/bounds.rs"]
 mod bounds;
@@ -9,13 +10,13 @@ mod mapping;
 mod support;
 mod transcript_fixtures;
 
+use knowledge_architect_transcript::Environment;
 use links::link_dir;
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use support::{klarch, project, run_with_env, Sandbox};
+use support::{project, Sandbox};
 use transcript_fixtures::{
-    copy_rendered, harness_root, json_path, printed_lines, transcript, transcript_case,
-    transcript_dir,
+    copy_rendered, harness_root, json_path, printed_lines, stores, transcript, transcript_case,
+    transcript_dir, transcript_in,
 };
 
 /// A path under the transcripts' directory as `transcript` prints it, which is as the system writes it.
@@ -25,8 +26,8 @@ fn in_transcripts(rel: &str) -> String {
 
 // The cases under `path@testing@tests/transcripts/` are laid out as Claude Code stores its
 // sessions, with `{{root}}` in the `cwd` fields. A run gets a copy of the mock `core`, whose root
-// replaces `{{root}}`, and the case as its `CLAUDE_CONFIG_DIR`. `run_with_env` also hides the Codex
-// sessions of the machine, which a test that starts the program itself would read.
+// replaces `{{root}}`, and the case as its `CLAUDE_CONFIG_DIR`. `stores` and `run_with_env` also hide
+// the Codex sessions of the machine, which a test that starts the program itself would read.
 
 #[path = "transcript/classification.rs"]
 mod classification;
@@ -36,6 +37,8 @@ mod codex;
 mod discovery;
 #[path = "transcript/output.rs"]
 mod output;
+#[path = "transcript/program.rs"]
+mod program;
 
 /// The session of the case `gaps` that holds the cut texts, by its whole `sessionId`. Another
 /// session of the case has the same first eight characters.

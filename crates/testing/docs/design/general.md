@@ -86,7 +86,7 @@ On 14 December 2026 the owner called the present state "a significant architectu
 a run that prints nothing, the program would be "a shim around those functions". We could then trust it, or "just do a few smoke tests" of it. They expected
 this to "save a bit of test time already". Starting processes takes much of the time on Windows.
 
-On 24 December they agreed to make it the direction for most tests, with a few that start the program, and to carry it out after the release. The commands of the checker, of `query` and of the worktree pool already return what they found, so a new test can call
+On 24 December they agreed to make it the direction for most tests, with a few that start the program, and to carry it out after the release. The commands of the checker, of `query`, of the worktree pool and of `transcript` already return what they found, so a new test can call
 the library. The other commands still print, and what goes to stdout cannot be read from inside the test.
 `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary` has the figures and what is in the way.
 
@@ -99,6 +99,11 @@ working directory of the process, so a test has to give an absolute path.
 
 A command that refuses returns its reason as a text, and `refusal_in` in `path@testing@tests/support/mod.rs` hands that to a test. A test that also has to see
 that nothing was printed still starts the program, unless the command is one that prints nothing itself.
+
+The tests of `transcript` give the words of a command line to `transcript_in` in `path@testing@tests/transcript_fixtures/mod.rs` and compare the text
+that the program would print. One test runs a dozen of these command lines in the program as well and compares the two. That kept the
+assertions as they were, since how these tests could be simplified is still to be discussed with the owner, per
+`issue@testing@our-tests-are-slow-on-windows`.
 
 ### A few tests will still need the program
 

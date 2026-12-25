@@ -1,22 +1,25 @@
-//! `klarch transcript show --redact`, run as a caller runs it, over transcripts that each test
-//! writes, per `design@transcript@show-redacts-private-data`.
+//! What `klarch transcript show --redact` prints over transcripts that each test writes, per
+//! `design@transcript@show-redacts-private-data`. `Redacting::program` starts the program, and the
+//! other tests call the library.
 
 mod links;
 mod support;
 mod transcript_fixtures;
 
+use knowledge_architect_transcript::Environment;
 use links::{link_dir, link_file};
 use std::path::{Path, PathBuf};
-use std::process::Command;
-use support::{klarch, run_with_env, Sandbox};
-use transcript_fixtures::{harness_root, printed_lines, transcript, transcript_dir};
+use support::{run_with_env, Sandbox};
+use transcript_fixtures::{
+    harness_root, printed_lines, stores, transcript, transcript_dir, transcript_in,
+};
 
-// `Redacting::show` gives the program a home, a configuration directory and a user name of the
-// test's own. A test that runs `--redact` in another way has to set `HOME`, `USERPROFILE`,
-// `XDG_CONFIG_HOME` and `APPDATA` too, or it reads the home and the redact.toml of the machine. The
-// hostname is always the machine's.
+// `Redacting` gives a home, a configuration directory and a user name of the test's own. A test that
+// starts the program another way with `--redact` has to set `HOME`, `USERPROFILE`, `XDG_CONFIG_HOME`
+// and `APPDATA`, or it reads the home and the redact.toml of the machine. The hostname is always the
+// machine's.
 
-/// The user name that `Redacting::show` gives.
+/// The user name that `Redacting` gives.
 const REDACT_USER: &str = "klarchuser";
 
 /// The session that `Redacting::session` writes and `Redacting::show` opens.
@@ -125,21 +128,37 @@ impl Redacting {
 
     /// One `transcript show` with `args`, the handle first, from `dir`.
     fn show_handle_in(&self, dir: &Path, args: &[&str]) -> (String, String, i32) {
-        let mut all = vec!["transcript", "show"];
-        all.extend_from_slice(args);
-        run_with_env(
-            dir,
-            &all,
-            &[
-                ("CLAUDE_CONFIG_DIR", &self.config),
-                ("HOME", &self.home),
-                ("USERPROFILE", &self.home),
-                ("XDG_CONFIG_HOME", &self.xdg),
-                ("APPDATA", &self.appdata),
-                ("USER", Path::new(REDACT_USER)),
-                ("USERNAME", Path::new(REDACT_USER)),
-            ],
-        )
+        let args = [&["show"], args].concat();
+        transcript_in(dir, &self.environment(), &args)
+    }
+
+    /// What the program prints with `args`, the handle first, and with the variables of `more` set
+    /// besides those of [`Self::environment`].
+    fn program(&self, args: &[&str], more: &[(&str, &Path)]) -> (String, String, i32) {
+        let user = Path::new(REDACT_USER);
+        let own: [(&str, &Path); 7] = [
+            ("CLAUDE_CONFIG_DIR", &self.config),
+            ("HOME", &self.home),
+            ("USERPROFILE", &self.home),
+            ("XDG_CONFIG_HOME", &self.xdg),
+            ("APPDATA", &self.appdata),
+            ("USER", user),
+            ("USERNAME", user),
+        ];
+        let args = [&["transcript", "show"], args].concat();
+        run_with_env(&self.sandbox.dir, &args, &[&own, more].concat())
+    }
+
+    fn environment(&self) -> Environment {
+        Environment {
+            home: Some((&self.home).into()),
+            userprofile: Some((&self.home).into()),
+            xdg_config_home: Some((&self.xdg).into()),
+            appdata: Some((&self.appdata).into()),
+            user: Some(REDACT_USER.into()),
+            username: Some(REDACT_USER.into()),
+            ..stores(&self.config)
+        }
     }
 
     fn show(&self, args: &[&str]) -> (String, String, i32) {
@@ -196,7 +215,9 @@ fn transcript_redact_prints_each_row_s_placeholder_and_counts_it() {
         ],
     );
     r.redact_toml("terms = [\"klarch-term\"]\n");
-    let (stdout, stderr, code) = r.show(&["--redact"]);
+    let printed = r.program(&["d0d0d0d0", "--redact"], &[]);
+    assert_eq!(printed, r.show(&["--redact"]));
+    let (stdout, stderr, code) = printed;
     assert_eq!(code, 0, "{stdout}{stderr}");
     for expected in [
         "root <project>/src/a.rs",
@@ -381,30 +402,14 @@ fn transcript_redact_refuses_what_it_cannot_read_before_any_output() {
     }
     std::fs::remove_dir_all(r.xdg.join("knowledge-architect")).expect("the file's directory");
     std::fs::remove_dir_all(r.appdata.join("knowledge-architect")).expect("the file's directory");
-    let run = |home: Option<&Path>| {
-        let mut command = Command::new(klarch());
-        command
-            .args(["transcript", "show", "d0d0d0d0", "--redact"])
-            .current_dir(&r.sandbox.dir)
-            .env("CLAUDE_CONFIG_DIR", &r.config)
-            .env("XDG_CONFIG_HOME", &r.xdg)
-            .env("APPDATA", &r.appdata)
-            .env("USER", REDACT_USER)
-            .env("USERNAME", REDACT_USER)
-            .env_remove("USERPROFILE");
-        match home {
-            Some(home) => command.env("HOME", home),
-            None => command.env_remove("HOME"),
+    for home in [None, Some("".into())] {
+        let environment = Environment {
+            home: home.clone(),
+            userprofile: None,
+            ..r.environment()
         };
-        let out = command.output().expect("the binary runs");
-        (
-            String::from_utf8_lossy(&out.stdout).into_owned(),
-            String::from_utf8_lossy(&out.stderr).into_owned(),
-            out.status.code().unwrap_or(-1),
-        )
-    };
-    for home in [None, Some(Path::new(""))] {
-        let (stdout, stderr, code) = run(home);
+        let args = ["show", "d0d0d0d0", "--redact"];
+        let (stdout, stderr, code) = transcript_in(&r.sandbox.dir, &environment, &args);
         assert_eq!(code, 2, "{home:?}: {stdout}{stderr}");
         assert!(stdout.is_empty(), "{home:?}: {stdout}");
         assert!(
@@ -734,8 +739,6 @@ fn codex_linked_redaction() {
     r.redact_toml("terms = ['private-marker']");
     for json in [true, false] {
         let mut args = vec![
-            "transcript",
-            "show",
             "codex:codex-example",
             "--from",
             "start private-marker",
@@ -745,19 +748,17 @@ fn codex_linked_redaction() {
         if json {
             args.push("--json");
         }
-        let (out, err, code) = run_with_env(
-            &r.sandbox.dir,
-            &args,
-            &[
-                ("TMPDIR", &alias),
-                ("CODEX_HOME", &r.config),
-                ("CLAUDE_CONFIG_DIR", &r.config),
-                ("HOME", &r.home),
-                ("USERPROFILE", &r.home),
-                ("XDG_CONFIG_HOME", &r.xdg),
-                ("APPDATA", &r.appdata),
-            ],
-        );
+        let environment = Environment {
+            tmpdir: Some((&alias).into()),
+            codex_home: Some((&r.config).into()),
+            ..r.environment()
+        };
+        // Without the variables the program would find another store and miss the second name.
+        let printed = r.program(&args, &[("TMPDIR", &alias), ("CODEX_HOME", &r.config)]);
+        let args = [&["show"], &args[..]].concat();
+        let answer = transcript_in(&r.sandbox.dir, &environment, &args);
+        assert_eq!(printed, answer);
+        let (out, err, code) = answer;
         assert_eq!(code, 0, "{out}{err}");
         for forbidden in ["private-marker", "separate-linked-checkout"] {
             assert!(

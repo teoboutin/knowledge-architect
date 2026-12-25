@@ -36,52 +36,6 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
     assert!(rows[0].starts_with("bbbbbbbb#2 "), "{stdout}");
 }
 
-/// `--branch` finds a session that moved by `cd` into the feature worktree of the branch, although
-/// its lines name `main` or `HEAD` as the branch. The worktree may be gone. One whose name only
-/// begins alike does not count. While `GIT_INDEX_FILE` is set, our Git library refuses to look for
-/// worktrees. The command then fails and prints no partial answer. See
-/// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
-#[test]
-fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktree() {
-    let (sandbox, config) = transcript_case("worktree", "worktree-branch");
-    let run = |args: &[&str]| {
-        let mut all = vec!["transcript"];
-        all.extend_from_slice(args);
-        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
-    };
-
-    let (stdout, stderr, code) = run(&["list", "--branch", "feat/x"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
-    assert_eq!(rows.len(), 1, "{stdout}");
-    assert!(rows[0].starts_with("aaaaaaaa "), "{stdout}");
-
-    let (stdout, stderr, code) = run(&["search", "--branch", "feat/x", "the work of"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.contains("the work of feat/x"), "{stdout}");
-    assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
-
-    // The harness can write HEAD as the branch even though no feature can be named HEAD.
-    let (stdout, stderr, code) = run(&["list", "--branch", "HEAD"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert_eq!(stdout.lines().filter(|l| !l.starts_with('#')).count(), 2);
-
-    let index = sandbox.path(".git/index");
-    for args in [
-        &["transcript", "list", "--branch", "feat/x"][..],
-        &["transcript", "search", "--branch", "feat/x", "the work of"][..],
-    ] {
-        let (stdout, stderr, code) = run_with_env(
-            &sandbox.dir,
-            args,
-            &[("CLAUDE_CONFIG_DIR", &config), ("GIT_INDEX_FILE", &index)],
-        );
-        assert_eq!(code, 2, "{stdout}{stderr}");
-        assert!(stderr.contains("GIT_INDEX_FILE"), "{stderr}");
-        assert!(stdout.is_empty(), "{stdout}");
-    }
-}
-
 /// A session after `/clear` is listed apart and found by its own first message. The `/clear` is
 /// shown as the owner's command.
 #[test]
@@ -227,118 +181,13 @@ fn transcript_a_linked_worktree_reads_the_sessions_of_its_main_checkout() {
         &config,
         &harness_root(&sandbox),
     );
-    let (stdout, stderr, code) = run_with_env(
-        &worktree,
-        &["transcript", "list"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
+    let (stdout, stderr, code) = transcript_in(&worktree, &stores(&config), &["list"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(
         stdout.contains("88888888 "),
         "a session of the main checkout:\n{stdout}"
     );
     assert!(!stdout.contains("99999999 "), "another project:\n{stdout}");
-}
-
-/// The command needs no manifest, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
-/// In a plain repository a linked worktree finds the sessions of the main checkout. A repository inside
-/// a project is a project of its own. Outside Git, the current directory is one. The header names the
-/// directory, since an empty answer from the wrong place looks like an answer.
-#[test]
-fn transcript_without_a_manifest_reads_the_repository_or_the_directory() {
-    let (sandbox, config) = transcript_case("places", "no-manifest");
-    let list = |dir: &Path, more: &[&str]| {
-        let args = [&["transcript", "list"], more].concat();
-        run_with_env(dir, &args, &[("CLAUDE_CONFIG_DIR", &config)])
-    };
-
-    let trial = sandbox.path("trial");
-    std::fs::create_dir(&trial).expect("a directory");
-    sandbox.git(&["init", "-q", "trial"]);
-    let (stdout, stderr, code) = list(&trial, &[]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(!stdout.contains("88888888 "), "{stdout}");
-    assert!(
-        stdout.starts_with("# project: ") && stdout.contains("trial (a Git repository"),
-        "{stdout}"
-    );
-    let (stdout, _, _) = list(&trial, &["--all-projects"]);
-    assert!(stdout.contains("88888888 "), "{stdout}");
-    assert!(!stdout.contains("# project"), "{stdout}");
-    std::fs::remove_dir_all(&trial).expect("the trial goes");
-
-    let manifest = sandbox.path("knowledge-architect.toml");
-    let declared = std::fs::read(&manifest).expect("the manifest");
-    std::fs::remove_file(&manifest).expect("the manifest goes");
-    sandbox.git(&["add", "-A"]);
-    sandbox.git(&["commit", "-q", "-m", "no project of ours"]);
-    let worktree = sandbox.outside("linked");
-    let linked = worktree.to_str().expect("a UTF-8 path");
-    sandbox.git(&["worktree", "add", "-q", "--detach", linked]);
-    for dir in [&sandbox.dir, &worktree] {
-        let (stdout, stderr, code) = list(dir, &[]);
-        assert_eq!(code, 0, "{stdout}{stderr}");
-        assert!(stdout.contains("88888888 "), "{stdout}");
-        assert!(!stdout.contains("99999999 "), "{stdout}");
-    }
-    let (stdout, _, _) = list(&sandbox.dir, &["--json"]);
-    let first: serde_json::Value =
-        serde_json::from_str(stdout.lines().next().expect("a header")).expect("an object");
-    assert_eq!(first["found_by"], "git", "{stdout}");
-
-    std::fs::remove_dir_all(sandbox.path(".git")).expect("the repository goes");
-    // The session names its branch, although no worktree can be looked up here.
-    let (stdout, stderr, code) = list(&sandbox.dir, &["--branch", "main"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.contains("in no Git work tree"), "{stdout}");
-    assert!(stdout.contains("88888888 "), "{stdout}");
-    assert!(!stdout.contains("99999999 "), "{stdout}");
-    let (stdout, stderr, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "show", "zzzzzzzz", "--redact"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.starts_with("# project: <project> ("), "{stdout}");
-    let (stdout, _, _) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "search", "zzzzzzzz"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
-    assert!(stdout.starts_with("# project: "), "{stdout}");
-
-    // With a manifest and no Git, a subdirectory still belongs to the project around it.
-    std::fs::write(&manifest, declared).expect("the manifest returns");
-    let below = sandbox.path("below");
-    std::fs::create_dir(&below).expect("a directory");
-    let (stdout, stderr, code) = list(&below, &[]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.contains("88888888 "), "{stdout}");
-    assert!(!stdout.contains("# project"), "{stdout}");
-}
-
-/// A subdirectory gives the sessions of the whole project.
-#[test]
-fn transcript_from_a_subdirectory_reads_the_sessions_of_the_project() {
-    let sandbox = Sandbox::new("transcript-subdirectory", "core");
-    let sub = sandbox.path("sub");
-    std::fs::create_dir(&sub).expect("a subdirectory");
-    let config = sandbox.outside("config");
-    copy_rendered(
-        &transcript_dir().join("tests/transcripts/places"),
-        &config,
-        &harness_root(&sandbox),
-    );
-    let (stdout, stderr, code) = run_with_env(
-        &sub,
-        &["transcript", "list"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(
-        stdout.contains("88888888 "),
-        "the project's session:\n{stdout}"
-    );
 }
 
 /// A file whose first chain line has no `cwd` could belong to any project. A run over one project
@@ -404,11 +253,7 @@ fn transcript_a_cwd_through_a_symlink_is_the_project_s() {
         line + "\n",
     )
     .expect("a transcript");
-    let (stdout, stderr, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "list"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
+    let (stdout, stderr, code) = transcript_in(&sandbox.dir, &stores(&config), &["list"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(stdout.contains("5e5e5e5e "), "{stdout}");
 }
@@ -433,11 +278,8 @@ fn transcript_the_walk_passes_over_what_is_no_transcript() {
             ("projects/-p/dir.jsonl/inside.jsonl", &session),
         ],
     );
-    let (stdout, stderr, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "list", "--all-projects"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
+    let args = ["list", "--all-projects"];
+    let (stdout, stderr, code) = transcript_in(&sandbox.dir, &stores(&config), &args);
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(stdout.starts_with("# files read: 1;"), "{stdout}");
     assert!(!stdout.contains("not JSON"), "{stdout}");
@@ -470,48 +312,11 @@ fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
             ),
         ],
     );
-    let (stdout, stderr, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "show", "f1f1f1f1", "--subagents"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
+    let args = ["show", "f1f1f1f1", "--subagents"];
+    let (stdout, stderr, code) = transcript_in(&sandbox.dir, &stores(&config), &args);
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(stdout.contains("# subagent f1f1f1f1/0000000a"), "{stdout}");
     assert!(stdout.contains("the brief of the stray agent"), "{stdout}");
-}
-
-/// An empty `CLAUDE_CONFIG_DIR` or `HOME` counts as unset. If both are empty, the refusal names
-/// both.
-#[test]
-fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
-    let id = "b8b8b8b8-0000-0000-0000-000000000043";
-    let (sandbox, home) = transcript_config(
-        "home",
-        &[(
-            &format!(".claude/projects/-p/{id}.jsonl"),
-            &transcript_line("h1", id, "a session under HOME"),
-        )],
-    );
-    let (stdout, stderr, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "list"],
-        &[("CLAUDE_CONFIG_DIR", Path::new("")), ("HOME", &home)],
-    );
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.contains("b8b8b8b8 "), "{stdout}");
-    let (stdout, stderr, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "list"],
-        &[
-            ("CLAUDE_CONFIG_DIR", Path::new("")),
-            ("HOME", Path::new("")),
-        ],
-    );
-    assert_eq!(code, 2, "{stdout}{stderr}");
-    assert!(
-        stderr.contains("neither CLAUDE_CONFIG_DIR nor HOME is set"),
-        "{stderr}"
-    );
 }
 
 /// `list` links the two parts of a fork only if the file declares a fork and the first new line
@@ -536,12 +341,11 @@ fn fork_continuation() {
     ] {
         let (sandbox, config) = transcript_config(tag, &[("projects/-p/fork.jsonl", &history)]);
         let list = |words: &str, json: bool| {
-            let mut args = vec!["transcript", "list", "--containing", words];
+            let mut args = vec!["list", "--containing", words];
             if json {
                 args.push("--json");
             }
-            let (out, err, code) =
-                run_with_env(&sandbox.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+            let (out, err, code) = transcript_in(&sandbox.dir, &stores(&config), &args);
             assert_eq!(code, 0, "{out}{err}");
             out
         };
@@ -636,8 +440,8 @@ fn a_list_leaves_out_what_the_owner_took_no_part_in() {
         ],
     );
     let list = |more: &[&str]| {
-        let args = [&["transcript", "list"], more].concat();
-        run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]).0
+        let args = [&["list"], more].concat();
+        transcript_in(&project.dir, &stores(&config), &args).0
     };
     let out = list(&[]);
     assert!(
@@ -693,8 +497,8 @@ fn a_list_leads_with_the_session_last_in_use() {
         .collect();
     let (project, config) = transcript_config("last-in-use", &files);
     let list = |more: &[&str]| {
-        let args = [&["transcript", "list"], more].concat();
-        run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]).0
+        let args = [&["list"], more].concat();
+        transcript_in(&project.dir, &stores(&config), &args).0
     };
     let out = list(&[]);
     let rows: Vec<&str> = out.lines().filter(|l| !l.starts_with('#')).collect();
@@ -788,8 +592,8 @@ fn an_unreadable_agent_file_hides_nothing_else() {
     );
     let broken = config.join("projects/-p/one/subagents/agent-broken.jsonl");
     link_dir("nowhere", &broken);
-    let args = ["transcript", "search", "looked for", "--subagents"];
-    let (out, err, code) = run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+    let args = ["search", "looked for", "--subagents"];
+    let (out, err, code) = transcript_in(&project.dir, &stores(&config), &args);
     assert_eq!(code, 0, "{out}{err}");
     assert!(
         out.contains("aaaaaaaa L1 ") && out.contains("bbbbbbbb L1 "),
@@ -837,8 +641,7 @@ fn an_agent_stored_twice_is_one_agent() {
         ],
     );
     let run = |args: &[&str]| {
-        let args = [&["transcript"], args].concat();
-        let (out, err, code) = run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+        let (out, err, code) = transcript_in(&project.dir, &stores(&config), args);
         assert_eq!(code, 0, "{out}{err}");
         // Windows separates the parts of a path by `\`.
         out.replace('\\', "/")
@@ -895,8 +698,7 @@ fn a_session_opens_under_the_handle_that_the_list_gives_it() {
         ],
     );
     let run = |args: &[&str], expected| {
-        let args = [&["transcript"], args].concat();
-        let (out, err, code) = run_with_env(&sandbox.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+        let (out, err, code) = transcript_in(&sandbox.dir, &stores(&config), args);
         assert_eq!(code, expected, "{out}{err}");
         out
     };

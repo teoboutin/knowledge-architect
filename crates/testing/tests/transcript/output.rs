@@ -40,11 +40,8 @@ fn transcript_exit_codes_follow_the_ladder() {
         1
     );
     let sandbox = project("core");
-    let (_, stderr, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "list"],
-        &[("CLAUDE_CONFIG_DIR", Path::new("/nonexistent/klarch-config"))],
-    );
+    let nowhere = stores(Path::new("/nonexistent/klarch-config"));
+    let (_, stderr, code) = transcript_in(&sandbox.dir, &nowhere, &["list"]);
     assert_eq!(code, 2, "{stderr}");
 }
 
@@ -55,15 +52,12 @@ fn transcript_exit_codes_follow_the_ladder() {
 fn transcript_refuses_a_date_or_a_pattern_while_parsing() {
     let sandbox = project("core");
     for args in [
-        &["transcript", "list", "--since", "2026-13-45"][..],
-        &["transcript", "search", "x", "--since", "2026-02-30"],
-        &["transcript", "search", "("],
+        &["list", "--since", "2026-13-45"][..],
+        &["search", "x", "--since", "2026-02-30"],
+        &["search", "("],
     ] {
-        let (stdout, stderr, code) = run_with_env(
-            &sandbox.dir,
-            args,
-            &[("CLAUDE_CONFIG_DIR", Path::new("/nonexistent/klarch-config"))],
-        );
+        let nowhere = stores(Path::new("/nonexistent/klarch-config"));
+        let (stdout, stderr, code) = transcript_in(&sandbox.dir, &nowhere, args);
         assert_eq!(code, 2, "{args:?}: {stdout}{stderr}");
         assert!(
             stderr.starts_with("error: invalid value"),
@@ -339,28 +333,6 @@ fn transcript_search_prints_the_line_a_match_starts_on() {
     assert!(stdout.contains("\"text\":\"body line 3\""), "{stdout}");
 }
 
-/// `transcript` has a copy of its own of the function that writes to stdout. With nobody reading,
-/// it ends with exit 2 and says nothing, per `design@knowledge-architect@output-nobody-reads`.
-#[test]
-fn a_closed_stdout_ends_transcript_with_exit_2() {
-    let (project, config) = transcript_case("kinds", "closed-stdout");
-    let (reader, writer) = std::io::pipe().expect("a pipe");
-    drop(reader);
-    let out = Command::new(klarch())
-        .args(["transcript", "list", "--all-projects"])
-        .current_dir(&project.dir)
-        .env("CLAUDE_CONFIG_DIR", &config)
-        .stdout(writer)
-        .output()
-        .expect("the binary runs");
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
-    assert!(
-        stderr.is_empty(),
-        "the closed pipe is not reported: {stderr}"
-    );
-}
-
 /// An agent that quotes an earlier output writes the heading of an entry inside its message. What
 /// follows would read as the owner's words. The mark is counted, since a saved text then differs
 /// from the original. `--json` keeps the text as it is.
@@ -394,9 +366,8 @@ fn a_quoted_heading_is_marked_and_counted() {
     let path = format!("projects/-p/{id}.jsonl");
     let (sandbox, config) = transcript_config("quoted-heading", &[(&path, &session)]);
     let run = |args: &[&str]| {
-        let mut all = vec!["transcript", "show", "cdcdcdcd"];
-        all.extend_from_slice(args);
-        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)]).0
+        let args = [&["show", "cdcdcdcd"], args].concat();
+        transcript_in(&sandbox.dir, &stores(&config), &args).0
     };
     let stdout = run(&[]);
     let body = &stdout[stdout.find("[L2 ").expect("the agent's line")..];

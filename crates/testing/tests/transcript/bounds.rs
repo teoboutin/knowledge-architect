@@ -129,9 +129,8 @@ fn to_session(tag: &str) -> (Sandbox, PathBuf) {
 /// One `transcript show` of the session of `to_session`, its arguments after the handle.
 fn show_to(tag: &str, args: &[&str]) -> (String, String, i32) {
     let (sandbox, config) = to_session(tag);
-    let mut all = vec!["transcript", "show", "e0e0e0e0"];
-    all.extend_from_slice(args);
-    run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
+    let args = [&["show", "e0e0e0e0"], args].concat();
+    transcript_in(&sandbox.dir, &stores(&config), &args)
 }
 
 /// `--to` folds white space as `--from` does, so a tab in the owner's line matches a space. A line
@@ -165,9 +164,8 @@ fn transcript_show_ends_at_folded_words_and_at_a_queued_line() {
         &[(&format!("projects/-p/{id}.jsonl"), &session)],
     );
     let show = |args: &[&str]| {
-        let mut all = vec!["transcript", "show", "e1e1e1e1"];
-        all.extend_from_slice(args);
-        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
+        let args = [&["show", "e1e1e1e1"], args].concat();
+        transcript_in(&sandbox.dir, &stores(&config), &args)
     };
     let (stdout, stderr, code) = show(&["--to", "end words"]);
     assert_eq!(code, 0, "{stdout}{stderr}");

@@ -17,11 +17,12 @@ release. The reasons and what a few tests still need the program for are in `des
 | A workstation with 32 threads | 2 to 10 s | 24 December 2026, busy |
 
 Most programs our tests start are `git` and not `klarch`, as `issue@testing@our-tests-are-slow-on-windows` shows, so do not expect
-much of that time back from this alone. The other gain is that a test compares values instead of text.
+much of that time back from this alone. When the tests of `transcript` stopped starting `klarch`, on 25 December 2026, its starts there went from 289 to 33 and those of `git` from
+2,239 to 1,805. The other gain is that a test compares values instead of text.
 
 ## What is in the way
 
-- `transcript`, `history` and `init` print as they work. See
+- `history` and `init` print as they work. See
   `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 - A command that nobody listens to ends the process, which would end the test program too.
 
