@@ -743,7 +743,7 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
                     outln!(
                         "{tag} L{} {}  {}",
                         e.line,
-                        e.label.display(),
+                        e.label_and_note(),
                         cut(matched, SEARCH_EXCERPT)
                     );
                 }
@@ -979,6 +979,9 @@ fn event_json(tag: &str, e: &Entry, text: &str) -> Value {
     if let Some(id) = &e.event_id {
         row["event_id"] = json!(id);
     }
+    if let Some(note) = &e.owner_note {
+        row["owner_note"] = json!(note);
+    }
     if let Label::Tool(_, event) = e.label {
         row["tool_id"] = json!(e.tool_use_id);
         match event {
@@ -1005,7 +1008,7 @@ fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Reda
     let title = format!(
         "[{agent}L{} {} {}]",
         e.line,
-        e.label.display(),
+        e.label_and_note(),
         clock(&e.timestamp, true)
     );
     emit(r, &title);
@@ -1316,6 +1319,7 @@ mod tests {
             event_id: None,
             cuts: Vec::new(),
             label,
+            owner_note: None,
             timestamp: String::new(),
             text: text.to_string(),
             tool_use_id: None,

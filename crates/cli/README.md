@@ -621,6 +621,10 @@ command's or a command's such as `/compact`; a recognised top-level SDK prompt
 (`claude -p`) is `unattributed` even if it quotes such text. Other unplaced prompts
 are `dispatch` in a subagent file and `unlabelled` elsewhere.
 
+**Look for a note beside `owner` before you quote a line.** `owner (accepted suggestion)` means that the owner sent words the harness
+proposed. `owner (replaced by L618)` means that they edited the message, and line 618 holds the later version. With `--json` the
+note is `owner_note`. Only sessions of Claude Code have them.
+
 With `--json`, tool rows in `show` and `search` carry `tool_id` and
 `direction` (`call` or `result`). A result's `is_error` is null when
 the transcript gives no flag. A call alone leaves the outcome unknown.

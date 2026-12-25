@@ -26,6 +26,9 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: `transcript` counts the results that Codex shortened in the header of
   `list`, `search` and `show`, as it did for Claude Code. In `show --json`, each has a `cut` object
   with `original_tokens`.
+- New features, patch: `transcript show` and `transcript search` print `owner (accepted suggestion)` for a message that the
+  harness proposed and the owner sent, and `owner (replaced by L618)` for one that the owner edited afterwards. Look for these before
+  you quote a decision. `--role owner` still finds both, and `--json` has the note as `owner_note`.
 - New features, patch: `transcript list --json` and `transcript search --json` give the number of cut
   texts in one `cuts` object. They printed one object for each, before the first row.
 - Migration, patch: where Git is configured to ignore letter case, as is usual on macOS and

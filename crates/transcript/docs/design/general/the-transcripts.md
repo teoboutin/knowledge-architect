@@ -211,8 +211,14 @@ issue once said that nothing marked an interrupt, and a count found the field.
 
 ### `owner` does not always mean the owner's own words
 
-They may have accepted a suggestion, or edited a message whose first version is still there. The label does not show it. See
-`issue@transcript@an-owner-line-may-not-be-the-owner-s-final-words` before you quote a ruling.
+They may have accepted a suggestion, or edited a message whose first version is still there. We quote rulings from these lines, so a note stands beside the label:
+`owner (accepted suggestion)` or `owner (replaced by L618)`. `--json` gives it as `owner_note`. The label stays `owner`, since `--role owner` would not find a line with
+another one.
+
+A message is replaced if a later one of the owner has the same parent. It looks simpler to mark every message that the end of the session does not lead back to. That would
+have marked 140 messages on our machine, of which 7 were replaced. If the owner goes back several messages, only the first of those they abandoned gets the note. We have not met that case.
+
+Two more fields may say that the owner did not type a message, and `transcript` does not show them. See `issue@transcript@an-owner-line-may-not-be-the-owner-s-final-words`.
 
 ### The harness speaks in the agent's place
 
