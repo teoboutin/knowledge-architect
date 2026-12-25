@@ -452,40 +452,48 @@ fn a_dirty_tree_untracked_files_included_is_refused() {
     let _ = one;
 }
 
-/// `git status` does not show an ignored file, and git would overwrite it without a word. See
+/// `git status` does not show an ignored file, and git would overwrite it without a word, or delete
+/// a directory that has only such files. A new file beside an ignored one loses nothing. See
 /// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 #[test]
 fn an_ignored_file_the_new_tip_would_overwrite_is_refused() {
-    let scratch = repository("ignored");
-    let repo = scratch.path();
-    let base = commit(repo, &[("a.md", "a\n")], "base");
-    git_in(repo, &["branch", "upstream"]);
-    commit(repo, &[("b.md", "b\n")], "one");
-    git_in(repo, &["checkout", "-q", "upstream"]);
-    commit(
-        repo,
-        &[("local.md", "tracked\n")],
-        "upstream tracks local.md",
-    );
-    git_in(repo, &["checkout", "-q", "main"]);
-    std::fs::write(repo.join(".git").join("info").join("exclude"), "local.md\n").expect("excludes");
-    std::fs::write(repo.join("local.md"), "mine\n").expect("an ignored file");
-    let before = refs(repo);
-    for apply in [false, true] {
-        let command = Command::MoveCommits(MoveCommitsArgs {
-            commits: Vec::new(),
-            destination: Destination::Onto("upstream".to_string()),
-            base: Some(base.as_str().to_string()),
-            apply,
-        });
-        let code = run(repo, &command, None, None).expect("ran");
-        assert_eq!(code, ExitCode::from(1));
-        assert_eq!(refs(repo), before);
+    for (tracked, ignored, code) in [
+        ("local.md", "local.md", 1),
+        ("local/a.md", "local/a.md", 1),
+        ("local/a/b.md", "local/a", 1),
+        ("local", "local/a.md", 1),
+        ("local/b.md", "local/a.md", 0),
+    ] {
+        let scratch = repository("ignored");
+        let repo = scratch.path();
+        let base = commit(repo, &[("a.md", "a\n")], "base");
+        git_in(repo, &["branch", "upstream"]);
+        commit(repo, &[("b.md", "b\n")], "one");
+        git_in(repo, &["checkout", "-q", "upstream"]);
+        commit(repo, &[(tracked, "tracked\n")], "upstream tracks a file");
+        git_in(repo, &["checkout", "-q", "main"]);
+        std::fs::write(repo.join(".git/info/exclude"), "local*\n").expect("excludes");
+        let mine = repo.join(ignored);
+        std::fs::create_dir_all(mine.parent().expect("a parent")).expect("a directory");
+        std::fs::write(&mine, "mine\n").expect("an ignored file");
+        let before = refs(repo);
+        for apply in [false, true] {
+            let command = Command::MoveCommits(MoveCommitsArgs {
+                commits: Vec::new(),
+                destination: Destination::Onto("upstream".to_string()),
+                base: Some(base.as_str().to_string()),
+                apply,
+            });
+            let ended = run(repo, &command, None, None).expect("ran");
+            assert_eq!(ended, ExitCode::from(code), "{tracked} over {ignored}");
+        }
+        assert_eq!(refs(repo) == before, code == 1);
+        assert_eq!(std::fs::read_to_string(&mine).expect("kept"), "mine\n");
+        assert_eq!(
+            repo.join(tracked).is_file(),
+            code == 0 || tracked == ignored
+        );
     }
-    assert_eq!(
-        std::fs::read_to_string(repo.join("local.md")).expect("kept"),
-        "mine\n"
-    );
 }
 
 /// `git status` does not show an edit to a marked file. Git refuses to replace that file, and once

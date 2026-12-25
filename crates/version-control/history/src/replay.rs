@@ -176,25 +176,33 @@ fn dirty_refusal(paths: &[Vec<u8>]) -> Option<String> {
     ))
 }
 
-/// The `untracked` entries that git could overwrite when it writes the paths `changed`. Since the
-/// tree is clean, only ignored files can be lost, and no commit holds them. See
-/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+/// What would be lost if git wrote the paths `changed`. `standing` holds what is on disk in their
+/// place, by [`git::standing_at`]. Since the tree is clean, only ignored files can be lost, and no
+/// commit holds them. See `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 ///
-/// An entry with a `/` at its end is a directory without a tracked file. Git does not list what is
-/// in it, so any path written below it counts, even one that would replace nothing. The last case
-/// is a file where the new tip needs a directory.
-fn overwritten(changed: &[Vec<u8>], untracked: &[Vec<u8>]) -> Vec<Vec<u8>> {
-    untracked
-        .iter()
-        .filter(|entry| {
-            changed.iter().any(|path| {
-                path == *entry
-                    || (entry.ends_with(b"/") && path.starts_with(entry))
-                    || (path.starts_with(entry) && path.get(entry.len()) == Some(&b'/'))
-            })
-        })
-        .cloned()
-        .collect()
+/// An entry of `untracked` with a `/` at its end is a directory without a tracked file, and git does
+/// not list what is in it. Another file in there is no obstacle. Git deletes a whole directory
+/// where the new tip has a file, so an entry below something in the way is lost as well.
+///
+/// An empty directory there is refused too, and so is a nested repository where the new tip has a
+/// submodule. Git would lose nothing in either, but both are too rare for a check of their own.
+fn overwritten(standing: &[Vec<u8>], untracked: &[Vec<u8>]) -> BTreeSet<Vec<u8>> {
+    let within = |path: &[u8], dir: &[u8]| {
+        path.strip_prefix(dir)
+            .is_some_and(|rest| rest.is_empty() || rest[0] == b'/')
+    };
+    let mut lost = BTreeSet::new();
+    for found in standing {
+        for entry in untracked {
+            let bare = entry.strip_suffix(b"/").unwrap_or(entry);
+            if within(bare, found) {
+                lost.insert(entry.clone());
+            } else if within(found, bare) {
+                lost.insert(found.clone());
+            }
+        }
+    }
+    lost
 }
 
 /// Replay `rewrite` over `range`, check the result and print the plan. With `apply`, move the
@@ -293,7 +301,12 @@ pub(crate) fn run(
     let untracked = git::untracked_entries(top)
         .map_err(|e| format!("cannot read the untracked entries of the working tree: {e}"))?;
     let mut in_the_way = Vec::new();
-    let lost = overwritten(&changed, &untracked);
+    let standing = changed
+        .iter()
+        .filter_map(|path| git::standing_at(top, path).transpose())
+        .collect::<std::io::Result<Vec<_>>>()
+        .map_err(|e| format!("cannot read what stands where the new tip writes: {e}"))?;
+    let lost: Vec<Vec<u8>> = overwritten(&standing, &untracked).into_iter().collect();
     if !lost.is_empty() {
         in_the_way.push(format!(
             "the new tip tracks a path where the working tree holds an untracked entry, ignored, \
@@ -530,21 +543,29 @@ fn verify(
 mod tests {
     use super::*;
 
-    /// The entries cover the three ways to lose an untracked file. The last assertion has names
-    /// that only begin like one of them.
+    /// Each pair is what stands in the way and what is lost. `a.md` is tracked, and the last three
+    /// names only begin like an untracked one.
     #[test]
-    fn an_untracked_entry_at_a_path_the_update_writes_is_overwritten() {
+    fn what_is_untracked_and_in_the_way_is_lost() {
         let v = |items: &[&str]| -> Vec<Vec<u8>> {
             items.iter().map(|s| s.as_bytes().to_vec()).collect()
         };
-        let untracked = v(&["local.md", "target/", "notes", "loc"]);
-        assert_eq!(overwritten(&v(&["local.md"]), &untracked), v(&["local.md"]));
-        assert_eq!(
-            overwritten(&v(&["target/x/y.rs"]), &untracked),
-            v(&["target/"])
-        );
-        assert_eq!(overwritten(&v(&["notes/a.md"]), &untracked), v(&["notes"]));
-        assert!(overwritten(&v(&["local.md.bak", "targets", "notes.md"]), &untracked).is_empty());
+        let untracked = v(&["local.md", "target/", "docs/x.log", "loc"]);
+        for (standing, lost) in [
+            ("local.md", &["local.md"][..]),
+            ("target/x", &["target/x"]),
+            ("target", &["target/"]),
+            ("docs", &["docs/x.log"]),
+            ("a.md", &[]),
+            ("local.md.bak", &[]),
+            ("targets", &[]),
+            ("docs/x", &[]),
+        ] {
+            let found: Vec<_> = overwritten(&v(&[standing]), &untracked)
+                .into_iter()
+                .collect();
+            assert_eq!(found, v(lost), "{standing}");
+        }
     }
 
     /// A commit can get lost in the order that a command asks for, or in the replay. Either must be

@@ -77,8 +77,8 @@ pub use refs::{
 };
 pub use repository::{
     commit_of, hidden_files, hidden_index_entries, init_repository, inside_work_tree, is_shallow,
-    resolve_revision, rev_parse, top_level, untracked_entries, worktree_clean, worktree_prefix,
-    GitVersion, Resolved,
+    resolve_revision, rev_parse, standing_at, top_level, untracked_entries, worktree_clean,
+    worktree_prefix, GitVersion, Resolved,
 };
 pub use rewrite::{
     check_message, fold, replay, reword, reword_refusals, Fold, Merged, MessageError, Replay,

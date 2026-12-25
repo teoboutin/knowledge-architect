@@ -218,6 +218,7 @@ the way back, per `design@history@old-head-kept`.
 `git status` does not show an ignored file, and Git replaces it without a word
 where the new tip tracks the same path, per
 `grounding@version-control@what-git-overwrites-silently`. `git rebase` does the same.
+It also deletes a directory of ignored files where the new tip has a file.
 We refuse, because the check is cheap and such a file, for example local
 settings, can have no other copy. Nobody is known to have lost one.
 
