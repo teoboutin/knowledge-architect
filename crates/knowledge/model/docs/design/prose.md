@@ -127,9 +127,11 @@ prose. The Markdown parser needs neither, because its events are Rust types and
 a renamed one fails to compile.
 
 Those tests protect this workspace, where the versions are built together.
-Where the parser cannot be started at all, the current code returns an empty
-result and attaches no trouble to it. We found this by reading the code and
-know of no build where it happens. An upgrade is the moment to look.
+In another build the parser could refuse a grammar made for another version of
+it. Every Rust file is then reported as one that could not be parsed, under
+`design@model@a-failed-parse-is-loud`. We know of no build where it happens, and
+no test covers it. If a sound project gets that finding on all its Rust files,
+compare the two versions before looking at the files.
 
 - `relies-on` `design@model@grammars-not-prefixes`
 
