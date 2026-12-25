@@ -1,4 +1,4 @@
-//! `issues`: the standing entries, one row each.
+//! `issues`: the open issues, one row each.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -10,25 +10,30 @@ use crate::output::outln;
 use crate::Manifest;
 
 #[derive(Clone, Debug, Default)]
-/// What `issues` lists.
+/// Which issues to list.
 pub struct IssuesFilter {
-    /// Only the entries of this kind.
+    /// Only the issues of this kind.
     pub kind: Option<String>,
-    /// Only the entries in this group subdirectory.
+    /// Only the issues in this group, a subdirectory of the register.
     pub group: Option<String>,
-    /// An anchor to list, then text every row's id or title must contain.
+    /// Words to find in an id or a title, as one phrase in any case. If the first is the name of an
+    /// anchor, it selects that anchor and only the others are looked for.
     pub terms: Vec<String>,
 }
 
-/// Every issue entry, one row each. An empty list exits 0, of the project or of one anchor. With a
-/// text, a kind or a group it is a search, and exits 1 when no row is left, per `design@cli@exit-code-ladder`.
+/// Print the issues, one row each.
+///
+/// The list of a project or of one anchor can be empty and exits 0. With a kind, a group or words
+/// this is a search, and exits 1 if it finds nothing. See `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
-/// An `Err` where the project cannot be read: its root cannot be resolved, or git cannot list
-/// it. So is a kind the project does not have, a group that no issue is in, an anchor that never holds
-/// issues, and a list that would come out empty while an issue file has no usable identifier. The
-/// message carries the reason, and `klarch` reports it with exit 2.
+/// `klarch` prints the message and exits 2.
+///
+/// - The project cannot be read.
+/// - The project has no such kind of issue, or no issue is in the group.
+/// - Without a search, the anchor does not carry issues, or the list is empty although an issue
+///   file cannot be read or has no usable identifier.
 pub fn issues(
     manifest: &Manifest,
     args: &IssuesFilter,
@@ -78,7 +83,7 @@ pub fn issues(
     if rows.is_empty() && !searched {
         crate::unread::confirm_empty(&model, &anchors, ISSUE_REGISTER, anchor)?;
     }
-    // Kind then id, so entries of one kind read together whatever anchor they sit under.
+    // By kind first, so that issues of one kind stand together whatever their component.
     rows.sort_by(|a, b| (&a.metadata, &a.id).cmp(&(&b.metadata, &b.id)));
 
     let table: Vec<[String; 4]> = rows
@@ -100,12 +105,9 @@ pub fn issues(
     })
 }
 
-/// The positional arguments of a listing: an anchor, then the text to filter on.
-///
-/// **The first term is the anchor only when something declares that name**, which is what lets
-/// one positional list mean both. A search word that happens to be an anchor name is the one
-/// ambiguity, and it is resolved towards the anchor because that is the documented first
-/// position; a search for that word alone is written with the anchor before it.
+/// The anchor and the words to look for. The first term is the anchor if one has that name. To look
+/// for a word that is also such a name, write an anchor before it, which limits the search to that
+/// anchor.
 fn split_terms<'a>(terms: &'a [String], anchors: &Anchors) -> (Option<&'a str>, Option<String>) {
     let mut rest = terms;
     let mut anchor = None;
@@ -119,11 +121,9 @@ fn split_terms<'a>(terms: &'a [String], anchors: &Anchors) -> (Option<&'a str>, 
     (anchor, needle)
 }
 
-/// A table with its header and a closing count. The last two columns hold the long texts and are not
-/// padded, since one long title would widen every row.
-///
-/// The header prints over an empty table too: a listing with no row has to say what it looked
-/// for, or a filter that matched nothing reads as a project with nothing in it.
+/// Print a table and a last line with the number of rows, which shows a reader that the list was
+/// not cut short. The last two columns are not padded, since one long title would widen every row.
+/// See `design@query@inventory-before-validation`.
 fn print_rows<const N: usize>(header: &[&str; N], rows: &[[String; N]]) {
     let mut width = [0usize; N];
     for (i, name) in header.iter().enumerate() {

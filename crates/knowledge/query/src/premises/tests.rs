@@ -54,7 +54,7 @@ skip-files = []
     Entities::build(&model, &Anchors::of(&manifest, model.listing()))
 }
 
-/// The target, the limits and the source of every use one subject brings.
+/// What the subject `id` of the component `io` brings.
 fn uses(entities: &Entities, id: &str) -> Vec<PremiseUse> {
     let rows = crate::subjects::rows(entities, "io", "design").unwrap();
     let row = rows.iter().find(|r| r.id == id).unwrap();
@@ -94,8 +94,8 @@ Compare `design@solver@far-away`.",
     let rule = uses(&entities, "use-rule");
     assert_eq!(rule.len(), 1);
     assert_eq!(gaps(&rule[0]), ["Copies are still overwritten"]);
-    // Neither the assumption nor the finished subject has a gap of its own.
-    // The mention and the premise of the assumption bring nothing.
+    // Neither the assumption nor the finished subject marks a gap of its own. The comparison is no
+    // reliance, and the premise of the assumption is a step too far.
     assert_eq!(uses(&entities, "use-condition"), []);
 }
 
@@ -158,7 +158,8 @@ Implementation gaps in direct premises
     );
 }
 
-/// Silence would read as a premise with no known gap.
+/// Left out, such a premise would read as one without known gaps. The second tag on one heading
+/// breaks the whole register.
 #[test]
 fn an_unreadable_premise_is_visible_as_such() {
     let user = "# A

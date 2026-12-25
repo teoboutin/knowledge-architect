@@ -1,6 +1,6 @@
-//! Which limits on direct premises should travel with an explanation.
-//! Selection knows nothing of commands or text, so an answer can be tested
-//! apart from its wording. See `design@query@limits-of-direct-premises`.
+//! The known limits of the premises that an explanation declares. See
+//! `design@query@limits-of-direct-premises`. The selection returns values, so that tests can
+//! compare them apart from the wording.
 
 use crate::model::table::{
     spelled, DeclarationKind, DesignSubject, DesignTag, DirectReliance, Entities, EntryKey,
@@ -9,9 +9,8 @@ use crate::model::table::{
 use crate::subjects::Row;
 use std::collections::BTreeMap;
 
-/// One explicit, direct reliance worth bringing to the reader's attention.
-/// The source stays exact even for a declaration nested inside another
-/// subject. See `design@knowledge@direct-reliance`.
+/// One declared reliance, with what limits its target. `source` is the principle or assumption that
+/// declares it, or else the subject.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct PremiseUse {
     pub source: EntryKey,
@@ -19,24 +18,24 @@ pub(crate) struct PremiseUse {
     pub limits: Limits,
 }
 
-/// What a reader of the argument could need to know about the premise.
+/// What a reader of the argument may need to know about the premise.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Limits {
-    /// A finding, with the titles of any marked conditions on its use.
+    /// A finding, with the titles of the headings that mark conditions on its use.
     Finding {
         title: String,
         conditions: Vec<String>,
     },
-    /// A design the software does not yet fully meet. Never empty.
+    /// A design with headings that mark an implementation gap, at least one.
     Gaps {
         title: String,
         headings: Vec<String>,
     },
-    /// The premise could not be read, so its limits are unknown.
+    /// The premise is missing or ambiguous, or its register is broken. Its limits are unknown.
     Unavailable,
 }
 
-/// The premises a whole subject declares, embedded declarations included.
+/// The premises a subject declares, those of the principles and assumptions inside it included.
 pub(crate) fn of_subject(
     entities: &Entities,
     anchor: &str,
@@ -49,7 +48,7 @@ pub(crate) fn of_subject(
     })
 }
 
-/// A declaration selected by itself brings only its own premises.
+/// The premises a principle or an assumption declares itself, without those of its subject.
 pub(crate) fn of_declaration(
     entities: &Entities,
     component: &str,
@@ -85,17 +84,16 @@ fn select(
         .collect()
 }
 
-/// Nothing for a design premise without a marked gap. That silence cannot
-/// establish that the implementation is complete. Nothing for a premise the
-/// project keeps in a register of its own either, whose headings mark no
-/// condition on its use. A warning stays with the premise it belongs to.
+/// `None` if the premise marks no limit. An author can forget the mark, so this does not show that
+/// everything is built. A register the project declares can mark only warnings, and a warning stays
+/// with the premise.
 fn limits(entities: &Entities, target: &EntryKey) -> Option<Limits> {
     let (kind, anchor, id) = target;
-    // Outer absence means the premise could not be read. Inner absence
-    // means it was read and marks no limit.
+    // The outer `None` means that the premise could not be read, and the inner one that it was read
+    // and marks no limit.
     let read: Option<Option<Limits>> = if DeclarationKind::named(kind.name()).is_some() {
         entities.declaration(target).map(|(host, heading)| {
-            // A sibling section can concern a different part of the solution.
+            // Another section of the subject can concern a different part of the solution.
             gaps(&heading.title, host, |line| heading.contains(line))
         })
     } else {
@@ -146,13 +144,13 @@ fn gaps(title: &str, host: &DesignSubject, within: impl Fn(u32) -> bool) -> Opti
     })
 }
 
-/// Name each premise once with everything selected here that uses it.
+/// Append each premise once, with every entry in `uses` that relies on it.
 pub(crate) fn append<'a>(text: &mut String, uses: impl Iterator<Item = &'a PremiseUse>) {
     let mut findings = BTreeMap::new();
     let mut designs = BTreeMap::new();
     let mut unavailable = BTreeMap::new();
     for usage in uses {
-        // A missing target says nothing about what has been built.
+        // A missing target says nothing about what has been built, so it is not listed as a gap.
         let groups = match usage.limits {
             Limits::Finding { .. } => &mut findings,
             Limits::Gaps { .. } => &mut designs,

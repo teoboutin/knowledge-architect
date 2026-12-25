@@ -1,5 +1,5 @@
-//! Show an entry with the text it shares and inbound references, optionally abbreviating an issue supplement,
-//! or the headings carrying a tag.
+//! `show`: an entry with the text that governs it and what cites it, the outline of a register, or
+//! the headings that carry a tag.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -15,57 +15,60 @@ use crate::partition::{collection, Item};
 use crate::tagged::{self, Scope};
 use crate::Manifest;
 
-/// What to deliver for a reference.
+/// What to print for a reference.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ShowView {
-    /// The entry whole, or the inventory of a register.
+    /// An entry whole, or the outline of a register.
     Whole,
-    /// An issue up to its supplement, and any other entry whole.
+    /// An issue up to its supplement, and anything else whole.
     WithoutSupplement,
-    /// The headings carrying a tag within a register of subjects or an area.
+    /// The headings that carry a tag in a register of subjects or an area.
     Tagged {
         /// The tag to look for.
         tag: DesignTag,
-        /// Follow the outline with each matching subject whole.
+        /// Also print each subject with a match, whole.
         bodies: bool,
     },
 }
 
-/// One recorded entry, whole, after the introductions that apply to it, and every reference to it;
-/// a register, as its introductions and the titles of its entries in reading order; with [`ShowView::WithoutSupplement`], an issue
-/// entry up to its `## Supplement`, followed by one line in its place: the words it omits, every
-/// reference they hold, and the command that prints the entry whole.
+/// Print what a reference names, then every passage that cites it.
 ///
-/// That view changes only a register entry that carries a supplement: an entry reached
-/// by its path, or of another kind, prints whole.
+/// An entry comes after the introductions that apply to it, and a subject brings the known limits
+/// of its premises. A register gives the titles of its entries in reading order. With `*` for the
+/// anchor, a register gives the number of entries of each component, and a path the components that
+/// have it. In place of a reference, `principles` or `assumptions` gives all of them without the
+/// citations.
 ///
-/// [`ShowView::Tagged`] answers a different question, over `register@<component>@design`,
-/// `register@*@design` or `design-area@<component>@<path>`: which headings carry the tag. A
-/// register the project declares with the subject shape answers in the same three forms for
-/// `tag:warning`. Finding none exits 1, as a listing with no row does. It lists no incoming references.
+/// Run `check` first. Over a broken record an answer can be incomplete and not say so. See
+/// `design@query@reverse-lookup`.
 ///
-/// **The two failure codes are different questions**, per `design@cli@exit-code-ladder`: an argument
-/// that is not reference-shaped could not be run and exits 2, and a reference the grammar accepts
-/// that names nothing is a negative answer and exits 1. A reader who mistyped the grammar and a
-/// reader who named a deleted entry need different things.
+/// [`ShowView::WithoutSupplement`] stops an issue at its `## Supplement`. One line then gives the
+/// number of words left out, the references they hold and the command that prints everything. An
+/// issue opened by its path is printed whole.
+///
+/// [`ShowView::Tagged`] lists headings and no citations. It takes `register@<component>@design`,
+/// `register@*@design` or `design-area@<component>@<path>`. A subject register that the project
+/// declares can be named in the same ways, for `tag:warning` alone.
+///
+/// Exits 1 if a well-formed reference names nothing, or if no heading carries the tag. A malformed
+/// reference is an error, so that a caller can tell a typing mistake from an entry that is gone.
+/// See `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
-/// An `Err`, which `klarch` reports with exit 2:
+/// `klarch` prints the message and exits 2.
 ///
-/// - the project cannot be read: its root cannot be resolved, or git cannot list it;
-/// - `reference` is not reference-shaped: malformed, an anchor where the kind goes, or no
-///   reference at all, the message saying why;
-/// - the requested subject or register cannot be organised, or the project
-///   cannot establish the requested principle or assumption unambiguously;
-/// - a tag is asked of a register or area whose headings never carry it, or of anything else, or a
-///   register it covers needs repair.
+/// - The project cannot be read.
+/// - `reference` is malformed or is no reference.
+/// - The entry's subject register, or one asked for by itself, needs repair. A selection by tag needs
+///   every register it covers to be sound. A principle or an assumption needs this of every subject
+///   register, and no two declarations with one name.
+/// - The headings of what was named cannot carry the tag.
 ///
 /// # Panics
 ///
-/// Where the resolver accepts a `register` reference whose id names no register the manifest
-/// declares. It accepts one only where it finds that register by that id, so a panic is a defect
-/// of the resolver.
+/// If the resolver accepts a reference to a register that the manifest does not declare. That would
+/// be a defect of the resolver.
 pub fn show(
     manifest: &Manifest,
     reference: &str,
@@ -95,7 +98,7 @@ pub fn show(
     }
     let (kind, anchor, id) = match crate::model::table::candidate(reference, &anchors) {
         Candidate::Reference { kind, anchor, id } => (kind, anchor, id),
-        // The owner stands where the anchor does: the table keys a harness kind's entity so.
+        // The owner stands where the anchor does, as in the keys of `Entities`.
         Candidate::Harness { kind, owner, id } => (kind, owner, id),
         Candidate::Malformed { why, .. } => {
             return Err(format!("{reference} is malformed: {why}"));
@@ -147,8 +150,8 @@ pub fn show(
             found = true;
         }
     } else if kind.is_harness() {
-        // A skill or an agent prints whole, a section from its heading to the next heading of
-        // its level or above, out of the walked document or the installed copy that defines it.
+        // Print a skill or an agent whole, and a section up to the next heading of its level or
+        // above. The file can be an installed copy, which the walk leaves out.
         if let Some(site) = entities.sites(&kind, anchor, id).first() {
             let doc = model
                 .documents()
@@ -168,9 +171,7 @@ pub fn show(
             }
         }
     } else if kind.takes_a_path() {
-        // A path's entity is the tree's, so it is shown from the walked document where there is
-        // one and from the survey where there is not: a directory and an unwalked file both
-        // exist and are both worth resolving, and neither has a body to print.
+        // A directory and a file outside the walk exist too. They resolve, with no text to print.
         if anchor == EVERY_ANCHOR {
             return show_every_copy(
                 manifest,
@@ -197,11 +198,10 @@ pub fn show(
                     .contains(&rel))
         };
         if kind.is_planned() {
-            // A planned path is valid while it is absent, so it resolves either way, and what is
-            // worth printing is the working documents that cite it: the sites a conversion will edit, per
-            // `design@model@planned-path-form`. A reference the check refuses resolves to nothing
-            // here either. The listing holds no ignored file, so an absent target and an
-            // ignored one read the same.
+            // A planned path resolves while it is absent. The passages that cite it are worth
+            // listing, since they have to change once the file exists. The listing holds no ignored
+            // file, so an ignored target also counts as absent. See
+            // `design@model@planned-path-form`.
             if let Err(cause) = crate::model::resolve::planned_target(anchor, id, &anchors) {
                 let (what, action) = cause.texts(reference);
                 outln!("{reference} resolves to nothing: {what}");
@@ -232,10 +232,7 @@ pub fn show(
             }
         }
     } else if kind.is_register() {
-        // A register's home is the anchors' and the listing's, not the table's: the path the tree
-        // holds, in whichever shape, with the register's shape, or a word that the tree holds
-        // neither. `*` names every component's own home. A reference the check refuses resolves
-        // to nothing here either, with the check's own finding.
+        // Refuse what `check` refuses, with the same explanation.
         if let Err(cause) = crate::model::resolve::register(anchor, id, &anchors) {
             let (what, action) = cause.texts(reference);
             outln!("{reference} resolves to nothing: {what}");
@@ -246,9 +243,7 @@ pub fn show(
             .registers()
             .by_name(id)
             .expect("the check resolved the register");
-        // The listing names files, so a file home is held where the listing names its path, and a
-        // directory home where a listed file sits under it: a file at the directory's path, or a
-        // directory at the file's, holds neither shape, as `anchors` and `check` read a home.
+        // The listing holds files only, so a directory exists if a file is listed under it.
         let listed = |p: &Path| model.listing().iter().any(|l| l == p);
         let holds_dir = |p: &Path| model.listing().iter().any(|l| l.starts_with(p) && l != p);
         let homes: Vec<&crate::model::table::Anchor> = anchors
@@ -269,6 +264,9 @@ pub fn show(
         for a in homes {
             let home = a.home_of(register);
             let file = home.file.clone();
+            // The compiler does not ask here for a new `Shape`. `anchors` decides the same thing
+            // and calls an absent design directory missing, where this prints its path. See
+            // `issue@query@show-answers-otherwise-than-the-check-on-some-references`.
             let held = if register.shape == crate::model::declared::Shape::Heading && listed(&file)
             {
                 slashed(&file)
@@ -321,7 +319,8 @@ pub fn show(
             let inventory = RegisterInventory::read(&model, &anchors, a, register);
             summary(inventory.entries.len(), &inventory.unreadable);
             if anchor != EVERY_ANCHOR {
-                // The introductions could make the list pass for the register.
+                // With the introductions between them, the titles could pass for the register
+                // itself.
                 if !inventory.entries.is_empty()
                     && register.shape == crate::model::declared::Shape::Heading
                 {
@@ -332,6 +331,8 @@ pub fn show(
         }
         found = true;
     } else {
+        // Every other kind is taken for an entry or an area of a register. A new kind that is
+        // neither resolves to nothing unless it gets a branch above.
         let register = anchors
             .registers()
             .area_register(kind.name())
@@ -350,8 +351,7 @@ pub fn show(
                 let mut parts: Vec<_> = row.context.iter().map(|s| s.as_ref()).collect();
                 parts.push(&body);
                 let mut text = parts.join("\n\n");
-                // A leaf area delivers its subjects whole, so their premises
-                // travel with it as they do with each subject alone.
+                // A leaf area is printed with its subjects whole, so their premises come with it.
                 let uses: Vec<_> = rows
                     .iter()
                     .filter(|r| r.site == row.site || (row.body.is_none() && r.area == row.id))
@@ -390,9 +390,8 @@ pub fn show(
     Ok(ExitCode::SUCCESS)
 }
 
-/// A path written for every component. Name each copy by its own citation, which a
-/// reader can open, and list the passages that speak of them all.
-/// See `design@query@show-a-path-of-every-component`.
+/// List the components that have a path, each by the citation that opens its copy, and the passages
+/// that cite the path through `*`. See `design@query@show-a-path-of-every-component`.
 fn show_every_copy(
     manifest: &Manifest,
     model: &crate::Model,
@@ -405,7 +404,7 @@ fn show_every_copy(
     let resolved = if kind.is_planned() {
         crate::model::resolve::planned_target(EVERY_ANCHOR, id, anchors).map(|_| ())
     } else {
-        // The listing holds no ignored file, so there is no ignored copy to pass over.
+        // The listing holds no ignored file, so none has to be passed over.
         let tree = crate::model::foundation::TreeInputs {
             present: &survey.present,
             directories: &survey.directories,
@@ -465,7 +464,9 @@ fn unsupported_selection(reference: &str, tag: DesignTag) -> String {
     )
 }
 
-/// Whether an author can put this tag on a heading of this register.
+/// Whether a heading of this register can carry the tag. Keep this in step with
+/// `GroundingAnnotation` and `CustomAnnotation` in the model, since the compiler does not ask here
+/// for a new tag. A register not named here counts as one that the project declares.
 fn can_carry(register: &Register, tag: DesignTag) -> bool {
     register.shape == Shape::Subject
         && match register.name.as_str() {
@@ -475,7 +476,7 @@ fn can_carry(register: &Register, tag: DesignTag) -> bool {
         }
 }
 
-/// The headings carrying `tag` in the register or area the reference names.
+/// The answer to [`ShowView::Tagged`].
 fn show_tagged(
     anchors: &Anchors,
     entities: &Entities,
@@ -533,8 +534,8 @@ fn show_tagged(
     Ok(ExitCode::SUCCESS)
 }
 
-/// Areas without subjects still have a place in the reading order. Under each
-/// subject, show the headings that could lead a reader to open it.
+/// The areas and subjects of a register, areas without a subject included. The headings under a
+/// subject can reveal what its title does not say.
 fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> Vec<String> {
     let area_kind = format!("{register}-area");
     let mut lines = Vec::new();
@@ -559,8 +560,8 @@ fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> V
     lines
 }
 
-/// Keep the source visible even when two rows have the same spelling.
-/// The reference alone cannot identify both occurrences.
+/// The titles of a register, with its introductions between them. Each row gives its location,
+/// since two entries can claim one identifier.
 fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
     let mut passages = inventory.passages.iter().peekable();
     let introduce = |passage| outln!("\n{}", crate::subjects::passage(passage));
@@ -596,18 +597,12 @@ fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
     passages.for_each(introduce);
 }
 
-/// A register entry's reference and site, a blank line, then `body`: the one layout `show` prints
-/// an entry in, whole or without its supplement, and the snapshot holds.
 fn entry_text(reference: &str, site: &crate::model::table::Site, body: &str) -> String {
     format!("{reference}  {site}\n\n{body}")
 }
 
-/// Show an issue up to its supplement and the route to the complete text, or
-/// any other entry whole.
-///
-/// The cut serves a reader who judges whether a piece of work bears on the entry, per
-/// `design@query@show-prints-whole-unless-asked-without-supplement`: the line keeps every reference the
-/// supplement holds in view, and names the command that prints the rest.
+/// An issue up to its supplement with a line in its place, or any other entry whole. See
+/// `design@query@show-prints-whole-unless-asked-without-supplement`.
 pub(crate) fn body_without_supplement(
     reference: &str,
     record: &crate::model::table::Record,
@@ -619,9 +614,9 @@ pub(crate) fn body_without_supplement(
     }
 }
 
-/// The one line that stands for an issue entry's supplement where it is omitted: the words it
-/// holds below its heading, which the line names itself, every reference it holds, and the command
-/// that prints the entry whole; `None` where the entry carries none.
+/// What stands for the supplement of an issue, or `None` if it has none. It lists every reference
+/// in the omitted text, since one of them can be the reason to read it. The heading does not count
+/// among the words.
 pub(crate) fn supplement_line(
     reference: &str,
     record: &crate::model::table::Record,
@@ -649,7 +644,7 @@ pub(crate) fn supplement_line(
     ))
 }
 
-/// Preserve the original Markdown within the section found by the parser.
+/// The original Markdown of the section that starts at `line`.
 fn section_text(doc: &crate::model::Document, line: u32) -> String {
     let Some(scope) = doc.parsed.scope_at(line) else {
         return String::new();
@@ -716,7 +711,7 @@ skip-files = []
         );
     }
 
-    /// A title can say nothing of the condition an internal heading names.
+    /// A title can say nothing of a condition that a heading below it names.
     #[test]
     fn every_register_of_subjects_shows_its_headings_and_marks() {
         use super::*;
@@ -763,9 +758,8 @@ skip-files = []
         }
     }
 
-    /// The claim: a section runs to the next heading of level two or one outside a fence, and a
-    /// shorter run inside a longer fence does not close it. Mutation checked: a fence toggled on
-    /// any run stops at the fenced heading; a level-one heading ignored runs past it.
+    /// The shell fence inside the longer fence does not close it, so the heading there is text. The
+    /// next real heading is indented and of a higher level, and still ends the section.
     #[test]
     fn a_section_runs_to_the_next_heading_outside_a_fence() {
         let text = "# T\n\n## A `##a-section`\n\n````\n```sh\n## In the fence\n````\n\nend of A\n\n  # Next\n\nafter\n";

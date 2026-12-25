@@ -1,10 +1,8 @@
-//! `changelog`: the changelogs of a project's dependencies, from the sources cargo fetched, over a
-//! range of versions, in the layout of an assembled changelog with no generated header.
+//! `changelog`: what changed in a project's dependencies over a range of versions, read from the
+//! sources that Cargo fetched. See `design-area@query@upgrades`.
 //!
-//! The selection, the range, the order of the crates, what the output cannot hold, and the text
-//! printed with its exit code are pure, over what `cargo metadata` reports and the texts of the
-//! files; the run of Cargo, the reads of the files and the printing are the thin layer of
-//! [`changelog`].
+//! [`changelog`] runs Cargo, reads the files and prints. The rest works on values, and is tested
+//! without a Cargo project.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -19,11 +17,11 @@ use crate::model::declared::ChangelogTable;
 use crate::output::outln;
 use crate::Manifest;
 
-/// The versions a run prints: those above `from`, up to `to` included where it is given, and
-/// every one above `from` where it is not. `Next release` is in no range, since it is no
-/// version a pin can cross, per `design@query@changelog-range-excludes-the-old-pin`.
+/// The versions to print: those above `from` and, if `to` is given, up to `to` included.
 ///
-/// It cannot hold a `to` that is not above `from`: [`VersionRange::new`] refuses it.
+/// `Next release` is in no range, since nobody can depend on it yet. One range applies to every
+/// package read, which assumes that they share their version numbers. See
+/// `design@query@changelog-range-excludes-the-old-pin`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct VersionRange {
     from: Version,
@@ -31,12 +29,11 @@ pub struct VersionRange {
 }
 
 impl VersionRange {
-    /// The range (`from`, `to`], or (`from`, ∞) where `to` is `None`.
+    /// The versions above `from`, up to `to` included if it is given.
     ///
     /// # Errors
     ///
-    /// A message naming both versions where `to` is not above `from`: such a range holds no
-    /// version.
+    /// `to` is not above `from`. The empty result would read as an upgrade that needs no work.
     pub fn new(from: Version, to: Option<Version>) -> Result<VersionRange, String> {
         match to {
             Some(to) if to <= from => Err(format!(
@@ -46,17 +43,17 @@ impl VersionRange {
         }
     }
 
-    /// Its start, excluded.
+    /// The start, which is excluded.
     pub fn from(&self) -> Version {
         self.from
     }
 
-    /// Its end, included, where one is given.
+    /// The end, which is included, if there is one.
     pub fn to(&self) -> Option<Version> {
         self.to
     }
 
-    /// Whether the section `heading` names is in the range.
+    /// Whether the range holds the section under `heading`.
     pub fn contains(&self, heading: Heading) -> bool {
         match heading {
             Heading::NextRelease => false,
@@ -65,59 +62,49 @@ impl VersionRange {
     }
 }
 
-/// What `changelog` is asked for.
+/// What to read and print with [`changelog`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChangelogRequest {
-    /// The package named, which the output gives first.
+    /// The package whose entries come first under each heading.
     pub package: String,
-    /// The versions printed.
+    /// The versions to print.
     pub range: VersionRange,
-    /// The packages `--package` names; where any is given, the selection is `package` and these.
+    /// Further packages to read. If empty, `package` brings every package with its `repository`.
     pub packages: Vec<String>,
 }
 
-/// The changelogs of the packages a project depends on, over a range of versions: the command
-/// `changelog`, run after the pin's edit and the fetch. The refusal of another version names it.
+/// Print what changed in the packages a project depends on, over a range of versions.
 ///
-/// It runs `cargo metadata --format-version 1 --manifest-path <root>/Cargo.toml --locked
-/// --offline` at the manifest's root, so the graph is that of the Cargo project the root holds,
-/// never one of a package enclosing it, per `design@query@changelog-reads-the-root-s-graph`; it
-/// writes nothing of the project, `Cargo.lock` included, and reaches no network, per
-/// `design@query@changelog-runs-cargo-locked-and-offline`, as
-/// `grounding@cargo-reader@metadata-resolution` measures the flags. Of the resolved graph
-/// it selects, per `design@query@changelog-selects-by-repository`, each package in its newest
-/// version where the graph holds several: with `request.packages` empty, every package
-/// whose `repository` equals the named package's, or the named package alone where it sets none;
-/// otherwise the named package and those. It reads the
-/// `CHANGELOG.md` beside each one's `Cargo.toml`, which lies in the sources cargo fetched or, for a
-/// member or a path dependency, in its directory, possibly inside the project; places each one's
-/// entries by the categories and the unclassed versions its own preamble states, per
-/// `design@query@changelog-places-each-crate-by-its-own-preamble`; and prints the
-/// sections of the range in the layout of an assembled changelog with no generated header, the
-/// named package first under each category, then the others by package name. A version none of
-/// them holds an entry of is not printed.
-/// Where nothing is printed and nothing is listed below, a line says the range holds no entry;
-/// where nothing is printed and something is listed, a line says nothing of the range is printed.
+/// If you have just edited the required version, run `cargo fetch` first. `cargo metadata` runs
+/// here with `--locked` and `--offline`, so it changes nothing in the project, uses no network, and
+/// fails while Cargo.lock is out of date. See
+/// `design@query@changelog-runs-cargo-locked-and-offline`.
 ///
-/// After the layout, it prints one line per thing the layout cannot hold, per
-/// `design@query@changelog-reports-what-it-cannot-print`, naming the file and,
-/// but for a file it does not read, the line: a selected package with no readable `CHANGELOG.md`,
-/// or one holding a carriage return that no line feed follows, which ends no line the parse
-/// takes, so that the file would read as one line;
-/// every line of a preamble of no shape the read takes and every line the parse could not read,
-/// whatever its section, since a version heading the parse does not take is such a line, and
-/// leaves its entries in the section above it; and, in a section of the range, each entry its
-/// preamble gives no place, of a category it does not list or with no tag in a classed version.
+/// Cargo resolves the graph of the Cargo.toml at the root of the project. A package in a
+/// subdirectory that this graph does not hold is not found. See
+/// `design@query@changelog-reads-the-root-s-graph`.
 ///
-/// The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
-/// Exit 0 when it reports nothing after the layout, 1 when it reports a line it cannot hold, per
-/// `design@cli@exit-code-ladder`.
+/// If `request.packages` is empty, this reads every package of the graph whose `repository` is
+/// spelled like that of `request.package`, or that package alone if it has none. Otherwise it reads
+/// `request.package` and those. The project's own packages belong to the graph too. Where it holds
+/// several versions of a package, the newest is read. See
+/// `design@query@changelog-selects-by-repository`.
+///
+/// Entries are grouped by version, then category, then package. Listed below them is what could not
+/// be read, wherever it stands, and each entry of the range without a valid category. Each comes
+/// with its file and, if the file was read, its line. See
+/// `design@query@changelog-reports-what-it-cannot-print`. The printed text may change in any
+/// release.
+///
+/// Exits 0 if nothing is listed below, even if no entry is in the range, and 1 otherwise.
 ///
 /// # Errors
 ///
-/// An `Err`, the could-not-run exit 2, with nothing printed: a root that holds no `Cargo.toml`; Cargo's failure, with its message and the repair of running `cargo fetch` after the pin's
-/// edit, as a lock file that a pin's edit left stale fails under `--locked`; and a named package
-/// or a `request.packages` name that the resolved graph does not hold.
+/// Nothing was printed. `klarch` prints the message and exits 2.
+///
+/// - The root holds no Cargo.toml, or its path is not UTF-8.
+/// - Cargo failed. The message holds Cargo's own and advises `cargo fetch`.
+/// - The graph does not hold a package that the request names.
 pub fn changelog(manifest: &Manifest, request: &ChangelogRequest) -> Result<ExitCode, String> {
     let root = manifest.root();
     let cargo_toml = root.join("Cargo.toml");
@@ -131,7 +118,7 @@ pub fn changelog(manifest: &Manifest, request: &ChangelogRequest) -> Result<Exit
     let cargo_toml = cargo_toml
         .to_str()
         .ok_or_else(|| format!("the path {} is not UTF-8", cargo_toml.display()))?;
-    // Per `design@query@changelog-runs-cargo-locked-and-offline`: no write and no network.
+    // Keep both. `--offline` alone can write Cargo.lock, and `--locked` alone can download.
     let flags = ["--manifest-path", cargo_toml, "--locked", "--offline"];
     let metadata = run_metadata(root, &flags).map_err(|e| {
         format!(
@@ -161,20 +148,14 @@ pub fn changelog(manifest: &Manifest, request: &ChangelogRequest) -> Result<Exit
     Ok(ExitCode::from(code))
 }
 
-/// The text the command prints, with no final line break, and its exit code, from what
-/// [`assemble`] gives: the layout; or, where it is empty, a line saying the range holds no entry,
-/// where nothing is listed below, or else a line saying nothing of the range is printed; then,
-/// where any line cannot be held, a blank line, a heading and each such line, with the code 1;
-/// else 0.
+/// The text to print, without a final line break, and the exit code.
 fn output(assembled: &Assembled) -> (String, u8) {
-    // The body opens each version with a blank line, as the assembled file holds it below its
-    // header; printed alone, that line would open the output.
+    // The layout puts a blank line above each version, the first included.
     let body = assembled.body.strip_prefix('\n').unwrap_or(&assembled.body);
     let body = body.trim_end_matches('\n');
     let nothing_listed = assembled.unheld.is_empty();
-    // An empty layout with nothing listed means the range holds no entry: `assemble` prints or
-    // lists every entry of a section of the range, by `place`'s one rule, and lists every file it
-    // does not read and every line the parse does not take, which may hide entries.
+    // Only an empty range with nothing listed means that the upgrade needs no work. So `assemble`
+    // must list each file and line it could not read, since these may hide entries.
     let mut text = match (body.is_empty(), nothing_listed) {
         (false, _) => body.to_string(),
         (true, true) => "No entry of the selected changelogs is in the range.".to_string(),
@@ -194,19 +175,15 @@ fn output(assembled: &Assembled) -> (String, u8) {
     (text, 1)
 }
 
-/// The packages of the graph `packages` that a request selects, per
-/// `design@query@changelog-selects-by-repository`, in the order of the output: the named package
-/// first, then the others by package name, each once; each in its newest version, as the comment
-/// below says why.
+/// The packages to read, each once in its newest version. The named one comes first and the others
+/// follow by name.
 fn select<'m>(
     packages: &'m [MetadataPackage],
     named: &str,
     extra: &[String],
 ) -> Result<Vec<&'m MetadataPackage>, String> {
-    // One package per name. The graph can hold one at several versions, each with its own
-    // file; the newest one's holds the sections of every earlier version, as each release adds
-    // its section and keeps the others. A version that is no release version, a pre-release
-    // among them, ranks below every release version, as no version heading names one.
+    // The newest file also holds the sections of earlier versions. A pre-release ranks below every
+    // release, since no heading of a changelog can name one.
     let mut newest: BTreeMap<&str, &MetadataPackage> = BTreeMap::new();
     for package in packages {
         let rank = |p: &MetadataPackage| Version::parse(&p.version);
@@ -223,11 +200,8 @@ fn select<'m>(
              that `cargo metadata` lists in the project, as its `Cargo.toml` depends on it"
         )
     };
-    // The named package first, then the others by package name: no file a consumer receives
-    // states the publisher's order of the Components, which the assembled file follows, per
-    // `design@model@assembled-changelog-layout`. The rival, each crate's preamble
-    // stating the project's crates in the manifest's order, changes the preamble every changelog
-    // crate holds and its check, for an order that changes no entry a pin move reads.
+    // No published file states the order in which the publisher lists its crates. See
+    // `design@query@changelog-places-each-crate-by-its-own-preamble`.
     let first = *newest.get(named).ok_or_else(|| absent(named))?;
     let mut out = vec![first];
     let mut take = |package: &'m MetadataPackage| {
@@ -242,7 +216,7 @@ fn select<'m>(
             take(newest.get(name).ok_or_else(|| absent(name))?);
         }
     } else if let Some(repository) = &first.repository {
-        // `newest` iterates by package name, which is the order of the output.
+        // The map iterates by package name, which is the order of the output.
         for package in newest.values() {
             if package.repository.as_ref() == Some(repository) {
                 take(package);
@@ -252,43 +226,35 @@ fn select<'m>(
     Ok(out)
 }
 
-/// One selected package's changelog, as the thin layer read it.
+/// One selected package's changelog, as read from the disk.
 struct Read {
-    /// The package name, which the layout names the crate by.
     package: String,
-    /// The path of its `CHANGELOG.md`, which a line the layout cannot hold names.
     file: PathBuf,
-    /// The file's text, or why it could not be read.
+    /// Or why the file could not be read.
     text: Result<String, String>,
 }
 
-/// What [`assemble`] gives the output.
+/// What [`assemble`] could arrange, and what it could not.
 struct Assembled {
-    /// The layout, with no generated header.
+    /// An assembled changelog without its header.
     body: String,
-    /// One line per thing the layout cannot hold, in the order of the crates, then of the file.
+    /// One line per file, line or entry, in the order of the crates and then of the file.
     unheld: Vec<String>,
 }
 
-/// The layout of `crates` over `range`, with no generated header, and one line per thing it
-/// cannot hold, in the order of the crates, then of the file.
+/// Arrange the entries of the range and list what has no place.
 ///
-/// Each crate's entries are placed by the table its own preamble states, as its publisher's check
-/// judged them: an entry its preamble does not admit is reported, whatever another crate's
-/// preamble lists, and a version its preamble lists as unclassed has no category level for it
-/// alone. The layout's categories are every category of the preambles, in the order of first
-/// appearance in the order of the crates. Each entry of a section of the range is thereby either
-/// printed or reported, never both and never neither, since both read its crate's table through
-/// `unplaced`'s rule.
+/// Every entry read from the range must end up in one of the two. It does because
+/// `assembled_body_by_table` and `unplaced` apply one rule to the same table, the one in the
+/// crate's own opening lines. With a merged table, an entry misfiled in one crate would pass
+/// because another crate has that category.
 ///
-/// Every unread line and every preamble line of no shape is reported, whatever section it lies
-/// in: a version heading the parse does not take, such as one followed by a date, is an unread
-/// line, and its entries sit in the section above it, so an unread line outside the range can
-/// stand for entries inside it. A file holding a carriage return that no line feed follows is
-/// reported and not read: the parse ends a line at a line feed alone, so such a file would read
-/// as one line of its preamble, and its entries would be dropped with no report.
+/// Unread lines are listed even outside the range. One can be a damaged version heading, whose
+/// entries then seem to belong to the section above. See
+/// `design@query@changelog-reports-what-it-cannot-print`.
 fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
-    // One list per crate, so the lines stay in the order of the crates, then of the file.
+    // One list per crate keeps the lines in the order of the crates, although two loops add to
+    // them.
     let mut unheld: Vec<Vec<String>> = vec![Vec::new(); crates.len()];
     let mut read_logs: Vec<(usize, ChangelogTable, Changelog)> = Vec::new();
     for (i, read) in crates.iter().enumerate() {
@@ -300,6 +266,8 @@ fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
                 continue;
             }
         };
+        // `parse` ends a line at a line feed alone. It could take such a file for one long opening
+        // and lose its entries without a word.
         if text.replace("\r\n", "").contains('\r') {
             unheld[i].push(format!(
                 "{file}: not read: it holds a carriage return that no line feed follows, and a \
@@ -316,6 +284,9 @@ fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
         }
         read_logs.push((i, preamble.table, log));
     }
+    // `assembled_body_by_table` drops the entries of a category missing here, and `unplaced` does
+    // not list them. So take every category of every crate. In the order of first appearance, those
+    // of the package the caller named come first.
     let mut categories: Vec<String> = Vec::new();
     for (_, table, _) in &read_logs {
         for category in table.categories() {
@@ -365,12 +336,10 @@ fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
             },
         ));
     }
-    // The assembled layout with no generated header, since the output is no file; one selected
-    // crate is printed in that layout too, since `design@model@assembled-changelog-from-two-crates`
-    // decides when a project's file is assembled, not what this command prints. The categories
-    // are the union of the preambles' in the order of first appearance in the output's crate
-    // order: no file a consumer receives states the publisher's order of the categories across
-    // its crates, and the named package's own order comes first.
+    // A single crate gets this layout too, although
+    // `design@model@assembled-changelog-from-two-crates` starts at two. The package name stands in
+    // for the component, which the package does not state and which no table read from a preamble
+    // restricts.
     let crates: Vec<(&str, &str, &ChangelogTable, &Changelog)> =
         ranged.iter().map(|(p, t, l)| (*p, *p, t, l)).collect();
     Assembled {
@@ -417,12 +386,8 @@ mod tests {
             .collect()
     }
 
-    /// Claim 1 of slice 4, the selection, with the order of the output and the newest version of a
-    /// package the graph holds at several: every package of the named package's `repository`, the
-    /// named one first, then by package name; the named package alone where it sets none; the
-    /// named set where `--package` is given; and a name the graph does not hold refused.
-    /// Mutation checked: in `select`, `if package.repository.as_ref() == Some(repository) {` made
-    /// `if true {`; caught.
+    /// The migrations of a package left out here are missed by whoever upgrades. The graph is out
+    /// of order and holds `knowledge-architect` twice.
     #[test]
     fn the_selection_is_the_repository_s_packages_or_the_named_set() {
         let graph = graph();
@@ -462,10 +427,8 @@ mod tests {
         }
     }
 
-    /// The claim, the newest version is the release version that compares highest, whatever the
-    /// order of the graph, and a pre-release ranks below every release version. Mutation checked:
-    /// in `select`, `Some(held) if rank(held) >= rank(package) => {}` made `Some(_) => {}`, which
-    /// keeps the first met; caught.
+    /// `0.10.0` sorts before `0.9.0` as text, and the graph can list either first. A pre-release
+    /// ranks last, even with higher numbers.
     #[test]
     fn a_package_at_several_versions_is_read_in_its_newest() {
         for order in [["0.10.0", "0.9.0"], ["0.9.0", "0.10.0"]] {
@@ -479,10 +442,7 @@ mod tests {
         assert_eq!(names(&select(&graph, "p", &[]).unwrap()), ["p@0.9.0"]);
     }
 
-    /// The claim: the range holds the versions above its start up to its end included, every one
-    /// above its start where it has no end, and never `Next release`; an end not above the start
-    /// is refused. Mutation checked: in `VersionRange::contains`, `v > self.from` made
-    /// `v >= self.from`; caught.
+    /// The start is excluded, since the project has already dealt with the changes of that version.
     #[test]
     fn the_range_is_open_below_and_closed_above() {
         let range = VersionRange::new(v("0.1.0"), Some(v("0.3.0"))).unwrap();
@@ -516,10 +476,7 @@ mod tests {
         }
     }
 
-    /// Claim 2 of slice 4, the range in the layout: the sections of the range alone, `Next
-    /// release` excluded, each crate under its category in the order given, with no generated
-    /// header. Mutation checked: in `assemble`, `.filter(|s| range.contains(s.heading))` made
-    /// `.filter(|_| true)`; caught.
+    /// Entries outside the range would send somebody to do work that the upgrade does not need.
     #[test]
     fn the_layout_holds_the_range_s_sections_alone() {
         let a = read(
@@ -541,13 +498,9 @@ mod tests {
         assert_eq!(unheld, Vec::<String>::new());
     }
 
-    /// Claim 5 of slice 4, what the layout cannot hold is reported, never dropped: a file that
-    /// cannot be read, a line of a preamble the read does not take, every unread line whatever
-    /// its section, and, in a section of the range, an entry with no place, each with its file and
-    /// its line; an entry with no place below the range is not reported. Mutation checked: in
-    /// `assemble`, the unread lines filtered to the sections of the range, by
-    /// `.filter(|u| log.sections.iter().rfind(|s| s.line < u.line).is_some_and(|s| range.contains(s.heading)))`
-    /// added before `.map(|unread| {`; caught.
+    /// An entry or a line that vanishes here is a change that nobody hears of. The stray line below
+    /// the range is listed too, since it could be a damaged version heading. The misfiled entry
+    /// below the range is not.
     #[test]
     fn what_the_layout_cannot_hold_is_reported() {
         let mut a = read(
@@ -582,10 +535,8 @@ mod tests {
         );
     }
 
-    /// Claim 5, a version heading the parse does not take: under a bounded `--to`, its entries
-    /// sit in the section above it, outside the range, and the heading is reported as an unread
-    /// line. Mutation checked: the filter of the unread lines to the sections of the range, as for
-    /// `what_the_layout_cannot_hold_is_reported`; caught.
+    /// The date keeps `0.3.0` from being read as a version, so its entry falls under `0.4.0`,
+    /// outside the range. The unread line is the only sign of it.
     #[test]
     fn a_misspelled_version_heading_under_a_bounded_range_is_reported() {
         let a = read(
@@ -602,16 +553,9 @@ mod tests {
         );
     }
 
-    /// Claim 1 with claim 5, each crate placed by its own preamble: an entry of a category only
-    /// another selected crate's preamble lists is reported, not printed, and a version another
-    /// crate's preamble lists as unclassed keeps its category level for this one; the categories
-    /// follow the order of first appearance in the order of the crates. Mutations checked, each
-    /// caught: in `assemble`, the reports made under the merged categories,
-    /// `for line in unplaced(&table, package, section) {` made
-    /// `for line in unplaced(&read_preamble(&format!("Categories, in order: {}.", categories.join(", "))).table, package, section) {`;
-    /// and the first crate's table given to every crate's rendering,
-    /// `ranged.iter().map(|(p, t, l)| (*p, *p, t, l))` made
-    /// `ranged.iter().map(|(p, _, l)| (*p, *p, &ranged[0].1, l))`.
+    /// `b` files an entry under a category that only `a` has, and only `a` lists `0.2.0` as a
+    /// version without categories. With one table for both, either the misfiled entry would be
+    /// printed or `b` would lose its category.
     #[test]
     fn each_crate_is_placed_by_its_own_preamble() {
         let b = Read {
@@ -641,13 +585,8 @@ mod tests {
         );
     }
 
-    /// The claim: the text printed is the layout with no opening blank line, or, where it is
-    /// empty, a line saying the range holds no entry where nothing is listed below, or else that
-    /// nothing of the range is printed, a file not read among the cases; the code is 0 with
-    /// nothing it cannot hold, else the lines it cannot hold follow a blank line and a heading, and
-    /// the code is 1. Mutations checked, each caught: in `output`, `return (text, 0);` made
-    /// `return (text, 1);`; `(true, true) =>` made `(true, _) =>`; and `(text, 1)` made
-    /// `(text, u8::from(!body.is_empty()))`.
+    /// If nothing is printed, a reader has to know whether there is nothing to do or whether
+    /// something could not be read.
     #[test]
     fn the_output_is_the_layout_then_what_it_cannot_hold() {
         let made = |body: &str, unheld: &[&str]| Assembled {
@@ -675,7 +614,7 @@ mod tests {
                 1
             )
         );
-        // A file not read, which may hold entries of the range.
+        // The file that was not read may hold entries of the range.
         assert_eq!(
             output(&made("", &["/r/a: not read"])),
             (
@@ -696,12 +635,8 @@ mod tests {
         );
     }
 
-    /// The claim: the categories of the layout are every category of the crates' preambles, in
-    /// the order of first appearance in the order of the crates, two crates listing them in
-    /// different orders and each printing under several. Mutations checked, each caught: in
-    /// `assemble`,
-    /// `for (_, table, _) in &read_logs {` made `for (_, table, _) in read_logs.iter().rev() {`, and
-    /// made `for (_, table, _) in read_logs.iter().take(1) {`.
+    /// The two crates list their shared categories in opposite orders, and `b` has one more. The
+    /// order of `a` wins, and the category that only `b` has comes last.
     #[test]
     fn the_categories_are_the_union_in_the_order_of_first_appearance() {
         let crate_of = |package: &str, categories: &str, body: &str| Read {
@@ -731,11 +666,9 @@ mod tests {
         assert_eq!(assembled.unheld, Vec::<String>::new());
     }
 
-    /// The claim: a file holding a carriage return that no line feed follows is reported and not
-    /// read, one that ends its lines with it and one holding a single one in a file of LF line
-    /// endings, where a file of CRLF line endings is read. Mutations checked, each caught: in
-    /// `assemble`, `if text.replace("\r\n", "").contains('\r') {` made `if false {`, and made
-    /// `.contains("\r\r")`.
+    /// The parser ends lines at line feeds, so entries of the first file would vanish without a
+    /// word. The third file has a single stray carriage return. CRLF line endings are ordinary and
+    /// read.
     #[test]
     fn a_lone_carriage_return_is_reported_and_the_file_not_read() {
         let lone = Read {

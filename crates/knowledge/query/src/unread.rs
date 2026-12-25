@@ -1,16 +1,19 @@
-//! What stands in the way of calling a register empty.
+//! What keeps a register from being called empty.
 
 use crate::model::slashed;
 use crate::model::table::{Anchors, RegisterInventory};
 use crate::model::Model;
 
-/// Refuse to call `register` empty, under `under` or in the whole project, while it holds a file that cannot be read,
-/// or an entry without a usable identifier. `show` marks the same ones in its listing. Call it when a
-/// whole collection came out empty: an exit code of 0 then says that it was read and holds nothing, per `design@cli@exit-code-ladder`.
+/// Refuse to call `register` empty while it holds a file that cannot be read or an entry without a
+/// usable identifier. `under` limits the question to one anchor.
+///
+/// Call this only when a whole collection comes out empty. It reports every entry it finds as having
+/// no usable identifier, sound ones too. An exit code of 0 then says that the collection was read
+/// and holds nothing, per `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
-/// An `Err` naming each such file and entry, or saying that `under` never holds this register.
+/// The message names each such file and entry, or says that `under` has no such register.
 pub(crate) fn confirm_empty(
     model: &Model,
     anchors: &Anchors,

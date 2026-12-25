@@ -1,4 +1,4 @@
-//! `anchors`: every anchor of the project, with its kind, its path and each register's home.
+//! `anchors`: the names that citations can use, and where each keeps its registers.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -8,24 +8,24 @@ use crate::model::table::Anchors;
 use crate::output::outln;
 use crate::Manifest;
 
-/// Every anchor of the project, as a run builds them, with its kind, its path, and for a
-/// declared anchor the home of each register it carries, as the tree holds it, per
-/// `design@query@anchors-listing-command`.
+/// Print every anchor with its kind and path. For a component or a location, also print the home of
+/// each register it carries.
 ///
-/// The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
-/// Exit 1 when a printed home is missing, a negative answer about the project, per
-/// `design@cli@exit-code-ladder`; `check` names the repair.
+/// A home that needs no file before its first entry is printed as the place where that entry would
+/// go. The printed text may change in any release. See `design@query@anchors-listing-command`.
+///
+/// Exits 1 if a home that must exist is missing, or if a file stands where the directory of a home
+/// belongs. `check` says how to repair it.
 ///
 /// # Errors
 ///
-/// An `Err` where the project cannot be read: its root cannot be resolved, or git cannot list
-/// it. The message carries the reason, and `klarch` reports it with exit 2.
+/// The project cannot be read, for instance because Git cannot list its files. `klarch` prints the
+/// message and exits 2.
 pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, String> {
     use crate::model::declared::Shape;
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let anchors = Anchors::of(manifest, model.listing());
-    // The listing names files, so a directory is held where a listed file sits under it, as
-    // `show` reads a register's home.
+    // The listing holds files only, so a directory exists if a file is listed under it.
     let listed = |p: &Path| model.listing().iter().any(|l| l == p);
     let holds_dir = |p: &Path| model.listing().iter().any(|l| l.starts_with(p) && l != p);
     let mut missing = false;
@@ -40,7 +40,7 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
         ))
     });
     let other = anchors.all().iter().filter(|a| !a.is_component).map(|a| {
-        // A working document can share a location's name and has no declaration of its own.
+        // A working document can share the name of a location, whose description is not its own.
         let description = manifest
             .locations()
             .get(&a.name)
@@ -67,7 +67,7 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             format!("  — {}", description.trim())
         };
         outln!("{prefix}{}  {kind}  {path}{detail}", anchor.name);
-        // The headings of a working document live in its own files: nothing to locate.
+        // The named items of a working document are spread over its files and have no home.
         if anchor.is_working_document {
             continue;
         }
@@ -80,8 +80,11 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             if register.shape == Shape::Heading && listed(&home.file) {
                 held.push(slashed(&home.file));
             }
-            // The declaration locates a file, subject or document register even before
-            // its first entry. A file blocking that destination is still an error.
+            // Git keeps no empty directory, so a register of files, subjects or documents can lack
+            // one before its first entry. Of the subject registers only design has to exist. A file
+            // in place of the directory is an error. `show` decides this apart and answers
+            // differently, see
+            // `issue@query@show-answers-otherwise-than-the-check-on-some-references`.
             let dir_held = match register.shape {
                 Shape::Heading => holds_dir(&home.dir),
                 Shape::Subject if register.name == "design" => holds_dir(&home.dir),
