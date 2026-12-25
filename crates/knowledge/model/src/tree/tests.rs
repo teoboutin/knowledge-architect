@@ -22,13 +22,7 @@ fn all_of(dir: &str) -> Vec<String> {
         .map(|n| at(n))
         .collect();
     out.push(at("docs"));
-    for name in [
-        "design",
-        "design/README.md",
-        "goals.md",
-        "tripwires.md",
-        "rejected.md",
-    ] {
+    for name in ["design", "design/README.md", "goals.md"] {
         out.push(at(&format!("docs/{name}")));
     }
     out.push(at("docs/open-issues"));
@@ -39,10 +33,6 @@ fn all_of(dir: &str) -> Vec<String> {
         for name in ["docs/work", "docs/work/README.md", "docs/work/index.md"] {
             out.push(name.to_string());
         }
-    }
-    // No manifest below declares these paths.
-    for name in ["r", "r/t", "r/v", "r/p", "r/m"] {
-        out.push(name.to_string());
     }
     out
 }

@@ -20,8 +20,7 @@ use regex::Regex;
 
 use crate::finding::{slashed, Found, ModelFinding};
 use crate::manifest::{
-    Manifest, Register, Registers, Shape, CARRIER_DIR, COMPONENT_DOCUMENTS, WORK_DIR, WORK_HEADING,
-    WORK_REGISTER,
+    Manifest, Register, Registers, Shape, CARRIER_DIR, WORK_DIR, WORK_HEADING, WORK_REGISTER,
 };
 use crate::model::Model;
 use crate::scan::{Observation, SlugSite};
@@ -272,11 +271,6 @@ impl Anchor {
             is_working_document: true,
             ..Self::location(name, path, vec![WORK_HEADING.into()])
         }
-    }
-
-    /// The sections declared for an entry.
-    pub fn sections_of(&self, register: &Register) -> Vec<String> {
-        register.sections.clone()
     }
 
     /// Whether this is the component at the project root.
@@ -651,12 +645,6 @@ impl Anchors {
             }
         }
         out
-    }
-
-    /// Whether `path@*@<path>` is accepted before any component has the file, as it is for the
-    /// documents every component needs. The value says whether the target is a directory.
-    pub(crate) fn required_kind(&self, path: &str) -> Option<bool> {
-        COMPONENT_DOCUMENTS.contains(&path).then_some(false)
     }
 
     /// The listed files below a `material` directory of a subject register. A path can name them,

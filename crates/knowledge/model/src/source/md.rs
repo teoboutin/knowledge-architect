@@ -179,8 +179,8 @@ fn scalar(line: &str) -> Option<(String, String)> {
 /// Finds the sections, the links, the code and the HTML comments in one prose region.
 ///
 /// `prose` gives the file line of an offset in `text`, so the two must have their line breaks at
-/// the same places. In a Rust file the lines of a region need not follow one another. The results
-/// are in file lines, except the code spans, which are byte ranges in `text`.
+/// the same places. The results are in file lines, except the code spans, which are byte ranges in
+/// `text`.
 pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     let mut list_items = Vec::new();
     let mut heads: Vec<(u8, String, u32)> = Vec::new();

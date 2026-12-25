@@ -85,7 +85,7 @@ all = ["crates/**/CRATES-IO.md", "crates/**/CHANGELOG.md"]
 
 # The changelogs: one per published crate, every Component whose `Cargo.toml` Cargo would publish,
 # per `design@model@changelog-crates-are-listed-or-published`, and the assembled file of the whole
-# project at the root, which `index` and `check --fix` write. Each category's test is
+# project at the root, which `generate` and `check --fix` write. Each category's test is
 # `design@knowledge-architect@changelog-entries`; Workflow covers the methods delivered
 # by methodology. The entries of 0.1.0 carry no category and no class. This repository
 # keeps its changelogs in the model this table declares, so the checker judges their shape and their
