@@ -43,6 +43,20 @@ treat an explicit requirement as a preference, or miss a condition
 the owner attached to agreement? Show what the exchange establishes,
 where the account differs and which choice that could change.
 
+%% See `habit@agents@drops-part-of-a-report`. No list from the author is asked for, since 0.12 owed one for every item and points were dropped all the same.
+### Did every point get an answer?
+
+Compare the reports that came back to the session, from reviewers and
+investigators, with what became of them. Read the reports themselves, since the
+reply that carries one is shorter. A session often acts on the first claim of a finding
+and lets the second go. Remarks outside the question, gaps
+in coverage and questions meant for the owner get lost in the same way.
+
+Look for the answer in the result, the commit messages, the issues and what the session wrote. It
+owes nobody a list. Declining a point with a reason is an answer, and so is leaving it open
+where the next person will see it. A question for the owner has its answer once the owner heard it. Report a point that was met with silence, and
+say what would be lost if nobody returned to it.
+
 ### Report discrepancies
 
 Locate discrepancies on both sides. If you have only final replies,

@@ -343,6 +343,29 @@ or simply marking unfinished work? Try the case it refused. If the
 guard addressed a real risk, check that the replacement handles it
 before removing the guard.
 
+## Can you go back after a trial?
+
+Suppose you change a line to see whether a test notices, then restore the file
+with `git checkout`. An edit you made an hour ago in the same file goes with it, and no
+command asked.
+
+- **Commit before you try something on a file.** Then undoing the trial brings you back to your
+  own work. For a mutation, [`mutate run`](../references/oracles.md) restores the
+  text itself.
+- **Look before a Git command that discards.** `git checkout`, `git restore` and `git reset` on a path,
+  `git reset --hard`, `git clean` and `git rm -f` ask nothing. Run `git status` and `git diff HEAD -- <path>` first.
+  Without `HEAD`, the diff leaves out what you have staged. Neither shows ignored files, which `git clean -x` deletes.
+  `git clean -n` with the same options lists what would go.
+
+| You see | Do |
+| --- | --- |
+| Your own draft, and you want it gone | Go on |
+| Other work of your own | Commit it first |
+| Edits you did not make | Leave them where they are, and ask. Another session may be working there. |
+
+Leave `git stash` alone when several worktrees are in use. They share it, and another
+session can take your entry.
+
 ## Choose verification for a purpose
 
 ### What would a future edit put at risk?

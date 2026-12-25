@@ -338,3 +338,19 @@ Reread the generated introduction and changed methods you are using.
 A session already in progress may still be following the previous
 edition. Widen the investigation when consequences are pervasive or
 hard to bound.
+
+### What does the generator leave to you?
+
+- **Instructions of your own that still teach the old edition.** `cargo klarch check` does not notice
+  a command or a term that is gone, nor a link to a heading or a page named in plain words that is. Take the names that the migration notes
+  retire and search for them in your additions and introduction, in
+  the other files of .knowledge-architect/, and in scripts and CI. Look at .knowledge-architect/local.md in the principal
+  checkout. Git ignores it, so your worktree has no copy and Git cannot restore it. Tell the owner what you change there. The
+  owner's personal instructions can hold old names too. Tell the owner about those and
+  leave the edit to them.
+- **The review.** An upgrade can rewrite thousands of generated lines, and a reviewer who starts
+  there may have no attention left for your own text. Leave the diff of the handbook directory and of the two directories of agent
+  definitions out. `check` compares them with the edition you installed. Keep AGENTS.md in,
+  since it holds your introduction. Ask whether your additions still agree with the new page they are added to.
+- **What waits until after the merge**, such as reading old designs again. Open an issue for
+  it and tell the owner at the merge. Nobody goes back to a commit message to find work, and an issue reminds nobody.

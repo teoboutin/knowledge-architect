@@ -546,6 +546,11 @@ across two branches. During the migration of our record, first drafts bent
 the owner's words six times in one day, and readers caught them. These cases show what the comparison can expose.
 They do not tell us how often it is needed.
 
+For a while the role relied on this reader to see dropped findings and did not say so. In that time a session acted on
+part of a finding, dropped the rest and merged. The role now asks what became of each point, and the caller gives it
+the reports. It asks the author for no list. In 0.12 every item had to get one of a fixed set of outcomes, and points were dropped all the
+same. This reader was often the one who found them. See `habit@agents@drops-part-of-a-report`.
+
 ### Start from what the owner saw
 
 Compare what the owner was shown with the work, including what happened to

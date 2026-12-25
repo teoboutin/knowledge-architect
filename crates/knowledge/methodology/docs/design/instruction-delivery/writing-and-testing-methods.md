@@ -457,6 +457,8 @@ the reviewers, so a problem that crosses several subjects can be missed by all o
   reviewers that does not come from the person who made it.
 - One more came from the owner, compatibility kept for nobody. The search had found it too. It has an entry, and the
   Implementation method now asks who still needs the old form. See `habit@agents@keeps-compatibility-for-nobody`.
+- One more went to the reader of the exchange after we sorted the retrospective reports of October to December 2026. It
+  asks whether every point of a report got an answer. See `habit@agents@drops-part-of-a-report`.
 - The other habits that the search found and that did not go back are in `issue@methodology@habits-without-an-answer-in-0-13`.
 
 Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer

@@ -257,8 +257,8 @@ It needs no further permission for this.
    questions to answer.
    Say that the checkout is a pool slot and that it writes only there and
    in its scratch directory. A cold reader needs the document
-   alone, without the comparison. A transcript reader needs the exchange
-   and the range to examine.
+   alone, without the comparison. A transcript reader needs the exchange, the range to examine
+   and the reports you received.
 
 %% See `habit@agents@reasons-from-a-wrong-premise`. A reviewer builds on what the assignment asserts.
 Copy the paths from what `worktree take` printed. Mistakes slip into paths
@@ -388,6 +388,8 @@ well, since your session keeps growing. Add `--subagents` for what the
 session's agents did. Codex encrypts the briefs it sends to agents, so save
 those beside their reports. Separate tool activity, worker reports and injected context from the
 conversation. Identify gaps and uncertain attribution.
+Give the paths of the reports you received too, from reviewers and investigators, so that
+the reader can compare them with what you did.
 
 For a long discussion split at meaningful points. Let readers follow
 earlier and later exchanges. Reconcile across boundaries before treating

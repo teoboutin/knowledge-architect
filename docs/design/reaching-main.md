@@ -295,8 +295,8 @@ Without it GitHub would remove the least recently read ones when space runs out.
 
 `design@version-control@work-worth-protecting` says what our own commands protect. Most work
 that was really lost went another way. An agent typed a Git command over edits it had forgotten,
-or that belonged to someone else. We know of five cases in three months, and the owner
-reported more before that.
+or that belonged to someone else. We first counted five cases in three months, and the owner
+reported more before that. Reports sorted later describe eight, two of which lost edits. We did not check which are the same.
 
 ### Look at what the command would discard
 
@@ -322,6 +322,11 @@ A commit is the cheapest protection. If you are about to try something on a file
 before, so that going back does not need a command that discards. The owner advised this after several
 agents reverted an experiment together with their real edits. The stash is shared by all worktrees, so another
 session can take what you put there.
+
+A firmer rule is unlikely to help. When we sorted the retrospective reports of October to December 2026, a clear rule, often a
+stricter one than this, had been in place in every such case but one. The exception was another project, which had no advice and lost
+edits by restoring a file after a trial. Only this repository's guide had it. The
+Implementation method now gives it, and the Recording method points there for edits of documentation. It still lets an agent discard its own draft.
 
 ### Rewrite history from a clean tree
 

@@ -33,6 +33,8 @@ compare the promise with the behaviour a caller can observe. For
 instructions, try the example from the reader's starting directory.
 Check the published result when a generator or renderer intervenes.
 Run applicable project checks and verify repairs.
+Before you undo a trial or part of a draft with Git, see
+[how to go back](../methods/implement.md#can-you-go-back-after-a-trial) without losing your other edits.
 
 For a changelog or migration note, compare with the last release.
 Check earlier supported versions and any unreleased builds people
