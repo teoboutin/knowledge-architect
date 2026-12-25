@@ -1,14 +1,27 @@
 ---
 kind: opportunity
 ---
-# Our tests take eight times as long on Windows as on Linux
+# Our tests take several times as long on Windows as on Linux
 
-A merge does not wait for Windows, per `design@knowledge-architect@blocking-jobs`. A release does, for 20 to 30 minutes. The likely cause is that our
-tests start thousands of programs, nearly all of them `git`, and write many small files.
+A merge does not wait for Windows, per `design@knowledge-architect@blocking-jobs`. A release does. Our
+tests start thousands of programs, nearly all of them `git`, and write many small files. Both cost much more there.
 
 ## Measurements
 
-The same commit on GitHub's machines, on 24 December 2026, in run 51612805845 for Linux and run 51612819099 for Windows.
+GitHub's Windows machines differ in speed by up to a factor of two, so compare ranges and not two runs. The time that the gate `check` takes tells
+roughly how fast one is, since it mostly compiles. These are the seconds that all test programs took together, in 40 successful runs on 24 and 25 December 2026. Six
+failed runs of the first day took 909 to 1303 s.
+
+| Time of the gate `check` | At first | Git without flushes | Fewer starts of `git` and fewer flushes of our own too |
+| --- | --- | --- | --- |
+| Under 65 s | 843 and 849 | 532 to 693 | 469 and 492 |
+| 65 to 110 s | 1061 to 1187 | 626 to 1115 | 484 to 794 |
+
+- **Flushes by Git.** Git for Windows writes each object to the disk at once, by a default of its own. The workflow now switches that off.
+- **Starts of `git`, and our own flushes.** `path@cli@tests/init.rs` went from about 105 s to 30 s on the faster machines, the largest gain. Both changes
+  below came with the same run, so we cannot say how much each of them gave. What one start costs there has not been measured.
+
+The next table compares the machines before any of this, at one commit, in run 51612805845 for Linux and run 51612819099 for Windows.
 
 | | Linux | Windows |
 | --- | --- | --- |
@@ -21,13 +34,10 @@ The same commit on GitHub's machines, on 24 December 2026, in run 51612805845 fo
 | `path@cli@tests/init.rs` | 11 s | 113 s |
 | `path@testing@tests/scaffold.rs` | 27 s | 24 s |
 
-That Windows run was the fastest of ten on that day. Their jobs took 18 to 27 minutes, about 23 at the median, and the tests 849 to 1283 s in the seven whose logs were read. Compare an experiment
-with the range and not with one run. Between 25 November and 1 December the median job took 10.2 minutes.
-
-Compiling is about twice as slow there, and the four slow programs 10 to 30 times.
+The slowest on a fast machine are now `check_outcome.rs` with about 70 s, the tests of `worktree-pool` with 60 s and `transcript.rs` with 40 to 56 s.
 
 On Linux, the four slow programs started `git` about 27,000 times, against 962 starts of `klarch`. About 16,500 of them were `git check-ignore`,
-often for a single path, so we now ask about all paths at once. What a start costs on Windows, or the antivirus, has not been measured.
+often for a single path, so we now ask about all paths at once.
 The starts of `git` on Linux, on 25 December 2026, before that change, after it, and once `git rev-parse` also gave in one start the paths of a repository that we had asked for one by one:
 
 | | Before | Ignored paths at once | Repository paths at once |
@@ -47,13 +57,17 @@ since a failed lookup in `PATH` has a line too. `-ff` writes a file for each pro
 missed more than half of the starts that way.
 
 `init` and `setup` also flushed each file of the handbook to disk. They now flush only what could hold the project's text, per `design@cli@setup-ownership`. That took
-`path@cli@tests/init.rs` from 4,908 flushes to 330 and `path@cli@tests/setup.rs` from 660 to 68. The gain on Windows has not been measured.
+`path@cli@tests/init.rs` from 4,908 flushes to 330 and `path@cli@tests/setup.rs` from 660 to 68.
 
 The archive of a run's logs, `gh api repos/{owner}/{repo}/actions/runs/<run id>/logs`, holds a "finished in" line for each test program.
 
 ## Leads
 
-1. Leave the directories of the tests out of the antivirus scan on GitHub's machine. It is cheap to try and shows how much of the time that explains.
+The virus scanner is not one of them. Its real-time protection is off on these machines, as run 51724385365 showed.
+
+1. Put the temporary directory of the tests on the disk of the checkout, by setting `TEMP` and `TMP` to `runner.temp`. Eight slow programs, run in turn on both disks of one machine,
+   took 388 and 382 s on C: and 346 and 326 s on D:, in run 51724385365. We left it out. The present directory has a shortened name in its path, `RUNNER~1`, and
+   lies on another disk than the checkout. The tests cover both by accident, and nothing else does.
 2. Start fewer programs, for the transcript reader as well as for `klarch`, as the owner asked. 683 of the 1,299 starts of `git` in `transcript.rs` are
    `git rev-parse`, since nearly every run of `klarch` there lists the worktrees and checks the main one. Running `klarch` inside the test process removes few starts by itself, since `check_outcome.rs` does so already and is among the slowest. See `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
 3. The owner suggests to "consider generating all file fixtures at once that provide enough to cover the whole suite, or something like that". Tests that write, or
