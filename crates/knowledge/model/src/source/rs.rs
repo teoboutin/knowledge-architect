@@ -42,24 +42,21 @@ pub fn parse(text: &str, literals: Literals) -> Parsed {
         };
     };
     let root = tree.root_node();
-    let mut comments = Vec::new();
-    let mut items = Vec::new();
-    let mut names = Vec::new();
-    let mut too_deep = false;
-    collect(
-        root,
-        text,
+    let mut collected = Collected {
+        src: text,
         literals,
-        false,
-        0,
-        &mut comments,
-        &mut items,
-        &mut names,
-        &mut too_deep,
-    );
+        ..Default::default()
+    };
+    collected.collect(root, false, 0);
+    let Collected {
+        mut comments,
+        mut items,
+        mut names,
+        too_deep,
+        ..
+    } = collected;
     comments.sort_by_key(|c| c.first);
     items.sort_by_key(|i| (i.0, i.1));
-    let items = items;
 
     // The grammar makes a doc comment and an attribute siblings of the item below them. An item's
     // scope reaches up over them, so that a claim in the comment and the name it documents share a
@@ -201,176 +198,141 @@ fn declared(node: Node, src: &str, out: &mut Vec<(u32, String)>) {
 /// item was under 40.
 const MAX_DEPTH: usize = 512;
 
-#[allow(clippy::too_many_arguments)]
-fn collect(
-    node: Node,
-    src: &str,
+/// What the walk over the syntax tree of `src` gathers.
+#[derive(Default)]
+struct Collected<'a> {
+    src: &'a str,
     literals: Literals,
-    in_binding: bool,
-    depth: usize,
-    comments: &mut Vec<CommentLine>,
-    items: &mut Vec<(u32, u32, String)>,
-    names: &mut Vec<(u32, String)>,
-    too_deep: &mut bool,
-) {
-    if depth > MAX_DEPTH {
-        *too_deep = true;
-        return;
-    }
-    let mut cursor = node.walk();
-    for child in node.children(&mut cursor) {
-        match child.kind() {
-            "string_literal" | "raw_string_literal"
-                if literals == Literals::Prose && !in_binding =>
-            {
-                // The grammar splits a literal at every escape. An escape becomes a space, or the
-                // line breaks it spans, as a line continuation does, so that every later part
-                // keeps its line number.
-                let mut text = String::new();
-                let mut at = None;
-                let mut parts = child.walk();
-                for part in child.named_children(&mut parts) {
-                    let source = &src[part.byte_range()];
-                    match part.kind() {
-                        "string_content" => text.push_str(source),
-                        "escape_sequence" if source.contains('\n') => {
-                            text.extend(source.chars().filter(|c| *c == '\n'))
+    comments: Vec<CommentLine>,
+    /// The first line, the last line and the name of each item.
+    items: Vec<(u32, u32, String)>,
+    names: Vec<(u32, String)>,
+    too_deep: bool,
+}
+
+impl Collected<'_> {
+    fn collect(&mut self, node: Node, in_binding: bool, depth: usize) {
+        if depth > MAX_DEPTH {
+            self.too_deep = true;
+            return;
+        }
+        let mut cursor = node.walk();
+        for child in node.children(&mut cursor) {
+            match child.kind() {
+                "string_literal" | "raw_string_literal"
+                    if self.literals == Literals::Prose && !in_binding =>
+                {
+                    // The grammar splits a literal at every escape. An escape becomes a space, or
+                    // the line breaks it spans, as a line continuation does, so that every later
+                    // part keeps its line number.
+                    let mut text = String::new();
+                    let mut at = None;
+                    let mut parts = child.walk();
+                    for part in child.named_children(&mut parts) {
+                        let source = &self.src[part.byte_range()];
+                        match part.kind() {
+                            "string_content" => text.push_str(source),
+                            "escape_sequence" if source.contains('\n') => {
+                                text.extend(source.chars().filter(|c| *c == '\n'))
+                            }
+                            "escape_sequence" => text.push(' '),
+                            _ => continue,
                         }
-                        "escape_sequence" => text.push(' '),
-                        _ => continue,
+                        at.get_or_insert(part.start_position().row as u32 + 1);
                     }
-                    at.get_or_insert(part.start_position().row as u32 + 1);
+                    if let Some(at) = at {
+                        for (i, line) in text.split('\n').enumerate() {
+                            self.comments.push(CommentLine {
+                                comment: false,
+                                first: at + i as u32,
+                                text: line.to_string(),
+                            });
+                        }
+                    }
                 }
-                if let Some(at) = at {
-                    for (i, line) in text.split('\n').enumerate() {
-                        comments.push(CommentLine {
-                            comment: false,
+                "string_literal" | "raw_string_literal" => {}
+                "line_comment" | "block_comment" => {
+                    // A doc comment has a content node without its marker. A plain comment has
+                    // none, so its marker is trimmed by hand.
+                    let content = child
+                        .child_by_field_name("doc")
+                        .or_else(|| named_child(child, "doc_comment"));
+                    // The content of a block comment keeps the `*` that opens each inner line by
+                    // convention. A `*` in a `///` line opens a Markdown list and stays.
+                    let block = child.kind() == "block_comment";
+                    let (body, at) = match content {
+                        Some(n) => (
+                            if block {
+                                self.src[n.byte_range()]
+                                    .split('\n')
+                                    .map(strip_star)
+                                    .collect::<Vec<_>>()
+                                    .join("\n")
+                            } else {
+                                self.src[n.byte_range()].to_string()
+                            },
+                            n.start_position().row as u32 + 1,
+                        ),
+                        None => (
+                            strip_plain(&self.src[child.byte_range()]),
+                            child.start_position().row as u32 + 1,
+                        ),
+                    };
+                    // The content node of a line comment includes its line ending. Splitting that
+                    // untrimmed gives an empty line on the row below. It would cut the comment off
+                    // from the line right after it, and join it to one that follows a blank line.
+                    for (i, line) in body.trim_end_matches(['\n', '\r']).split('\n').enumerate() {
+                        self.comments.push(CommentLine {
+                            comment: true,
                             first: at + i as u32,
-                            text: line.to_string(),
+                            // Only the space after the marker goes. More would flatten the
+                            // indentation that Markdown reads as nesting.
+                            text: line.strip_prefix(' ').unwrap_or(line).to_string(),
                         });
                     }
                 }
-            }
-            "string_literal" | "raw_string_literal" => {}
-            "line_comment" | "block_comment" => {
-                // A doc comment has a content node without its marker. A plain comment has none,
-                // so its marker is trimmed by hand.
-                let content = child
-                    .child_by_field_name("doc")
-                    .or_else(|| named_child(child, "doc_comment"));
-                // The content of a block comment keeps the `*` that opens each inner line by
-                // convention. A `*` in a `///` line opens a Markdown list and stays.
-                let block = child.kind() == "block_comment";
-                let (body, at) = match content {
-                    Some(n) => (
-                        if block {
-                            src[n.byte_range()]
-                                .split('\n')
-                                .map(strip_star)
-                                .collect::<Vec<_>>()
-                                .join("\n")
-                        } else {
-                            src[n.byte_range()].to_string()
-                        },
-                        n.start_position().row as u32 + 1,
-                    ),
-                    None => (
-                        strip_plain(&src[child.byte_range()]),
+                kind if ITEMS.contains(&kind) => {
+                    // An `impl` block has no name, so it takes the name of its type.
+                    let name = named_child(child, "identifier")
+                        .or_else(|| child.child_by_field_name("name"))
+                        .or_else(|| child.child_by_field_name("type"))
+                        .or_else(|| named_child(child, "type_identifier"))
+                        .map(|n| self.src[n.byte_range()].to_string())
+                        .unwrap_or_else(|| kind.to_string());
+                    if let Some(n) = named_child(child, "identifier") {
+                        self.names
+                            .push((n.start_position().row as u32 + 1, name.clone()));
+                    }
+                    self.items.push((
                         child.start_position().row as u32 + 1,
-                    ),
-                };
-                // The content node of a line comment includes its line ending. Splitting that
-                // untrimmed gives an empty line on the row below. It would cut the comment off from
-                // the line right after it, and join it to one that follows a blank line.
-                for (i, line) in body.trim_end_matches(['\n', '\r']).split('\n').enumerate() {
-                    comments.push(CommentLine {
-                        comment: true,
-                        first: at + i as u32,
-                        // Only the space after the marker goes. More would flatten the indentation
-                        // that Markdown reads as nesting.
-                        text: line.strip_prefix(' ').unwrap_or(line).to_string(),
-                    });
+                        child.end_position().row as u32 + 1,
+                        name,
+                    ));
+                    // A `const` or a `static` is an item and a binding, and this arm is the one
+                    // that matches it.
+                    self.collect(child, in_binding || BINDINGS.contains(&kind), depth + 1);
                 }
-            }
-            kind if ITEMS.contains(&kind) => {
-                // An `impl` block has no name, so it takes the name of its type.
-                let name = named_child(child, "identifier")
-                    .or_else(|| child.child_by_field_name("name"))
-                    .or_else(|| child.child_by_field_name("type"))
-                    .or_else(|| named_child(child, "type_identifier"))
-                    .map(|n| src[n.byte_range()].to_string())
-                    .unwrap_or_else(|| kind.to_string());
-                if let Some(n) = named_child(child, "identifier") {
-                    names.push((n.start_position().row as u32 + 1, name.clone()));
+                // An argument is not the value of the binding around its call. The message of an
+                // `expect` inside a `let` is written for a reader.
+                //
+                // Do not add `token_tree` here. It is the body of every macro, so a string bound
+                // through `vec!` would become prose while the same string in a plain array stays
+                // data.
+                "arguments" => self.collect(child, false, depth + 1),
+                // These declare names, as the items above do.
+                kind @ ("let_declaration" | "parameter" | "closure_parameters") => {
+                    if let Some(pattern) = child
+                        .child_by_field_name("pattern")
+                        .or_else(|| child.child_by_field_name("name"))
+                    {
+                        declared(pattern, self.src, &mut self.names);
+                    } else if child.kind() == "closure_parameters" {
+                        declared(child, self.src, &mut self.names);
+                    }
+                    self.collect(child, in_binding || BINDINGS.contains(&kind), depth + 1);
                 }
-                items.push((
-                    child.start_position().row as u32 + 1,
-                    child.end_position().row as u32 + 1,
-                    name,
-                ));
-                // A `const` or a `static` is an item and a binding, and this arm is the one that
-                // matches it.
-                collect(
-                    child,
-                    src,
-                    literals,
-                    in_binding || BINDINGS.contains(&kind),
-                    depth + 1,
-                    comments,
-                    items,
-                    names,
-                    too_deep,
-                );
+                kind => self.collect(child, in_binding || BINDINGS.contains(&kind), depth + 1),
             }
-            // An argument is not the value of the binding around its call. The message of an
-            // `expect` inside a `let` is written for a reader.
-            //
-            // Do not add `token_tree` here. It is the body of every macro, so a string bound
-            // through `vec!` would become prose while the same string in a plain array stays data.
-            "arguments" => collect(
-                child,
-                src,
-                literals,
-                false,
-                depth + 1,
-                comments,
-                items,
-                names,
-                too_deep,
-            ),
-            // These declare names, as the items above do.
-            kind @ ("let_declaration" | "parameter" | "closure_parameters") => {
-                if let Some(pattern) = child
-                    .child_by_field_name("pattern")
-                    .or_else(|| child.child_by_field_name("name"))
-                {
-                    declared(pattern, src, names);
-                } else if child.kind() == "closure_parameters" {
-                    declared(child, src, names);
-                }
-                collect(
-                    child,
-                    src,
-                    literals,
-                    in_binding || BINDINGS.contains(&kind),
-                    depth + 1,
-                    comments,
-                    items,
-                    names,
-                    too_deep,
-                );
-            }
-            kind => collect(
-                child,
-                src,
-                literals,
-                in_binding || BINDINGS.contains(&kind),
-                depth + 1,
-                comments,
-                items,
-                names,
-                too_deep,
-            ),
         }
     }
 }
