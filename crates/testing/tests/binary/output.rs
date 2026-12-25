@@ -140,20 +140,19 @@ fn help_opens_with_the_binarys_description() {
 }
 
 /// Which commits fail and why is compared as values in `path@testing@tests/check_outcome.rs`. Here a
-/// run with a commit that fails and one that passes prints its counts, the findings of the tree and
+/// run with a commit that passes and one that fails prints its counts, the findings of the tree and
 /// of the message, and the verdict last.
 #[test]
 fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
-    let history = History::new("commit-middle-fails");
+    let history = History::new("commit-last-fails");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
+    history.commit("A first change\n");
     history.write(
         "docs/note.md",
         "# A note\n\nIt names `design@tiny@no-such-decision`.\n",
     );
     history.commit("A note is added\n\nIt names `design@tiny@no-such-message-ref`.\n");
-    history.remove("docs/note.md");
-    history.commit("The note leaves\n");
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{stdout}{stderr}");
     for cited in ["no-such-decision", "no-such-message-ref"] {

@@ -103,7 +103,7 @@ pub enum Command {
     /// nothing and reaches no network. After editing a version in Cargo.toml, run `cargo fetch`
     /// first.
     Changelog(ChangelogArgs),
-    /// Judge each commit of a range, its message and its files, or HEAD alone.
+    /// Judge the messages of a range of commits and the files of the newest, or HEAD alone.
     Commits(CommitsArgs),
     /// Preview the ignore rules and the adoption of the handbook.
     Setup {

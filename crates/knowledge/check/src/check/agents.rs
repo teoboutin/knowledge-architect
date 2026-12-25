@@ -39,15 +39,25 @@ fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
             Path::new(".gitignore"),
         ));
     }
-    for path in inputs.present {
-        if PRIVATE_RULES.iter().any(|rule| {
-            path.components()
-                .map(|p| p.as_os_str().to_ascii_lowercase())
-                .eq(Path::new(rule.trim_matches('/')).iter())
-        }) {
-            out.push(on_file(AgentsFinding::PrivatePath, path));
-        }
-    }
+    out.extend(private_paths(inputs.present.iter().map(|p| p.as_path())));
+}
+
+/// A finding for each of `paths` that belongs to one machine. Pass directories too, since one of
+/// the rules names a directory.
+///
+/// `commits` asks this of every commit, whose files are otherwise judged at the newest alone. See
+/// `design@check@local-file-ignored`.
+pub(crate) fn private_paths<'a>(paths: impl Iterator<Item = &'a Path>) -> Vec<Finding> {
+    paths
+        .filter(|path| {
+            PRIVATE_RULES.iter().any(|rule| {
+                path.components()
+                    .map(|p| p.as_os_str().to_ascii_lowercase())
+                    .eq(Path::new(rule.trim_matches('/')).iter())
+            })
+        })
+        .map(|path| on_file(AgentsFinding::PrivatePath, path))
+        .collect()
 }
 
 /// The finding that asks a project to adopt the handbook. None for a commit, which cannot be changed

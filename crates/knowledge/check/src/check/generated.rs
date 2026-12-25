@@ -226,23 +226,6 @@ pub(crate) fn directory_action(action: &str) -> String {
     format!("move out what the directory holds, then remove it, then {action}")
 }
 
-/// Whether `finding` is about one generated file. `commits` counts these, to tell a user that the
-/// same file fails in several commits. Add a new kind of that sort here, since the compiler does
-/// not ask for it.
-pub(crate) fn is_generated_finding(finding: &Finding) -> bool {
-    matches!(
-        finding,
-        Finding::Generated(Found {
-            kind: GeneratedFinding::Retired
-                | GeneratedFinding::Missing { .. }
-                | GeneratedFinding::Unreadable { .. }
-                | GeneratedFinding::Directory { .. }
-                | GeneratedFinding::OutOfDate { .. },
-            ..
-        })
-    )
-}
-
 /// Compare one generated file with `expected`, what would be generated now.
 ///
 /// Pass `writable` as false for a file that the writers refuse to replace. Its finding then carries
@@ -445,7 +428,6 @@ mod tests {
                 (what.to_string(), action.to_string()),
                 "{present:?}"
             );
-            assert!(is_generated_finding(&found[0]), "{found:?}");
             let directory = matches!(on.kind, GeneratedFinding::Directory { .. });
             assert_eq!(
                 found[0].fix().is_none(),

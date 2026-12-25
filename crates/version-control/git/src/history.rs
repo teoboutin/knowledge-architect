@@ -56,6 +56,20 @@ pub fn is_cut_short(root: &Path, range: &str) -> io::Result<bool> {
         .map(|out| !out.is_empty())
 }
 
+/// Whether `range` holds commits that `tip` does not descend from. `main...HEAD` does once `main` has
+/// moved, since it lists the commits of both sides.
+///
+/// # Errors
+///
+/// As [`rev_list`].
+pub fn has_other_tips(root: &Path, range: &str, tip: &ObjectId) -> io::Result<bool> {
+    git(root)
+        .args(["rev-list", "--max-count=1", "--end-of-options", range])
+        .args([format!("^{tip}")])
+        .output()
+        .map(|out| !out.is_empty())
+}
+
 /// A commit's message, subject and body, as the commit object stores it.
 ///
 /// It is read by [`read_commit_object`] and not by `git log`, which can print a signature check
