@@ -8,23 +8,17 @@ use crate::finding::slashed;
 use crate::manifest::{Manifest, Shape};
 use crate::model::Document;
 
-/// How a document is named in an index: its project-relative path, whatever holds it, as
-/// [`slashed`] spells it.
-///
-/// One naming for every document. The shortened form thaum's interpretation register had was a
-/// second one, and it named a file the reader could not grep for.
+/// How a document is named in a message: its project-relative path, as [`slashed`] spells it, so
+/// that a reader can search for it.
 pub fn label(doc: &Document) -> String {
     slashed(&doc.rel)
 }
 
-/// The relative path from `dir` to `target`, the way a renderer resolves a link in a file
-/// inside `dir`.
+/// The relative path from `dir` to `target`, as a renderer resolves a link in a file inside `dir`.
 ///
-/// The path is joined with the system's separator, so a caller that prints it, or writes it into a
-/// generated file, spells it with [`slashed`].
-///
-/// The result may include upward segments. The caller decides which
-/// destinations are permitted in the document it is producing.
+/// It is joined with the system's separator, so spell it with [`slashed`] before you print it or
+/// write it into a file. It can hold `..` segments. The caller decides which destinations it
+/// permits.
 pub fn rel_from(dir: &std::path::Path, target: &std::path::Path) -> std::path::PathBuf {
     let dir_parts: Vec<_> = dir.components().collect();
     let target_parts: Vec<_> = target.components().collect();
@@ -43,7 +37,8 @@ pub fn rel_from(dir: &std::path::Path, target: &std::path::Path) -> std::path::P
     out
 }
 
-/// Current generation destinations. Retired listings remain reserved separately.
+/// Where files are generated today. The listings that registers once had are in
+/// [`register_index_paths`]. A caller that keeps both out of the walk has to ask twice.
 pub fn generated_paths<'a>(
     manifest: &Manifest,
     crates: &crate::changelogs::Crates,
@@ -62,7 +57,9 @@ pub fn generated_paths<'a>(
     out
 }
 
-/// Reserved former listing paths, excluded from discovery even after generation ends.
+/// Where registers once had a generated listing. These paths stay out of the walk, since every
+/// Markdown file in such a register is an entry, and a listing left there by an upgrade would be
+/// read as one. See `design@model@a-file-register-index-is-rows`.
 pub fn register_index_paths<'a>(
     manifest: &Manifest,
     paths: impl IntoIterator<Item = &'a PathBuf>,
@@ -78,8 +75,7 @@ pub fn register_index_paths<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// A manifest declaring nothing but the project and its walk: the directory of working
-    /// documents is the tool's.
+    /// A manifest that declares only the project and its walk.
     fn bare_manifest() -> Manifest {
         let text =
             "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\

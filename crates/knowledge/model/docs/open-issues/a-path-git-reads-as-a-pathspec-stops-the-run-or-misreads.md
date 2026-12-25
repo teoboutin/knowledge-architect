@@ -50,7 +50,7 @@ document span that the commit's tree holds as a file is refused when the working
 there: the same two commits over a copy of the `dirhome` mock of `path@testing@tests/projects/`,
 the span written in its README.md by the first and removed by the second, fail the first with
 `this commit's tree does not load under the tip checker`, exit 1, by hand with git 2.53.0. The
-finding's repair, `IGNORE_REPAIR` in `path@check@src/commands/history.rs`, names that
+finding's repair, `IGNORE_REPAIR` in `path@check@src/commands/history/finding.rs`, names that
 case apart: the span is correct, so it names running again from a working tree that holds the path
 as the judged tree does and reporting the case where the tip must hold the link, and no reword. No
 repair inside the project makes such a branch pass but a reword of a correct message.

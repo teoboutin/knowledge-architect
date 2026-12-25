@@ -43,8 +43,8 @@ impl Components {
 }
 
 impl Manifest {
-    /// Compact orientation for the generated introduction. Working documents and register
-    /// contents change independently of the organisation of the project.
+    /// The project map of the generated introduction. It leaves out working documents and the
+    /// contents of registers, which change independently of how the project is organised.
     pub fn project_map(&self) -> String {
         let mut text = String::new();
         for line in self.components().outline() {

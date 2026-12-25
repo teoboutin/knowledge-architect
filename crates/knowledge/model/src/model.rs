@@ -12,9 +12,9 @@ use crate::walk;
 /// One live document and everything that was observed in it.
 #[derive(Clone, Debug)]
 pub struct Document {
-    /// Repository-relative, which is how every finding and every generated file names it.
+    /// Relative to the project's root, as findings name it.
     pub rel: PathBuf,
-    /// The file as it is on disk.
+    /// The file's text, empty where it could not be read. `parsed` then carries the reason.
     pub text: String,
     /// Its prose and its scopes, as the parser for its suffix found them.
     pub parsed: Parsed,
@@ -25,8 +25,8 @@ pub struct Document {
 }
 
 impl Document {
-    /// All successful reads start from a project-relative path and the checker
-    /// directories relative to that same root. Parsing and scanning stay together.
+    /// Every text the model holds is parsed and scanned here, so that all readers treat it alike.
+    /// `rel` and `checker` are relative to the project's root.
     fn scanned(rel: PathBuf, text: String, checker: &[&Path]) -> Self {
         let literals = if rel.extension().is_some_and(|e| e == "rs")
             && checker.iter().any(|dir| rel.starts_with(dir))
@@ -64,10 +64,7 @@ impl Document {
         self.rel.extension().is_some_and(|e| e == "md")
     }
 
-    /// The prose on a file line, where that line carries any.
-    ///
-    /// A line of code has none, which is the point: a check asking what a line says is asking
-    /// about prose, and the answer for code is that there is nothing to read.
+    /// The prose on a file line, or `None` for a line of code.
     pub fn prose_line(&self, line: u32) -> Option<&str> {
         self.parsed.prose.iter().find_map(|region| {
             region
@@ -102,43 +99,40 @@ impl Document {
     }
 }
 
-/// Every live document in one checkout.
+/// Every live document of one tree.
 ///
-/// Built once per run and handed to every check. A check receives this and returns findings:
-/// it does not read files, so the tree is walked once and a check can be tested against a
-/// model assembled in memory.
+/// Built once per run and handed to every check. A check receives it and returns findings without
+/// reading files, so it can be tested against a model assembled in memory. See
+/// `design@check@model-then-checks`.
 #[derive(Clone, Debug)]
 pub struct Model {
     root: PathBuf,
     docs: Vec<Document>,
-    /// Git's live listing of the project, project-relative and unfiltered: every tracked file
-    /// plus every untracked file the ignore rules do not cover.
-    ///
-    /// Kept beside the documents because the survey answers what exists out of it, and asking
-    /// git twice in one run would let the two answers disagree. A model assembled in memory
-    /// carries none.
+    /// Git's listing of the project: every tracked file and every untracked one that no ignore rule
+    /// covers. The survey answers from it what exists, since asking Git twice in one run could give
+    /// two answers. Empty in a model assembled in memory.
     listing: Vec<PathBuf>,
-    /// The listing's symlink and gitlink entries, which the walk reads through neither.
+    /// The listing's symlinks and gitlinks, which are no documents.
     links: Vec<crate::git::Entry>,
     /// The part of the listing git does not track. A model assembled in memory carries none.
     untracked: HashSet<PathBuf>,
-    /// The checker's own directories as the summary names them: each relative to the root when
-    /// it sits under it, absolute otherwise, empty when the caller passed none.
+    /// The checker's own directories as the summary names them, project-relative inside the root
+    /// and absolute otherwise.
     checker_sources: Vec<PathBuf>,
-    /// The markdown files of the installer's namespace, parsed and scanned like a document, and
-    /// walked by no check: they define the entities of the installed skills, agents and primer,
-    /// per `design@model@installed-entities-from-the-tree`; no reference in them is read but where
-    /// a glob of `[walk.citation-free] entries` matches one, for that level's findings alone. A file the caller could not read as text is left out: the last phase judges
-    /// the bytes, and reports it.
+    /// The Markdown instructions that versions up to 0.12.0 installed, parsed but outside the walk.
+    /// They define what a citation of a skill, an agent or the primer names, per
+    /// `design@model@installed-entities-from-the-tree`. Their own citations are read only for the
+    /// findings of `[walk.citation-free] entries`. A file that could not be read as text is left
+    /// out.
     installed: Vec<Document>,
-    /// The changelog crates, read from each Component's `Cargo.toml` before the walk, since they
-    /// decide whether the assembled file is a generated path, as `crate::changelogs::crates` says;
-    /// empty where the manifest declares no `[changelog]`, and in a model assembled in memory until
+    /// The changelog crates, read from each component's `Cargo.toml` before the walk, since they
+    /// decide whether the assembled changelog is a generated file. See `crate::changelogs::crates`.
+    /// Empty where the manifest declares no `[changelog]`, and in a model assembled in memory until
     /// the caller sets it.
     changelog_crates: crate::changelogs::Crates,
 }
 
-/// Each file parsed as markdown prose, as a file outside the walk read for its definitions is.
+/// Parse and scan files that stay outside the walk.
 fn parsed_prose(files: Vec<(PathBuf, String)>) -> Vec<Document> {
     files
         .into_iter()
@@ -146,8 +140,8 @@ fn parsed_prose(files: Vec<(PathBuf, String)>) -> Vec<Document> {
         .collect()
 }
 
-/// Historical quotations stay in the file listing for retrieval but
-/// do not define or cite current project knowledge.
+/// Whether `rel` lies under .knowledge-architect/history/. The quotations there stay in the
+/// listing, so that they can be found, and neither define nor cite current knowledge.
 pub fn historical_excerpt(rel: &Path) -> bool {
     rel.strip_prefix(".knowledge-architect/history")
         .is_ok_and(|suffix| {
@@ -158,16 +152,14 @@ pub fn historical_excerpt(rel: &Path) -> bool {
         })
 }
 
-/// Whether the file `rel` is material of a working document: any file under its `material/`.
-/// Material adds no definitions and leaves the content walk
-/// entirely; it stays in the listing, so a link into it still resolves. `rel` is
-/// project-relative: any other path is never material.
+/// Whether `rel`, relative to the project, lies under the `material/` of a working document. Such a
+/// file defines nothing and is not walked. It stays in the listing, so a link to it resolves.
 pub fn work_material(rel: &Path) -> bool {
     crate::work::place(rel).is_some_and(|p| p.material)
 }
 
-/// The checker's directories as the summary block names them: project-relative where one sits
-/// inside the canonical root, as given or canonical otherwise.
+/// The checker's directories as the summary names them: project-relative inside the root, canonical
+/// outside it, and as given if they cannot be canonicalised.
 fn named_checker_sources(
     canonical_root: &Path,
     checkers: &[(&Path, Option<PathBuf>)],
@@ -183,17 +175,18 @@ fn named_checker_sources(
         .collect()
 }
 
-/// The checker's directories for a working tree or snapshot: those inside the project,
-/// project-relative, which [`Model::from_documents_under`] matches a document's path against,
-/// and every one as [`Model::build`] names it in the summary block, so `check --staged` prints
-/// the same `checker source:` line as `check`. A directory outside the project, such as the
-/// registry copy of a published binary's source, holds no file of the project's tree, so it
-/// matches nothing and is still named.
+/// The checker's directories for one tree, in two lists. The first holds those inside the project,
+/// project-relative, for [`Model::from_documents_under`]. The second holds all of them as
+/// [`Model::build`] names them, so that `check --staged` prints the same `checker source:` line as
+/// `check`.
+///
+/// A directory outside the project, such as the registry copy of a published binary's source,
+/// matches no document and is still named.
 ///
 /// # Errors
 ///
 /// Returns an error when `root` cannot be canonicalised, such as a path that does not exist. A
-/// checker directory that cannot be canonicalised is no error: it is named and matches nothing.
+/// checker directory that cannot be canonicalised is no error. It is named and matches nothing.
 pub fn snapshot_checker_dirs(
     root: &Path,
     checker: &[&Path],
@@ -214,40 +207,37 @@ pub fn snapshot_checker_dirs(
 impl Model {
     /// Read and scan a project, as its own manifest declares it.
     ///
-    /// `checker_sources` are the directories of the checker's own source, one per Component
-    /// the running binary is built from. A file under one is parsed with its string literals as
-    /// data, per `design@check@checker-source-literals-are-data`; every other file reads
-    /// them as prose. The binary passes the compile-time locations its libraries export, per
-    /// `design@check@checker-directories-are-compiled-in`, and a library caller checking a tree
-    /// the checker is no part of passes none. The root and the
-    /// compiled paths are canonicalised before the prefix test, so a symlinked checkout does
-    /// not defeat it; a symlink inside the tree is not followed. A compiled path that resolves
-    /// to nothing exempts nothing and is still named, so the summary can say so. **A directory
-    /// exempts files only when it sits inside the tree being checked.** A tree that sits inside it
-    /// instead, such as a project an extension's crate keeps as a mock, is a foreign project
-    /// whose every literal is prose. Only a Rust file is marked `Data`: markdown has no
-    /// literals, and `checker_files` counts what the mode changed.
+    /// `checker_sources` are the directories the libraries of the running binary were compiled
+    /// from. A Rust file under one has its string literals read as data, per
+    /// `design@check@checker-source-literals-are-data`. For how a binary gets the list see
+    /// `design@check@checker-directories-are-compiled-in`. A caller checking a project the checker
+    /// is no part of passes none.
+    ///
+    /// A directory exempts files only if it lies inside the project. A project kept inside such a
+    /// directory, such as a mock, is read like any other. Paths are canonicalised first, so a
+    /// symlinked checkout works. A directory that does not exist exempts nothing and is still named
+    /// in the summary.
     ///
     /// # Errors
     ///
-    /// Returns an error when the manifest's root cannot be canonicalised, or when git cannot give
-    /// its listing: no `git` on the path, a root outside a git worktree, or a `git ls-files` that
-    /// exits non-zero. A walked file that cannot be read is no error: it is kept as a document
-    /// with no text, carrying the reason as its [`Trouble`], so a check reports it.
+    /// Returns an error when the manifest's root cannot be canonicalised, or when Git cannot give
+    /// its listing: no `git` on the path, a root outside a Git worktree, or a `git ls-files` that
+    /// exits non-zero. A walked file that cannot be read is no error. It is kept as a document with
+    /// no text, carrying the reason as its [`Trouble`], so a check reports it.
     pub fn build(manifest: &Manifest, checker_sources: &[&Path]) -> std::io::Result<Self> {
         let root = manifest.root();
         let (inside, checker_sources) = snapshot_checker_dirs(root, checker_sources)?;
         let checker: Vec<_> = inside.iter().map(PathBuf::as_path).collect();
         let walk_config = manifest.walk();
         let mut docs = Vec::new();
-        // Git is the walk. No `git` on the path and a directory outside a worktree are both
-        // errors naming the reason, never an empty listing: a project reported as holding no
-        // document is a run that checked nothing and said it was clean.
+        // Without Git, or outside a worktree, this is an error. An empty listing would let a run
+        // that checked nothing report a clean project.
         let (entries, untracked) = crate::git::entries(root)?;
         let untracked: HashSet<PathBuf> = untracked.into_iter().collect();
         let mut listing: Vec<PathBuf> = entries.iter().map(|e| e.rel.clone()).collect();
-        // A symlink or a gitlink is not a document: the walk reads through neither, and
-        // `tree` names each as what it is.
+        // The walk reads neither a symlink nor a gitlink, and `tree` reports each. The kind comes
+        // from the index where Git tracks the file, so a link that replaced it unstaged is still
+        // followed, per `issue@model@unstaged-link`.
         let files: Vec<PathBuf> = entries
             .iter()
             .filter(|e| e.kind == crate::git::EntryKind::File)
@@ -257,17 +247,17 @@ impl Model {
             .into_iter()
             .filter(|e| e.kind != crate::git::EntryKind::File)
             .collect();
-        // A generated file and an installed one are outside the walk by construction: the
-        // first is a function of the tree, the second is judged by its bytes alone.
+        // What leaves the walk. `path@check@src/commands/history/tree.rs` repeats this list for the
+        // index and for a commit, so change both.
         let changelog_crates =
             crate::changelogs::changelog_crates(manifest, &files, &|rel: &Path| {
                 std::fs::read_to_string(root.join(rel))
             });
         let mut generated = crate::index::generated_paths(manifest, &changelog_crates, &listing);
         let retired = crate::index::register_index_paths(manifest, &listing);
-        // Git continues to list an unstaged deletion. A retired listing is
-        // never a source document, and migration removes it without staging.
-        // Keep missing authored files visible to the unreadable-file check.
+        // Git still lists a file that was deleted and not staged. Forget a retired index that is
+        // gone, since migration removes it without staging. A missing authored file stays, so that
+        // it is reported.
         listing.retain(|rel| {
             !retired.contains(rel)
                 || !root
@@ -278,8 +268,7 @@ impl Model {
         generated.extend(retired);
         generated.extend(crate::entity::Anchors::of(manifest, &listing).subject_material(&listing));
         generated.extend(files.iter().filter(|f| manifest.owned(f)).cloned());
-        // A working document's material leaves the walk by construction and is read for nothing; the
-        // listing still holds it, so a link into it resolves.
+        // The listing keeps these files, so a link to one resolves.
         generated.extend(
             files
                 .iter()
@@ -290,16 +279,11 @@ impl Model {
             let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
             let text = match std::fs::read_to_string(&path) {
                 Ok(t) => t,
-                // **Not silence.** A file the walk cannot read leaves the model AND the
-                // inverse assertion, so a citation in it is checked by nothing and the run
-                // still passes. One byte of Windows-1252 — a pasted em dash — does it. The
-                // document is kept, empty, carrying the reason, so a check reports it.
+                // Keep a file that cannot be read, empty and carrying the reason. If it were
+                // dropped, its citations would be checked by nothing and the run would still pass.
+                // One byte of Windows-1252, such as a pasted dash, is enough. So is a tracked file
+                // deleted and not yet staged.
                 Err(e) => {
-                    // A path git lists and the working tree does not hold is a tracked file
-                    // deleted and not yet staged. It stays in the walk and is reported, rather
-                    // than being dropped: dropping it would take a live document out of every
-                    // check on the strength of a working-tree state, and the whole point of
-                    // reading the listing from git is that nothing does that silently.
                     docs.push(Document::unreadable(rel, unread(&e)));
                     continue;
                 }
@@ -329,10 +313,8 @@ impl Model {
         Ok(model)
     }
 
-    /// Git's live listing of the project, project-relative, before any manifest exclusion.
-    ///
-    /// What the survey answers "does this path exist" out of. Empty for a model assembled in
-    /// memory, which has no tree behind it.
+    /// Git's listing of the project, project-relative, before any exclusion by the manifest. The
+    /// survey answers from it whether a path exists. Empty for a model assembled in memory.
     pub fn listing(&self) -> &[PathBuf] {
         &self.listing
     }
@@ -352,12 +334,12 @@ impl Model {
         &self.checker_sources
     }
 
-    /// How many walked Rust files sit under the checker's own directory, their literals read
-    /// as data.
+    /// How many walked Rust files lie under the checker's own directories, their literals read as
+    /// data.
     ///
-    /// Zero in a checkout that holds the tool is the loud failure of
-    /// `design@check@checker-directories-are-compiled-in`: the compiled path and the walked tree
-    /// disagree, and the tool's fixtures are being read as citations.
+    /// Zero in a checkout that holds the tool means that the binary was compiled elsewhere or that
+    /// a crate moved since. The tool's test strings are then being read as citations. See
+    /// `design@check@checker-directories-are-compiled-in`.
     pub fn checker_files(&self) -> usize {
         self.docs
             .iter()
@@ -365,25 +347,22 @@ impl Model {
             .count()
     }
 
-    /// A model assembled from text rather than from a checkout, for a test.
+    /// A model assembled from texts rather than from a checkout.
     ///
-    /// It takes no walk configuration: what the walk skips decides which files exist, and a
-    /// caller handing the text in has already decided that. It holds no changelog crates, whatever
-    /// a manifest declares, so nothing is assembled over it and the changelog checks judge nothing,
-    /// until the caller sets them with [`Model::set_changelog_crates`].
+    /// Every text counts as a walked document, except the material of working documents and
+    /// historical excerpts, which are dropped. The model has no listing. It has no changelog crates
+    /// either, whatever a manifest declares, so the changelog checks judge nothing until the caller
+    /// sets them with [`Model::set_changelog_crates`].
     pub fn from_documents(docs: Vec<(PathBuf, String)>) -> Self {
         Self::from_documents_under(docs, &[])
     }
 
-    /// The same, with the checker's own directory named as a PROJECT-RELATIVE path.
+    /// Like [`Model::from_documents`], with the checker's own directories named.
     ///
-    /// `build` takes an absolute directory and canonicalises it against the checkout; there is
-    /// no checkout here, so the caller states the directory the way every document in the list
-    /// is stated. A Rust file under it reads its string literals as data, per
-    /// `design@check@checker-source-literals-are-data`. `commits` needs this because a per-commit
-    /// model is assembled from git objects and would otherwise read the tool's own fixtures as
-    /// live citations at every commit in the range. It holds no changelog crates, as
-    /// [`Model::from_documents`] holds none.
+    /// They are project-relative, unlike those given to [`Model::build`], since there is no
+    /// checkout to resolve them against. A Rust file under one has its string literals read as
+    /// data. `commits` needs this, since it would otherwise read the tool's own test strings as
+    /// citations in every commit.
     pub fn from_documents_under(docs: Vec<(PathBuf, String)>, checker: &[&Path]) -> Self {
         let docs = docs
             .into_iter()
@@ -403,41 +382,37 @@ impl Model {
         }
     }
 
-    /// The changelog crates of the tree the model was built from, and what kept a Component's
+    /// The changelog crates of the tree the model was built from, and what kept a component's
     /// `Cargo.toml` from being read.
     pub fn changelog_crates(&self) -> &crate::changelogs::Crates {
         &self.changelog_crates
     }
 
-    /// Set the changelog crates of a model assembled from a tree's text rather than built from a
-    /// checkout, as [`changelog_crates`](crate::changelogs::changelog_crates) reads them from that tree before its walk.
+    /// Set the changelog crates of a model assembled from texts. Read them from the same tree with
+    /// [`changelog_crates`](crate::changelogs::changelog_crates).
     pub fn set_changelog_crates(&mut self, crates: crate::changelogs::Crates) {
         self.changelog_crates = crates;
     }
 
-    /// Set the installed copies the model holds, each project-relative with its text.
-    ///
-    /// `build` reads them off the disk; `commits` hands in a commit's own blobs, so each commit's
-    /// entities are its own installed set's. A copy is markdown, so it is parsed with no literal
-    /// mode, and nothing walks it.
+    /// Set the installed instruction files, each project-relative with its text. `commits` passes
+    /// those of the commit, so that each commit is read with the instructions it contained.
     pub fn set_installed(&mut self, copies: Vec<(PathBuf, String)>) {
         self.installed = parsed_prose(copies);
     }
 
-    /// The installed copies, parsed: read by the entity table for definitions, and for references
-    /// only by the findings of `[walk.citation-free] entries`, where a glob of it matches a copy.
+    /// The installed instruction files, parsed. The entity table reads their definitions. Only the
+    /// findings of `[walk.citation-free] entries` read their references.
     pub fn installed(&self) -> &[Document] {
         &self.installed
     }
 
-    /// Add a document the caller could not read, empty and carrying the reason.
+    /// Add a document the caller could not read, empty and carrying the reason, as [`Model::build`]
+    /// keeps one. `tree` reports it and the run stops there. If it were left out, nobody would
+    /// learn that its citations went unchecked.
     ///
-    /// The way `build` keeps an unreadable file: in the model, so that `tree` reports
-    /// it and the run stops there, rather than absent, which is the silence the walk exists
-    /// against. `commits` uses it for a tree entry that git's object store does not hold, as
-    /// [`Trouble::NoBlob`], and for one whose bytes are not UTF-8, as [`Trouble::NotUtf8`], the
-    /// cause `build` gives such a file in the working tree, so a commit's blob and a checkout's
-    /// file are told one repair. `trouble` is the cause of the finding `tree` reports.
+    /// `trouble` is the cause the finding names. For a file of a commit or of the index, use
+    /// [`Trouble::NoBlob`] where Git does not hold the object and [`Trouble::NotUtf8`] where its
+    /// bytes are not UTF-8, since each needs its own repair.
     pub fn push_unreadable(&mut self, rel: PathBuf, trouble: Trouble) {
         self.docs.push(Document::unreadable(rel, trouble));
     }
@@ -453,20 +428,23 @@ impl Model {
         &self.docs
     }
 
-    /// Every observation as one sorted line: `path<TAB>line<TAB>kind<TAB>value`.
-    ///
-    /// This exists to be compared against another implementation of the same walk and scan,
-    /// over the whole tree at once rather than over a sample.
+    /// The dump of [`Model::canonical_with`] with no row of an extension.
     #[cfg(test)]
     pub(crate) fn canonical(&self) -> String {
         self.canonical_with(&[])
     }
 
-    /// The same, with each extension's rows merged in: per document and line, an extension's
-    /// rows before `check`'s, as one scanner emitting both would order them.
+    /// The observations as text, one per line: `path<TAB>line<TAB>kind<TAB>value`, in document and
+    /// line order, with each extension's rows merged in. On a shared line an extension's rows come
+    /// first. Bare names and plain words are left out, since they would list most of the prose. A
+    /// person reads it to find out why a check does not see something.
+    ///
+    /// # Panics
+    ///
+    /// If a row names a document the model does not have.
     pub fn canonical_with(&self, extra: &[DumpRow]) -> String {
-        // (document, line, source, order) sorts every row; the source puts an extension's
-        // row first on a shared line, and the order keeps each source's own sequence.
+        // Sorted by document, line, source and the order within the source. An extension's rows
+        // have source 0 and the model's own 1.
         let mut rows: Vec<(usize, u32, u8, usize, String)> = Vec::new();
         for (i, doc) in self.docs.iter().enumerate() {
             let rel = slashed(&doc.rel);
@@ -493,13 +471,9 @@ impl Model {
     }
 }
 
-/// Why a walked file could not be read off the working tree, and the repair of that cause.
-///
-/// Each cause needs its own repair, per `design@check@finding-names-the-repair`. A path git lists
-/// and the working tree does not hold is a tracked file deleted and not yet staged; one the working
-/// tree holds as a directory is a tracked file replaced by one, which is moved aside; bytes that
-/// are not UTF-8 are re-encoded or kept out of the walk; any other refusal, such as a permission,
-/// is the reading user's to lift.
+/// Why a walked file could not be read. Each cause needs its own repair, per
+/// `design@check@finding-names-the-repair`. `Missing` is a tracked file deleted and not yet staged,
+/// and `DirectoryInPlace` one replaced by a directory.
 fn unread(e: &std::io::Error) -> Trouble {
     use std::io::ErrorKind;
     match e.kind() {
@@ -527,12 +501,12 @@ pub struct DumpRow {
     pub value: String,
 }
 
-/// `(kind, value)` for the canonical dump. An empty kind is left out of it.
+/// `(kind, value)` for the dump. An observation with an empty kind is left out.
 fn describe(what: &Observation) -> (&'static str, String) {
     match what {
         Observation::Heading { level, text } => ("heading", format!("{level} {text}")),
-        // The site rides along, so the dump says where a slug sat; whether that site defines
-        // is the entity table's decision, which depends on the register's level.
+        // The dump says where a slug sits. Whether that site defines it is the entity table's
+        // decision.
         Observation::SlugDef { id, site } => (
             "slug-def",
             match site {
@@ -547,8 +521,7 @@ fn describe(what: &Observation) -> (&'static str, String) {
         Observation::UnanchoredPath(span) => ("unanchored-path", span.clone()),
         Observation::WrappedSpan(span) => ("wrapped-span", span.clone()),
         Observation::Link(target) => ("link", target.clone()),
-        // As written, and `beside-issue` after it where its paragraph holds a reference to an
-        // issue entry, so a dumped row tells why the lint left it silent.
+        // `beside-issue` tells why the lint stayed silent.
         Observation::UnquotedReference {
             token,
             beside_issue,
@@ -560,9 +533,8 @@ fn describe(what: &Observation) -> (&'static str, String) {
                 token.clone()
             },
         ),
-        // Left out: every one-word code span is a bare name and every hyphenated word a plain
-        // word, so the dump would list most of the prose, and either observation matters only
-        // where the entity table defines its id, which the lints on ids judge.
+        // Left out, since these would list most of the prose. Either matters only where the entity
+        // table defines its id.
         Observation::BareName(_) | Observation::PlainWord(_) => ("", String::new()),
     }
 }
@@ -575,15 +547,10 @@ mod tests {
     use super::project::Project;
     use super::*;
 
-    /// Two Components define the same local id and cite each other. The checkout, index and
-    /// in-memory model must agree on definition sites and links. The checker fixture is data,
-    /// while the same literal in a sibling crate supplies a second inbound site.
-    ///
-    /// Mutations caught: in `Inbound::build` of `path@model@src/records.rs`,
-    /// `.entry((kind, anchor.to_string(), id.to_string()))` made
-    /// `.entry((kind, String::new(), id.to_string()))` loses the anchor. In `Model::build`,
-    /// `Document::scanned(rel, text, &checker)` made `Document::scanned(rel, text, &[])`
-    /// makes a checker fixture a live citation only in the disk model.
+    /// The checkout, the index and a model in memory must agree on definitions and links. Both
+    /// components define the same id, so a key without its anchor would merge the two. The string
+    /// in `left` belongs to the checker and is data, while the same string in `right` is a
+    /// citation.
     #[test]
     fn disk_and_memory_agree_on_scoped_records_and_citations() {
         use crate::entity::{Anchors, Entities, Kind};
@@ -609,8 +576,8 @@ mod tests {
             std::fs::write(path, text).unwrap();
         }
         let disk = Model::build(&manifest, &[&root.join("left")]).unwrap();
-        // Change just the checkout after staging. An accidental live read in the
-        // snapshot path would lose the right-to-left edge.
+        // Change the checkout after staging. A snapshot that read a live file would lose the edge
+        // from right to left.
         crate::git::stage_edition(root, &docs, &[]).unwrap();
         std::fs::write(root.join("right/docs/design/general.md"), "# Removed\n").unwrap();
         let paths: Vec<_> = docs.iter().map(|(rel, _)| rel.clone()).collect();
@@ -655,8 +622,6 @@ mod tests {
         assert_eq!(right[0].file, Path::new("left/docs/design/general.md"));
     }
 
-    /// The claim: an extension's row of the dump names the document the extension gave, spelled with
-    /// `/`. Mutation checked, in `canonical_with`: `self.docs[row.doc]` made `self.docs[0]`; caught.
     #[test]
     fn an_extension_s_dump_row_names_its_document() {
         let model = Model::from_documents(
@@ -673,8 +638,6 @@ mod tests {
         assert_eq!(model.canonical_with(&[row]), "notes/a.md\t3\tk\tv\n");
     }
 
-    /// The claim: every file under a working document's `material/` is material, whatever its
-    /// extension, and no authored file of the document, nested or not, nor a `material/` elsewhere.
     #[test]
     fn material_is_every_file_under_a_working_document_s_material_directory_alone() {
         let p = "docs/work/a-plan";
@@ -694,11 +657,8 @@ mod tests {
         }
     }
 
-    /// The claim: a walked file the working tree will not give as text is told its own cause, each
-    /// cause a [`Trouble`] of its own, so each names its own repair: a deletion not staged, a
-    /// directory in its place, bytes that are not UTF-8, and any other refusal; and no cause's
-    /// statement names a repair, since the repair is its second text. Mutation checked: each arm of
-    /// `unread` folded into the last.
+    /// A cause has two texts. The first says what happened and must not name the repair, which is
+    /// the second.
     #[test]
     fn a_file_the_working_tree_will_not_give_is_told_the_repair_of_its_cause() {
         use std::io::{Error, ErrorKind};
@@ -729,8 +689,9 @@ mod tests {
         }
     }
 
-    // Every fixture is written as the bytes it means: the checker reads no string literal of
-    // its own source, per `design@check@checker-source-literals-are-data`.
+    // The checker reads no string literal of its own source, per
+    // `design@check@checker-source-literals-are-data`, so the fixtures here spell their citations
+    // whole.
 
     #[test]
     fn a_model_can_be_assembled_without_a_checkout() {
@@ -750,12 +711,8 @@ mod tests {
         assert!(dump.contains("src/b.rs\t1\tspan\tdesign@a-component@a-slug"));
     }
 
-    /// A dumped reference reads back as the text it was written as.
-    ///
-    /// The dump is what a person greps the tree with, so a row whose value cannot be found in
-    /// the file the row names is worse than no row: it reports a reference that appears
-    /// nowhere. Concatenating two halves in the wrong order once produced exactly that, on
-    /// every qualified reference in the repository at once, and nothing here read the value.
+    /// A dumped value has to be found in the file its row names. Joining the parts of a citation in
+    /// the wrong order once broke that for every qualified reference, and no test read the value.
     #[test]
     fn a_reference_dumps_as_it_is_written() {
         let written = "`path@a-component@docs/design/a.md`";
@@ -769,13 +726,11 @@ mod tests {
             dump.contains(&format!("src/b.rs\t1\tspan\t{value}")),
             "dumped as written: {dump}"
         );
-        // The property the row exists for, asserted rather than assumed: the value is a
-        // substring of the line it was read from.
         assert!(written.contains(value), "the value greps in its source");
     }
 
-    /// A span parsing as no reference keeps its raw text and is a different kind. A span with a
-    /// hash sign and a bare `R` and digits are no observation at all.
+    /// A span that names a path without its anchor has a kind of its own. A span with a hash sign
+    /// and a bare `R15` are no observation at all.
     #[test]
     fn an_unanchored_path_dumps_as_its_own_kind() {
         let model = Model::from_documents(vec![(
@@ -804,8 +759,8 @@ mod tests {
                 "fn f() {\n    let s = \"# A heading\";\n}\n".to_string(),
             ),
         ]);
-        // Markdown carries it directly, a doc comment's content is markdown and carries it
-        // too, and a string literal bound to a name is data whatever it spells.
+        // The text of a doc comment is Markdown too, so its heading counts. A string bound to a
+        // name is data whatever it spells.
         let headings: Vec<usize> = model
             .documents()
             .iter()
@@ -819,18 +774,13 @@ mod tests {
         assert_eq!(headings, vec![1, 1, 0]);
     }
 
-    /// The claim: a stated checker directory reads the Rust literals under it as data, and
-    /// leaves every other file's alone.
-    ///
-    /// `commits` assembles a model per commit out of git objects, so it cannot canonicalise a
-    /// compiled path against a checkout the way `build` does. Without the directory the tool's
-    /// own fixtures are read as live citations at every commit in the range, and every commit
-    /// is then reported as a tree that fails.
+    /// `commits` builds a model from Git objects, so it has no checkout to resolve a directory
+    /// against. If the directory were ignored, the tool's own test strings would make every commit
+    /// fail.
     #[test]
     fn a_stated_checker_directory_reads_its_rust_literals_as_data() {
-        // Unbound on purpose: a literal BOUND to a name is data in either mode, per
-        // `design@model@grammars-not-prefixes`, so a fixture written that way would pass
-        // whichever mode the model chose.
+        // Unbound on purpose. A literal bound to a name is data in either mode, per
+        // `design@model@grammars-not-prefixes`, so it would pass whichever mode the model chose.
         let source = "fn f() {\n    report(\"see `design@a-component@a-slug`\");\n}\n";
         let docs = vec![
             (
@@ -852,7 +802,7 @@ mod tests {
         assert_eq!(told.checker_files(), 1);
         assert_eq!(told.checker_sources(), [PathBuf::from("tools/knowledge")]);
 
-        // Told nothing, every literal is prose — which is what `from_documents` gives.
+        // Without a stated directory every literal is prose.
         let untold = Model::from_documents(docs);
         assert!(
             untold.canonical().contains("tools/knowledge/src/a.rs"),
@@ -862,8 +812,8 @@ mod tests {
         assert_eq!(untold.checker_files(), 0);
     }
 
-    /// The claim: every stated checker directory exempts the Rust literals under it, since the
-    /// tool's source spans one Component per library a binary is built from.
+    /// The tool's source spans one component per library, so every directory counts and not only
+    /// the first.
     #[test]
     fn each_stated_checker_directory_reads_its_rust_literals_as_data() {
         let source = "fn f() {\n    report(\"see `design@a-component@a-slug`\");\n}\n";
@@ -888,9 +838,7 @@ mod tests {
 
     #[test]
     fn a_prose_line_reports_the_file_line_it_came_from() {
-        // There are no longer two views of a file to keep in step. There is the file, and
-        // the prose pulled out of it, and every line of that prose says where it came from —
-        // which is what a finding's line number is built out of.
+        // A finding takes its line number from here.
         let model = Model::from_documents(vec![(
             PathBuf::from("a.rs"),
             "/// one\n// two\nfn f() {}\n".to_string(),

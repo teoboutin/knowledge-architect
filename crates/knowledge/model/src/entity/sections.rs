@@ -1,14 +1,17 @@
-//! Recognition and registration of section homes.
+//! The skills, agents, primer and root CLAUDE.md of the layout of version 0.12, read as
+//! definitions.
+//!
+//! Used only in a tree that serves Claude and has not adopted the handbook. See
+//! `design@model@installed-entities-from-the-tree`, and
+//! `issue@model@what-still-reads-the-layout-of-0-12` for whether anybody still needs it.
 
 use super::*;
 
-/// Which section home of the harness a document is, under the `claude` harness.
+/// Which section home a document is.
 ///
-/// A skill is `.claude/skills/<dir>/SKILL.md`, named by its directory. An agent is a Markdown
-/// file at any depth under the agents directory, as `.claude/agents/<file>.md`, whose frontmatter
-/// sets `name`, named by the file's basename: the harness reads a file there with no `name` as
-/// documentation, and scans the directory recursively. The primer is the installed
-/// `PRIMER.md`, and the root instructions the root `CLAUDE.md`. Anything else is no section home.
+/// An agent is named by its file, at any depth below .claude/agents/, since Claude scanned that
+/// directory recursively. A file there whose frontmatter sets no `name` was documentation to
+/// Claude, so it is no section home.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum SectionHome {
     Skill(String),
@@ -57,15 +60,12 @@ pub(crate) enum NameLine {
     Twice,
 }
 
-/// The `name:` line of the frontmatter block opening `text`, read alone.
+/// The `name:` line of the frontmatter block that opens `text`.
 ///
-/// The block is opened by a first line holding only `---` and closed by the next such line, as the
-/// harness reads YAML frontmatter: a blank line inside it is part of it. Only a line starting
-/// `name:`, unindented, is read: an indented one belongs to a nested mapping. Its value is the
-/// rest of the line, a pair of quotes around it removed, and an unquoted value ends at a ` #`,
-/// which opens a YAML comment. An empty value is no name. Every other line of the block is left to
-/// the harness, which reads YAML the checker's frontmatter subset refuses, such as a list or a
-/// multi-line description. A block never closed is no block.
+/// This reads the block itself because the checker's frontmatter reader refuses YAML that Claude
+/// accepts, such as a list, a description over several lines or a blank line. An indented `name:`
+/// belongs to a nested mapping. An unquoted value ends at ` #`, which opens a YAML comment. An
+/// empty value is no name, and a block that is never closed is no block.
 pub(crate) fn frontmatter_name(text: &str) -> NameLine {
     let Some(end) = frontmatter_end(text) else {
         return NameLine::Absent;
@@ -97,8 +97,8 @@ pub(crate) fn frontmatter_name(text: &str) -> NameLine {
     }
 }
 
-/// The line number of the `---` that closes the frontmatter block opening `text`, or `None`
-/// where no block opens it or none closes.
+/// The line number of the `---` that closes the frontmatter block, or `None` where there is no
+/// block or it is never closed.
 fn frontmatter_end(text: &str) -> Option<u32> {
     let mut lines = text.lines();
     if lines.next().map(str::trim_end) != Some("---") {
@@ -110,20 +110,12 @@ fn frontmatter_end(text: &str) -> Option<u32> {
 }
 
 impl Entities {
-    /// The entities of the harness kinds: every skill and agent, and the sections of each, of the
-    /// primer and of the root instructions.
+    /// Define every skill and agent, and the sections of each, of the primer and of the root
+    /// CLAUDE.md.
     ///
-    /// Read from the walked documents, for the project's own skills and agents and its root
-    /// CLAUDE.md, and from the installed copies the model holds, for the installed ones and the
-    /// primer, so each tree is judged against its own installed set. A skill or an agent is
-    /// defined at its file's first line, and a section at its slug: every level-two heading of a
-    /// section home owes one, and a slug anywhere else in it defines nothing.
-    ///
-    /// **An installed copy defines and reports nothing.** It is the installer's file, never the
-    /// project's to repair, and a commit holding an earlier version's set is judged by a later
-    /// checker under `commits`: a finding in it would ask for an edit of an installed file. The
-    /// shipped set is held to the section rule where it is written, by a test of the checker over
-    /// the shipped text, per `design@model@section-homes-carry-slugs`.
+    /// An installed copy defines its entities and reports nothing, because the project cannot
+    /// repair our text. See `design@model@section-homes-carry-slugs`. `report_duplicates` leaves
+    /// the copies out for the same reason, so a finding added elsewhere has to do so too.
     pub(super) fn harness_definitions(&mut self, model: &Model) {
         for doc in model.documents() {
             let Some(home) = SectionHome::of(&doc.rel, &doc.text) else {
@@ -143,7 +135,8 @@ impl Entities {
     fn section_home(&mut self, doc: &crate::model::Document, home: &SectionHome, report: bool) {
         let kind = home.kind();
         let mut findings = Vec::new();
-        // The misplaced slugs among `findings`, by their index there.
+        // The misplaced slugs, by their index in `findings`. They become indices of `self.findings`
+        // at the end.
         let mut misplaced: Vec<(usize, String)> = Vec::new();
         let owner = match home {
             SectionHome::Skill(name) | SectionHome::Agent(name) => {
@@ -164,11 +157,8 @@ impl Entities {
                     }
                     return;
                 }
-                // The harness loads no skill of a name it reserves, per
-                // `design@model@installed-entities-from-the-tree`: the check would otherwise pass
-                // a skill no session can use. The name is in the id grammar of two segments
-                // here, which refuses `synced` in every capitalization, so only the prefix
-                // remains to refuse.
+                // Claude Code's documentation said that it loads no skill with such a name. It
+                // reserved `synced` too, which the id grammar has refused above, as a single word.
                 if kind.name() == SKILL_KIND && name.starts_with("anthropic-skills") {
                     findings.push(in_file(EntityFinding::ReservedSkillName {
                         name: name.clone(),
@@ -205,8 +195,8 @@ impl Entities {
             SectionHome::Primer => SectionFile::Primer,
             SectionHome::Instructions => SectionFile::Instructions,
         };
-        // The frontmatter block as the harness reads it, which may hold a blank line the
-        // checker's own frontmatter reader refuses: no line of it is a heading or a slug.
+        // No line of the frontmatter is a heading or a slug. The scanner can take one for a heading
+        // where the block holds a blank line, which its own frontmatter reader refuses.
         let block = frontmatter_end(&doc.text).unwrap_or(0);
         let slugged: std::collections::HashSet<u32> = doc
             .observations

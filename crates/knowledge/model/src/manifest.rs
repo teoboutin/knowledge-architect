@@ -1,24 +1,15 @@
-//! `knowledge-architect.toml` — what a project declares must stay conformant, and what is exempt.
+//! What a project declares in `knowledge-architect.toml`: its components, its registers and what is
+//! exempt from the checks.
 //!
-//! Nothing about any particular repository is compiled into this tool, per
-//! `design@model@nothing-of-a-project-is-compiled-in`. Every list a check reads comes from here,
-//! or, for the changelog crates, from the `Cargo.toml` of each Component declared here, so the
-//! same binary checks this repository and a copy of a mock project with no special case anywhere,
-//! and a path that should not be checked has to say so in one file with a reason beside it.
+//! Nothing about a particular repository is compiled in, per
+//! `design@model@nothing-of-a-project-is-compiled-in`. A directory is a project root because it
+//! holds this file.
 //!
-//! The file's presence is also what makes a directory a project root. That is one mechanism
-//! rather than two: a directory either declares itself a project or it does not, and the tool
-//! refuses to run outside one instead of guessing a root from its own location.
+//! A wrong declaration is a complaint, and what follows acts as if it were absent, per
+//! `design@model@a-wrong-declaration-is-a-finding`. So a new rule has to do both: push the
+//! complaint, and remove the declaration or put its default in its place.
 //!
-//! **Built-in and project registers.** Every component carries `design`, `grounding`
-//! and `issue`. Only the root carries the `goal` register. Components can declare
-//! principles and operating assumptions in their design subjects. These declarations
-//! have project-wide identities, as explained in `design@model@foundations-read-typed`.
-//! The root also carries the `work` register, the working documents at [`WORK_DIR`], and each
-//! working document its own named headings. `[registers.<name>]` declares further ones, and
-//! `[locations.<name>]` names a directory that carries a subset of them. The argument is
-//! `design@model@registers-are-declared`, and for `goal`
-//! `design@model@goal-register-carried-by-the-root-alone`.
+//! The registers are in `registers`, per `design@model@registers-are-declared`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -44,48 +35,41 @@ use registers::{build_registers, resolve_registers};
 pub use registers::{Register, Registers, Scope, Shape};
 pub(crate) use toml_key::{keyed_table, toml_key};
 
-/// The file that both marks a project root and declares its conformance surface.
+/// The file that marks a project root and holds its declarations.
 pub const MANIFEST_NAME: &str = "knowledge-architect.toml";
 
 /// The documents a component owes beside its registers, relative to its own directory.
 ///
-/// Compiled in, unlike every other list a check reads. WHICH components a project has is that
-/// project's own knowledge and is declared in `[project]`; WHAT a component is, is this tool's
-/// definition of one. A project free to declare its own set could be conformant with anything,
-/// which is the same as being checked against nothing.
-///
-/// The register homes are not in this list. Each is a register's own storage, in whichever
-/// shape that register accepts, and `tree` asserts them from the register list. So no
-/// document of this list lies under `docs/`, where the component registers keep their homes.
+/// Compiled in, because a project that could shorten the list could make any component pass. See
+/// `design@model@components-carry-the-same-documents`. The homes of registers are not here. `tree`
+/// asks for them from the register list.
 pub const COMPONENT_DOCUMENTS: [&str; 1] = ["README.md"];
 
-/// The document that held agent instructions in the layout of version 0.12.0. A project taking that
-/// layout apart may delete it at any point, so nothing requires it.
+/// The file that held agent instructions in the layout of version 0.12.0. A project may delete it
+/// at any point of its upgrade, so nothing requires it.
 pub const AGENT_DOCUMENT: &str = "CLAUDE.md";
 
-/// The machine-local instruction file the `claude` harness loads beside the root
-/// [`AGENT_DOCUMENT`], which no commit may hold: under that harness, git's ignore rules must cover
-/// it at the project's root, per `design@check@agents-table`.
+/// Claude's machine-local instruction file. In the layout of version 0.12.0, no commit may hold it
+/// and the project's `.gitignore` files have to cover it.
 pub const LOCAL_AGENT_DOCUMENT: &str = "CLAUDE.local.md";
 
-/// The command a project runs the checker by when its manifest declares none: the name of the
-/// binary the package `knowledge-architect` installs, per `design@check@declared-command`.
+/// The command printed when the manifest declares none: the binary that `knowledge-architect`
+/// installs. See `design@check@declared-command`.
 pub(crate) const DEFAULT_COMMAND: &str = "klarch";
 
-/// The agent harnesses a manifest may declare, per `design@check@agents-table`.
+/// The agent harnesses a manifest may declare, per `design@check@agents-table`. A new one also
+/// needs its form of agent definitions in the `methodology` crate.
 pub const HARNESSES: [&str; 2] = ["claude", "codex"];
 
-/// The prefix that owns a namespace in a project's agent configuration, per
-/// `design@check@installed-files-outside-the-walk`. Every skill directory, agent file and saved workflow file
-/// whose name starts with it, and every file under .claude/knowledge-architect/, belongs to the
-/// installer.
+/// The prefix of the skills, agents and workflows that version 0.12.0 installed. See
+/// [`owned_path`].
 pub const OWNED_PREFIX: &str = "knowledge-architect-";
 
-/// The name of the built-in issue register, which is the one register that accepts a key.
+/// The built-in issue register. It is the only built-in one that accepts a key, `kinds`.
 pub const ISSUE_REGISTER: &str = "issue";
 
-/// The built-in heading register of what the project is for, carried by the project's root alone
-/// and cited with no anchor, per `design@model@goal-register-carried-by-the-root-alone`.
+/// The built-in register of what the project is for. The root alone carries it, so a citation names
+/// no anchor. See `design@model@goal-register-carried-by-the-root-alone`.
 pub const GOAL_REGISTER: &str = "goal";
 
 /// Reserved citation kind for principles embedded in design subjects.
@@ -94,34 +78,35 @@ pub const PRINCIPLE_REGISTER: &str = "principle";
 /// Reserved citation kind for operating assumptions embedded in design subjects.
 pub const ASSUMPTION_REGISTER: &str = "assumption";
 
-/// The retired register of evidence that would flip a decision. Its name stays reserved.
+/// The retired register of evidence that would flip a decision. Its name stays reserved, so that an
+/// old citation cannot take a new meaning.
 pub(crate) const TRIPWIRE_REGISTER: &str = "tripwire";
 
-/// The retired register of designs a project did not keep. Its name stays reserved.
+/// The retired register of designs a project did not keep. Its name stays reserved, so that an old
+/// citation cannot take a new meaning.
 pub const REJECTED_REGISTER: &str = "rejected";
 
-/// The built-in register of working documents, carried by the project's root alone and cited with
-/// no anchor. Each entry is a directory holding a README.md.
+/// The built-in register of working documents, each a directory with a README.md. The root alone
+/// carries it, so a citation names no anchor.
 pub const WORK_REGISTER: &str = "work";
 
-/// The named headings of one working document. A citation spells one `work@<id>@<slug>`, so this
-/// name is the entity table's alone. Its space keeps any declared register from taking it.
+/// The named headings of one working document. A citation spells one `work@<id>@<slug>`, so nobody
+/// writes this name. Its space keeps a declared register from taking it.
 pub(crate) const WORK_HEADING: &str = "work heading";
 
-/// The home of [`WORK_REGISTER`], relative to the project root.
-///
-/// Fixed, as every built-in register's home is, so that shared instructions can name it. See
-/// `design@model@plans-dir-fixed`.
+/// The home of [`WORK_REGISTER`], relative to the project root. Fixed, so that shared instructions
+/// can name it, per `design@model@plans-dir-fixed`.
 pub(crate) const WORK_DIR: &str = "docs/work";
 
 /// Where version 0.12.0 kept what now lives at [`WORK_DIR`].
 pub(crate) const FORMER_WORK_DIR: &str = "docs/plans";
 
-/// The `dir` of a register whose home is its carrier's own directory rather than a directory
-/// under it, per `design@model@home-at-the-carrier-path`.
+/// The `dir` of a register whose home is its carrier's own directory, per
+/// `design@model@home-at-the-carrier-path`.
 pub(crate) const CARRIER_DIR: &str = ".";
 
-/// The issue register's compiled kind list. Closed: an unknown kind is a finding naming it.
+/// The kinds of issue, unless `[registers.issue] kinds` replaces them. The handbook's recording
+/// method explains each to contributors.
 pub(crate) const ISSUE_KINDS: [&str; 5] =
     ["defect", "observation", "question", "opportunity", "task"];
 
@@ -138,10 +123,8 @@ pub struct LocationDecl {
     pub registers: Vec<String>,
 }
 
-/// A row of `[project] components`: the directory, project-relative, which [`normalise_paths`]
-/// spells as git lists it, and the row as the manifest writes it, the TOML string's content, which
-/// a complaint about the row shows, per `design@knowledge-architect@printed-paths-with-slashes`. The two travel
-/// together, so no list of written rows has to stay aligned with the list of directories.
+/// A row of `[project] components`: the directory, which [`normalise_paths`] spells as git lists
+/// it, and the row as the manifest writes it, which a complaint shows.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(from = "ComponentInput")]
 pub(crate) struct ComponentRow {
@@ -152,7 +135,8 @@ pub(crate) struct ComponentRow {
     pub written: String,
 }
 
-// Retain earlier paths for history and for reporting all migration work together.
+// A bare path is the form of older manifests. It still parses, so that old commits can be read and
+// an upgrade reports all its work together. `missing_descriptions` then asks for the description.
 #[derive(Deserialize)]
 #[serde(
     untagged,
@@ -190,9 +174,7 @@ pub(crate) enum HandbookLayout {
 
 /// What the project is called, and which directories are its components.
 ///
-/// The project itself is a component — the one at the root — and it is not listed here: it
-/// exists whatever this says, and it is named by `name` rather than by a basename it has none
-/// of.
+/// The root is a component too. It is not listed, and `name` names it.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct Project {
@@ -203,41 +185,40 @@ pub(crate) struct Project {
     pub name: String,
     /// One row per component below the root, in declaration order.
     pub components: Vec<ComponentRow>,
-    /// The command this project runs the checker by, printed in messages, in the assembled changelog
-    /// header and in the handbook. [`DEFAULT_COMMAND`] when absent.
+    /// The command by which this project runs the checker, printed in messages, in the header of
+    /// the assembled changelog and in the handbook. [`DEFAULT_COMMAND`] when absent.
     #[serde(default)]
     pub command: Option<String>,
-    /// The version of the checker the project pins, as written; [`resolve_checker`] reads it
-    /// into a [`Pin`]. Optional here so that an absent key is a complaint with a repair rather
-    /// than a deserialisation error.
+    /// The version of the checker the project pins, as written. [`resolve_checker`] reads it into a
+    /// [`Pin`]. Optional here, so that a missing key is a complaint with a repair and no parse
+    /// error.
     #[serde(default)]
     pub checker_version: Option<String>,
-    /// The revision a branch is cut from and merges into, such as `origin/main`, as written: the
-    /// base the history commands and the citation scan of `commits` read where no `--base` is
-    /// given, per `design@history@range-and-base`. `None` where the key is absent, or refused.
+    /// The revision that branches merge into, such as `origin/main`. The history commands and
+    /// `commits` take it as the base where no `--base` is given, per
+    /// `design@knowledge-architect@the-branch-base-is-one-project-key`. `None` where it is absent
+    /// or refused.
     #[serde(default)]
     pub base: Option<String>,
 }
 
 /// What `[project] checker-version` says, per `design@check@installed-binary-version-check`.
 ///
-/// A version is the `check` library's version the project runs. The two sentinels are claims
-/// about the tree that the running binary's build confirms or refuses: a mock project inside a
-/// library directory, and the tree the checker is built from. Which build confirms which claim
-/// is `cli::refuse_another_version`'s; a manifest only parsed is never confirmed.
+/// `Fixture` and `OwnBuild` are claims about the tree that parsing does not confirm.
+/// `refuse_another_version` of the checker does, from where the running binary was built.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Pin {
     /// `"<MAJOR.MINOR.PATCH>"`, compared as text with the binary's version.
     Version(String),
-    /// `"fixture"`.
+    /// `"fixture"`: a mock project inside the directory of a library.
     Fixture,
-    /// `"self"`; `Self` is a Rust keyword.
+    /// `"self"`: the tree the checker is built from. `Self` is a Rust keyword.
     OwnBuild,
 }
 
-/// Whether a value is a version as the key takes one: three decimal integers that each fit in a
-/// `u64`, dot-separated, with no leading zero except a lone `0`, and no pre-release or build
-/// suffix. A part too large for a `u64` is refused, so every pin compares as three integers.
+/// Whether a value is three decimal integers joined by dots, with no leading zero and no
+/// pre-release or build suffix. Each has to fit in a `u64`, so that [`another_version`] can say
+/// which of two versions is older.
 pub(crate) fn is_plain_version(value: &str) -> bool {
     let parts: Vec<&str> = value.split('.').collect();
     parts.len() == 3
@@ -253,7 +234,7 @@ pub(crate) fn is_plain_version(value: &str) -> bool {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct AgentsDecl {
-    /// The harnesses, each one of [`HARNESSES`]. Empty declares no agent configuration.
+    /// The harnesses, each one of [`HARNESSES`]. An empty list asks for no agent definitions.
     pub harness: Vec<String>,
 }
 
@@ -261,20 +242,21 @@ pub(crate) struct AgentsDecl {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct CommitsDecl {
-    /// Refuse a message or a document that cites a commit of the branch by its SHA,
-    /// per `design@check@branch-shas-are-refused`. Off when absent.
+    /// Refuse a message or a document that cites a commit of the branch by its SHA, per
+    /// `design@check@branch-shas-are-refused`. Off when absent.
     #[serde(default)]
     pub refuse_branch_shas: bool,
 }
 
-/// The `[history]` table: what the commands of `knowledge-architect-history` read of the manifest,
-/// beside `[project] base`. A built-in table, so no extension claims the name; it holds no key yet,
-/// and refuses every key. 0.12 kept the base here. That key is a complaint with its repair and no
-/// parse error, since a program that cannot read the manifest cannot print the changelog that
-/// explains the move, per `design@knowledge-architect@adopter-upgrades`. The table is kept while empty because the owner reported further keys of it
-/// planned, such as the default size of
-/// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`: removing it would
-/// refuse, until they land, a table those keys bring back.
+/// The `[history]` table, which holds no key today. An unknown key is a parse error.
+///
+/// Version 0.12 kept the base here. That key is a complaint and no parse error, because a program
+/// that cannot read the manifest cannot print the changelog that explains the move. See
+/// `design@knowledge-architect@adopter-upgrades`.
+///
+/// Keep the table while it is empty. The owner plans further keys, such as the default size of
+/// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`. Without it, a
+/// manifest that holds the table would be refused until they arrive.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct HistoryDecl {
@@ -282,14 +264,14 @@ pub(crate) struct HistoryDecl {
     base: Option<toml::Value>,
 }
 
-/// One component: a directory carrying its own documents, every component register, and each
-/// `opt-in` register attached to it.
+/// One component: a directory with its own documents, every component register, and each `opt-in`
+/// register attached to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Component {
-    /// Which concerns belong here. Empty for the implicit root and old declarations.
+    /// Which concerns belong here. Empty for the root and in older declarations.
     pub description: String,
-    /// The one word a reference names it by: the basename of its path, or the project's
-    /// name for the component at the root.
+    /// The word by which a reference names it: the last segment of its path, or the project's name
+    /// for the root.
     pub name: String,
     /// Project-relative, and empty for the component at the root.
     pub path: PathBuf,
@@ -303,32 +285,25 @@ impl Component {
     }
 }
 
-/// Every component of a project: the one at the root first, then the declared ones in
-/// declaration order.
-///
-/// Built rather than stored, because the root component is not declared anywhere and the name
-/// of a declared one is derived from its path.
+/// Every component of a project: the root first, then the declared ones in declaration order.
 #[derive(Debug, Clone)]
 pub struct Components(Vec<Component>);
 
 impl Components {
-    /// Every component, the one at the root first, then the declared ones in declaration order.
+    /// Every component, the root first, then the declared ones in declaration order.
     pub fn all(&self) -> &[Component] {
         &self.0
     }
 
-    /// The component a project-relative path belongs to, whether or not the tree holds it: the
-    /// deepest declared path that holds it, and the component at the root where none does. The
-    /// path is compared by its components, so it is spelled as git lists it: relative, with no
-    /// `.` and no `..` segment. Spelled otherwise, as `./<dir>/...`, with a `..` segment or as an
-    /// absolute path, it can be given a component other than its own, such as the root. The
-    /// components enclosing that one are those of [`Components::all`] whose path holds the
-    /// returned component's path.
+    /// The component that owns a project-relative path, whether or not the tree holds it: the
+    /// deepest declared one above it, or the root.
+    ///
+    /// Spell the path as git lists it. With `./`, a `..` segment or as an absolute path, it can be
+    /// given another component, such as the root.
     ///
     /// # Panics
     ///
-    /// Never on a value [`Manifest::components`] returns: it holds the component at the root,
-    /// whose empty path every path starts with.
+    /// Never on a value that [`Manifest::components`] returns, since that holds the root.
     pub fn owning(&self, rel: &Path) -> &Component {
         self.0
             .iter()
@@ -344,29 +319,23 @@ impl Components {
     }
 }
 
-/// The manifest's `[walk]` table: which paths the walk leaves out, and, in its subtable
-/// `[walk.citation-free]`, which files are declared free of citations, which leaves nothing out.
+/// The manifest's `[walk]` table: which paths the walk leaves out and, in `[walk.citation-free]`,
+/// which files are declared free of citations.
 ///
-/// A `Walk` comes from a parsed manifest alone, through [`Manifest::walk`]: the subtable is held
-/// in a field this crate keeps, so no struct literal outside it builds one. Its public fields may
-/// be read, and a pattern names them with `..`.
+/// Only a parsed manifest gives one, through [`Manifest::walk`], since a field is private to this
+/// crate. A pattern over it needs `..`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct Walk {
-    /// Directories skipped by their project-relative PATH.
-    ///
-    /// **Not by name.** A bare name matched at any depth, so a component-local `past/` or
-    /// `build/` was skipped by the walk AND dropped from the inverse assertion — invisible in
-    /// both directions, which is where a fabricated quote goes unread.
+    /// Directories left out, by project-relative path. Never match a row as a bare name at any
+    /// depth. One row would then hide every directory of that name, and no check would report what
+    /// they hold.
     pub skip_dirs: Vec<PathBuf>,
-    /// Files skipped by their project-relative PATH.
-    ///
-    /// **Not by name.** A bare name matched anywhere in the tree, so declaring the two
-    /// generated indexes exempted every file called `index.md` — from the walk AND from the
-    /// inverse assertion that an unwalked file may not name a rule. A fabricated rule quote in
-    /// a hand-written index elsewhere in the tree was read by nothing and reported by nothing.
+    /// Files left out, by project-relative path. Never match a row as a bare name, for the reason
+    /// given at `skip_dirs`.
     pub skip_files: Vec<PathBuf>,
-    /// Project-relative paths skipped by location rather than by name.
+    /// Files and directories left out, by project-relative path. The walk treats a row as it does
+    /// one of `skip_dirs`.
     #[serde(default)]
     pub exclude: Vec<PathBuf>,
     /// The subtable `[walk.citation-free]` as written, which [`Manifest::citation_free`] returns
@@ -377,8 +346,7 @@ pub struct Walk {
 
 #[cfg(test)]
 impl Walk {
-    /// A walk configuration for a unit test. It is not this project's — a test that cares
-    /// about this project's declaration reads the real manifest.
+    /// A walk configuration for a unit test, and not the one of this project.
     pub(crate) fn sample() -> Self {
         Self {
             skip_dirs: vec![PathBuf::from(".git")],
@@ -391,10 +359,10 @@ impl Walk {
 
 /// What the manifest declares, as written.
 ///
-/// **Every other top-level table is kept, as written, for an extension to claim**, per
-/// `design@model@an-extension-claims-its-manifest-tables`. That is why this struct refuses no
-/// unknown field: `serde(flatten)` cannot be combined with that refusal, and phase 1 refuses a
-/// table no registered extension claims instead, so a misspelt table is still reported.
+/// A new built-in table needs a field here. Any other top-level table lands in `tables` for an
+/// extension to claim, and phase 1 refuses one that nobody claims, per
+/// `design@model@an-extension-claims-its-manifest-tables`. `serde(flatten)` cannot be combined with
+/// `deny_unknown_fields`, so this struct refuses nothing itself.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 struct Declared {
@@ -408,31 +376,27 @@ struct Declared {
     agents: Option<AgentsDecl>,
     #[serde(default)]
     commits: Option<CommitsDecl>,
-    /// `[changelog]`, opt-in, which [`Manifest::changelog`] returns resolved. A built-in table, so
-    /// no extension claims the name.
+    /// `[changelog]`, opt-in. [`Manifest::changelog`] returns it resolved.
     #[serde(default)]
     changelog: Option<crate::changelogs::Declared>,
-    /// `[history]`, opt-in and holding no key. A built-in table, so no extension claims the name.
+    /// `[history]`, opt-in and holding no key.
     #[serde(default)]
     history: Option<HistoryDecl>,
     #[serde(flatten)]
     tables: BTreeMap<String, toml::Value>,
 }
 
-/// Why [`Manifest::find_typed`] found no manifest to read. Its text, through `Display`, is the
-/// text [`Manifest::find`] returns.
+/// Why [`Manifest::find_typed`] found no manifest to read. [`Manifest::find`] returns its text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FindError {
     /// No directory at or above `start` holds the manifest file.
     NotFound {
-        /// The path the walk started from, in its absolute form.
+        /// Where the search started, as an absolute path.
         start: PathBuf,
     },
-    /// A manifest may lie at or above the start, and cannot be read: a relative start that cannot
-    /// be made absolute, as when the working directory cannot be read; a stat that failed other
-    /// than with "not found", "not a directory", or on a symbolic link that cannot be followed,
-    /// which the walk passes over; or a manifest found that cannot be loaded. The text names the
-    /// path and the reason.
+    /// A manifest may lie at or above the start and cannot be read. The text names the path and the
+    /// reason. It can be the one found that does not load, a place that could not be looked at, or
+    /// a relative start whose working directory cannot be read.
     Unreadable(String),
 }
 
@@ -453,11 +417,12 @@ impl std::fmt::Display for FindError {
 
 impl std::error::Error for FindError {}
 
-/// Whether `path`, whose stat failed with `error`, holds no manifest, so the walk of
-/// [`Manifest::find_typed`] goes past it: a path that does not exist; one under a file, which
-/// `start` itself may be; and a symbolic link that cannot be followed, dangling or in a loop,
-/// whose error kind for a loop the standard library does not name on stable Rust, unless
-/// following it is denied, since a manifest may lie behind the denial.
+/// Whether the search may go past `path`, whose stat failed with `error`, because no manifest is
+/// there: nothing exists, a file stands above it, or it is a symbolic link that leads nowhere or in
+/// a loop.
+///
+/// Stable Rust names no error kind for such a loop, so any other failure on a symbolic link counts
+/// as one. A denied access does not, since a manifest may lie behind it.
 fn holds_no_manifest(path: &Path, error: &std::io::Error) -> bool {
     match error.kind() {
         std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory => true,
@@ -466,16 +431,15 @@ fn holds_no_manifest(path: &Path, error: &std::io::Error) -> bool {
     }
 }
 
-/// The nearest directory at or above `start` that holds a manifest, which is not read: a caller can
-/// then ask whether that project is its own before it depends on what the manifest says. The walk is
-/// that of [`Manifest::find_typed`].
+/// The nearest directory at or above `start` that holds a manifest. The manifest is not read, so a
+/// caller can ask whether the project is its own before it depends on what the file says.
 ///
 /// # Errors
 ///
 /// Those of [`Manifest::find_typed`], apart from a manifest that cannot be loaded.
 pub fn nearest_root(start: &Path) -> Result<PathBuf, FindError> {
-    // A relative path's own ancestors end at its first component: from `.` the walk would
-    // ask `.` and the empty path alone, and miss a manifest above the working directory.
+    // The ancestors of a relative path end at its first component. From `.` the search would miss
+    // every directory above the working directory.
     let start = std::path::absolute(start).map_err(|e| {
         FindError::Unreadable(format!("cannot make {} absolute: {e}", start.display()))
     })?;
@@ -501,22 +465,20 @@ pub struct Manifest {
     root: PathBuf,
     declared: Declared,
     registers: Registers,
-    /// Every declaration this tool refused, in the shape `check` reports.
+    /// Every declaration this tool refused.
     ///
-    /// **A refused declaration is absent from the configuration**, so nothing acts on it: a
-    /// refused register is not a register, a refused anchor is not an anchor, a refused row is
-    /// not in its list. Held rather than returned, because a manifest that would not load
-    /// reports nothing at all, and nothing at all is what a session reads as conformance. An
-    /// extension's complaints about its own tables join them when it is configured.
+    /// What was refused is absent from the configuration or replaced by its default. So whoever uses
+    /// the configuration has to report these too, or a project with a part missing looks complete.
+    /// An extension's complaints about its own tables join them later.
     complaints: Vec<ModelFinding>,
-    /// The paths each extension declares, by the label a finding names them with, asserted to
-    /// exist in phase 2 with `check`'s own declared paths.
+    /// The paths each extension declares, under the label by which a finding names them. Phase 2
+    /// asks that they exist.
     extension_paths: Vec<(String, Vec<PathBuf>)>,
-    /// The files each extension generates, which the walk leaves out and the `generated` check
-    /// reads as committed.
+    /// The files each extension generates. The walk leaves them out, and the `generated` check
+    /// compares them.
     extension_generated: Vec<PathBuf>,
-    /// What `[project] checker-version` says; `None` only when the key is absent or holds none
-    /// of the three forms, which is then a complaint.
+    /// What `[project] checker-version` says. `None` always comes with a complaint about the key,
+    /// which `refuse_another_version` of the checker relies on.
     pin: Option<Pin>,
     /// `[walk.citation-free]`, its refused globs removed.
     citation_free: CitationFree,
@@ -525,63 +487,47 @@ pub struct Manifest {
 }
 
 impl Manifest {
-    /// The nearest project root at or above `start`, and its manifest.
-    ///
-    /// Walking up rather than reading a compiled-in path is what lets the tool be pointed at
-    /// a mock project: the mock carries its own manifest and is therefore its own root.
+    /// The nearest project root at or above `start`, and its manifest. A mock project inside
+    /// another carries its own manifest, so it is found first.
     ///
     /// # Errors
     ///
-    /// Returns the text of [`Manifest::find_typed`]'s error: no directory at or above `start`
-    /// holds the manifest file, a relative `start` cannot be made absolute, a directory's entry
-    /// for it cannot be read for a reason other than those that walk past it, or the one found
-    /// cannot be loaded, as [`Manifest::load`] says.
+    /// The text of [`Manifest::find_typed`]'s error.
     pub fn find(start: &Path) -> Result<Self, String> {
         Self::find_typed(start).map_err(|e| e.to_string())
     }
 
-    /// The nearest project root at or above `start`, and its manifest, telling "no manifest
-    /// found" from "a manifest found that cannot be read", which a caller that runs where no
-    /// manifest exists, as `history` does, needs apart.
+    /// As [`Manifest::find`], for a caller that has to tell "no manifest" from "a manifest that
+    /// cannot be read", such as `history`, which also runs where there is none.
     ///
-    /// A relative `start` is taken from the working directory, and the walk goes up from its
-    /// absolute form, symbolic links unresolved, so `.` reaches every directory above the working
-    /// directory. `start` may be a file, or lie under one: the walk goes up from it.
-    ///
-    /// Each directory is asked by a stat of the manifest's path: a path that names no regular file
-    /// is no manifest there, and the walk goes up. So is a path that does not exist, one under a
-    /// file, and a symbolic link that cannot be followed, dangling or in a loop, unless following
-    /// it is denied. Any other failure of the stat, such as a directory that cannot be searched,
-    /// stops the walk, since a manifest may lie behind it.
+    /// `start` may be relative, a file, or lie under one. The search goes up from its absolute
+    /// form, with symbolic links unresolved. It passes a path that is no regular file, and a
+    /// symbolic link that cannot be followed unless access is denied. Any other failure to look
+    /// stops it, such as a directory that cannot be searched, since a manifest may lie there.
     ///
     /// # Errors
     ///
-    /// [`FindError::NotFound`] where no directory at or above `start` holds the manifest file,
-    /// `start` given in its absolute form; [`FindError::Unreadable`] where a relative `start`
-    /// cannot be made absolute, as when the working directory cannot be read, where a stat fails
-    /// for another reason, or where the manifest found cannot be loaded, as [`Manifest::load`]
-    /// says.
+    /// [`FindError::NotFound`] where no directory at or above `start` holds the file.
+    /// [`FindError::Unreadable`] where one may exist and could not be read, or was found and cannot
+    /// be loaded, as [`Manifest::load`] says.
     pub fn find_typed(start: &Path) -> Result<Self, FindError> {
         Self::load(&nearest_root(start)?).map_err(FindError::Unreadable)
     }
 
-    /// Read a manifest from a known root.
-    ///
-    /// The ignore rules are not read here and are not this tool's to parse: git answers what it
-    /// ignores, per `design@model@git-supplies-the-walk`.
+    /// Read the manifest of a known root.
     ///
     /// # Errors
     ///
-    /// Returns the reason as text, with the manifest's path, when the file cannot be
-    /// read, or when its text cannot be parsed, as [`Manifest::parse`] says. If the text pins
-    /// another version than this library's, that comes first.
+    /// The reason as text, with the manifest's path, when the file cannot be read or parsed, as
+    /// [`Manifest::parse`] says. If the file pins another version than this library's, the text
+    /// says so first.
     pub fn load(root: &Path) -> Result<Self, String> {
         let path = root.join(MANIFEST_NAME);
         let text =
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         Self::parse(root, &text).map_err(|e| {
             let unread = format!("{}: {e}", path.display());
-            // Every crate of the workspace carries one version, so this is the program's.
+            // Every crate of the workspace has one version, so this is the program's.
             match pin::unread_manifest_of_another_version(&text, env!("CARGO_PKG_VERSION")) {
                 Some(refusal) => {
                     format!("{refusal}\n       this version cannot read the manifest: {unread}")
@@ -591,17 +537,13 @@ impl Manifest {
         })
     }
 
-    /// Parse a declaration from text, against a root that is not read.
-    ///
-    /// The half of `load` that touches no filesystem, so a test over what a project declares
-    /// needs no checkout — the same reason a check is a pure function over the model.
+    /// Parse a declaration from text. `root` is not read, so a test needs no checkout.
     ///
     /// # Errors
     ///
-    /// Returns the TOML parser's message when the text does not deserialise: a syntax error, a
-    /// value of the wrong type, a required table or key missing, or an unknown key in a table
-    /// that refuses one. A declaration that deserialises and is then refused is no error: it is
-    /// held as a complaint, which [`Manifest::complaints`] returns.
+    /// The TOML parser's message, when the text is no TOML, a value has the wrong type, a required
+    /// key is missing or a table that refuses unknown keys holds one. A declaration that parses and
+    /// is then refused is no error. Read [`Manifest::complaints`] for those.
     pub fn parse(root: &Path, text: &str) -> Result<Self, String> {
         let mut declared: Declared = toml::from_str(text).map_err(|e| e.to_string())?;
         let mut complaints = Vec::new();
@@ -620,7 +562,7 @@ impl Manifest {
         let pin = resolve_checker(&declared, &mut complaints);
         let citation_free =
             crate::citation_free::resolve(&declared.walk.citation_free, &mut complaints);
-        // After the Components are resolved, since `components` and `category-components` name
+        // Runs after the Components are resolved, since `components` and `category-components` name
         // them.
         let changelog = declared.changelog.as_ref().map(|table| {
             crate::changelogs::resolve(table, &component_names(&declared), &mut complaints)
@@ -636,10 +578,10 @@ impl Manifest {
             citation_free,
             changelog,
         };
-        // The assembled changelog may not sit in the installer's namespace: the install deletes
-        // what it does not ship there, and the writers write it again, so `check --fix` would
-        // never pass, per `design@model@assembled-changelog-location`. Whether the project
-        // serves the harness is known once it is built.
+        // The installer of version 0.12.0 deleted what it did not know in its namespace. A
+        // changelog there would be deleted and written again for ever, per
+        // `design@model@assembled-changelog-location`. The question needs the built manifest, which
+        // knows whether the project has that layout.
         let assembled = manifest
             .changelog
             .as_ref()
@@ -649,32 +591,33 @@ impl Manifest {
                 .complaints
                 .push(ManifestFinding::AssembledInNamespace { path }.on_manifest());
         }
-        // The family `manifest` is collected here, so it is put in the order a run prints it.
+        // Put the complaints in the order a run prints them. An extension's come later, in
+        // `record_extensions`.
         crate::finding::sort_by_source(&mut manifest.complaints, ModelFinding::source);
         Ok(manifest)
     }
 
-    /// Reparse a changed declaration for the same tree.
+    /// Parse a changed declaration for the same tree.
     ///
     /// # Errors
     ///
-    /// The same declaration errors as [`Self::parse`].
+    /// Those of [`Self::parse`].
     pub fn reparse(&self, text: &str) -> Result<Self, String> {
         Self::parse(&self.root, text)
     }
 
-    /// The project explicitly selected the generated handbook layout.
+    /// Whether the project declares the generated handbook layout.
     pub fn handbook(&self) -> bool {
         self.declared.project.handbook.is_some()
     }
 
-    /// Whether this tree has the files version 0.12.0 and earlier installed for Claude: the project
-    /// serves `claude` and has not adopted the handbook.
+    /// Whether this tree has the files that version 0.12.0 and earlier installed for Claude: the
+    /// project serves `claude` and has not adopted the handbook.
     pub fn installed_suite(&self) -> bool {
         !self.handbook() && self.serves_claude()
     }
 
-    /// The project's root: the directory `find` or `load` read the manifest from, or the root
+    /// The project's root: the directory where `find` found the manifest, or the one that `load` or
     /// `parse` was given.
     pub fn root(&self) -> &Path {
         &self.root
@@ -685,21 +628,20 @@ impl Manifest {
         &self.declared.walk
     }
 
-    /// The files `[walk.citation-free]` declares free of citations, each glob whose spelling the
-    /// resolve refused removed. A glob that matches no file is still here: phase 2 reports it.
+    /// The files that `[walk.citation-free]` declares free of citations, without the globs that
+    /// were refused. A glob that matches no file is still here, and phase 2 reports it.
     pub fn citation_free(&self) -> &CitationFree {
         &self.citation_free
     }
 
-    /// `[changelog]`, resolved, or `None` where the manifest declares no such table: the changelog
-    /// checks are opt-in, so a project that declares none is asked nothing of its changelogs.
+    /// `[changelog]`, resolved. `None` where the manifest has no such table, and no changelog is
+    /// checked then.
     pub fn changelog(&self) -> Option<&crate::changelogs::ChangelogTable> {
         self.changelog.as_ref()
     }
 
-    /// `[project] base`, the revision the commands of `knowledge-architect-history` take as the
-    /// base, and `commits` as the base of the branch whose SHAs it refuses, where no `--base` is
-    /// given; `None` where the manifest declares no such key.
+    /// `[project] base`: the revision that the history commands and `commits` take as the base
+    /// where no `--base` is given. `None` where the manifest declares none.
     pub fn base(&self) -> Option<&str> {
         self.declared.project.base.as_deref()
     }
@@ -709,7 +651,7 @@ impl Manifest {
         self.pin.as_ref()
     }
 
-    /// Whether the complaint about `[project] checker-version` stands, and its text.
+    /// The complaint about `[project] checker-version`, while it stands.
     pub fn pin_complaint(&self) -> Option<&ModelFinding> {
         self.complaints.iter().find(|f| {
             matches!(
@@ -731,10 +673,9 @@ impl Manifest {
             .unwrap_or(DEFAULT_COMMAND)
     }
 
-    /// Whether `commits` refuses a citation of a commit of the branch by SHA: off unless the
-    /// `[commits]` table turns it on, per `design@check@branch-shas-are-refused`. Where the table
-    /// turns it on and [`Manifest::base`] is `None`, it is off, and the manifest holds the
-    /// complaint [`ManifestFinding::BranchShasWithoutBase`].
+    /// Whether `commits` refuses a citation of a commit of the branch by SHA, per
+    /// `design@check@branch-shas-are-refused`. Off unless `[commits]` turns it on. Without a
+    /// [`Manifest::base`] it stays off, and a complaint says so.
     pub fn refuses_branch_shas(&self) -> bool {
         self.declared
             .commits
@@ -742,9 +683,8 @@ impl Manifest {
             .is_some_and(|c| c.refuse_branch_shas)
     }
 
-    /// The harnesses the project declares, or `claude` without an `[agents]`
-    /// table. An unknown name is reported when the manifest is checked and
-    /// still appears here.
+    /// The harnesses the project declares, or `claude` without an `[agents]` table. An unknown name
+    /// is a complaint and is left out.
     pub fn harnesses(&self) -> Vec<&str> {
         match &self.declared.agents {
             None => vec!["claude"],
@@ -752,19 +692,20 @@ impl Manifest {
         }
     }
 
-    /// Whether the project serves the `claude` harness: the default when no `[agents]` table
-    /// is declared, per `design@check@agents-table`.
+    /// Whether the project serves the `claude` harness, which is the default without an `[agents]`
+    /// table.
     pub fn serves_claude(&self) -> bool {
         self.harnesses().contains(&"claude")
     }
 
-    /// Whether a project-relative path belongs to the installer's namespace, per
-    /// `design@check@installed-files-outside-the-walk`. Nothing does when the project serves no harness.
+    /// Whether version 0.12.0's installer owned this project-relative path. Never true in a project
+    /// that has adopted the handbook or does not serve Claude. See
+    /// `design@check@installed-files-outside-the-walk`.
     pub fn owned(&self, rel: &Path) -> bool {
         self.installed_suite() && owned_path(rel)
     }
 
-    /// A top-level table that is not a built-in one, as written, for the extension that claims it.
+    /// A top-level table that is not built in, as written, for the extension that claims it.
     pub fn table(&self, name: &str) -> Option<&toml::Value> {
         self.declared.tables.get(name)
     }
@@ -784,8 +725,7 @@ impl Manifest {
         &self.extension_generated
     }
 
-    /// Record what configuring the extensions produced: complaints, declared paths, generated
-    /// files. Only `contribution::contribute` calls this.
+    /// Record what configuring the extensions produced. A second call adds again.
     pub(crate) fn record_extensions(
         &mut self,
         complaints: Vec<ModelFinding>,
@@ -802,7 +742,8 @@ impl Manifest {
         &self.registers
     }
 
-    /// Every declaration the tool refused, for `check` to report first.
+    /// Every declaration the tool refused. Report them wherever you act on the configuration, since
+    /// a refused declaration is missing from it.
     pub fn complaints(&self) -> &[ModelFinding] {
         &self.complaints
     }
@@ -812,8 +753,8 @@ impl Manifest {
         &self.declared.locations
     }
 
-    /// Extra rows for the handbook's knowledge table, one per advertised
-    /// register. Derive routes from the declarations even before the first entry.
+    /// Rows for the handbook's knowledge table, one per advertised register. They come from the
+    /// declarations, so a register is shown before its first entry.
     pub fn discovery_rows(&self) -> String {
         let mut rows = String::new();
         for register in self.registers().all().iter().filter(|r| !r.built_in) {
@@ -826,8 +767,9 @@ impl Manifest {
             let destination = if register.scope == Scope::Component {
                 format!("Every component · `register@*@{name}`")
             } else {
-                // Location-only collections already appear in the map. Once
-                // we give a route here, readers need every attachment.
+                // A register that only locations carry already appears in the project map. With a
+                // `discovery` row it gets a route here, which then has to name every place that
+                // carries it.
                 if row.is_none() && register.components.is_empty() {
                     continue;
                 }
@@ -861,8 +803,8 @@ impl Manifest {
         rows
     }
 
-    /// Entries needing a one-line purpose, with whether each is a component.
-    /// Older declarations remain readable for history and diagnosis.
+    /// The components and locations whose one-line purpose is missing or holds a control character,
+    /// each with whether it is a component. They still parse, so that older commits can be read.
     pub fn missing_descriptions(&self) -> impl Iterator<Item = (bool, &str)> {
         let components = self.declared.project.components.iter().map(|row| {
             (
@@ -884,8 +826,7 @@ impl Manifest {
             .map(|(component, name, _)| (component, name))
     }
 
-    /// Every component, the one at the root first, then the declared ones in declaration order,
-    /// each named as a reference names it.
+    /// Every component, the root first, then the declared ones in declaration order.
     pub fn components(&self) -> Components {
         let mut all = vec![Component {
             description: String::new(),
@@ -895,9 +836,8 @@ impl Manifest {
         all.extend(self.declared.project.components.iter().map(|row| {
             let path = &row.path;
             Component {
-                // The basename, which is what a reference spells. A path with no basename — `.`,
-                // or an empty string — yields an empty name, which the check over the declaration
-                // reports as a name no reference can be written with.
+                // A path with no last segment, `.` or an empty string, gives an empty name.
+                // `resolve_anchors` refuses it.
                 name: path
                     .file_name()
                     .map(|n| n.to_string_lossy().into_owned())
@@ -910,17 +850,13 @@ impl Manifest {
     }
 }
 
-/// Every path the manifest declares, spelled the way git lists it.
+/// Spell the paths of the Components, the locations and `[walk]` the way git lists them, since they
+/// are compared with git's listing. See `design@model@declared-path-spelled-as-git-lists-it`. Run
+/// this before the Components and the anchors are resolved, which compare the paths too.
 ///
-/// **A declared path is compared against git's listing, and git spells a path with no `.`
-/// segment, no `..` segment and no leading `/`.** A row spelled otherwise matched nothing, so
-/// a location declared with `path = "./docs"` was reported absent while `docs` existed, and
-/// a `..` segment was read by the nesting check as one more component of the path. A `.`
-/// segment and an empty segment are dropped, so a dot-spelled and a plain `docs` are one
-/// declaration, as are a path spelled with a doubled `/` and the same path with a single one; a
-/// `..` segment and an absolute path are refused, because what they name depends on where the
-/// manifest sits rather than on the tree. A refused row leaves its list and is reported, so it is
-/// acted on by nothing.
+/// A new key that holds a path has to be added here, or call [`normalise_one`] where it is
+/// resolved, as `[changelog] assembled` does. Nothing notices one that is missing, and a row that
+/// starts with a dot segment would then match nothing.
 fn normalise_paths(
     declared: &mut Declared,
     complaints: &mut Vec<ModelFinding>,
@@ -943,18 +879,20 @@ fn normalise_paths(
     Ok(())
 }
 
-/// Normalise every path of one list, dropping the rows that are refused.
+/// Normalise every path of one list, and drop the rows that are refused.
 pub fn normalise_list(list: &str, paths: &mut Vec<PathBuf>, complaints: &mut Vec<ModelFinding>) {
     paths.retain_mut(|path| normalise_one(list, path, complaints));
 }
 
-/// Normalise one path in place, or record why it is refused and say so with `false`.
+/// Normalise one path in place, or refuse it.
 ///
-/// The path is spelled again from its segments as git lists a path: a `.` segment and an empty
-/// one, as in `./a`, `a//b` or `a/`, are dropped, so `.` alone becomes the empty path, which names
-/// the project's root. A path holding a `..` segment, or one that is not project-relative, a
-/// leading `/` or a Windows prefix, is refused: `path` is left as written, `false` is returned,
-/// and one complaint naming `list` is pushed onto `complaints`.
+/// A `.` segment and an empty one are dropped, so `.` alone becomes the empty path, which names the
+/// project's root. For a `..` segment, a leading `/` or a Windows prefix, `path` stays as written,
+/// a complaint naming `list` is pushed and the result is `false`. The caller then has to drop the
+/// path.
+///
+/// Segments are read by the rules of the running system. See
+/// `issue@model@a-backslash-or-a-drive-prefix-in-a-pointer-is-read-by-the-system`.
 pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<ModelFinding>) -> bool {
     use std::path::Component as Segment;
     let mut out = PathBuf::new();
@@ -994,7 +932,7 @@ fn component_names(declared: &Declared) -> Vec<String> {
         .collect()
 }
 
-// Keep the register usable if a discovery row would break the Markdown table.
+// Drop a discovery row that would break the Markdown table, and keep its register.
 fn resolve_discovery(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     for (name, decl) in &mut declared.registers {
         if let Some(row) = &decl.discovery {
@@ -1027,14 +965,11 @@ fn resolve_discovery(declared: &mut Declared, complaints: &mut Vec<ModelFinding>
     }
 }
 
-/// The Components an `opt-in` register names carry it, each under its own `docs/`, per
+/// Keep in each `opt-in` register the Components that can carry it, and complain of the others. See
 /// `design@model@a-component-carries-what-a-project-attaches`.
 ///
-/// A name that is no declared Component carries nothing and is reported. A Component keeps the
-/// homes of the registers it carries under one `docs/`, so a home there at its `docs/` itself or
-/// at the directory of another register it carries would give one directory two meanings: that
-/// Component leaves the list, and the finding says why. Run before
-/// the anchors are resolved, so a Component's homes are known when its collisions are judged.
+/// Run this before the anchors are resolved. Their collisions are judged by the homes each
+/// Component carries.
 fn resolve_components(
     declared: &Declared,
     registers: &mut Registers,
@@ -1042,8 +977,8 @@ fn resolve_components(
 ) {
     let root = declared.project.name.clone();
     let names = component_names(declared);
-    // The directories each Component keeps a home at so far: every component register's, then
-    // those of the opt-in registers already attached, in name order.
+    // The directories in use, as Component, directory and register. Attached registers join in name
+    // order, so of two at one directory the later is refused.
     let mut taken: Vec<(String, String, String)> = Vec::new();
     for register in registers.component_scoped() {
         for component in &names {
@@ -1054,11 +989,10 @@ fn resolve_components(
             ));
         }
     }
-    // A root-scoped register's directory is taken in every Component, not only at the root: an
-    // `opt-in` register attached to another Component at that directory would hold a file the
-    // tree refuses as a home of the root's register there, so each repair would undo the other.
-    // The tree refuses nothing at another Component's docs/work/, whose name is an ordinary word,
-    // so the work register takes its directory at the root alone.
+    // Goals have a home at the root alone, and the tree refuses one under any other Component. So
+    // their directory counts as taken in every Component. Otherwise a project could attach a
+    // register there and then be told to remove its files. Another Component may use docs/work/,
+    // whose name is an ordinary word, so that directory is taken at the root alone.
     for register in registers.entries.iter().filter(|r| r.scope == Scope::Root) {
         for component in names
             .iter()
@@ -1080,9 +1014,8 @@ fn resolve_components(
         let dir = register.dir.clone();
         let mut kept = Vec::new();
         for component in std::mem::take(&mut register.components) {
-            // Each refusal carries the repair its own cause needs: an unknown name is a
-            // misspelling or a row to drop, and the other three keep the component and move the
-            // home.
+            // An unknown name is a misspelling or a row to drop. In the other cases the component
+            // is right and the register's directory has to move.
             let why = if !names.contains(&component) {
                 Some(ComponentRefusal::NoComponent { root: root.clone() })
             } else if dir == CARRIER_DIR {
@@ -1116,11 +1049,11 @@ fn resolve_components(
     }
 }
 
-/// One anchor as the declaration names it, before it is accepted.
+/// An anchor before it is accepted.
 struct Candidate {
-    /// The anchor, as a finding on it names it.
+    /// The anchor, as a finding names it.
     anchor: Anchor,
-    /// Every register directory the anchor would carry, with the register's name.
+    /// The home directory of each register it would carry, with the register's name.
     homes: Vec<(String, PathBuf)>,
 }
 
@@ -1130,33 +1063,13 @@ impl Candidate {
     }
 }
 
-/// No two anchors give one path two meanings, and every anchor is one a reference can name.
+/// Refuse the anchors that no reference can name and those that would give one path two meanings.
+/// See `design@model@anchor-collisions-refused` for which and why.
 ///
-/// An anchor is a directory, and its register homes sit under it. The deepest anchor owns
-/// every document under its path, per `design@check@deepest-anchor-wins`, so an
-/// anchor inside another's directory is the ordinary case — thaum's two locations
-/// both sit inside the root component. What that rule cannot absorb is refused here, per
-/// `design@model@anchor-collisions-refused`, and **the refused anchor is not an
-/// anchor**: it owns nothing, carries nothing and is asserted against nothing, so the
-/// consequences of the declaration are not reported as defects of the tree.
-///
-/// Candidates are taken shallowest first, a component before a location at equal depth,
-/// declaration order among components and name order among locations after that — a
-/// location's declaration order is not kept, the table being keyed by name — and each is
-/// judged against the anchors already accepted. So of two anchors that collide, the deeper
-/// one, or the later one in that order, is the one refused:
-///
-/// - **a name no reference can spell, or a reserved one, or one an accepted anchor already
-///   has**: every pointer at it would miss or read as the other, the last per
-///   `design@model@anchor-names-unique`.
-/// - **the root's path, spelled by a component or a location**: the root is a component, which
-///   carries the component registers and every register attached to it with `components`.
-/// - **a component inside a location**: it nests a full register set inside a partial one.
-/// - **the same path as an accepted anchor**: nothing decides which owns the documents under it.
-/// - **inside, or at, an accepted anchor's register directory**: every file under it would
-///   be read as an entry or a subdocument of that register.
-/// - **holding an accepted anchor's register directory**: being deeper, it would own every
-///   document in that home, and each slug defined there would be misplaced.
+/// A refused anchor leaves the configuration, so what follows from it is not reported as defects of
+/// the tree. Candidates are judged from the shallowest, each against those already accepted, so of
+/// two that collide the deeper is refused. At equal depth components come first, in declaration
+/// order, then locations by name, since the table does not keep their order.
 fn resolve_anchors(
     declared: &mut Declared,
     registers: &Registers,
@@ -1194,8 +1107,8 @@ fn resolve_anchors(
         });
     }
     for (name, decl) in &mut declared.locations {
-        // A location carries the registers it names, and a name that is no register is a
-        // complaint against the row rather than a register the location silently lacks.
+        // A name that is no register is reported. Otherwise the location would lack it with nothing
+        // said.
         let mut dirs: Vec<(String, String)> = Vec::new();
         decl.registers.retain(|register| {
             let location = name.clone();
@@ -1211,17 +1124,15 @@ fn resolve_anchors(
                 );
                 return false;
             };
-            // The root carries a root-scoped register by a rule no declaration changes, per
-            // `design@model@goal-register-carried-by-the-root-alone`, so a location naming one would hold a second
-            // home of a register cited with no anchor, which no reference could tell apart.
+            // A citation of such a register names no anchor, so nothing could tell a second home
+            // from the root's.
             if known.scope == Scope::Root {
                 complaints.push(
                     ManifestFinding::LocationRootRegister { location, register }.on_manifest(),
                 );
                 return false;
             }
-            // Two of its registers at one directory: the same collision the component
-            // registers are refused for, per location.
+            // The same collision that is refused for component registers.
             if let Some((other, _)) = dirs.iter().find(|(_, dir)| *dir == known.dir) {
                 complaints.push(
                     ManifestFinding::LocationRegistersShareDir {
@@ -1237,10 +1148,8 @@ fn resolve_anchors(
             dirs.push((known.name.clone(), known.dir.clone()));
             true
         });
-        // A register at the location's own path makes the location its home, so any other
-        // register's home would sit inside it: one path, two meanings, per
-        // `design@model@home-at-the-carrier-path`. The first such register named keeps the
-        // location, and the others leave the row.
+        // The home of any other register would sit inside the location's own, per
+        // `design@model@home-at-the-carrier-path`. The first such register keeps the location.
         let at_path = decl.registers.iter().find(|r| {
             registers
                 .by_name(r)
@@ -1276,8 +1185,7 @@ fn resolve_anchors(
             },
         });
     }
-    // Stable, so among equals the order the candidates were pushed in decides: components in
-    // declaration order, then locations in name order.
+    // The sort is stable, so the order in which candidates were pushed decides among equals.
     candidates.sort_by_key(|c| (c.depth(), !c.anchor.is_component()));
 
     let mut accepted: Vec<Candidate> = Vec::new();
@@ -1290,16 +1198,15 @@ fn resolve_anchors(
             });
             continue;
         }
-        // The reserved words are compiled in, so an anchor wearing one could never be the
-        // target of a reference: every pointer at it would read as the reserved meaning.
+        // Every citation of such an anchor would be read with the reserved meaning.
         if crate::entity::is_reserved_anchor(&anchor.name) {
             refuse(ManifestFinding::ReservedAnchorName {
                 anchor: anchor.clone(),
             });
             continue;
         }
-        // A reference's head is read as a kind before an anchor, so an anchor named like a kind
-        // would be shadowed in every reference's head, per `crate::entity::is_kind_name`.
+        // The head of a reference is read as a kind before an anchor, so the kind would hide this
+        // anchor.
         if crate::entity::is_kind_name(&anchor.name, registers) {
             refuse(ManifestFinding::KindAnchorName {
                 anchor: anchor.clone(),
@@ -1341,7 +1248,8 @@ fn resolve_anchors(
     });
 }
 
-/// Why `inner`, which is at least as deep as `outer`, cannot be an anchor beside it.
+/// Why `inner` cannot be an anchor beside `outer`. `inner` has to be at least as deep, or a
+/// collision goes unseen.
 fn collides(outer: &Candidate, inner: &Candidate) -> Option<ManifestFinding> {
     let (o, i) = (&outer.anchor, &inner.anchor);
     if !i.path.starts_with(&o.path) {
@@ -1384,13 +1292,14 @@ fn collides(outer: &Candidate, inner: &Candidate) -> Option<ManifestFinding> {
     })
 }
 
-/// The installer's namespace under the `claude` harness: .claude/knowledge-architect/ and
-/// everything under it, a skill directory `.claude/skills/<OWNED_PREFIX>…/` and everything under
-/// it, an agent file `.claude/agents/<OWNED_PREFIX>…`, and a saved workflow file
-/// `.claude/workflows/<OWNED_PREFIX>…`.
+/// Whether version 0.12.0's installer owned this path: everything under
+/// .claude/knowledge-architect/, and the skills, agents and workflows whose name starts with
+/// [`OWNED_PREFIX`].
+///
+/// This looks at the path alone. Ask [`Manifest::owned`] whether the project has that layout.
 pub fn owned_path(rel: &Path) -> bool {
-    // A path is bytes: a component that is not UTF-8 belongs to no name this tool writes, so the
-    // whole path is outside the namespace rather than read with that component dropped.
+    // The installer wrote no name that is not UTF-8. Skipping such a component would let the rest
+    // of the path match.
     let Some(parts) = rel
         .iter()
         .map(|c| c.to_str())
@@ -1406,9 +1315,9 @@ pub fn owned_path(rel: &Path) -> bool {
     }
 }
 
-/// Refuse a command that cannot be printed on one line inside a code span, and keep the default.
-/// It is printed in every repair line and generated header, so a line break would split a finding
-/// and a backtick would end its span early.
+/// Refuse a command that cannot be printed, and keep the default. It appears in every repair and in
+/// generated headers, where a line break would split a finding and a backtick would end its code
+/// span.
 fn resolve_command(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     let Some(command) = declared.project.command.as_deref() else {
         return;
@@ -1424,16 +1333,13 @@ fn resolve_command(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) 
     }
 }
 
-/// Refuse a `[project] base` no command can hand git as one revision, and the option
-/// `[commits] refuse-branch-shas` with no base, each a complaint whose declaration leaves the
-/// configuration, per `design@model@a-wrong-declaration-is-a-finding`.
+/// Refuse a `[project] base` that names no revision, and `[commits] refuse-branch-shas` without a
+/// base.
 ///
-/// **The option needs the base of the branch whose SHAs it refuses**, per
-/// `design@check@branch-shas-are-refused`: a run with no base would have no branch to refuse, and a
-/// fallback to the range's own SHAs would keep, with nothing reporting it, the citation the run
-/// after a commit exists to refuse. A base that is empty, opens with `-` or holds whitespace names
-/// no revision git resolves, so it would pass `check` and refuse every run of `commits` and of the
-/// history commands instead.
+/// A base that is empty, opens with `-` or holds white space would pass `check` and then stop every
+/// run of `commits` and of the history commands. Without a base, `commits` cannot tell which
+/// commits belong to the branch. Falling back to the range it was given would miss a citation of an
+/// earlier commit, per `design@check@branch-shas-are-refused`.
 fn resolve_base(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     if let Some(base) = declared.project.base.as_deref() {
         if base.is_empty() || base.starts_with('-') || base.contains(char::is_whitespace) {
@@ -1458,12 +1364,11 @@ fn resolve_base(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     }
 }
 
-/// Read `[project] checker-version` into a [`Pin`], or refuse it as a complaint.
+/// Read `[project] checker-version` into a [`Pin`], or refuse it.
 ///
-/// A complaint rather than a parse error, as [`resolve_command`] does, so the finding carries a
-/// repair and a historical tree that predates the key stops in phase 1 with a line naming it.
-/// The text opens with `[project] checker-version`, which `cli::refuse_another_version` repeats
-/// when it refuses a run over such a manifest.
+/// A missing key is a complaint and no parse error, so it carries a repair and an old commit
+/// without the key stops in phase 1 with a line that names it. `refuse_another_version` of the
+/// checker prints the same text.
 fn resolve_checker(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> Option<Pin> {
     let Some(value) = declared.project.checker_version.as_deref() else {
         complaints.push(ManifestFinding::PinAbsent.on_manifest());
@@ -1486,7 +1391,6 @@ fn resolve_checker(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> O
 }
 
 /// Refuse a harness this tool does not know, and keep the rest, per `design@check@agents-table`.
-/// A refused value leaves the list, so nothing acts on it.
 fn resolve_agents(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     let Some(agents) = declared.agents.as_mut() else {
         return;

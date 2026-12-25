@@ -1,9 +1,8 @@
-//! The findings of the manifest's resolution, phase 1: one variant per kind, its bricks as fields,
-//! and the texts each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of the manifest's resolution, phase 1, and the text of each. See
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`ModelFinding`]'s methods, and an extension builds only its `Custom`. An extension's own
-//! complaint of phase 1 stays a `Custom`.
+//! Internal. A consumer reads a finding through [`ModelFinding`]'s methods. What an extension
+//! complains of in phase 1 is a `Custom`.
 
 use std::path::PathBuf;
 
@@ -13,7 +12,7 @@ use crate::entity::REGISTER_KIND;
 use crate::finding::{Found, ModelFinding, RenderContext};
 use crate::slashed;
 
-/// A finding on the manifest: a declaration the resolution refuses, which then declares nothing.
+/// A finding on the manifest: a declaration that is refused, or one that is missing.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ManifestFinding {
     /// `[changelog] assembled` names a path in the installer's namespace.
@@ -411,8 +410,7 @@ pub enum GlobRefusal {
     DotSegment,
 }
 
-/// An anchor as its declaration names it, which a finding on it names to say where it is
-/// declared and what to rename.
+/// An anchor as its declaration names it, so that a finding can say what to rename and where.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Anchor {
     /// The name it would take.
@@ -464,10 +462,9 @@ impl Anchor {
     fn declared_at(&self) -> String {
         match &self.declared {
             Declaration::Root => "[project] name".to_string(),
-            // A refused row is shown as the manifest writes it, per
-            // `design@knowledge-architect@printed-paths-with-slashes`, so the reader finds the row to edit; an
-            // empty row is shown as the TOML string `""`, since an empty span shows the reader
-            // nothing.
+            // Shown as the manifest writes it, so that the reader finds the row, per
+            // `design@knowledge-architect@printed-paths-with-slashes`. An empty row is shown as
+            // `""`, since an empty span would show nothing.
             Declaration::ComponentRow { written } => {
                 let shown = if written.is_empty() { "\"\"" } else { written };
                 format!("[project] components row `{shown}`")
@@ -485,9 +482,8 @@ impl Anchor {
         }
     }
 
-    /// What a finding tells the project to rename so that the anchor takes another name: the name
-    /// comes from the project's name, a Component's directory, whose last segment it is, or a
-    /// location's table key, so each is renamed where it is declared.
+    /// What to rename so that the anchor takes another name. A name comes from the project's name,
+    /// from the last segment of a Component's directory or from a location's table key.
     fn renamed(&self) -> String {
         if self.is_root() {
             "the project in [project] name".to_string()
@@ -655,10 +651,8 @@ impl ManifestFinding {
                     .into(),
             ),
             ManifestFinding::UnspellableAnchorName { anchor } => {
-                // Where the name comes from decides what is edited: the project's name is a key,
-                // a component's is its directory's last segment, and a location's is its table's
-                // key. A component row with no last segment, `.` or an empty string once
-                // normalised, spells the root's path, and the root is a component already.
+                // A component row of `.` or an empty string has no last segment. It spells the
+                // root, which is a component already, so the row is deleted and nothing is renamed.
                 let action = if anchor.is_root() {
                     "rename the project in [project] name, in letters, digits, `.`, `-` and `_`"
                 } else if anchor.is_component() && anchor.name.is_empty() {
@@ -669,10 +663,7 @@ impl ManifestFinding {
                 } else {
                     "rename the table, in letters, digits, `.`, `-` and `_`"
                 };
-                // The empty name is stated in words, since an empty span shows the reader
-                // nothing, with why the declaration gives none: the project's name is empty, a
-                // component row with no last segment spells the root's path, and a location's key
-                // is empty.
+                // An empty name in backticks would show the reader nothing.
                 let what = if anchor.name.is_empty() {
                     let why = if anchor.is_root() {
                         "is empty"

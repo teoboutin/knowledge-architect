@@ -1,6 +1,6 @@
-//! Register contents for a reader choosing entries, including ones still being written.
-//! A lookup by identity can lose both missing slugs and second definitions.
-//! See `design@model@index-rows-from-walked-entries`.
+//! The contents of a register as its files hold them, broken entries included. The entity table
+//! cannot serve here, since it loses a heading without a slug and merges two entries with one
+//! identifier. See `design@model@index-rows-from-walked-entries`.
 
 use crate::entity::{entry_id, Anchor, Anchors, Home, Site};
 use crate::manifest::{Register, Shape};
@@ -50,8 +50,8 @@ impl InventoryEntry {
 }
 
 impl RegisterInventory {
-    /// The shared text a reader of the entry at `site` needs with it, from
-    /// the widest to the narrowest.
+    /// The shared text that a reader of the entry at `site` needs with it, from the widest to the
+    /// narrowest. Empty where no entry stands at `site`.
     pub fn context_of(&self, site: &Site) -> Vec<&Passage> {
         self.entries
             .iter()
@@ -59,12 +59,12 @@ impl RegisterInventory {
             .map_or_else(Vec::new, |at| governing(&self.passages, at))
     }
 
-    /// List an instance from the selected tree. Headings of a working document
-    /// have no separate register home.
+    /// List one register of one anchor. A working document's headings have no home, so for them the
+    /// result is empty.
     pub fn read(model: &Model, anchors: &Anchors, anchor: &Anchor, register: &Register) -> Self {
         let home = anchor.home_of(register);
-        // Filter by home first so a summary over every component need only
-        // resolve ownership of paths inside the selected register.
+        // Filter by home first. A summary over every component then resolves the owner of the paths
+        // in the selected register only.
         let documents = model.documents().iter().filter(|doc| {
             (doc.rel == home.file || doc.rel.starts_with(&home.dir))
                 && anchors.owns_entry(anchor, &doc.rel)
@@ -178,8 +178,8 @@ impl RegisterInventory {
         inventory
     }
 
-    /// Entries and the text around them in the order the README lists its
-    /// documents. A document it omits comes last, where `check` asks for a link.
+    /// Entries and the text around them, in the order in which the README lists its documents. A
+    /// document it omits comes last. `check` asks for the missing link.
     fn heading_register<'a>(
         documents: impl Iterator<Item = &'a Document>,
         register: &Register,

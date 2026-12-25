@@ -1,6 +1,8 @@
-//! Shared structure for registers organised into areas. Keep observations
-//! even when the hierarchy cannot be established. In particular, a map
-//! entry must never be the only way we find a document.
+//! Registers organised into areas of subjects. What a reader can trust about such a hierarchy is
+//! explained in `design@model@establish-subject-structure`.
+//!
+//! What was observed is kept even when the hierarchy cannot be used. A map entry must never be the
+//! only way to find a document.
 
 use crate::entity::Site;
 use crate::records::EntryKey;
@@ -42,7 +44,7 @@ pub enum AreaContents<S> {
 }
 
 impl<S> SubjectRegister<S> {
-    /// Absent for an optional register with no directory yet.
+    /// `None` only for an optional register that has no directory yet.
     pub fn opening(&self) -> Option<&Opening> {
         self.opening.as_ref()
     }
@@ -90,16 +92,15 @@ impl<S> Area<S> {
 pub struct SubjectInspection {
     /// A valid hierarchy or all the problems that prevent using it.
     pub register: Result<Explanations, Vec<StructureProblem>>,
-    /// Recognised area, subject and embedded declaration sites, including
-    /// competing definitions even when the hierarchy cannot be used.
-    /// Project-wide uniqueness still needs checking across registers.
+    /// Where each area, subject, principle and assumption is defined, competing definitions
+    /// included. Filled even when the hierarchy cannot be used. Uniqueness across the registers of
+    /// a project is for the caller to check.
     pub definitions: BTreeMap<EntryKey, Vec<Site>>,
-    /// Observed direct premises, before checking their destinations.
-    /// Use the register result to determine structural completeness.
+    /// The declared premises, before anyone checks that they exist. Incomplete where the register
+    /// has problems.
     pub dependencies: crate::reliance::DirectReliances,
-    /// Subjects with no internal heading. Their identity, text and boundaries
-    /// are complete, so the hierarchy stays usable and `check` reports them.
-    /// Listed even if another error prevents using the hierarchy.
+    /// Subjects with no internal heading. This is no structural problem, so the hierarchy stays
+    /// usable and `check` reports them. Filled even when the hierarchy cannot be used.
     pub missing_headings: Vec<Site>,
 }
 

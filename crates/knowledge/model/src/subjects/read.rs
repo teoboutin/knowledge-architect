@@ -1,4 +1,5 @@
-//! Establish structure from all observed files before consulting authored order.
+//! Read a register of subjects. Files are collected by their paths first, and the maps then give
+//! the order, so that a document missing from its map is still read and reported.
 use super::{
     Area, AreaContents, CustomAnnotation, Explanations, GroundingAnnotation, Landmark, Opening,
     StructureProblem, Subject, SubjectInspection, SubjectRegister,
@@ -26,7 +27,8 @@ struct Observed<'a> {
 struct Validation<'a> {
     anchors: &'a Anchors,
     dependencies: DirectReliances,
-    // Source ranges for the leaf currently being read, outermost first.
+    // The subjects and declarations of the leaf being read with their line ranges, outermost
+    // first.
     owners: Vec<(std::ops::RangeInclusive<u32>, EntryKey)>,
     anchor: &'a str,
     kind: &'a str,
@@ -35,6 +37,9 @@ struct Validation<'a> {
     missing_headings: Vec<Site>,
 }
 
+// Every marker that a heading of any register can end in. Add a new one here too. A misplaced
+// marker that is missing here passes as part of a title, and one on a heading that Markdown missed
+// goes unreported.
 const MARKERS: [&str; 5] = ["subject:", "group:", "principle:", "assumption:", "tag:"];
 
 fn navigation<'a>(
@@ -109,9 +114,9 @@ impl Validation<'_> {
             }
             node = node.children.entry(name.into_owned()).or_default();
         }
-        // An intended boundary that Markdown missed would silently fold
-        // the next explanation into its predecessor, even in a clean tree.
-        // Leave prose mentioning the syntax and code examples alone.
+        // A heading that Markdown missed would fold the next explanation into the one before it,
+        // and the register would look complete. Prose that mentions a marker and code examples are
+        // left alone.
         for (index, text) in doc.text.lines().enumerate() {
             let line = index as u32 + 1;
             if text.trim_start().starts_with('#')
@@ -202,9 +207,11 @@ struct Reader<'a, H> {
 }
 
 impl Explanations {
-    /// Read Markdown documents of one anchor under a subject register home.
-    /// The caller supplies only files owned by that anchor. A present directory
-    /// requires a map even when it contains only supporting material.
+    /// Read the Markdown documents of one anchor under a subject register's home.
+    ///
+    /// Pass only the files that belong to that anchor. `present` says whether the listing holds
+    /// the directory. A present one needs a map even when it holds nothing but material, which
+    /// `documents` cannot show. The register `design` needs one even where the directory is absent.
     ///
     /// A subject with no internal heading is no structural problem here. See
     /// `design@model@establish-subject-structure`.
@@ -272,6 +279,7 @@ impl Explanations {
                 }
                 .read(&mut validation, root, required),
             ),
+            // Any other kind is read as a register that a project declares, a new built-in one too.
             _ => Self::Custom(
                 Reader {
                     directory,
@@ -287,6 +295,7 @@ impl Explanations {
                 RelianceReason::WrongKind(_) => "rely on a subject, a principle or an assumption. Cite anything else, such as a goal or an issue, in prose",
                 RelianceReason::NamesItself => "remove the entry’s reliance on itself",
                 RelianceReason::NamedTwice(_) => "combine the reasons for this reliance in one declaration",
+                // A new `RelianceReason` lands here and gets the advice about spelling.
                 _ => "start the line with - `relies-on` and one complete citation in backticks. Indent any explanation on following lines by two spaces",
             };
             validation.problems.push(StructureProblem {
@@ -361,8 +370,8 @@ impl<H> Reader<'_, H> {
             let id = slashed(&at);
             let (intro, contents) = if let Some(doc) = child.leaf {
                 if child.map.is_some() || !child.children.is_empty() {
-                    // Even an ambiguous area can contain other definitions
-                    // that matter to a contributor repairing references.
+                    // The area has two layouts. Read the directory too, so that its definitions
+                    // are known to whoever repairs this.
                     self.branch(v, &at, child);
                 }
                 let headings = sections(doc);
@@ -518,8 +527,8 @@ fn design_heading(
 ) -> DesignHeading {
     let TrailingMarkers { title, markers } = TrailingMarkers::read(h.text);
     v.title(&site.file, h.line, title);
-    // Any report withholds the register, so a caller never sees which of
-    // several markers the heading ended up with.
+    // Of several markers the last sound one wins here. No caller sees it, since the report below
+    // withholds the register.
     let mut meaning = HeadingMeaning::Ordinary;
     for (i, marker) in markers.iter().enumerate() {
         if markers[..i].contains(marker) {
@@ -558,9 +567,9 @@ fn design_heading(
 }
 
 impl Validation<'_> {
-    /// Report an unsound marker. Define a sound declaration even when it
-    /// competes with another marker. Retain the identity and source for
-    /// diagnostics even when validation stops before checking citations.
+    /// Report a marker that is wrong here and return the meaning of a sound one. A sound
+    /// declaration is defined even when it competes with another marker, so that its name and
+    /// place can still be found.
     fn design_marker(
         &mut self,
         site: &Site,
@@ -627,6 +636,7 @@ fn grounding_heading(
 ) -> Landmark<GroundingAnnotation> {
     let (title, annotation) = match marker(h.text, "tag:") {
         Some((title, "applicability")) => (title, GroundingAnnotation::Applicability),
+        // Another tag stays in the title, and `title` below reports it.
         _ => (h.text, GroundingAnnotation::Ordinary),
     };
     v.title(&site.file, h.line, title);
@@ -648,7 +658,7 @@ fn custom_heading(
     let (title, tag) = marker(h.text, "tag:").map_or((h.text, None), |(t, tag)| (t, Some(tag)));
     let known = DesignTag::Warning.name();
     if let Some(other) = tag.filter(|tag| *tag != known) {
-        // A shortfall belongs to the software, and a design explains that.
+        // The software falls short of an explanation, and the design that applies it says so.
         let elsewhere = if other == DesignTag::ImplementationGap.name() {
             ". Mark the gap in the design subject that applies this explanation"
         } else {

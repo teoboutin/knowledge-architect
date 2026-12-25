@@ -1,20 +1,19 @@
 //! What knowledge-architect reads of a project: its manifest, the walk git supplies, the parse of
 //! each document, the entity table over them, and what a reference resolves to.
 //!
-//! Internal: knowledge-architect's own crates use this library, and it is not intended for use
-//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
-//! re-exports, may change in any release, with no entry in its changelog, per
+//! Internal. Only the items that a promised crate re-exports are kept stable. The rest may change
+//! in any release without a changelog entry, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! It holds what a tool over a project's documents needs. A tool builds a [`Model`], asks
-//! [`foundation::complete_working_tree`] whether it can be trusted, and reads it. The checks of a
-//! document's content are the package `knowledge-architect-check`, which depends on this one; a
-//! project that only runs the checker names the package `knowledge-architect` alone.
+//! A tool builds a [`Model`], asks [`foundation::complete_working_tree`] whether it can be trusted,
+//! and reads it. The checks of a document's content are in `knowledge-architect-check`.
 //!
-//! The gate judges what the manifest declares against what the tool hands it. A manifest table
-//! belongs to an extension, so a tool over a project with one calls [`extension::contribute`] before
-//! [`Model::build`], or a table no extension claims goes unreported, and the files the extension generates are walked.
-//! The version a manifest pins is the binary's to refuse, not this library's.
+//! Two duties stay with the caller:
+//!
+//! - Call [`extension::contribute`] before [`Model::build`]. Otherwise a manifest table that nobody
+//!   reads goes unreported, and files that an extension generates are read as documents.
+//! - Compare the version that the manifest pins with the running program. This library does not
+//!   refuse another version.
 //!
 //! ```no_run
 //! use knowledge_architect_model::{foundation, Manifest, Model};
@@ -30,13 +29,12 @@
 //! # }
 //! ```
 //!
-//! The public items are grouped by what a consumer is doing, and each is named below, so this
-//! file is the public surface and moving an item between files changes no public path, per
-//! `design@knowledge-architect@api-facade`.
+//! Public items are grouped by what a caller is doing. Every one is named in this file, so moving
+//! an item between files changes no public path. See `design@knowledge-architect@api-facade`.
 //!
 //! | module | for |
 //! | --- | --- |
-//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`ModelFinding`] and [`Custom`], [`MANIFEST_NAME`], [`component_dir`]; and the internal variants of a finding, [`Found`] and each family's enum with its bricks |
+//! | the crate root | the nouns every consumer meets: [`Manifest`], [`Model`], [`Document`], [`ModelFinding`] and [`Custom`], [`MANIFEST_NAME`], [`component_dir`]; and the internal variants of a finding, [`Found`] and each family's enum |
 //! | [`declared`] | what a manifest declares: the registers, their shapes, the names of the built-in ones, and the Components, [`Component`](declared::Component) and [`Components`](declared::Components) |
 //! | [`document`] | reading a document's parse: prose regions, scopes, code spans, observations |
 //! | [`listing`] | what the tree holds beside the walked documents, and how the walk filters it |
@@ -48,13 +46,12 @@
 //! | [`extension`] | what an extension gives phase 1 |
 //! | [`changelog`] | a crate's changelog: the crates that hold one, its parse, its preamble and the assembled file |
 
-// A `pub` item no consumer can reach is refused, so an item is public only through the re-exports
-// below, as `check`'s facade is, per `design@knowledge-architect@api-facade`.
+// Refuses a `pub` item that the re-exports below leave out.
 #![warn(unreachable_pub)]
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// Makes cargo rebuild this crate when another checkout builds it, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. Outside this repository the
+// variable is unset, and nothing changes.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod changelogs;
@@ -92,9 +89,8 @@ mod tree;
 mod walk;
 mod work;
 
-// Every git invocation is the `git` crate's, per
-// `principle@git-is-reached-through-the-shared-library`. Named `git` here, so the modules that ask it
-// read `crate::git::...`.
+// The modules reach Git as `crate::git`, and only through the shared crate, per
+// `principle@git-is-reached-through-the-shared-library`.
 use knowledge_architect_git as git;
 
 pub use entity::{EntityFinding, HarnessKind, HeadingHome, Misplacement, SectionFile};
@@ -147,9 +143,7 @@ pub mod listing {
     pub use crate::walk::{keeping_row, live_files, skipped};
 }
 
-// The entity table and the anchors are published as they are, since `check` and `query` each need
-// them across a crate boundary. A second set of public types over them lost on the session's
-// ranking alone, no goal ranking the two; the narrow view an extension is to get is `check`'s, per
+// `check` and `query` use these types as they are. The narrower view that an extension needs is
 // `issue@check@an-extension-cannot-see-which-register-a-document-belongs-to`.
 /// The entity table, the anchors, and the records over them.
 pub mod table {
@@ -182,12 +176,12 @@ pub mod table {
 
 /// What a reference names, or why it names nothing, with no finding attached.
 ///
-/// [`reference`](resolve::reference) resolves a candidate of an anchored kind by the function of its
-/// kind, and [`harness`](resolve::harness) one of a harness kind. Each returns an
-/// [`Outcome`](resolve::Outcome): a [`Target`](resolve::Target), or a [`Cause`](resolve::Cause), whose
-/// [`texts`](resolve::Cause::texts) a consumer prints or writes into a finding of its own, or
-/// [`texts_at`](resolve::Cause::texts_at) where it knows the document that writes the reference.
-/// `rel` names the document that writes the reference.
+/// [`reference`](resolve::reference) resolves a candidate of an anchored kind and
+/// [`harness`](resolve::harness) one of a harness kind. Each returns an
+/// [`Outcome`](resolve::Outcome), which holds a [`Target`](resolve::Target) or a
+/// [`Cause`](resolve::Cause). A caller prints [`texts`](resolve::Cause::texts) of a cause, or
+/// [`texts_at`](resolve::Cause::texts_at) where it knows which document writes the reference. `rel`
+/// is that document.
 pub mod resolve {
     pub use crate::resolver::{
         assert_target, document_form, document_link, harness, has_scheme, ignore_queries,
@@ -209,10 +203,9 @@ pub mod foundation {
     };
 }
 
-/// A crate's changelog: the crates that hold one, the parse of its file, the preamble the manifest
-/// determines and its read with no manifest, and the assembled file of the whole project, with the
-/// refusal its writers share, why it has no place for an entry, and its layout with no header over
-/// chosen sections. Every finding over them is a check's, none a phase's.
+/// A crate's changelog: which crates hold one, the parse of its file, the preamble the manifest
+/// determines, and the assembled file of the whole project. The findings over them are checks',
+/// none a phase's.
 pub mod changelog {
     pub use crate::changelogs::{
         assembled_body_by_table, assembled_file, assembled_text, changelog_crates,
@@ -228,19 +221,18 @@ pub mod extension {
     pub use crate::contribution::{contribute, Contribution};
 }
 
-/// The directory of the Component this library belongs to: its own crate directory, evaluated at
-/// build time.
+/// The directory this crate was compiled from.
 ///
-/// A binary that links this library hands it to the walk beside the directories of its other
-/// libraries, so the string literals of this crate's source are read as data, per
-/// `design@check@checker-directories-are-compiled-in`. Once the library is consumed as a published
-/// crate, the directory is outside the tree being checked and exempts nothing.
+/// Hand it to the walk with those of the other libraries your binary links. The string literals of
+/// the source below it are then read as data, per
+/// `design@check@checker-directories-are-compiled-in`. For a published crate the directory lies
+/// outside the project, and nothing is exempt.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)
 }
 
-/// This crate's directory at build time, which a binary's refusal of a build from another
-/// checkout compares with the tree it runs over.
+/// This crate's directory at build time. A binary compares it with the tree it runs over, to refuse
+/// a build from another checkout.
 pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 /// This crate's package name, as its `Cargo.toml` declares it.
@@ -268,10 +260,8 @@ mod facade_tests {
         module || glob
     }
 
-    /// The claim: this file names every public module with its body, so the public surface is read
-    /// here and is not computed from the module tree, per
-    /// `design@knowledge-architect@api-facade`. `unreachable_pub` is silent on both forms it
-    /// refuses, since each makes the items behind it reachable.
+    /// `unreachable_pub` says nothing of a published module or a glob, since each makes the items
+    /// behind it reachable. Items would then become public without being named here.
     #[test]
     fn the_facade_publishes_no_module_of_the_tree_and_no_glob() {
         let source = include_str!("lib.rs");
@@ -283,8 +273,7 @@ mod facade_tests {
         }
     }
 
-    /// The claim: each spelling of the two forms is refused, a comment after it and a list holding
-    /// a glob included, and a role module with its body is not.
+    /// A form that slipped through would let the test above pass over a module it should refuse.
     #[test]
     fn every_spelling_of_a_published_module_or_a_glob_is_refused() {
         for source in [

@@ -1,15 +1,8 @@
-//! The manifest's `[walk.citation-free]` table: the files a project declares free of citations,
-//! each at one of two levels, and the globs that name them.
+//! The manifest's `[walk.citation-free]` table: globs for the files a project keeps free of
+//! citations, at one of two levels. `design@model@citation-free-globs` explains the globs.
 //!
-//! **A glob is resolved here, and matched in phase 2.** `Manifest::parse` reads no file, so this
-//! module refuses only a glob whose spelling can name nothing git lists; a glob that matches no
-//! file, and a path two levels match, are `tree`'s findings, which hold the walked paths and the
-//! installed copies.
-//!
-//! **The glob dialect is hand-written, with no dependency**: `*` matches any run of characters
-//! within one path segment, never a `/`; a segment that is exactly `**` matches any number of whole
-//! segments, none included; a glob ending with `/` names every file under the directory it
-//! matches. Every other character, `?` and `[` included, is itself.
+//! `Manifest::parse` reads no file, so only a glob spelled unlike any path Git lists is refused
+//! here. Phase 2 reports a glob that matches nothing and a file matched at both levels.
 
 use std::path::Path;
 
@@ -31,14 +24,13 @@ pub(crate) struct Declared {
 /// What a citation-free file may hold.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Level {
-    /// No reference at all: a span that parses as one is a finding whether or not it resolves,
-    /// and no span of the file is resolved. Matched against the files the walk reads.
+    /// No reference at all. A span that parses as one is a finding whether or not it resolves. This
+    /// level applies to the files the walk reads.
     All,
-    /// No reference to an entry or to an anchor of the project: a span's kind and the anchor it
-    /// names decide whether the file may hold it. A span the level refuses is its finding and is
-    /// not resolved; one it admits is resolved as anywhere else in a file the walk reads, and not
-    /// at all in an installed copy. Matched against the files the walk reads and against the
-    /// installed markdown copies, which the walk leaves out.
+    /// No reference to an entry or to an anchor of the project. A span's kind and its anchor decide
+    /// whether it is allowed. One that is allowed is resolved as in any other file the walk reads,
+    /// and not at all in an installed copy. This level applies to the files the walk reads and to
+    /// the installed Markdown copies, which the walk leaves out.
     Entries,
 }
 
@@ -52,11 +44,10 @@ impl Level {
     }
 }
 
-/// One glob of the table, parsed. Built by the manifest's resolve alone, so every glob a caller
-/// meets is one whose spelling the resolve accepted.
+/// One glob of the table, whose spelling was accepted.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Glob {
-    /// The glob as written, for a finding to name.
+    /// As written, for a finding to name.
     text: String,
     segments: Vec<Segment>,
     /// Whether the glob ends with `/`, so it names every file under the directories it matches.
@@ -72,13 +63,9 @@ enum Segment {
 }
 
 impl Glob {
-    /// Parse one glob, or say why its spelling is refused.
-    ///
-    /// A glob is compared with git's listing, which spells a path relative to the root with no
-    /// leading `/`, no `.` or `..` segment and no empty segment; a glob spelled otherwise could
-    /// match nothing, or what it matched would depend on where the manifest sits. A `[walk]` path
-    /// drops its `.` and empty segments where a glob refuses them, per
-    /// `design@model@citation-free-globs`.
+    /// Parse one glob, or say why its spelling is refused. Git lists a path with no leading `/`, no
+    /// `.` or `..` and no empty segment, so another glob could match nothing. A plain `[walk]` path
+    /// is corrected instead. A glob is not, because the correction could change what it means.
     fn parse(text: &str) -> Result<Self, GlobRefusal> {
         if text.is_empty() {
             return Err(GlobRefusal::Empty);
@@ -109,11 +96,8 @@ impl Glob {
         &self.text
     }
 
-    /// Whether the glob matches the project-relative file `rel`. A path that is not UTF-8
-    /// matches no glob, since no glob of a TOML file can spell it.
-    ///
-    /// The time is polynomial in the lengths of the glob and the path, whatever the count of
-    /// stars: a manifest the resolve accepts never stalls the check.
+    /// Whether the glob matches the project-relative file `rel`. A path that is not UTF-8 matches
+    /// no glob. The time is polynomial in the two lengths, however many stars the glob has.
     pub fn matches(&self, rel: &Path) -> bool {
         let Some(path) = rel.to_str() else {
             return false;
@@ -140,8 +124,8 @@ fn whole(segments: &[Segment], names: &[&str]) -> bool {
 
 /// Whether one segment's pattern matches one name, each `*` taking any run of characters.
 ///
-/// Compared byte by byte: a literal of the pattern is whole UTF-8, and its first byte is never a
-/// continuation byte, so a star's run ends on a character boundary wherever the rest matches.
+/// Comparing bytes is safe. No character of the pattern starts with a continuation byte, so what
+/// follows a star never matches from inside a character of the name.
 fn within(pattern: &str, name: &str) -> bool {
     wildcard(
         pattern.as_bytes(),
@@ -151,15 +135,13 @@ fn within(pattern: &str, name: &str) -> bool {
     )
 }
 
-/// Whether `pattern` matches `names` whole, where a star takes any run of names, an empty one
-/// included, and every other token matches one name, as `one` says.
+/// Whether `pattern` matches all of `names`. A star takes any run of names, an empty one included,
+/// and `one` says whether any other token matches a name.
 ///
-/// **One pass with one point of return, the last star met**, so the cost is at most the product of
-/// the two lengths. A recursion that tries every run for each star costs about the binomial of the
-/// name's length over the count of stars: ten stars over a name of forty characters took over a
-/// minute. Returning to the last star alone loses no match: the tokens after it match a run of
-/// fixed length each, so the leftmost place where they match leaves the most names to what
-/// follows, and an earlier star's run need never grow.
+/// On a mismatch we return to the last star only, so the cost is at most the product of the two
+/// lengths. A recursion that tries every run of every star took over a minute for ten stars and
+/// forty characters. We lose no match. Each token after a star takes exactly one name, so the first
+/// place where they match leaves the most names for the rest.
 fn wildcard<P, N>(
     pattern: &[P],
     names: &[N],
@@ -201,11 +183,9 @@ pub struct CitationFree {
 }
 
 impl CitationFree {
-    /// The level the file `rel` is declared at, or `None` where no glob matches it. A path both
-    /// levels match is answered `all`, the stricter one: phase 2 reports such a path where the
-    /// walk reads it. An installed copy is read at `entries` wherever a glob of `entries` matches
-    /// it, whatever this answers, since a glob of `all` is matched against the walked files
-    /// alone.
+    /// The level of the file `rel`, or `None` where no glob matches it. A file matched at both
+    /// levels gets `all`, the stricter one. Do not ask this about an installed copy, since only the
+    /// globs of `entries` apply to it.
     pub fn level(&self, rel: &Path) -> Option<Level> {
         if self.all.iter().any(|g| g.matches(rel)) {
             Some(Level::All)
@@ -225,8 +205,7 @@ impl CitationFree {
     }
 }
 
-/// Parse each glob of the table, holding a complaint for each one whose spelling is refused; a
-/// refused glob leaves its list, so it declares nothing.
+/// Parse the globs of the table. A refused one is left out and pushed onto `complaints`.
 pub(crate) fn resolve(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> CitationFree {
     let mut parsed = |level: Level, globs: &[String]| -> Vec<Glob> {
         globs
@@ -264,13 +243,8 @@ mod tests {
         glob(text).matches(Path::new(rel))
     }
 
-    /// The claim, rule 1 of the dialect: `*` matches any run of characters within one segment,
-    /// an empty one included, and never a `/`; each star of a segment does, the second and the
-    /// third included. Mutations checked, each caught: a segment `*` read as `**` in
-    /// `Glob::parse`, so the glob of the crates' pages matches a nested page; the star of `within`
-    /// read as a literal, `|_| false`, so `a/x*y.md` misses `a/x-and-y.md`; and in `wildcard`, the
-    /// point of return kept at the first star met, `back = back.or(Some((p + 1, n)))`, so
-    /// `a/*x*y*.md` misses `a/1x2y3.md`.
+    /// A star stays within one segment. `a/*x*y*.md` needs the return to the last star met:
+    /// returning to the first would miss `a/1x2y3.md`.
     #[test]
     fn a_star_matches_within_one_segment_and_never_a_slash() {
         assert!(matches("crates/*/CRATES-IO.md", "crates/cli/CRATES-IO.md"));
@@ -288,10 +262,7 @@ mod tests {
         assert!(!matches("a/*.md", "b/c.md"));
     }
 
-    /// The claim, rule 2: a segment `**` matches any number of whole segments, none included.
-    /// Mutation checked, caught: in `wildcard`, the run a star takes made one name at least, its
-    /// arm `back = Some((p + 1, n)); p += 1;` made `back = Some((p + 1, n + 1)); p += 1; n += 1;`,
-    /// so a glob `**` between two segments no longer matches a path that holds only those two.
+    /// `**` can also stand for no segment at all, so `**/x.md` names a file at the root.
     #[test]
     fn a_double_star_matches_any_number_of_whole_segments_none_included() {
         assert!(matches("docs/**/x.md", "docs/x.md"));
@@ -303,12 +274,8 @@ mod tests {
         assert!(!matches("docs/**/x.md", "docs/a/y.md"));
     }
 
-    /// The claim, rule 3: a glob ending with `/` names every file under each directory it
-    /// matches, at any depth, and not the directory's own name taken as a file; with rule 2, `**/`
-    /// names every file, a file at the root included. Mutations checked, each caught: the
-    /// directory arm of `Glob::matches` widened to `0..=names.len()`, so the whole path counts as
-    /// the directory and `docs/` matches the file `docs`; and narrowed to `1..names.len()`, so
-    /// `**/` misses `README.md`.
+    /// A final `/` names the files below the directory, and not a file of its name. `**/` names
+    /// every file, one at the root included.
     #[test]
     fn a_trailing_slash_names_every_file_under_the_directory() {
         let skills = ".claude/skills/knowledge-architect-*/";
@@ -328,9 +295,7 @@ mod tests {
         assert!(matches("**/", "a/b/c.md"));
     }
 
-    /// The claim: a star's run may hold a character of several bytes, and the match neither
-    /// panics nor misses there. A regression guard: the match compares bytes, so no slice of a
-    /// name is cut, and no mutation of it is specific to such a name.
+    /// A star can take a character of several bytes.
     #[test]
     fn a_star_takes_a_character_of_several_bytes() {
         assert!(matches("docs/*t*.md", "docs/été.md"));
@@ -338,12 +303,9 @@ mod tests {
         assert!(!matches("docs/e*.md", "docs/été.md"));
     }
 
-    /// The claim: the time of a match is polynomial in the lengths of the glob and the path, so a
-    /// glob of many stars the resolve accepts never stalls the check. The input is the one a review
-    /// timed: ten stars over a name of forty characters took over a minute with a recursion over
-    /// every run; here sixteen stars over two hundred, which no such recursion finishes in any
-    /// time a run waits. Mutation checked, caught by the deadline: `within` made the recursion
-    /// that tries every byte offset for each star, as in the review's report.
+    /// The manifest accepts any number of stars, and none may stall the check. A recursion over
+    /// every run would not finish this input. The deadline turns that into a failure instead of a
+    /// run that hangs.
     #[test]
     fn a_glob_of_many_stars_matches_in_polynomial_time() {
         let name = format!("docs/{}.md", "a".repeat(200));
@@ -358,9 +320,7 @@ mod tests {
         assert!(!matched);
     }
 
-    /// The claim: every other character is itself, so a glob without a star names one path,
-    /// and `?` and `[` are no wildcards. Mutation checked, caught: `within`'s comparison of one
-    /// byte, `|&p, &n| p == n`, made `|_, _| true`.
+    /// `?` and `[` are ordinary characters here, although other glob dialects give them a meaning.
     #[test]
     fn every_other_character_is_itself() {
         assert!(matches(
@@ -376,10 +336,8 @@ mod tests {
         assert!(!matches("[ab].md", "a.md"));
     }
 
-    /// The claim: a glob whose spelling can name nothing git lists is a complaint of phase 1,
-    /// and leaves its list, and a leading `/` is named as what it is. Mutations checked, each
-    /// caught: the arm `"." | ".."` of `Glob::parse` narrowed to `"."`, which lets `../x` through;
-    /// and the test of a leading `/` removed, so `/abs` is named as holding an empty segment.
+    /// Each refused glob is reported with the reason that fits it. `/abs` could also be taken for a
+    /// glob with an empty segment.
     #[test]
     fn a_glob_spelled_unlike_git_s_listing_is_a_complaint_and_declares_nothing() {
         let declared = Declared {
@@ -417,9 +375,7 @@ mod tests {
         assert_eq!(kept, vec!["kept/*.md"]);
     }
 
-    /// The claim: a file is at the level a glob of its list matches, `all` where both match,
-    /// and at none where neither does. Mutation checked, caught: `all` read in `level` only where
-    /// no glob of `entries` also matches, so `both.md` reads at `entries`.
+    /// A file matched at both levels gets the stricter one.
     #[test]
     fn a_file_is_at_the_level_its_glob_names() {
         let declared = Declared {
@@ -452,9 +408,7 @@ mod tests {
         )
     }
 
-    /// The claim: the manifest's resolve holds a refused glob as a complaint of phase 1, and the
-    /// glob declares nothing; a glob it accepts is the resolved table's. Mutation checked, caught:
-    /// in `Manifest::parse`, the complaints of `resolve` sent to a fresh `Vec::new()`.
+    /// The complaints of the table reach the manifest's own.
     #[test]
     fn the_manifest_holds_a_refused_glob_as_a_complaint() {
         let manifest = parsed("all = [\"../x\", \"kept/*.md\"]").expect("a manifest");
@@ -478,9 +432,7 @@ mod tests {
         assert_eq!(kept, vec!["kept/*.md"]);
     }
 
-    /// The claim: a key of the table other than `all` and `entries` is refused, so a misspelt
-    /// level is never a list that declares nothing in silence. Mutation checked, caught:
-    /// `#[serde(deny_unknown_fields)]` removed from `Declared`.
+    /// A misspelt key would otherwise hold a list of files that nobody checks.
     #[test]
     fn an_unknown_key_of_the_table_is_refused() {
         let refused = parsed("entires = [\"README.md\"]").expect_err("a refused manifest");

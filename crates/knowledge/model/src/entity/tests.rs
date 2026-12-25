@@ -3,7 +3,7 @@ use super::*;
 use crate::finding::RenderContext;
 use std::path::PathBuf;
 
-/// The entity finding a definition finding holds: every finding of the table is one.
+/// Every definition finding of the table is an entity finding.
 fn entity(f: &ModelFinding) -> &EntityFinding {
     match f {
         ModelFinding::Entities(found) => &found.kind,
@@ -11,7 +11,7 @@ fn entity(f: &ModelFinding) -> &EntityFinding {
     }
 }
 
-/// Each definition finding of the table, with its location.
+/// Each definition finding with its location.
 fn located(e: &Entities) -> Vec<(String, EntityFinding)> {
     e.definition_findings()
         .iter()
@@ -29,8 +29,8 @@ fn action(k: &EntityFinding) -> String {
     k.texts(&RenderContext::default()).1
 }
 
-// Every fixture is inline: the checker reads no string literal of its own source, per
-// `design@check@checker-source-literals-are-data`.
+// Citations stand in these fixtures as they are, since the checker reads no string literal of its
+// own source, per `design@check@checker-source-literals-are-data`.
 
 /// A project whose root component is `a-project` with one component under `parts/`.
 fn anchors() -> Anchors {
@@ -75,9 +75,9 @@ fn table_under(docs: Vec<(&str, &str)>, anchors: &Anchors) -> Entities {
     Entities::build(&Model::from_documents(mapped(docs, anchors)), anchors)
 }
 
-/// `docs` with an empty design map for each component holding no design document. Every
-/// component owes a map, and a test of another register is not about it. A fixture that writes
-/// an area supplies its own map, so an absent one still shows.
+/// `docs` with an empty design map for each component that has no design document. Every component
+/// owes one, and most tests are about another register. A fixture that writes an area supplies its
+/// own map, so a missing one still shows.
 fn mapped(mut docs: Vec<(PathBuf, String)>, anchors: &Anchors) -> Vec<(PathBuf, String)> {
     for component in anchors.all().iter().filter(|a| a.is_component) {
         let home = component.home_base.join("design");
@@ -111,8 +111,7 @@ fn structure(found: &[(String, EntityFinding)]) -> Vec<(&str, &str)> {
         .collect()
 }
 
-/// A component with no design document at all is told to write its map. [`mapped`] keeps this
-/// finding out of the tests of other registers.
+/// [`mapped`] hides this finding from the other tests.
 #[test]
 fn every_component_owes_a_design_map() {
     let a = anchors();
@@ -129,8 +128,7 @@ fn every_component_owes_a_design_map() {
     assert_eq!(found.len(), 2, "{found:#?}");
 }
 
-/// The table of a tree of working documents, its anchors read off the files' own paths, as every
-/// caller reads them off its tree.
+/// The table of a tree of working documents, whose anchors are read off the paths of the files.
 fn work_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)>) {
     let text =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
@@ -208,8 +206,8 @@ fn findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
 
 #[test]
 fn a_slug_in_each_register_home_defines_an_entity_of_that_kind() {
-    // A design subject and an entry of each heading register, all of one word: four
-    // entities beside the design area, because the register is part of the key.
+    // One slug in four registers, to show that the register is part of an entity's identity. The
+    // fifth entity is the design area.
     let docs = vec![
         MAP,
         (
@@ -225,8 +223,7 @@ fn a_slug_in_each_register_home_defines_an_entity_of_that_kind() {
     assert_eq!(e.len(), 5);
     assert!(e.defines(&Kind::new("design-area"), "a-project", "general"));
     assert!(e.definition_findings().is_empty(), "{:#?}", e.findings);
-    // A level-three heading of the refusals home is an entry, so one with no slug is
-    // reported.
+    // The level is the register's own, so a level-three heading is an entry here.
     let unslugged = declaring_table(vec![("docs/refusals.md", "### A design not kept\n")]);
     assert_eq!(
         unslugged.definition_findings().len(),
@@ -249,7 +246,7 @@ fn a_slug_in_each_register_home_defines_an_entity_of_that_kind() {
 
 #[test]
 fn a_file_register_defines_one_entity_per_entry_file_named_by_its_basename() {
-    // The two navigation files at the top level are not entries; a file in a group is.
+    // The README and the index at the top are no entries. A file in a group is one.
     let e = table(vec![
         ("docs/open-issues/README.md", "# Open issues\n"),
         ("docs/open-issues/index.md", "# Index\n"),
@@ -270,8 +267,7 @@ fn a_file_register_defines_one_entity_per_entry_file_named_by_its_basename() {
 
 #[test]
 fn an_entry_whose_basename_no_reference_can_spell_defines_nothing_and_is_reported() {
-    // Both navigation names inside a group, and a stem outside the id grammar. `index`
-    // passes that grammar, so it is the one the pattern alone would let through.
+    // `index` passes a pattern of lower-case words, so only the rule of two segments refuses it.
     for at in [
         "docs/open-issues/a-group/README.md",
         "docs/open-issues/a-group/index.md",
@@ -296,8 +292,7 @@ fn an_entry_whose_basename_no_reference_can_spell_defines_nothing_and_is_reporte
 
 #[test]
 fn a_directory_home_defines_in_its_subdocuments_and_not_in_its_readme() {
-    // Both shapes, for a register other than design, so the two-shape rule is shown to
-    // generalise. The README is the head and defines nothing.
+    // Goals, to show that the rule holds for other registers than design.
     let e = table(vec![
         ("docs/goals/one.md", "### A goal `##in-a-subdocument`\n"),
         ("docs/goals/README.md", "### A goal `##in-the-readme`\n"),
@@ -320,7 +315,6 @@ fn a_directory_home_defines_in_its_subdocuments_and_not_in_its_readme() {
 
 #[test]
 fn a_slug_outside_every_home_is_misplaced_and_defines_nothing() {
-    // Mutation checked: with the `None` arm pushing no finding, the count is zero.
     let e = table(vec![("notes/a.md", "### A decision `##stray`\n")]);
     assert_eq!(e.len(), 0, "a misplaced slug defines nothing");
     let found = findings(vec![("notes/a.md", "### A decision `##stray`\n")]);
@@ -334,11 +328,11 @@ fn a_slug_outside_every_home_is_misplaced_and_defines_nothing() {
         ),
         "{found:#?}"
     );
-    // A file merely NAMED like a home, in a directory that is no anchor's docs/.
+    // A file named like a home, in a directory that is no anchor's docs/.
     let found = findings(vec![("notes/docs/goals.md", "### A goal `##stray`\n")]);
     assert_eq!(found.len(), 1, "{found:#?}");
-    // The single files that held designs, principles and assumptions are homes no longer. An
-    // entry left in one is reported rather than passed over.
+    // Version 0.12 kept designs, principles and assumptions in these files. An entry left behind
+    // has to be reported, or its content is lost to every reader.
     for retired in ["design", "principles", "assumptions"] {
         let at = format!("parts/a-part/docs/{retired}.md");
         let docs = vec![(at.as_str(), "### An entry `##left-behind`\n")];
@@ -354,7 +348,7 @@ fn a_slug_outside_every_home_is_misplaced_and_defines_nothing() {
             "{found:#?}"
         );
     }
-    // A slug inside a FILE register's instance is misplaced too: its entries are files.
+    // The entries of a file register are files, so a slug inside one defines nothing.
     let found = findings(vec![(
         "docs/open-issues/an-entry.md",
         "### A decision `##stray`\n",
@@ -387,8 +381,6 @@ fn a_slug_at_the_wrong_heading_level_or_at_a_line_head_is_misplaced_even_in_a_ho
             ),
             "{line:?}: {found:#?}"
         );
-        // The text the variant renders from its bricks names the slug and that it defines
-        // nothing.
         let w = what(&found[0].1);
         assert!(
             w.contains("`##deep` is written") && w.contains("and defines nothing"),
@@ -399,8 +391,8 @@ fn a_slug_at_the_wrong_heading_level_or_at_a_line_head_is_misplaced_even_in_a_ho
 
 #[test]
 fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
-    // The same level-three heading defines in the goals home and is misplaced in the
-    // alarms home, whose level is two; the reverse holds for a level-two heading.
+    // Level three defines in the goals home and is misplaced in the alarms home, whose level is
+    // two.
     let e = declaring_table(vec![
         ("docs/goals.md", "### A goal `##at-three`\n"),
         ("docs/alarms.md", "## Guarding it `##at-two`\n"),
@@ -415,15 +407,14 @@ fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
         panic!("not a misplaced slug: {found:#?}");
     };
     assert_eq!(*at, Misplacement::Level(3), "{found:#?}");
-    // The action names each home with the level its entries sit at.
+    // The repair names the level to move the slug to.
     assert!(
         homes
             .iter()
             .any(|h| h.register == "alarm" && h.level == Some(2)),
         "{found:#?}"
     );
-    // A goal sits at level three, so a level-two heading in the goals home is a group heading:
-    // a slug on it is misplaced and defines nothing.
+    // In the goals home, a level-two heading is the title of a group.
     let e = table(vec![("docs/goals.md", "## A goal `##at-two`\n")]);
     assert_eq!(e.len(), 0);
     let found = whats(&e);
@@ -451,7 +442,6 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
         if site == "docs/goals.md:2" && register == "goal"),
         "{goals:#?}"
     );
-    // The reproduction of the issue this closes: an alarm written without a slug.
     let found = declaring_findings(vec![("docs/alarms.md", "## Guarding it\n")]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert_eq!(
@@ -465,7 +455,6 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
             }
         )
     );
-    // The text the variant renders from its bricks names the heading and the register's home.
     let w = what(&found[0].1);
     assert!(
         w.contains("heading \"Guarding it\"") && w.contains("in a alarm home carries no slug"),
@@ -475,8 +464,8 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
         declaring_table(vec![("docs/alarms.md", "## Guarding it\n")]).len(),
         0
     );
-    // In a design area, level two owes a subject identifier, and the title and the headings
-    // inside a subject owe none.
+    // In a design area, level two owes an identifier. The title and the headings inside a subject
+    // owe none.
     let found = findings(vec![
         MAP,
         (
@@ -495,8 +484,8 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
 
 #[test]
 fn an_indented_heading_is_judged_like_any_other() {
-    // Markdown reads a heading indented by up to three spaces as a heading, so the
-    // invariant holds of it: unslugged, it is reported.
+    // Markdown takes up to three spaces before a heading. Reading only unindented ones would let
+    // this entry vanish without a finding.
     let found = findings(vec![("docs/goals.md", "   ### Indented and unslugged\n")]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
@@ -506,7 +495,7 @@ fn an_indented_heading_is_judged_like_any_other() {
         ),
         "{found:#?}"
     );
-    // The same holds of a subject heading: indented, it defines and it owes its identifier.
+    // The same for a subject, which defines when it is indented and still owes its identifier.
     let docs = vec![
         MAP,
         (
@@ -523,8 +512,7 @@ fn an_indented_heading_is_judged_like_any_other() {
 
 #[test]
 fn a_reference_on_an_unslugged_heading_is_not_its_slug() {
-    // The shape an alarm takes: its heading names what it guards. A reference span on
-    // the line is no slug, so the heading is still unslugged.
+    // A heading that cites what it guards could be taken for one that has its slug.
     let found = declaring_findings(vec![(
         "docs/alarms.md",
         "## Guarding `design@a-project@a-decision`\n",
@@ -541,9 +529,8 @@ fn a_reference_on_an_unslugged_heading_is_not_its_slug() {
 
 #[test]
 fn a_rust_file_under_a_directory_home_is_no_register_document() {
-    // A home holds markdown. A doc comment's heading owes no slug, and a slug in one is
-    // misplaced, whatever directory the file sits in.
-    // Neither a heading register's directory nor a subject register's reads one.
+    // A heading in a doc comment is no entry, whatever directory the file is in. Without this, an
+    // example beside the documents would owe slugs.
     for at in ["docs/goals/example.rs", "docs/design/example.rs"] {
         let e = table(vec![(
             at,
@@ -567,8 +554,7 @@ fn a_rust_file_under_a_directory_home_is_no_register_document() {
 
 #[test]
 fn the_findings_of_one_document_come_in_line_order() {
-    // The unslugged-heading findings and the misplaced ones are produced by two passes,
-    // and a reader walks the file top to bottom.
+    // Two passes produce these findings, and a reader goes through the file from top to bottom.
     let found = findings(vec![(
         "docs/goals.md",
         "#### Deep `##a-deep-one`\n\n### No slug\n\n#### Deep `##another`\n",
@@ -583,7 +569,7 @@ fn the_findings_of_one_document_come_in_line_order() {
 
 #[test]
 fn the_readme_of_a_directory_home_owes_no_slug() {
-    // It is the head of the home: an introduction, not an entry.
+    // The README introduces the entries and is none itself.
     let found = findings(vec![
         ("docs/goals/README.md", "# Goals\n\n### How to read them\n"),
         ("docs/design/README.md", "# Design\n\n### How to read it\n"),
@@ -596,8 +582,8 @@ fn the_readme_of_a_directory_home_owes_no_slug() {
 
 #[test]
 fn a_declared_register_is_judged_at_the_level_it_declares() {
-    // Level five, which no built-in register uses, so the level is read from the
-    // declaration and not compiled in, and a heading that deep is seen at all.
+    // No built-in register uses level five, so this fails if the levels are compiled in or deep
+    // headings are not read.
     let text =
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [registers.note]\nscope = \"component\"\nshape = \"heading\"\ndir = \"notes\"\n\
@@ -641,8 +627,7 @@ fn a_declared_register_is_judged_at_the_level_it_declares() {
 
 #[test]
 fn a_register_declared_at_level_six_sees_its_headings() {
-    // The deepest level markdown has: a heading there is observed, so an unslugged one
-    // is reported and a slugged one defines.
+    // The deepest level Markdown has.
     let text =
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [registers.note]\nscope = \"component\"\nshape = \"heading\"\ndir = \"notes\"\n\
@@ -702,8 +687,6 @@ fn a_definition_belongs_to_the_deepest_anchor_holding_its_document() {
 
 #[test]
 fn two_definitions_in_one_instance_are_a_finding_at_each_site() {
-    // Mutation checked: iterating `sites.iter().take(1)` leaves one finding, and the
-    // assertion on two fails.
     let twice = |named: &str, file: &str, line: u32, other: u32| {
         (
             format!("{file}:{line}"),
@@ -725,12 +708,11 @@ fn two_definitions_in_one_instance_are_a_finding_at_each_site() {
         MAP,
         (AREA_FILE, subject),
     ]);
-    // Each names the entity in the grammar, and the other site.
+    // Each names the entity as a citation spells it, and the other site.
     let goal = |line, other| twice("goal@twice-defined", "docs/goals.md", line, other);
     assert_eq!(located(&e), vec![goal(1, 3), goal(3, 1)]);
-    // The repair names both causes, since two copies of one entry and two entries sharing
-    // an id are repaired apart. Mutation checked: in the arm `Duplicate` of
-    // `EntityFinding::texts`, the repair that keeps one definition alone.
+    // Two copies of one entry and two entries that share an id need different repairs, so the text
+    // has to give both.
     assert!(
         whats(&e).iter().all(|k| {
             matches!(k, EntityFinding::Duplicate { .. })
@@ -741,8 +723,8 @@ fn two_definitions_in_one_instance_are_a_finding_at_each_site() {
         "{:#?}",
         e.definition_findings()
     );
-    // Two subjects of one register are told at each site too, beside the hierarchy's own
-    // problem at the second.
+    // Two subjects of one register are told in the same way, beside the hierarchy's own problem at
+    // the second.
     let found = findings(vec![
         MAP,
         (
@@ -765,8 +747,8 @@ fn two_definitions_in_one_instance_are_a_finding_at_each_site() {
     );
 }
 
-/// The claim: a principle or an assumption has one identity in the whole project, so two
-/// components declaring it collide although each hierarchy is sound by itself.
+/// Each hierarchy is sound by itself, so only the project-wide identity shows that a citation would
+/// have two targets.
 #[test]
 fn a_declaration_embedded_in_two_components_is_a_duplicate() {
     let area = "# General\n\n## A decision `subject:a-word`\n\
@@ -824,13 +806,8 @@ fn a_misplaced_definition_does_not_count_toward_a_duplicate() {
     );
 }
 
-/// The claim: a register the root alone carries is read with no anchor, at the root's anchor,
-/// and its home under `register` too; each anchored spelling of either, and an empty id, is
-/// malformed, its repair the form with no anchor. Mutations checked, each caught: in
-/// `candidate`, the root-scoped arm made `if false {`; the `register` arm's no-anchor guard made
-/// `None if false`, and its anchored guard `Some((_, id)) if false`; in
-/// `root_register_candidate`, the empty-id arm made `if false {`, and the anchored arm
-/// `if false {`.
+/// Each anchored spelling has to be refused with a repair. Read as ordinary text, it would be a
+/// dangling citation that nobody reports.
 #[test]
 fn a_root_register_is_read_with_no_anchor_and_its_anchored_forms_are_malformed() {
     let a = anchors();
@@ -877,9 +854,7 @@ fn a_root_register_is_read_with_no_anchor_and_its_anchored_forms_are_malformed()
     ));
 }
 
-/// The claim: a principle and an assumption are cited by their id alone, as the root's register
-/// is, and have no register home to cite. A citation of the home they had is told where they
-/// are read now.
+/// A citation of the register home they once had is told where they are read today.
 #[test]
 fn embedded_declarations_are_cited_with_no_anchor_and_have_no_register_home() {
     let a = anchors();
@@ -915,10 +890,7 @@ fn embedded_declarations_are_cited_with_no_anchor_and_have_no_register_home() {
     }
 }
 
-/// The claim: `spelled` writes a register the root alone carries, and its home, with no
-/// anchor, and every other reference as the table keys it. Mutations checked, each caught:
-/// `root_register(kind) ||` removed, and `|| (kind == REGISTER_KIND && root_register(id))`
-/// removed.
+/// Messages print these, so a wrong form would send the reader to a citation the checker refuses.
 #[test]
 fn spelled_writes_the_root_s_register_with_no_anchor() {
     assert_eq!(spelled("goal", "a-project", "be-fast"), "goal@be-fast");
@@ -947,14 +919,14 @@ fn the_candidate_rule_admits_a_kind_or_an_anchor_at_the_head_and_nothing_else() 
             id: "x-y"
         }
     );
-    // The old forms: a component, the generic and the escape anchor in kind position.
+    // Forms that older records used.
     for span in ["a-project@docs/x.md", "*@docs/x.md", "elsewhere@x"] {
         assert!(
             matches!(candidate(span, &a), Candidate::AnchorInKindPosition { .. }),
             "{span}"
         );
     }
-    // An email, a remote, a placeholder-free typo in the kind, an annotation: silent.
+    // An address, a remote, a misspelt kind and an annotation are ordinary text.
     for span in [
         "user@example.test",
         "git@host:x/y.git",
@@ -963,8 +935,8 @@ fn the_candidate_rule_admits_a_kind_or_an_anchor_at_the_head_and_nothing_else() 
     ] {
         assert_eq!(candidate(span, &a), Candidate::NotOne, "{span}");
     }
-    // An empty head in front of a path shape is a pointer that would otherwise leave
-    // every check: the retired `@` escape, or a kind never typed.
+    // An empty head before a path is a pointer whose kind is missing. Left alone, no check would
+    // read it.
     assert!(
         matches!(candidate("@docs/x.md", &a), Candidate::Malformed { .. }),
         "{:?}",
@@ -974,8 +946,8 @@ fn the_candidate_rule_admits_a_kind_or_an_anchor_at_the_head_and_nothing_else() 
 
 #[test]
 fn a_declared_register_becomes_a_kind_the_candidate_rule_admits() {
-    // Nothing about a kind is compiled in beyond `path`, `planned` and the built-in registers:
-    // a project that declares a register makes its name spellable in kind position.
+    // A project's own register is a kind like the built-in ones, so nothing here may depend on a
+    // fixed list.
     let text =
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [locations.notes]\npath = \"notes\"\nregisters = [\"reading\", \"alarm\"]\n\n\
@@ -993,14 +965,13 @@ fn a_declared_register_becomes_a_kind_the_candidate_rule_admits() {
             id: "a-reading"
         }
     );
-    // Its home is under the location's own path, not under a `docs/` it does not have.
+    // A location keeps its homes under its own path, with no docs/ between.
     let e = table_under(vec![("notes/readings/a-reading.md", "# A reading\n")], &a);
     assert_eq!(
         e.resolve(&a, &Kind::new("reading"), "notes", "a-reading"),
         Resolution::Resolved
     );
-    // The location carries those registers and no others, so a built-in one it does not
-    // carry is refused there with the carriers named.
+    // It carries only the registers it names, and the answer says who carries the other.
     assert_eq!(
         e.resolve(&a, &Kind::new("design"), "notes", "anything"),
         Resolution::AnchorLacksRegister {
@@ -1011,12 +982,7 @@ fn a_declared_register_becomes_a_kind_the_candidate_rule_admits() {
 
 #[test]
 fn a_location_inside_a_component_owns_the_documents_under_it() {
-    // The location sits under the root component, so the deepest anchor is the location
-    // and its heading home is its own. Read as the component's, the alarm document
-    // under the location is no register home of the root, and every entry in it is
-    // reported as misplaced.
-    // Mutation checked: filtering `owning` to components alone leaves this file with no
-    // home and the entity count at zero.
+    // If the root owned this file, every entry in the location would be reported as misplaced.
     let text =
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [locations.notes]\npath = \"notes\"\nregisters = [\"alarm\"]\n\n\
@@ -1047,7 +1013,7 @@ fn a_location_inside_a_component_owns_the_documents_under_it() {
         e.resolve(&a, &Kind::new("alarm"), "notes", "an-alarm"),
         Resolution::Resolved
     );
-    // And not the root's: the two anchors are separate instances of one register.
+    // The two anchors hold separate instances of one register.
     assert_eq!(
         e.resolve(&a, &Kind::new("alarm"), "a-project", "an-alarm"),
         Resolution::Undefined
@@ -1056,8 +1022,7 @@ fn a_location_inside_a_component_owns_the_documents_under_it() {
 
 #[test]
 fn segmentation_takes_three_segments_except_that_a_path_may_hold_an_at_sign() {
-    // Mutation checked: dropping the `!kind.is_path()` guard makes the path case
-    // malformed and the first assertion fails.
+    // A path may hold `@`, so its id is not split.
     let a = anchors();
     assert_eq!(
         candidate("path@a-project@notes/a@b.md", &a),
@@ -1085,8 +1050,7 @@ fn segmentation_takes_three_segments_except_that_a_path_may_hold_an_at_sign() {
 
 #[test]
 fn each_way_a_reference_resolves_to_nothing_is_told_apart() {
-    // The fourth arm needs an anchor that exists and lacks the register, which no
-    // component has: the anchor is stated directly, the shape a location takes.
+    // Every component carries `design`, so the anchor that lacks it has to be built by hand.
     let base = anchors();
     let root = base.by_name("a-project").expect("the root").clone();
     let bare = Anchor::location("bare", Path::new("bare"), vec!["alarm".to_string()]);
@@ -1119,13 +1083,13 @@ fn each_way_a_reference_resolves_to_nothing_is_told_apart() {
         e.resolve(&a, &Kind::new("design"), "a-project", "a-word"),
         Resolution::Resolved
     );
-    // Every anchor but a milestone carries `path`, whatever its register list.
+    // Every anchor but a working document carries `path`, whatever its registers.
     assert!(a.by_name("bare").unwrap().carries(&Kind::path()));
 }
 
 #[test]
 fn the_required_document_set_carries_each_shape_with_its_kind() {
-    // Optional introductions and retired listings no longer qualify.
+    // Introductions and retired listings are optional, so a path to one is checked like any other.
     let a = declaring_anchors(&[]);
     assert_eq!(a.required_kind("README.md"), Some(false));
     assert_eq!(a.required_kind("docs/refusals-elsewhere.md"), None);
@@ -1142,10 +1106,8 @@ fn the_required_document_set_carries_each_shape_with_its_kind() {
         assert_eq!(a.required_kind(home), None, "{home}");
         assert!(a.generic_home_target(home).is_some(), "{home}");
     }
-    // The root alone carries the goals home, and its `*` copy is the root's, so a path to it is
-    // a home target under `*` as every component's home is. Mutation checked: the filter of
-    // `generic_home_target`, `r.scope != Scope::OptIn ||` made `r.scope == Scope::Component ||`,
-    // which leaves the goals home out.
+    // The root alone carries goals. A path to their home under `*` is still a home, and is told to
+    // use the `register` form.
     for home in ["docs/goals.md", "docs/goals", "docs/goals/README.md"] {
         assert_eq!(a.required_kind(home), None, "{home}");
         assert!(a.generic_home_target(home).is_some(), "{home}");
@@ -1163,9 +1125,8 @@ fn the_required_document_set_carries_each_shape_with_its_kind() {
 
 #[test]
 fn the_deepest_anchor_wins_and_a_component_wins_a_tie() {
-    // Deepest, not shallowest: the nested component owns its own documents. The tie is
-    // a declaration `manifest::collides` refuses, and until it is repaired the component
-    // keeps its documents rather than every slug in them reading as misplaced.
+    // The manifest refuses two anchors at one path. Until that is repaired the component keeps its
+    // documents, or every slug in them would be reported as misplaced.
     let a = anchors();
     assert_eq!(
         a.owning(Path::new("parts/a-part/docs/design.md")).name,
@@ -1210,10 +1171,10 @@ fn an_anchor_name_is_spellable_exactly_when_the_pattern_accepts_it() {
     }
 }
 
-// The harness kinds, per `design@model@harness-kinds`.
+// The kinds of the layout of version 0.12, per `design@model@harness-kinds`.
 
-/// A model of walked documents and installed copies, and its table under the anchors of a
-/// project serving the `claude` harness, which the fixture manifest does by default.
+/// The table of walked documents and installed copies. The fixture serves Claude, since it has no
+/// `[agents]` table, and has no handbook.
 fn harness_table(walked: Vec<(&str, &str)>, installed: Vec<(&str, &str)>) -> Entities {
     let anchors = anchors();
     let walked = walked
@@ -1237,10 +1198,8 @@ fn whats(e: &Entities) -> Vec<EntityFinding> {
         .collect()
 }
 
-/// The claim: a skill or an agent is defined from a walked file and from an installed copy
-/// alike, and each of its level-two headings' slugs defines a section under it. Mutation
-/// checked: dropping `model.installed()` from the documents `harness_definitions` reads
-/// leaves the installed skill and its section undefined.
+/// Without the installed copies, a citation of an installed skill would dangle in every project
+/// that has them.
 #[test]
 fn a_skill_is_defined_from_the_walk_and_from_an_installed_copy() {
     let own = "---\nname: my-skill\n---\n# Mine\n\n## Its part `##its-part`\n";
@@ -1262,9 +1221,7 @@ fn a_skill_is_defined_from_the_walk_and_from_an_installed_copy() {
     assert!(!e.defines(&skill, "my-skill", "review-axes"));
 }
 
-/// The claim: an agent is a Markdown file at any depth under the agents directory whose
-/// frontmatter sets `name`, and a file there with no `name` is no agent. Mutation checked:
-/// matching only a file directly under the directory leaves the nested agent undefined.
+/// Claude scanned the directory recursively, and took a file with no `name` for documentation.
 #[test]
 fn an_agent_is_a_named_file_at_any_depth_and_a_file_with_no_name_is_none() {
     let agent = "---\nname: a-reviewer\ndescription: d\n---\n# A\n\n## Its steps `##its-steps`\n";
@@ -1286,7 +1243,7 @@ fn an_agent_is_a_named_file_at_any_depth_and_a_file_with_no_name_is_none() {
     assert!(!e.defines(&kind, "", "README"));
 }
 
-/// The claim: the primer and the root instructions define their sections with no owner.
+/// They belong to no skill or agent, so their sections have an empty owner.
 #[test]
 fn the_primer_and_the_root_instructions_define_their_sections() {
     let e = harness_table(
@@ -1301,9 +1258,7 @@ fn the_primer_and_the_root_instructions_define_their_sections() {
     assert!(e.defines(&Kind::new(PRIMER_KIND), "", "room-to-judge"));
 }
 
-/// The claim: every level-two heading of a section home owes a slug, its finding names the
-/// repair, a slug at another level there defines nothing, and a fenced heading owes nothing.
-/// Mutation checked: the rule applied at level three reports neither case.
+/// A fenced heading owes nothing, since it is an example.
 #[test]
 fn a_section_home_owes_a_slug_on_every_level_two_heading() {
     let skill = "# S\n\n## Bare\n\n### Deep `##too-deep`\n\n```\n## Fenced\n```\n";
@@ -1330,7 +1285,6 @@ fn a_section_home_owes_a_slug_on_every_level_two_heading() {
         ),
         "{found:#?}"
     );
-    // The text each variant renders from its bricks names its heading or its slug.
     assert!(what(&found[0]).contains("heading \"Bare\""), "{found:#?}");
     assert!(
         what(&found[1]).contains("`##too-deep` is written")
@@ -1340,9 +1294,8 @@ fn a_section_home_owes_a_slug_on_every_level_two_heading() {
     assert!(!e.defines(&Kind::new(SKILL_KIND), "a-skill", "too-deep"));
 }
 
-/// The claim: a frontmatter `name` that differs from the skill's directory, or from the
-/// agent's file, is a finding, and so is `name` written twice; a skill with no `name` is
-/// accepted. Mutation checked: comparing the name only for agents misses the skill's.
+/// A citation uses the name of the directory or the file. If the frontmatter gives another, its
+/// reader could ask Claude for a name it does not know. A skill needs no `name`.
 #[test]
 fn a_name_its_frontmatter_contradicts_is_a_finding() {
     let e = harness_table(
@@ -1389,8 +1342,7 @@ fn a_name_its_frontmatter_contradicts_is_a_finding() {
     assert!(e.defines(&Kind::new(SKILL_KIND), "", "plain-skill"));
 }
 
-/// The claim: a skill or an agent whose name a reference cannot spell is a finding, and
-/// defines nothing. Mutation checked: deleting the grammar test defines `My_Skill`.
+/// No citation can spell such a name, so the file defines nothing.
 #[test]
 fn a_name_outside_the_id_grammar_is_a_finding() {
     let e = harness_table(vec![(".claude/skills/My_Skill/SKILL.md", "# S\n")], vec![]);
@@ -1404,8 +1356,8 @@ fn a_name_outside_the_id_grammar_is_a_finding() {
     assert!(!e.defines(&Kind::new(SKILL_KIND), "", "My_Skill"));
 }
 
-/// The claim: only the `name:` line is read, so a frontmatter the subset refuses, with a list
-/// or an indented continuation, still names its file; quotes are removed.
+/// The checker's own frontmatter reader refuses the list and the folded text here. The name has to
+/// be found all the same.
 #[test]
 fn the_name_line_is_read_alone() {
     let yaml = "---\nname: \"a-skill\"\ntools: [Read, Grep]\ndescription: >\n  folded\n---\n";
@@ -1425,7 +1377,7 @@ fn the_name_line_is_read_alone() {
         frontmatter_name("---\nname: \"my-skill\"   # it\n---\n"),
         NameLine::One("my-skill".to_string())
     );
-    // A blank line is part of a YAML block; an indented `name:` is a nested mapping's; an
+    // A blank line is part of the block, an indented `name:` belongs to a nested mapping, and an
     // empty value is no name.
     assert_eq!(
         frontmatter_name("---\ndescription: d\n\nname: x\n---\n"),
@@ -1438,10 +1390,8 @@ fn the_name_line_is_read_alone() {
     assert_eq!(frontmatter_name("---\nname:\n---\n"), NameLine::Absent);
 }
 
-/// The claim: each harness kind takes the arities of the milestone's mapping table, and any
-/// other is malformed with the kind's forms as its repair; under no harness the four words
-/// are no kind, and a span headed by one is silent. Mutation checked: segmenting a harness
-/// kind as a register kind makes a two-segment span malformed.
+/// A span with another number of segments is told the right forms. In a project that serves no
+/// harness, the four words are ordinary text.
 #[test]
 fn a_harness_kind_takes_its_arities_and_no_other() {
     let a = anchors();
@@ -1487,9 +1437,8 @@ fn a_harness_kind_takes_its_arities_and_no_other() {
     }
 }
 
-/// The claim: a working document takes one segment after its kind and a heading in it two, neither
-/// empty, and any other arity is malformed with both forms as its repair. The heading's kind has no
-/// spelling of its own, and `spelled` writes back what was read.
+/// The heading's kind has no spelling of its own, so `spelled` has to write the same first word for
+/// both.
 #[test]
 fn a_working_document_and_its_headings_share_one_kind_word() {
     let a = anchors();
@@ -1515,8 +1464,7 @@ fn a_working_document_and_its_headings_share_one_kind_word() {
     );
 }
 
-/// The claim: an installed copy defines its entities and reports nothing, since it is never the
-/// project's to repair. Mutation checked: reporting the installed copies' findings fails it.
+/// The project cannot repair a copy of our text, so a finding there would ask for the impossible.
 #[test]
 fn an_installed_copy_defines_and_reports_nothing() {
     let e = harness_table(
@@ -1534,10 +1482,8 @@ fn an_installed_copy_defines_and_reports_nothing() {
     ));
 }
 
-/// The claim: an installed copy that defines one slug twice reports nothing either, so a stale
-/// copy cannot stop a run before the finding that names the install. A walked file colliding
-/// with a copy is still told. Mutation checked: leaving out the filter of `report_duplicates`
-/// reports the copy's two sites.
+/// `report_duplicates` runs over the whole table and leaves out the installed copies by itself. A
+/// walked file that collides with a copy is still told.
 #[test]
 fn a_slug_an_installed_copy_defines_twice_reports_nothing() {
     let twice = "---\nname: knowledge-architect-old\n---\n# Old\n\n\
@@ -1547,9 +1493,8 @@ fn a_slug_an_installed_copy_defines_twice_reports_nothing() {
     assert!(e.definition_findings().is_empty(), "{:#?}", whats(&e));
 }
 
-/// The claim: a frontmatter line that reads as a heading, inside a block holding a blank line,
-/// is no heading of the section home. Mutation checked: reading observations from the first
-/// line reports the comment line as an unslugged heading.
+/// The blank line matters. The checker's own frontmatter reader refuses the block, so the line that
+/// looks like a heading reaches the table as one.
 #[test]
 fn a_frontmatter_line_is_no_section_heading() {
     let agent = "---\nname: my-agent\n\n## The tools it may use\ntools: Read\n---\n# A\n";
@@ -1558,9 +1503,8 @@ fn a_frontmatter_line_is_no_section_heading() {
     assert!(e.defines(&Kind::new(AGENT_KIND), "", "my-agent"));
 }
 
-/// The claim: an agent's id is its file's name without one `.md`, so `dup.md.md` is an agent
-/// named `dup.md`, which no reference can spell. Mutation checked: stripping every trailing
-/// `.md` defines `dup`.
+/// The agent is `dup.md`, which no citation can spell. Stripping every `.md` would define `dup` for
+/// a file with another name.
 #[test]
 fn an_agent_s_id_strips_one_suffix() {
     let e = harness_table(
@@ -1578,11 +1522,8 @@ fn an_agent_s_id_strips_one_suffix() {
     assert!(!e.defines(&Kind::new(AGENT_KIND), "", "dup"));
 }
 
-/// The claim: under `harness = []` a section home is an ordinary document, so a slug in the
-/// root CLAUDE.md or a skill is a misplaced definition, per `design@model@harness-kinds`; the
-/// harness kinds are listed as kinds only
-/// under the harness. Mutation checked: skipping section homes whatever the harness passes
-/// both; the harness kinds left out of the listing.
+/// Such a slug is misplaced, per `design@model@harness-kinds`, and must not pass unread. The kinds
+/// offered in a repair leave out the four words too.
 #[test]
 fn under_no_harness_a_section_home_is_an_ordinary_document() {
     let none =
@@ -1604,8 +1545,7 @@ fn under_no_harness_a_section_home_is_an_ordinary_document() {
         .ends_with("skill, agent, primer, instructions"));
 }
 
-/// The claim: only the root CLAUDE.md and a `SKILL.md` directly in a skills directory are
-/// section homes. Mutation checked: a nested CLAUDE.md, or a nested `SKILL.md`, read as one.
+/// A CLAUDE.md of a component and a file deeper in a skill are ordinary documents.
 #[test]
 fn only_the_root_claude_md_and_a_direct_skill_are_section_homes() {
     assert_eq!(
@@ -1627,7 +1567,7 @@ fn only_the_root_claude_md_and_a_direct_skill_are_section_homes() {
     );
 }
 
-/// The claim: two agents of one name, in two directories, are the duplicate finding.
+/// They have two files and one name, so a citation would have two targets.
 #[test]
 fn two_agents_of_one_name_are_a_duplicate() {
     let e = harness_table(
@@ -1654,7 +1594,7 @@ fn two_agents_of_one_name_are_a_duplicate() {
     );
 }
 
-/// The claim: the message names the file the way a reader knows it.
+/// A reader knows this file as the root CLAUDE.md, and not as a section home.
 #[test]
 fn an_unslugged_heading_names_its_file() {
     let e = harness_table(vec![("CLAUDE.md", "# P\n\n## Bare\n")], vec![]);
@@ -1666,13 +1606,12 @@ fn an_unslugged_heading_names_its_file() {
             file: SectionFile::Instructions,
         }]
     );
-    // The text the variant renders from its bricks names the heading.
     assert!(what(&found[0]).contains("heading \"Bare\""), "{found:#?}");
 }
 
-/// The claim: a skill the harness does not load, `synced` or a name beginning
-/// `anthropic-skills`, is a finding, per `design@model@installed-entities-from-the-tree`.
-/// Mutation checked: testing only `synced` passes the second.
+/// Claude Code's documentation said that it loads neither, per
+/// `design@model@installed-entities-from-the-tree`. The id grammar refuses `synced`, and only the
+/// prefix needs a rule. `synced-notes` shows that the rule takes no more than that.
 #[test]
 fn a_skill_name_the_harness_reserves_is_a_finding() {
     let e = harness_table(
@@ -1700,16 +1639,15 @@ fn a_skill_name_the_harness_reserves_is_a_finding() {
     );
 }
 
-/// The definition findings of a project serving the `claude` harness, so the root CLAUDE.md
-/// is a section home, over the documents given. The table reads the documents alone: no walk
-/// and no file system, since a misplaced slug and the entity it names are both in the model.
+/// The definition findings of a project that serves Claude, so that the root CLAUDE.md is a section
+/// home. The table needs the documents alone, and no file system.
 fn misplaced(docs: Vec<(&str, &str)>) -> Vec<ModelFinding> {
     let (e, _) = work_table(docs);
     e.definition_findings().to_vec()
 }
 
-/// The id and the reference forms of a misplaced slug, of any of the four kinds that offer
-/// forms; `None` for another kind.
+/// The id and the reference forms of a misplaced slug. A new kind that offers forms has to be added
+/// here, as in `EntityFinding::forms_mut`.
 fn slug_and_forms(k: &EntityFinding) -> Option<(&str, &[String])> {
     match k {
         EntityFinding::MisplacedSlug { id, forms, .. }
@@ -1736,10 +1674,8 @@ fn forms(f: &ModelFinding) -> Vec<String> {
         .unwrap_or_else(|| panic!("not a misplaced slug: {f:#?}"))
 }
 
-/// The claim: a `##<slug>` in a working document's prose naming a section of the root CLAUDE.md
-/// is told the section's reference form beside the move, per
-/// `design@check@finding-names-the-repair`. Mutation checked, and caught: in
-/// `Entities::build`, `out.name_pointer_forms();` removed.
+/// The writer meant a pointer, so moving the slug would be the wrong repair. See
+/// `design@check@finding-names-the-repair`.
 #[test]
 fn a_slug_in_a_working_document_naming_a_section_of_the_root_instructions_names_its_reference() {
     let found = misplaced(vec![
@@ -1767,9 +1703,8 @@ fn a_slug_in_a_working_document_naming_a_section_of_the_root_instructions_names_
     assert_eq!(forms(&f), vec!["instructions@git-workflow"], "{f:#?}");
 }
 
-/// The claim: a heading's slug written in prose in its definition form, in its own document, is told
-/// where it stands, in the middle of a line, and the form that cites the heading. Mutation checked,
-/// caught: in `Entities::sort_from`, `m.index = *to;` made `let _ = to;`.
+/// The findings are sorted by line after they are found, and the forms are filled in by index. An
+/// index that did not follow would leave this finding without its form.
 #[test]
 fn a_heading_cited_in_its_definition_form_names_its_reference() {
     let spec = "# A spec\n\n## Arguments\n\n### The argument `##the-argument`\n\nBody.\n\n\
@@ -1820,11 +1755,8 @@ fn a_heading_can_be_named_from_a_sibling_document() {
     }
 }
 
-/// The claim: outside docs/work/, a slug naming entries of several registers names every form,
-/// and a slug in a section home of the harness names a section's. Mutations checked, each
-/// caught: in `Entities::name_pointer_forms`, `.take(1)` added before the `.map` that spells
-/// each form; in `Entities::section_home`, `misplaced.push((findings.len(), id.clone()));`
-/// removed.
+/// Every form is offered, since only the writer knows which entity was meant. The slug in CLAUDE.md
+/// takes another path through the code than the one in the design area.
 #[test]
 fn a_slug_naming_several_entities_names_each_form() {
     let found = misplaced(vec![
@@ -1866,9 +1798,8 @@ fn a_slug_naming_several_entities_names_each_form() {
     assert_eq!(forms(&f), vec!["instructions@git-workflow"], "{f:#?}");
 }
 
-/// A project with a handbook rejects retired citations without offering a same-named
-/// surviving design. Mutation checked by bypassing retired kind recognition
-/// and by enabling the historical namespace for Claude workers.
+/// The subject has the same name as the cited skill, and the repair must not offer it. The harness
+/// list makes no difference, since the handbook retires these kinds.
 #[test]
 fn retired_citations() {
     for agents in [
@@ -1985,7 +1916,7 @@ fn design_area_names_are_local_and_subjects_have_their_own_namespace() {
         };
         assert_eq!(e.resolve(&a, &kind, anchor, id), expected, "{form}");
     }
-    // Groups are gone, and a citation of one is told what replaced them.
+    // A citation of the retired `design-group` is told what to use instead.
     let Candidate::Malformed { repair, .. } = candidate("design-group@a-project@small-area", &a)
     else {
         panic!("a group citation still reads as a reference");
@@ -2026,7 +1957,7 @@ fn design_problems_are_visible_together_even_when_two_layouts_claim_an_area() {
         );
     }
     assert_eq!(problems.len(), 6, "{found:#?}");
-    // Both layouts of the area are named, so a reader opening either learns of the other.
+    // A reader who opens either layout learns of the other.
     let duplicates: Vec<&str> = found
         .iter()
         .filter(|(_, f)| {
@@ -2083,7 +2014,7 @@ Prose about `tag:warning`.
         "{found:#?}"
     );
     assert_eq!(found.len(), sites.len(), "{found:#?}");
-    // A marker at a level that declares nothing defines nothing, and hides no later one.
+    // Such a marker defines nothing, and does not hide a later one.
     let principle = Kind::new("principle");
     assert!(!e.defines(&principle, "a-project", "some-rule"));
     assert!(e.defines(&principle, "a-project", "kept-rule"));

@@ -10,24 +10,23 @@ use crate::manifest::{Manifest, ManifestFinding};
 pub struct Contribution {
     /// The top-level manifest tables they read.
     pub tables: Vec<&'static str>,
-    /// Declarations they refused, each a finding of phase 1. A refused declaration is absent from
-    /// their configuration, as `check`'s are.
+    /// Declarations they refused, each a finding of phase 1. Leave a refused one out of the
+    /// extension's configuration.
     pub complaints: Vec<ModelFinding>,
-    /// The paths they declare, by the label a finding names them with. Phase 2 asserts that each
-    /// exists, with `check`'s own declared paths.
+    /// The paths they declare, by the label a finding names them with. Phase 2 reports one that
+    /// does not exist.
     pub paths: Vec<(String, Vec<PathBuf>)>,
     /// The files they generate. The walk leaves them out, and they are read as committed.
     pub generated: Vec<PathBuf>,
 }
 
-/// Record a contribution in the manifest. Call it once, before `Model::build`, which leaves the
-/// generated files out of the walk: a second call adds again, and a tool that never calls it has no
-/// extension table reported, and walks the files an extension generates.
+/// Record a contribution in the manifest. Call it once, before
+/// [`Model::build`](crate::Model::build). A second call adds everything again. Nothing fails if you
+/// forget it, but the walk then reads the files the extensions generate, and a table that nobody
+/// reads goes unreported.
 ///
-/// **A table no extension claims, and a claimed table the manifest does not hold, are phase-1
-/// findings**, per `design@model@an-extension-claims-its-manifest-tables`. The first is a
-/// declaration nothing reads, which a session would take for a regime in force; the second would
-/// let a manifest switch an extension off by leaving its table out. They come before the
+/// A table that no extension claims is a finding of phase 1, and so is a claimed table that the
+/// manifest lacks. See `design@model@an-extension-claims-its-manifest-tables`. They come before the
 /// extensions' own complaints.
 pub fn contribute(manifest: &mut Manifest, contribution: Contribution) {
     let Contribution {
@@ -77,8 +76,8 @@ mod tests {
         Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
     }
 
-    /// The claim: phase 1 is driven by a value: a claimed table present is silent, one absent is
-    /// reported, an unclaimed one is reported, and the extensions' own complaints follow them.
+    /// A claimed table that is present raises nothing. The findings on the tables come before those
+    /// of the extensions.
     #[test]
     fn a_contribution_is_judged_with_no_extension() {
         let mut m = manifest("[rules]\nx = 1\n\n[other]\ny = 2\n");
@@ -121,12 +120,8 @@ mod tests {
         );
     }
 
-    /// The claim: an unread top-level table, and an unread top-level key that is no table, are
-    /// each named with the key as TOML writes it, quoted where it is no bare key: a claim of the
-    /// text its kind renders from the key the parse gives. Mutations checked, each caught: in
-    /// `ManifestFinding::texts`, the `toml_key(key)` of
-    /// "[{}] is a table no extension of this binary reads" made `key`, and the same of
-    /// "`{}` is a top-level key no extension of this binary reads" made `key`.
+    /// The finding shows the key as TOML writes it, quoted where it has to be, so that a reader can
+    /// find it in the manifest.
     #[test]
     fn an_unread_key_is_named_as_toml_writes_it() {
         let mut m = manifest("\"a.b\" = 1\n\n[\"a b\"]\nx = 1\n");

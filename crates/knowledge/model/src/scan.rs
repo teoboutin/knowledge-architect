@@ -1,22 +1,13 @@
-//! One pass over a document's prose, producing typed observations.
+//! Reads the prose of a parsed document into [`Observation`]s, which the checks judge.
 //!
-//! Every check reads observations rather than text, so the tree is walked once and each file
-//! is read once. What a check may see is exactly what this module chose to record.
+//! `source` has already decided which text is prose: a Markdown file, the comments of a Rust file
+//! and some of its strings. The scanner has no manifest. It records a span holding an `@` as
+//! written, and `entity::candidate` decides whether that is a reference, per
+//! `design@model@at-span-candidate-rule`. An extension looks for its own markers in the same prose,
+//! per `design@check@an-extension-builds-its-own-model`.
 //!
-//! **The scanner sees prose and nothing else.** `source` decides which byte ranges of a file
-//! are prose at all — the whole of a markdown document, and a Rust file's comments — so this
-//! module never asks whether a line is code. The implementation it replaces answered that
-//! from a prefix, and three recorded defects came out of the guesses.
-//!
-//! **Rule numbers are not observed here.** An extension that reads them scans the same prose
-//! itself, per `design@check@an-extension-builds-its-own-model`. References are recorded
-//! inside backticks, since the grammar puts them there, and a fence leaves them live.
-//!
-//! **The scanner tokenizes references and does not resolve them.** A backticked span holding
-//! an `@` is recorded as written; whether its head is a kind or an anchor is a fact about the
-//! project, which `entity::candidate` reads with the manifest in hand. What the scanner does
-//! decide on its own is shape: a slug definition and where it sits, and the unanchored path
-//! lint, neither of which needs the manifest.
+//! Three patterns have a copy that matches a whole text, for a span joined across a line break.
+//! Change both.
 
 use std::sync::LazyLock;
 
@@ -36,68 +27,54 @@ pub enum Observation {
         /// trailing carriage return.
         text: String,
     },
-    /// A slug written as `` `##<id>` `` in a shape that could define an entity, with where it
-    /// sits.
+    /// A slug written as `` `##<id>` ``, with where it sits.
     ///
-    /// The id alone. Which anchor and which register it belongs to is where the document
-    /// sits, which is a fact about the project rather than about the line; the entity table
-    /// decides that, and decides that a slug at the wrong level or at a line head defines
-    /// nothing.
+    /// The entity table decides whether it defines an entry, from the document's register and the
+    /// level of the heading.
     SlugDef {
         /// The slug's id, without the `##`.
         id: String,
         /// Where on its line the slug sits.
         site: SlugSite,
     },
-    /// A backticked span holding an `@` and no whitespace, as written: the input of the
-    /// reference grammar `` `<kind>@<anchor>@<id>` ``.
+    /// A backticked span holding an `@`, with no whitespace and no angle bracket, as written.
     ///
-    /// Recorded whatever its head is, because the scanner has no manifest to ask. An email
-    /// address in backticks is one of these and is silent downstream, under the candidate
-    /// rule in `entity::candidate`. A span holding an angle bracket is not one: a placeholder
-    /// such as `<kind>@<anchor>@<id>` is how the grammar is illustrated.
+    /// It may be no reference, such as an email address, which `entity::candidate` tells. An angle
+    /// bracket marks a placeholder that illustrates a form, so such a span is not recorded.
     Span(String),
-    /// A backticked span shaped like a path, with no `@`: the unanchored-path lint's input.
+    /// A backticked span shaped like a path, with no `@`.
     ///
-    /// Recorded rather than dropped, so the check can name the grammar: dropped, it would be
-    /// a pointer no check resolves and no reader is told about, which is how the retired bare
-    /// form dangled silently through one relocation.
+    /// It is recorded so that a check can ask for its anchor. Dropped, it would be a pointer that
+    /// goes stale unnoticed.
     UnanchoredPath(String),
-    /// A backticked span that opens on one line and closes on the next, and that is a
-    /// reference candidate or a path once its two halves are joined: the joined text.
+    /// The joined text of a backticked span that opens on one line and closes on the next, where
+    /// the text makes a reference candidate or a path.
     ///
-    /// Read line by line, neither half is a closed span, so without this the pointer is
-    /// resolved by nothing. It is reported rather than resolved: a renderer shows the line
-    /// break as a space inside the span.
+    /// It is reported rather than resolved, since a renderer shows the line break as a space inside
+    /// the span.
     WrappedSpan(String),
-    /// A backticked span that is one word in the grammar `[a-z0-9]+(-[a-z0-9]+)*`, with no
-    /// `@` and no `/`, outside a quotation: the bare-id lint's input. Every defined id has that
-    /// shape, so a span naming one with no kind is recorded, and the lint reports it where the
-    /// entity table defines that id.
+    /// A backticked span that is one word of the grammar `[a-z0-9]+(-[a-z0-9]+)*`, outside a
+    /// quotation. A name broken after one of its hyphens is recorded joined. The lint reports the
+    /// word where the entity table defines it as an id.
     BareName(String),
-    /// A token outside every backtick span and every quotation, shaped like a reference: a word,
-    /// an `@`, and the rest of the token, holding no angle bracket. Whether the word is a kind
-    /// and the segments are that kind's is the resolver's question, as for a [`Observation::Span`].
+    /// A token shaped like a reference, outside backticks and quotations: a word, an `@` and what
+    /// follows, with no angle bracket. As for a [`Observation::Span`], the scanner does not know
+    /// whether the word is a kind.
     UnquotedReference {
         /// The token, its trailing punctuation removed.
         token: String,
-        /// Whether its paragraph also holds a backticked reference to an issue entry: the one
-        /// place a pointer no checked form expresses may be written in plain text, per
+        /// Whether its paragraph also holds a backticked reference to an issue entry. A pointer
+        /// that no checked form can express may then stand in plain text, per
         /// `design@methodology@plain-text-exceptions`.
         beside_issue: bool,
     },
-    /// A word outside every backtick span and every quotation, in the id grammar with two or more
-    /// segments, `[a-z0-9]+(-[a-z0-9]+)+`: the plain-word lint's input, reported where the entity
-    /// table defines that id.
+    /// A word of the grammar `[a-z0-9]+(-[a-z0-9]+)+`, outside backticks and quotations. The lint
+    /// reports it where the entity table defines it as an id, per `design@check@plain-word-lint`.
     ///
-    /// A word is bounded on both sides by no letter, digit, hyphen, `/`, `@`, `#` or brace, and is
-    /// followed by no `.` before a letter or a digit, and sits in no URL and no HTML comment, so a file name or a path holding an id is
-    /// no word and an id that ends a sentence is one.
+    /// A part of a file name, a path, a longer word, a URL or an HTML comment on the line is not
+    /// recorded.
     PlainWord(String),
-    /// A markdown link's target, as written.
-    ///
-    /// Resolution is the consumer's: a design README's naming check resolves it against the
-    /// linking document's own directory, the way a renderer would.
+    /// The target of a Markdown link or of a link definition, as written. The caller resolves it.
     Link(String),
 }
 
@@ -106,11 +83,11 @@ pub enum Observation {
 pub enum SlugSite {
     /// At the end of a heading of this level.
     Heading(u8),
-    /// In a table cell, which defines nothing.
+    /// In a table row, which defines nothing.
     Cell,
-    /// At the head of a plain line: the form that predates the heading rule.
+    /// At the start of a line that is no heading, which defines nothing.
     LineHead,
-    /// In the middle of a line, where a pointer belongs and a definition cannot be.
+    /// Anywhere else on a line, such as after the first slug of a heading. It defines nothing.
     Inline,
 }
 
@@ -123,116 +100,97 @@ pub struct Located {
     pub what: Observation,
 }
 
-/// A heading of any level markdown has, so that a register may declare its entries at any
-/// of them and a heading there is seen. Up to three spaces of indentation, as markdown reads
-/// one: the slug pattern below takes an indented heading too, and a heading the two patterns
-/// disagreed on defined an entry that the unslugged-heading check could not see. A closing
-/// sequence of `#` after a space is no part of the text, as markdown reads it: a section title
-/// written `## Arguments ##` is the section "Arguments". The marks are followed by a space or
-/// a tab, as markdown asks: `\s` would take a no-break space too, where markdown reads no
-/// heading. A trailing carriage return is no part of the text, so a CRLF file reads the same.
+/// A heading in the spelling we accept, per `design@model@headings-open-with-hash-marks`. In a
+/// Markdown file [`scan`] asks it only about a line where the parser opens a section.
+///
+/// The marks take a space or a tab after them. `\s` would also take a no-break space, where
+/// Markdown reads no heading. A closing sequence of `#` and a trailing carriage return are no part
+/// of the text.
 static HEADING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t\r]*$").unwrap());
-/// The first slug in a heading of ANY level, or a slug at the head of a plain line. The id is
-/// `[a-z0-9]+(-[a-z0-9]+)*`, one segment or more, so that a slug of one segment is reported where
-/// it is defined, per `design@model@two-segment-ids`, rather than read as no slug.
+/// The first slug of a heading, wherever it stands in the text, or a slug that opens a line.
 ///
-/// The heading form takes the slug anywhere in the heading, so the statement may precede it:
-/// a heading reads as an outline entry, which a slug alone does not. Requiring text AFTER the
-/// slug is what made a heading carrying nothing else invisible. Every level is matched so
-/// that the entity table can report a level-one or level-five slug as misplaced rather than
-/// see nothing; which levels define is its decision, not this pattern's.
+/// Every level is matched, so that the entity table can report a slug at a wrong one. A slug of one
+/// segment is matched too, so that it is reported where it is written, per
+/// `design@model@two-segment-ids`.
 static SLUG_SITE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r"^(?:(#{1,6})[ \t]+.*?(`##([a-z0-9]+(?:-[a-z0-9]+)*)`)|(`##([a-z0-9]+(?:-[a-z0-9]+)*)`))",
     )
     .unwrap()
 });
-/// Every slug-shaped span in a line. In a table row each is recorded as a cell; elsewhere,
-/// one the pattern above did not take is a mention where a reference belongs. Both are
-/// recorded so the table can report them rather than see nothing.
+/// Every slug-shaped span of a line. One that [`SLUG_SITE`] did not take defines nothing, and is
+/// recorded so that it can be reported.
 static SLUG_ANY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"`##([a-z0-9]+(?:-[a-z0-9]+)*)`").unwrap());
-/// A backticked span holding an `@`, no whitespace, no backtick and no angle bracket: the
-/// reference grammar's input, recorded as written.
+/// A backticked span for [`Observation::Span`]. [`AT_WHOLE`] is its copy for a joined text.
 ///
-/// Permissive on purpose. A `..`, a `.` segment, a leading `/` or a wrong segment count
-/// still parses as a span, so the check reports the cause rather than the span falling to
-/// the unanchored lint with nothing naming what is wrong. An angle bracket excludes the span
-/// because that is how a placeholder illustrates the grammar.
+/// It takes a `..`, a leading slash or a wrong number of segments on purpose, so that the check can
+/// say what is wrong with them.
 static AT_SPAN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"`([^\s`<>@]*@[^\s`<>]*)`").unwrap());
-/// A backticked span of path characters holding a slash and no `@`: the unanchored-path
-/// lint's input. The path is the second group and a suffix, when there is one, the third.
+/// A backticked span of path characters holding a slash and no `@`. The second group is the path
+/// and the third its suffix, which [`path_shaped`] judges. [`PATH_WHOLE`] is its copy for a joined
+/// text.
 ///
-/// A span holding a space, an angle bracket, or a colon anywhere but in a line suffix is not
-/// path-shaped, which is what lets meta-notation like a bracketed placeholder document the
-/// syntax without a carve-out. Requiring two segments is what keeps prose livable: a single
-/// segment with a trailing slash names a nearby directory, the way a bare filename names a
-/// file, and neither is a pointer. The suffix is read by [`path_shaped`].
+/// A space, an angle bracket or a colon outside a line suffix puts a span outside the pattern, so
+/// documentation can show a form with a placeholder.
 static PATH_SHAPED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"`(([\w.*+-]*/[\w.*/+-]*?)(:\d+(?:-\d+)?|#[A-Za-z][\w-]*)?)`").unwrap()
 });
-/// The same, over the whole of a span's text joined across a line break.
+/// [`PATH_SHAPED`] over the whole of a joined text.
 static PATH_WHOLE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(([\w.*+-]*/[\w.*/+-]*?)(:\d+(?:-\d+)?|#[A-Za-z][\w-]*)?)$").unwrap()
 });
-/// A backticked span that is one word in the id grammar: a bare name, as [`Observation::BareName`]
-/// records it.
+/// A backticked word for [`Observation::BareName`]. [`NAME_WHOLE`] is its copy for a joined text.
 static BARE_NAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"`([a-z0-9]+(?:-[a-z0-9]+)*)`").unwrap());
-/// The same, over the whole of a span's text joined across a line break.
+/// [`BARE_NAME`] over the whole of a joined text.
 static NAME_WHOLE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[a-z0-9]+(?:-[a-z0-9]+)*$").unwrap());
-/// A word in the id grammar of two or more segments, [`Observation::PlainWord`]'s candidate. Its
-/// bounds are checked by [`bounded`], since the pattern engine has no look-around.
+/// A candidate for [`Observation::PlainWord`]. [`bounded`] checks what stands beside it, since the
+/// `regex` crate has no look-around.
 static PLAIN_WORD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[a-z0-9]+(?:-[a-z0-9]+)+").unwrap());
-/// A token that opens with a word and an `@`, [`Observation::UnquotedReference`]'s candidate.
+/// A candidate for [`Observation::UnquotedReference`], which [`token_end`] cuts to its end.
 static AT_TOKEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[a-z0-9][a-z0-9-]*@[^\s`]*").unwrap());
-/// An HTML comment inside a line, or a URL, which no lint on ids reads.
+/// An HTML comment inside a line, or a URL. The lints on ids read neither.
 static HIDDEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"<!--.*?-->|[A-Za-z][A-Za-z0-9+.-]*://[^\s)>\]]*").unwrap());
-/// A list item's marker or a table row's pipe at the head of a line: each opens a block of its own,
-/// which ends a paragraph for a quotation and for the issue reference beside a token.
+/// A list item's marker or a table row's pipe at the head of a line. Each ends a [`Paragraph`].
 static BLOCK_START: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*(?:[-*+]\s|\d+[.)]\s|\|)").unwrap());
-/// A backtick pair on one line, which is how a fenced line is read for code spans.
+/// A pair of backticks inside a fence, where the parser marks no code span.
 static BACKTICKED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"`[^`]*`").unwrap());
-/// A reference candidate as [`AT_SPAN`] reads one, over the whole of a span's text joined
-/// across a line break.
+/// [`AT_SPAN`] over the whole of a joined text.
 static AT_WHOLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[^\s`<>@]*@[^\s`<>]*$").unwrap());
-/// A markdown inline link: `[text](target)`, `[text](<target>)`, either with a title after
-/// it in double quotes, single quotes or parentheses. A bare target holds no space; an angle-bracketed one may,
-/// as CommonMark reads it. The target is the first or the second group.
+/// An inline link, `[text](target)` or `[text](<target>)`, with or without a title. The target is
+/// in whichever of the three groups matched. Differences from CommonMark are recorded in
+/// `issue@model@a-link-target-s-escapes-and-a-title-s-parentheses-are-read-unlike-commonmark`.
 static MD_LINK: LazyLock<Regex> = LazyLock::new(|| {
-    // A bare target holds balanced parentheses, as CommonMark's link destination does, so
-    // `[a](a(b).rs)` links to `a(b).rs`. The `regex` crate has no recursion, so the pattern nests
-    // three levels of parentheses, the least CommonMark says an implementation should support, per
-    // `grounding@model@bare-links`. A target nested deeper, or with
-    // an unbalanced `(`, falls to the last branch, which reads it up to its first `)`, so the link
-    // check reports it rather than skipping it in silence, per `design@model@a-failed-parse-is-loud`;
-    // written in angle brackets, which the first branch reads whole, it resolves.
+    // The `regex` crate has no recursion, so the pattern nests three levels of parentheses, the
+    // least that CommonMark asks for, per `grounding@model@bare-links`. The last branch reads a
+    // target nested deeper, or with an unbalanced `(`, up to its first `)`. The link check then
+    // reports it. Without that branch the link would be skipped in silence. In angle brackets such
+    // a target is read whole.
     Regex::new(concat!(
         r#"\[[^\]]*\]\((?:<([^>]*)>|((?:[^()\s<]|\((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))*\))+)|([^)\s<]+))"#,
         r#"(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)"#
     ))
     .unwrap()
 });
-/// A markdown link definition, `[label]: target`, at the head of a line: what a
-/// reference-style link `[text][label]` resolves through. A label opening with `^` is a
-/// footnote, whose definition holds text rather than a target.
+/// A link definition, `[label]: target`, through which `[text][label]` resolves. A label opening
+/// with `^` is a footnote, whose definition holds text.
 static LINK_DEF: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^ {0,3}\[[^\]^][^\]]*\]:\s*(?:<([^>]*)>|(\S+))").unwrap());
 
-/// Whether a captured path and its suffix make a path: two segments or more, and a suffix only
+/// Whether a captured path and its suffix make a pointer: two segments or more, and a suffix only
 /// after a file with an extension.
 ///
-/// A line suffix, `:12` or `:12-14`, and a heading fragment after a `#` point into a file, so
-/// they keep a span a path: the first is what an editor prints for a location. The extension
-/// is what tells that apart from an image tag, `postgres:16`, and an issue number, `rust#12`,
-/// which name no file here.
+/// In prose a single segment names a thing, such as `Cargo.toml` or a directory beside its slash.
+/// The extension tells an editor's `<file>.md:12` from an image tag, `library/postgres:16`, and an
+/// issue number, `rust-lang/rust#12`.
 fn path_shaped(path: &str, suffix: Option<&str>) -> bool {
     let segments = path.split('/').filter(|s| !s.is_empty()).count();
     let file = path.rsplit('/').next().unwrap_or("");
@@ -259,20 +217,18 @@ struct OpenSpan {
     line: u32,
     /// Its text on that line, after the opening run.
     head: String,
-    /// Whether it has already crossed a line holding no closing run: a span over three lines
-    /// or more is no wrapped pointer.
+    /// Whether it has crossed a whole line without closing. It is then no wrapped pointer.
     crossed: bool,
     /// Whether it opened inside a quotation, where no lint on ids reads it.
     quoted: bool,
 }
 
-/// Read a line's backtick runs as CommonMark does: a code span opens with a run of backticks
-/// and closes with a run of the same length, and outside a span a backslash escapes the
-/// character after it.
+/// Reads a line's backtick runs as CommonMark does. A span closes with a run as long as the one
+/// that opened it, and outside a span a backslash escapes the character after it.
 ///
-/// `open` is the run length of a span the previous line left open. The result is where this
-/// line closes that span, as the byte offset of the closing run, and the span this line leaves
-/// open: its run length, and the byte offset its text starts at when it opened on this line.
+/// `open` is the run length of a span the previous line left open. The result is the byte offset of
+/// the run that closes that span, and the span this line leaves open: its run length, and the byte
+/// offset of its text where it opened on this line.
 fn ticks(line: &str, mut open: Option<usize>) -> (Option<usize>, Option<(usize, Option<usize>)>) {
     let b = line.as_bytes();
     let handed = open.is_some();
@@ -308,11 +264,10 @@ fn ticks(line: &str, mut open: Option<usize>) -> (Option<usize>, Option<(usize, 
     (close, open.map(|run| (run, from)))
 }
 
-/// The pointer two halves of a span make, joined across the line break, if they make one.
+/// The pointer that the two halves of a wrapped span make, if they make one.
 ///
-/// The half before the break must hold an `@` or a `/`: a pointer broken by a wrap starts on
-/// the first line, and a span whose first half is a plain word before a path is
-/// rendered with a space between the two and is no pointer.
+/// The first half must hold an `@` or a `/`. A plain word before a path makes a phrase, since the
+/// line break renders as a space.
 fn joined(head: &str, tail: &str) -> Option<String> {
     let (head, tail) = (head.trim(), tail.trim());
     if tail.is_empty() || !head.contains(['@', '/']) {
@@ -322,8 +277,8 @@ fn joined(head: &str, tail: &str) -> Option<String> {
     pointer_shaped(&text).then_some(text)
 }
 
-/// The name two halves of a span make when the break falls after one of its hyphens, if the
-/// joined text is one word in the id grammar.
+/// The name that the two halves of a span make where the break falls after one of its hyphens, if
+/// they make one.
 fn joined_name(head: &str, tail: &str) -> Option<String> {
     let (head, tail) = (head.trim(), tail.trim());
     if tail.is_empty() || !head.ends_with('-') {
@@ -333,14 +288,11 @@ fn joined_name(head: &str, tail: &str) -> Option<String> {
     NAME_WHOLE.is_match(&text).then_some(text)
 }
 
-/// Whether a [`PLAIN_WORD`] match at `start..end` of `line` is a word: no letter, digit,
-/// hyphen, `/`, `@`, `#` or brace on either side, and no `.` followed by a letter or a digit after
-/// it.
+/// Whether a [`PLAIN_WORD`] match stands alone in `line`.
 ///
-/// A file name, a path, a reference, a slug written with its hashes, a template's placeholder
-/// such as the `{{slug:<id>}}` that defines a section in a shipped text's source, and a longer
-/// word holding the id are then no word, and an id that ends a sentence is one. A match the pattern began
-/// inside a longer word is refused by its left side, so refusing it loses no word after it.
+/// Part of a path, a file name, a reference, a slug or a longer word is no word, and neither is a
+/// placeholder between braces. A `.` counts only after the word and before a letter or a digit, so
+/// that an id can end a sentence.
 fn bounded(line: &str, start: usize, end: usize) -> bool {
     let joins = |c: char| c.is_alphanumeric() || matches!(c, '-' | '/' | '@' | '#' | '{' | '}');
     let before = line[..start].chars().next_back();
@@ -351,21 +303,18 @@ fn bounded(line: &str, start: usize, end: usize) -> bool {
         && !(next == Some('.') && after.next().is_some_and(|c| c.is_alphanumeric()))
 }
 
-/// Where a reference-shaped token that starts at `start` of `line` ends, or `None` when the
-/// token is no candidate: it must start after a character that is no letter, digit, `@`, `/`, `.`
-/// or backtick, and hold no angle bracket, which marks a placeholder.
+/// Where a reference-shaped token at `start..end` of `line` ends, or `None` where it is no
+/// candidate.
 ///
-/// The token runs to the next whitespace, less the punctuation that ends a sentence or a clause,
-/// `.`, `,`, `;`, `:`, `)`, `!` and `?`, and the markdown that closes an emphasis, a link's text or
-/// a quotation around it, `*`, `_`, `]`, `"` and `'`: a pointer written in prose is followed by
-/// either, and neither is part of a reference.
+/// A letter, a digit, `@`, `/`, `.` or a backtick before the token means that it is part of
+/// something longer, such as a URL. An angle bracket marks a placeholder. The punctuation of a
+/// sentence and the Markdown that closes an emphasis, a link's text or a quotation are cut off.
 fn token_end(line: &str, start: usize, end: usize) -> Option<usize> {
     let opens = |c: char| c.is_alphanumeric() || matches!(c, '@' | '/' | '.' | '`');
     if line[..start].chars().next_back().is_some_and(opens) {
         return None;
     }
-    // A reference holds no `]` and no apostrophe, so one ends the token where it closes a link's
-    // text, as in `[<reference>](<url>)`, or opens a possessive, whatever follows it.
+    // A reference holds neither. A `]` closes a link's text and an apostrophe opens a possessive.
     let end = line[start..end]
         .find([']', '\'', '’'])
         .map_or(end, |i| start + i);
@@ -374,24 +323,23 @@ fn token_end(line: &str, start: usize, end: usize) -> Option<usize> {
     (!token.contains(['<', '>'])).then_some(start + token.len())
 }
 
-/// The byte ranges of `line` that a quotation covers, `open` carrying a quotation the previous
-/// line of the paragraph left open, and left holding one this line leaves open.
+/// The byte ranges of `line` inside a quotation, which is text between `"` and `"` or between `“`
+/// and `”`, or a whole blockquote line.
 ///
-/// A quotation is text between `"` and `"`, or `“` and `”`, and a blockquote line, opening with
-/// `>`, is one entire. A mark inside a code span, as `code` answers by its offset in the line,
-/// opens or closes nothing. The caller ends an open quotation at the paragraph's end, so one left
-/// open cannot silence the rest of a file.
+/// `open` holds the mark that closes a quotation left open, from line to line. The caller clears it
+/// at the end of a paragraph, so that a mark nobody closed cannot silence the rest of the file. A
+/// mark at an offset for which `code` answers true opens and closes nothing.
 fn quoted(
     line: &str,
     open: &mut Option<char>,
     code: impl Fn(usize) -> bool,
     fenced: bool,
 ) -> Vec<(usize, usize)> {
-    // A fenced line opening with `>` is code, a prompt or an operator, and no blockquote.
+    // In a fence, `>` is a prompt or an operator.
     if !fenced && line.trim_start().starts_with('>') {
         return vec![(0, line.len())];
     }
-    // Most lines hold no quotation mark and inherit no quotation: nothing to walk.
+    // Most lines hold no quotation mark, and this runs on every line.
     if open.is_none() && !line.contains(['"', '“']) {
         return Vec::new();
     }
@@ -420,17 +368,15 @@ fn quoted(
     out
 }
 
-/// The lines of the headings markdown reads in a document and [`scan`] does not: each section
-/// the parser opened whose first line `HEADING` does not read. That is a setext heading, a
-/// line underlined with `=` or `-`; a heading that follows a list marker or a block-quote
-/// marker on its line; and a heading with no text.
+/// The lines of the headings that Markdown reads and [`HEADING`] does not: an underlined title, a
+/// heading inside a list item or a quotation, and one with no text. The check of the tree refuses
+/// them.
 ///
-/// Only a markdown parse holds sections, so a Rust file yields none.
+/// Only a Markdown parse holds sections, so a Rust file yields none.
 pub(crate) fn unread_headings(parsed: &Parsed) -> Vec<u32> {
     let mut lines: std::collections::HashMap<u32, &str> = std::collections::HashMap::new();
     for region in &parsed.prose {
-        // The piece after a final newline is past the region's last line, and `file_line`
-        // maps it onto that line, so the first text a line is given is its own.
+        // The empty piece after a final newline maps onto the last line, whose own text came first.
         for (i, line) in region.text.split('\n').enumerate() {
             lines.entry(region.file_line(i)).or_insert(line);
         }
@@ -444,20 +390,19 @@ pub(crate) fn unread_headings(parsed: &Parsed) -> Vec<u32> {
         .collect()
 }
 
-/// What one paragraph carries across its lines for the lints on text outside backticks.
+/// What the lints on text outside backticks carry from one line to the next.
 ///
-/// A paragraph is a run of lines between blank lines, a heading being one of its own, and it ends
-/// too where a fence opens or closes, at a list item, at a table row and at a commented-out line.
-/// In a Rust comment the same holds, since a doc comment's content is markdown, per
-/// `design@model@grammars-not-prefixes`, so a blank comment line ends a paragraph too.
+/// A paragraph ends at a blank line, a heading, the edge of a fence, a list item, a table row and a
+/// commented-out line, so that a quotation left open silences no more. The same holds in a Rust
+/// comment, whose text is Markdown.
 #[derive(Default)]
 struct Paragraph {
     /// A quotation a line left open, by the mark that closes it.
     quote: Option<char>,
     /// Whether a line of the paragraph holds a backticked reference to an issue entry.
     beside_issue: bool,
-    /// The reference-shaped tokens seen so far, by line, written out at the paragraph's end,
-    /// once whether it holds a reference to an issue entry is known.
+    /// The reference-shaped tokens seen so far, with their lines. They wait for the paragraph's
+    /// end, since a reference to an issue may come after them.
     tokens: Vec<(u32, String)>,
 }
 
@@ -475,10 +420,8 @@ impl Paragraph {
     }
 }
 
-/// The line of a frontmatter block that sets `name`, where the document opens with one.
-///
-/// Its value is the name a skill or an agent is defined by, not a mention of it, so the
-/// plain-word lint does not read it.
+/// The line of the opening metadata that sets `name`. Its value defines a skill or an agent, so the
+/// plain-word lint must not read it as a mention.
 fn frontmatter_name_line(parsed: &Parsed) -> Option<u32> {
     parsed.frontmatter.as_ref()?;
     let region = parsed.prose.first()?;
@@ -495,21 +438,22 @@ fn frontmatter_name_line(parsed: &Parsed) -> Option<u32> {
     None
 }
 
-/// Scan one parsed document.
+/// Reads one parsed document into observations, in the order of their lines.
 pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
     let fenced: std::collections::HashSet<u32> = parsed.fenced.iter().copied().collect();
     let inert: std::collections::HashSet<u32> = parsed.inert.iter().copied().collect();
     let name_line = frontmatter_name_line(parsed);
     let mut out = Vec::new();
-    // Recorded at the line the span opens on, which the per-line `push` below cannot name.
+    // Recorded at the line the span opens on.
     let mut wrapped = Vec::new();
-    // Recorded at a paragraph's end, which the per-line `push` below cannot reach.
+    // Recorded at the end of their paragraph.
     let mut tokens = Vec::new();
     for region in &parsed.prose {
         let mut line_start = 0usize;
-        // A code span the previous line left open. A blank line and a commented-out line
-        // each end it: a span does not cross a paragraph. A fence needs no reset: its own
-        // delimiter is a run of three backticks, which no single backtick inside it closes.
+        // A code span that the previous line left open. A blank line and a commented-out line end
+        // it. A fence of backticks needs no reset, since no single backtick inside it closes that
+        // run. A fence of `~~~` and an indented block open no run, so a span that wraps in them is
+        // recorded.
         let mut open: Option<OpenSpan> = None;
         let mut paragraph = Paragraph::default();
         let mut was_fenced = false;
@@ -517,16 +461,15 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
             let at = line_start;
             line_start += line.len() + 1;
             let n = region.file_line(i);
-            // Commented out. Parking a section by wrapping it in an HTML comment left its
-            // slug defined and its anchor pointing at text no reader sees.
+            // Commented out, so a slug here defines nothing.
             if inert.contains(&n) {
                 open = None;
                 paragraph.end(&mut tokens);
                 continue;
             }
-            // Markdown owns section boundaries. The spelling check narrows
-            // those headings to our supported syntax. Rust comments retain
-            // heading-shaped mentions for misplaced-slug diagnostics only.
+            // The parser decides where a section opens, and `HEADING` whether we accept its
+            // spelling. A Rust comment holds no section. A heading there only helps to report a
+            // misplaced slug.
             let heading = if region.structural {
                 parsed
                     .section_starting_at(n)
@@ -534,9 +477,6 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
             } else {
                 HEADING.captures(line).filter(|_| !fenced.contains(&n))
             };
-            // A paragraph also ends where a fence opens or closes, and at a list item or a table
-            // row, each a block a renderer shows apart, so a quotation left open in one does not
-            // silence the next.
             let fence_edge = fenced.contains(&n) != was_fenced;
             was_fenced = fenced.contains(&n);
             if line.trim().is_empty()
@@ -560,54 +500,26 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 paragraph.end(&mut tokens);
             }
             let mut push = |what| out.push(Located { line: n, what });
-            // Data, never a citation: a BARE rule number inside a code span is a value being
-            // displayed — a sort key, a parser input, a line of tool output.
-            //
-            // **A MARKER is never data, wherever it sits.** It is explicit intent, and
-            // applying this test to one made a backticked `CR:` marker erase its own claim:
-            // no quote owed, no number resolved, nothing linted, and the file absent from the
-            // bump work list. Backticking is reflexive here, so that shape reads as
-            // typography.
-            //
-            // Slugs and paths are backticked BY CONVENTION and are never tested either.
+            // A link in a code span shows the form of a link and points at nothing.
             let data = |m: regex::Match| region.in_code_span(at + m.start());
 
-            // A heading-shaped line inside a fence is an ILLUSTRATION. The generated index
-            // labels each citation by the last heading seen, so one in a fenced example
-            // relabelled every entry after it.
             if let Some(c) = &heading {
                 push(Observation::Heading {
                     level: c[1].len() as u8,
                     text: c[2].to_string(),
                 });
             }
-            // A FENCE suppresses slug definitions and markdown links, and nothing else. A
-            // definition site is a heading, and a fenced heading is an illustration, so a
-            // fenced slug neither defines nor is misplaced. A fenced link is the same case
-            // for the design README's index.
-            //
-            // It does NOT suppress references, in any form: a sketch names what it names on
-            // purpose, and an illustration writes a placeholder in angle brackets. It does not
-            // suppress rule numbers either — a fenced sketch in a design document comments
-            // its rules on purpose, and reading those as data lost 34 citations in thaum's tree.
+            // A fence holds illustrations, so a slug or a link in it counts for nothing. The
+            // references in it are read, per `design@model@grammars-not-prefixes`.
             let illustration = fenced.contains(&n);
             if !illustration {
-                // A slug DEFINES an entity, and an entity's home is a register home under
-                // an anchor. A source comment is not one, so a slug written there is
-                // recorded with its site and the table reports it as misplaced — while a
-                // REFERENCE from a source comment is ordinary and is scanned below.
+                // A slug in a Rust comment is recorded too, so that the entity table can report it.
                 let trimmed = line.trim_start();
-                // A line indented four spaces or more, or by a tab, opens no heading, as
-                // markdown reads it: `HEADING` takes at most three spaces, and a slug site
-                // taking more would define an entry on a line markdown shows as paragraph
-                // text. So on such a line every slug is a mention, per
-                // `design@model@headings-open-with-hash-marks`.
+                // Markdown reads an indented line of four spaces, or one that opens with a tab, as
+                // code or as the paragraph's text, so a slug on it is a mention.
                 let indent = &line[..line.len() - trimmed.len()];
                 let at_head = indent.len() <= 3 && indent.bytes().all(|b| b == b' ');
-                // The one span the heading or line-head form takes, by its range in the
-                // trimmed line, so every other slug-shaped span on the line is recorded as
-                // what it is: a second slug on a definition line is a mention, not a second
-                // definition. Dropped, it was neither defined nor misplaced.
+                // Held by its range, so that a second slug on the line is recorded as a mention.
                 let primary = SLUG_SITE
                     .captures(trimmed)
                     .filter(|c| at_head && (c.get(2).is_none() || heading.is_some()))
@@ -623,11 +535,9 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                     let span = c.get(0).unwrap();
                     let site = match &primary {
                         Some((range, site)) if *range == span.range() => *site,
-                        // A table row: any cell, so a slug in any column is reported.
                         _ if in_row => SlugSite::Cell,
-                        // Mid-line, a slug-shaped span is a pointer written in the
-                        // definition form. Four such pointers in thaum's tree were checked
-                        // by nothing.
+                        // A pointer written in the form of a definition, which the entity table
+                        // reports.
                         _ => SlugSite::Inline,
                     };
                     push(Observation::SlugDef {
@@ -636,10 +546,9 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                     });
                 }
             }
-            // **A span that crosses one line break is recorded joined, when it is a pointer.**
-            // Read line by line neither half is a closed span, so no pattern below sees it.
-            // This only observes: every pattern below reads the line as written, so a wrong
-            // reading of the backtick runs can add a finding and never remove one.
+            // A pointer that crosses one line break is recorded joined. Neither half is a closed
+            // span, so no pattern below sees it. The patterns still read the line as written, so a
+            // misread run of backticks cannot hide a finding from them.
             if line.trim().is_empty() {
                 open = None;
             } else {
@@ -653,8 +562,7 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                     } else if let Some(name) =
                         joined_name(&o.head, &line[..close]).filter(|_| !o.crossed && !o.quoted)
                     {
-                        // A name wrapped at one of its hyphens is the name the bare-name lint
-                        // reads; read line by line, neither half is a closed span.
+                        // The same for a name broken at one of its hyphens.
                         wrapped.push(Located {
                             line: o.line,
                             what: Observation::BareName(name),
@@ -673,10 +581,6 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                     None => None,
                 };
             }
-            // A markdown link is a pointer a renderer follows, recorded as written. A fenced
-            // link is an illustration, like a fenced slug, and one inside a code span is
-            // typography showing the shape: the design README naming check reads links, and
-            // an example must neither discharge a real obligation nor owe a real target.
             for c in MD_LINK.captures_iter(line) {
                 if illustration || data(c.get(0).unwrap()) {
                     continue;
@@ -693,8 +597,7 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
             for c in AT_SPAN.captures_iter(line) {
                 push(Observation::Span(c[1].to_string()));
             }
-            // The two classes are disjoint on `@`, so a span is one or the other and never
-            // both.
+            // `PATH_SHAPED` takes no `@`, so no span is recorded here a second time.
             for c in PATH_SHAPED.captures_iter(line) {
                 if !path_shaped(&c[2], c.get(3).map(|m| m.as_str())) {
                     continue;
@@ -710,13 +613,12 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
     out
 }
 
-/// The observations of one line that the lints on ids read: a backticked bare id, a
-/// reference-shaped token and a plain word, each outside every quotation, the last two outside
-/// every backtick span too.
+/// Records what the lints on ids read on one line and returns the line's quotations. Bare names and
+/// plain words go to `push`. Reference-shaped tokens go to `paragraph`.
 ///
-/// Inside a fence the parser marks no code span, so a backtick pair on the line is read as one,
-/// which is how a fenced sketch writes a reference. A quotation is someone else's words, which
-/// its writer may not respell, so nothing in one is recorded.
+/// A quotation is someone else's words, which the writer may not respell, so none of these is
+/// recorded in it. Inside a fence the parser marks no code span, so each pair of backticks on the
+/// line is read as one.
 #[allow(clippy::too_many_arguments)]
 fn outside_backticks(
     region: &crate::source::Prose,
@@ -736,9 +638,8 @@ fn outside_backticks(
     } else {
         Vec::new()
     };
-    // Text a renderer hides or shows as an address: an HTML comment inside a line, which the
-    // parser marks inert only where it fills its lines, and a URL, whose path and query may hold
-    // an id with no slash beside it.
+    // The parser marks an HTML comment inert only where it fills its lines, so one inside a line is
+    // found here. The path and the query of a URL may hold an id.
     let hidden: Vec<(usize, usize)> = if line.contains("<!--") || line.contains("://") {
         HIDDEN
             .find_iter(line)
@@ -757,8 +658,7 @@ fn outside_backticks(
     };
     let quotes = quoted(line, &mut paragraph.quote, code, fenced);
     let quoted = |j: usize| quotes.iter().any(|&(a, b)| a <= j && j < b);
-    // The patterns below run over every line of the walk, so a line that cannot hold their
-    // shape is passed over before any of them runs.
+    // These patterns run over every line of the walk, so a cheap test comes before each costly one.
     let issue = format!("`{ISSUE_REGISTER}@");
     if line.contains(&issue)
         && AT_SPAN
@@ -768,8 +668,8 @@ fn outside_backticks(
         paragraph.beside_issue = true;
     }
     for c in BARE_NAME.captures_iter(line) {
-        // Outside a fence the parser decides which backticks pair: a stray one before a word
-        // would otherwise pair with the closing backtick of the span before it.
+        // Outside a fence the parser says which backticks pair. The pattern alone would pair the
+        // closing one of a span with a stray one after it.
         let start = c.get(1).unwrap().start();
         if !quoted(start) && (fenced || region.in_code_span(at + start)) {
             push(Observation::BareName(c[1].to_string()));
@@ -790,8 +690,8 @@ fn outside_backticks(
                 .push(locate(line[m.start()..end].to_string()));
         }
     }
-    // A defined id has two segments, per `design@model@two-segment-ids`, so a line with no hyphen
-    // holds none as a word.
+    // A defined id has two segments or more, per `design@model@two-segment-ids`, so a line with no
+    // hyphen holds none.
     if name_line || !line.contains('-') {
         return quotes;
     }
@@ -803,8 +703,5 @@ fn outside_backticks(
     quotes
 }
 
-// The tests are a file of their own, a child module, which keeps every item's reach, so that
-// this module and its tests each read whole in one pass, per
-// `design@methodology@module-split-guidelines`.
 #[cfg(test)]
 mod tests;
