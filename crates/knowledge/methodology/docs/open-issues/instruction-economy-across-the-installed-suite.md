@@ -9,23 +9,14 @@ again across turns and handoffs. Shortening a sentence can obscure a
 condition. Check whether the same knowledge could reach fewer readers
 without becoming harder to discover. Measure the work readers would
 then have to do to find it. See `design@knowledge@value-of-guidance`.
-Compare role-specific startup with
-`issue@methodology@startup-instructions-by-role`.
 
-A prior session observed a literal import in Codex and a primer larger
-than the default instruction budget. Recheck current versions and
-truncation order with a project's full edition. Earlier proposals for
-the installed suite follow for comparison.
+`grounding@methodology@handbook-file-reads` has what reading the methods costs in tokens, for the text of 21 December 2026, and
+where Claude Code and Codex cut a long file. It leaves out the introduction, the references, the briefs and the rest of a task.
 
-## Supplement
+AGENTS.md is read by every session and every agent, project additions included. Codex stops reading it at 32 KiB by default, and ours had 30,171
+bytes on 25 December 2026. Which parts an agent needs is
+`issue@methodology@startup-instructions-by-role`. When comparing ways to deliver the introduction, test the complete generated file with
+the project's own instructions in each harness. Keep an explicit read where shortening would sacrifice necessary context.
 
-Count the primer, project body, skill descriptions, supporting files, dispatched briefs
-and project additions on the same path. Compare the cost of separate skill descriptions
-and activations with an assembled extension. Check that the additional triggers still
-read naturally. A definition of reviewer independence once at dispatch could replace
-repeated wording only where it still reaches both first reviews and re-checks.
-
-Compare an explicit read with a short introduction plus task-specific reads and with
-inlining the condensed primer during root assembly. Test the complete generated document,
-including the project's own instructions, against each harness's measured limit and
-truncation order. Keep explicit reads where shortening would sacrifice necessary context.
+A definition of reviewer independence, given once at dispatch, could replace repeated wording, if it still
+reaches both first reviews and re-checks.
