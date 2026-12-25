@@ -212,8 +212,7 @@ pub struct Entry {
 /// `design@model@git-supplies-the-walk`.
 ///
 /// The kind of a tracked entry comes from the index, which knows a symlink even where the checkout
-/// could not create one. An unmerged path is listed once for each version of it that the index
-/// holds.
+/// could not create one.
 ///
 /// # Errors
 ///
@@ -242,6 +241,9 @@ pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
         });
     }
     out.sort_by(|a, b| a.rel.cmp(&b.rel));
+    // The index holds up to three versions of a path in conflict. Listed for each, a file would be
+    // read as several that define the same things.
+    out.dedup_by(|a, b| a.rel == b.rel);
     Ok((out, others))
 }
 

@@ -79,6 +79,9 @@ Versions with no category and no class: 0.1.0.
 - Migration, patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
   The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
   under it only their line. A script that reads a path on every line has to remember the last one.
+- New features, patch: `check`, `generate` and the lookups read a file in conflict once. During a merge or a rebase it
+  was read two or three times until you staged it. A file you had already repaired was then reported as defining its
+  entries several times, and `generate` refused to run.
 
 ## 0.13.0
 

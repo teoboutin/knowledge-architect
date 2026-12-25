@@ -82,6 +82,9 @@
 - minor: `klarch show` also lists the places that cite the entry in files `check` does not read, such as a CI
   workflow, a `Cargo.toml` or a script. They come last, under `In files whose citations no check resolves:`. Look at them
   when you change or rename the entry, since no finding will.
+- patch: `check`, `generate` and the lookups read a file in conflict once. During a merge or a rebase it
+  was read two or three times until you staged it. A file you had already repaired was then reported as defining its
+  entries several times, and `generate` refused to run.
 
 ### Workflow
 
