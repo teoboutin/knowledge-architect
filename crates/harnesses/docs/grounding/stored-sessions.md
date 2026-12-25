@@ -126,7 +126,13 @@ one of these marks from elsewhere produces the same text. Several of our session
 ### Codex cuts the middle
 
 A shortened result holds `Warning: truncated output (original token count: <N>)` and, where the text was removed, a mark such as `…<N> tokens truncated…`. In versions 0.177.4 to
-0.179.0 this was the case for 6,545 of 21,137 results. The median original had 1,581 tokens. A separate `CommandExecution` record can hold more of the same output.
+0.179.0 this was the case for 6,545 of 21,137 results. The median original had 1,581 tokens.
+
+The result is a list of texts. The first gives the running time, and the warning opens a later one. In about 120 of the results it stood further inside. In the ones
+we read, a script had printed a shortened result as JSON, or a file that quotes one.
+
+A `CommandExecution` record before the result can hold the whole. Of the 6,426 results that open with the warning in one of their texts, 1,630 were history that an agent inherited. These carry no such
+record. Of the other 4,796, 4,437 had a record of the original size, taking four bytes for a token. 312 had none. The longest records held exactly 65,536 bytes, so longer output seems to be cut there without a mark.
 
 Codex encrypts what one agent writes to another. A reader sees the answer and not the assignment.
 

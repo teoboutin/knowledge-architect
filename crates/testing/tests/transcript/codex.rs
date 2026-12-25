@@ -447,3 +447,58 @@ fn a_codex_agent_opens_by_name() {
         "{out}"
     );
 }
+
+/// A result that Codex shortened is counted in every header, so that a search that finds nothing
+/// does not pass for a complete one. The piece that opens with the warning comes after one with the
+/// running time, as in the real files. A script can print a shortened result as JSON, which is only
+/// possibly a cut. The owner and the agent can quote the warning, and that is none. Other output can
+/// come before the warning, and then the few lines that `show` prints without `--full` lack it.
+#[test]
+fn a_result_that_codex_shortened_is_counted() {
+    let (project, home) = mixed("codex-cuts");
+    let path = home.join("sessions/2026/12/17/rollout-parent.jsonl");
+    let mut text = std::fs::read_to_string(&path).unwrap();
+    text.push_str(
+        r#"{"ordinal":10,"type":"response_item","payload":{"type":"custom_tool_call","call_id":"long","name":"exec","input":"print a lot"}}
+{"ordinal":11,"type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"long","output":[{"type":"input_text","text":"Script completed\nWall time 0.1 seconds\nOutput:\n"},{"type":"input_text","text":"Warning: truncated output (original token count: 4822)\nTotal output lines: 285\n\nhead…4172 tokens truncated…tail"}]}}
+{"ordinal":12,"type":"response_item","payload":{"type":"custom_tool_call","call_id":"json","name":"exec","input":"print the result"}}
+{"ordinal":13,"type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"json","output":[{"type":"input_text","text":"{\"exit_code\":0,\"output\":\"Warning: truncated output (original token count: 310)\\nTotal output lines: 15\"}"}]}}
+{"ordinal":14,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","id":"w","content":[{"type":"text","text":"Warning: truncated output (original token count: 5)\nWhat is this?"}]}}}
+{"ordinal":15,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"AgentMessage","id":"x","content":[{"type":"Text","text":"Warning: truncated output (original token count: 5)\nmeans a cut."}]}}}
+"#,
+    );
+    text.push_str(&format!(
+        r#"{{"ordinal":16,"type":"response_item","payload":{{"type":"custom_tool_call","call_id":"late","name":"exec","input":"print more"}}}}
+{{"ordinal":17,"type":"response_item","payload":{{"type":"custom_tool_call_output","call_id":"late","output":[{{"type":"input_text","text":"{}"}},{{"type":"input_text","text":"Warning: truncated output (original token count: 977)\nhead"}}]}}}}
+"#,
+        r"line\n".repeat(50)
+    ));
+    std::fs::write(&path, text).unwrap();
+    let run = |args: &[&str], code| query(&project, &home, args, code);
+    let survey = "# cut by the harness, or possibly: 3 texts in 1 sessions; `show` marks each";
+    for args in [&["list"][..], &["search", "words"]] {
+        let out = run(args, 0);
+        assert!(out.contains(survey), "{out}");
+    }
+    let out = run(&["show", CODEX], 0);
+    assert!(
+        out.contains("0 of the texts below, each marked, and 3 not shown"),
+        "{out}"
+    );
+    let out = run(&["show", CODEX, "--tools"], 0);
+    assert!(
+        out.contains("3 of the texts below, each marked, and 0 not shown"),
+        "{out}"
+    );
+    // The first shows its warning, and so does the last with `--full`.
+    let late = "(cut by the harness: the original had 977 tokens)";
+    assert_eq!(out.matches("(possibly cut by").count(), 1, "{out}");
+    assert_eq!(out.matches("(cut by").count(), 1, "{out}");
+    assert!(out.contains(late), "{out}");
+    let out = run(&["show", CODEX, "--tools", "--full"], 0);
+    assert!(!out.contains("(cut by"), "{out}");
+    let out = run(&["show", CODEX, "--tools", "--json"], 0);
+    let cut = r#""header":"cut","original_tokens":"4822"}"#;
+    assert_eq!(out.matches(cut).count(), 1, "{out}");
+    assert_eq!(out.matches(r#""header":"possible-cut""#).count(), 1);
+}

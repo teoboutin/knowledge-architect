@@ -618,7 +618,8 @@ versions.** The command goes on when it meets something it does not know. The he
 
 **A text the harness cut** carries a note in `show`, with the size of the original or the number of characters left out,
 and the file that holds the whole if the harness named one. The command never opens that file. A note that says "possibly" means that the text might only quote the mark of a cut. The header counts the cuts that are not
-shown. Results shortened by Codex say so in their own text and are not counted.
+shown. A result that Codex shortened is counted too. It holds Codex's own warning, and carries a note only when the lines printed do not reach the warning. The whole output is often in the
+`tool command` entry before it, which `--tools --full` prints.
 
 **`show --redact` replaces private data of the machine** in everything it prints, errors included.
 Read the result before you publish it. It is a help and no guarantee.
