@@ -163,15 +163,10 @@ fn a_path_is_spelled_as_the_transcript_writes_it() {
 }
 
 /// A machine with nothing set, on Windows or not.
-fn machine(windows: bool) -> Machine {
-    Machine {
+fn machine(windows: bool) -> Environment {
+    Environment {
         windows,
-        home: None,
-        userprofile: None,
-        user: None,
-        username: None,
-        xdg_config_home: None,
-        appdata: None,
+        ..Environment::default()
     }
 }
 

@@ -6,6 +6,7 @@
 //! `design@xtask@a-local-task-is-the-maintenance-tool-s`. Claude Code's lines are labelled by the
 //! reader's own files, which main.rs includes.
 
+use crate::environment::Environment;
 use crate::kinds::{count_last_file, KindRows};
 use crate::reader::claude::{project_files, transcript_dir, Children, Corpus};
 use crate::reader::thin;
@@ -15,8 +16,9 @@ use std::process::ExitCode;
 /// Prints a row for each place and kind, for Claude Code under a header. Exits 1 if it finds no
 /// line and 2 if the transcripts cannot be read.
 pub fn run(json: bool, codex: bool) -> ExitCode {
+    let environment = Environment::of_the_process();
     if codex {
-        let result = codex::home()
+        let result = codex::home(&environment)
             .ok_or_else(|| "cannot determine Codex home".to_string())
             .and_then(|home| codex_kinds(&home));
         return match result {
@@ -44,7 +46,7 @@ pub fn run(json: bool, codex: bool) -> ExitCode {
         }
         corpus.release_last_lines();
     };
-    let read = transcript_dir().and_then(|dir| {
+    let read = transcript_dir(&environment).and_then(|dir| {
         let found = project_files(&dir, None)?;
         let mut corpus = Corpus::read_each(&dir, &found.files, Children::All, &mut finish);
         corpus.note_left_out(found);

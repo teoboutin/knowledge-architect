@@ -1,14 +1,14 @@
 //! Finds and reads the session files of Codex. The maintenance tool uses it too, so that both see
 //! the same files.
+use crate::environment::{set, Environment};
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
-pub(crate) fn home() -> Option<PathBuf> {
-    std::env::var_os("CODEX_HOME")
-        .filter(|p| !p.is_empty())
+pub(crate) fn home(environment: &Environment) -> Option<PathBuf> {
+    set(&environment.codex_home)
         .map(PathBuf::from)
-        .or_else(|| std::env::home_dir().map(|p| p.join(".codex")))
+        .or_else(|| environment.home_dir.as_ref().map(|p| p.join(".codex")))
 }
 
 /// The session files, sorted. `None` if there is no store, which is no failure. Links are not

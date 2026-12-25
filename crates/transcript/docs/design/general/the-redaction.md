@@ -150,7 +150,8 @@ same failure appeared on Windows in December 2026, and its exact cause was not e
 
 ### A place that prints forgets to redact
 
-Each place in `show` that prints calls the redaction itself. A test puts the home directory
+What `show` prints goes through one type in `path@transcript@src/render.rs`, which redacts it. Text added to the output past its
+methods would not be redacted. A test puts the home directory
 everywhere it can appear and looks for it in the whole output. Errors are redacted too, because a caller may save both streams.
 
 ### A citation looks like an address

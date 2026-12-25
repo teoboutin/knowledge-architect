@@ -2,13 +2,15 @@
 //! `design@transcript@show-redacts-private-data` for what it promises and
 //! `design@transcript@what-makes-a-replacement-miss` before changing a pattern or the order.
 //!
-//! `crate::command` applies it to each string `show` prints. [`Redaction::from_env`] reads the
+//! `crate::render` applies it to each string `show` prints. [`Redaction::from_env`] reads the
 //! machine. Everything else works on the values it is given, so that a test can supply them.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
+
+use crate::environment::{set, Environment};
 
 /// What is replaced, named as the closing line counts it.
 ///
@@ -88,36 +90,17 @@ pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
     Ok(config)
 }
 
-/// A value of the environment, an empty one read as unset.
-fn set(value: Option<OsString>) -> Option<OsString> {
-    value.filter(|v| !v.is_empty())
-}
-
-/// What [`Redaction::from_env`] reads, as the environment holds it. The functions below choose from
-/// it, so that a test can try each system.
-struct Machine {
-    windows: bool,
-    home: Option<OsString>,
-    userprofile: Option<OsString>,
-    user: Option<OsString>,
-    username: Option<OsString>,
-    xdg_config_home: Option<OsString>,
-    appdata: Option<OsString>,
-}
-
 /// The home directory. On Windows `USERPROFILE` stands in where `HOME` is unset or empty.
-fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
-    if let Some(home) = set(machine.home.clone()) {
+fn home_dir(machine: &Environment) -> Result<PathBuf, String> {
+    if let Some(home) = set(&machine.home) {
         return Ok(PathBuf::from(home));
     }
     if machine.windows {
-        set(machine.userprofile.clone())
-            .map(PathBuf::from)
-            .ok_or_else(|| {
-                "--redact: neither HOME nor USERPROFILE is set, so the home directory cannot be \
-                 redacted"
-                    .to_string()
-            })
+        set(&machine.userprofile).map(PathBuf::from).ok_or_else(|| {
+            "--redact: neither HOME nor USERPROFILE is set, so the home directory cannot be \
+             redacted"
+                .to_string()
+        })
     } else {
         Err("--redact: HOME is not set, so the home directory cannot be redacted".to_string())
     }
@@ -126,15 +109,13 @@ fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
 /// Where `redact.toml` is. A relative `XDG_CONFIG_HOME` is ignored, as
 /// `grounding@transcript@configuration-root` asks. Read from the working directory, it would let a
 /// project supply the file.
-fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
+fn config_path(machine: &Environment, home: &Path) -> Result<PathBuf, String> {
     let base = if machine.windows {
-        set(machine.appdata.clone())
-            .map(PathBuf::from)
-            .ok_or_else(|| {
-                "--redact: APPDATA is not set, so redact.toml cannot be found".to_string()
-            })?
+        set(&machine.appdata).map(PathBuf::from).ok_or_else(|| {
+            "--redact: APPDATA is not set, so redact.toml cannot be found".to_string()
+        })?
     } else {
-        set(machine.xdg_config_home.clone())
+        set(&machine.xdg_config_home)
             .map(PathBuf::from)
             .filter(|base| base.is_absolute())
             .unwrap_or_else(|| home.join(".config"))
@@ -143,11 +124,11 @@ fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
 }
 
 /// The local user name, or the last part of the home directory where no variable gives one.
-fn user_name(machine: &Machine, home: &Path) -> Option<String> {
-    set(machine.user.clone())
+fn user_name(machine: &Environment, home: &Path) -> Option<String> {
+    set(&machine.user)
         .or_else(|| {
             if machine.windows {
-                set(machine.username.clone())
+                set(&machine.username)
             } else {
                 None
             }
@@ -183,8 +164,8 @@ fn spellings(written: &Path, canonical: Option<&Path>) -> Vec<String> {
 /// The names by which a transcript can know a checkout. Git can report it under the resolved
 /// temporary directory while the harness used the other name. Derive names from known directories
 /// alone. Recorded text must not decide which path we follow.
-fn checkout_spellings(roots: &[PathBuf]) -> Vec<String> {
-    let prefixes = std::env::var_os("TMPDIR").map(PathBuf::from).into_iter();
+fn checkout_spellings(roots: &[PathBuf], tmpdir: Option<&OsString>) -> Vec<String> {
+    let prefixes = tmpdir.map(PathBuf::from).into_iter();
     // Windows chooses its temporary directory itself. The spelling can differ from Git's and from
     // the resolved one.
     #[cfg(windows)]
@@ -393,19 +374,9 @@ impl Redaction {
     /// Read the home directory, the user name, the hostname and `redact.toml`. `Err` where the home
     /// or the file cannot be known, since the run would print what the user meant to hide. A
     /// missing file is no error.
-    pub(crate) fn from_env(roots: &[PathBuf]) -> Result<Redaction, String> {
-        let var = std::env::var_os;
-        let machine = Machine {
-            windows: cfg!(windows),
-            home: var("HOME"),
-            userprofile: var("USERPROFILE"),
-            user: var("USER"),
-            username: var("USERNAME"),
-            xdg_config_home: var("XDG_CONFIG_HOME"),
-            appdata: var("APPDATA"),
-        };
-        let home = home_dir(&machine)?;
-        let path = config_path(&machine, &home)?;
+    pub(crate) fn from_env(roots: &[PathBuf], machine: &Environment) -> Result<Redaction, String> {
+        let home = home_dir(machine)?;
+        let path = config_path(machine, &home)?;
         let config = match std::fs::read_to_string(&path) {
             Ok(text) => parse_config(&text)?,
             Err(e)
@@ -418,11 +389,11 @@ impl Redaction {
             // Nothing can be redacted yet, so name neither the path nor the reason.
             Err(_) => return Err("--redact: cannot read redact.toml".into()),
         };
-        let user = user_name(&machine, &home);
+        let user = user_name(machine, &home);
         // The standard library cannot read the hostname, and our crates hold no `unsafe` code to
         // ask the system.
         let hostname = gethostname::gethostname().to_string_lossy().into_owned();
-        let root_spellings = checkout_spellings(roots);
+        let root_spellings = checkout_spellings(roots, set(&machine.tmpdir));
         let home_spellings = spellings(&home, home.canonicalize().ok().as_deref());
         Ok(Redaction::new(
             &root_spellings,

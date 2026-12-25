@@ -138,12 +138,13 @@ fn extract(corpus: &mut Corpus) -> Vec<Session> {
 
 impl History {
     pub(super) fn read(
+        environment: &Environment,
         root: &Path,
         all: bool,
         children: Children<'_>,
         keep: &Keep<'_>,
     ) -> Result<Self, String> {
-        Self::read_files(root, all, children, keep, None)
+        Self::read_files(environment, root, all, children, keep, None)
     }
 
     /// The history with the session that `name` means, or with the reason why it means none. Only
@@ -151,6 +152,7 @@ impl History {
     /// `forked_from` and `continued_by` can be wrong, since the files that decide it may not have
     /// been read. Nobody prints them from here.
     pub(super) fn find(
+        environment: &Environment,
         root: &Path,
         all: bool,
         children: Children<'_>,
@@ -159,20 +161,22 @@ impl History {
         let names = [name];
         let keep = Keep::Sessions(&names);
         if let Some(start) = id_start(name) {
-            if let Ok(few) = Self::read_files(root, all, children, &keep, Some(start)) {
+            if let Ok(few) = Self::read_files(environment, root, all, children, &keep, Some(start))
+            {
                 if let Ok(chosen) = resolve(&few.sessions, name) {
                     return Ok((few, Ok(chosen)));
                 }
             }
         }
         // A refusal reports on every file, since the session can be in one that failed.
-        let index = Self::read(root, all, children, &keep)?;
+        let index = Self::read(environment, root, all, children, &keep)?;
         let chosen = resolve(&index.sessions, name);
         Ok((index, chosen))
     }
 
     /// Read every file, or, given the start of an id, those that could hold such a session.
     fn read_files(
+        environment: &Environment,
         root: &Path,
         all: bool,
         children: Children<'_>,
@@ -189,7 +193,7 @@ impl History {
         let roots = (!all).then(|| project_roots(root)).transpose()?;
         let pattern = start.map(|s| regex::bytes::Regex::new(&regex::escape(s)).expect("plain"));
         let candidate = |path: &Path| pattern.as_ref().is_none_or(|p| mentions(path, p));
-        let claude = transcript_dir().and_then(|dir| {
+        let claude = transcript_dir(environment).and_then(|dir| {
             read_index(&dir, roots.as_deref(), surveyed, candidate, |c| {
                 keep.claude(c)
             })
@@ -197,7 +201,7 @@ impl History {
         let mut discovery = Inventory::default();
         let mut threads = BTreeMap::new();
         let mut codex_store = false;
-        if let Some(home) = codex::store::home() {
+        if let Some(home) = codex::store::home(environment) {
             match codex::store::files(&home) {
                 Ok(None) => {}
                 Ok(Some(mut paths)) => {
@@ -256,7 +260,7 @@ impl History {
             Ok(c) => Some(c),
             Err(error) if !codex_store => return Err(error),
             Err(_)
-                if crate::reader::claude::config_dir().is_ok_and(|d| {
+                if crate::reader::claude::config_dir(environment).is_ok_and(|d| {
                     d.join("projects")
                         .symlink_metadata()
                         .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
@@ -405,6 +409,7 @@ fn qualify(sessions: &mut [Session]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::{json, Value};
 
     fn stored(dir: &Path) -> Vec<PathBuf> {
         ["one", "two"]

@@ -554,8 +554,11 @@ fn check_mode(args: &CheckArgs) -> CheckMode {
 }
 
 fn read_transcripts(project: &Project, args: TranscriptArgs) -> Result<ExitCode, String> {
+    use knowledge_architect_transcript::{render, transcript, Environment};
+    let form = args.verb.form();
     let verb = with_branch_worktrees(project.root(), args.verb.into())?;
-    knowledge_architect_transcript::transcript(project, &verb)
+    transcript(project, &verb, &Environment::of_the_process())
+        .map(|answer| render::print(answer, form))
 }
 
 /// Supply the path of a branch's feature worktree. A failed lookup ends the command, because it could

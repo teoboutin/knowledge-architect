@@ -188,7 +188,7 @@ read it themselves.
 The owner asked that commands return data, so that a check can be a pure function and another frontend could show the
 same result. A function that prints as it goes can only be tested by reading its text.
 
-The commands of the checker, of `query` and of the worktree pool do it. They return what they found, wrote and refused, and a module `render`
+The commands of the checker, of `query`, of the worktree pool and of `transcript` do it. They return what they found, wrote and refused, and a module `render`
 in the same crate prints that and chooses the exit code. In the checker and in `query` an `Err` means that nothing was done. Keep the order of the
 reported changes when you separate the two, since a writer can stop part way.
 
@@ -197,6 +197,16 @@ each reference, so its options are arguments of the lookup. A command that can f
 say returns the two side by side. `take` returns its warnings also when it fails, since one of them can be the reason.
 `prune` and `release` do not do this yet for what they had already removed or freed when they fail part way, per
 `issue@worktree-pool@a-prune-that-fails-part-way-hides-what-it-removed`.
+
+What a command reads of the environment can be an argument too. Variables are shared by all tests of a process, so a test that
+sets one would disturb the others. `transcript` takes an `Environment`, which the program fills from its own variables. Under
+`show --redact` its answer still holds the private data, and the renderer replaces it, since the closing line counts what was replaced in the
+lines that were printed.
+
+Other crates can read only little of the answer of `transcript`: whether something was found, and the text or the JSON that the renderer makes
+of it. A test that compares what was found has to live in that crate. The worktree pool exports the types of its results. Those of
+`transcript` stay inside because nobody outside needs them yet. A frontend that wants them has to export them first, and then
+redact what it shows under `--redact` itself.
 
 If nobody receives the output of `worktree take` or `worktree feature`, the renderer undoes the command. The caller could
 not, since it never learned the take id or the path.
@@ -220,7 +230,7 @@ Render." These are Rust types, and "every one of these concepts is testable on i
 
 ### The other commands still print as they work `tag:implementation-gap`
 
-`transcript`, `history` and project creation do.
+`history` and project creation do.
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` describes what is in the way.
 
 - `relies-on` `design@cli@exit-code-ladder`
@@ -274,7 +284,7 @@ only renderers will need it.
 ### It includes the source files
 
 `cargo x transcript-kinds` lists the kinds of lines a harness writes. It has to read and label them exactly as
-`klarch transcript` does. It includes three source files of the reader with `#[path]`. Exporting them would offer a maintenance task
+`klarch transcript` does. It includes source files of the transcript crate with `#[path]`. Exporting them would offer a maintenance task
 in a library that exists for the commands.
 
 ### What that costs
