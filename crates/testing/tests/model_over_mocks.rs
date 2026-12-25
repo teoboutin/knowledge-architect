@@ -587,7 +587,7 @@ mod unsound {
                     dir: p("docs/open-issues"),
                 },
             ),
-            // The layout of docs/work/. A document may hold any markdown file, so a-slice-file.md
+            // The layout of docs/work/. A document may hold any markdown file, so deliberation.md
             // of a-defective-plan is no finding, and any file at all under its material/. Documents
             // may also be named like the location `agent-config` and the component `the-widget`,
             // per `design@model@anchor-names-unique`.
