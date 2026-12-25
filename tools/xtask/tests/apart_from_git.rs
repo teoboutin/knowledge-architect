@@ -1,15 +1,15 @@
-//! Tests of this workspace start apart from the Git repository and settings of whoever runs them, per
+//! Our tests must start without the Git repository and settings of whoever runs them, per
 //! `design@knowledge-architect@tests-apart-from-the-callers-git`.
 #![cfg(unix)]
 
 use std::path::Path;
 use std::process::Command;
 
-// This target links no library of its package, so it reads the variable itself, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// This package has no library that would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-/// Without the runner of the Cargo configuration, `git rebase -x 'cargo test'` in a linked worktree
+/// Without the runner in the Cargo configuration, `git rebase -x 'cargo test'` in a linked worktree
 /// writes fixtures into the index and the configuration of the repository being rebased.
 #[test]
 fn cargo_starts_a_test_through_the_script() {
@@ -21,8 +21,8 @@ fn cargo_starts_a_test_through_the_script() {
     assert!(std::env::var_os("GIT_DIR").is_none());
 }
 
-/// A test loses the variables with which a hook names its repository. A program loses none, since
-/// `cargo klarch check --staged` in a hook reads the index of the commit being made.
+/// A program has to keep the variables, since `cargo klarch check --staged` in a hook reads the
+/// index of the commit being made.
 #[test]
 fn a_test_loses_the_callers_repository_and_a_program_keeps_it() {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.cargo/run-apart-from-git.sh");

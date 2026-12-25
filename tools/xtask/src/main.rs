@@ -1,23 +1,20 @@
-//! Workflow automation for this repository. One subcommand per workflow.
+//! The maintenance commands of this repository, `cargo x <command>`. The package is never
+//! published.
 //!
-//! Use the gates library's say and complain for output. Bare printing can panic
-//! on a closed pipe. The fake Cargo child has its own output contract.
-//!
-//! Internal: a binary of knowledge-architect's own repository, never published and not intended
-//! for use outside that repository, so it changes with no changelog, per
-//! `design@knowledge-architect@this-repository-s-consumer-interface`.
-//!
-//! What each subcommand does and how to invoke it is `path@xtask@README.md`. Which commands belong here
-//! is `design@xtask@a-local-task-is-the-maintenance-tool-s`. A new one is a module and a variant below.
+//! A new command is a module, a variant below and a line in `path@xtask@README.md`. Which commands
+//! belong here is `design@xtask@a-local-task-is-the-maintenance-tool-s`. Print with `say` and
+//! `complain` of the gates library. `println!` panics when the reader of a pipe has gone.
 
 mod gates;
 mod mutate;
 mod transcript_kinds;
 
-// The transcript reader's own files, so `transcript-kinds` reads and labels as every verb does, per
-// `design@knowledge-architect@internals-included-not-exported`. `kinds.rs` names the reader as `crate::reader`, and
-// the reader names the inventory as `crate::inventory`, so the three sit at this crate's root. Each
-// serves part of its file here, so each allows dead code.
+// The transcript reader's own files, so that `transcript-kinds` reads and labels as
+// `klarch transcript` does. See `design@knowledge-architect@internals-included-not-exported`.
+//
+// They name each other as `crate::reader` and `crate::inventory`, so they have to be declared at
+// this root under these names. A module of that crate that they begin to use has to be added here.
+// Each holds code that this command does not use.
 #[path = "../../../crates/transcript/src/inventory.rs"]
 #[allow(dead_code)]
 mod inventory;
@@ -32,13 +29,12 @@ use clap::{Parser, Subcommand};
 use knowledge_architect_gates::GatesArgs;
 use std::process::ExitCode;
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration sees it unset, and still compiles.
+// Ties this program to its checkout, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-/// The checker's manifest, which marks the project's root. Spelled again here because the constant of
-/// `knowledge-architect` would link the whole program into this one.
+/// The checker's manifest, which marks the project's root. Taking the constant of
+/// `knowledge-architect` would link that whole program into this one. A test compares them.
 const MANIFEST_NAME: &str = "knowledge-architect.toml";
 
 #[derive(Parser)]
@@ -86,9 +82,8 @@ mod tests {
         assert_eq!(MANIFEST_NAME, knowledge_architect::MANIFEST_NAME);
     }
 
-    // clap's own consistency check over the whole derive: conflicting flags, broken
-    // defaults. It is what catches a malformed argument declaration at test time
-    // rather than at first invocation.
+    // clap reports a mistake in these declarations, such as conflicting flags, only when a command
+    // is parsed.
     #[test]
     fn cli_declaration_is_consistent() {
         use clap::CommandFactory;

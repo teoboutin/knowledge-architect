@@ -1,16 +1,15 @@
-//! End-to-end runs of the built `xtask` binary's `mutate` subcommand over a scratch project: the
-//! subcommand reaches the library's two modes. What the modes do is tested in the library's own
-//! suite, `path@mutate@tests/modes.rs`.
+//! Runs `mutate` of the built `xtask` over a scratch project, to see that the command reaches the
+//! library. What the library does is tested in `path@mutate@tests/modes.rs`.
 
-// This target links no library of its package, so it reads the variable itself, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// This package has no library that would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 use std::path::Path;
 use std::process::{Command, Output};
 
-/// A git repository holding the checker's manifest, so xtask accepts it as a project root, and
-/// one file to mutate.
+/// A Git repository with the checker's manifest, by which xtask recognises a project, and one file
+/// to mutate.
 fn scratch_project(name: &str) -> tempfile::TempDir {
     let scratch = tempfile::TempDir::with_prefix(format!("klarch-mutate-bin-{name}-"))
         .expect("a scratch directory");
@@ -33,7 +32,8 @@ fn xtask(project: &Path, args: &[&str]) -> (Output, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_xtask"))
         .arg("mutate")
         .args(args)
-        // A suite run from a commit hook inherits them, and the run would read another repository.
+        // In a hook they name the caller's repository. Cargo's runner removes them on Linux and
+        // macOS alone.
         .env_remove("GIT_DIR")
         .env_remove("GIT_INDEX_FILE")
         .env_remove("GIT_WORK_TREE")
@@ -45,8 +45,6 @@ fn xtask(project: &Path, args: &[&str]) -> (Output, String) {
     (out, text)
 }
 
-// The claim: `cargo x mutate run` applies the mutation, runs the command, restores the file and
-// exits 0; `cargo x mutate restore` reaches the recovery mode.
 #[test]
 fn the_subcommand_reaches_run_and_restore() {
     let scratch = scratch_project("modes");
@@ -78,8 +76,7 @@ fn the_subcommand_reaches_run_and_restore() {
     assert!(text.contains("no mutation record"), "{text}");
 }
 
-// The claim: outside a project the subcommand never starts, and exits 2, even inside a git
-// repository, where the library alone would run.
+// The directory is still a Git repository, where the library alone would run.
 #[test]
 fn outside_a_project_the_subcommand_exits_two() {
     let scratch = scratch_project("none");
@@ -90,8 +87,7 @@ fn outside_a_project_the_subcommand_exits_two() {
     assert!(text.contains("not inside the project"), "{text}");
 }
 
-// The claim: from a subdirectory, `--file` is relative to the project's root, which the
-// subcommand finds above the working directory.
+// `--file` starts at the root of the project, and not at the working directory.
 #[test]
 fn from_a_subdirectory_the_file_is_relative_to_the_root() {
     let scratch = scratch_project("subdir");

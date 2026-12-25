@@ -1,16 +1,15 @@
-//! End-to-end runs of the built `xtask` binary against a fake project whose `cargo` is the program
-//! fake-cargo. It is what keeps these tests off the real gates: no test here may
-//! invoke real gates through either the alias or a direct xtask run. Both run this suite.
+//! Runs the built `xtask` over a fake project, whose `cargo` is the program fake-cargo. Never start
+//! the real gates here, neither through the alias nor directly. They would run this suite again.
 
-// This target links no library of its package, so it reads the variable itself, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// This package has no library that would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// A directory with the checker's manifest, so that the tool accepts it as a project, and in its `bin`
-/// the program of `path@xtask@src/bin/fake_cargo.rs` under the name `cargo`.
+/// A directory with the checker's manifest, by which the tool recognises a project. Its `bin` holds
+/// `path@xtask@src/bin/fake_cargo.rs` under the name `cargo`.
 fn fake_project(name: &str) -> tempfile::TempDir {
     let scratch = tempfile::TempDir::with_prefix(format!("klarch-gates-bin-{name}-"))
         .expect("a scratch directory");
@@ -20,9 +19,9 @@ fn fake_project(name: &str) -> tempfile::TempDir {
     std::fs::write(dir.join("knowledge-architect.toml"), "")
         .expect("the root marker can be written");
     let cargo = bin.join(format!("cargo{}", std::env::consts::EXE_SUFFIX));
-    // A link, never a program this process has just written. Linux refuses to run a file that some
-    // process holds open for writing, and a child started by another thread can still hold it. Tests
-    // failed at random on that. Windows has no such refusal, and a link there needs a right.
+    // Link the program, and never write it. Linux refuses to run a file that a process holds open
+    // for writing, and a child that another thread started can still hold it. Tests failed at
+    // random on that. Windows has no such refusal, and a link there needs a right.
     #[cfg(unix)]
     std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_fake-cargo"), cargo).expect("the fake cargo");
     #[cfg(not(unix))]
@@ -42,12 +41,13 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
         .current_dir(project)
         .env("PATH", path)
         .env("FAIL_ON", fail_on)
-        // A gate must not inherit it, which a test looks at.
+        // What a test looks for in the log. No gate may inherit it.
         .env("RUSTC_BOOTSTRAP", "1")
-        // CI runs this suite under Actions, and the variable turns the annotations on.
+        // CI runs this suite in GitHub Actions, where the gates print more.
         .env_remove("GITHUB_ACTIONS")
         .env_remove("CARGO_TERM_COLOR")
-        // A suite run from a commit hook inherits them, and the run would read another repository.
+        // In a hook they name the caller's repository. Cargo's runner removes them on Linux and
+        // macOS alone, per `design@knowledge-architect@tests-apart-from-the-callers-git`.
         .env_remove("GIT_DIR")
         .env_remove("GIT_INDEX_FILE")
         .env_remove("GIT_WORK_TREE")
@@ -55,11 +55,11 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
     command
 }
 
-/// Make the fake project a git repository with a base commit and one branch commit on it at
-/// HEAD, and a remote-tracking origin/main at `origin_at`: `"base"` for the base, which HEAD
-/// contains and which does not contain HEAD, anything else for a commit on a side line from the
-/// base, which HEAD does not contain. The base commits the manifest and an ignore file that covers
-/// what a run writes and the fake cargo, so the tree is clean after it.
+/// Makes the project a Git repository with a base commit and one commit of a branch on it. With
+/// `origin_at` = `"base"`, `origin/main` is the base, and the branch is rebased. With anything else
+/// it is another commit on the base, so main has moved.
+///
+/// A run leaves the tree clean, since the base ignores what a run writes and the fake cargo.
 fn with_history(project: &Path, origin_at: &str) {
     let git = |args: &[&str]| {
         let out = Command::new("git")
@@ -78,9 +78,8 @@ fn with_history(project: &Path, origin_at: &str) {
         String::from_utf8_lossy(&out.stdout).trim().to_string()
     };
     git(&["init", "-q"]);
-    // The repository's own configuration sets each setting of the machine's that would reach the
-    // run, per `design@knowledge-architect@tests-apart-from-the-callers-git`: `core.ignoreStat`
-    // among them, under which each entry git writes into the index reads as hidden to the clean gate.
+    // A contributor's own settings could change the outcome. With `core.ignoreStat` the gate
+    // `clean` would take every entry for a hidden one.
     let hooks = project.join(".git").join("no-hooks");
     for (key, value) in [
         ("user.name", "fixture"),
@@ -101,15 +100,13 @@ fn with_history(project: &Path, origin_at: &str) {
     let target = if origin_at == "base" {
         base
     } else {
-        // A commit on a side line from the base: main moved, and the branch was not rebased.
         let tree = git(&["rev-parse", "HEAD^{tree}"]);
         git(&["commit-tree", &tree, "-p", &base, "-m", "main moved"])
     };
     git(&["update-ref", "refs/remotes/origin/main", &target]);
 }
 
-/// A caller has to tell a run that never started from a gate that failed. See
-/// `design@gates@verdict-from-each-gate-s-own-result`.
+/// A caller has to tell a run that never started from a gate that failed.
 #[test]
 fn outside_a_project_the_gates_exit_two() {
     let scratch = fake_project("outside");
@@ -123,7 +120,7 @@ fn outside_a_project_the_gates_exit_two() {
     assert!(stderr.contains("not inside the project"), "{stderr}");
 }
 
-/// Codex gives every command a pipe, and so does GitHub Actions. Whoever filters the report still reads the
+/// Codex and GitHub Actions give every command a pipe. Whoever filters the report still reads the
 /// verdict at its end. See `design@gates@a-pipe-on-the-report`.
 #[test]
 fn a_piped_report_ends_with_the_verdict() {
@@ -190,8 +187,8 @@ fn a_log_keeps_the_order_in_which_the_two_streams_were_written() {
     assert!(written == expected, "{log}");
 }
 
-/// After `--fail-fast`, a log of an earlier run would look like the result of a gate that this run never
-/// reached.
+/// After `--fail-fast` the log of an earlier run would look like the result of a gate that this run
+/// never reached.
 #[test]
 fn a_gate_that_did_not_run_has_no_log() {
     let scratch = fake_project("stale");
@@ -230,8 +227,9 @@ fn the_report_of_a_coloured_failure_is_plain() {
     assert!(log.contains("\u{1b}[31minduced\u{1b}[0m failure"), "{log}");
 }
 
-/// The reader of a pipe can go away, as `head` does. A panic there would end the run before the later
-/// gates and replace the exit code. With `--full` the output of a gate goes the same way.
+/// The reader of a pipe can go away, as `head` does. A panic there would end the run before the
+/// later gates and replace the exit code. With `--full` the output of a gate meets the same closed
+/// pipe.
 #[test]
 fn a_reader_that_goes_away_changes_nothing_but_the_report() {
     let scratch = fake_project("closed");
@@ -253,13 +251,12 @@ fn a_reader_that_goes_away_changes_nothing_but_the_report() {
     }
 }
 
-/// See `design@gates@gates-scrub-rustc-bootstrap`.
+/// `xtask_in` exports the variable for every run. See `design@gates@gates-scrub-rustc-bootstrap`.
 #[test]
 fn gate_children_never_inherit_a_caller_exported_bootstrap() {
     let scratch = fake_project("scrubbed");
     let project = scratch.path();
     let (status, stdout, stderr) = gates_output(project, "");
-    // A failure prints what the run said and every log it left.
     assert!(
         status.success(),
         "{status:?}\nstdout:\n{stdout}\nstderr:\n{stderr}\nlogs:\n{}",
@@ -273,8 +270,8 @@ fn gate_children_never_inherit_a_caller_exported_bootstrap() {
     );
 }
 
-/// The variables by which Git names a repository. A hook sets some of them, and a project's test that
-/// makes a repository would then write into the caller's.
+/// The variables that name a repository or its index. If the Git library's list grows, add the name
+/// here.
 const NAMES_A_REPOSITORY: [&str; 6] = [
     "GIT_DIR",
     "GIT_WORK_TREE",
@@ -284,8 +281,9 @@ const NAMES_A_REPOSITORY: [&str; 6] = [
     "GIT_INDEX_FILE",
 ];
 
-/// What people set for Git on purpose stays, such as the key with which Cargo fetches a private
-/// dependency. See `design@gates@gates-scrub-rustc-bootstrap`.
+/// A hook sets some of these, and a project's test that makes a repository would write into the
+/// caller's. What people set for Git on purpose stays, such as the key with which Cargo fetches a
+/// private dependency.
 #[test]
 fn a_gate_loses_the_callers_repository_and_keeps_their_other_settings_for_git() {
     let scratch = fake_project("callers-repository");
@@ -299,7 +297,7 @@ fn a_gate_loses_the_callers_repository_and_keeps_their_other_settings_for_git() 
     assert!(log.contains("GIT_SSH_COMMAND=ssh -i key"), "{log}");
 }
 
-/// As a gate of `check --staged` for a pre-commit hook does with `GIT_INDEX_FILE`.
+/// A gate that runs `check --staged` in a pre-commit hook does this with `GIT_INDEX_FILE`.
 #[test]
 fn a_command_can_set_for_itself_what_it_does_not_inherit() {
     let envs = NAMES_A_REPOSITORY.map(|name| (name, "its-own"));
@@ -316,7 +314,7 @@ fn a_command_can_set_for_itself_what_it_does_not_inherit() {
     }
 }
 
-/// `rebased` starts Git itself. With `GIT_DIR` it used to pass on the history of another repository.
+/// `rebased` starts Git itself. With `GIT_DIR` it could pass on the history of another repository.
 #[test]
 fn rebased_judges_the_project_whatever_repository_the_caller_names() {
     let scratch = fake_project("judged");
@@ -355,7 +353,7 @@ fn a_gate_s_own_variable_replaces_a_caller_exported_one() {
         "{}",
         log("doc")
     );
-    // The export reached the run: the test gate, which sets no such variable, inherits it.
+    // The `test` gate sets no such variable, so it shows that the export arrived.
     assert!(
         log("test").contains("rustdocflags=[--cfg\u{1f}x]"),
         "{}",
@@ -394,7 +392,6 @@ fn locked_reaches_every_gate_that_resolves_dependencies() {
         "{}",
         log("test")
     );
-    // Without the flag, no gate receives it.
     let (_, _, _) = gates_output_with(project, "", &[], &[]);
     assert!(!log("test").contains("--locked"), "{}", log("test"));
 }
@@ -549,7 +546,7 @@ fn annotations_appear_under_actions_alone() {
     let (status, stdout, _) = gates_output_with(project, "doc", &[], &[("GITHUB_ACTIONS", "true")]);
     assert!(!status.success());
     assert!(stdout.contains("::group::fmt\n"), "{stdout}");
-    // The verdict line follows the group's end, so it stays visible with the group folded.
+    // After the end of the group, so that GitHub does not fold it away.
     assert!(
         stdout.contains("::endgroup::\ndoc        FAILED"),
         "{stdout}"
@@ -562,7 +559,7 @@ fn annotations_appear_under_actions_alone() {
     assert!(!stdout.contains("::error"), "{stdout}");
 }
 
-/// Every gate log a run left in the fake project, each under its file name, for a failure's message.
+/// Every log of a run, for the message of a failure.
 fn gate_logs(project: &Path) -> String {
     let mut logs: Vec<_> = std::fs::read_dir(project.join("target/gates"))
         .map(|dir| dir.filter_map(Result::ok).map(|e| e.path()).collect())
@@ -576,13 +573,12 @@ fn gate_logs(project: &Path) -> String {
         .collect()
 }
 
-/// One `gates` run with stdout redirected to a file, as agents usually do it.
-/// Returns the exit status, stdout's text and stderr's text.
+/// Runs the gates with stdout in a file, as agents usually do. Returns the exit status, stdout and
+/// stderr.
 fn gates_output(project: &Path, fail_on: &str) -> (std::process::ExitStatus, String, String) {
     gates_output_with(project, fail_on, &[], &[])
 }
 
-/// The same, with extra `gates` flags and extra environment variables.
 fn gates_output_with(
     project: &Path,
     fail_on: &str,

@@ -6,7 +6,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-// This target links no library of its package, so it reads the variable itself.
+// Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// This package has no library that would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 const CI: &str = include_str!("../../../.github/workflows/ci.yml");

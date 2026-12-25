@@ -1,12 +1,10 @@
-//! The `transcript-kinds` subcommand: the inventory of the line kinds of Claude Code's transcripts,
-//! over every project's, which this repository's transcript heads take before a value of the format
-//! is classed.
+//! `cargo x transcript-kinds`: counts the kinds of lines in the transcripts of Claude Code or
+//! Codex, over every project on the machine. Run it before you decide how the reader treats a new
+//! kind.
 //!
-//! The measurement serves the maintainers of the reader alone, so it is a command of this tool
-//! rather than a verb of `klarch transcript`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`.
-//! It reads through the published reader's own files, which `main.rs` includes with `#[path]`, so
-//! its rows hold what every verb reads and labels, and the reader's library exports nothing for it,
-//! per `design@knowledge-architect@internals-included-not-exported`.
+//! It serves only those who maintain the reader, so it is no command of `klarch`, per
+//! `design@xtask@a-local-task-is-the-maintenance-tool-s`. Claude Code's lines are labelled by the
+//! reader's own files, which main.rs includes.
 
 use crate::kinds::{count_last_file, KindRows};
 use crate::reader::claude::{project_files, transcript_dir, Children, Corpus};
@@ -14,8 +12,8 @@ use crate::reader::thin;
 use knowledge_architect_gates::process::{complain, say};
 use std::process::ExitCode;
 
-/// Print the header, then one row per place and kind; one JSON object per line under `json`. Exit 1
-/// when no line is read, 2 when the transcripts cannot be read.
+/// Prints a row for each place and kind, for Claude Code under a header. Exits 1 if it finds no
+/// line and 2 if the transcripts cannot be read.
 pub fn run(json: bool, codex: bool) -> ExitCode {
     if codex {
         let result = codex::home()
@@ -29,8 +27,8 @@ pub fn run(json: bool, codex: bool) -> ExitCode {
             }
         };
     }
-    // Count each file and let it go, per `design@transcript@one-file-in-memory`: every project's
-    // files together do not fit in memory.
+    // Count each file and let it go. The files of all projects together do not fit in memory, per
+    // `design@transcript@one-file-in-memory`.
     let mut rows = KindRows::new();
     let mut cuts = Vec::new();
     let mut finish = |corpus: &mut Corpus| {
@@ -107,8 +105,9 @@ fn print_rows(
 
 use crate::reader::codex::store as codex;
 
-/// Count nested discriminants and key names only. Include incomplete
-/// lines and child sessions, even when the parent is unavailable.
+/// Counts the lines of Codex. Put nothing in a row but versions and the names of types and keys,
+/// since the lines hold private conversations. It counts a line cut short, and the sessions of
+/// agents, even if their parent is gone.
 pub(crate) fn codex_kinds(
     home: &std::path::Path,
 ) -> Result<std::collections::BTreeMap<(&'static str, String), crate::kinds::KindRow>, String> {

@@ -1,10 +1,10 @@
-//! Every Rust scaffold template is compiled as a maintenance example.
-//! The end-to-end check of the generated project lives in
-//! `path@testing@tests/scaffold.rs`.
+//! Every Rust file that `klarch` gives to a new project has to be compiled here, through an example
+//! that includes it. `path@testing@tests/scaffold.rs` tries the generated project itself.
 
 use std::path::Path;
 
-// This target links no library of its package, so it reads the variable itself.
+// Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// This package has no library that would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 #[test]

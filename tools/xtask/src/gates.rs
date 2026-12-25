@@ -1,7 +1,5 @@
-//! The `gates` subcommand: this repository's gate list, run by the published gates library.
-//!
-//! Which gates run here and why is `design@xtask@gates-list-primary-home`. How they run is the
-//! library's, `register@gates@design`.
+//! `cargo x gates`: this repository's own list of gates. The library runs them. Why these gates is
+//! in `design@xtask@gates-list-primary-home`.
 
 use crate::MANIFEST_NAME;
 use knowledge_architect_gates::GatesArgs;
@@ -10,13 +8,12 @@ use knowledge_architect_gates::{
 };
 use std::process::ExitCode;
 
-/// The target of the cross gate: the code particular to Windows is judged on the machine that writes
-/// it, and not by CI alone. The `-gnu` target, since the gate's stub fails for an `-msvc` one, per
-/// `design@xtask@gates-list-primary-home`.
+/// The target of the gate that finds code which does not compile on Windows. Keep a `-gnu` one,
+/// since the gate fails for `-msvc`, per `design@gates@cross-clippy-gate`.
 const WINDOWS: &str = "x86_64-pc-windows-gnu";
 
-/// The recommended list without the check of a branch's commits, and with clippy for Windows on every
-/// other system. See `design@xtask@gates-list-primary-home`.
+/// The recommended list, without the check of a branch's commits and with Clippy for Windows on
+/// every other system.
 fn gates() -> Vec<Gate> {
     let mut gates = rust_project(
         Checker {
@@ -25,7 +22,8 @@ fn gates() -> Vec<Gate> {
         },
         "origin/main",
     );
-    // This project changes the checker itself. See `design@xtask@checking-contribution-history`.
+    // A branch here often changes the checker itself, and would be judged by later rules. See
+    // `design@xtask@checking-contribution-history`.
     gates.retain(|gate| gate.name != "commits");
     let after_clippy = gates
         .iter()
@@ -40,7 +38,6 @@ pub fn run(args: &GatesArgs) -> ExitCode {
         Ok(dir) => dir,
         Err(error) => return abort(&format!("no working directory: {error}")),
     };
-    // The root is the nearest ancestor holding the checker's manifest.
     let Some(root) = project_root(&cwd, MANIFEST_NAME) else {
         return abort(&format!(
             "not inside the project: no ancestor holds {MANIFEST_NAME}"
@@ -49,8 +46,7 @@ pub fn run(args: &GatesArgs) -> ExitCode {
     knowledge_architect_gates::run(&root, &gates(), args)
 }
 
-/// A run that could not start exits 2, as the library's own refusals do, per
-/// `design@gates@verdict-from-each-gate-s-own-result`.
+/// Exits 2, as the library does if no gate ran.
 fn abort(message: &str) -> ExitCode {
     complain(&format!("xtask: {message}"));
     ExitCode::from(2)
@@ -66,7 +62,7 @@ mod tests {
         let gates = gates();
         let names: Vec<&str> = gates.iter().map(|gate| gate.name.as_str()).collect();
         let mut expected = vec!["rebased", "clean", "fmt", "check", "clippy"];
-        // The machine, never the library's answer, which is what the test judges.
+        // Ask the machine and not `cross_clippy`, which is what this test judges.
         if !cfg!(windows) {
             expected.push("clippy-x86_64-pc-windows-gnu");
         }
@@ -96,7 +92,7 @@ mod tests {
         );
     }
 
-    /// Otherwise that gate fails on every machine that has not installed the target by hand.
+    /// Without the target that gate fails on every machine where nobody installed it by hand.
     #[test]
     fn the_toolchain_file_declares_the_cross_gate_s_target() {
         let toolchain = include_str!("../../../rust-toolchain.toml");
@@ -104,8 +100,8 @@ mod tests {
         assert!(toolchain.lines().any(|l| l == line), "no `{line}`");
     }
 
-    /// In the dev profile a gate could replace the program that runs the gates, which Windows refuses.
-    /// .cargo/config.toml explains it.
+    /// In the dev profile a gate could replace the program that runs the gates, which Windows
+    /// refuses. See .cargo/config.toml.
     #[test]
     fn the_x_alias_runs_the_maintenance_crate_in_release() {
         for (file, text) in [
