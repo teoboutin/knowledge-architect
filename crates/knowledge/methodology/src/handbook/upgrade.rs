@@ -1,12 +1,14 @@
-//! Propose the sources of a project's first edition from its AGENTS.md.
+//! Proposes the sources of a project's first edition from its AGENTS.md.
 use super::Sources;
 
-/// Propose the editable files for a project's first edition. The caller must
-/// assemble them against the actual bundle before publishing any change.
+/// Proposes the files a project edits for its first edition. Assemble them before you publish
+/// anything, since only that shows whether they work.
 ///
 /// # Errors
-/// The project's text uses syntax the handbook would interpret.
+///
+/// The project's text uses syntax that the handbook would interpret.
 pub fn upgrade(prose: &str) -> Result<Sources, String> {
+    // New syntax that applies to a project's text has to be refused here too.
     if prose
         .lines()
         .any(|line| line.trim_start().starts_with("%%"))
