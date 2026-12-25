@@ -11,6 +11,7 @@ use crate::range::{self, Range};
 use crate::replay::{self, Rewrite, TreeFixer};
 use crate::rewrite;
 use knowledge_architect_git::{CommitObject, Fold, ObjectId};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -385,14 +386,25 @@ fn still_quoted(
     mentions::lines(top, head, &replaced, &kept)
 }
 
-/// The lines of the plan for `folds`, with the first line of each new message.
+/// The name and the email of the author of `object`, without the date.
+fn author(object: &CommitObject) -> String {
+    let line = object.header("author").unwrap_or_default();
+    let end = line
+        .iter()
+        .rposition(|b| *b == b'>')
+        .map_or(line.len(), |at| at + 1);
+    String::from_utf8_lossy(&line[..end]).into_owned()
+}
+
+/// The lines of the plan for `folds`, with the first line of each new message and each author whom
+/// the new commit no longer names.
 fn fold_lines(folds: &[Fold], old: &[(ObjectId, CommitObject)]) -> Vec<String> {
-    let subject = |id: &ObjectId| {
-        old.iter()
-            .find(|(c, _)| c == id)
-            .map(|(_, o)| rewrite::subject(o.message()))
-            .unwrap_or_default()
+    // Each commit of a fold is one of the range, by `fixups` and `gather`.
+    let object = |id: &ObjectId| {
+        let found = old.iter().find(|(c, _)| c == id);
+        &found.expect("a commit of the range").1
     };
+    let subject = |id: &ObjectId| rewrite::subject(object(id).message());
     let mut lines = Vec::new();
     for fold in folds {
         lines.push(format!("into {} {}", fold.target, subject(&fold.target)));
@@ -400,6 +412,13 @@ fn fold_lines(folds: &[Fold], old: &[(ObjectId, CommitObject)]) -> Vec<String> {
             lines.push(format!("  fold {fixup} {}", subject(fixup)));
         }
         lines.push(format!("  new: {}", rewrite::subject(&fold.message)));
+        let kept = author(object(&fold.target));
+        let dropped: BTreeSet<String> = fold.fixups.iter().map(|id| author(object(id))).collect();
+        for name in dropped.iter().filter(|name| **name != kept) {
+            lines.push(format!(
+                "  author dropped: {name}, as {kept} stays the author"
+            ));
+        }
     }
     lines
 }
@@ -770,6 +789,38 @@ mod tests {
             "not valid UTF-8 at byte 3",
         );
         assert!(run(&Resolved::Newest, &file, Some("caf\u{e9}\n".as_bytes())).is_empty());
+    }
+
+    /// The person who gathers has to learn which name the branch loses. The date is no part of a
+    /// name, and an author who made several of the commits is named once.
+    #[test]
+    fn a_fold_names_each_author_it_drops() {
+        let commit = |n: u8, author: &str| {
+            let raw = format!(
+                "tree {}\nauthor {author} {n} +0000\ncommitter C <c@x> 1 +0000\n\nS\n",
+                id(0)
+            );
+            (
+                id(n),
+                CommitObject::parse(raw.into_bytes()).expect("a commit"),
+            )
+        };
+        let old = [
+            commit(0xa0, "A <a@x>"),
+            commit(0xa1, "B <b@x>"),
+            commit(0xa2, "B <b@x>"),
+            commit(0xa3, "A <a@x>"),
+        ];
+        let dropped = |fixups: &[usize]| -> Vec<String> {
+            let mut lines = fold_lines(&[fold(0, fixups, "S\n")], &old);
+            lines.retain(|line| line.contains("author"));
+            lines
+        };
+        assert_eq!(
+            dropped(&[1, 2, 3]),
+            ["  author dropped: B <b@x>, as A <a@x> stays the author"]
+        );
+        assert!(dropped(&[3]).is_empty());
     }
 
     /// A message without a line feed at its end must not run into the next one.

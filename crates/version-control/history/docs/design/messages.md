@@ -87,8 +87,15 @@ message is all of theirs, oldest first. `--anchor`, `--message-file` and
 `--keep-anchor-message` choose otherwise. These defaults were an agent's proposal. Nobody
 weighed them further.
 
-One author's name survives, per
-`issue@history@gathering-commits-of-two-authors-keeps-one`.
+### Only one author stays
+
+A commit has one author, and the new one takes that of the anchor, or of the target of a fixup. `git rebase`
+does the same and says nothing. The plan names each author who drops out, by name and email.
+
+    author dropped: B <b@example.org>, as A <a@example.org> stays the author
+
+We write no `Co-authored-by` line. Whoever gathers can tell whether the other person should be credited, and
+can say so with `--message-file` or a later `reword`.
 
 ### Folding what `git commit --fixup` made
 
