@@ -60,12 +60,12 @@ and look at what it reports.
 ### Do strings need reading at all?
 
 The figures above come from one project, whose strings cite an external
-specification through an extension. This repository has found no string outside
-the checker's own source that cites an entry of the record. The owner doubts
-that anyone would write one. Projects have meanwhile renamed ordinary code
+specification through an extension. In December 2026 a search there also found 77 lines with a string that
+cites an entry of its record, most of them in tests that name the issue of a known defect. The built-in check reads those.
+In this repository only the checker's own source has such strings. Projects have meanwhile renamed ordinary code
 because a string matched an identifier. The question is open in
 `issue@model@string-literals-in-code-may-not-need-reading-at-all`. A change has
-to say what happens to the assertion messages that an extension checks today.
+to say what happens to both kinds of citation.
 
 ## What do we take from the Markdown parser? `subject:markdown-events-not-a-tree`
 

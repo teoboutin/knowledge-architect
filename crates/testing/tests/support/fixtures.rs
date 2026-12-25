@@ -101,8 +101,9 @@ impl History {
 
     /// Stages everything, runs `generate` and commits with this message. Returns the short id.
     ///
-    /// `check` compares the generated files with their sources. A commit that changed a goal and
-    /// left AGENTS.md alone would fail for that, and not for what the test planted.
+    /// `commits` compares the collections of principles and assumptions, and an assembled changelog, with
+    /// their sources. A commit that left one stale would fail for that, and not for what the test
+    /// planted.
     pub fn commit(&self, message: &str) -> String {
         // Stage before `generate` too. It reads git's listing, where a deleted file stays until
         // then. Some tests commit a manifest that does not load or a tree that stops at phase 2.
