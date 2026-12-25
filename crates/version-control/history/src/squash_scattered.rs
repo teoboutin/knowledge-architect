@@ -195,14 +195,10 @@ fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
     let mut squashed: Vec<bool> = vec![false; commits.len()];
     // For each target, the commits whose text its new message holds. Their encoding has to fit.
     let mut given: Vec<Vec<usize>> = vec![Vec::new(); commits.len()];
-    let find = |wanted: &[u8], within: &mut dyn Iterator<Item = usize>, into: &[Option<usize>]| {
-        let within: Vec<usize> = within.collect();
-        let titled = within
-            .iter()
-            .copied()
-            .find(|i| into[*i].is_none() && subjects[*i] == wanted);
+    let find = |wanted: &[u8], within: std::ops::Range<usize>| {
+        let titled = within.clone().find(|i| subjects[*i] == wanted);
         let named = || {
-            within.iter().copied().find(|i| {
+            within.clone().find(|i| {
                 !wanted.contains(&b' ')
                     && wanted.len() >= 4
                     && commits[*i].id.as_str().as_bytes().starts_with(wanted)
@@ -210,8 +206,7 @@ fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
         };
         let begun = || {
             within
-                .iter()
-                .copied()
+                .clone()
                 .find(|i| !wanted.is_empty() && subjects[*i].starts_with(wanted))
         };
         titled.or_else(named).or_else(begun)
@@ -220,13 +215,8 @@ fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
         let Some((kind, wanted)) = prefixed(&subjects[at]) else {
             continue;
         };
-        let Some(found) = find(wanted, &mut (0..at), &into) else {
-            let later = find(
-                wanted,
-                &mut (at + 1..commits.len()),
-                &vec![None; commits.len()],
-            );
-            match later {
+        let Some(found) = find(wanted, 0..at) else {
+            match find(wanted, at + 1..commits.len()) {
                 Some(later) => refusals.push(format!(
                     "commit {id}: its target is {}, which comes after it in the range, so git \
                      would leave both unfolded",
