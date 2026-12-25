@@ -26,7 +26,10 @@ source = "reader.md"
             .into(),
         ),
         (PROJECT.into(), "Start here.".into()),
-        (INTRO.into(), "Main only.\n".into()),
+        (
+            INTRO.into(),
+            "Main only. Run {{command}}.\n\n{{goals}}\n\n{{discovery-rows}}\n\n{{map}}\n\n{{methods}}\n\n{{references}}\n".into(),
+        ),
         ("plan.md".into(), "# Plan\n\n{{fragment:why}}".into()),
         ("reader.md".into(), "Inspect the sources.".into()),
         (
@@ -155,6 +158,41 @@ fn one_edition_from_independent_sources() {
         .unwrap(),
         edition
     );
+}
+
+/// A shared text that lost the place of a list would publish an introduction without the map.
+#[test]
+fn a_list_without_its_place_stops_the_edition() {
+    let mut shared = bundle();
+    let text = shared.get_mut(INTRO).unwrap();
+    *text = text.replace("{{map}}\n", "");
+    let refused = assemble(&shared, &project(), "k", None, &mapped("sample  .\n"), &[]);
+    assert!(refused.unwrap_err().contains("{{map}}"));
+}
+
+#[test]
+fn the_words_of_a_project_are_no_place_for_a_list() {
+    let edition = assemble(
+        &bundle(),
+        &project(),
+        "k",
+        None,
+        &Orientation {
+            map: "sample  .  — Fill {{references}}\n",
+            goals: "- Fill {{methods}} in a page\n",
+            discovery_rows: "| {{map}} |\n",
+        },
+        &[],
+    )
+    .unwrap();
+    let entry = &edition[&PathBuf::from("AGENTS.md")];
+    for written in [
+        "sample  .  — Fill {{references}}\n",
+        "- Fill {{methods}} in a page\n",
+        "| {{map}} |\n",
+    ] {
+        assert!(entry.contains(written), "{entry}");
+    }
 }
 
 #[test]
@@ -314,7 +352,7 @@ fn only_explicit_procedures_cross_fragment_scopes() {
 #[test]
 fn a_published_role_carries_its_frame_and_leaves_the_project_context_to_agents_md() {
     let mut shared = defining_bundle();
-    shared.insert(PROJECT.into(), "Guide\n{{discovery-rows}}\nEnd.".into());
+    shared.insert(PROJECT.into(), "Guide\nEnd.".into());
     let mut local = project();
     local.insert(
         PROJECT.into(),

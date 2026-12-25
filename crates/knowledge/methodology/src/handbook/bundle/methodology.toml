@@ -111,12 +111,12 @@ source = "prose.md"
 
 [[reference]]
 id = "habits"
-description = "Use when writing instructions for agents, assigning a reviewer or asking why the same mistake keeps coming back. Lists what agents tend to do and what helps."
+description = "Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back."
 source = "habits.md"
 
 [[reference]]
 id = "handbook"
-description = "Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition."
+description = "Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions of your project."
 source = "authoring.md"
 
 [[role]]
@@ -192,5 +192,5 @@ source = "contribute.md"
 
 [[reference]]
 id = "knowledge/recovery"
-description = "Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections. Read it before migrating a record written under earlier instructions."
+description = "Use when a reason is missing, and before migrating a record written under earlier instructions."
 source = "recovery.md"

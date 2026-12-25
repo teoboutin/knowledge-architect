@@ -18,12 +18,12 @@
 - [assessment/knowledge](references/assessment/knowledge.md) — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration.
 - [assessment/methodology](references/assessment/methodology.md) — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
 - [foundations](references/foundations.md) — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
-- [habits](references/habits.md) — Use when writing instructions for agents, assigning a reviewer or asking why the same mistake keeps coming back. Lists what agents tend to do and what helps.
-- [handbook](references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
+- [habits](references/habits.md) — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
+- [handbook](references/handbook.md) — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions of your project.
 - [knowledge/design-examples](references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
-- [knowledge/recovery](references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections. Read it before migrating a record written under earlier instructions.
+- [knowledge/recovery](references/knowledge/recovery.md) — Use when a reason is missing, and before migrating a record written under earlier instructions.
 - [oracles](references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - [project/published-crate](references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.

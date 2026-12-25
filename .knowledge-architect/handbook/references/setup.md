@@ -281,7 +281,7 @@ Verify each harness actually delivers AGENTS.md at startup.
   A file above the project may serve other projects. Leave it in place and
   ask its owner how to make AGENTS.md reach this one.
 - **A long AGENTS.md** can lose its end in Codex, which stops at 32 KiB by
-  default. The project map and the lists of methods come last. Shorten
+  default. The lists of methods and references come last. Shorten
   the project's own introduction or raise `project_doc_max_bytes`.
 - **Codex needs to trust the project** before it uses the agents defined
   there. Otherwise it reports an unknown agent type, as it does when the

@@ -2243,7 +2243,7 @@ question = "How accurate is this reading?"
     let intro = || std::fs::read_to_string(project.path("AGENTS.md")).unwrap();
     let page = intro();
     let table = page
-        .split_once("| Reader's question |")
+        .split_once("| Question | Knowledge |")
         .unwrap()
         .1
         .split_once("\n\n")
