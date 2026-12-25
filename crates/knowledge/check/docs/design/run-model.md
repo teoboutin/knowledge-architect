@@ -209,9 +209,10 @@ unknown. Treating them as absent would skip the changelog checks without a word.
 ### A caller may tolerate failure where no verdict rests on it
 
 A command could use Git to improve a message and manage without it. Each reader
-decides by asking what someone would conclude from the missing answer. The
-calls concerned are in `design@git@failed-git-is-an-error` and
-`design@cargo-reader@failed-cargo-is-an-error`.
+decides by asking what someone would conclude from the missing answer, and
+says so in a comment beside the call. For example, `git_tracks` in
+`path@check@src/commands/mod.rs` answers no when Git fails, and the project's
+pin stays refused.
 
 - `relies-on` `design@check@meaning-of-a-pass`
 
