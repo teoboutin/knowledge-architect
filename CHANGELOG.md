@@ -43,6 +43,8 @@
   with `original_tokens`.
 - patch: `transcript list --json` and `transcript search --json` give the number of cut
   texts in one `cuts` object. They printed one object for each, before the first row.
+- patch: in a project whose `[agents] harness` lists `codex`, `check` and `generate` say when AGENTS.md
+  exceeds 30,000 bytes. Codex reads 32,768 by default and drops the rest. The command still succeeds.
 - patch: the finding on an entry's id alone in backticks, and the one on a citation of an entry that does
   not exist, also say what to do if the text is about an entry that was removed.
 - patch: if the changelog checks cannot use a component's Cargo.toml, `check` no longer judges the

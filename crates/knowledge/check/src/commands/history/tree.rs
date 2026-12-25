@@ -654,6 +654,10 @@ pub(in crate::commands) fn index_staged(
     let mut outcome = IndexOutcome {
         files: Vec::new(),
         out_of_date: Vec::new(),
+        long_instructions: check::long_instructions(
+            &assembly.manifest,
+            generated.iter().map(|(rel, text)| (rel, text)),
+        ),
         command: manifest.command().to_string(),
         failure: None,
     };

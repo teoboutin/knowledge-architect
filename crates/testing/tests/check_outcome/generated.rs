@@ -566,6 +566,62 @@ fn index_staged_names_a_working_copy_out_of_date_for_the_working_tree() {
     );
 }
 
+/// Codex drops the end of a long AGENTS.md, so `check` and `generate` say it in time.
+/// The run still passes, because the project can have raised the limit. See
+/// `design@check@shared-entry`.
+#[test]
+fn a_long_agents_md_is_announced_to_a_project_that_serves_codex() {
+    let sandbox = handbook_project("long-instructions");
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
+    let serve = |harness: &str| {
+        let declared = "harness = []";
+        assert_eq!(manifest.matches(declared).count(), 1, "{manifest}");
+        let text = manifest.replace(declared, &format!("harness = [{harness}]"));
+        sandbox.write("knowledge-architect.toml", &text);
+    };
+    // Give AGENTS.md exactly this length, by the project's own text.
+    let base = std::fs::metadata(sandbox.path(FIX_ENTRY))
+        .expect("AGENTS.md")
+        .len() as usize;
+    let introduction = "Inspect the apparatus.\n";
+    let resize = |bytes: usize| {
+        let filler = "x".repeat(bytes - base);
+        sandbox.write(FIX_INTRODUCTION, &format!("{filler}{introduction}"));
+    };
+    let announced = |expected: Option<usize>| {
+        sandbox.stage();
+        for mode in [IndexMode::Staged, IndexMode::Working] {
+            let outcome = runner::index(&sandbox.dir, mode).expect("generate runs");
+            assert_eq!(outcome.long_instructions, expected, "{mode:?}");
+        }
+        for mode in [CheckMode::Working, CheckMode::Staged] {
+            let outcome = judged(&sandbox.dir, mode);
+            assert!(!judgement(&outcome).failed(), "{outcome:?}");
+            assert_eq!(
+                judgement(&outcome).report.long_instructions,
+                expected,
+                "{mode:?}"
+            );
+        }
+    };
+    serve("\"claude\", \"codex\"");
+    resize(30_000);
+    announced(None);
+    resize(30_001);
+    announced(Some(30_001));
+    for command in ["check", "generate"] {
+        let (out, err, code) = sandbox.run(&[command]);
+        assert_eq!(code, 0, "{out}{err}");
+        assert!(
+            out.contains("AGENTS.md has 30001 bytes, and Codex reads the first 32768 by default."),
+            "{out}"
+        );
+    }
+    serve("\"claude\"");
+    announced(None);
+}
+
 /// `generate --staged` changes exactly the staged generated files that are out of date or missing,
 /// and no file on disk. The staged tree then passes. See `design@check@index-staged-write`.
 #[test]

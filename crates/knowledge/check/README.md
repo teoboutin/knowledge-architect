@@ -44,6 +44,9 @@ finding lines are internal. The summary block prints on a failing run as well as
 a reader taking the tail of the output has to reach the verdict rather than the counts. When a finding sits in a
 file git does not track, one note naming each such file follows the findings, above the verdict:
 the walk reads untracked files, and a scratch file left in the tree fails the run like any other.
+In a project that serves `codex`, another note there says when AGENTS.md exceeds 30,000 bytes, since
+Codex reads 32,768 by default. It does not fail the run, and `generate` prints it too. See
+`design@check@shared-entry`.
 
 **The `checker source:` line names the binary's own source directories**, compiled into it, and
 counts the walked files under them whose string literals are read as data rather than prose, per
