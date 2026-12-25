@@ -7,11 +7,9 @@ use super::*;
 pub(super) fn project_roots(root: &Path) -> Result<Vec<PathBuf>, String> {
     let repo = knowledge_architect_git::registered_worktrees(root)
         .map_err(|_| "cannot verify project worktrees")?;
-    let common =
-        knowledge_architect_git::common_dir(root).map_err(|_| "cannot locate Git directory")?;
     let mut roots = vec![root.to_path_buf(), repo.principal];
     for registration in repo.linked {
-        if !registration.prunable && registration.verify(&common).is_ok() {
+        if !registration.prunable && registration.verify(&repo.common).is_ok() {
             roots.push(registration.path);
         }
     }

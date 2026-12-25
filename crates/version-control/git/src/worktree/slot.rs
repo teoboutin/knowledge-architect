@@ -2,7 +2,7 @@
 //! is in it**, so never give them a feature worktree. `design@git@slot-operations` explains each
 //! step.
 
-use super::{git, refuse_index_file, rev_parse_path};
+use super::{git, refuse_index_file, rev_parse_two};
 use std::{
     io,
     path::{Path, PathBuf},
@@ -20,8 +20,8 @@ use std::{
 ///   rebase or merge is no error, since [`reset_detached_slot`] clears it.
 pub fn slot_admin(path: &Path) -> io::Result<PathBuf> {
     refuse_index_file("checking a disposable slot")?;
-    let admin = rev_parse_path(path, &["--git-dir"])?;
-    let parent = super::common_dir(path)?.join("worktrees");
+    let (admin, common) = rev_parse_two(path, "--git-dir", "--git-common-dir")?;
+    let parent = common.join("worktrees");
     if admin.parent() != Some(parent.as_path())
         || !parent.symlink_metadata()?.is_dir()
         || !admin.symlink_metadata()?.is_dir()

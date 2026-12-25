@@ -24,17 +24,7 @@ use std::path::{Path, PathBuf};
 /// Git cannot start, or fails and does not say that there is no repository, as
 /// [`Invocation::output`] describes.
 pub fn inside_work_tree(dir: &Path) -> io::Result<bool> {
-    // Every fatal error of git exits 128, so its message has to tell "no" from a failure. `LC_ALL`
-    // keeps git from translating it.
-    match git(dir)
-        .args(["rev-parse", "--is-inside-work-tree"])
-        .env("LC_ALL", "C")
-        .output()
-    {
-        Ok(out) => Ok(String::from_utf8_lossy(&out).trim() == "true"),
-        Err(e) if e.to_string().contains("not a git repository") => Ok(false),
-        Err(e) => Err(e),
-    }
+    Ok(top_level(dir)?.is_some())
 }
 
 /// The top of the working tree that `dir`, an existing directory, lies in, with `/` between
@@ -42,19 +32,32 @@ pub fn inside_work_tree(dir: &Path) -> io::Result<bool> {
 ///
 /// # Errors
 ///
-/// Git fails, with its reason.
+/// Those of [`inside_work_tree`].
 pub fn top_level(dir: &Path) -> io::Result<Option<PathBuf>> {
-    // Asked first, since `--show-toplevel` exits 128 for "no" as well as for a failure, per
-    // `grounding@version-control@exit-codes`.
-    if !inside_work_tree(dir)? {
-        return Ok(None);
-    }
-    let out = git(dir).args(["rev-parse", "--show-toplevel"]).output()?;
+    // Both questions are needed. With `core.worktree` set, `--show-toplevel` also names a working
+    // tree that `dir` lies outside of.
+    let asked = git(dir)
+        .args(["rev-parse", "--is-inside-work-tree", "--show-toplevel"])
+        .env("LC_ALL", "C")
+        .output();
+    let out = match asked {
+        Ok(out) => out,
+        // Git exits 128 for "no" as well as for a failure, per
+        // `grounding@version-control@exit-codes`, so its message has to tell them apart. `LC_ALL`
+        // keeps git from translating it. The first is said outside every repository, the second in
+        // a bare one and inside `.git`.
+        Err(e) => {
+            let said = e.to_string();
+            let no = said.contains("not a git repository")
+                || said.contains("this operation must be run in a work tree");
+            return if no { Ok(None) } else { Err(e) };
+        }
+    };
     // Kept as bytes, per `design@git@a-path-is-bytes`. Decoding a name that is not UTF-8 gives a
     // directory that does not exist, where no later git call can start.
-    Ok(Some(crate::invocation::as_path(
-        out.strip_suffix(b"\n").unwrap_or(&out),
-    )))
+    Ok(out
+        .strip_prefix(b"true\n")
+        .map(|top| crate::invocation::as_path(top.strip_suffix(b"\n").unwrap_or(top))))
 }
 
 /// Whether the clone that `root` lies in was cut by `--depth` or `--shallow-since`. Ask this when
@@ -120,6 +123,11 @@ pub fn worktree_clean(root: &Path) -> io::Result<Vec<Vec<u8>>> {
 /// - `root` lies in no working tree.
 /// - Git fails, with its reason, or prints an entry that cannot be read.
 pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
+    Ok(hidden_below_top(root)?.1)
+}
+
+/// The top of the worktree that `root` lies in, and its [`hidden_index_entries`].
+fn hidden_below_top(root: &Path) -> io::Result<(PathBuf, Vec<Vec<u8>>)> {
     refuse_index_file("asking which index entries git status does not report")?;
     let top = top_level(root)?.ok_or_else(|| {
         io::Error::other(format!(
@@ -129,7 +137,8 @@ pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
     })?;
     // Asked at the top, since `ls-files` lists only what is below its directory.
     let out = git(&top).args(["ls-files", "-v", "-z"]).output()?;
-    hidden_paths(&out)
+    let hidden = hidden_paths(&out)?;
+    Ok((top, hidden))
 }
 
 /// The files of [`hidden_index_entries`] that exist, and so can hold an edit that git does not
@@ -139,8 +148,7 @@ pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
 ///
 /// Those of [`hidden_index_entries`].
 pub fn hidden_files(root: &Path) -> io::Result<Vec<PathBuf>> {
-    let hidden = hidden_index_entries(root)?;
-    let top = top_level(root)?.unwrap_or_else(|| root.to_owned());
+    let (top, hidden) = hidden_below_top(root)?;
     Ok(hidden
         .iter()
         .map(|entry| top.join(crate::invocation::as_path(entry)))
@@ -725,6 +733,14 @@ mod tests {
             .output()
             .expect("a bare repository");
         assert_eq!(top_level(bare.path()).expect("asked"), None);
+        assert_eq!(top_level(&repo.join(".git")).expect("asked"), None);
+        // Git names the working tree here, and `sub` lies outside of it.
+        git(repo)
+            .args(["config", "core.worktree"])
+            .args([outside.path()])
+            .output()
+            .expect("a working tree elsewhere");
+        assert_eq!(top_level(&repo.join("sub")).expect("asked"), None);
     }
 
     /// Git has to be able to start in the answer, so a name that is not UTF-8 must keep its bytes.

@@ -149,7 +149,8 @@ documents, and the check would pass.
 Every function returns an error with what Git printed. Where Git answers a question by its exit code,
 the function says which codes are answers. `merge_base` returns nothing for two unrelated
 histories, and an error for anything else. Some codes mean two things, per
-`grounding@version-control@exit-codes`, and then a second question tells them apart.
+`grounding@version-control@exit-codes`. Then a second question tells them
+apart, or Git's message with translation turned off.
 
 ### One exception
 
