@@ -11,6 +11,7 @@ opening = "agent-opening.md"
 conditions = "agent-conditions.md"
 
 [replaceable]
+branch-shape = "branch-shape.md"
 concurrent-work = "concurrent-work.md"
 integration = "integration.md"
 
