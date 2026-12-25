@@ -19,8 +19,8 @@ pub mod output;
 
 mod outcome;
 pub use outcome::{
-    CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome,
-    IndexState, Judgement, ModelDump, Outcome,
+    CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixRefusal, FixedFile,
+    IndexOutcome, IndexState, Judgement, ModelDump, Outcome, RefusedDestination,
 };
 
 pub(crate) mod apply;
@@ -31,7 +31,6 @@ use crate::build_origin::canonical;
 use crate::check::Report;
 use crate::extension::{Extension, Prepared, Purpose, Tree};
 use crate::model::changelog::Refused;
-use crate::model::slashed;
 use crate::Manifest;
 
 pub(crate) mod history;
@@ -77,8 +76,8 @@ pub enum IndexMode {
 /// be loaded, as during a conflicted merge.
 ///
 /// Once the first check of [`CheckMode::Fix`] has run, a failure is no `Err`. It is the outcome's
-/// [`CheckEnd::Refused`] or [`CheckEnd::NotJudged`]. Look in [`CheckOutcome::fixed`] for what was
-/// written before it.
+/// [`CheckEnd::Refused`], [`CheckEnd::WriteFailed`] or [`CheckEnd::NotJudged`]. Look in
+/// [`CheckOutcome::fixed`] for what was written before one of the last two.
 pub fn check(
     manifest: &Manifest,
     mode: CheckMode,
@@ -365,10 +364,10 @@ fn fix_then_check(
     if !manifest.complaints().is_empty() {
         return check_working(manifest, checker, extensions).map(CheckOutcome::judged);
     }
-    let refused = |e: String| {
+    let refused = |refusal: FixRefusal| {
         Ok(CheckOutcome {
             fixed: Vec::new(),
-            end: CheckEnd::Refused(e),
+            end: CheckEnd::Refused(refusal),
         })
     };
 
@@ -394,14 +393,14 @@ fn fix_then_check(
         extensions,
     ) {
         Ok(generated) => generated,
-        Err(e) => return refused(refused_text(&e)),
+        Err(e) => return refused(FixRefusal::NotGenerated(e)),
     };
     // Staged with a partial commit, files written from the working tree would make a commit that
     // fails its own check. Refuse that, and refuse too when the staged side cannot be computed, per
     // `design@check@fix-refusal-mixed-state`.
     let staged_differs = match crate::git::index_differs_from_head(manifest.root()) {
         Ok(differs) => differs,
-        Err(e) => return refused(e.to_string()),
+        Err(e) => return refused(FixRefusal::IndexNotCompared(e.to_string())),
     };
     // Compare only the files this run would write. A file that is already current was written by
     // somebody else. Refusing over it would leave the user stuck, since `generate`, one of the two
@@ -419,35 +418,24 @@ fn fix_then_check(
     if staged_differs && !written_here.is_empty() {
         let staged = match history::staged_generated(manifest.root(), checker, extensions) {
             Ok(staged) => staged,
-            Err(e) => {
-                return refused(format!(
-                    "the generated files of the staged tree cannot be computed, so a partial \
-                     commit cannot be told apart, and no generated file was written: {e}\n  \
-                     → where the working tree already holds the repair: stage it, and run again"
-                ))
-            }
+            Err(e) => return refused(FixRefusal::StagedNotGenerated(e)),
         };
         configure_again(manifest, extensions);
         if let Some(staged) = staged {
-            let differing: Vec<String> = differing_paths(&generated, &staged)
+            let paths: Vec<PathBuf> = differing_paths(&generated, &staged)
                 .into_iter()
                 .filter(|path| written_here.contains(&path.as_path()))
-                .map(|rel| crate::model::escaped(&slashed(&rel)))
                 .collect();
-            if !differing.is_empty() {
-                let command = manifest.command();
-                return refused(format!(
-                    "these generated files would differ between the working tree and the staged \
-                     tree: {}\n  → to commit the staged changes: {command} generate --staged, then \
-                     {command} check --staged\n  → to fix the working tree as a whole: {command} \
-                     generate",
-                    differing.join(", ")
-                ));
+            if !paths.is_empty() {
+                return refused(FixRefusal::StagedDiffers {
+                    paths,
+                    command: manifest.command().to_string(),
+                });
             }
         }
     }
-    if let Err((what, repair)) = check_destinations(manifest, &generated) {
-        return refused(format!("{what}\n       {repair}"));
+    if let Err(e) = check_destinations(manifest, &generated) {
+        return refused(FixRefusal::Destination(e));
     }
     if fixes.is_empty() {
         return Ok(CheckOutcome::judged(judgement(
@@ -465,12 +453,12 @@ fn fix_then_check(
         apply::Destination::WorkingTree,
     ) {
         Ok(applied) => applied,
-        Err(e) => return refused(e),
+        Err((path, why)) => return refused(FixRefusal::NotAdmitted { path, why }),
     };
     if let Some(e) = applied.failure {
         return Ok(CheckOutcome {
             fixed: applied.done,
-            end: CheckEnd::Refused(e),
+            end: CheckEnd::WriteFailed(e),
         });
     }
     // This check can fail to run too. Files have been written by now, so do not return an `Err`,
@@ -527,8 +515,7 @@ fn index_working(
         extensions,
     )
     .map_err(|r| refused_text(&r))?;
-    check_destinations(manifest, &generated)
-        .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
+    check_destinations(manifest, &generated).map_err(|e| nothing_written(&e))?;
 
     // Compare exact bytes here. The checks ignore line endings, but a command asked to write must
     // not, per `design@check@generated-text-compared-without-line-endings`.
@@ -557,7 +544,8 @@ fn index_working(
         &fixes.iter().collect::<Vec<_>>(),
         &listed,
         apply::Destination::WorkingTree,
-    )?;
+    )
+    .map_err(|(_, why)| why)?;
     // Return what was written even after a failure. An `Err` would tell the caller that the tree is
     // untouched. The files are listed up to the one that could not be written.
     let mut outcome = IndexOutcome {
@@ -608,42 +596,23 @@ fn differing_paths(working: &[(PathBuf, String)], staged: &[(PathBuf, String)]) 
 
 /// Refuse every destination that cannot be written, before any is written.
 ///
-/// The error is the statement and the repair. The caller adds whether anything was written. A
-/// missing directory of the handbook is created later. An extension's or the changelog's is more
+/// A missing directory of the handbook is created later. An extension's or the changelog's is more
 /// likely a misspelling, per `design@check@index-takes-no-dry-run`.
 fn check_destinations(
     manifest: &Manifest,
     generated: &[(PathBuf, String)],
-) -> Result<(), (String, &'static str)> {
+) -> Result<(), RefusedDestination> {
     for (rel, _) in generated {
         let path = manifest.root().join(rel);
-        let dir = path.parent().ok_or_else(|| {
-            (
-                format!("{} has no parent directory", path.display()),
-                "name the generated file by a path under the project's root",
-            )
-        })?;
+        // Only a root has no parent.
+        let dir = path.parent().unwrap_or(&path);
         if !dir.is_dir() && !apply::owned(manifest, rel) {
-            return Err((
-                format!(
-                    "{}: the directory this file is generated into is not there.",
-                    dir.display()
-                ),
-                "create that directory, or give the file a path in a directory the tree holds: by \
-                 the configuration of the extension that generates it, or by `[changelog] \
-                 assembled` for the assembled changelog",
-            ));
+            return Err(RefusedDestination::NoDirectory(dir.to_path_buf()));
         }
         // Writing would follow the link and change a file that nobody generates. `apply` refuses
         // links too, also in the directories above, but names no repair.
         if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
-            return Err((
-                format!(
-                    "{}: this generated file is a symlink, and writing would follow it.",
-                    path.display()
-                ),
-                "remove the symlink, and run again: the run writes a regular file in its place",
-            ));
+            return Err(RefusedDestination::Symlink(path));
         }
     }
     // The check reads what Git lists. It would call an ignored page missing and send the reader to
@@ -662,25 +631,29 @@ fn check_destinations(
 pub(in crate::commands) fn refuse_ignored<'a>(
     root: &Path,
     generated: impl Iterator<Item = &'a Path>,
-) -> Result<(), (String, &'static str)> {
-    const REPAIR: &str =
-        "change the ignore rule so that Git sees the file, stage it if you commit the \
-                          generated files, and run again. Git cannot \
-                          look inside an ignored directory: for one such as `.claude/`, write \
-                          `.claude/*` followed by `!.claude/agents/`";
+) -> Result<(), RefusedDestination> {
+    let generated: Vec<&Path> = generated.collect();
     let asked: Vec<String> = generated
+        .iter()
         .map(|rel| crate::git::ignore_query(rel, false))
         .collect();
     // Not by exact case, since the listing that lacks the page follows this clone's setting too.
     let ignored = crate::git::ignored(root, &asked)
-        .map_err(|e| (e.to_string(), "repair what Git reports, and run again"))?;
-    match asked.iter().find(|path| ignored.contains(*path)) {
-        Some(path) => Err((
-            format!("{path}: Git ignores this generated file, so no check can read it."),
-            REPAIR,
-        )),
+        .map_err(|e| RefusedDestination::IgnoreUnasked(e.to_string()))?;
+    match generated
+        .iter()
+        .zip(&asked)
+        .find(|(_, path)| ignored.contains(*path))
+    {
+        Some((rel, _)) => Err(RefusedDestination::Ignored(rel.to_path_buf())),
         None => Ok(()),
     }
+}
+
+/// The error of `generate` over a refused destination.
+pub(in crate::commands) fn nothing_written(refused: &RefusedDestination) -> String {
+    let (what, repair) = refused.texts();
+    format!("{what} Nothing was written.\n       {repair}")
 }
 
 /// The files with findings that Git does not track. The manifest is left out, since the note
@@ -1005,7 +978,8 @@ mod tests {
         let file = |rel: &str| (PathBuf::from(rel), String::new());
 
         let (what, repair) = super::check_destinations(&manifest, &[file("nowhere/listing.md")])
-            .expect_err("a missing directory is refused");
+            .expect_err("a missing directory is refused")
+            .texts();
         assert!(
             what.ends_with("the directory this file is generated into is not there."),
             "{what}"
@@ -1020,7 +994,8 @@ mod tests {
         std::fs::write(tree.join("target.md"), "kept\n").expect("a file");
         link_file("target.md", tree.join("listing.md"));
         let (what, repair) = super::check_destinations(&manifest, &[file("listing.md")])
-            .expect_err("a symlink is refused");
+            .expect_err("a symlink is refused")
+            .texts();
         assert!(
             what.ends_with("this generated file is a symlink, and writing would follow it."),
             "{what}"

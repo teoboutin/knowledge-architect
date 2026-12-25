@@ -6,10 +6,11 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use super::outcome::{
-    CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixedFile, IndexOutcome,
-    IndexState, Judgement, ModelDump, Outcome,
+    CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixRefusal, FixedFile,
+    IndexOutcome, IndexState, Judgement, ModelDump, Outcome,
 };
 use super::output::{out, outln};
+use super::refused_text;
 use crate::check::{Phase, Report};
 use crate::model::slashed;
 
@@ -81,7 +82,11 @@ fn check(outcome: &CheckOutcome) -> ExitCode {
                 ExitCode::SUCCESS
             }
         }
-        CheckEnd::Refused(message) => {
+        CheckEnd::Refused(refusal) => {
+            error(&fix_refusal(refusal));
+            failed_after(wrote)
+        }
+        CheckEnd::WriteFailed(message) => {
             error(message);
             failed_after(wrote)
         }
@@ -92,6 +97,36 @@ fn check(outcome: &CheckOutcome) -> ExitCode {
             error(message);
             failed_after(wrote)
         }
+    }
+}
+
+fn fix_refusal(refusal: &FixRefusal) -> String {
+    match refusal {
+        FixRefusal::NotGenerated(refused) => refused_text(refused),
+        FixRefusal::IndexNotCompared(why) => why.clone(),
+        FixRefusal::StagedNotGenerated(why) => format!(
+            "the generated files of the staged tree cannot be computed, so a partial commit \
+             cannot be told apart, and no generated file was written: {why}\n  → where the \
+             working tree already holds the repair: stage it, and run again"
+        ),
+        FixRefusal::StagedDiffers { paths, command } => {
+            let names: Vec<String> = paths
+                .iter()
+                .map(|path| crate::model::escaped(&slashed(path)))
+                .collect();
+            format!(
+                "these generated files would differ between the working tree and the staged tree: \
+                 {}\n  → to commit the staged changes: {command} generate --staged, then \
+                 {command} check --staged\n  → to fix the working tree as a whole: {command} \
+                 generate",
+                names.join(", ")
+            )
+        }
+        FixRefusal::Destination(refused) => {
+            let (what, repair) = refused.texts();
+            format!("{what}\n       {repair}")
+        }
+        FixRefusal::NotAdmitted { why, .. } => why.clone(),
     }
 }
 

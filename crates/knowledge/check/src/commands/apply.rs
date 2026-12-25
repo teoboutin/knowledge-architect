@@ -59,7 +59,8 @@ pub(crate) struct Applied {
 ///
 /// # Errors
 ///
-/// Nothing was written when this returns an error. It does so in these cases:
+/// Nothing was written when this returns an error, which is the path of the refused fix and the
+/// message. It does so in these cases:
 /// - a path is reserved for the project, is not listed for that kind of fix, or is not plain, being
 ///   empty, absolute or holding a `..` or `.`;
 /// - a text differs from the one the generator computed;
@@ -72,17 +73,17 @@ pub(crate) fn apply(
     fixes: &[&Fix],
     listed: &Listed,
     destination: Destination,
-) -> Result<Applied, String> {
+) -> Result<Applied, (PathBuf, String)> {
     // Every admitted fix for a path asks for the same thing, so the map drops no contradictory one.
     let mut paths = BTreeMap::new();
     for fix in fixes {
-        admitted(fix, listed)?;
+        admitted(fix, listed).map_err(|why| (fix.path().to_path_buf(), why))?;
         paths.insert(fix.path(), *fix);
     }
     match destination {
         Destination::WorkingTree => {
             for path in paths.keys() {
-                refuse_a_link(root, path)?;
+                refuse_a_link(root, path).map_err(|why| (path.to_path_buf(), why))?;
             }
             Ok(into_working_tree(root, &paths, listed))
         }
