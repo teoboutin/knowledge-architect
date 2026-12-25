@@ -86,6 +86,7 @@ introductions that govern it.
   - Provide usable methods for the activities we support · `goal@usable-development-methods`
   - Provide a common development workflow across projects · `goal@common-development-workflow`
   - Help projects develop good software · `goal@the-workflow-leads-to-better-code`
+  - Automate the tasks that recur in a project · `goal@automate-recurring-tasks`
   - Make agent contributions understandable and reviewable by people · `goal@branch-work-shaped-for-review`
   - Learn from development experience across projects · `goal@the-workflow-improves-through-real-use`
   - Have agents' work examined independently · `goal@independent-review`
@@ -299,6 +300,8 @@ catch a mistake or find a better approach?
 - If you devised a script or a sequence of commands, consider whether
   a [maintained tool](.knowledge-architect/handbook/methods/implement.md#will-someone-have-to-devise-this-operation-again)
   would spare others the same work or prevent a recurring mistake.
+- If users of the project would do something by hand again and again,
+  ask whether it is [worth a tool](.knowledge-architect/handbook/methods/implement.md#is-it-worth-a-tool).
 - If you reconstructed a missing explanation, ask where the next
   reader would have looked for it.
 - If a method got in the way or a technique worked particularly well,

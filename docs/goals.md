@@ -192,6 +192,22 @@ choose an architecture, establish how to test it and check that the resulting
 implementation behaves as intended. Apply the same care to tests and tools
 that the project itself relies on.
 
+### Automate the tasks that recur in a project `##automate-recurring-tasks`
+
+Help projects turn work that people or agents would otherwise repeat by hand
+into maintained tools.
+
+- Tasks of maintaining one particular project belong in its own maintenance
+  commands.
+- Tasks of working with knowledge-architect, and maintenance tasks that many
+  projects share, belong in the tools we provide.
+- Tasks that users of the project would perform routinely belong in the
+  tools it offers them.
+
+Agents should notice such tasks when they come up. They propose a tool that
+others would be offered, and can add a project's own maintenance command
+within their work.
+
 ### Make agent contributions understandable and reviewable by people `##branch-work-shaped-for-review`
 
 Help contributors organize changes and their history so that a person can
