@@ -1,7 +1,7 @@
 //! Reads Markdown for its sections, its links, its code and its HTML comments.
 //!
-//! [`parse`] takes a Markdown file. [`analyse`] also runs over each region of prose in a Rust file,
-//! so a fence means the same in a comment.
+//! [`parse`] takes a Markdown file. [`analyse`] also runs over each region of prose in another
+//! file, so a fence means the same in a comment.
 
 use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
 

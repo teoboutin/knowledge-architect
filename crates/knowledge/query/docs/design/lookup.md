@@ -241,11 +241,12 @@ homes of registers and the paths of files are found this way. A file that
 belongs to a nested component counts for that component alone, as
 `design@model@generic-anchor-names-every-component-copy` has it.
 
-### List the files that no check reads apart
+### List the places that no check reads apart
 
-The walk reads Markdown and Rust. When the gates moved to other systems, a list of the texts to
-revise was taken from `show`, and it missed comments in `ci.yml` and `rust-toolchain.toml` that the work had
-made false. Four reviewers found them with `grep`. So the answer ends with the places in other files that hold the citation.
+When the gates moved to other systems, a list of the texts to
+revise was taken from `show`. It missed comments in `ci.yml` and `rust-toolchain.toml` that the work had
+made false, and four reviewers found them with `grep`. The walk reads the comments of both formats now, per
+`design@model@comments-of-configuration-files`. A shell script or a `.gitattributes` can hold a citation too, so the answer ends with the places that the walk still does not read, strings in TOML and YAML included.
 
 They have a heading of their own because `check` does not resolve them. After a rename it says nothing, so
 whoever changes the entry has to look at them now. We do not know the language of such a file, so any word that has
@@ -253,8 +254,7 @@ the form of a citation counts, also inside a string. A wrong match costs a glanc
 
 Material of working documents and saved discussions are left out. They hold dozens of old citations, and nobody
 updates them. Files under a `[walk]` row are left out as well, because a project excludes them on purpose. Ours
-hold the tests and their mock projects. Whether the checker should resolve such citations is
-`issue@model@references-are-read-in-markdown-and-rust-only`.
+hold the tests and their mock projects.
 
 ### Keep the answer usable by another display
 

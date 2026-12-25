@@ -34,6 +34,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                     let last = u32::try_from(doc.text.lines().count()).unwrap_or(u32::MAX);
                     Region::lines(*line, last.max(*line))
                 }
+                Trouble::TomlString { line } => Region::line(*line),
                 _ => Region::line(1),
             };
             out.push(ModelFinding::from(Found::over(

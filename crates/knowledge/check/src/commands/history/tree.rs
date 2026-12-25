@@ -346,7 +346,8 @@ pub(super) fn commit_tree(
     let walked =
         crate::model::listing::live_files(Path::new(""), manifest.walk(), &files, &excluded);
     let mut blobs = read.blobs;
-    // The walk reads neither the generated files nor the options of the registers. The checks do.
+    // The walk leaves out the generated files, and a row can leave out the options of a register. The
+    // checks read both.
     let mut extra: Vec<PathBuf> = generated.iter().cloned().collect();
     for (_, _, home) in anchors.instances() {
         extra.push(home.config.clone());

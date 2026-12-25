@@ -284,25 +284,38 @@ impl Inbound {
         out
     }
 
-    /// The references in files that the walk does not read, such as a CI workflow. Material and
-    /// historical excerpts are left out, since they tell of the past and nobody updates them.
+    /// The references that no check reads: those in files that the walk leaves out, such as a shell
+    /// script, and those in a TOML or YAML file outside its comments, such as in the script of a CI
+    /// step. Material and historical excerpts are left out, since they tell of the past and nobody
+    /// updates them.
     ///
     /// Nothing here knows the language of a file. Any word that reads as a reference counts, with
     /// or without backticks, in a string as in a comment.
-    pub fn outside(files: &[(PathBuf, Outside)], anchors: &Anchors) -> Inbound {
+    pub fn unread(model: &Model, files: &[(PathBuf, Outside)], anchors: &Anchors) -> Inbound {
         let mut out = Inbound(BTreeMap::new());
         for (rel, read) in files {
             if work_material(rel) || historical_excerpt(rel) {
                 continue;
             }
             for (line, text) in (1..).zip(read.text().unwrap_or_default().lines()) {
-                for word in text.split(|c: char| c.is_whitespace() || "`'\"()[]{}<>,;".contains(c))
-                {
-                    out.add(word.trim_end_matches(['.', ':']), rel, line, anchors);
-                }
+                out.add_words(text, rel, line, anchors);
+            }
+        }
+        for doc in model.documents().iter().filter(|d| d.is_configuration()) {
+            for (line, text) in (1..).zip(doc.text.lines()) {
+                // A comment ends its line, and `build` has it already.
+                let comment = doc.prose_line(line).unwrap_or_default();
+                let unread = text.strip_suffix(comment).unwrap_or(text);
+                out.add_words(unread, &doc.rel, line, anchors);
             }
         }
         out
+    }
+
+    fn add_words(&mut self, text: &str, file: &Path, line: u32, anchors: &Anchors) {
+        for word in text.split(|c: char| c.is_whitespace() || "`'\"()[]{}<>,;".contains(c)) {
+            self.add(word.trim_end_matches(['.', ':']), file, line, anchors);
+        }
     }
 
     /// Add the site under what `text` names, if it is a reference.

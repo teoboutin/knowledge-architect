@@ -53,10 +53,10 @@ could not.
 | Paths under a `[walk]` row of the manifest | The project says so, in a file that reviewers read. |
 | Generated files | Their text is judged where it was written. See `design@model@every-declared-path-is-checkable`. |
 | Plan material, material at any depth in subject registers and archived excerpts | They preserve what someone observed, mistakes included. See `design@model@a-harvested-slice-is-frozen`. |
-| Files other than `.md` and `.rs` | The tool has no grammar for them. |
+| Files other than `.md`, `.rs`, `.toml`, `.yml` and `.yaml` | The tool has no grammar for them. See `design@model@comments-of-configuration-files`. |
 | Names the tool refuses | They are reported instead. See `design@model@unportable-names-refused`. |
 
-The two suffixes are compiled in. A project that could declare its own list
+The suffixes are compiled in. A project that could declare its own list
 could also declare an empty one and pass every check. The match is exact, so a
 file named `NOTES.MD` or `notes.markdown` is not read and nothing says so.
 

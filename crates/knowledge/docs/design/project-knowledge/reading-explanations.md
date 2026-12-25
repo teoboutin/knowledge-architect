@@ -177,7 +177,7 @@ A citation without backticks is missing from the lists too, and no warning
 tells it. Only the backticks say that a text is a citation. Finding one without them is a guess of the
 checker, which reports it.
 
-Two more losses bring no warning. A citation in a file that no check reads, such as a CI workflow, has to
+Two more losses bring no warning. A citation in a file that no check reads, such as a shell script, has to
 be collected before a rename, see `design@query@reverse-lookup`. A Markdown link to a
 missing file is reported by the checker alone, since no lookup lists links.
 

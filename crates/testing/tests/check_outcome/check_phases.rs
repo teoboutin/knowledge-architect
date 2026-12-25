@@ -1298,3 +1298,47 @@ fn a_goal_is_cited_with_no_anchor_and_each_anchored_form_is_refused() {
         ]
     );
 }
+
+/// Only the comments of a TOML or YAML file are prose. A template of such a file need not parse, and
+/// its comments are judged too.
+#[test]
+fn a_dangling_citation_in_a_comment_of_toml_or_yaml_is_a_finding() {
+    let sandbox = project("dirhome");
+    let gone = "`design@dirhome@gone`";
+    sandbox.write("a/b.toml", &format!("# {gone}\na = \"{gone}\"\n"));
+    sandbox.write("a/c.yml", &format!("a: \"{gone}\"\nb: 1 # {gone}\n"));
+    sandbox.write("a/d.yaml", &format!("a: |\n  # {gone}\n# {gone}\n"));
+    sandbox.write(
+        "a/e.toml",
+        &format!("[{{{{x}}}}]\na = {{{{y}}}} # {gone}\n"),
+    );
+    sandbox.stage();
+    assert_eq!(
+        judge(&sandbox.dir, Working).report.findings,
+        vec![
+            dangling("dirhome", "gone", "a/b.toml", 1),
+            dangling("dirhome", "gone", "a/c.yml", 2),
+            dangling("dirhome", "gone", "a/d.yaml", 3),
+            dangling("dirhome", "gone", "a/e.toml", 2),
+        ]
+    );
+}
+
+/// A string that never closes hides the comments after it, so nobody may take the file for a clean
+/// one.
+#[test]
+fn a_toml_or_yaml_file_that_can_hide_a_comment_stops_the_run() {
+    let sandbox = project("dirhome");
+    sandbox.write("a/b.toml", "a = 1\nb = '''\n# `design@dirhome@gone`\n");
+    sandbox.write("a/c.yml", "a: [1\nb: }\n# `design@dirhome@gone`\n");
+    sandbox.stage();
+    let report = judge(&sandbox.dir, Working).report;
+    let texts: Vec<String> = report.findings.iter().map(|f| f.to_string()).collect();
+    assert_eq!(texts.len(), 2, "{texts:#?}");
+    for (text, says) in texts.iter().zip([
+        "a/b.toml:2  the string on line 2 never closes",
+        "a/c.yml:1  this YAML file could not be parsed",
+    ]) {
+        assert!(text.contains(says), "{text}");
+    }
+}

@@ -5,9 +5,8 @@
 # to run without it. Nothing about this repository is compiled into the checker, per
 # `design@model@nothing-of-a-project-is-compiled-in`.
 #
-# The walk parses `.md` and `.rs` and nothing else, so no reference in this file is checked. A
-# comment here names a decision in the reference grammar, `<kind>@<anchor>@<id>`, and writes a
-# path relative to this file's own directory.
+# `check` reads the comments of this file and none of its strings, per
+# `design@model@comments-of-configuration-files`.
 
 # The components. The project root is a component too, named by `name`; every other one is named
 # by the basename of its directory, so no Component's directory is named after the project: a

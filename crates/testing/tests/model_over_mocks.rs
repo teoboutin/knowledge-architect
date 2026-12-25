@@ -43,6 +43,7 @@ fn the_walk_obeys_the_project_that_declares_it() {
         names,
         vec![
             ".knowledge-architect/handbook-src/introduction.md".to_string(),
+            ".knowledge-architect/handbook-src/methodology.toml".to_string(),
             ".knowledge-architect/handbook-src/project.md".to_string(),
             "README.md".to_string(),
             "code/lib.rs".to_string(),
@@ -52,6 +53,7 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "docs/open-issues/README.md".to_string(),
             "docs/open-issues/the-mock-has-one-issue.md".to_string(),
             "docs/work/README.md".to_string(),
+            "knowledge-architect.toml".to_string(),
             "notes/a.md".to_string(),
             "notes/b.md".to_string(),
             "notes/decisions.md".to_string(),
@@ -59,8 +61,9 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "notes/open-issues/the-notes-are-not-a-component.md".to_string(),
             "notes/readings/README.md".to_string(),
             "notes/readings/one-concern/a-reading-the-mock-records.md".to_string(),
+            "notes/readings/register.toml".to_string(),
         ],
-        "the walk should hold every markdown and Rust file, minus every exclusion, every \
+        "the walk should hold every file of a kind we parse, minus every exclusion, every \
          generated reading copy and every former register index"
     );
 }
@@ -203,10 +206,12 @@ fn each_of_the_three_exclusion_kinds_removes_its_file() {
 
 #[test]
 fn a_suffix_the_tool_cannot_parse_is_not_walked() {
-    // The walk reads Markdown and Rust, and no manifest key adds a kind of file. The TOML files of the
-    // mock show it.
-    let names = walked(&model("minimal"));
-    assert!(!names.iter().any(|n| n.ends_with(".toml")));
+    // No manifest key adds a kind of file. The plain text files of the mock show it.
+    let manifest = mock("dirhome");
+    let model = Model::build(&manifest, &[]).expect("a model");
+    let text = |n: &str| n.ends_with(".txt");
+    assert!(model.listing().iter().any(|p| text(&km::slashed(p))));
+    assert!(!walked(&model).iter().any(|n| text(n)));
 }
 
 #[test]

@@ -760,18 +760,18 @@ fn show_lists_who_cites_a_path_elsewhere() {
     }
 }
 
-/// Nothing reports a comment of a workflow that went stale, so whoever changes the entry has to be
+/// Nothing reports a comment of a script that went stale, so whoever changes the entry has to be
 /// told of it. A longer identifier is another entry. Old material would drown the places that
 /// somebody has to update.
 #[test]
 fn show_lists_the_citations_in_files_that_no_check_reads() {
     let sandbox = Sandbox::new("show-unread", "dirhome");
     sandbox.write(
-        ".github/workflows/ci.yml",
+        "tools/ci.sh",
         "# Why, per `design@dirhome@dir-anchor`.\n\
          # Another is `design@dirhome@dir-anchor-two`.\n\
-         on: push # see design@dirhome@dir-anchor.\n\
-         # As `path@elsewhere@other/ci.yml` does.\n\
+         run # see design@dirhome@dir-anchor.\n\
+         # As `path@elsewhere@other/ci.sh` does.\n\
          # Reads every `register@*@design`.\n",
     );
     sandbox.write(
@@ -782,16 +782,42 @@ fn show_lists_the_citations_in_files_that_no_check_reads() {
     let out = sandbox.show("design@dirhome@dir-anchor");
     assert!(
         out.ends_with(
-            "\n\nIn files whose citations no check resolves:\n  \
-             .github/workflows/ci.yml:1\n  .github/workflows/ci.yml:3\n"
+            "\n\nIn places that no check reads:\n  \
+             tools/ci.sh:1\n  tools/ci.sh:3\n"
         ),
         "{out}"
     );
-    let out = sandbox.show("path@elsewhere@other/ci.yml");
-    assert!(out.contains(".github/workflows/ci.yml:4"), "{out}");
+    let out = sandbox.show("path@elsewhere@other/ci.sh");
+    assert!(out.contains("tools/ci.sh:4"), "{out}");
     assert!(!out.contains("referenced by nothing"), "{out}");
     let out = sandbox.show("register@dirhome@design");
-    assert!(out.contains(".github/workflows/ci.yml:5"), "{out}");
+    assert!(out.contains("tools/ci.sh:5"), "{out}");
+}
+
+/// A comment of a workflow or of a manifest is prose, so its citation stands among the others. A
+/// string is a value for some program, and nobody reads a citation there.
+#[test]
+fn show_lists_the_strings_of_toml_and_yaml_apart_from_their_comments() {
+    let sandbox = Sandbox::new("show-config", "dirhome");
+    sandbox.write(
+        ".github/workflows/ci.yml",
+        "# Why, per `design@dirhome@dir-anchor`.\n\
+         run: |\n  # See `design@dirhome@dir-anchor`.\n  true\n",
+    );
+    sandbox.write(
+        "tools/a.toml",
+        "b = 1 # `design@dirhome@dir-anchor`\nc = \"design@dirhome@dir-anchor\" # why\n",
+    );
+    sandbox.stage();
+    let out = sandbox.show("design@dirhome@dir-anchor");
+    let (read, unread) = out.split_once("In places that no check reads:").unwrap();
+    assert!(read.contains("  .github/workflows/ci.yml:1\n"), "{out}");
+    assert!(read.contains("  tools/a.toml:1\n"), "{out}");
+    assert_eq!(
+        unread.trim_end(),
+        "\n  .github/workflows/ci.yml:3\n  tools/a.toml:2",
+        "{out}"
+    );
 }
 
 /// `show --without-supplement` stops at `## Supplement` and says how much it left out and what that

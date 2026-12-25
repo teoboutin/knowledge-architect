@@ -1,7 +1,7 @@
 //! Reads the prose of a parsed document into [`Observation`]s, which the checks judge.
 //!
-//! `source` has already decided which text is prose: a Markdown file, the comments of a Rust file
-//! and some of its strings. The scanner has no manifest. It records a span holding an `@` as
+//! `source` has already decided which text is prose: a Markdown file, the comments of a Rust, TOML
+//! or YAML file, and some strings of Rust. The scanner has no manifest. It records a span holding an `@` as
 //! written, and `entity::candidate` decides whether that is a reference, per
 //! `design@model@at-span-candidate-rule`. An extension looks for its own markers in the same prose,
 //! per `design@check@an-extension-builds-its-own-model`.

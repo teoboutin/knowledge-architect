@@ -18,6 +18,8 @@ conditions of the development workflow.
 **It needs `git` 2.43 or newer on the path, and a project inside a git worktree.** What the tool reads is what
 `git ls-files` reports from the project root, so every pattern git honours decides the walk,
 nested `.gitignore` files included, and a file git tracks is read whatever the ignore rules say.
+The walk covers Markdown and Rust files, and the comments of TOML and YAML files, per
+`design@model@comments-of-configuration-files`.
 A file whose name holds a line break, or a name Windows cannot create, is read by nothing and
 reported once with the reason, any line break escaped: name it in `[walk] skip-files` or in an
 ignore rule to keep it.

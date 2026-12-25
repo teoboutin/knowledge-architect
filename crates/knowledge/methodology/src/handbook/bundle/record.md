@@ -625,7 +625,7 @@ For example, if it is `parser`, try
 subjects or `{{command}} show register@parser@issue` for issues.
 
 Copy the whole citation, including its kind and anchor. Enclose it
-in backticks in Markdown or a Rust comment. Replace the placeholders
+in backticks in Markdown or in a comment. Replace the placeholders
 below with the actual names from the inventory.
 
 ```markdown
@@ -637,7 +637,8 @@ A workaround can point to `issue@<component>@<id>` in the same way.
 Removing the issue leaves a dangling citation that `{{command}} check`
 can report. Revisit the workaround before removing the pointer.
 
-The built-in scan covers `.md` and `.rs` files subject to exclusions.
+The built-in scan covers Markdown, Rust, and the comments of TOML and YAML files, subject to exclusions.
+The script of a CI step is a string to YAML. Put a citation for it in a comment above the step.
 A citation in a shell script can help its reader, and `{{command}} show`
 lists it last. Removing the target gives no such warning there.
 

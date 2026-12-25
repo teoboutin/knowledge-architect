@@ -8,6 +8,15 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: for an extension, TOML and YAML files moved from `Inputs::outside` to `Model::documents`. If yours looks through
+  `outside` for something that nothing else checks, it no longer sees these files, and passes. Search the `text` of those documents too. `Trouble` has the new variants
+  `TomlString` and `YamlSyntax`, so add an arm for each where you match on it. The comments in the `knowledge-architect.toml` of a mock project are read now.
+- Migration, minor: `check` reads the comments of TOML and YAML files and judges them as it judges those of Rust files. For example, a comment in
+  a `Cargo.toml` or a CI workflow that cites an entry which is gone is now a finding, and so is a path in backticks without its anchor. Repair the comment, or
+  name the file under `[walk]`. Strings are not checked, except by `refuse-branch-shas`, which reads the whole file. A YAML file that could hold a comment and does not parse, a TOML string that never closes and
+  a file of either kind that is not UTF-8 stop the run, so a YAML template may need a `[walk]` row.
+  `show` lists the citations in their strings last, under a heading that now reads `In places that no check reads:`.
+
 ## 0.14.0
 
 - Migration, major: `check`, `commits` and `klarch show` no longer read the instructions that 0.12 installed for Claude. In
