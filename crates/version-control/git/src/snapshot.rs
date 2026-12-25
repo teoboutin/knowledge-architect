@@ -42,14 +42,17 @@ impl SnapshotEntry {
             kind: self.kind,
         }
     }
+
+    /// The id of its content, or for a submodule the id of its commit.
+    pub fn oid(&self) -> &str {
+        &self.oid
+    }
 }
 
 /// The files of a snapshot below `root`, sorted by path and spelled from `root`. A project in a
 /// subdirectory of its repository gets its own files and nothing from beside it.
 ///
-/// For [`Source::Index`], ask [`unmerged`] first, since a path in conflict is an error here. If git
-/// fails to say what HEAD is, that is taken for a repository without commits, and the list holds
-/// only what the index changes, per `issue@git@rev-parse-answers-none-for-every-git-failure`.
+/// For [`Source::Index`], ask [`unmerged`] first, since a path in conflict is an error here.
 ///
 /// # Errors
 ///
@@ -59,7 +62,7 @@ impl SnapshotEntry {
 pub fn snapshot_entries(root: &Path, source: Source) -> io::Result<Vec<SnapshotEntry>> {
     let base = match source {
         Source::Commit(sha) => Some(sha.to_string()),
-        Source::Index => rev_parse(root, "HEAD"),
+        Source::Index => rev_parse(root, "HEAD")?,
     };
     let mut listing: BTreeMap<PathBuf, SnapshotEntry> = BTreeMap::new();
     if let Some(base) = base {
@@ -444,50 +447,6 @@ pub fn stage_edition(
     Ok(())
 }
 
-/// How to name a file of a snapshot to git, spelled from the directory git runs in. Without the
-/// `./`, git would start at the top of the repository.
-///
-/// A name that is not UTF-8, or that holds `\` on Windows, comes out as another name, per
-/// `issue@git@paths-are-decoded-outside-the-listings`.
-pub fn object_name(source: Source, rel: &Path) -> String {
-    match source {
-        Source::Commit(sha) => format!("{sha}:./{}", named(rel)),
-        Source::Index => format!(":./{}", named(rel)),
-    }
-}
-
-#[cfg(test)]
-mod object_naming {
-    use super::*;
-
-    /// Without the `./`, git would answer "missing" for every document of a project in a
-    /// subdirectory.
-    #[test]
-    fn a_snapshot_object_is_named_relative_to_the_working_directory() {
-        assert_eq!(
-            object_name(Source::Commit("abc"), Path::new("docs/a.md")),
-            "abc:./docs/a.md"
-        );
-        assert_eq!(object_name(Source::Commit("abc"), Path::new("")), "abc:./");
-        assert_eq!(
-            object_name(Source::Index, Path::new("docs/a.md")),
-            ":./docs/a.md"
-        );
-        assert_eq!(object_name(Source::Index, Path::new("")), ":./");
-    }
-
-    /// `join` writes `\` on Windows, so only there can this fail.
-    #[test]
-    fn a_snapshot_object_at_a_joined_path_is_named_with_slashes() {
-        let joined = Path::new("docs").join("a.md");
-        assert_eq!(
-            object_name(Source::Commit("abc"), &joined),
-            "abc:./docs/a.md"
-        );
-        assert_eq!(object_name(Source::Index, &joined), ":./docs/a.md");
-    }
-}
-
 /// The text files of `commit` that contain each of `words`, on whichever lines. `top` must be the
 /// top of the worktree. A word counts inside a longer one as well.
 ///
@@ -569,8 +528,12 @@ pub fn blob_bytes(
         return Ok(BTreeMap::new());
     }
     let mut stdin = Vec::new();
-    // Taken from `object_name`, so that a change there holds here too.
-    let prefix = object_name(source, Path::new(""));
+    // Without the `./`, git would start at the top of the repository, and miss every file of a
+    // project in a subdirectory.
+    let prefix = match source {
+        Source::Commit(sha) => format!("{sha}:./"),
+        Source::Index => ":./".to_string(),
+    };
     for rel in paths {
         stdin.extend_from_slice(prefix.as_bytes());
         stdin.extend_from_slice(&path_bytes(rel));
@@ -644,6 +607,7 @@ pub(crate) fn tagged_entries(out: &[u8]) -> io::Result<Vec<(u8, &[u8])>> {
 mod tests {
     use super::*;
     use crate::invocation::tests::{scratch_repository, write};
+    use crate::repository::commit_of;
 
     // A copy of the helper each package whose tests make a link holds, per
     // `design@knowledge-architect@platform-skips`.
@@ -721,7 +685,7 @@ mod tests {
             .args(["commit", "-q", "-m", "two documents"])
             .output()
             .expect("a commit");
-        let sha = rev_parse(repo, "HEAD").expect("the head");
+        let sha = commit_of(repo, "HEAD").expect("the head");
 
         let read =
             blobs(repo, Source::Commit(&sha), &[odd.clone(), plain.clone()]).expect("both blobs");
@@ -763,7 +727,7 @@ mod tests {
             .args(["commit", "-qm", "the base"])
             .output()
             .expect("a commit");
-        let head = rev_parse(repo, "HEAD").expect("the head");
+        let head = commit_of(repo, "HEAD").expect("the head");
 
         write(&project, "changed.md", "# Staged\n");
         write(&project, "empty.md", "");
@@ -831,7 +795,9 @@ mod tests {
         assert_eq!(kind("link.md"), Some(EntryKind::Symlink));
         assert_eq!(kind("sub"), Some(EntryKind::Gitlink));
         assert_eq!(kind("changed.md"), Some(EntryKind::File));
-        let staged_id = rev_parse(&project, ":./changed.md").expect("the staged blob");
+        let staged_id = rev_parse(&project, ":./changed.md")
+            .expect("asked")
+            .expect("the staged blob");
         assert_eq!(
             listed
                 .iter()
@@ -854,6 +820,12 @@ mod tests {
         assert_eq!(
             read.get(Path::new("keep.md")).map(String::as_str),
             Some("# Keep\n")
+        );
+        let changed = [PathBuf::from("changed.md")];
+        let read = blobs(&project, Source::Commit(&head), &changed).expect("the committed blob");
+        assert_eq!(
+            read.get(Path::new("changed.md")).map(String::as_str),
+            Some("# Committed\n")
         );
     }
 
@@ -1029,7 +1001,7 @@ mod tests {
             .args(["commit", "-qm", "base"])
             .output()
             .expect("a commit");
-        let head = rev_parse(repo, "HEAD").expect("the head");
+        let head = commit_of(repo, "HEAD").expect("the head");
         git(repo)
             .args(["config", "diff.ignoreSubmodules", "all"])
             .output()

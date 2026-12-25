@@ -220,7 +220,7 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// The run could not judge everything it was asked to:
 /// - `range` has no start, does not resolve or reaches the end of a shallow clone;
 /// - there is no range and HEAD names no commit;
-/// - Git cannot read the message of a commit;
+/// - Git cannot say what HEAD or the first parent of a commit is, or cannot read a message;
 /// - the option above is on, and the base names no commit, shares no merge base with the newest
 ///   commit, as in a clone that is too shallow, or Git cannot list the branch.
 ///
@@ -252,12 +252,14 @@ pub fn commits(
                  the range names, or correct the name git's reason gives"
             )
         })?,
-        None => vec![crate::git::rev_parse(root, "HEAD").ok_or_else(|| {
-            "HEAD names no commit: `commits` with no range judges HEAD, and git resolves it to \
-             none, as in a repository that holds no commit yet\n       commit first, or name a \
-             range"
-                .to_string()
-        })?],
+        None => vec![crate::git::rev_parse(root, "HEAD")
+            .map_err(|e| e.to_string())?
+            .ok_or_else(|| {
+                "HEAD names no commit: `commits` with no range judges HEAD, and git resolves it to \
+                 none, as in a repository that holds no commit yet\n       commit first, or name a \
+                 range"
+                    .to_string()
+            })?],
     };
     if let Some(range) = range {
         if crate::git::is_cut_short(root, range).map_err(|e| e.to_string())? {
@@ -320,9 +322,8 @@ pub fn commits(
         };
         let trouble = tree.trouble.len();
         let mut causes = Vec::new();
-        // A failure of Git reads as a commit without a parent here, see
-        // `issue@git@rev-parse-answers-none-for-every-git-failure`.
-        let first_parent = crate::git::rev_parse(root, &format!("{sha}^"));
+        let first_parent =
+            crate::git::rev_parse(root, &format!("{sha}^")).map_err(|e| e.to_string())?;
         if trouble > 0 {
             for path in tree
                 .trouble

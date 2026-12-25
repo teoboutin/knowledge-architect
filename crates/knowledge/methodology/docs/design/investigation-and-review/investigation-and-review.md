@@ -489,7 +489,7 @@ can miss is the significance of the result to that caller.
 At the commit
 “Trace citations in both directions through code, tests and instructions”,
 the incoming references to
-`issue@git@rev-parse-answers-none-for-every-git-failure` included
+the issue *rev-parse-answers-none-for-every-git-failure*, resolved since, included
 the definition and the snapshot caller. One
 explains the discrepancy with the contract. The other explains how
 an error can look like the absence of an initial commit. The issue

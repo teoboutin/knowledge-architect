@@ -481,15 +481,15 @@ mod tests {
                 .args(["commit", "-q", "-m", &format!("{subject}\n\nA body.")])
                 .output()
                 .expect("a commit");
-            shas.push(rev_parse(repo, "HEAD").expect("the new head"));
+            shas.push(commit_of(repo, "HEAD").expect("the new head"));
         }
         let walked = rev_list(repo, &format!("{}..HEAD", shas[0])).expect("a range");
         assert_eq!(walked, shas[1..], "oldest first, along the parent chain");
         let message = commit_message(repo, &shas[1]).expect("a message");
         assert!(message.starts_with("the second\n\nA body."), "{message:?}");
-        assert_eq!(rev_parse(repo, "nowhere-at-all"), None);
+        assert_eq!(rev_parse(repo, "nowhere-at-all").expect("asked"), None);
         assert_eq!(
-            rev_parse(repo, &format!("{}^", shas[0])),
+            rev_parse(repo, &format!("{}^", shas[0])).expect("asked"),
             None,
             "a root commit has no first parent"
         );
