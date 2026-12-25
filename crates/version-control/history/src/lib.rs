@@ -73,6 +73,7 @@ mod backup;
 mod backups;
 mod encoding;
 mod large_paths;
+mod mentions;
 mod move_commits;
 mod output;
 mod range;
@@ -130,7 +131,7 @@ pub enum Command {
 /// # Panics
 ///
 /// When the system cannot create the thread that writes git's input. This can happen in every
-/// command but `Backups`, and in `Reword` only with `apply`.
+/// command but `Backups`.
 pub fn run(
     top: &Path,
     command: &Command,

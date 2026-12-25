@@ -86,8 +86,8 @@ pub use rewrite::{
     ReplayError, RewordError, Rewritten, Step,
 };
 pub use snapshot::{
-    blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_edition,
-    unmerged, SnapshotEntry, Source,
+    blob_bytes, blobs, files_with_words, index_differs_from_head, object_name, snapshot_entries,
+    stage_edition, unmerged, SnapshotEntry, Source,
 };
 pub use worktree::registry::{registered_worktrees, Registration, Worktrees};
 pub use worktree::slot::{clean_slot, remove_slot, reset_detached_slot, slot_admin};
