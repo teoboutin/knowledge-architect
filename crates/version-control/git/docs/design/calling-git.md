@@ -152,11 +152,6 @@ histories, and an error for anything else. Some codes mean two things, per
 `grounding@version-control@exit-codes`. Then a second question tells them
 apart, or Git's message with translation turned off.
 
-### One exception
-
-`rev_parse` answers nothing for every failure. It should not, per
-`issue@git@rev-parse-answers-none-for-every-git-failure`.
-
 - `relies-on` `design@check@failed-git-or-cargo-is-an-error`
 
 ## How do we name a file whose name is unusual? `subject:a-path-is-bytes`

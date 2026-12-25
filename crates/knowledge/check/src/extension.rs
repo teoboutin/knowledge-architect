@@ -77,7 +77,8 @@ pub struct Snapshot {
     root: PathBuf,
     /// `None` for the staged tree.
     sha: Option<String>,
-    listing: Vec<PathBuf>,
+    /// Every path of the tree with the id of its content, as Git listed them.
+    oids: BTreeMap<PathBuf, String>,
     /// What the walk has read already, so that asking for it again costs nothing.
     blobs: BTreeMap<PathBuf, String>,
 }
@@ -86,7 +87,7 @@ impl Snapshot {
     pub(crate) fn new(
         root: &Path,
         source: crate::git::Source,
-        listing: Vec<PathBuf>,
+        oids: BTreeMap<PathBuf, String>,
         blobs: BTreeMap<PathBuf, String>,
     ) -> Self {
         Snapshot {
@@ -95,7 +96,7 @@ impl Snapshot {
                 crate::git::Source::Commit(sha) => Some(sha.to_string()),
                 crate::git::Source::Index => None,
             },
-            listing,
+            oids,
             blobs,
         }
     }
@@ -117,7 +118,7 @@ impl Snapshot {
 
     /// Whether the tree holds this path, as a file, a link or a submodule.
     pub fn holds(&self, rel: &Path) -> bool {
-        self.listing.iter().any(|p| p == rel)
+        self.oids.contains_key(rel)
     }
 
     /// The text of each of these files. One that is missing or is not UTF-8 is left out. Ask
@@ -153,10 +154,7 @@ impl Snapshot {
     /// `None` for a path that the tree does not hold. This includes a file announced with `git add
     /// -N`, for which Git itself would name an empty one.
     pub fn object_id(&self, rel: &Path) -> Option<String> {
-        if !self.holds(rel) {
-            return None;
-        }
-        crate::git::rev_parse(&self.root, &crate::git::object_name(self.source(), rel))
+        self.oids.get(rel).cloned()
     }
 }
 

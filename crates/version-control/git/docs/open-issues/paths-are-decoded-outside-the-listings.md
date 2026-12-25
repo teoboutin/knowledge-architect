@@ -1,25 +1,17 @@
 ---
 kind: defect
 ---
-# Public functions of the git library decode a path, so a path that is not plain UTF-8 or ASCII, or that holds a backslash on Windows, loses its answer
+# The git library decodes a path in places, so a name that is not UTF-8, or that holds a backslash on Windows, loses its answer
 
-On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `object_name` in
-`path@git@src/snapshot.rs` and `ignore_query` in `path@git@src/listing.rs` decode one, and the path they answer
-for no longer matches the path the listing gave. On the other systems the listings decode one too,
+On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `ignore_query` in
+`path@git@src/listing.rs` decodes one, and the path it answers for no longer matches the path the listing gave. On the other systems the listings decode one too,
 and a listed name that is not UTF-8, or that holds `\` on Windows, is lost.
 
 ## Context
 
 Reproduced by the adversarial reviewer of the work that created the git Component, with git
-2.53.0, through a probe crate depending on the public API alone:
-
-- `object_name` builds the request with `rel.display()`. For a tracked `re\xffad.md`, which
-  `entries` lists byte for byte, it gives `":./re\u{fffd}ad.md"`, and `rev_parse` on it answers
-  `None`, while `blob_bytes` on the same path answers its bytes. The checker's
-  `Snapshot::object_id`, in `path@check@src/extension.rs`, is built this way, so it answers "no
-  object id" for a path the snapshot holds.
-- `ignore_query` builds the query with `to_string_lossy`, so the same name is asked as
-  `re\u{fffd}ad.md`.
+2.53.0, through a probe crate depending on the public API alone: `ignore_query` decodes the path,
+so a tracked `re\xffad.md`, which `entries` lists byte for byte, is asked as `re\u{fffd}ad.md`.
 
 Outside Unix, `as_path` decodes each name of a listing with `String::from_utf8_lossy`. An index can
 hold a name that is not UTF-8, where it was committed on Linux: such a name is listed with a
@@ -44,6 +36,6 @@ document under such a name reach no check, against `principle@incomplete-verific
 
 ## Possible resolution
 
-Both build the request from the path's bytes; a unit test per function over a name holding a
-non-ASCII byte, each shown to fail against its current body. Outside Unix, a listed name that is not
+`ignore_query` builds the query from the path's bytes; a unit test over a name holding a
+non-ASCII byte, shown to fail against its current body. Outside Unix, a listed name that is not
 UTF-8, or that holds `\` on Windows, is an error, or reaches the caller as a name that git answers for.

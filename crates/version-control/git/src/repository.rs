@@ -397,19 +397,23 @@ pub fn worktree_prefix(dir: &Path) -> io::Result<String> {
     String::from_utf8(bytes.to_vec()).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
 }
 
-/// What `expression` names, or `None` if it names nothing, such as the parent of a root commit.
+/// The id of what `expression` names, or `None` if it names nothing, such as `HEAD` before the
+/// first commit or the parent of a root commit. Where a name has to exist, use [`commit_of`] or
+/// [`resolve_revision`].
 ///
-/// **It also answers `None` when git fails**, which it should not, per
-/// `issue@git@rev-parse-answers-none-for-every-git-failure`. [`commit_of`] and [`resolve_revision`]
-/// give an error instead.
-pub fn rev_parse(root: &Path, expression: &str) -> Option<String> {
+/// A branch whose ref file is damaged gives `None` too, since git exits 1 for it without a word
+/// (2.53.0).
+///
+/// # Errors
+///
+/// Git fails, with its reason.
+pub fn rev_parse(root: &Path, expression: &str) -> io::Result<Option<String>> {
     let out = git(root)
         .args(["rev-parse", "--verify", "--quiet", expression])
         .accept(1)
-        .output()
-        .ok()?;
+        .output()?;
     let text = String::from_utf8_lossy(&out).trim().to_string();
-    (!text.is_empty()).then_some(text)
+    Ok((!text.is_empty()).then_some(text))
 }
 
 #[cfg(test)]
@@ -621,6 +625,18 @@ mod tests {
             assert!(e.contains("Needed a single revision"), "{refused}: {e}");
         }
     }
+
+    /// Taken for "names nothing", a failure would make `commits` judge a message without the tree of
+    /// its parent.
+    #[test]
+    fn a_name_of_nothing_is_none_and_a_failure_of_git_is_an_error() {
+        let scratch = scratch_repository("rev-parse");
+        assert_eq!(rev_parse(scratch.path(), "HEAD").expect("asked"), None);
+        let outside = tempfile::TempDir::with_prefix("klarch-git-rev-parse-").expect("a directory");
+        let e = rev_parse(outside.path(), "HEAD").expect_err("no repository");
+        assert!(e.to_string().contains("not a git repository"), "{e}");
+    }
+
     /// Two of these could pass for one revision. `<id>..<id>` names no ref at either end, and
     /// `<merge>^@` names two commits. The tag is annotated, so its own id is not that of the
     /// commit.

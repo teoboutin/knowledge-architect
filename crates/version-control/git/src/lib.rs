@@ -28,8 +28,7 @@
 //!   Functions that belong to no commit, such as those on worktrees and [`worktree_clean`], refuse
 //!   to run while it is set.
 //! - A failure of git is an `Err` with git's reason, never an empty answer. A project whose listing
-//!   failed would otherwise look like one with no documents. [`rev_parse`] still answers `None` for
-//!   every failure, per `issue@git@rev-parse-answers-none-for-every-git-failure`.
+//!   failed would otherwise look like one with no documents.
 //!
 //! ```no_run
 //! use std::path::Path;
@@ -86,8 +85,8 @@ pub use rewrite::{
     ReplayError, RewordError, Rewritten, Step,
 };
 pub use snapshot::{
-    blob_bytes, blobs, files_with_words, index_differs_from_head, object_name, snapshot_entries,
-    stage_edition, unmerged, SnapshotEntry, Source,
+    blob_bytes, blobs, files_with_words, index_differs_from_head, snapshot_entries, stage_edition,
+    unmerged, SnapshotEntry, Source,
 };
 pub use worktree::registry::{registered_worktrees, Registration, Worktrees};
 pub use worktree::slot::{clean_slot, remove_slot, reset_detached_slot, slot_admin};

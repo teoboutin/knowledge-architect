@@ -12,5 +12,5 @@ A reviewer noticed it in December 2026. Nobody has reported a wrong result from 
 ## Leads
 
 - Returning `ObjectId` from `commit_of` would remove most of the conversions.
-- There are three ways to resolve a revision. Look at
-  `issue@git@rev-parse-answers-none-for-every-git-failure` at the same time.
+- There are three ways to resolve a revision, `commit_of`, `resolve_revision` and `rev_parse`. The
+  last is the only one that answers that nothing has the name.

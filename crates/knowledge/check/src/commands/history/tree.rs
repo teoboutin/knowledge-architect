@@ -105,6 +105,8 @@ struct FromTree {
     manifest: Manifest,
     /// Every path of the tree, links and submodules included.
     listing: Vec<PathBuf>,
+    /// The same paths, each with the id of its content.
+    oids: std::collections::BTreeMap<PathBuf, String>,
     /// The links and submodules, which are not read as documents.
     links: Vec<crate::git::Entry>,
     blobs: std::collections::BTreeMap<PathBuf, String>,
@@ -133,8 +135,10 @@ fn read_tree(
             return Err(Unloadable::Unmerged { paths: unmerged });
         }
     }
-    let entries: Vec<crate::git::Entry> = crate::git::snapshot_entries(root, source)
-        .map_err(|e| Unloadable::git(GitRead::Listing, e))?
+    let listed = crate::git::snapshot_entries(root, source)
+        .map_err(|e| Unloadable::git(GitRead::Listing, e))?;
+    let oids = oids_by_path(&listed);
+    let entries: Vec<crate::git::Entry> = listed
         .iter()
         .map(crate::git::SnapshotEntry::entry)
         .collect();
@@ -178,6 +182,7 @@ fn read_tree(
         return Ok(FromTree {
             manifest,
             listing,
+            oids,
             links,
             blobs: Default::default(),
             not_text: Default::default(),
@@ -225,10 +230,21 @@ fn read_tree(
     Ok(FromTree {
         manifest,
         listing,
+        oids,
         links,
         blobs,
         not_text,
     })
+}
+
+/// The id of each file's content, as a [`Snapshot`] takes them.
+fn oids_by_path(
+    listed: &[crate::git::SnapshotEntry],
+) -> std::collections::BTreeMap<PathBuf, String> {
+    listed
+        .iter()
+        .map(|e| (e.entry().rel, e.oid().to_string()))
+        .collect()
 }
 
 /// How much of a tree the caller needs.
@@ -504,12 +520,12 @@ pub(super) fn commit_tree(
             check::Report::stopped(stop, &assembly.model)
         }
         Ok(()) if depth == Depth::Gated => {
-            assembly.snapshot = Some(Snapshot::new(root, source, read.listing, blobs));
+            assembly.snapshot = Some(Snapshot::new(root, source, read.oids, blobs));
             return Ok(assembly);
         }
         Ok(()) => {
             // Prepare only now. It can be slow, and a tree that stopped needs none of it.
-            let snapshot = Snapshot::new(root, source, read.listing, blobs);
+            let snapshot = Snapshot::new(root, source, read.oids, blobs);
             for extension in extensions.iter_mut() {
                 let prepared = extension
                     .prepare(
@@ -1034,7 +1050,7 @@ mod tests {
         );
         run(&["add", "-A"]);
         run(&["commit", "-qm", "base"]);
-        let head = crate::git::rev_parse(repo, "HEAD").expect("a commit");
+        let head = crate::git::commit_of(repo, "HEAD").expect("a commit");
 
         let staged = read_tree(repo, Source::Index, &[], &mut [])
             .err()
@@ -1143,7 +1159,7 @@ mod tests {
         for args in [&["add", "-A"][..], &["commit", "-qm", "base"]] {
             crate::git::git(repo).args(args).output().expect("git");
         }
-        let head = crate::git::rev_parse(repo, "HEAD").expect("a commit");
+        let head = crate::git::commit_of(repo, "HEAD").expect("a commit");
         let manifest = Manifest::parse(
             repo,
             &std::fs::read_to_string(repo.join(MANIFEST_NAME)).expect("the manifest"),
@@ -1288,7 +1304,7 @@ mod tests {
         for args in [&["add", "listing.md"][..], &["commit", "-qm", "listing"]] {
             crate::git::git(repo).args(args).output().expect("git");
         }
-        let head = crate::git::rev_parse(repo, "HEAD").expect("a commit");
+        let head = crate::git::commit_of(repo, "HEAD").expect("a commit");
         let mut extensions = configured(&mut manifest, "listing.md", true);
         let tree = commit_tree(
             repo,
@@ -1330,7 +1346,7 @@ mod tests {
         for args in [&["add", "-A"][..], &["commit", "-qm", "plan"]] {
             crate::git::git(repo).args(args).output().expect("git");
         }
-        let head = crate::git::rev_parse(repo, "HEAD").expect("a commit");
+        let head = crate::git::commit_of(repo, "HEAD").expect("a commit");
         let tree = commit_tree(
             repo,
             Source::Commit(&head),
@@ -1388,13 +1404,12 @@ mod tests {
     fn a_snapshot_names_no_blob_for_a_path_it_does_not_hold() {
         let scratch = repository_with_an_intent_to_add_entry("ita-object");
         let repo = scratch.path();
-        let listing: Vec<PathBuf> = crate::git::snapshot_entries(repo, Source::Index)
-            .expect("the snapshot")
-            .into_iter()
-            .map(|e| e.entry().rel)
-            .collect();
-        let snapshot = Snapshot::new(repo, Source::Index, listing, Default::default());
-        assert!(snapshot.object_id(Path::new(MANIFEST_NAME)).is_some());
+        let listed = crate::git::snapshot_entries(repo, Source::Index).expect("the snapshot");
+        let oids = oids_by_path(&listed);
+        let snapshot = Snapshot::new(repo, Source::Index, oids, Default::default());
+        let named = crate::git::rev_parse(repo, &format!(":./{MANIFEST_NAME}")).expect("asked");
+        assert!(named.is_some());
+        assert_eq!(snapshot.object_id(Path::new(MANIFEST_NAME)), named);
         assert!(!snapshot.holds(Path::new("ita.md")));
         assert_eq!(snapshot.object_id(Path::new("ita.md")), None);
     }
