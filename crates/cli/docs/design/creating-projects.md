@@ -188,6 +188,16 @@ is replaced. An apply that breaks off can leave some of the files, so look at `g
 
 Both commands replace a file by renaming a new one over it, so another hard link to it keeps the old text.
 
+### A power cut must not lose the project's text
+
+The disk may take a rename before the bytes of the new file. After a power cut, such a file can be empty. So a new file is flushed before it
+replaces one of the project. The sources of the handbook are flushed too, although they are new. They receive the text of the
+old AGENTS.md, and the new AGENTS.md then replaces it. If they were lost, only Git would have that text, and only if it was committed.
+
+The other new files are not flushed. A power cut can leave them empty, and nothing the project wrote is lost with them.
+We used to flush every file of the handbook, about fifty for one `init`, and found no recorded reason for it. We reasoned about the
+power cut and never tried one.
+
 - `relies-on` `design@methodology@root-introduction`
 - `relies-on` `grounding@harnesses@agents-file-hidden`
 
