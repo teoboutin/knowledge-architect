@@ -10,7 +10,7 @@ use knowledge_architect_git::{git, top_level};
 
 use crate::command::{self, End, Finished};
 use crate::harness::{
-    lines_of, plan_replace, record_dir, restore_verdict, single_hunk_diff, target_is_mutable,
+    lines_of, plan_replace_at, record_dir, restore_verdict, single_hunk_diff, target_is_mutable,
     PlanError, Record, RestoreVerdict,
 };
 use crate::interrupt::Interrupt;
@@ -200,13 +200,22 @@ fn plan(
     let Some(path) = &args.patch else {
         let old = args.replace.as_deref().unwrap_or_default();
         let new = args.with.as_deref().unwrap_or_default();
-        let mutant = plan_replace(pre_image, old, new).map_err(|e| match e {
-            PlanError::NotUnique(_) => format!(
-                "{file}: {e}. It starts on lines {}. Take in more of the text around the one you \
-                 mean, or write a --patch.",
-                lines_of(pre_image, old)
-            ),
-            e => format!("{file}: {e}"),
+        let mutant = plan_replace_at(pre_image, old, new, args.line).map_err(|e| {
+            let lines = lines_of(pre_image, old);
+            match (e, args.line) {
+                (e @ PlanError::NotUnique(_), None) => format!(
+                    "{file}: {e}. It starts on lines {lines}. Name one of them with --line, take in \
+                     more of the text around the one you mean, or write a --patch."
+                ),
+                (PlanError::NotUnique(n), Some(line)) => format!(
+                    "{file}: the pattern starts {n} times on line {line}. Take in more of the text \
+                     around the one you mean, or write a --patch."
+                ),
+                (PlanError::NotFound, Some(line)) if !lines.is_empty() => format!(
+                    "{file}: the pattern does not start on line {line}. Lines where it starts: {lines}."
+                ),
+                (e, _) => format!("{file}: {e}"),
+            }
         })?;
         let patch = single_hunk_diff(pre_image, &mutant, file);
         return Ok((mutant, patch));

@@ -646,6 +646,38 @@ fn a_pattern_that_does_not_occur_once_exits_two_and_claims_nothing() {
     }
 }
 
+/// Replacing another place than the one meant would answer a question nobody asked.
+#[test]
+fn a_line_chooses_among_equal_texts_and_a_wrong_one_is_refused() {
+    let s = Sandbox::new("line");
+    let body = "SITE\nother\n  SITE; SITE;\nSITE\n";
+    s.write(FILE, body);
+    let on_line = |line: &str| {
+        let copy = ["--no-baseline", "--line", line, "--", "cp", FILE, "seen"];
+        s.run_coded(&args(&copy))
+    };
+    let (_, out, code) = on_line("4");
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(s.read("seen"), "SITE\nother\n  SITE; SITE;\nMUT\n");
+
+    for (line, says) in [
+        (
+            "2",
+            "does not start on line 2. Lines where it starts: 1, 3, 3, 4.",
+        ),
+        ("3", "starts 2 times on line 3."),
+    ] {
+        let (_, out, code) = on_line(line);
+        assert_eq!(code, 2, "{out}");
+        assert!(out.contains(says), "{out}");
+    }
+    assert_eq!(s.read(FILE), body);
+
+    // The refusal without the option says how to go on.
+    let (_, out, _) = s.run_coded(&args(&["--", "true"]));
+    assert!(out.contains("Name one of them with --line"), "{out}");
+}
+
 #[test]
 fn a_red_baseline_exits_two_before_the_target_is_written() {
     let s = Sandbox::new("red");

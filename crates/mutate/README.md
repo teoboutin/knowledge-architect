@@ -10,6 +10,7 @@ In a Git repository `klarch mutate` needs no project of ours. A project with a m
 ```sh
 klarch mutate run --file <FILE> --replace <OLD> --with <NEW> [options] -- <command>
 klarch mutate run --file <FILE> --patch <PATCH>              [options] -- <command>
+    --line <LINE>         which <OLD>, where it occurs more than once
     --build "<command>"   check first that the mutant builds
     --no-baseline         do not run <command> over the original first
 klarch mutate restore              # after a run that was killed
@@ -77,7 +78,8 @@ terminal they have usually ended too. If the command deletes the file, it comes 
 Paths start at the root of the project, from any directory in it. That is the nearest directory with a knowledge-architect.toml, or the top of the Git
 worktree if there is none. The command starts there too.
 
-- `--replace` needs a text that occurs once. Take in some of what surrounds it, or write a patch.
+- `--replace` needs a text that occurs once. If it occurs more often, the refusal prints the lines on which it starts. Name one with `--line`, take in
+  some of what surrounds the text, or write a patch.
 - `--patch` takes the output of `git diff`, for a change in several places. It has to change the file that `--file` names and no other. In a project below the
   top of the repository use `git diff --relative`. Names without `a/` and `b/`, or with other prefixes, are refused.
 - The file has to exist, be text and be reached without a symbolic link. A patch cannot create or delete it, and a change of its mode is ignored.

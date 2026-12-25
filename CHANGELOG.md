@@ -57,6 +57,8 @@
 - minor: the line of a verdict ends with the names of other files that Git tracks and whose content
   changed during the run, such as a `Cargo.lock` that the build rewrote after a mutation of `Cargo.toml`. They are
   not put back.
+- minor: `mutate run --replace` takes `--line`, the line on which the text starts, for a text
+  that occurs more than once. The refusal of such a text prints the lines to choose from.
 
 #### knowledge-architect
 
