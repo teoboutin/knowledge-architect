@@ -409,7 +409,7 @@ pub(crate) mod tests {
             .args(["commit", "-q", "--allow-empty", "-m", message])
             .output()
             .expect("a commit");
-        crate::ObjectId::from_hex(&crate::commit_of(repo, "HEAD").expect("HEAD")).expect("an id")
+        crate::commit_of(repo, "HEAD").expect("HEAD")
     }
 
     /// Store `bytes` as an object of `kind`, such as a commit with a chosen date or header.

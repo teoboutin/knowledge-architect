@@ -5,7 +5,7 @@
 //! whether it is ours and whether a Git command may still run in it.
 
 use crate::pool::Pool;
-use knowledge_architect_git::{git_path, tracked_differs_from_head};
+use knowledge_architect_git::{git_path, tracked_differs_from_head, ObjectId};
 use std::{io, path::Path};
 
 /// Refuse if a file is marked `assume-unchanged` or `skip-worktree`. `git status` does not report
@@ -35,9 +35,9 @@ fn unchanged_files(path: &Path) -> io::Result<()> {
 
 /// Refuse unless HEAD is at `commit` and on `branch`, a full ref name, or detached for `None`. A
 /// `post-checkout` hook can move HEAD and leave the files clean.
-fn expected_head(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<()> {
+fn expected_head(path: &Path, commit: &ObjectId, branch: Option<&str>) -> io::Result<()> {
     let head = knowledge_architect_git::commit_of(path, "HEAD")?;
-    if head != commit {
+    if head != *commit {
         return Err(io::Error::other(format!(
             "unexpected HEAD {head} in {}, expected {commit}",
             path.display()
@@ -56,7 +56,11 @@ fn expected_head(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<
 /// Refuse unless the checkout at `path` is what was asked for. With `None` for `branch` it is a
 /// slot, which holds every file of its commit, so there a marked file is refused even if it is
 /// absent.
-pub(crate) fn check_checkout(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<()> {
+pub(crate) fn check_checkout(
+    path: &Path,
+    commit: &ObjectId,
+    branch: Option<&str>,
+) -> io::Result<()> {
     expected_head(path, commit, branch)?;
     let hidden = knowledge_architect_git::hidden_index_entries;
     if branch.is_none() && !hidden(path)?.is_empty() {
@@ -76,7 +80,7 @@ pub(crate) fn check_checkout(path: &Path, commit: &str, branch: Option<&str>) ->
 pub(crate) fn rollback_worktree(
     root: &Path,
     path: &Path,
-    commit: &str,
+    commit: &ObjectId,
     branch: Option<&str>,
 ) -> io::Result<()> {
     visible_index(path)?;

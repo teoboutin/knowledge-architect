@@ -283,18 +283,19 @@ pub fn init_repository(dir: &Path) -> io::Result<()> {
 ///
 /// `revision` names nothing, a range, or something without a commit such as a tree, or git fails
 /// for another reason. The error carries what git says.
-pub fn commit_of(root: &Path, revision: &str) -> io::Result<String> {
+pub fn commit_of(root: &Path, revision: &str) -> io::Result<ObjectId> {
     // The commit is asked for in a second step. `:/<text>` takes everything to the end of the
     // revision as the text to find, so a `^{commit}` written after it would become part of the
     // text.
-    let ask = |revision: &str| -> io::Result<String> {
-        let out = git(root)
-            .args(["rev-parse", "--verify", "--end-of-options", revision])
-            .output()?;
-        Ok(String::from_utf8_lossy(&out).trim().to_string())
-    };
-    let object = ask(revision)?;
-    ask(&format!("{object}^{{commit}}"))
+    let object = object_of(root, revision)?;
+    object_of(root, &format!("{object}^{{commit}}"))
+}
+
+fn object_of(root: &Path, revision: &str) -> io::Result<ObjectId> {
+    let out = git(root)
+        .args(["rev-parse", "--verify", "--end-of-options", revision])
+        .output()?;
+    printed_id(&out, "`git rev-parse`")
 }
 
 /// What [`resolve_revision`] gives.
@@ -345,16 +346,8 @@ pub fn resolve_revision(root: &Path, revision: &str) -> io::Result<Resolved> {
             String::from_utf8_lossy(&out).trim()
         ))
     })?;
-    let peeled = git(root)
-        .args([
-            "rev-parse",
-            "--verify",
-            "--end-of-options",
-            &format!("{object}^{{commit}}"),
-        ])
-        .output()?;
     Ok(Resolved {
-        commit: printed_id(&peeled, "`git rev-parse`")?,
+        commit: object_of(root, &format!("{object}^{{commit}}"))?,
         ref_name: name,
     })
 }
@@ -407,13 +400,15 @@ pub fn worktree_prefix(dir: &Path) -> io::Result<String> {
 /// # Errors
 ///
 /// Git fails, with its reason.
-pub fn rev_parse(root: &Path, expression: &str) -> io::Result<Option<String>> {
+pub fn rev_parse(root: &Path, expression: &str) -> io::Result<Option<ObjectId>> {
     let out = git(root)
         .args(["rev-parse", "--verify", "--quiet", expression])
         .accept(1)
         .output()?;
-    let text = String::from_utf8_lossy(&out).trim().to_string();
-    Ok((!text.is_empty()).then_some(text))
+    if out.is_empty() {
+        return Ok(None);
+    }
+    printed_id(&out, "`git rev-parse`").map(Some)
 }
 
 #[cfg(test)]
@@ -618,7 +613,6 @@ mod tests {
             .output()
             .expect("a commit");
         let head = commit_of(repo, "HEAD").expect("HEAD");
-        assert_eq!(head.len(), 40, "{head}");
         assert_eq!(commit_of(repo, ":/the first").expect("a search"), head);
         for refused in ["HEAD..HEAD", "nowhere-at-all", "HEAD^{tree}", "-q"] {
             let e = commit_of(repo, refused).expect_err(refused).to_string();
@@ -652,8 +646,7 @@ mod tests {
                 .output()
                 .expect("a commit");
         }
-        let id =
-            |r: &str| ObjectId::from_hex(&commit_of(repo, r).expect("a commit")).expect("an id");
+        let id = |r: &str| commit_of(repo, r).expect("a commit");
         let (head, first) = (id("HEAD"), id("HEAD~1"));
         git(repo)
             .args(["update-ref", "refs/remotes/origin/main", first.as_str()])

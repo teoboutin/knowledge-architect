@@ -19,7 +19,7 @@ fn commit(repo: &Path, message: &str) -> ObjectId {
         ])
         .output()
         .expect("a commit");
-    ObjectId::from_hex(&commit_of(repo, "HEAD").expect("HEAD")).expect("an id")
+    commit_of(repo, "HEAD").expect("HEAD")
 }
 
 /// `read-tree` would write the index that the variable names, and leave the repository's own at the

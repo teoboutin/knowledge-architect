@@ -30,7 +30,7 @@ pub struct FeatureArgs {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Made {
     pub(crate) path: PathBuf,
-    pub(crate) commit: String,
+    pub(crate) commit: ObjectId,
 }
 
 /// Make a worktree on the new branch `args.branch` and print two lines. The first is its absolute
@@ -86,10 +86,7 @@ fn undo(root: &Path, made: &Made, branch: &str) -> String {
             made.path.display()
         );
     }
-    let deleted = ObjectId::from_hex(&made.commit)
-        .ok_or_else(|| io::Error::other(format!("`{}` is no object name", made.commit)))
-        .and_then(|old| delete_ref(root, &format!("refs/heads/{branch}"), &old));
-    match deleted {
+    match delete_ref(root, &format!("refs/heads/{branch}"), &made.commit) {
         Ok(()) => "The feature worktree and its branch were removed.".to_string(),
         Err(e) => format!("The feature worktree was removed; its branch `{branch}` was not: {e}"),
     }
@@ -269,10 +266,10 @@ mod tests {
 
     const DAY: u64 = 86_400;
 
-    fn args(branch: &str, at: Option<&str>) -> FeatureArgs {
+    fn args(branch: &str, at: Option<&ObjectId>) -> FeatureArgs {
         FeatureArgs {
             branch: branch.to_string(),
-            at: at.map(str::to_string),
+            at: at.map(ObjectId::to_string),
         }
     }
 

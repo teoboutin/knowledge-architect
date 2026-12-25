@@ -42,9 +42,7 @@ pub(crate) fn range(top: &Path, base: &str) -> Result<Range, String> {
     let resolved =
         git::resolve_revision(top, base).map_err(|e| format!("`{base}` names no commit: {e}"))?;
     let base_commit = resolved.commit;
-    let hex = git::commit_of(top, "HEAD").map_err(|e| format!("`HEAD` names no commit: {e}"))?;
-    let head = ObjectId::from_hex(&hex)
-        .ok_or_else(|| format!("git named `{hex}` for `HEAD`, which is no object name"))?;
+    let head = git::commit_of(top, "HEAD").map_err(|e| format!("`HEAD` names no commit: {e}"))?;
     let found = git::merge_base(top, &base_commit, &head)
         .map_err(|e| format!("cannot read the merge base of `{base}` and HEAD: {e}"))?;
     match found {

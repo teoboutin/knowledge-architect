@@ -14,7 +14,7 @@ pub struct ObjectId(String);
 
 impl ObjectId {
     /// `text` as a full object name, or `None` for anything else, such as an abbreviation,
-    /// uppercase digits or `HEAD`. Resolve a revision with [`crate::commit_of`] first.
+    /// uppercase digits or `HEAD`. [`crate::commit_of`] resolves a revision.
     pub fn from_hex(text: &str) -> Option<ObjectId> {
         let hex = text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
         (hex && matches!(text.len(), 40 | 64)).then(|| ObjectId(text.to_string()))

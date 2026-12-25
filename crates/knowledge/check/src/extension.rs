@@ -15,6 +15,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 pub use crate::check::Inputs;
+use crate::git::ObjectId;
 pub use crate::git::{Entry, EntryKind};
 pub use crate::model::declared::{normalise_list, normalise_one};
 use crate::model::extension::Contribution;
@@ -76,7 +77,7 @@ pub enum Revision<'a> {
 pub struct Snapshot {
     root: PathBuf,
     /// `None` for the staged tree.
-    sha: Option<String>,
+    sha: Option<ObjectId>,
     /// Every path of the tree with the id of its content, as Git listed them.
     oids: BTreeMap<PathBuf, String>,
     /// What the walk has read already, so that asking for it again costs nothing.
@@ -93,7 +94,7 @@ impl Snapshot {
         Snapshot {
             root: root.to_path_buf(),
             sha: match source {
-                crate::git::Source::Commit(sha) => Some(sha.to_string()),
+                crate::git::Source::Commit(sha) => Some(sha.clone()),
                 crate::git::Source::Index => None,
             },
             oids,
@@ -104,7 +105,7 @@ impl Snapshot {
     /// Which tree this is.
     pub fn revision(&self) -> Revision<'_> {
         match &self.sha {
-            Some(sha) => Revision::Commit(sha),
+            Some(sha) => Revision::Commit(sha.as_str()),
             None => Revision::Index,
         }
     }

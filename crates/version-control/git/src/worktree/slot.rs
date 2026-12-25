@@ -3,6 +3,7 @@
 //! step.
 
 use super::{git, refuse_index_file, rev_parse_two};
+use crate::ObjectId;
 use std::{
     io,
     path::{Path, PathBuf},
@@ -67,9 +68,9 @@ pub fn slot_admin(path: &Path) -> io::Result<PathBuf> {
 /// # Errors
 ///
 /// Those of [`slot_admin`], `commit` names no commit, or git fails.
-pub fn reset_detached_slot(path: &Path, commit: &str) -> io::Result<()> {
+pub fn reset_detached_slot(path: &Path, commit: &ObjectId) -> io::Result<()> {
     let admin = slot_admin(path)?;
-    let commit = crate::commit_of(path, commit)?;
+    let commit = commit.as_str();
     // A forced checkout leaves a rebase and a series of picks under way, per
     // `grounding@version-control@unfinished-operations`, so their traces are deleted by name. If
     // git learns another unfinished state, add it here. `git rebase --quit` is no way out, since it
@@ -94,13 +95,13 @@ pub fn reset_detached_slot(path: &Path, commit: &str) -> io::Result<()> {
     let whole = ["-c", "core.sparseCheckout=false"];
     git(path)
         .args(whole)
-        .args(["checkout", "--quiet", "--force", "--detach", &commit])
+        .args(["checkout", "--quiet", "--force", "--detach", commit])
         .output()?;
     // After the checkout, since this one is not forced and refuses to overwrite changes.
     if admin.join("BISECT_START").try_exists()? {
         git(path)
             .args(whole)
-            .args(["bisect", "reset", &commit])
+            .args(["bisect", "reset", commit])
             .output()?;
     }
     Ok(())

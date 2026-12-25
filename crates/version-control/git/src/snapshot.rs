@@ -22,7 +22,7 @@ pub enum Source<'a> {
     /// What `git commit` would record now, without `-a` or a path.
     Index,
     /// What the commit of this name holds.
-    Commit(&'a str),
+    Commit(&'a ObjectId),
 }
 
 /// One file of a snapshot.
@@ -61,12 +61,14 @@ impl SnapshotEntry {
 ///   know.
 pub fn snapshot_entries(root: &Path, source: Source) -> io::Result<Vec<SnapshotEntry>> {
     let base = match source {
-        Source::Commit(sha) => Some(sha.to_string()),
+        Source::Commit(id) => Some(id.clone()),
         Source::Index => rev_parse(root, "HEAD")?,
     };
     let mut listing: BTreeMap<PathBuf, SnapshotEntry> = BTreeMap::new();
     if let Some(base) = base {
-        let listed = git(root).args(["ls-tree", "-r", "-z", &base]).output()?;
+        let listed = git(root)
+            .args(["ls-tree", "-r", "-z", base.as_str()])
+            .output()?;
         for line in nul_separated(&listed) {
             if let Some(entry) = tree_line(line) {
                 listing.insert(entry.rel.clone(), entry);
@@ -802,8 +804,8 @@ mod tests {
             listed
                 .iter()
                 .find(|e| e.rel == Path::new("changed.md"))
-                .map(|e| e.oid.clone()),
-            Some(staged_id),
+                .map(|e| e.oid.as_str()),
+            Some(staged_id.as_str()),
             "the whole id of the staged blob"
         );
         let read = blobs(

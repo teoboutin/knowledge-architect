@@ -20,6 +20,7 @@ knowledge-architect-check = { path = "../knowledge/check", version = "=0.13.0" }
 # What the integrated tests drive. By path alone, so `cargo publish` drops it and this crate's
 # place in the publish order owes nothing to `cli`, whose own graph holds nothing of this crate.
 knowledge-architect = { path = "../cli" }
+knowledge-architect-git = { path = "../version-control/git" }
 knowledge-architect-model = { path = "../knowledge/model" }
 # The handbook each copy of a mock project publishes, in `tests/mocks/mod.rs`.
 knowledge-architect-methodology = { path = "../knowledge/methodology" }

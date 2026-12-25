@@ -1210,8 +1210,7 @@ mod tests {
             .args(["merge", "-q", "--no-edit", "main"])
             .output()
             .expect("a merge");
-        let merge = crate::ObjectId::from_hex(&crate::commit_of(repo, "HEAD").expect("HEAD"))
-            .expect("an id");
+        let merge = crate::commit_of(repo, "HEAD").expect("HEAD");
         let before_merge = object_counts(repo);
         assert!(matches!(
             replay(repo, &base, std::slice::from_ref(&merge)).expect_err("refused"),

@@ -212,9 +212,9 @@ mod tests {
         let feature = root.join("a feature");
         let slot = root.join("a slot");
         let missing = root.join("missing");
-        add_branch_worktree(root, &feature, "feature/topic", head.as_str()).unwrap();
-        add_detached_worktree(root, &slot, head.as_str()).unwrap();
-        add_detached_worktree(root, &missing, head.as_str()).unwrap();
+        add_branch_worktree(root, &feature, "feature/topic", &head).unwrap();
+        add_detached_worktree(root, &slot, &head).unwrap();
+        add_detached_worktree(root, &missing, &head).unwrap();
         assert!(lock_worktree(&slot, "one\ntwo").unwrap());
         std::fs::remove_dir_all(&missing).unwrap();
         let registry = registered_worktrees(&feature).unwrap();
@@ -249,7 +249,7 @@ mod tests {
         let first = root.join("first");
         let second = root.join("second");
         for path in [&first, &second] {
-            add_detached_worktree(root, path, head.as_str()).unwrap();
+            add_detached_worktree(root, path, &head).unwrap();
         }
         let registry = registered_worktrees(root).unwrap();
         let link = registry

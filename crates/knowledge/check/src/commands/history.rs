@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 
 use crate::check;
 use crate::extension::{Extension, Purpose};
-use crate::git::Source;
+use crate::git::{ObjectId, Source};
 use crate::model::table::Entities;
 use crate::model::{slashed, CommitId, Found, Region, Source as FindingSource};
 use crate::{Finding, Manifest, Model};
@@ -170,7 +170,7 @@ fn site(finding: &Finding) -> Site<'_> {
 
 /// The findings moved from the parsed document to the message of the commit `sha`, each at the line
 /// it had.
-fn relabelled(findings: Vec<Finding>, sha: &str) -> Vec<Finding> {
+fn relabelled(findings: Vec<Finding>, sha: &ObjectId) -> Vec<Finding> {
     findings
         .into_iter()
         .map(|mut f| {
@@ -288,16 +288,16 @@ pub fn commits(
         .collect();
     let checker_rel: Vec<&Path> = checker_rel.iter().map(PathBuf::as_path).collect();
     // Reads nothing from Git yet, so a project that leaves the option off needs no base.
-    let mut branches = Branches::over(&tip);
+    let mut branches = Branches::over(tip);
 
     let mut summary: Vec<(String, CommitVerdict)> = Vec::new();
     let mut findings: Vec<Finding> = Vec::new();
-    let mut previous: Option<(String, Assembly, Entities)> = None;
+    let mut previous: Option<(ObjectId, Assembly, Entities)> = None;
     // How many commits fail on each generated file.
     let mut generated: BTreeMap<PathBuf, usize> = BTreeMap::new();
 
     for sha in &shas {
-        let short = &sha[..7.min(sha.len())];
+        let short = &sha.as_str()[..7];
         let assembled = commit_tree(
             root,
             Source::Commit(sha),
@@ -509,14 +509,14 @@ fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> usize {
 /// oldest to newest, and in a commit the message before the files, by path and then by line.
 /// Findings that compare equal keep the order in which they were found. See
 /// `design@check@findings-ordered-where-collected`.
-fn sort_for_the_range(findings: &mut [Finding], shas: &[String], checks: &[&[&'static str]]) {
+fn sort_for_the_range(findings: &mut [Finding], shas: &[ObjectId], checks: &[&[&'static str]]) {
     let commit_of = |source: &FindingSource| {
         let commit = match source {
             FindingSource::File { commit, .. } | FindingSource::Message { commit, .. } => commit,
         };
         commit
             .as_ref()
-            .and_then(|c| shas.iter().position(|sha| *sha == c.0))
+            .and_then(|c| shas.iter().position(|sha| sha.as_str() == c.0))
             .unwrap_or(shas.len())
     };
     findings.sort_by_cached_key(|f| {
@@ -540,7 +540,7 @@ fn sort_for_the_range(findings: &mut [Finding], shas: &[String], checks: &[&[&'s
 /// A citation is a whole word of 7 to 64 lowercase hexadecimal digits, where a word also takes
 /// letters and underscores. Pass the commits of the branch alone, since a rebase merge leaves the
 /// others valid. See `design@check@branch-shas-are-refused`.
-fn branch_sha_citations<'a>(text: &str, shas: &'a [String]) -> Vec<(u32, String, &'a str)> {
+fn branch_sha_citations<'a>(text: &str, shas: &'a [ObjectId]) -> Vec<(u32, String, &'a str)> {
     fn is_word(b: u8) -> bool {
         b.is_ascii_alphanumeric() || b == b'_'
     }
@@ -562,7 +562,7 @@ fn branch_sha_citations<'a>(text: &str, shas: &'a [String]) -> Vec<(u32, String,
             let hex = word.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
             // A repository that uses SHA-256 has identifiers of 64 digits.
             if hex && (7..=64).contains(&word.len()) {
-                if let Some(sha) = shas.iter().find(|s| s.starts_with(word)) {
+                if let Some(sha) = shas.iter().find(|s| s.as_str().starts_with(word)) {
                     out.push((i as u32 + 1, word.to_string(), sha.as_str()));
                 }
             }
@@ -574,7 +574,12 @@ fn branch_sha_citations<'a>(text: &str, shas: &'a [String]) -> Vec<(u32, String,
 
 /// The citations of the branch's commits in the message of the commit `sha` and in the documents of
 /// its tree, each at its line.
-fn branch_sha_findings(sha: &str, message: &str, tree: &Assembly, branch: &Branch) -> Vec<Finding> {
+fn branch_sha_findings(
+    sha: &ObjectId,
+    message: &str,
+    tree: &Assembly,
+    branch: &Branch,
+) -> Vec<Finding> {
     let shas = &branch.shas;
     let kind = |(_, word, cited): &(u32, String, &str)| CommitsFinding::BranchShaCited {
         word: word.clone(),
@@ -613,22 +618,22 @@ struct Branch {
     /// The base as the caller or the manifest names it.
     base: String,
     /// The commits of `merge-base(<base>, <tip>)..<tip>`.
-    shas: Vec<String>,
+    shas: Vec<ObjectId>,
 }
 
 /// The branch of the newest commit judged, read from Git once for each base. The commits of a range
 /// can name different bases in their manifests.
 struct Branches {
     /// The newest commit the run judges.
-    tip: String,
+    tip: ObjectId,
     /// The branch, per base.
     read: BTreeMap<String, Branch>,
 }
 
 impl Branches {
-    fn over(tip: &str) -> Self {
+    fn over(tip: ObjectId) -> Self {
         Self {
-            tip: tip.to_string(),
+            tip,
             read: BTreeMap::new(),
         }
     }
@@ -670,16 +675,14 @@ impl Branches {
 ///
 /// `base` names no commit, Git fails, or the two have no merge base, as in a clone that is too
 /// shallow. An empty list would approve every citation.
-fn branch_of(root: &Path, base: &str, tip: &str) -> Result<Vec<String>, String> {
+fn branch_of(root: &Path, base: &str, tip: &ObjectId) -> Result<Vec<ObjectId>, String> {
     let resolved = crate::git::resolve_revision(root, base).map_err(|e| {
         format!(
             "`{base}`, the base of the branch whose SHAs `commits` refuses, names no commit: \
              {e}\n       fetch it, or correct [project] base or `--base`"
         )
     })?;
-    let tip_id = crate::git::ObjectId::from_hex(tip)
-        .ok_or_else(|| format!("git named `{tip}` for the range's tip, which is no object name"))?;
-    crate::git::branch_commits(root, &resolved.commit, &tip_id)
+    crate::git::branch_commits(root, &resolved.commit, tip)
         .map_err(|e| format!("git could not list the branch of {tip} over `{base}`: {e}"))?
         .ok_or_else(|| {
             format!(
@@ -688,13 +691,13 @@ fn branch_of(root: &Path, base: &str, tip: &str) -> Result<Vec<String>, String> 
                  above where the branch starts, or `{base}` names a history the tip does not \
                  share\n       deepen the clone, `git fetch --unshallow`, or correct [project] \
                  base or `--base`",
-                &tip[..7.min(tip.len())]
+                &tip.as_str()[..7]
             )
         })
 }
 
 /// A finding of the message of the commit `sha` as a whole.
-fn of_message(sha: &str, kind: CommitsFinding) -> Found<CommitsFinding> {
+fn of_message(sha: &ObjectId, kind: CommitsFinding) -> Found<CommitsFinding> {
     Found {
         kind,
         source: Some(FindingSource::Message {
@@ -709,6 +712,10 @@ fn of_message(sha: &str, kind: CommitsFinding) -> Found<CommitsFinding> {
 mod tests {
     use super::*;
 
+    fn id(hex: &str) -> ObjectId {
+        ObjectId::from_hex(hex).expect("an id")
+    }
+
     // The checker reads no string of its own source, so the fixtures spell their citations plainly,
     // per `design@check@checker-source-literals-are-data`.
 
@@ -716,15 +723,15 @@ mod tests {
     /// list starts in a wrong order for each key but the line, which no finding here has.
     #[test]
     fn a_range_s_findings_are_ordered_by_family_then_commit_then_message_before_files() {
-        let shas = vec!["a".repeat(40), "b".repeat(40)];
-        let file = |sha: &str, path: &str| {
+        let shas = [id(&"a".repeat(40)), id(&"b".repeat(40))];
+        let file = |sha: &ObjectId, path: &str| {
             Some(FindingSource::File {
                 commit: Some(CommitId(sha.to_string())),
                 path: PathBuf::from(path),
                 region: None,
             })
         };
-        let message = |sha: &str| {
+        let message = |sha: &ObjectId| {
             Some(FindingSource::Message {
                 commit: Some(CommitId(sha.to_string())),
                 region: None,
@@ -739,7 +746,7 @@ mod tests {
             &shas[1],
             CommitsFinding::BranchShaCited {
                 word: "bbbbbbb".to_string(),
-                commit: CommitId(shas[1].clone()),
+                commit: CommitId(shas[1].to_string()),
                 base: "base".to_string(),
             },
         ));
@@ -787,14 +794,15 @@ mod tests {
             base: "main".to_string(),
         };
         let found = vec![Found::at(kind.clone(), "commit-message.md", 4).into()];
-        let out = relabelled(found, "abc1234def");
+        let sha = id(&"abc1234def".repeat(4));
+        let out = relabelled(found, &sha);
         assert_eq!(out[0].location(), "commit abc1234:4");
         assert_eq!(
             out,
             vec![Finding::Commits(Found {
                 kind,
                 source: Some(FindingSource::Message {
-                    commit: Some(CommitId("abc1234def".to_string())),
+                    commit: Some(CommitId(sha.to_string())),
                     region: Some(Region::line(4)),
                 }),
                 fix: None,
@@ -806,9 +814,9 @@ mod tests {
     /// digits, or taking any hexadecimal word for a citation.
     #[test]
     fn a_citation_is_a_bounded_hex_prefix_of_a_sha_of_the_range() {
-        let shas = vec![
-            "0123456789abcdef0123456789abcdef01234567".to_string(),
-            "fedcba9876543210fedcba9876543210fedcba98".to_string(),
+        let shas = [
+            id("0123456789abcdef0123456789abcdef01234567"),
+            id("fedcba9876543210fedcba9876543210fedcba98"),
         ];
         let cited = |text: &str| -> Vec<(u32, String)> {
             branch_sha_citations(text, &shas)
@@ -840,7 +848,7 @@ mod tests {
         // A run that shares the first 7 digits and then differs is no prefix.
         assert!(cited("0123456ff").is_empty());
         // A SHA-256 SHA, 64 digits, is a citation of itself.
-        let long = vec!["ab".repeat(32)];
+        let long = [id(&"ab".repeat(32))];
         assert_eq!(branch_sha_citations(&"ab".repeat(32), &long).len(), 1);
     }
 }

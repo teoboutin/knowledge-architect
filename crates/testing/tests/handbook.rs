@@ -95,9 +95,10 @@ fn historical_editions_are_not_rewritten() {
     repo.write(OLD, "Earlier edition");
     repo.stage();
     repo.git(&["commit", "-qm", "Record an earlier edition"]);
+    let head = knowledge_architect_git::commit_of(&repo.dir, "HEAD").unwrap();
     let generated = knowledge_architect_check::commands::generated_files_of_commit(
         &repo.dir,
-        "HEAD",
+        &head,
         &[],
         &mut [],
     )

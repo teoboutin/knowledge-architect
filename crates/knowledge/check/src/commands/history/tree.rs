@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use super::finding::{GitRead, Link, Unloadable};
 use crate::check::{self, Inputs};
 use crate::extension::{Extension, Prepared, Purpose, Snapshot, Tree};
-use crate::git::Source;
+use crate::git::{ObjectId, Source};
 use crate::model::document::Trouble;
 use crate::model::listing::Survey;
 use crate::model::table::Anchors;
@@ -818,7 +818,7 @@ pub enum NotGenerated {
 /// When a tree that passed phases 1 to 3 kept no snapshot. That would be a defect of this crate.
 pub fn generated_files_of_commit(
     root: &Path,
-    commit: &str,
+    commit: &ObjectId,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<Vec<(PathBuf, String)>, NotGenerated> {
@@ -1132,7 +1132,7 @@ mod tests {
 
     /// A repository whose one commit passes the first three phases, with the id of that commit and
     /// its manifest.
-    fn committed_project(tag: &str) -> (tempfile::TempDir, String, Manifest) {
+    fn committed_project(tag: &str) -> (tempfile::TempDir, ObjectId, Manifest) {
         let scratch = empty_repository(tag);
         let repo = scratch.path();
         for (rel, text) in [
@@ -1407,7 +1407,9 @@ mod tests {
         let listed = crate::git::snapshot_entries(repo, Source::Index).expect("the snapshot");
         let oids = oids_by_path(&listed);
         let snapshot = Snapshot::new(repo, Source::Index, oids, Default::default());
-        let named = crate::git::rev_parse(repo, &format!(":./{MANIFEST_NAME}")).expect("asked");
+        let named = crate::git::rev_parse(repo, &format!(":./{MANIFEST_NAME}"))
+            .expect("asked")
+            .map(|id| id.to_string());
         assert!(named.is_some());
         assert_eq!(snapshot.object_id(Path::new(MANIFEST_NAME)), named);
         assert!(!snapshot.holds(Path::new("ita.md")));

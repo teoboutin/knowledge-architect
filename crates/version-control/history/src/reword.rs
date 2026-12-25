@@ -345,11 +345,7 @@ pub(crate) fn reword(
     let range = range::range(top, base)?;
     let mut sources: Vec<(ObjectId, &NewMessage)> = Vec::with_capacity(args.messages.len());
     for (revision, from) in &args.messages {
-        let hex = git::commit_of(top, revision)
-            .map_err(|e| format!("`{revision}` names no commit: {e}"))?;
-        let id = ObjectId::from_hex(&hex).ok_or_else(|| {
-            format!("git named `{hex}` for `{revision}`, which is no object name")
-        })?;
+        let id = rewrite::resolve(top, revision)?;
         if sources.iter().any(|(n, _)| *n == id) {
             return Err(format!(
                 "commit {id} is named twice, the second time as `{revision}`: name each commit once"
