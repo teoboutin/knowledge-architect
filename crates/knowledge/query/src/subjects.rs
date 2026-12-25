@@ -99,7 +99,8 @@ impl<'a> Heading<'a> {
     }
 }
 
-/// One line of an outline, for a heading in the subject printed at `depth`.
+/// One line of an outline, for a heading in the subject printed at `depth`. It gives no path, so
+/// print the subject above it. Both are in one file.
 pub(crate) fn heading_line(heading: &Heading<'_>, depth: usize) -> String {
     // Headings inside a subject start at level three and go one step further in than it.
     let indent = "  ".repeat(depth + usize::from(heading.level.saturating_sub(2)));
@@ -107,7 +108,7 @@ pub(crate) fn heading_line(heading: &Heading<'_>, depth: usize) -> String {
         .marker
         .as_ref()
         .map_or(String::new(), |marker| format!(" `{marker}`"));
-    format!("{indent}- {}{mark} — {}", heading.title, heading.site)
+    format!("{indent}- {}{mark} :{}", heading.title, heading.site.line)
 }
 
 /// Nothing if the anchor has no subject register of this name.

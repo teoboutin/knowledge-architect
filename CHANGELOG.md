@@ -24,6 +24,9 @@
   references could lack the file that nobody had read. The refusal gives the first finding with its repair, and `check`
   gives all of them. A script that read the listing of a damaged register, or
   the `missing` and exit 1 of `anchors`, has to run `check` instead.
+- patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
+  The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
+  under it only their line. A script that reads a path on every line has to remember the last one.
 
 ### New features
 

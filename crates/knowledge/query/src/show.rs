@@ -9,7 +9,7 @@ use crate::model::foundation::TreeInputs;
 use crate::model::slashed;
 use crate::model::table::{
     spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, Kind, RegisterInventory,
-    EVERY_ANCHOR,
+    Site, EVERY_ANCHOR,
 };
 use crate::output::outln;
 use crate::partition::{collection, Item};
@@ -331,7 +331,7 @@ fn show_entry(
                 }
             })
             .collect();
-        outln!("{reference}  the {id} register, shape {:?}", register.shape);
+        outln!("{reference}  the {id} register");
         outln!();
         for a in homes {
             let held = crate::anchors::home(model, a, register);
@@ -559,11 +559,22 @@ fn show_tagged(
     true
 }
 
+/// Where an entry of a list stands. It gives the path only where the file changes, since the
+/// repeated paths took more than a third of a long outline. Start each list with `None` in `last`.
+fn location<'a>(site: &'a Site, last: &mut Option<&'a Path>) -> String {
+    if last.replace(&site.file) == Some(&site.file) {
+        format!(":{}", site.line)
+    } else {
+        format!("— {site}")
+    }
+}
+
 /// The areas and subjects of a register, areas without a subject included. The headings under a
 /// subject can reveal what its title does not say.
 fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> Vec<String> {
     let area_kind = format!("{register}-area");
     let mut lines = Vec::new();
+    let mut file = None;
     for row in rows {
         let kind = if row.body.is_some() {
             register
@@ -572,11 +583,11 @@ fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> V
         };
         let depth = row.context.len();
         lines.push(format!(
-            "{}- {} — `{}` — {}",
+            "{}- {} — `{}` {}",
             "  ".repeat(depth),
             row.title,
             spelled(kind, anchor, row.id),
-            row.site
+            location(row.site, &mut file)
         ));
         for heading in &row.landmarks {
             lines.push(crate::subjects::heading_line(heading, depth));
@@ -585,10 +596,10 @@ fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> V
     lines
 }
 
-/// The titles of a register, with its introductions between them. Each row gives its location,
-/// since two entries can claim one identifier.
+/// The titles of a register, with its introductions between them.
 fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
     let mut passages = inventory.passages.iter().peekable();
+    let mut file = None;
     let introduce = |passage| outln!("\n{}", crate::subjects::passage(passage));
     for (position, entry) in inventory.entries.iter().enumerate() {
         let mut introduced = false;
@@ -604,7 +615,10 @@ fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
             |id| spelled(kind, anchor, id),
         );
         let title = entry.title.as_deref().unwrap_or("[missing title]");
-        outln!("- {title} — {reference} — {}", entry.site);
+        outln!(
+            "- {title} — {reference} {}",
+            location(&entry.site, &mut file)
+        );
         let mut fields = Vec::new();
         if let Some(group) = &entry.group {
             fields.push(format!("group {group:?}"));
@@ -622,7 +636,7 @@ fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
     passages.for_each(introduce);
 }
 
-fn entry_text(reference: &str, site: &crate::model::table::Site, body: &str) -> String {
+fn entry_text(reference: &str, site: &Site, body: &str) -> String {
     format!("{reference}  {site}\n\n{body}")
 }
 
@@ -727,11 +741,11 @@ skip-files = []
                 "  - Overview — `design-area@sample@z` — docs/design/z.md:1",
                 "  - A — `design-area@sample@a` — docs/design/a/README.md:1",
                 "    - Leaf — `design-area@sample@a/leaf` — docs/design/a/leaf.md:1",
-                "      - Choice — `design@sample@some-choice` — docs/design/a/leaf.md:2",
-                "        - Lost readings `tag:warning` — docs/design/a/leaf.md:3",
-                "          - Another format `tag:implementation-gap` — docs/design/a/leaf.md:4",
-                "        - Ask first `principle:ask-first` — docs/design/a/leaf.md:5",
-                "        - Plain — docs/design/a/leaf.md:6",
+                "      - Choice — `design@sample@some-choice` :2",
+                "        - Lost readings `tag:warning` :3",
+                "          - Another format `tag:implementation-gap` :4",
+                "        - Ask first `principle:ask-first` :5",
+                "        - Plain :6",
             ]
         );
     }
@@ -776,8 +790,8 @@ skip-files = []
             assert_eq!(
                 outline(&rows, kind, "sample")[2..],
                 [
-                    format!("      - Plain — docs/{kind}/a.md:3"),
-                    format!("        - Only live `tag:{tag}` — docs/{kind}/a.md:4"),
+                    "      - Plain :3".to_string(),
+                    format!("        - Only live `tag:{tag}` :4"),
                 ]
             );
         }
