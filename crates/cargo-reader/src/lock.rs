@@ -1,5 +1,4 @@
-//! The read of a `Cargo.lock`'s text, as `grounding@cargo-reader@locked-packages` records the
-//! format.
+//! Reads the text of a `Cargo.lock`. The format is in `grounding@cargo-reader@locked-packages`.
 
 use std::fmt;
 
@@ -26,7 +25,8 @@ impl fmt::Display for LockError {
 
 impl std::error::Error for LockError {}
 
-/// The packages of a `Cargo.lock`'s text, in its order. A package can occur in several versions.
+/// The packages of a `Cargo.lock` in its order. A package can occur in several versions. A text
+/// without any `[[package]]` gives an empty list.
 ///
 /// # Errors
 ///

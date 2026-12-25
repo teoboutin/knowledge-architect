@@ -1,17 +1,14 @@
-//! The run of `cargo metadata` under a variable `CARGO` that names no program. A test binary of its
-//! own, since the test sets `CARGO` for its whole process, and a test running beside it in the same
-//! process would run the Cargo it names.
+//! Keep this test alone in its binary. It sets `CARGO` for the whole process, and a test beside it
+//! would run the Cargo named here.
 
 use knowledge_architect_cargo_reader::{run_metadata, MetadataError};
 
-/// The claim: the Cargo that runs is the one `CARGO` names, and a failure to start it names that
-/// program, not `cargo`.
+/// The error has to name the program that `CARGO` names, or a reader would look at the wrong Cargo.
 #[test]
 fn the_cargo_named_by_the_variable_runs_and_a_failure_names_it() {
     let dir = tempfile::TempDir::with_prefix("klarch-cargo-reader-variable-")
         .expect("a scratch directory");
     let missing = dir.path().join("no-such-cargo");
-    // The one test of this binary, so no other thread reads the environment while it changes.
     std::env::set_var("CARGO", &missing);
     let why = run_metadata(dir.path(), &["--offline"]).expect_err("no such program");
     let MetadataError::Spawn { command, .. } = &why else {
