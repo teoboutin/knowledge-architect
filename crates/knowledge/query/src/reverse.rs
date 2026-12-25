@@ -1,23 +1,21 @@
-//! Incoming references to one entry. See `design@query@reverse-lookup`.
+//! What cites an entry. See `design@query@reverse-lookup`.
 use crate::model::table::{
     append_applications, Anchor, Anchors, Application, Entities, EntryKey, Foundations, Inbound,
     Site,
 };
 use std::collections::HashSet;
 
-/// What the reader can establish at the target of a reference.
+/// What cites one entry.
 #[derive(Debug)]
 pub(crate) struct ReverseLookup<'a> {
-    /// Direct dependencies observed in the record, or why the hierarchy
-    /// could not establish which passages made them.
+    /// The passages that declare their reliance on the entry. An error if a register of subjects is
+    /// broken or two declarations of a principle or an assumption compete.
     pub(crate) applications: Result<Vec<Application<'a>>, String>,
-    /// Remaining citation sites in source order. When classification
-    /// failed, this retains every site for manual investigation.
+    /// The other citations, or all of them if `applications` is an error.
     pub(crate) references: Vec<Site>,
 }
 
-/// Both inventories for a reading of the record. Build once to follow
-/// several premises without recollecting the declarations at each step.
+/// Build this once to look up several entries.
 pub(crate) struct ReverseIndex<'a> {
     index: Inbound,
     anchors: &'a Anchors,
@@ -25,8 +23,7 @@ pub(crate) struct ReverseIndex<'a> {
 }
 
 impl<'a> ReverseIndex<'a> {
-    /// Collect observations of the same model, retaining the citation
-    /// inventory even when a hierarchy is incomplete.
+    /// A broken register does not fail here. `foundations` and `lookup` report it.
     pub(crate) fn build(
         model: &crate::Model,
         anchors: &'a Anchors,
@@ -43,8 +40,7 @@ impl<'a> ReverseIndex<'a> {
         self.declarations.as_ref().map_err(Clone::clone)
     }
 
-    /// Separate direct applications from other sites. A failure to read
-    /// declarations matters only for kinds that can serve as premises.
+    /// Kinds that no argument can rely on, such as issues, get no error from a broken register.
     pub(crate) fn lookup(&self, target: &EntryKey) -> ReverseLookup<'a> {
         let (kind, anchor, id) = target;
         let mut sites = cited_at(&self.index, self.anchors, kind, anchor, id);
@@ -54,8 +50,8 @@ impl<'a> ReverseIndex<'a> {
         } else {
             Ok(Vec::new())
         };
-        // Only the exact bullet is accounted for. A comparison or example
-        // in the same subject can still be useful.
+        // Take out only the declaring line. The same subject may also cite the entry in a
+        // comparison.
         if let Ok(uses) = &applications {
             let declared: HashSet<_> = uses.iter().map(|usage| &usage.claim.site).collect();
             sites.retain(|site| !declared.contains(site));
@@ -89,8 +85,7 @@ pub(crate) fn render(incoming: &ReverseLookup<'_>) -> String {
     }
 }
 
-/// What points at an entity, as `show` prints it: `referenced by nothing`, or `referenced at:`
-/// with one indented site per line.
+/// The answer when no passage declares its reliance.
 fn inbound_text(sites: &[Site]) -> String {
     if sites.is_empty() {
         return "referenced by nothing".to_string();
@@ -102,16 +97,14 @@ fn inbound_text(sites: &[Site]) -> String {
     out
 }
 
-/// Whether a component's path stays in that component. One that reaches into a
-/// nested component or location names their file, which `*` counts as theirs.
+/// Whether `path` stays in the component `a`. A file in a nested component or location belongs
+/// there, and is no copy of `a`.
 pub(crate) fn is_own_copy(anchors: &Anchors, a: &Anchor, path: &str) -> bool {
     anchors.owning(&a.path.join(path)).path == a.path
 }
 
-/// Every site that cites an entity, as `show` lists them.
-///
-/// A component's home of a register and its own copy of a path are cited through `*` too. Moving
-/// one concerns every such citation, so the list holds them with the named ones.
+/// Every place that cites an entry, through `*` too if `*` covers it. Whoever moves a README.md or
+/// the home of a register has to see the citations that speak of every component's.
 fn cited_at(
     index: &crate::model::table::Inbound,
     anchors: &Anchors,
@@ -217,8 +210,8 @@ Compare `design@sample@backup-duration`.
         assert!(!text.contains("referenced by nothing"));
     }
 
-    /// The parent can reach a nested component's file by a longer path. That file is the nested
-    /// component's copy, so a citation of the generic path is no use of the parent's.
+    /// The parent can reach a file of a nested component by a longer path. A citation of that path
+    /// through `*` does not mean the parent.
     #[test]
     fn a_path_in_a_nested_component_is_no_copy_of_its_parent() {
         let manifest = crate::Manifest::parse(

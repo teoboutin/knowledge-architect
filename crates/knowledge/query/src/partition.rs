@@ -1,11 +1,5 @@
-//! The entries of one register, split into contiguous groups of roughly even size, one group per
-//! worker: each group's inventory, which lists its entries, and its collection, which holds their
-//! bodies.
-//!
-//! The selection is plain: one register, a custom one included, narrowed by an exact anchor and,
-//! for a level-three heading entry, by the exact text of the level-two heading that contains it.
-//! For subject registers select a leaf by its full area path.
-//! It follows no citation and gives no verdict.
+//! Divide the entries of a register among readers. See `design@query@register-partitions`. The
+//! caller names the scope, and no citation is followed.
 
 use std::collections::HashMap;
 use std::num::NonZeroU32;
@@ -18,20 +12,22 @@ use crate::model::table::{records, spelled, Anchors, Entities, Kind, RegisterInv
 use crate::model::{Document, Model};
 use crate::premises::PremiseUse;
 
-/// One worker's share of a register.
+/// One reader's share of a register.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Partition {
-    /// One line per entry: its title, its reference, its subject where it has one, and its site.
+    /// A line with the sizes, then one per entry with its title, citation and location. It also
+    /// names the area of a subject, or the level-two heading above a level-three one.
     pub inventory: String,
-    /// Whole entries with references and sites. Subjects and heading entries come with the
-    /// introductions that apply to them, once per reader.
+    /// The entries whole, with each introduction that applies to them once. The limits of the
+    /// premises that subjects declare come last.
     pub collection: String,
-    /// The canonical reference of each entry, in reading order.
+    /// The citation of each entry, in reading order.
     pub ids: Vec<String>,
 }
 
 impl Partition {
-    /// Print this selection to the current query output.
+    /// Print the inventory and, if `bodies` is set, the collection. If stdout is closed, this ends
+    /// the process with exit code 2.
     pub fn print(&self, bodies: bool) {
         crate::output::write(format_args!("{}\n", self.inventory));
         if bodies {
@@ -40,19 +36,28 @@ impl Partition {
     }
 }
 
-/// The entries of `register` in the invoking working tree, narrowed by `component`, an exact
-/// anchor name, and `subject`, the exact text of the level-two heading containing a level-three
-/// heading entry or the full leaf area path for subject registers, split into at most `workers` non-empty contiguous groups of roughly even byte
-/// load. Subject registers follow authored area order and heading registers the order in which a
-/// README lists its documents. Other registers follow source path and line. A register without entries,
-/// whole or under one anchor, gives no partition, per `design@cli@exit-code-ladder`.
+/// Divide the entries of `register` into at most `workers` contiguous groups of roughly even size
+/// in bytes. No group is empty, and a register without entries gives none.
+///
+/// Run `check` first. Outside the subject registers, an entry that cannot be read can go missing
+/// here, and nothing says so. Edits that are not committed are included.
+///
+/// `component` is the name of any anchor and keeps only its entries. In a subject register,
+/// `subject` is the full path of one leaf area. Elsewhere it is the exact text of the level-two
+/// heading above level-three entries.
+///
+/// Subjects follow the order of the maps, and headings the order in which the README of their
+/// register lists its documents. Other entries follow their path and line.
 ///
 /// # Errors
 ///
-/// An `Err` where the project cannot be read, the register or the anchor is unknown, an entry of
-/// the register is defined more than once, a selected subject register needs structural
-/// repair, `component` never holds the register, `subject` leaves nothing to partition, or no entry
-/// of a register that holds something could be read.
+/// - The project cannot be read.
+/// - No register is named `register`, no anchor is named `component`, or that anchor does not carry
+///   the register.
+/// - Two selected entries have one identifier, or a selected subject register needs repair.
+/// - No entry matches `subject`.
+/// - Nothing could be selected although the register holds an unreadable file or an entry without
+///   an identifier.
 pub fn partitions(
     manifest: &crate::Manifest,
     checker: &[&Path],
@@ -74,8 +79,7 @@ pub fn partitions(
         .collect())
 }
 
-/// Say that a register has no entry, under `component` where one is given, where [`partitions`] gives
-/// none.
+/// Print that the register has no entry, for when [`partitions`] returned no group.
 pub fn print_no_partition(register: &str, component: Option<&str>) {
     let under = component.map_or(String::new(), |c| format!(" under {c}"));
     crate::output::outln!("The register {register} has no entry{under} to divide.");
@@ -89,13 +93,14 @@ pub(crate) struct Item {
     subject: Option<String>,
     site: Site,
     body: String,
-    /// Shared introductions from register through leaf area, in nesting order.
+    /// Introductions from the widest to the narrowest. [`collection`] compares them by pointer, so
+    /// neighbours have to share the `Rc` or a reader receives the same text again.
     context: Vec<Rc<str>>,
     premises: Vec<PremiseUse>,
 }
 
 impl Item {
-    /// A subject with everything that travels with it, or nothing for an area.
+    /// A subject with its introductions and premises, or `None` for the row of an area.
     pub(crate) fn subject(
         entities: &Entities,
         anchor: &str,
@@ -114,7 +119,7 @@ impl Item {
     }
 }
 
-/// The selected entries in register reading order.
+/// The selected entries in reading order.
 fn select(
     model: &Model,
     anchors: &Anchors,
@@ -147,8 +152,8 @@ fn select(
             .iter()
             .filter(|a| component.is_none_or(|c| c == a.name))
         {
-            // Report every selected component at once so the dispatcher can
-            // repair the whole selection before launching readers.
+            // Collect the problems of every component, so that whoever divides the register can
+            // repair them all at once.
             let rows = match crate::subjects::rows(&entities, &a.name, register) {
                 Ok(rows) => rows,
                 Err(problem) => {
@@ -179,8 +184,6 @@ fn select(
         if !twice.is_empty() {
             return Err(format!("defined more than once: {}", twice.join("; ")));
         }
-        // Shared text is read once per register home, so that neighbours hold the
-        // same introduction and a reader receives it once.
         let homes = shared_text(model, anchors, register, component);
         let mut items: Vec<Item> = records(model, anchors, &entities, &kind)
             .into_iter()
@@ -224,8 +227,9 @@ fn select(
     Ok(items)
 }
 
-/// For each entry of a heading register, its place in reading order across the
-/// selected homes and the shared text that applies to it. Nothing for other shapes.
+/// The place in reading order of each entry of a heading register, and the introductions that apply
+/// to it. Empty for a register of another shape. Entries share the `Rc` of a common introduction,
+/// as [`Item::context`] requires.
 fn shared_text(
     model: &Model,
     anchors: &Anchors,
@@ -259,8 +263,8 @@ fn shared_text(
     out
 }
 
-/// The text of the level-two heading containing the level-three heading at `line`, or `None`
-/// where the line holds no level-three heading or none contains it.
+/// The text of the level-two heading that contains the level-three heading at `line`. `None` for a
+/// heading of another level, or if none contains it.
 fn containing_subject(doc: &Document, line: u32) -> Option<String> {
     let headings: Vec<(u32, u8, &str)> = doc
         .observations
@@ -280,15 +284,15 @@ fn containing_subject(doc: &Document, line: u32) -> Option<String> {
     (*level == 2).then(|| text.trim().to_string())
 }
 
-/// At most `workers` non-empty contiguous ranges covering `weights` in order, each item placed by
-/// where its midpoint falls along the total load, so the loads come out roughly even.
+/// At most `workers` contiguous ranges that cover `weights`, none of them empty. An item joins the
+/// group in which the middle of its weight falls, so one very long item can leave fewer groups.
 fn split(weights: &[u64], workers: NonZeroU32) -> Vec<Range<usize>> {
     let n = weights.len();
     if n == 0 {
         return Vec::new();
     }
     let groups = (workers.get() as u128).min(n as u128);
-    // An empty body still costs a worker something, and a zero total would divide by zero.
+    // Count an empty body as one byte, since a total of zero would divide by zero.
     let weight = |w: u64| u128::from(w.max(1));
     let total: u128 = weights.iter().map(|w| weight(*w)).sum();
     let mut out: Vec<Range<usize>> = Vec::new();
@@ -308,8 +312,7 @@ fn split(weights: &[u64], workers: NonZeroU32) -> Vec<Range<usize>> {
     out
 }
 
-/// Whole entries for one reader, each shared introduction once, followed by
-/// the limits on the premises these entries use directly.
+/// The entries whole, each introduction once, then the limits of the premises they declare.
 pub(crate) fn collection(items: &[Item]) -> String {
     let mut collection = String::new();
     let mut previous: &[Rc<str>] = &[];
@@ -317,7 +320,7 @@ pub(crate) fn collection(items: &[Item]) -> String {
         if !collection.is_empty() {
             collection.push('\n');
         }
-        // A new partition has no predecessor, even in the middle of an area.
+        // The first entry gets all its introductions, even in the middle of an area.
         let shared = previous
             .iter()
             .zip(&item.context)
@@ -343,7 +346,6 @@ pub(crate) fn collection(items: &[Item]) -> String {
     collection
 }
 
-/// One partition's texts over its items.
 fn render(items: &[Item], number: usize, count: usize) -> Partition {
     let bytes: usize = items.iter().map(|i| i.body.len()).sum();
     let mut rows = String::new();
@@ -376,14 +378,14 @@ mod tests {
     use crate::model::Manifest;
     use std::path::PathBuf;
 
-    // Every fixture is inline: the checker reads no string literal of its own source, per
-    // `design@check@checker-source-literals-are-data`.
+    // Write each fixture as a string literal. `check` reads none in this crate, so a fixture can
+    // cite what does not exist. See `design@check@checker-source-literals-are-data`.
 
     fn workers(n: u32) -> NonZeroU32 {
         NonZeroU32::new(n).expect("non-zero")
     }
 
-    /// Every range is non-empty, they follow each other, and together they cover every item.
+    /// The ranges follow each other, none is empty, and together they cover every item.
     fn assert_tiles(ranges: &[Range<usize>], n: usize) {
         let mut at = 0;
         for r in ranges {
@@ -431,7 +433,7 @@ mod tests {
                 assert_tiles(&ranges, weights.len());
             }
         }
-        // Loads stay near the mean when no single item dominates.
+        // No single item dominates here, so the loads stay near the mean.
         let weights = [1, 2, 3, 4, 5, 6, 7, 8, 9];
         let ranges = split(&weights, workers(3));
         let loads: Vec<u64> = ranges
@@ -580,7 +582,7 @@ mod tests {
         assert!(select_over(&docs, "no-such", None, None).is_err());
         assert!(select_over(&docs, "choice", Some("no-such"), None).is_err());
         assert!(select_over(&docs, "choice", None, Some("Nowhere")).is_err());
-        // A whole register without entries is no mistake, and the selection is empty.
+        // An empty register is an answer and no error.
         assert!(select_over(&docs, "rule", None, None)
             .expect("a whole register")
             .is_empty());

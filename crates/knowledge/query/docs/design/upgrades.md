@@ -97,6 +97,10 @@ them, starting with the package the caller named. No file in the packages
 gives an order for the whole project. See
 `design@model@assembled-changelog-layout`.
 
+For the same reason the package named comes first and the other crates follow
+by name. Each changelog could state its publisher's order of the crates. That
+would change every published file, and nobody would see an entry more.
+
 ## An entry that cannot be shown must be reported `subject:changelog-reports-what-it-cannot-print`
 
 Someone performing an upgrade treats the output as the list of things to do.

@@ -1,15 +1,15 @@
-//! Select headings by tag. A heading is the lead. The subject around
-//! it is what a reader opens and cites. See `design@query@selection-by-tag`.
+//! Find the headings that carry a tag, with the subject around each. See
+//! `design@query@selection-by-tag`.
 
 use crate::model::table::{spelled, DesignTag, Entities};
 use crate::subjects::{heading_line, rows, Heading, Row};
 
-/// Where to look, within one kind of register.
+/// Where to look.
 pub(crate) struct Scope<'a> {
     pub register: &'a str,
-    /// The components or locations to read, in the order to present them.
+    /// The components or locations to read, in the order to print them.
     pub anchors: Vec<&'a str>,
-    /// Keep only this area and every area nested in it.
+    /// Only this area and the areas nested in it.
     pub area: Option<&'a str>,
 }
 
@@ -23,17 +23,18 @@ pub(crate) struct Selection<'a> {
 pub(crate) struct Selected<'a> {
     pub anchor: &'a str,
     pub row: Row<'a>,
-    /// Matching headings and those enclosing them, in source order.
+    /// The matching headings and those that enclose them, in source order.
     pub outline: Vec<Heading<'a>>,
     /// How many of these match.
     pub matches: usize,
 }
 
-/// Nothing when the scope names an area that does not exist.
+/// `None` if the scope names an area that does not exist.
 ///
 /// # Errors
-/// Every selected register needing repair, together. A partial inventory
-/// would look like a complete one.
+///
+/// Names every selected register that needs repair. The subjects of the others would look like a
+/// complete answer.
 pub(crate) fn select<'a>(
     entities: &'a Entities,
     scope: &Scope<'a>,
@@ -80,14 +81,14 @@ pub(crate) fn select<'a>(
     }
 }
 
-/// Compare whole segments, so `time` leaves `timeline` out.
+/// Compares whole segments, so `time` does not hold `timeline`.
 fn within(area: &str, scope: &str) -> bool {
     area.strip_prefix(scope)
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
 }
 
-/// A gap inside a principle reads differently from one beside it, so keep
-/// the headings around each match.
+/// The matching headings and those that enclose them. A gap inside a principle limits the
+/// principle, and the same title beside it may not.
 fn in_context<'a>(headings: &[Heading<'a>], tag: DesignTag) -> Vec<Heading<'a>> {
     headings
         .iter()
@@ -100,7 +101,7 @@ fn in_context<'a>(headings: &[Heading<'a>], tag: DesignTag) -> Vec<Heading<'a>> 
         .collect()
 }
 
-/// A compact outline grouped by component or location.
+/// The outline to print, grouped by component or location.
 pub(crate) fn render(
     selection: &Selection<'_>,
     register: &str,

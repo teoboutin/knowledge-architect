@@ -1,5 +1,5 @@
-//! Share the same authored order and inherited context between lookup
-//! and assignments. A new assignment must be readable on its own.
+//! The areas and subjects of a register in the order of its maps. `show`, `partition` and the
+//! selection by tag all read them here.
 
 use crate::model::table::{
     Area, AreaContents, CustomAnnotation, DesignHeading, DesignTag, Entities, Explanations,
@@ -8,34 +8,41 @@ use crate::model::table::{
 };
 use std::rc::Rc;
 
+/// An area or a subject.
 pub(crate) struct Row<'a> {
+    /// The path of an area, or the identifier of a subject.
     pub id: &'a str,
     pub title: &'a str,
     pub site: &'a Site,
+    /// Introductions from the widest to the narrowest. An area's own is not among them, since the
+    /// outline takes their number for its depth. Rows share the `Rc` of a common one, as
+    /// `partition::collection` requires.
     pub context: Vec<Rc<str>>,
-    /// Areas introduce their children. Only subjects supply an assignment body.
+    /// The text of a subject. `None` for an area, so that nobody is assigned an introduction.
     pub body: Option<&'a str>,
+    /// The last line of a subject.
     pub last: Option<u32>,
+    /// The path of the area, or of the one that holds the subject.
     pub area: &'a str,
-    /// Internal headings that help a reader choose a subject.
+    /// The headings inside a subject, which can tell a reader whether to open it.
     pub landmarks: Vec<Heading<'a>>,
 }
 
-/// An internal heading, whichever kind of register it was read from.
+/// A heading inside a subject, from any kind of register.
 #[derive(Clone)]
 pub(crate) struct Heading<'a> {
     pub title: &'a str,
     pub site: &'a Site,
     last: u32,
     level: u8,
-    /// What a selection by tag can match.
+    /// The tag that `show --tag` can select.
     pub tag: Option<DesignTag>,
-    /// The marker as authored, if the heading has one.
+    /// The marker to print. `tag:applicability` stands here and never in `tag`.
     marker: Option<String>,
 }
 
 impl Heading<'_> {
-    /// Whether this line belongs to the section, subsections included.
+    /// Whether `line` is in the section, its subsections included.
     pub(crate) fn contains(&self, line: u32) -> bool {
         (self.site.line..=self.last).contains(&line)
     }
@@ -92,9 +99,9 @@ impl<'a> Heading<'a> {
     }
 }
 
-/// One line of an outline, indented under the subject at `depth`.
+/// One line of an outline, for a heading in the subject printed at `depth`.
 pub(crate) fn heading_line(heading: &Heading<'_>, depth: usize) -> String {
-    // Subjects are level two, so their immediate headings sit one step in.
+    // Headings inside a subject start at level three and go one step further in than it.
     let indent = "  ".repeat(depth + usize::from(heading.level.saturating_sub(2)));
     let mark = heading
         .marker
@@ -103,6 +110,11 @@ pub(crate) fn heading_line(heading: &Heading<'_>, depth: usize) -> String {
     format!("{indent}- {}{mark} — {}", heading.title, heading.site)
 }
 
+/// Nothing if the anchor has no subject register of this name.
+///
+/// # Errors
+///
+/// Names the repairs that the register needs before it can be read.
 pub(crate) fn rows<'a>(
     entities: &'a Entities,
     anchor: &str,
@@ -135,7 +147,7 @@ fn context(opening: &Opening) -> Rc<str> {
     .into()
 }
 
-/// Shared text of a heading register in the form an area's introduction has.
+/// An introduction of a heading register, in the form that `context` gives to one of an area.
 pub(crate) fn passage(passage: &Passage) -> Rc<str> {
     match &passage.heading {
         Some((level, title)) => format!(

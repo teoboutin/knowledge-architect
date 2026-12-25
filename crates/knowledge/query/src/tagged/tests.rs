@@ -40,7 +40,7 @@ skip-files = []
     Entities::build(&model, &Anchors::of(&manifest, model.listing()))
 }
 
-/// Maps deliberately disagree with alphabetical order.
+/// The maps disagree with alphabetical order on purpose.
 fn sound(leaf: &str) -> Entities {
     entities(&[
         (
