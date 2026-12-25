@@ -378,7 +378,11 @@ you did not think of. A rule tends to earn its place in cases like these.
 | It helps because everyone does the same. | Each task has its own worktree. |
 | The choice belongs to the owner. | Ask before adding a paid service. |
 
-Then say what the rule is for, what is enough and what stays open. If you
+Agents have other habits that can turn an instruction against its purpose.
+[What agents tend to do](handbook:references/habits.md) lists them. Try your
+wording on each, and before you remove an instruction ask which one it held back.
+
+For a rule, say what it is for, what is enough and what stays open. If you
 leave out what is enough, doing more always looks safer. That a tool could check something
 is no reason to require it.
 

@@ -110,6 +110,11 @@ description = "Use when structuring technical explanations, comparing alternativ
 source = "prose.md"
 
 [[reference]]
+id = "habits"
+description = "Use when writing instructions for agents, assigning a reviewer or asking why the same mistake keeps coming back. Lists what agents tend to do without noticing."
+source = "habits.md"
+
+[[reference]]
 id = "handbook"
 description = "Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition."
 source = "authoring.md"

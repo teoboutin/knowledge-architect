@@ -143,6 +143,7 @@ Grounding, issue and work directories can be absent while empty.
 | Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](.knowledge-architect/handbook/methods/design.md) to see what the old solution protected. |
 | What still needs attention? | Issue | `cargo klarch list issue` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](.knowledge-architect/handbook/methods/record.md). |
 | What are we trying to do and how far have we got? | Working document | docs/work/ · `register@work` | A choice settles or the approach changes. Update the [plan](.knowledge-architect/handbook/methods/plan.md). |
+| What do agents tend to do that an instruction must cope with? | Agent habit | `register@agents@habit` | You add, relax or remove an instruction, or a new model behaves differently. |
 
 In the importer example, a survey might establish what the instrument writes.
 The design can explain why a scientist needs to distinguish gaps from
@@ -417,6 +418,7 @@ knowledge-architect  .
 
 Locations and their registers
 agent-config  .knowledge-architect  [issue]  — Issues with this repository’s own agent configuration
+agents  docs/agents  [habit]  — What agents tend to do that our instructions and tools have to cope with
 ```
 
 ## Methods
@@ -437,6 +439,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [assessment/knowledge](.knowledge-architect/handbook/references/assessment/knowledge.md) — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration.
 - [assessment/methodology](.knowledge-architect/handbook/references/assessment/methodology.md) — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
 - [foundations](.knowledge-architect/handbook/references/foundations.md) — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
+- [habits](.knowledge-architect/handbook/references/habits.md) — Use when writing instructions for agents, assigning a reviewer or asking why the same mistake keeps coming back. Lists what agents tend to do without noticing.
 - [handbook](.knowledge-architect/handbook/references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
 - [knowledge/design-examples](.knowledge-architect/handbook/references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](.knowledge-architect/handbook/references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.

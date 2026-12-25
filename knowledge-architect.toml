@@ -57,6 +57,23 @@ description = "Issues with this repository’s own agent configuration"
 path = ".knowledge-architect"
 registers = ["issue"]
 
+# What agents tend to do, for whoever writes instructions or tools for them, per
+# `design@methodology@observed-habits`.
+[locations.agents]
+path = "docs/agents"
+description = "What agents tend to do that our instructions and tools have to cope with"
+registers = ["habit"]
+
+[registers.habit]
+scope = "opt-in"
+shape = "subject"
+dir = "."
+
+[registers.habit.discovery]
+question = "What do agents tend to do that an instruction must cope with?"
+name = "Agent habit"
+revisit = "You add, relax or remove an instruction, or a new model behaves differently."
+
 [walk]
 
 # Directories and files skipped by project-relative path. Every row is checked to exist.

@@ -399,7 +399,8 @@ second situation before proposing a principle. Keep the lesson where
 someone facing that question will look. Retire instructions that only
 served the old form.
 
-When rewriting an account, compare the two explanations. Could a
+%% See `habit@agents@loses-conditions-in-a-rewrite`.
+When rewriting an account, put the two versions side by side and compare the explanations. Could a
 reader now dismiss an alternative for a different reason, overlook
 a cost or assume a stronger commitment? Restore missing qualifications
 and distinguish a deliberate change of judgement from a change of wording.
@@ -432,6 +433,9 @@ applies the explanation, since the software falls short there.
 
 A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
+%% See `habit@agents@stretches-an-argument`.
+When you add a case to an existing subject, reread its reasons with only that
+case in mind. If they do not lead to it, give it reasons of its own.
 Describing today's mechanism creates no promise to keep it.
 
 %% See `design@methodology@partition-by-argument` and `design@query@register-partitions`.
@@ -578,8 +582,9 @@ agent will look before making that kind of choice.
 %% See `design@methodology@grounds-for-a-choice`.
 ### What did the owner contribute to this choice?
 
+%% See `habit@agents@drops-the-owners-hedges`.
 Check what you attribute to them against the question and the reply
-together. Keep any condition they attached to their agreement, as a condition on the
+together. Stay as unsure as they were. "I think" and "likely" belong in the account. Keep any condition they attached to their agreement, as a condition on the
 design. It can still matter when a different solution would also satisfy it.
 
 %% See `design@methodology@designs-rest-on-argument`.

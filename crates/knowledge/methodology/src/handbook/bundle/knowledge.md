@@ -25,7 +25,7 @@ Choose where deeper investigation could affect the judgement.
 
 | Concern | A way to investigate |
 | --- | --- |
-| Accuracy | Follow a consequential claim to the observation, authority or behaviour that supports it. Check the account in a commit message if future readers will rely on it. |
+| Accuracy | Follow a consequential claim to the observation, authority or behaviour that supports it. |
 | Sufficiency | Try a likely maintenance decision. Which reasons or operating conditions would you have to establish again? |
 | Consequences | Take a changed premise to an untouched consumer. Does its conclusion still hold? |
 | Preservation | Recover the problem behind a surprising removal. Does the replacement still address it? |
@@ -34,6 +34,30 @@ Choose where deeper investigation could affect the judgement.
 %% See `design@methodology@designs-rest-on-argument`.
 | Grounds | Take the owner out of each sentence that says they agreed, decided, chose or preferred. Is a reason left? If not, is it [something only they could give](handbook:methods/record.md#what-did-the-owner-contribute-to-this-choice), such as a fact, a requirement or a pick between two ways that are both named? Otherwise the design rests on their agreement alone. |
 | Uncertainty | Separate observations, inferences and decisions. Did an attractive explanation acquire authority nobody established? |
+
+%% See `design@methodology@observed-habits`. Each question answers a habit and looks superfluous when the work is good.
+%% See `habit@agents@contradicts-the-record-unsaid`, `habit@agents@stretches-an-argument`,
+%% `habit@agents@states-false-things-with-confidence` and `habit@agents@loses-conditions-in-a-rewrite`.
+## What would the author not notice?
+
+Agents make these four mistakes without noticing, and the text reads well
+all the same. So look for each one, even when nothing seems wrong.
+
+- **Does the work contradict what the project already decided?** Start from the
+  record and not from the change. List the designs, principles and goals of the area,
+  and ask of each whether the work still agrees with it. Has an alternative that was set aside come back? A departure
+  can be right. The defect is that nobody said there was one.
+- **Does the argument cover what was added to it?** When a rule, a case or an
+  exception joins an existing explanation, reread the reasons with only the
+  addition in mind. If they do not lead to it, it needs reasons of its own.
+- **Are the statements true?** Go through what the work states about the code, the
+  tools, a count or a search, in the record, comments, issues and commit
+  messages. Open the source or run the search again. Include those that look
+  obviously right. Ask what a search that found nothing could have matched.
+  If there are too many, say which you checked.
+- **Did a condition disappear?** Where text was moved, merged or shortened, put the
+  two versions side by side. Look for a lost limit, reason, number or
+  source. Someone who reads only the new version cannot see it.
 
 %% See `design@methodology@review-axes` and `principle@structure-for-judgement`.
 ## Does the structure help the reader reach the right conclusion?
