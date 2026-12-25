@@ -33,3 +33,10 @@ commits.
 
 A ruling on which objects `klarch commits` judges, the stored ones or those a replace ref names,
 and the tree, range and message reads brought to it, each with a test over a replace ref.
+
+Do not pass `--no-replace-objects` to every call in `Invocation::run`, although a setting that every
+call needs belongs there. Tried on 2026-12-25 with git 2.53.0, on a commit replaced by one with another
+tree. `git --no-replace-objects worktree add` checks out the stored files. The user's own `git status`
+then shows them as edits of the replacement, and `git worktree remove` refuses. The option also reaches
+hooks, as `GIT_NO_REPLACE_OBJECTS=1`. So it belongs on each read alone. `blob_bytes` and `merge_base`
+follow replace refs too.
