@@ -152,6 +152,17 @@ enum ComponentInput {
     },
 }
 
+impl ComponentRow {
+    /// The last segment of the path. A path without one, `.` or an empty string, gives an empty
+    /// name, which [`resolve_anchors`] refuses.
+    fn name(&self) -> String {
+        self.path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    }
+}
+
 impl From<ComponentInput> for ComponentRow {
     fn from(input: ComponentInput) -> Self {
         let (written, description) = match input {
@@ -553,7 +564,7 @@ impl Manifest {
         let mut registers = build_registers(&declared.registers, &mut complaints);
         resolve_registers(&mut registers, &mut complaints);
         resolve_discovery(&mut declared, &mut complaints);
-        normalise_paths(&mut declared, &mut complaints)?;
+        normalise_paths(&mut declared, &mut complaints);
         resolve_components(&declared, &mut registers, &mut complaints);
         resolve_anchors(&mut declared, &registers, &mut complaints);
         resolve_agents(&mut declared, &mut complaints);
@@ -833,19 +844,17 @@ impl Manifest {
             name: self.declared.project.name.clone(),
             path: PathBuf::new(),
         }];
-        all.extend(self.declared.project.components.iter().map(|row| {
-            let path = &row.path;
-            Component {
-                // A path with no last segment, `.` or an empty string, gives an empty name.
-                // `resolve_anchors` refuses it.
-                name: path
-                    .file_name()
-                    .map(|n| n.to_string_lossy().into_owned())
-                    .unwrap_or_default(),
-                path: path.clone(),
-                description: row.description.clone(),
-            }
-        }));
+        all.extend(
+            self.declared
+                .project
+                .components
+                .iter()
+                .map(|row| Component {
+                    name: row.name(),
+                    path: row.path.clone(),
+                    description: row.description.clone(),
+                }),
+        );
         Components(all)
     }
 }
@@ -857,10 +866,7 @@ impl Manifest {
 /// A new key that holds a path has to be added here, or call [`normalise_one`] where it is
 /// resolved, as `[changelog] assembled` does. Nothing notices one that is missing, and a row that
 /// starts with a dot segment would then match nothing.
-fn normalise_paths(
-    declared: &mut Declared,
-    complaints: &mut Vec<ModelFinding>,
-) -> Result<(), String> {
+fn normalise_paths(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     declared
         .project
         .components
@@ -876,7 +882,6 @@ fn normalise_paths(
     normalise_list("[walk] skip-dirs", &mut walk.skip_dirs, complaints);
     normalise_list("[walk] skip-files", &mut walk.skip_files, complaints);
     normalise_list("[walk] exclude", &mut walk.exclude, complaints);
-    Ok(())
 }
 
 /// Normalise every path of one list, and drop the rows that are refused.
@@ -923,12 +928,7 @@ pub fn normalise_one(list: &str, path: &mut PathBuf, complaints: &mut Vec<ModelF
 /// The name of every Component, the root's first, then the declared ones in declaration order.
 fn component_names(declared: &Declared) -> Vec<String> {
     std::iter::once(declared.project.name.clone())
-        .chain(declared.project.components.iter().map(|row| {
-            row.path
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default()
-        }))
+        .chain(declared.project.components.iter().map(ComponentRow::name))
         .collect()
 }
 
@@ -1091,10 +1091,7 @@ fn resolve_anchors(
     }];
     for row in &declared.project.components {
         let path = &row.path;
-        let name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
+        let name = row.name();
         candidates.push(Candidate {
             homes: component_homes(&name, path),
             anchor: Anchor {

@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 
 use crate::entity::{self, Anchors, Candidate, Entities, Kind, Resolution, ESCAPE_ANCHOR};
 use crate::finding::slashed;
-use crate::manifest::{Scope, Shape, WORK_DIR, WORK_HEADING, WORK_REGISTER};
+use crate::manifest::{Scope, Shape, COMPONENT_DOCUMENTS, WORK_DIR, WORK_HEADING, WORK_REGISTER};
 use crate::model::Model;
 use crate::scan::Observation;
 
@@ -570,8 +570,8 @@ fn path_written(
             }
             // Accepted whether or not any Component carries the file yet. All these names are
             // files, since a register's home was answered above, so a trailing slash is refused.
-            if let Some(required_dir) = anchors.required_kind(trimmed) {
-                return if claims_dir != required_dir {
+            if COMPONENT_DOCUMENTS.contains(&trimmed) {
+                return if claims_dir {
                     Err(Cause::RequiredKind)
                 } else {
                     Ok(Target::Required)

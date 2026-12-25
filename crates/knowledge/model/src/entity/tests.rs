@@ -1108,13 +1108,8 @@ fn each_way_a_reference_resolves_to_nothing_is_told_apart() {
 }
 
 #[test]
-fn the_required_document_set_carries_each_shape_with_its_kind() {
-    // Introductions and retired listings are optional, so a path to one is checked like any other.
+fn a_path_under_the_generic_anchor_is_a_home_in_either_shape_of_its_register() {
     let a = declaring_anchors(&[]);
-    assert_eq!(a.required_kind("README.md"), Some(false));
-    assert_eq!(a.required_kind("docs/refusals-elsewhere.md"), None);
-    assert_eq!(a.required_kind("docs/open-issues/README.md"), None);
-    assert_eq!(a.required_kind("docs/open-issues/index.md"), None);
     for home in [
         "docs/refusals.md",
         "docs/refusals",
@@ -1123,24 +1118,19 @@ fn the_required_document_set_carries_each_shape_with_its_kind() {
         "docs/open-issues",
         "docs/alarms/README.md",
     ] {
-        assert_eq!(a.required_kind(home), None, "{home}");
         assert!(a.generic_home_target(home).is_some(), "{home}");
     }
     // The root alone carries goals. A path to their home under `*` is still a home, and is told to
     // use the `register` form.
     for home in ["docs/goals.md", "docs/goals", "docs/goals/README.md"] {
-        assert_eq!(a.required_kind(home), None, "{home}");
         assert!(a.generic_home_target(home).is_some(), "{home}");
     }
     // A file register has no single-file shape, and a subdocument is no home.
-    assert_eq!(a.required_kind("docs/open-issues.md"), None);
     assert!(a.generic_home_target("docs/open-issues.md").is_none());
     assert!(a
         .generic_home_target("docs/open-issues/README.md")
         .is_none());
-    assert_eq!(a.required_kind("docs/design/one.md"), None);
     assert!(a.generic_home_target("docs/design/one.md").is_none());
-    assert_eq!(a.required_kind("src/lib.rs"), None);
 }
 
 #[test]

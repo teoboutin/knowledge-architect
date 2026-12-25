@@ -26,7 +26,8 @@ pub struct Survey {
     /// one that says nothing.
     ///
     /// Left out are the files under a `[walk]` row, the generated ones, the paths of retired
-    /// listings and what `refused`, `links` and `installed` hold. Material is listed.
+    /// listings, the files that an older version installed for Claude and what `refused` and
+    /// `links` hold. Material is listed.
     pub outside: Vec<(PathBuf, Outside)>,
     /// The files the walk refuses by name, per `walk::refused`. Nothing reads them, and the
     /// caller's checks report each once.
@@ -34,10 +35,6 @@ pub struct Survey {
     /// The listed symlinks and gitlinks that no `[walk]` row keeps. Nothing reads them, and each
     /// is reported once.
     pub links: Vec<Entry>,
-    /// The files that an older version installed for Claude, each with what reading it gave. They
-    /// are outside the walk, per `design@check@installed-files-outside-the-walk`. No check in this
-    /// repository reads this list. The model holds the Markdown ones apart.
-    pub installed: Vec<(PathBuf, Outside)>,
 }
 
 /// What reading a file outside the walk gave.
@@ -135,7 +132,6 @@ pub fn from_listing(
     let mut directories = HashSet::new();
     let mut outside = Vec::new();
     let mut refused = Vec::new();
-    let mut installed = Vec::new();
     for rel in listing {
         present.insert(rel.clone());
         for ancestor in rel.ancestors().skip(1) {
@@ -151,8 +147,8 @@ pub fn from_listing(
         if !refused_name && covered.contains(rel.as_path()) {
             continue;
         }
+        // Only the model reads these, per `design@check@installed-files-outside-the-walk`.
         if manifest.owned(rel) {
-            installed.push((rel.clone(), read(rel)));
             continue;
         }
         // A file under a `[walk]` row is unchecked on purpose, and a generated one makes no claim
@@ -176,7 +172,6 @@ pub fn from_listing(
         outside.push((rel.clone(), read(rel)));
     }
     outside.sort_by(|a, b| a.0.cmp(&b.0));
-    installed.sort_by(|a, b| a.0.cmp(&b.0));
     refused.sort();
     let links: Vec<Entry> = links
         .iter()
@@ -189,7 +184,6 @@ pub fn from_listing(
         outside,
         refused,
         links,
-        installed,
     }
 }
 

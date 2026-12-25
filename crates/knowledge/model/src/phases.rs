@@ -242,14 +242,6 @@ impl Gathered {
         }
     }
 
-    /// The instruction files that versions up to 0.12.0 installed, with what reading each gave.
-    /// Empty unless the project still has that layout. A file Git lists and the disk does not hold
-    /// reads as `Outside::Missing`. No phase reads this, since phase 3 reads the copies through the
-    /// model.
-    pub fn installed(&self) -> &[(PathBuf, crate::survey::Outside)] {
-        &self.survey.installed
-    }
-
     /// The answer of the function [`local_document_ignored`]. No phase before the last reads it.
     pub fn local_document_ignored(&self) -> Option<bool> {
         self.local_document_ignored

@@ -381,7 +381,7 @@ fn inherited(
     // An inherited path starts at the workspace's root, and `read` joins it to the Component's
     // directory. A further field that holds a path needs the same.
     let from_root = |path: &str| {
-        relative(dir, &root)
+        crate::index::rel_from(dir, &root)
             .join(path)
             .to_string_lossy()
             .replace('\\', "/")
@@ -430,24 +430,6 @@ fn normalised(path: &Path) -> Option<PathBuf> {
         }
     }
     Some(out)
-}
-
-/// The path from the directory `from` to the directory `to`, both project-relative and
-/// normalised.
-fn relative(from: &Path, to: &Path) -> PathBuf {
-    let common = from
-        .components()
-        .zip(to.components())
-        .take_while(|(a, b)| a == b)
-        .count();
-    let mut out = PathBuf::new();
-    for _ in common..from.components().count() {
-        out.push("..");
-    }
-    for component in to.components().skip(common) {
-        out.push(component);
-    }
-    out
 }
 
 #[cfg(test)]

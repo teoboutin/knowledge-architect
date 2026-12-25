@@ -193,7 +193,7 @@ pub fn navigation(
             if !valid || !(in_edition || !path.starts_with(OUTPUT) && present(&path)) {
                 let line = text[..span.start].lines().count()
                     + usize::from(text[..span.start].ends_with('\n') || span.start == 0);
-                let hint = if page == Path::new("AGENTS.md")
+                let hint = if page == Path::new(ENTRY)
                     || page.starts_with(Path::new(OUTPUT).join("roles"))
                 {
                     " For custom register rows, edit the discovery table in knowledge-architect.toml."

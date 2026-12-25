@@ -225,7 +225,7 @@ fn file_home(
             continue;
         }
         judged += 1;
-        entry(out, register, &anchor.sections_of(register), doc);
+        entry(out, register, &register.sections, doc);
     }
     judged
 }
