@@ -183,7 +183,7 @@ between them that only one proposed (5e4b50272). A third judgement
 retained 49 of the disputed additions (7518385be). Both passes started
 from citations already present. Even complete agreement could have
 missed an uncited dependence. See
-`issue@query@the-selection-could-follow-the-relies-on-lists-alone`
+`issue@knowledge@which-relations-should-guide-knowledge-selection`
 for the open question of using these declarations to narrow a search.
 
 ### What the author can tell the reader
