@@ -16,7 +16,8 @@ items below can show what to change in them.
    Then try the Assessment method on a few subjects at a time. Prune obsolete claims,
    investigate the remainder and iterate on both the record and the method.
 2. Exercise the new methods on real work. The owner suggested a Claude
-   implementation of the remaining `work@history-commands` work
+   implementation of the remaining `work@history-commands` work, which
+   they start themselves in a fresh session,
    and a separate Codex design discussion about
    `issue@knowledge@the-documents-do-not-render-as-a-site`.
    These offer different tests of judgement and independent review.

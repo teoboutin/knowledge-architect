@@ -8,6 +8,9 @@ efficient in each of my projects". Anyone may use it for theirs. In
 their words of 1 November 2026, "if they do not follow the above conditions, the checker and/or the workflow are not guaranteed to
 function properly". The conditions they had named were a Rust project where agents do the work, with a linear history.
 
+Before release 0.13 we asked how to judge whether the methods serve our goals. The owner agreed to judge them for their own projects
+first and to note where an outsider would struggle, and to hold that release only for instructions that mislead or work against a goal.
+
 ### Design for Rust projects developed by agents
 
 `goal@rust-projects` includes projects with parts in other languages. The owner

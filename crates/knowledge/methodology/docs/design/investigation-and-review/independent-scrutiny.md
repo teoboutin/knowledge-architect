@@ -539,7 +539,8 @@ one of six reviewers noticed a decision recorded more narrowly than the
 owner had approved. It was the one comparing the record with the
 conversation. Later transcript reviewers found two findings that had been
 acted on only in part, and four items of review reports that had vanished
-across two branches. These cases show what the comparison can expose.
+across two branches. During the migration of our record, first drafts bent
+the owner's words six times in one day, and readers caught them. These cases show what the comparison can expose.
 They do not tell us how often it is needed.
 
 ### Start from what the owner saw

@@ -274,6 +274,10 @@ A search for uses gives a clear answer, and the purpose is often not written dow
 the usual user here, and it only uses what its instructions mention. A tool that agents never use can be a failure of our
 instructions.
 
+The kinds of slots in the worktree pool show it. The owner was asked to drop them because 28 of 837 agents had used one. Among the agents
+that built everything, for whom kinds were made, 19 of 42 used one while an instruction mentioned them. The count of 837 included
+everyone who was never told.
+
 - `relies-on` `design@methodology@autonomy-builds-on-recorded-answers`
   The purpose is often something only the owner knows.
 
@@ -407,6 +411,9 @@ advice there. See `design@methodology@technical-understanding`.
 
 "The cost of longer messages is needed for better involvement", the owner wrote on 24 December. They see the gain over the old skill in "discussing and deciding over small batches at once
 rather than a complete list of all subjects at hand". So to make messages shorter, take fewer questions. Do not cut the explanation of each.
+
+In the session that prepared release 0.13 the batches grew and the answers became shorter. By one reader's count, the owner changed or
+overruled 11 of 48 proposals, then one of the next 29. The later ones may have been better. A long list is also easier to approve than to judge.
 
 ### What we saw in real sessions
 

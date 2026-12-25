@@ -30,6 +30,9 @@ update did not validate the reference implementation or its measurements.
 
 ## Remaining work
 
+The owner starts this work themselves, in a session of its own (Q1487). Until
+then, leave both commands and their design alone.
+
 - Split commits into groups of paths while preserving the tip tree and
   the attribution of each change.
 - Remove paths added and subsequently deleted within the range without
