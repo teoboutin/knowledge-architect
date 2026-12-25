@@ -1,7 +1,7 @@
 # What agents tend to do
 
 Agents have habits that the people who write their instructions keep
-rediscovering. The agent does not notice the habit, and the result
+rediscovering. Often the agent does not notice the habit, and the result
 looks fine to whoever reads it. In December 2026 we relaxed our
 instructions, and several safeguards against such habits went with the
 ceremony around them. Nobody could tell which was which.
@@ -14,7 +14,7 @@ An entry describes a habit. It requires nothing, and it does not call for a
 rule of its own. Often a clearer text, a tool or an independent reader
 does more. When an instruction exists because of a habit, cite the habit
 beside it in the source. `cargo klarch show` on the entry then lists what
-would be lost by dropping it.
+would be lost by dropping it. That list is only as complete as those comments, so search the handbook too.
 
 Each entry opens with how we know.
 
@@ -26,7 +26,7 @@ Models change, so an entry says when its cases date from. Most come from
 sessions of Claude Code and Codex between October and December 2026, under
 instructions that already tried to prevent the habit. They tell little
 about how often it happens today. Correct an entry when newer models do
-better. Keep causes apart from what was seen, since we rarely know them.
+better. `issue@methodology@habits-without-an-answer-in-0-13` names others that have no entry yet. Keep causes apart from what was seen, since we rarely know them.
 
 - `habit-area@agents@owner` — What agents do with the owner's words and goals
 - `habit-area@agents@claims` — What agents state, and what they take as true

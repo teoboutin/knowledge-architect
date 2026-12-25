@@ -562,9 +562,11 @@ which consequences they understood.
 
 The owner saw agents turn ordinary approvals into binding rulings.
 Later agents treated those records as reasons to stop exercising
-engineering judgement. The owner suspects that agents tend to give
-unusual weight to an owner's words. We can observe the attribution
-error without knowing what in the agents' training might explain it.
+engineering judgement. The owner holds that agents are trained to give
+excessive weight to a user's words. Published studies show the same tendency in
+conversation. We can observe the attribution
+error without knowing what in the training might explain it. See `habit@agents@overweights-the-owner`
+and `grounding@methodology@following-a-wrong-user`.
 
 The owner recalled needing extensive instructions to prevent this.
 We now teach the distinction on arrival, when recording a choice

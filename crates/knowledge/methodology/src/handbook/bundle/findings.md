@@ -130,7 +130,7 @@ the owner should revise. You need no proposed remedy to report it.
   challenges you tried, including ones the work withstood, and any
   important gaps. A review can find nothing to change.
 %% The author chooses the questions and may not see one. See `design@methodology@observed-habits`.
-- Name any question the work raises that lies outside your assignment. You
-  cannot know whether someone else has it. The caller can.
+- If the work raises a question that matters and lies outside your assignment,
+  name it. You cannot know whether someone else has it. The caller can.
 - Flag useful knowledge at risk of being lost, even when the work is
   sound. Say what a future contributor would need and where you found it.

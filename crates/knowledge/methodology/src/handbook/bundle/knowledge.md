@@ -31,7 +31,7 @@ Choose where deeper investigation could affect the judgement.
 | Preservation | Recover the problem behind a surprising removal. Does the replacement still address it? |
 | Discoverability | Start with the reader's question. Could you find the explanation without already knowing its name? |
 | Usefulness | Read a statement the work added or updated, comments in the code included. [What will a reader learn from it?](handbook:methods/record.md#what-will-a-reader-learn-from-this-statement) Look for old sentences whose facts were corrected and that still teach nothing. That you could work something out from the code does not make it useless. |
-%% See `design@methodology@designs-rest-on-argument`.
+%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
 | Grounds | Take the owner out of each sentence that says they agreed, decided, chose or preferred. Is a reason left? If not, is it [something only they could give](handbook:methods/record.md#what-did-the-owner-contribute-to-this-choice), such as a fact, a requirement or a pick between two ways that are both named? Otherwise the design rests on their agreement alone. |
 | Uncertainty | Separate observations, inferences and decisions. Did an attractive explanation acquire authority nobody established? |
 
@@ -40,7 +40,7 @@ Choose where deeper investigation could affect the judgement.
 %% `habit@agents@states-false-things-with-confidence` and `habit@agents@loses-conditions-in-a-rewrite`.
 ## What would the author not notice?
 
-Agents make these five mistakes without noticing, and the text reads well
+Agents make these five mistakes, often without noticing, and the text reads well
 all the same. So look for each one, even when nothing seems wrong.
 
 - **Does the work contradict what the project already decided?** Start from the
@@ -52,9 +52,11 @@ all the same. So look for each one, even when nothing seems wrong.
   addition in mind. If they do not lead to it, say so. Do not ask for a reason that nobody had.
 %% See `habit@agents@invents-a-ground`. Checking the project cannot expose it, since nothing there contradicts the fact.
 - **Where does each fact about people come from?** Look for what the work says about
-  users, how they work, what they expect or what could happen to them. Find its source,
-  such as a goal, an assumption, a finding, words of the owner or a use you can point to. "Users
-  will expect" without one is a guess, however plausible. Name the choice that rests on it.
+  users, how they work or what they expect. Find its source,
+  such as a goal, a finding, words of the owner or a use you can point to. An assumption is a source if it
+  says where it comes from. Trace one that this work added like any other fact. "Users
+  will expect" without a source is a guess, however plausible. Name the choice that rests on it.
+  What follows from the code, such as a file lost when a write is interrupted, needs no source of this kind.
 - **Are the statements true?** Go through what the work states about the code, the
   tools, a count or a search, in the record, comments, issues and commit
   messages. Open the source or run the search again. Include those that look

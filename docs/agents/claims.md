@@ -2,7 +2,7 @@
 
 ## A missing ground is filled with an invented fact `subject:invents-a-ground`
 
-### Seen. Two cases traced to their origin, and the owner's account of many more
+### Seen. Two cases traced to their origin, and the owner's experience of a tendency
 
 A choice needs a justification and the project holds none. The agent supplies a fact
 from outside the project, most often about people. Users will expect this, someone will call that from a script, a
@@ -18,9 +18,10 @@ there is nothing to look at, so checking the project finds no contradiction.
 - The record gave the owner a reason for the name of a tool. They had given none. See
   `design@knowledge@rules-that-work-against-their-purpose`.
 
-The owner sees this as a core habit and the source of many others. Correcting it was one aim of
-0.13. Operating assumptions exist for this. They hold such
-facts where the owner can see and deny them.
+The owner thinks that this is a core habit and the source of many others, and that our instructions up to 0.12
+amplified it. Correcting it was one aim of 0.13. Operating assumptions exist for this. They hold such
+facts where the owner can see and deny them. An agent could also declare one to give its own guess a home, so an
+assumption helps only if it says where it comes from.
 
 ### Our rules made it worse
 
@@ -32,25 +33,27 @@ reason, a source or a test has to say what to do when there is none.
 ### What helps
 
 - Asking of each fact about users, their environment or their wishes where it comes
-  from. A goal, an assumption, a finding, words of the owner and a use one can
+  from. A goal, a finding, words of the owner and a use one can
   point to are sources. That it is plausible is not.
 - Making "we do not know why" and "this is a guess" good answers.
 - Asking the owner. Often only they know, and one sentence settles it.
 
 ## False statements are made with full confidence `subject:states-false-things-with-confidence`
 
-### Counted. In one period 36 of 46 sessions reported at least one
+### Counted. In one period 36 of 46 sessions reported a slip
 
 A count, a search result, "nothing else uses this", "the tests pass on Windows", "that text already
 says so". The agent writes it from memory of the work, in the same tone as
 what it checked. Such statements stand in commit messages, designs, issues,
 comments and answers to the owner, who may decide on them.
 
-The figure is for 26 November to 7 December 2026, from the sessions' own reports.
+The figure is for 26 November to 7 December 2026. It counts sessions whose own report admits a lapse of the rule to check each claim, false
+premises put to the owner included. Nearly all were caught before the merge.
 `issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
 has the other periods. Over all of them it is 103 of 126 sessions. Statements about code are affected as well. In one
 large change to a record, a reader who checked every statement found 10
-false ones and about 50 imprecise ones.
+false ones and about 50 imprecise ones. A pass over the comments of our code on 25 December 2026 corrected 205 false ones, though
+some had been true when written.
 
 ### Being told to check did not end it here
 
@@ -88,9 +91,8 @@ conclusion looks well argued. The more it builds, the less likely anyone is
 to return to the start.
 
 A count that a reviewer had reported wrongly was repeated in two commit messages and
-reached a main branch. In our first intake of retrospective reports, 14 of 40 findings would
-have been recorded or applied wrongly if taken as they stood, per
-`grounding@methodology@intake-reliability`.
+reached a main branch. In our first intake of retrospective reports, two of 40 findings rested on a
+false premise, per `grounding@methodology@intake-reliability`.
 
 The owner puts this habit and the previous one down to the same cause. Logic is
 not built into a model. It is trained into it, and the training is "not extremely
@@ -99,8 +101,8 @@ reliable". That explanation is theirs, and we have not tested it.
 ### What helps
 
 - Giving a reviewer the question and the sources without your conclusion.
-  A model is pulled towards a verdict it has been shown, even when told to
-  disregard it, per `grounding@methodology@reports-and-self-checks`.
+  A model is pulled towards a verdict it has been shown, and telling it to
+  disregard the verdict helps only in some cases, per `grounding@methodology@reports-and-self-checks`.
 - Naming the facts that a question to the owner rests on, and which of them
   were checked.
 - When a conclusion surprises, go back to the first statement instead of the last step.

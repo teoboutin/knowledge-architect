@@ -33,8 +33,9 @@ then. An approval covers nothing they did not know. A design may not rest on it 
 
 %% See `habit@agents@drops-the-owners-hedges` and `habit@agents@settles-a-goal-by-one-reading`.
 Compare how sure the owner was with how sure the record sounds. "I think",
-"likely" or "most of" have to survive. When a message or the result says that a goal requires
-something, read the goal. Do its words allow another reading, and was the
+"likely" or "most of" have to survive, unless something has settled the matter since or the
+owner was only being polite. When a message or the result says that a goal requires
+something, read the goal. Would another reading of its words have changed the choice? If so, was the
 owner told that one was chosen?
 
 Check the other direction too. Could someone following the record

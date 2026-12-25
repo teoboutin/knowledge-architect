@@ -380,9 +380,10 @@ you did not think of. A rule tends to earn its place in cases like these.
 
 Agents have other habits that can turn an instruction against its purpose.
 [What agents tend to do](handbook:references/habits.md) lists them. Try your
-wording on each, and before you remove an instruction ask which one it held back.
+wording on those that could meet it. Before you remove an instruction, ask whether it
+held one of them back. If you find none, say so and judge the removal on its merits.
 
-For a rule, say what it is for, what is enough and what stays open. If you
+When you do write a rule, say what it is for, what is enough and what stays open. If you
 leave out what is enough, doing more always looks safer. That a tool could check something
 is no reason to require it.
 

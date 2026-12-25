@@ -187,8 +187,9 @@ their choice.
 | What would change our judgement? | An observation or a priority that could settle a disagreement. |
 
 - An argument about who uses the project, how, or what they expect needs a
-  source. It can be a goal, an operating assumption, a finding, something the owner said or
-  a use you can point to. If you have none, it is your guess, even if it sounds obvious.
+  source. It can be a goal, a finding, something the owner said, a use you can point to,
+  or an operating assumption that says where it comes from itself. If you have none, it is your
+  guess, even if it sounds obvious, and writing it down as an assumption does not change that.
   Ask the owner, or argue without it. A design may rest on a guess only if it says so.
 - What the owner proposes is an idea to test, even when they sound sure.
   If another approach serves the need better, argue for it, even when
@@ -254,9 +255,10 @@ is only as good as the facts you gave. Say it when your proposal reverses
 something the owner chose earlier.
 
 Hold the proposal against the designs of the area once more, since it may have
-changed since you read them. If it contradicts one or brings back an alternative that
-was set aside, show the owner that. If it rests on a goal whose words allow another reading, say which
-reading you took and what the other would lead to.
+changed since you read them. Do this too when you decide alone. If it contradicts one or brings back an
+alternative that was set aside, tell the owner, in the discussion or in your report. If it rests on a
+goal, and another reading of its words would change the choice, say which reading you took and what the
+other would lead to.
 
 Recommend something whenever you can, and leave room for an answer outside
 the ways you showed. A small choice needs only a recommendation and its reason.

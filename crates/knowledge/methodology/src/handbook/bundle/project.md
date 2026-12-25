@@ -127,7 +127,7 @@ tedious is no such harm.
 Workers raise it with the main session. If the next person is likely to
 meet the same conflict, propose a change to the rule or open an issue.
 
-%% See `design@methodology@designs-rest-on-argument`. Keep the row on instructions. Without it an agent could
+%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`. Keep the row on instructions. Without it an agent could
 %% read the rest as leave to disregard what the owner asks for.
 ### What do the owner's words establish?
 
