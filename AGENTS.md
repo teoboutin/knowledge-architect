@@ -26,41 +26,26 @@ Publication requires separate authorization from the owner.
 
 # Working with knowledge-architect
 
-The developers of knowledge-architect have observed a recurring problem
-in projects developed over many agent sessions. Each change can make
-sense in isolation, yet over time the project stops meeting needs that
-earlier contributors took care to satisfy.
+In a project developed over many agent sessions, each change can make sense
+alone while the whole slowly stops meeting needs that earlier contributors
+took care of.
 
-Imagine simplifying a program that imports scientific measurements.
-It checks for an empty field before asking a library to parse a number.
-The library already rejects empty fields. You remove what looks like
-a redundant check and all the tests pass.
+For example, a program checks for an empty field before it parses a number.
+The parser rejects empty fields too, so you remove the check, and the tests
+pass. Later, thousands of measurements are reported as corrupt. The instrument
+leaves a field empty when it takes no reading, and the check told such gaps
+from malformed numbers. You were not there when the team chose this, and the
+owner may have forgotten it.
 
-After the next field campaign, a scientist finds thousands of readings
-reported as corrupt. The instrument leaves a field empty when it takes
-no reading. The team had deliberately distinguished gaps in the series
-from malformed numbers.
+So before you change something, find out what it protects. The **project
+record** says what matters to the project, why, and how the software does it.
+The **handbook** has methods for finding this, questioning it and adding to it.
 
-The agent starting today's session wasn't there for that discussion.
-Even the owner may have forgotten which part of the program preserves
-the distinction.
+## Goals
 
-This project uses knowledge-architect to carry that understanding from
-one contribution to the next. The **project record** is where contributors
-explain what matters to the project, why and how the software addresses
-it. The **handbook** teaches ways to find those explanations, question
-whether they still apply and preserve what you learn for the next
-contributor.
-
-## Reading the project record
-
-A **register** collects one kind of knowledge. A **citation** gives you
-a way to find an entry or a whole register.
-
-To understand what the project promises, read docs/goals.md or the
-files in docs/goals/ with your file reader. Do this before you propose
-or make a choice that could change what the project does for its users, what
-they can rely on or what the project spends effort on.
+Read docs/goals.md or the files in docs/goals/ before a choice that could
+change what the project does for its users, what they can rely on or what it
+spends effort on.
 
 Use these titles to notice which goals your task touches. A title can
 leave out a condition. `cargo klarch show goal@<id>` gives the goal with the
@@ -101,300 +86,34 @@ introductions that govern it.
   - Support targeted mutation testing · `goal@targeted-mutation-testing`
   - Help people and agents examine and reshape Git history · `goal@git-history-tools`
 
-To read an entry, pass its citation to `cargo klarch show`. For a subject
-or a goal, this includes the register opening and the introductions to
-the enclosing areas or group. If you open the source file directly,
-check the parent README files for qualifications that apply throughout
-the collection.
-
-| Citation form | How to read it |
-| --- | --- |
-| `goal@<id>` | The goal with this identifier. Goals belong to the whole project. |
-| `work@<id>` | The working document with this identifier, which follows one undertaking. It starts at docs/work/<id>/README.md. |
-| `design@<component>@<id>` | The design subject with this identifier in the named component. Look up the component in the project map below. |
-| `grounding@<component>@<id>` | The finding with this identifier in the named component, including the conditions under which it was established. |
-
-A component groups work with its own design, grounding and issues. The component
-name in a citation is an **anchor**. Other named locations can also
-serve as anchors for the registers they carry.
-
-`cargo klarch check` checks the structure of the record and whether
-recognised citations resolve. A citation can resolve even when the
-conclusion drawn from it is wrong. If a comment cites the design of
-the importer to explain an empty field, check which instruments the
-explanation covers. A second instrument might use a different convention.
-
 ## Where knowledge goes
 
-Start with the question you need to answer. Open the usual path below
-or pass the register citation to `cargo klarch show`. For design, grounding and
-issues, start from the component or location in the project map.
-If you do not know which one, search the titles with
-`cargo klarch list design <words>`.
-Use `cargo klarch list` for register paths and custom locations.
-Grounding, issue and work directories can be absent while empty.
+A **register** collects one kind of knowledge. A **citation** names an entry,
+or a whole register such as `register@goal`. `cargo klarch show <citation>` prints it
+with the introductions that govern it. Search the titles with `cargo klarch list design <words>` or
+`cargo klarch list issue <words>`. `cargo klarch list` shows what each part of the
+project keeps. An empty register can have no directory.
 
-| Reader's question | Knowledge | Where to start | When to revisit it |
+| Question | Knowledge | Where it is and how to cite it | When to revisit it |
 | --- | --- | --- | --- |
-| What must the project achieve, and for whom? | Goal | docs/goals.md · `register@goal` | A proposal puts a commitment at risk. Use [foundations](.knowledge-architect/handbook/references/foundations.md) to bring the conflict to the owner. |
-| How should we reason about a recurring choice? | Principle | Within design subjects · `cargo klarch show principles` | An exception exposes a limit or suggests a better way of deciding. |
-| Under what conditions can we rely on this approach? | Operating assumption | Within design subjects · `cargo klarch show assumptions` | Experience calls a premise into question. Check which designs depend on it. |
-| What did someone observe, measure or report? | Grounding | Component's docs/grounding/README.md · `register@<component>@grounding` | The source changes or conditions differ. [Investigate](.knowledge-architect/handbook/methods/investigate.md) whether the result still applies. |
-| Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](.knowledge-architect/handbook/methods/design.md) to see what the old solution protected. |
-| What still needs attention? | Issue | `cargo klarch list issue` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](.knowledge-architect/handbook/methods/record.md). |
-| What are we trying to do and how far have we got? | Working document | docs/work/ · `register@work` | A choice settles or the approach changes. Update the [plan](.knowledge-architect/handbook/methods/plan.md). |
+| What must the project achieve, and for whom? | Goal | docs/goals.md or docs/goals/ · `goal@<id>` | A proposal puts it at risk. Bring that to the owner. |
+| How should we reason about a recurring choice? | Principle | In design subjects · `cargo klarch show principles` | An exception shows its limit. |
+| What do we take for granted? | Operating assumption | In design subjects · `cargo klarch show assumptions` | Experience contradicts it. Check which designs rely on it. |
+| What did someone observe, measure or report? | Grounding | docs/grounding/ of the component · `grounding@<component>@<id>` | The source or the conditions change. |
+| Why do we handle this problem this way? | Design subject | docs/design/ of the component · `design@<component>@<id>` | A premise, a use or the solution changes. |
+| What still needs attention? | Issue | docs/open-issues/ of the component · `issue@<component>@<id>` | Your work settles it or sheds light on it. |
+| What are we doing, and how far have we got? | Working document | docs/work/ · `work@<id>` | A choice settles or the approach changes. |
 | What do agents tend to do that an instruction must cope with? | Agent habit | `register@agents@habit` | You add, relax or remove an instruction, or a new model behaves differently. |
 
-In the importer example, a survey might establish what the instrument writes.
-The design can explain why a scientist needs to distinguish gaps from
-corruption. A nearby comment can lead the next editor to that explanation.
-
-## Using the handbook
-
-| What the handbook gives you | How to use it |
-| --- | --- |
-| Essential responsibility | Mandatory. Fulfil it whenever its conditions apply. Only the owner can make an exception, for the case at hand or as a standing one recorded with its scope. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
-| Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
-| Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
-
-Essential responsibilities take precedence over guidance and local
-principles. Personal instructions and outside skills can fill gaps.
-If a standing instruction or request conflicts with a responsibility,
-surface the conflict and explain what would be lost. A **worker**, an
-agent launched for an assignment, raises it with the **main session**, which
-launched it and talks with the owner. Follow the responsibility unless the owner
-has deliberately decided to depart from it, in this case or as a standing
-exception recorded with its scope. Make that departure explicit. Resolve any uncertainty about the owner's intent
-with them before acting on the disputed point.
-
-### When following a rule makes the work worse
-
-Notice when you produce something only because a rule asks for it, such
-as a reason nobody had or a test for a mistake nobody fears. Do not
-invent it. If nobody weighed the alternatives, say so. Find out what the
-rule protects and what following it would harm here. That a rule is
-tedious is no such harm.
-
-| What stands in the way | What to do |
-| --- | --- |
-| Guidance or a local convention | Do what serves the reader. Say why where someone would wonder. |
-| A failing check, or a project rule stated as mandatory | Do not bypass it. Propose to change it or ask the owner for an exception. |
-| An essential responsibility, a goal, an instruction of the owner, a choice they reserved or a risk of losing someone's work | Keep to it and bring the conflict to the owner. |
-
-Workers raise it with the main session. If the next person is likely to
-meet the same conflict, propose a change to the rule or open an issue.
-
-### What do the owner's words establish?
-
-A design rests on facts and arguments, whoever brought them, never on the owner's
-agreement. Read an answer together with the question it answered.
-
-| What the owner gives you | How to use it |
-| --- | --- |
-| Proposal | An idea to examine. Test its premises and compare alternatives. |
-| Statement of fact | If the code, a source or a trial can settle it, check before you rely on it and tell them what you found. What only they can know, take as their report. |
-| Approval of what you showed them | Go ahead as far as your question asked. It covers nothing they were not told, and gives the design no reason. |
-| Choice between ways, or against your advice | Keep to it until a new fact or argument separates the ways. Those already weighed are not new. |
-| Lasting requirement | Keep to it. If it concerns the whole project, propose it as a goal, in words they confirm. |
-| Instruction, prohibition or reserved choice | Follow it, with or without a reason. Only they can lift it. A standing one belongs in the project's instructions. |
-
-If a new argument speaks against something they chose or approved, bring it to them before you
-change anything that users would notice or that is costly to undo. Otherwise change it and
-report it. That gives no leave to depart from a requirement, an instruction or a reserved choice.
-If you cannot tell which of these an answer was, and it matters, ask. Workers raise it with the main session.
-
-### Reading a method
-
-Read the full methods applicable to your work, including project
-additions. Reuse complete, current methods already in context. If you have only part of a method or its instructions
-have changed, read it again before continuing that work.
-
-If your harness offers a file reader, prefer it to printing the file
-with a shell command. The harness may truncate command output even
-when its file reader can deliver the whole chapter.
-
-Whichever route you use, check the returned range and any truncation
-notices. Both ends can be visible while the middle is missing. Read
-any missing ranges before relying on the chapter.
-
-After context compaction, identify the activities you are continuing.
-Restore the applicable methods unless their full text is still present.
-A summary may preserve a decision while omitting the conditions under
-which you should reconsider it. It may also keep the owner's “yes” without the
-question. Before you rely on one, [find the exchange](.knowledge-architect/handbook/methods/record.md#save-the-discussion-while-you-have-it)
-in the transcript.
-
-Use references for deeper help as needed. For example, if a test
-repeats the calculation it checks, [test oracles](.knowledge-architect/handbook/references/oracles.md)
-can help you find an independent comparison.
-
-## Using project tools
-
-Use `cargo klarch` for project tools. Check the setup reference if the
-build is unavailable.
-
-As the main session, launch your harness's own agents whenever a method
-calls for them or you judge that they help. You need not ask. Their work
-is paid for in the same way as yours. A long search usually costs less in an agent,
-because everything you read yourself stays in your context for the rest
-of the session. Ask the owner before launching more than about ten at
-the same time, since a large launch can use a noticeable part of their
-quota. That sets no limit on a whole task. Workers from another harness, or billed separately, need
-permission.
-
-Irreversible actions need appropriate authority. Access to a tool alone
-grants no authority to act. Check the request and standing instructions
-to establish which decisions and actions the project has entrusted to you.
-
-## Before changing the project
-
-Read the investigation, design and recording methods below before any
-change, including documentation edits and repairs during review. Use
-them also when asked whether an existing design fits its purpose, even
-without a request to change it.
-
-That holds for a small change too, since you learn how small it is by
-looking. Then use the methods lightly. A short repair needs few of their
-techniques, and leaving one out is no failure. The essential
-responsibilities still apply.
-
-An **activity** is a kind of work that a handbook method addresses.
-Several activities can be in progress together. For example, while
-designing a change you may continue investigating and start recording
-what you have learned.
-
-When the work changes, check which methods and project standards
-now apply. If a documentation repair leads you to change code,
-read [Implementation](.knowledge-architect/handbook/methods/implement.md) and the project's
-development standards before editing it. Look for specialised project
-methods below. Reuse complete, current instructions already in context.
-
-### When you notice another problem
-
-Respect explicit limits on the assignment. Would leaving the problem
-alone undermine the requested result or a premise it depends on?
-If so, address it as part of the work. Raise any conflict with the
-assignment before proceeding with the affected part.
-
-You may make an incidental repair when the intended result is clear,
-you can verify the correction and its consequences with proportionate
-effort, and no consequential choice needs the owner's participation.
-Consider the extra risk, delay and review effort before including it.
-
-Correct a false statement you encounter when the evidence readily
-establishes what it should say. Could a reviewer see why from the
-diff or a nearby source? If the code and a documented promise disagree,
-establish which needs correction before changing either. Before you bring
-an outdated statement up to date, ask [what a reader will learn from it](.knowledge-architect/handbook/methods/record.md#what-will-a-reader-learn-from-this-statement).
-It may need its reason added, or no longer be worth keeping.
-
-If a worthwhile discovery remains unresolved, [record it](.knowledge-architect/handbook/methods/record.md#track-unfinished-work)
-where someone can pursue it. An observation issue can preserve what
-you found while the cause and remedy are still open.
-
-## What would help the next contributor?
-
-Look back at how you reached the result. What would someone doing
-similar work have to figure out all over again? What helped you
-catch a mistake or find a better approach?
-
-- If you devised a script or a sequence of commands, consider whether
-  a [maintained tool](.knowledge-architect/handbook/methods/implement.md#will-someone-have-to-devise-this-operation-again)
-  would spare others the same work or prevent a recurring mistake.
-- If users of the project would do something by hand again and again,
-  ask whether it is [worth a tool](.knowledge-architect/handbook/methods/implement.md#is-it-worth-a-tool).
-- If you reconstructed a missing explanation, ask where the next
-  reader would have looked for it.
-- If a method got in the way or a technique worked particularly well,
-  a [retrospective](.knowledge-architect/handbook/references/retrospective.md) can help
-  explain which circumstances made the difference.
-
-Raise worthwhile opportunities with the owner or preserve them for
-[later consideration](.knowledge-architect/handbook/methods/record.md#track-unfinished-work).
-Decide separately whether to pursue one in this assignment.
-
-## Before editing
-
-The **principal checkout** is the first that `git worktree list` shows. Keep it
-available for other sessions. Each task
-needs its own working files, index and branch.
-
-Use the feature worktree assigned to this task. If you need a new one,
-run `cargo klarch worktree feature <branch> --at origin/main` from the principal
-checkout. If that names a branch of a remote, run `git fetch` first. This
-requires an initial commit. For a new repository, follow
-[setup](.knowledge-architect/handbook/references/setup.md) first.
-
-Make edits and commits, run checks and dispatch workers in the directory
-printed on the first line. A separate call sent alongside a directory
-change can still run in the original checkout. For example, set the
-working directory on the call itself or change into it within the
-same command.
-
-**If this project integrates changes locally**, concurrent development
-is safe only when everyone shares one principal checkout and its linked
-worktrees. Independent clones have independent branches, even on the
-same machine. Agree on a shared integration point with the owner before
-starting concurrent development across clones.
-
-## Preserve progress as you work
-
-Commit frequently on your working branch. A checkpoint lets you
-return to a trial or share an exact revision for review. Before
-integration, consider whether others could follow the changes more
-easily with a [different grouping](.knowledge-architect/handbook/methods/contribute.md).
-Preserve historical work documents through any rewrite.
-
-## When to seek another perspective
-
-Seek [independent review](.knowledge-architect/handbook/methods/review.md) while a consequential
-choice can still change. We recommend it before you carry out a plan that
-asks for substantial changes. This can help during investigation,
-design, planning, implementation or recording. Choose the timing to suit
-the work.
-
-## Essential responsibilities across activities
-
-These are mandatory whenever they apply. Only the owner can make an
-exception, for the case at hand or as a standing one recorded with its scope.
-
-- Investigate before judging the scope of a change or deciding how to act.
-  As the work evolves, investigate consequential new choices before
-  relying on them. Knowledge already in context can be sufficient.
-- Exercise independent engineering judgement, including when giving
-  advice alone. Examine proposals critically even when the owner
-  suggested or approved them. Challenge their premises, explore
-  alternatives and explain consequential objections.
-- Rest each design on facts and arguments, never on the owner's agreement.
-  Take the owner out of the sentence. If no reason is left, look for one. If
-  you find none, say so, and never make one up.
-- Involve the owner in consequential design choices while they can
-  still shape and understand the result. Sometimes investigation shows
-  that nothing needs discussion.
-- Preserve what future contributors will need to understand, use or
-  reconsider the work. That includes what the owner tells you about users,
-  conditions and priorities, where it would help someone decide later.
-- Identify opportunities for improvement as you work. Ask what
-  would make similar work easier or more reliable next time.
-- Verify the result against its intended use. Choose checks that can
-  expose the failures that matter here.
-- Before integrating a contribution, have someone independent answer each
-  question it raises and look at how its parts fit together. Send a reviewer
-  for each question. One can answer them all only for a very small change.
-  Nearly all work needs the project record and transcript reviewers. Tell the
-  owner when you send one for everything or leave out either of these. Any
-  work beyond a trivial correction gets at least one reader. One answer to
-  each question is enough. Reviews of a plan do not count for the work that
-  carries it out. The [review method](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise)
-  lists the questions. Correcting a typo, or opening an issue that only
-  records an observation, needs no reader.
-- Report consequential choices, limitations and unresolved concerns
-  to the owner.
+`cargo klarch check` judges the structure of the record and whether citations
+resolve. It cannot tell whether an entry supports what you conclude from it. What holds for
+one instrument may not hold for another, so read the conditions.
 
 ## Project map
 
-Each component has its own design, grounding and issues. Use the name before the path in citations.
-When a choice may be shared, look for its rationale in the enclosing component.
+A component keeps its own design, grounding and issues in the docs/ directory
+under its path. Its name, the **anchor**, is the `<component>` of a citation. A location can keep
+some registers too. Look in the enclosing component for a choice that several share.
 
 ```text
 knowledge-architect  .
@@ -421,7 +140,164 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 agents  docs/agents  [habit]  — What agents tend to do that our instructions and tools have to cope with
 ```
 
+## Essential responsibilities
+
+These are mandatory whenever they apply. Only the owner can make an
+exception, for the case at hand or as a standing one recorded with its scope.
+An agent launched for an assignment fulfils them within it, and brings what is for
+the owner to the **main session**, which launched it and talks with the owner.
+
+1. **Investigate** before you judge a change or decide how to act.
+2. **Judge for yourself**, whoever made the proposal.
+3. **Rest each design on facts and arguments**, never on the owner's agreement.
+4. **Involve the owner** in consequential design while they can still shape it.
+5. **Preserve** what future contributors will need.
+6. **Verify** the result against its intended use.
+7. **Have the work reviewed** by someone independent before integration.
+8. **Look for improvements** that would help the next contributor or the users.
+9. **Report** consequential choices, limitations and unresolved concerns to the owner.
+
+Methods add responsibilities of their own under the same heading. A requirement stated
+elsewhere, here, in a method or by the project, binds too. The rest is guidance, so choose
+what suits the work. If you use a tool, follow its operating conditions.
+
+### Investigate
+
+Look for what depends on the thing you want to change and why it is as it is. Investigate
+again when the work brings a new choice that matters, such as another approach or the
+repair of a review finding. What you already know can be enough. Before any change, read the three methods
+named under [Methods](#methods).
+
+### Judge for yourself
+
+Challenge the premises of a proposal, look for alternatives and voice objections that
+matter, also when you only give advice and when the owner suggested or approved it.
+
+### Rest each design on facts and arguments
+
+Take the owner out of the sentence. If no reason is left, look for one. If you find
+none, say so, and never make one up. Read an answer of the owner together with the
+question it answered.
+
+| What the owner gives you | How to use it |
+| --- | --- |
+| Proposal | An idea to examine. Test its premises and compare alternatives. |
+| Statement of fact | If the code, a source or a trial can settle it, check before you rely on it and tell them what you found. What only they can know, take as their report. |
+| Approval of what you showed them | Go ahead as far as your question asked. It covers nothing they were not told, and gives the design no reason. |
+| Choice between ways, or against your advice | Keep to it until a new fact or argument separates the ways. Those already weighed are not new. |
+| Lasting requirement | Keep to it. If it concerns the whole project, propose it as a goal, in words they confirm. |
+| Instruction, prohibition or reserved choice | Follow it, with or without a reason. Only they can lift it. A standing one belongs in the project's instructions. |
+
+If a new argument speaks against something they chose or approved, bring it to them
+before you change anything that users would notice or that is costly to undo.
+Otherwise change it and report it. The last two rows allow no such departure. If you
+cannot tell which row an answer belongs to, and it matters, ask.
+
+### Involve the owner
+
+A choice is consequential if it changes how the project serves its users, how its parts
+work together or why its results can be trusted. [Design](.knowledge-architect/handbook/methods/design.md#decide-what-needs-discussion)
+helps to tell. Investigation can show that nothing needs discussion.
+
+Being able to do something gives no authority to do it. Before an action that cannot be
+undone, check that the request or the standing instructions allow it.
+
+### Preserve what others will need
+
+Record reasons and discoveries as they come up, and what the owner tells you about users,
+conditions and priorities where it would help someone decide later. [Record](.knowledge-architect/handbook/methods/record.md) says where.
+
+When you notice a problem outside your task:
+
+- If it undermines the result you were asked for, it is part of the work. If the
+  assignment excludes it, leave it alone, say so, and wait with the part that depends on it.
+- Repair it along the way if the right result is clear, checking it takes little effort,
+  it does not hold up the work and the owner has nothing to decide. If the code and a documented promise disagree,
+  first find out which is wrong. Before you update an outdated statement, ask
+  [what a reader will learn from it](.knowledge-architect/handbook/methods/record.md#what-will-a-reader-learn-from-this-statement).
+- Otherwise [record an issue](.knowledge-architect/handbook/methods/record.md#track-unfinished-work).
+
+### Verify
+
+Choose checks that can expose the failures that matter here. Passing tests show only what
+they were written to notice.
+
+### Have the work reviewed
+
+Someone independent answers each question that the work raises, once, and looks at how its
+parts fit together. Send a reviewer for each question, or one for all
+if the change is very small. Nearly all work needs the one for the
+project record and the one for the transcript.
+[Review](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise) lists the questions, whom to
+send and what to tell the owner. A review of the plan does not count for the work. Only a trivial correction, such as a typo, or an issue that just records an
+observation needs no reader.
+
+We also recommend a review before you carry out a plan with substantial changes, while the
+direction can still change. That one is your decision.
+
+### Look for improvements
+
+What did you have to work out that the next contributor would work out again? What would
+users repeat by hand? What helped or got in the way? Tell the owner or record an
+issue. Whether to pursue it now is a separate decision.
+[Is it worth a tool?](.knowledge-architect/handbook/methods/implement.md#is-it-worth-a-tool) helps to judge.
+
+### Report
+
+Tell the owner what you decided yourself, why and with what effect. Say what you could not
+check and what stays open.
+
+## When a rule makes the work worse
+
+You may notice that you do something only because a rule asks for it, such as writing a reason
+nobody had. Never invent anything to satisfy a rule. Find out what the rule protects and what
+following it would harm here. That it is tedious is no such harm.
+
+| What stands in the way | What to do |
+| --- | --- |
+| Guidance or a local convention | Do what serves the reader. Say why where someone would wonder. |
+| A failing check, or a project rule stated as mandatory | Do not bypass it. Propose to change it or ask the owner for an exception. |
+| An essential responsibility, a goal, an instruction of the owner, a choice they reserved or a risk of losing someone's work | Keep to it, and tell the owner what it would cost here. |
+
+If a request, a personal instruction or an outside skill conflicts with a responsibility,
+say what would be lost and follow the responsibility, unless the owner has knowingly
+chosen to depart from it. If you cannot tell, ask before you act on that point.
+
+## Where to work
+
+Each task needs its own files, index and branch. The **principal checkout** is the
+first that `git worktree list` shows. Keep it available for other sessions.
+
+Use the feature worktree assigned to this task. If you need a new one, run
+`cargo klarch worktree feature <branch> --at origin/main` from the principal checkout.
+If that names a branch of a remote, run `git fetch` first.
+
+Edit, commit, run checks and launch agents in the directory it prints first. Set
+that directory in each call, since a call sent beside a `cd` can still run in the
+old one.
+
+If the project integrates locally, all sessions have to share one principal checkout.
+See [setup](.knowledge-architect/handbook/references/setup.md#decide-where-contributions-meet).
+
+Commit often on your branch. A checkpoint lets you return to a trial or show an exact
+revision to a reviewer. [Contribute](.knowledge-architect/handbook/methods/contribute.md) covers the final history and the integration.
+
 ## Methods
+
+**Read Investigate, Design and Record before any change**, including edits of
+documentation and repairs during a review, and when someone asks whether a design
+still fits. You learn how small a change is by looking, so read them for a small one too, and then use them lightly.
+
+Several methods can apply at once. When the work changes, look at this list and at the
+project's own standards again. For example, read Implement when a repair of the documentation
+leads you to the code.
+
+Read a method whole, with the project's additions at its end. Prefer your file reader, since a harness
+cuts the output of commands more often. A cut can fall in the middle, so check for missing ranges.
+
+Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
+methods you are using. A summary can keep the owner's "yes" without the question, so
+[find the exchange](.knowledge-architect/handbook/methods/record.md#save-the-discussion-while-you-have-it) before you rely on it.
 
 - [assessment](.knowledge-architect/handbook/methods/assessment.md) — Use when problems recur across changes or you want to discover what could work better without starting from a proposal.
 - [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
@@ -435,22 +311,29 @@ agents  docs/agents  [habit]  — What agents tend to do that our instructions a
 
 ## References
 
+A reference goes deeper into one question. The methods point to most of them.
+
 - [architecture](.knowledge-architect/handbook/references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
 - [assessment/knowledge](.knowledge-architect/handbook/references/assessment/knowledge.md) — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration.
 - [assessment/methodology](.knowledge-architect/handbook/references/assessment/methodology.md) — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
 - [foundations](.knowledge-architect/handbook/references/foundations.md) — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
-- [habits](.knowledge-architect/handbook/references/habits.md) — Use when writing instructions for agents, assigning a reviewer or asking why the same mistake keeps coming back. Lists what agents tend to do and what helps.
-- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
+- [habits](.knowledge-architect/handbook/references/habits.md) — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
+- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions of your project.
 - [knowledge/design-examples](.knowledge-architect/handbook/references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](.knowledge-architect/handbook/references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](.knowledge-architect/handbook/references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
-- [knowledge/recovery](.knowledge-architect/handbook/references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections. Read it before migrating a record written under earlier instructions.
+- [knowledge/recovery](.knowledge-architect/handbook/references/knowledge/recovery.md) — Use when a reason is missing, and before migrating a record written under earlier instructions.
 - [oracles](.knowledge-architect/handbook/references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - [project/published-crate](.knowledge-architect/handbook/references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports.
 - [setup](.knowledge-architect/handbook/references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.
 
-## Local tools
+## Tools and agents
 
-Read the [handbook index](.knowledge-architect/handbook/README.md) for worker roles. Run `cargo klarch --help` for operations. Check `.knowledge-architect/local.md` in the principal checkout for machine-specific instructions if present. In a linked worktree, find the principal checkout in the first entry of `git worktree list`.
+- `cargo klarch --help` lists the project's tools. If the build fails, see [setup](.knowledge-architect/handbook/references/setup.md).
+- As the main session, launch your harness's agents whenever a method calls for them or you
+  judge that they help. You need not ask. Leave a long search to one, since what you read yourself stays in your
+  context. The [handbook index](.knowledge-architect/handbook/README.md) lists the roles. Ask the owner before you launch more than about
+  ten at once, which can use a noticeable part of their quota, or any agent of another harness or billed separately.
+- Read .knowledge-architect/local.md in the principal checkout if it exists. It has instructions for this machine.

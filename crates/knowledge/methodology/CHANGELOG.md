@@ -20,6 +20,8 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: Before agents keep an old function, name or format beside the new one, they name who still needs it or which promise covers it.
   Reviewers report one that has neither.
 - Workflow, minor: A new handbook page, `references/habits.md`, lists what agents tend to do and what helps. Use it when you write instructions for them.
+- Workflow, patch: The shared part of AGENTS.md is almost a third shorter and says each thing once. It lists the essential responsibilities in nine lines, with a
+  section on each, and explains the methods beside their list. Most of its headings changed. If you link to a section of AGENTS.md, check the link, since `check` does not notice.
 - Workflow, patch: For a large branch, agents tell you which few places
   deserve your attention first, and why.
 

@@ -262,8 +262,8 @@ a reader would need to challenge it and when the answer could still
 change the work. Point to review during design as well, so that a
 contributor without a plan can recognise the opportunity.
 
-Leave the timing to the circumstances. The root introduction offers early
-scrutiny outside the essential responsibilities. Making it a duty at each
+Leave the timing to the circumstances. The root introduction recommends early
+scrutiny beside the essential responsibility of review, and says that this one is the reader's decision. Making it a duty at each
 consequential choice could turn an iterative discussion into a succession
 of mandatory dispatches. The accepted cost is that a contributor can pass
 over a useful occasion. Choices found wrong at integration that a reader

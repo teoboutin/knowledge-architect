@@ -160,10 +160,10 @@ and would lead elsewhere from AGENTS.md.
 
 On 24 December 2026 the list of the 27 goals here took 2,703 bytes. The 13
 goals of Thaum would take 1,692. That is roughly 900 and 550 tokens for each session and each
-agent. A new project starts with about 21.5 kB in AGENTS.md, and Codex reads
+agent. A new project starts with about 17.7 kB in AGENTS.md, and Codex reads
 32 KiB by default. See `grounding@methodology@handbook-file-reads`. The list
-stands before the project map, so a cut would reach the map and the catalogue
-of methods first.
+stands near the start, so a cut would reach the lists of references and methods
+first.
 
 We set no limit. A list that changed its form at some length would surprise
 a project that had only added a goal. `check` and `generate` say when a

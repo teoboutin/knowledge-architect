@@ -260,28 +260,30 @@ impl Assembly {
         Ok(opening)
     }
 
-    fn catalog(&self, base: &str, roles: bool) -> String {
+    /// The pages of one kind, one line for each.
+    fn list(&self, kind: &str, base: &str) -> String {
+        let mut text = String::new();
+        for (key, page) in &self.pages {
+            if let Some(id) = key.strip_prefix(&format!("{kind}/")) {
+                text.push_str(&format!(
+                    "- [{id}]({base}{key}.md) — {}\n",
+                    page.description
+                ));
+            }
+        }
+        text
+    }
+
+    fn catalog(&self) -> String {
         let mut text = String::new();
         for (kind, title) in [
             ("methods", "Methods"),
             ("references", "References"),
             ("roles", "Worker roles"),
         ] {
-            if kind == "roles" && !roles {
-                continue;
-            }
-            let mut first = true;
-            for (key, page) in &self.pages {
-                if let Some(id) = key.strip_prefix(&format!("{kind}/")) {
-                    if first {
-                        text.push_str(&format!("\n## {title}\n\n"));
-                        first = false;
-                    }
-                    text.push_str(&format!(
-                        "- [{id}]({base}{key}.md) — {}\n",
-                        page.description
-                    ));
-                }
+            let list = self.list(kind, "");
+            if !list.is_empty() {
+                text.push_str(&format!("\n## {title}\n\n{list}"));
             }
         }
         text
@@ -313,6 +315,32 @@ fn goals_passage(titles: &str, command: &str) -> String {
          leave out a condition. `{command} show goal@<id>` gives the goal with the\n\
          introductions that govern it.\n\n{titles}"
     )
+}
+
+/// Puts each list on the line of the shared text that holds its place, beside the text that
+/// explains how to use it.
+///
+/// It reads each line once. A title or a description of the project can hold the same braces, and has
+/// to stay as it was written.
+fn fill(text: &str, places: &[(&str, String)]) -> Result<String, String> {
+    for (place, _) in places {
+        let found = text.lines().filter(|line| line == place).count();
+        if found != 1 {
+            return Err(format!(
+                "AGENTS.md needs one line that holds only {place}, and its sources have {found}"
+            ));
+        }
+    }
+    let mut filled = Vec::new();
+    for line in text.lines() {
+        match places.iter().find(|(place, _)| line == *place) {
+            // Without rows of its own, a table has to go on without a blank line.
+            Some((_, list)) if list.trim().is_empty() => {}
+            Some((_, list)) => filled.push(list.trim_end()),
+            None => filled.push(line),
+        }
+    }
+    Ok(filled.join("\n"))
 }
 
 /// Generates the whole edition: AGENTS.md, the handbook and an agent definition of each role for
@@ -358,28 +386,22 @@ pub fn assemble(
             .push_str(&format!("\n\n## Project addition · {id}\n\n{body}"));
     }
     // AGENTS.md. Why it holds this and in this order is `design@methodology@root-introduction`.
-    let guide = shared
-        .common
-        .replace("{{discovery-rows}}\n", orientation.discovery_rows)
-        .replace("{{goals}}\n", &goals_passage(orientation.goals, command));
-    let navigation_guide = format!(
-        "## Project map\n\nEach component has its own design, grounding and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n{}```\n{}",
-        orientation.map,
-        assembly.catalog("handbook:", false)
-    );
-    let mut root = paragraphs(&[
-        &introduction.common,
-        &introduction.main,
-        &guide,
-        &shared.main,
-        &navigation_guide,
-    ]);
-    root.push_str(&format!("\n## Local tools\n\nRead the [handbook index]({ROOT}/README.md) for worker roles. Run `{command} --help` for operations. Check `.knowledge-architect/local.md` in the principal checkout for machine-specific instructions if present. In a linked worktree, find the principal checkout in the first entry of `git worktree list`.\n"));
+    let shared_text = fill(
+        &paragraphs(&[&shared.common, &shared.main]),
+        &[
+            ("{{goals}}", goals_passage(orientation.goals, command)),
+            ("{{discovery-rows}}", orientation.discovery_rows.into()),
+            ("{{map}}", format!("```text\n{}```", orientation.map)),
+            ("{{methods}}", assembly.list("methods", "handbook:")),
+            ("{{references}}", assembly.list("references", "handbook:")),
+        ],
+    )?;
+    let root = paragraphs(&[&introduction.common, &introduction.main, &shared_text]);
     let mut edition = Edition::new();
     edition.insert("AGENTS.md".into(), root);
     edition.insert(
         format!("{ROOT}/README.md").into(),
-        format!("# Handbook\n{}", assembly.catalog("", true)),
+        format!("# Handbook\n{}", assembly.catalog()),
     );
     let mut definitions = Vec::new();
     for (key, page) in assembly.pages {

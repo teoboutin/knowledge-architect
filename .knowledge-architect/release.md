@@ -49,6 +49,8 @@ use Implementation and the repository guide.
    `cargo klarch show 'register@*@design' --tag implementation-gap`. Check that
    the shared text and the changelogs promise nothing these passages say is
    missing. A gap alone does not hold a release.
+   Before the release after 0.14.0, discuss with the owner whether AGENTS.md keeps its list of references, per
+   `issue@methodology@instruction-economy-across-the-installed-suite`. Then remove this sentence.
 5. Check every handoff. Compare methods and commands with `AGENTS.md`, `cargo klarch --help`
    and each command's help. Check crate names against the workspace inventory. Every required
    project document must have a creation route through setup or the supplied guidance.

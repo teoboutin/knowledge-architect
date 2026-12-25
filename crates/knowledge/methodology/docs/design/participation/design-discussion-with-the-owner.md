@@ -381,9 +381,10 @@ a worthwhile discovery for later when handling it now would cost too
 much. Use `design@methodology@fork-choice-in-weak-form` to decide
 when a choice needs the owner.
 
-Put this distinction alongside changing activities in the main
-session's introduction. A direction to read a method before editing
-code can otherwise sound like permission to undertake the edit.
+A direction to read a method before editing
+code can sound like permission to undertake the edit. So the introduction says what to do
+with a problem outside the task under the responsibility to preserve what others will need, which every reader meets
+before the list of methods.
 A worker's assignment still determines what the worker may change.
 
 ## How can one task improve the next? `subject:improvement-opportunities`

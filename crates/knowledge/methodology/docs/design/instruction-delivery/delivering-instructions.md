@@ -32,6 +32,25 @@ the result. Offer the project-wide issue search at entry. Teach
 filtering and its limits at diagnosis, where it can save a reader
 from losing part of a long listing to a tool's output limit.
 
+### Why each subject stands in one place
+
+By 25 December 2026 AGENTS.md had grown to 31 KB here, of which about 25 KB was the shared text. Projects add their own instructions to it, and
+Codex reads 32 KiB by default. The owner suspected that the shared part had come to carry too many examples and reasons, above all on
+obligations, and had "got a bit disconnected between subjects covered, which leads to longer sentences needed when reintroducing a subject".
+
+That was so. Review stood in three places and citations in two tables, and each return had to introduce its subject again. Now a subject has one
+section, which stands beside the list that the generator adds. How to read a method stands above the list of methods, and how to
+cite a component above the map. The owner proposed this for the methods. They also asked for the essential
+responsibilities to be listed once in short, each with a section on how to apply it. A reader can take in the whole list, and a reader who comes back finds
+the details of one.
+
+The responsibilities come after the goals, the table of knowledge and the map, so that a reader knows what a goal, an issue and the record are when
+a responsibility names them. The cost is that they come late, after 19% of the page in a new project and 39% in ours on 25 December 2026. The goals differ in each project and a new one has none, so the
+shared text may use the word goal and never rely on what the list says.
+
+Nearly every rule stayed, since many of them hold back a habit in `register@agents@habit`. What went is the second telling, most examples, and
+details that a method gives when they are needed. Before you add to this text, look for the section that has the subject. If a method can say it in time, say it there.
+
 ### Who may change a published page?
 
 Editable project sources live apart from the generated files. After
@@ -95,9 +114,11 @@ role to read it. We accept that because the project map changes often and
 a second copy can only repeat it.
 
 Keep project.md and introduction.md apart as sources even though agents
-now receive both. The first describes the project and the second directs
+now receive both. In a project's own sources the first describes the project and the second directs
 a main session. A role asks its reader to leave such directions to the
-caller, which is easier when they sit together under a heading of their own.
+caller, which is easier when they sit together under a heading of their own. In the shared text the first holds the record and the
+responsibilities, which bind agents too, and the second how to work. An agent launched without a role learns in the first what to leave to
+the main session.
 
 ## Put the whole role in the context of a native agent `subject:agent-definitions`
 
