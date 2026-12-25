@@ -55,6 +55,11 @@ id = "review"
 description = "Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner."
 source = "review.md"
 
+[[method]]
+id = "setup"
+description = "Use when a project adopts knowledge-architect or moves to a newer version, or when its own instructions may work against ours."
+source = "setup.md"
+
 [[reference]]
 id = "foundations"
 description = "Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption."
@@ -101,9 +106,14 @@ description = "Use after a substantial piece of work to report how it went, when
 source = "retrospective.md"
 
 [[reference]]
-id = "setup"
-description = "Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start."
-source = "setup.md"
+id = "setup/tools"
+description = "Use when installing the tools in a workspace, when a project command does not start or when builds and tests feel slow."
+source = "setup-tools.md"
+
+[[reference]]
+id = "setup/harnesses"
+description = "Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write, or a failed check looks like a success."
+source = "setup-harnesses.md"
 
 [[reference]]
 id = "prose"

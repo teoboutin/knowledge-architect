@@ -281,7 +281,7 @@ that directory in each call, since a call sent beside a `cd` can still run in th
 old one.
 
 If the project integrates locally, all sessions have to share one principal checkout.
-See [setup](.knowledge-architect/handbook/references/setup.md#decide-where-contributions-meet).
+See [where contributions meet](.knowledge-architect/handbook/references/setup/tools.md#decide-where-contributions-meet).
 
 Commit often on your branch. A checkpoint lets you return to a trial or show an exact
 revision to a reviewer. [Contribute](.knowledge-architect/handbook/methods/contribute.md) covers the final history and the integration.
@@ -312,6 +312,7 @@ methods you are using. A summary can keep the owner's "yes" without the question
 - [plan](.knowledge-architect/handbook/methods/plan.md) — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.
 - [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design, when opening or maintaining issues and when investigation reveals a surprise, discrepancy or costly finding.
 - [review](.knowledge-architect/handbook/methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner.
+- [setup](.knowledge-architect/handbook/methods/setup.md) — Use when a project adopts knowledge-architect or moves to a newer version, or when its own instructions may work against ours.
 
 ## References
 
@@ -331,11 +332,12 @@ A reference goes deeper into one question. The methods point to most of them.
 - [project/published-crate](.knowledge-architect/handbook/references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports.
-- [setup](.knowledge-architect/handbook/references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.
+- [setup/harnesses](.knowledge-architect/handbook/references/setup/harnesses.md) — Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write, or a failed check looks like a success.
+- [setup/tools](.knowledge-architect/handbook/references/setup/tools.md) — Use when installing the tools in a workspace, when a project command does not start or when builds and tests feel slow.
 
 ## Tools and agents
 
-- `cargo klarch --help` lists the project's tools. If the build fails, see [setup](.knowledge-architect/handbook/references/setup.md).
+- `cargo klarch --help` lists the project's tools. If the build fails, see [the tools](.knowledge-architect/handbook/references/setup/tools.md).
 - As the main session, launch your harness's agents whenever a method calls for them or you
   judge that they help. You need not ask. Leave a long search to one, since what you read yourself stays in your
   context. The [handbook index](.knowledge-architect/handbook/README.md) lists the roles. Ask the owner before you launch more than about

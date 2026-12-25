@@ -484,7 +484,7 @@ fn outside_a_worktree_the_run_stops_before_the_check() {
     let entry = std::fs::read_to_string(scratch.path("p/AGENTS.md")).unwrap();
     assert!(entry.contains(".knowledge-architect/handbook/methods/design.md"));
     assert!(scratch
-        .path("p/.knowledge-architect/handbook/references/setup.md")
+        .path("p/.knowledge-architect/handbook/methods/setup.md")
         .is_file());
     assert!(!scratch.path("p/CLAUDE.md").exists());
     // Our agent definitions are part of the handbook. Nothing else goes there.

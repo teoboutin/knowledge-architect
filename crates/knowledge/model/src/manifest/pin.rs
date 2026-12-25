@@ -16,7 +16,7 @@ pub fn another_version(program: &str, pinned: &str, command: &str) -> String {
     // integers. A pin that no release carries, such as a typo, cannot be told from a real one, so
     // the other branch names that repair too.
     let fix = if side == "newer than" {
-        // Keep these steps in this order, which is also that of the setup reference. The changelog
+        // Keep these steps in this order, which is also that of the handbook page methods/setup.md. The changelog
         // runs Cargo offline, so the fetch comes first, per
         // `design@query@changelog-runs-cargo-locked-and-offline`.
         format!(

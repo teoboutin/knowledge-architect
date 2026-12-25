@@ -164,7 +164,7 @@ pub(crate) fn init(
             return Err(format!(
                 "{} exists: the Rust scaffold writes a Cargo workspace of its own, and adding the \
                  maintenance crate to an existing workspace or package is left to the project. \
-                 Use `init --docs-only` and follow the handbook setup reference. If an `init` that \
+                 Use `init --docs-only` and follow references/setup/tools.md of the handbook. If an `init` that \
                  was stopped left this file, remove what it wrote and run this again. \
                  Nothing was written.",
                 cargo.display()
@@ -390,7 +390,7 @@ fn next_steps(command: &str, rust: bool, imported: bool, base: &str) -> String {
          2. Run `{command} generate` from the project root and read the opening of AGENTS.md.\n\
          3. Commit everything{lock}. A feature worktree starts from a commit.\n\
          4. {verify}\n\
-         .knowledge-architect/handbook/references/setup.md continues from here.{branch}"
+         .knowledge-architect/handbook/methods/setup.md continues from here, with the goals of the project.{branch}"
     )
 }
 
@@ -770,7 +770,7 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
             return Err(format!(
                 "{} exists: the Rust scaffold writes the maintenance crate's files and its cargo \
                  configuration whole, and merging into existing ones is left to the project. \
-                 Use `init --docs-only` and follow the handbook setup reference. \
+                 Use `init --docs-only` and follow references/setup/tools.md of the handbook. \
                  Nothing was written.",
                 path.display()
             ));

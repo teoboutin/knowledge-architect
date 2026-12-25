@@ -6,7 +6,7 @@ first that `git worktree list` shows. Keep it available for other sessions.
 {{fragment:concurrent-work}}
 
 If the project integrates locally, all sessions have to share one principal checkout.
-See [setup](handbook:references/setup.md#decide-where-contributions-meet).
+See [where contributions meet](handbook:references/setup/tools.md#decide-where-contributions-meet).
 
 %% See `design@methodology@execution-boundaries`.
 Commit often on your branch. A checkpoint lets you return to a trial or show an exact
@@ -43,7 +43,7 @@ A reference goes deeper into one question. The methods point to most of them.
 
 ## Tools and agents
 
-- `{{command}} --help` lists the project's tools. If the build fails, see [setup](handbook:references/setup.md).
+- `{{command}} --help` lists the project's tools. If the build fails, see [the tools](handbook:references/setup/tools.md).
 - As the main session, launch your harness's agents whenever a method calls for them or you
   judge that they help. You need not ask. Leave a long search to one, since what you read yourself stays in your
   context. The [handbook index](handbook:README.md) lists the roles. Ask the owner before you launch more than about
