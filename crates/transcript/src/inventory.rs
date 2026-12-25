@@ -21,7 +21,8 @@ use crate::reader::claude::{
 
 /// The types of the lines beside the chain. None is printed. `last-prompt`, `queue-operation` and
 /// `api-request-blob` hold copies of messages. In 60 sessions of December 2026, everything that a
-/// person had typed in the first two was in the chain too.
+/// person had typed in the first two was in the chain too. A notification that only the
+/// `queue-operation` of a main file seems to hold went to an agent, whose own file has it.
 const KNOWN_METADATA_TYPES: &[&str] = &[
     "api-request",
     "api-request-blob",

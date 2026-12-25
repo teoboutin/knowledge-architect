@@ -283,7 +283,7 @@ impl Decoder {
                     None,
                 ))
             }
-            "CollabAgentToolCall" | "Extension" | "McpToolCall" => {
+            "CollabAgentToolCall" | "Extension" | "FileChange" | "McpToolCall" => {
                 let name = field(item, "tool")
                     .or_else(|| field(item, "kind"))
                     .unwrap_or(kind);
@@ -298,7 +298,17 @@ impl Decoder {
                         "receiver_thread_ids",
                     ],
                 );
-                for key in ["arguments", "input", "result", "output", "error"] {
+                for key in [
+                    "arguments",
+                    "input",
+                    "result",
+                    "output",
+                    "error",
+                    // The last three are those of a `FileChange`.
+                    "changes",
+                    "stdout",
+                    "stderr",
+                ] {
                     if let Some(value) = item.get(key) {
                         body.push_str(&format!(
                             "\n{key} {}",
