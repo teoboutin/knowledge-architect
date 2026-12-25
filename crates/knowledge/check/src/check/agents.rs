@@ -50,6 +50,13 @@ fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
     }
 }
 
+/// The finding that asks a project to adopt the handbook. None for a commit, which cannot be changed
+/// to adopt it. See `design@check@shared-entry`.
+pub(crate) fn adoption(manifest: &Manifest, compare_entry: bool) -> Option<Finding> {
+    (compare_entry && !manifest.handbook())
+        .then(|| on_file(AgentsFinding::NoHandbook, Path::new(MANIFEST_NAME)))
+}
+
 pub(crate) fn check(manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let mut out = Vec::new();
     if !inputs.worktrees_ignored {
@@ -58,12 +65,9 @@ pub(crate) fn check(manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
             Path::new(".gitignore"),
         ));
     }
+    out.extend(adoption(manifest, inputs.compare_entry));
     if manifest.handbook() {
         check_private_paths(&mut out, inputs);
-    } else if inputs.compare_entry {
-        // An old commit cannot be changed to adopt the handbook. Only ask for it in the working tree
-        // and the index, per `design@check@shared-entry`.
-        out.push(on_file(AgentsFinding::NoHandbook, Path::new(MANIFEST_NAME)));
     }
     out
 }

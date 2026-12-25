@@ -27,6 +27,12 @@ incomplete output. A label chosen separately at each reporting site
 could miss that dependency. If a new check needs another's results,
 put the producer ahead of the consumer and reconsider the phases.
 
+One finding of the last phase also appears in a run that phase 2 or 3 stopped. It asks
+a project without a handbook to adopt one, and stands first because the
+adoption comes before most other repairs. It reads the manifest alone,
+which phase 1 has accepted, so an incomplete tree cannot make it wrong.
+See `design@check@shared-entry`.
+
 ### Why stop the whole report?
 
 To suppress only affected findings we would have to infer what an

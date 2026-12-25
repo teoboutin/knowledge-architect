@@ -179,6 +179,8 @@
   finding asks for no longer ends in `.md`, which was refused in turn. If docs/work/README.md cites a heading of a working
   document, the finding no longer says that the citation stands outside docs/work/.
   finding asks for no longer ends in `.md`, which was refused in turn.
+- patch: in a project without the handbook, `check` names `setup --handbook` first, even if the old layout of the
+  record stops it early. Before, it listed only repairs of the layout.
 
 ### Workflow
 

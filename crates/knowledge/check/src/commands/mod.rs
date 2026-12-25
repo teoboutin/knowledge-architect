@@ -301,7 +301,7 @@ fn full_check(
 ) -> Result<Report, String> {
     let inputs = gathered.inputs();
     if let Err(stop) = crate::check::foundation(model, manifest, &inputs) {
-        return Ok(Report::stopped(stop, model));
+        return Ok(Report::stopped(stop, model, manifest, true));
     }
 
     // Prepare only now. It can be slow or need the network, and a run that stopped needs none of

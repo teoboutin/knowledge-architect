@@ -70,7 +70,8 @@ which phases were not judged, and exits 1. Phase 4 is every check, over the comp
 declares `[changelog]`, `changelog`, and, where a lock file holds the tools, `versions`, each a module under
 `path@check@src/check/`, then each registered extension's, per
 `design@check@an-extension-plugs-in-through-phased-hooks`. `agents` checks that the project
-has adopted the handbook, private paths and their ignore rules. `references` judges
+has adopted the handbook, private paths and their ignore rules. It asks for the
+adoption in a run that stops in phase 2 or 3 too. `references` judges
 every `` `<kind>@<anchor>@<id>` `` reference against the entity table — a register kind against the
 entries its home defines, the `path` kind against the tree, the `planned` kind against its absence
 from the tree, the `register` kind against the anchors that carry the register — and reports the unanchored path shape

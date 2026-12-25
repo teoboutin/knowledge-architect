@@ -69,11 +69,12 @@ pub fn foundation(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Result
 /// What a run found and counted.
 #[derive(Debug)]
 pub struct Report {
-    /// The phase the findings belong to. It is `Content` if everything was judged. Otherwise the
-    /// run stopped there.
+    /// The phase that the run reached. It is `Content` if everything was judged. Otherwise the run
+    /// stopped there.
     pub phase: Phase,
     /// The findings of the phase that stopped the run, or those of the last phase and every
-    /// extension.
+    /// extension. If the project has no handbook, a run stopped in phase 2 or 3 starts with the
+    /// finding that asks for it, except over a commit.
     pub findings: Vec<Finding>,
     /// What the run looked at.
     pub structure: Structure,
@@ -98,7 +99,20 @@ impl Report {
     }
 
     /// The report of a run that stopped. Every phase read the walk, so its counts are kept.
-    pub(crate) fn stopped(stop: Stop, model: &Model) -> Self {
+    ///
+    /// A project without a handbook is asked to adopt one here too, since adopting it comes before
+    /// most of the repairs that the other findings ask for. It is not asked while phase 1 has
+    /// findings, because `setup` refuses such a manifest.
+    pub(crate) fn stopped(
+        stop: Stop,
+        model: &Model,
+        manifest: &Manifest,
+        compare_entry: bool,
+    ) -> Self {
+        let adoption = match stop.phase {
+            Phase::Resolution => None,
+            _ => agents::adoption(manifest, compare_entry),
+        };
         let structure = Structure {
             walked: model.documents().len(),
             checker_sources: model.checker_sources().to_vec(),
@@ -107,7 +121,10 @@ impl Report {
         };
         Report {
             phase: stop.phase,
-            findings: stop.findings.into_iter().map(Finding::from).collect(),
+            findings: adoption
+                .into_iter()
+                .chain(stop.findings.into_iter().map(Finding::from))
+                .collect(),
             structure,
             checks: Vec::new(),
             not_run: Vec::new(),

@@ -143,6 +143,12 @@ that no handbook is declared and name the command that previews its adoption.
 A commit made before the adoption gets no such finding, because nobody could
 repair it without rewriting history.
 
+An old record usually stops the run in an early phase, on its plans or its design files. The
+finding stands first there too. On copies of two projects from versions 0.8 and
+0.11, `check` once listed only repairs of the layout, and the handbook that explains
+the new formats was not mentioned. A manifest with a mistake of its own has to be corrected first,
+since setup refuses it.
+
 ### Why not deliver the instructions from a hook?
 
 A hook at session start would reach an agent that never opens the file.
