@@ -26,10 +26,13 @@ knowledge-architect-gates = { path = "../../crates/gates" }
 # itself.
 knowledge-architect-mutate = { path = "../../crates/mutate" }
 # What the transcript reader's own files, which `cargo x transcript-kinds` includes, depend on.
-# `ci-watch` reads the answers of `gh` with serde too.
+# `ci-watch` and `release-checks` read answers in JSON with serde too.
 regex = "1.13.1"
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
+# `release-checks` reads the names of our components in the manifest. The checkout test reads the
+# cargo configuration.
+toml = "1"
 
 [dev-dependencies]
 # The library that the scaffold's main, compiled by examples/setup_snippet.rs, is written against. A
@@ -37,8 +40,6 @@ serde = { version = "1", features = ["derive"] }
 knowledge-architect = { path = "../../crates/cli" }
 # `cargo metadata`'s output, which the checkout test reads for the workspace's targets.
 serde_json = "1"
-# The cargo configuration, whose `[env]` entry the checkout test reads.
-toml = "1"
 # The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`.
 tempfile = "3"
 # How `path@xtask@tests/string_continuations.rs` finds the strings, in the versions of Model.

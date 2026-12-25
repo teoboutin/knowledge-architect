@@ -21,4 +21,7 @@ expected that some would within weeks or months.
 Which steps are generic? How versions are numbered and where they are published stays with each project, as the owner said when they opened the subject on 1
 November 2026. A generic step still needs to know what the project promises to its users, since the changelog is written for them.
 
+One candidate is moving the entries of `Next release` under the new version. Every project with our changelog format has to do it, and we still do it by hand
+for each crate. A command could do it.
+
 A list of crates kept by hand is a trap worth teaching. Here four sessions met one that had drifted, before a test compared it with the workspace.

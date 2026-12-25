@@ -3,6 +3,7 @@
 `cargo x <command>` runs tools/xtask, which is never published. `gates` runs our list of checks through the library that
 other projects use, `register@gates@design`. `mutate` runs our mutation library over this repository.
 `ci-watch` waits for the check that a merge needs, `design@knowledge-architect@ci-trigger-shape`.
+`release-checks` makes the comparisons of a release that need no judgement, `design@xtask@release-comparisons`.
 `transcript-kinds` counts the kinds of lines in harness transcripts, which we need when their format changes.
 
 ## Which commands belong in xtask? `subject:a-local-task-is-the-maintenance-tool-s`
@@ -24,6 +25,30 @@ those who maintain the reader. Reading a transcript helps every project, so that
 
 `path@xtask@src/main.rs` names the commands, and each has its own module. This keeps a new command away from the others. It was the
 design of the agent that wrote the tool.
+
+## What does a release compare without a reader? `subject:release-comparisons`
+
+A version on crates.io cannot be replaced, and a crate overlooked before the tag stops the upload after the crates before it are out.
+Until 0.13.0 a session compared citations, package contents and the state of crates.io by reading, for each of 13 crates. `cargo x release-checks`
+does it, and `path@agent-config@release.md` keeps what needs a reader.
+
+It is a command and no gate. Between two releases every version is on crates.io, so it always reports something. A gate would also need the network.
+
+### It searches the built program for citations
+
+Comments and tests in our sources cite the record, and they should. The program `klarch` holds only what it can print or write: the
+handbook, the files of `init`, the help and the messages. The first run found a comment in our sources that clap had put
+into the program, because it began with `///`.
+
+- **Not searched:** the messages of `gates` and `testing`, which are not in `klarch`.
+- **Not found:** a missing reason, which takes a reader. See `design@knowledge@adopter-context`.
+
+### It expects the tracked files under src/ and a fixed list beside them
+
+Comparing with `include` in Cargo.toml would repeat a mistake made there. A new kind of file outside src/ has to be added to the list in
+`path@xtask@src/release_checks.rs`.
+
+- `relies-on` `design@knowledge-architect@package-include-whitelist`
 
 ## Which gates run in this repository, and where? `subject:gates-list-primary-home`
 
