@@ -274,7 +274,7 @@ why they must differ where the next editor might collapse them. See
 
 ### How an accurate recipe becomes misleading
 
-Tests here often carry the exact source edit once used to probe them.
+Many tests here once carried the exact source edit used to probe them.
 In fecf832ea, moving an encoding check meant that two recipes in
 a neighbouring test file had to be rewritten to name the new location
 and expression, while the assertions stayed as they were. Some quoted
@@ -293,13 +293,12 @@ reviewer judge what was actually tested. When someone needs to repeat
 it, keep enough detail to reproduce it. Neither use warrants requiring
 a separate experiment for every claim about a change.
 
-The existing recipes met a requirement we have withdrawn. New tests
-beside them have taken the same form. See
+The recipes met a requirement we have withdrawn, and new tests beside
+them still took the same form. See
 `design@knowledge@experience-into-guidance` for examples that outlive
-an instruction. Revising comments when a test changes lets the editor
-use knowledge already in hand. A wider cleanup could prevent imitation
-sooner but requires understanding fixtures outside the current work.
-The appropriate scope and timing remain open.
+an instruction. On 25 December 2026 we removed them from all our code.
+Keep the reason for a fixture beside the test, and leave out the record
+of the run.
 
 ## How can a test undermine another run? `subject:test-resources`
 
