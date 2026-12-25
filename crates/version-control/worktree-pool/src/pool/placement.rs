@@ -1,9 +1,7 @@
 //! Checkouts, files and hooks that the pool did not expect, at the places it uses. The hooks change
 //! something while Git checks the files out.
 use crate::feature::{feature, FeatureArgs};
-#[cfg(unix)]
-use crate::test_support::checkout_hook;
-use crate::test_support::{slot_numbers, Repo, NOW};
+use crate::test_support::{checkout_hook, slot_numbers, Repo, NOW};
 use knowledge_architect_git::{add_branch_worktree, add_detached_worktree, git};
 
 fn on(branch: &str) -> FeatureArgs {
@@ -140,7 +138,6 @@ fn reset_clears_hidden_edits_and_index_flags() {
 
 /// The hook hides its change from `git status`, once by an edit and once by a deletion. The agent
 /// would review files that are not in the commit.
-#[cfg(unix)]
 #[test]
 fn hidden_after_checkout_blocks_delivery() {
     for change in [
@@ -162,7 +159,6 @@ fn hidden_after_checkout_blocks_delivery() {
 }
 
 /// The hook commits and then fails. Removing the new worktree would lose the commit, so it stays.
-#[cfg(unix)]
 #[test]
 fn a_commit_of_a_failed_hook_blocks_rollback() {
     let repo = Repo::new("failed-commit");
@@ -177,7 +173,6 @@ fn a_commit_of_a_failed_hook_blocks_rollback() {
 }
 
 /// The hook changes a file in plain sight and succeeds, so Git reports no failure.
-#[cfg(unix)]
 #[test]
 fn dirty_after_checkout_blocks_delivery() {
     let repo = Repo::new("dirty-hook");
@@ -200,7 +195,6 @@ fn dirty_after_checkout_blocks_delivery() {
 
 /// The hook hides an edit and fails. `git worktree remove` would delete the edit without a word, so
 /// the worktree stays and the message names it.
-#[cfg(unix)]
 #[test]
 fn hidden_after_failed_add_blocks_rollback() {
     let repo = Repo::new("hidden-failure");
@@ -221,7 +215,6 @@ fn hidden_after_failed_add_blocks_rollback() {
 }
 
 /// The hook moves the slot to another commit. The files are clean, and are not the ones asked for.
-#[cfg(unix)]
 #[test]
 fn moved_head_blocks_delivery() {
     let repo = Repo::new("moved-head");
@@ -241,7 +234,6 @@ fn moved_head_blocks_delivery() {
 
 /// The hook puts the slot on a branch at the same commit. An agent's commits would then move that
 /// branch, so comparing the commit is not enough.
-#[cfg(unix)]
 #[test]
 fn attached_slot_is_not_delivered() {
     let repo = Repo::new("attached-slot");
@@ -263,7 +255,6 @@ fn attached_slot_is_not_delivered() {
 }
 
 /// The same for a feature worktree. The session would commit to another branch than it asked for.
-#[cfg(unix)]
 #[test]
 fn switched_feature_is_not_delivered() {
     let repo = Repo::new("switched-feature");

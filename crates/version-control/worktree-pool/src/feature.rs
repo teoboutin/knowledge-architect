@@ -239,9 +239,7 @@ mod tests {
     use super::*;
     use crate::list::{listing, Listing};
     use crate::prune::prune_pool;
-    #[cfg(unix)]
-    use crate::test_support::checkout_hook;
-    use crate::test_support::{Repo, BOTH_RULES, NOW};
+    use crate::test_support::{checkout_hook, link_file, Repo, BOTH_RULES, NOW};
     use knowledge_architect_git::git;
 
     const DAY: u64 = 86_400;
@@ -364,7 +362,6 @@ mod tests {
 
     /// A `post-checkout` hook fails, as Git LFS's does without `git-lfs`. The same name must work
     /// afterwards.
-    #[cfg(unix)]
     #[test]
     fn a_failure_of_git_after_it_made_the_worktree_removes_it_with_its_branch() {
         let repo = Repo::new("feature-hook-fails");
@@ -396,11 +393,12 @@ mod tests {
 
     /// At the older commit the project's directory is a symbolic link, and Git refuses to answer
     /// for a path beyond one.
-    #[cfg(unix)]
     #[test]
     fn a_question_git_cannot_answer_in_the_new_worktree_removes_it_with_its_branch() {
         let repo = Repo::with_files("feature-symlink", &[("other/README.md", "# O\n")]);
-        std::os::unix::fs::symlink("other", repo.root().join("proj")).expect("a link");
+        // Git stores the same link for a directory. Windows deletes only one to a file with
+        // `remove_file`.
+        link_file("other", repo.root().join("proj"));
         let linked = repo.commit_files(&[], "proj is a link");
         std::fs::remove_file(repo.root().join("proj")).expect("the link removed");
         repo.commit_files(&[("proj/.gitignore", "/target/\n")], "proj is a directory");

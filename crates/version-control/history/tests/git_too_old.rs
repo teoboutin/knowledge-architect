@@ -2,7 +2,8 @@
 //! `PATH` for the whole process.
 
 /// The refusal names the version found and the one needed, and no ref moves. The older git is a
-/// script that lies about its version and passes every other call on to the real one.
+/// script that lies about its version and passes every other call on to the real one. Windows runs no
+/// script as `git`, per `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 #[test]
 fn below_git_2_43_the_merge_replay_is_refused_naming_the_floor() {

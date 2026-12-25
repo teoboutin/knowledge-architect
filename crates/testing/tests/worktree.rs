@@ -170,7 +170,8 @@ fn the_program_takes_lists_releases_and_prunes() {
 }
 
 /// A program outlives the agent that started it. The release names it on stderr and still frees the
-/// slot, exit 0.
+/// slot, exit 0. It finds the program in `/proc`, which Linux alone has, per
+/// `design@knowledge-architect@platform-skips`.
 #[cfg(target_os = "linux")]
 #[test]
 fn a_program_left_in_a_slot_is_named_on_stderr_by_release() {

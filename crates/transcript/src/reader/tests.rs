@@ -7,7 +7,7 @@ use serde_json::json;
 /// Make `link` a symbolic link to the directory `target`, which need not exist yet. The target is
 /// put together again from its components, since Windows follows no relative link that holds a `/`.
 #[track_caller]
-fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
+pub(crate) fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
     let target: PathBuf = target.as_ref().components().collect();
     #[cfg(unix)]
     let made = std::os::unix::fs::symlink(target, link);

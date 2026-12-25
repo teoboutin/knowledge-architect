@@ -465,7 +465,8 @@ mod tests {
         );
     }
 
-    /// Converting the name of the message file to UTF-8 on the way would read another file.
+    /// Converting the name of the message file to UTF-8 on the way would read another file. A name
+    /// on Windows is not made of bytes, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     #[test]
     fn a_message_file_whose_name_is_not_utf8_is_carried_as_it_is() {

@@ -683,6 +683,7 @@ mod tests {
     }
 
     /// The carriage return belongs to the name, and must not be dropped with the end of the line.
+    /// Windows refuses such a name, per `design@knowledge-architect@platform-skips`.
     #[cfg(not(windows))]
     #[test]
     fn a_git_path_keeps_a_carriage_return_ending_its_name() {

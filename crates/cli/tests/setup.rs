@@ -380,7 +380,7 @@ fn missing_entry_never_reactivates_installation() {
 }
 
 /// `setup` replaces a file by renaming a new one over it. It must not open to everybody a file that its
-/// owner had restricted.
+/// owner had restricted. Windows has no Unix mode bits, per `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 #[test]
 fn a_replaced_file_keeps_its_mode() {

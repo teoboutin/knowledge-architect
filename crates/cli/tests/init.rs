@@ -498,7 +498,8 @@ fn outside_a_worktree_the_run_stops_before_the_check() {
 }
 
 /// Several people can work in one checkout, or a server can read it under another account. So the umask
-/// alone decides who may read what `init` writes.
+/// alone decides who may read what `init` writes. Windows has none, per
+/// `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 #[test]
 fn new_files_have_the_usual_mode() {

@@ -289,7 +289,8 @@ mod tests {
     }
 
     /// Git forgets the slot and then cannot delete a read-only directory. No command lists the slot
-    /// any more, so the message has to say where the rest is.
+    /// any more, so the message has to say where the rest is. Windows has no Unix mode bits, per
+    /// `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     #[test]
     fn a_slot_git_forgot_but_could_not_delete_is_named() {
@@ -347,7 +348,8 @@ mod tests {
     }
 
     /// A program outlives the agent that started it. A prune, dry or not, leaves that slot and names
-    /// the program, and removes the slot once the program has ended.
+    /// the program, and removes the slot once the program has ended. Linux alone has `/proc`, per
+    /// `design@knowledge-architect@platform-skips`.
     #[cfg(target_os = "linux")]
     #[test]
     fn a_program_left_in_a_slot_keeps_it_from_prune() {

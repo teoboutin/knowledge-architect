@@ -315,7 +315,8 @@ mod tests {
     }
 
     /// The program is named with its slot, and both slots are released. The second release finds
-    /// the slots free and does not search.
+    /// the slots free and does not search. Linux alone has `/proc`, per
+    /// `design@knowledge-architect@platform-skips`.
     #[cfg(target_os = "linux")]
     #[test]
     fn a_command_left_in_a_slot_is_named_and_the_slot_released() {

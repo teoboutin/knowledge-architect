@@ -191,7 +191,7 @@ mod tests {
     }
 
     /// A branch name can hold characters that a shell acts on, and a quote that would end the
-    /// quoting early. On Unix the shell itself reads each word back.
+    /// quoting early. The shell itself reads each word back.
     #[test]
     fn a_printed_word_is_quoted_where_a_shell_would_split_or_expand_it() {
         assert_eq!(
@@ -205,7 +205,6 @@ mod tests {
         assert_eq!(quoted("it's"), "'it'\\''s'");
         assert_eq!(quoted(""), "''");
         assert_eq!(quoted("a b"), "'a b'");
-        #[cfg(unix)]
         for word in ["refs/heads/x;touch$(pwned)", "it's", "a b", "`id`|x&y*?~"] {
             let out = std::process::Command::new("sh")
                 .args(["-c", &format!("printf %s {}", quoted(word))])

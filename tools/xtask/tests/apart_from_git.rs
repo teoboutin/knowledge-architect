@@ -1,5 +1,6 @@
 //! Our tests must start without the Git repository and settings of whoever runs them, per
-//! `design@knowledge-architect@tests-apart-from-the-callers-git`.
+//! `design@knowledge-architect@tests-apart-from-the-callers-git`. A shell script sees to it, which
+//! Cargo cannot start on Windows, per `design@knowledge-architect@platform-skips`.
 #![cfg(unix)]
 
 use std::path::Path;
