@@ -3,8 +3,9 @@
 use std::path::Path;
 use std::process::ExitCode;
 
+use crate::model::declared::{Register, Shape};
 use crate::model::slashed;
-use crate::model::table::Anchors;
+use crate::model::table::Anchor;
 use crate::output::outln;
 use crate::Manifest;
 
@@ -14,21 +15,14 @@ use crate::Manifest;
 /// A home that needs no file before its first entry is printed as the place where that entry would
 /// go. The printed text may change in any release. See `design@query@anchors-listing-command`.
 ///
-/// Exits 1 if a home that must exist is missing, or if a file stands where the directory of a home
-/// belongs. `check` says how to repair it.
-///
 /// # Errors
 ///
-/// The project cannot be read, for instance because Git cannot list its files. `klarch` prints the
-/// message and exits 2.
+/// The project cannot be read, or one of the first three phases of the check found something, such
+/// as a home that must exist and is missing. `klarch` prints the message and exits 2.
 pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, String> {
-    use crate::model::declared::Shape;
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let anchors = Anchors::of(manifest, model.listing());
-    // The listing holds files only, so a directory exists if a file is listed under it.
-    let listed = |p: &Path| model.listing().iter().any(|l| l == p);
-    let holds_dir = |p: &Path| model.listing().iter().any(|l| l.starts_with(p) && l != p);
-    let mut missing = false;
+    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let anchors = checked.anchors();
     let components = manifest.components();
     let tree = components.outline();
     let declared = tree.iter().filter_map(|line| {
@@ -75,35 +69,24 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             let Some(register) = anchors.registers().by_name(name) else {
                 continue;
             };
-            let home = anchor.home_of(register);
-            let mut held = Vec::new();
-            if register.shape == Shape::Heading && listed(&home.file) {
-                held.push(slashed(&home.file));
+            if register.shape != Shape::Section {
+                outln!("  {}  {}", register.name, home(&model, anchor, register));
             }
-            // Git keeps no empty directory, so a register of files, subjects or documents can lack
-            // one before its first entry. Of the subject registers only design has to exist. A file
-            // in place of the directory is an error. `show` decides this apart and answers
-            // differently, see
-            // `issue@query@show-answers-otherwise-than-the-check-on-some-references`.
-            let dir_held = match register.shape {
-                Shape::Heading => holds_dir(&home.dir),
-                Shape::Subject if register.name == "design" => holds_dir(&home.dir),
-                Shape::Subject | Shape::File | Shape::Document => !listed(&home.dir),
-                Shape::Section => continue,
-            };
-            if dir_held {
-                held.push(format!("{}/", slashed(&home.dir)));
-            }
-            if held.is_empty() {
-                missing = true;
-                held.push("missing".to_string());
-            }
-            outln!("  {}  {}", register.name, held.join("  "));
         }
     }
-    Ok(if missing {
-        ExitCode::FAILURE
+    Ok(ExitCode::SUCCESS)
+}
+
+/// Where an anchor keeps a register, as `anchors` and `show` print it. It can be a directory that
+/// does not exist yet.
+///
+/// Call it for a record that passed the first three phases. They refuse a home that is missing or
+/// stands in both forms, and a file in place of the directory.
+pub(crate) fn home(model: &crate::Model, anchor: &Anchor, register: &Register) -> String {
+    let home = anchor.home_of(register);
+    if register.shape == Shape::Heading && model.listing().contains(&home.file) {
+        slashed(&home.file)
     } else {
-        ExitCode::SUCCESS
-    })
+        format!("{}/", slashed(&home.dir))
+    }
 }

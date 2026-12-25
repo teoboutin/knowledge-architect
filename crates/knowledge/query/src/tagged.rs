@@ -30,31 +30,18 @@ pub(crate) struct Selected<'a> {
 }
 
 /// `None` if the scope names an area that does not exist.
-///
-/// # Errors
-///
-/// Names every selected register that needs repair. The subjects of the others would look like a
-/// complete answer.
 pub(crate) fn select<'a>(
     entities: &'a Entities,
     scope: &Scope<'a>,
     tag: DesignTag,
-) -> Result<Option<Selection<'a>>, String> {
+) -> Option<Selection<'a>> {
     let mut selection = Selection {
         examined: 0,
         subjects: vec![],
     };
     let mut known = scope.area.is_none();
-    let mut problems = vec![];
     for &anchor in &scope.anchors {
-        let rows = match rows(entities, anchor, scope.register) {
-            Ok(rows) => rows,
-            Err(problem) => {
-                problems.push(problem);
-                continue;
-            }
-        };
-        for row in rows {
+        for row in rows(entities, anchor, scope.register) {
             if scope.area.is_some_and(|path| !within(row.area, path)) {
                 continue;
             }
@@ -74,11 +61,7 @@ pub(crate) fn select<'a>(
             }
         }
     }
-    if problems.is_empty() {
-        Ok(known.then_some(selection))
-    } else {
-        Err(problems.join("\n"))
-    }
+    known.then_some(selection)
 }
 
 /// Compares whole segments, so `time` does not hold `timeline`.

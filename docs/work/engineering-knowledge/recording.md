@@ -604,7 +604,7 @@ says the things printed still exist. At b939f50f4 the same command
 already printed “referenced by nothing”. The argument works for an
 observed site. It misses the stronger claim a reader can take from
 the whole list, even when the list contains some correct sites.
-See `issue@query@unreadable-input-disappears-from-lookup`.
+Lookups refuse such a record since 25 December 2026. See `design@query@reverse-lookup`.
 
 In a temporary copy of the retention trial, put the only citation
 to the export removal subject in a root Markdown file. Keep the

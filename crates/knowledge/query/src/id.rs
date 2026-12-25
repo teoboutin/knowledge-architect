@@ -21,21 +21,14 @@ use crate::Manifest;
 ///
 /// - `ids` is empty.
 /// - The project cannot be read.
-/// - One of the first three phases of the check found something, which the message names. An unread
-///   file could define an id, which would then look free.
+/// - One of the first three phases of the check found something. An unread file could define an id,
+///   which would then look free.
 pub fn id(manifest: &Manifest, ids: &[String], checker: &[&Path]) -> Result<ExitCode, String> {
     if ids.is_empty() {
         return Err("no id to look up".to_string());
     }
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let (_, checked) =
-        crate::model::foundation::complete_working_tree(manifest, &model).map_err(|e| {
-            // `complete_working_tree` writes the sentence to replace. Change both together.
-            e.replace(
-                "Nothing was written.",
-                "No id is answered over it, since one it defines would read as free.",
-            )
-        })?;
+    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let by_id = checked.entities().by_id();
     let width = ids.iter().map(|i| i.len()).max().unwrap_or(0);
     let mut all_free = true;

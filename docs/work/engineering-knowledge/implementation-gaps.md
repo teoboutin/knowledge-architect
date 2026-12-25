@@ -154,7 +154,8 @@ existing operations before marking anything.
 | Reliance on a missing subject | Answer. The bodies name the premise as unavailable. | Answers | Answers |
 
 The gap is marked inside `principle@validate-before-exploration` and in
-five query subjects examined in this trial. The trial was not exhaustive. The work remains in
+five query subjects examined in this trial. The trial was not exhaustive. Since 25 December 2026
+every operation in the table refuses the first two kinds of damage. The third remains in
 `issue@knowledge@validate-record-for-exploration`.
 
 The [instruction review](material/migration/gaprecord.md) subsequently examined the guidance. The recording method

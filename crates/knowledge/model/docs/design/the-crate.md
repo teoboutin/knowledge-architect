@@ -31,8 +31,8 @@ conformance.
 
 An empty string beside a recorded failure is still easy to misuse. A
 caller that prints the text without looking at the failure repeats the
-original mistake. `issue@query@unreadable-input-disappears-from-lookup`
-shows a lookup doing exactly that.
+original mistake, as `show` once did. A new caller has to pass
+`complete_working_tree` before it answers from the model.
 
 ### Reading, judging and believing are separate steps
 
@@ -67,8 +67,7 @@ of project-wide principles. A design can still declare that it relies on a
 subject that does not exist. Check reports that in its last phase, and a
 tool that uses Model alone learns nothing of it.
 
-Some queries do not call `foundation` at all, so even a duplicate or
-unreadable definition can go unmentioned. Run the checker before drawing a
+Run the checker before drawing a
 conclusion from what a query leaves out. The work is described in
 `issue@knowledge@validate-record-for-exploration`.
 

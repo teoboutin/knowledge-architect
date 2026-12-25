@@ -14,10 +14,9 @@ that needs a migrated record. The items below follow.
 ### Proposed release priorities for exploration
 
 - Schedule `issue@knowledge@validate-record-for-exploration` separately.
-  The reproduced unreadable input already fails the checker. A project
-  repairing a migration can use diagnostics and ordinary file tools
-  until the check passes. The wider validation change need not hold up
-  release on that evidence. Reassess if a supported migration needs
+  Lookups already refuse a record that could not be read in full. What is left
+  concerns citations and paths that lead nowhere, which the checker reports.
+  It need not hold up a release. Reassess if a supported migration needs
   semantic exploration before the record can be repaired.
 
 ## Priorities and experiments

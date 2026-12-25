@@ -515,8 +515,7 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
 }
 
 /// A subject can rely on another one and also mention it in a comparison. Lookup shows both places,
-/// each for what it is. If a broken map elsewhere keeps it from telling them apart, it says so and
-/// still shows both.
+/// each for what it is.
 #[test]
 fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
     let area = "# Premises\n\n\
@@ -548,29 +547,6 @@ fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
     );
     assert_eq!(others.trim(), example);
     assert!(!uses.contains(&example), "{result}");
-
-    project.write(
-        "part/docs/design/README.md",
-        "# Part\n- `design-area@part@missing`\n",
-    );
-    project.stage();
-    let result = run(&project, &lookup, 0);
-    assert!(
-        result.contains("Cannot distinguish declared applications"),
-        "{result}"
-    );
-    assert!(
-        result.contains(&claim) && result.contains(&example),
-        "{result}"
-    );
-
-    // A principle cannot be read by its name while a map is broken. The error has to say which one,
-    // and still list where the principle is cited.
-    let (_, error, code) = project.run(&["show", "principle@restore-promptly"]);
-    assert_eq!(code, 2, "{error}");
-    assert!(error.contains("Repair design under part"), "{error}");
-    let citation = format!("{PREMISES}:{}", line_in(area, "See"));
-    assert!(error.contains(&citation), "{error}");
 }
 
 /// Each wrong form of a reliance is reported at its line. The subject and the assumption inside it

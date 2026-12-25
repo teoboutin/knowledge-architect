@@ -9,9 +9,9 @@ twice, make more sense checked at scan time. They run today after the scan, in a
 ## What remains open
 
 `design@knowledge@validity-for-exploration` settles who establishes
-the guarantees and when readers need them. The assumption that a
-lookup can always use partial observations failed in
-`issue@query@unreadable-input-disappears-from-lookup`.
+the guarantees and when readers need them. A lookup once answered from
+partial observations and called a subject uncited when its only caller
+could not be read. See `design@query@reverse-lookup`.
 
 Decide where validation runs when carrying out
 `issue@knowledge@validate-record-for-exploration`. Currently

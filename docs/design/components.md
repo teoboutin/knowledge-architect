@@ -69,8 +69,8 @@ the same judgement as the checker, move it into `model`, so that the two cannot 
 
 ### Some answers rest on relations nobody checked `tag:implementation-gap`
 
-`query` reads a project after the first phases alone. A premise that does not resolve can go unnoticed while it gives a
-plausible answer. The structural guarantees that a reader needs still have to move into `model`. See
+`query` answers once the first three phases of `model` find nothing. They do not resolve citations, so a premise that nothing defines
+can go unnoticed while a lookup gives a plausible answer. That judgement still has to move into `model`. See
 `issue@knowledge@validate-record-for-exploration`.
 
 ### Whether these should be two crates is open

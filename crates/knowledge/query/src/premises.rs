@@ -31,7 +31,8 @@ pub(crate) enum Limits {
         title: String,
         headings: Vec<String>,
     },
-    /// The premise is missing or ambiguous, or its register is broken. Its limits are unknown.
+    /// Nothing defines the premise, so its limits are unknown. The first three phases of the check
+    /// pass over this.
     Unavailable,
 }
 

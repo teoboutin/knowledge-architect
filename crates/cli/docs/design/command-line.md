@@ -180,8 +180,8 @@ with nothing to do give 0. The owner agreed to this for `issues`, `partition` an
 the same empty register.
 
 That 0 has to mean that the register was read and is empty. A reader found that both `issues` and `partition` called a
-register empty when its only file could not be read or its only entry had no usable identifier. They now give 2 and name the place.
-If other entries can be listed, the code stays 0 and nothing on the output says that one is missing. Run `check` for that.
+register empty when its only file could not be read. Every command that answers from the record now gives 2 while the first
+three phases of the check find something. See `design@query@reverse-lookup`.
 
 A selection by kind or by words turns a list into a search. `issues` gives 0 for an empty project and 1 for a kind without issues. One anchor is
 no such selection. Its issues are a collection that `show` lists too, so an empty one gives 0. A kind or a group that does not exist gives 2 with the names that do, since a

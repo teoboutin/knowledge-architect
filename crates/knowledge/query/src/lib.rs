@@ -62,7 +62,6 @@ mod rows;
 mod show;
 mod subjects;
 mod tagged;
-mod unread;
 
 pub use anchors::anchors;
 pub use changelog::{changelog, ChangelogRequest, VersionRange};

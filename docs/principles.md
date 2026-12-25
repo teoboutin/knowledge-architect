@@ -217,8 +217,9 @@ same error and leave it undetected.
 
 Where the questions differ, identify the facts both callers need.
 A checker and an exploration tool should agree on which declarations
-they found in the same tree. A missing identity can warrant a finding
-while the exploration tool still shows the passage for repair.
+they found in the same tree. When an identity is missing, the lookup
+refuses to answer and the checker reports the passage to repair. They
+use what they found differently, and both have to notice the same gap.
 
 Try changing one input that both use. Would each caller see the
 change? Follow the result through selection and presentation. A
@@ -361,16 +362,13 @@ For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
 
-#### Some operations still answer from a broken record `tag:implementation-gap`
+#### A broken citation still leaves the record open to exploration `tag:implementation-gap`
 
-Subject lookups, partitions and selections by tag can still answer
-with an unreadable source or a reliance on a missing subject.
-Even two individually readable registers can declare the same
-project-wide principle. A partition or tag selection can include both
-registers without reporting the conflict. A broken ordinary citation
-can still leave `id` and `anchors` answering and the principles
-collection available for regeneration. Run the checker first to
-detect what an operation can miss. The remaining work is in
+`show`, `issues`, `anchors`, `id` and `partition` refuse a record in which
+a source is unreadable, a part has no identity or two parts share one.
+They still answer when a citation, a declared reliance or a path
+leads nowhere, and the principles collection can still be regenerated.
+Run the checker to find those. The remaining work is in
 `issue@knowledge@validate-record-for-exploration`.
 
 #### What an empty result leaves open
@@ -383,6 +381,8 @@ Search relevant excluded sources directly and consider uses nobody declared.
 
 - Why can a tool read the record without the checker? `design@knowledge-architect@model-crate`
 - Represent what the sources establish and preserve gaps `design@model@what-the-model-represents`
+- What should opening a register show? `design@query@inventory-before-validation`
+- Which arguments use this premise? `design@query@reverse-lookup`
 - Divide a declared scope into readable portions `design@query@register-partitions`
   The whole record should be sound before anyone divides it.
 - Find the passages authors marked `design@query@selection-by-tag`

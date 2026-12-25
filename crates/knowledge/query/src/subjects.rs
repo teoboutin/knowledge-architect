@@ -112,30 +112,20 @@ pub(crate) fn heading_line(heading: &Heading<'_>, depth: usize) -> String {
 
 /// Nothing if the anchor has no subject register of this name.
 ///
-/// # Errors
+/// # Panics
 ///
-/// Names the repairs that the register needs before it can be read.
-pub(crate) fn rows<'a>(
-    entities: &'a Entities,
-    anchor: &str,
-    name: &str,
-) -> Result<Vec<Row<'a>>, String> {
+/// If the register is broken. Phase 3 of the check finds that, so take `entities` from a
+/// [`CheckedStructure`](crate::model::foundation::CheckedStructure).
+pub(crate) fn rows<'a>(entities: &'a Entities, anchor: &str, name: &str) -> Vec<Row<'a>> {
     let Some(inspection) = entities.subjects(anchor, name) else {
-        return Ok(Vec::new());
+        return Vec::new();
     };
-    let register = inspection.register.as_ref().map_err(|problems| {
-        let repairs = problems
-            .iter()
-            .map(|p| format!("{} {}", p.site, p.reason))
-            .collect::<Vec<_>>()
-            .join("\n");
-        format!("Repair {name} under {anchor} before reading subjects.\n{repairs}")
-    })?;
-    Ok(match register {
+    let register = inspection.register.as_ref();
+    match register.expect("phase 3 accepted the subject registers") {
         Explanations::Design(reg) => collect(reg),
         Explanations::Grounding(reg) => collect(reg),
         Explanations::Custom(reg) => collect(reg),
-    })
+    }
 }
 
 fn context(opening: &Opening) -> Rc<str> {

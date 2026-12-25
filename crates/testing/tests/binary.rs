@@ -331,22 +331,10 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
         assert_eq!(code, 2, "{args:?}: {out}{stderr}");
         assert!(out.is_empty() && stderr.contains(named), "{out}{stderr}");
     }
-
-    // An issue whose file name is no identifier gets no row, whether or not its text can be read.
-    // The list is then not empty, and exit 0 would hide the issue.
-    let nameless = sandbox.path("docs/open-issues/nameless.md");
-    for content in [FIRST_ISSUE.as_bytes(), b"# Not UTF-8 \xff\n"] {
-        std::fs::write(&nameless, content).expect("an issue");
-        sandbox.stage();
-        let (out, stderr, code) = sandbox.run(&["issues"]);
-        assert_eq!(code, 2, "{out}{stderr}");
-        assert!(out.is_empty(), "{out}");
-        assert!(stderr.contains("docs/open-issues/nameless.md"), "{stderr}");
-    }
 }
 
-/// `anchors` prints anchors of every kind, with the home of each register they carry, and exits 0
-/// when all those homes exist. The mock `planted` has every kind of anchor.
+/// `anchors` prints anchors of every kind, with the home of each register they carry. The mock
+/// `planted` has every kind of anchor.
 #[test]
 fn anchors_lists_every_anchor_kind_with_its_homes() {
     let (out, stderr, code) = run("planted", &["anchors"]);
@@ -370,7 +358,6 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
             .eq(["issue", "agent-config/open-issues/"])),
         "{out}"
     );
-    assert!(!out.contains("missing"), "{out}");
     // The root is at `.` and lists the directory of working documents. A working document lists no
     // register, since its headings live in its own files.
     assert!(out.lines().any(|l| l == "planted  component  ."), "{out}");
@@ -446,25 +433,6 @@ fn anchors_prints_a_register_s_directory_home() {
     let (out, stderr, code) = run("dirhome", &["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     for (register, home) in [("design", "docs/design/"), ("goal", "docs/goals/")] {
-        assert!(
-            out.lines()
-                .any(|l| l.split_whitespace().eq([register, home])),
-            "{out}"
-        );
-    }
-}
-
-/// A directory without its README is still the home, as `check` judges it. The missing README is a
-/// finding of its own. A subject register is tried too, since its README is its map.
-#[test]
-fn anchors_prints_a_directory_home_without_its_readme() {
-    for (register, home) in [("design", "docs/design/"), ("goal", "docs/goals/")] {
-        let sandbox = Sandbox::new("anchors-no-readme", "dirhome");
-        std::fs::remove_file(sandbox.path(&format!("{home}README.md")))
-            .expect("the README is there");
-        sandbox.stage();
-        let (out, stderr, code) = sandbox.run(&["anchors"]);
-        assert_eq!(code, 0, "{out}{stderr}");
         assert!(
             out.lines()
                 .any(|l| l.split_whitespace().eq([register, home])),
@@ -568,47 +536,6 @@ fn anchors_does_not_take_a_sibling_with_the_home_s_prefix_for_the_home() {
         "{out}"
     );
     assert!(!out.contains("docs/open-issues-old"), "{out}");
-}
-
-/// A heading register held in both shapes prints both. `check` reports the pair.
-#[test]
-fn anchors_prints_both_shapes_of_a_heading_home() {
-    let sandbox = Sandbox::new("anchors-both", "dirhome");
-    sandbox.write("docs/goals.md", "# Goals\n");
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines().any(|l| l
-            .split_whitespace()
-            .eq(["goal", "docs/goals.md", "docs/goals/"])),
-        "{out}"
-    );
-}
-
-/// A heading register without its home is printed `missing`, with exit 1, per
-/// `design@cli@exit-code-ladder`. An empty file register may lack its directory, so its line names
-/// the place that the first entry will create. The location of `unsound` has one of each.
-#[test]
-fn anchors_marks_a_missing_home_and_exits_one() {
-    let (out, stderr, code) = run("unsound", &["anchors"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    let location = out
-        .split("\n")
-        .skip_while(|l| !l.starts_with("agent-config "))
-        .nth(1)
-        .unwrap_or_default();
-    assert_eq!(
-        location.split_whitespace().collect::<Vec<_>>(),
-        ["issue", "agent-config/open-issues/"],
-        "{out}"
-    );
-    // The heading register `note` has no home.
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["note", "missing"])),
-        "{out}"
-    );
 }
 
 /// `--group` keeps the rows of the group it names. The grouped entry is looked for too, since a
@@ -1003,23 +930,6 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     assert!(
         refused.contains("→ cite it whole as `work@a-spec`"),
         "{refused}"
-    );
-}
-
-/// A file at the path of a heading home's directory, or a directory at the path of its file, is not
-/// the home. A comparison of how the paths begin would take either for it.
-#[test]
-fn show_of_a_register_reference_takes_no_path_of_the_other_shape_for_the_home() {
-    let sandbox = with_rules("show-register-other-shape");
-    std::fs::remove_file(sandbox.path("docs/rules.md")).expect("the home of rules is there");
-    sandbox.write("docs/rules", "not the home of rules\n");
-    sandbox.write("docs/rules.md/inside.txt", "not the home of rules either\n");
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["show", "register@dirhome@rule"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.contains("dirhome: (the tree holds neither shape)"),
-        "{out}"
     );
 }
 
@@ -1643,7 +1553,7 @@ fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
     let (out, err, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 2, "stdout:\n{out}\nstderr:\n{err}");
     assert!(err.contains("the model is incomplete"), "{err}");
-    assert!(err.contains("Nothing was written."), "{err}");
+    assert!(err.contains("Nothing was answered or written."), "{err}");
 }
 
 /// `--version` answers outside a project too, so a session can ask which checker ran without
@@ -1923,10 +1833,6 @@ fn no_command_acts_on_the_project_around_another_repository() {
         }
     }
     assert_eq!(before, tree_bytes(&sandbox.dir));
-    // The project's own `.git` directory belongs to no other repository.
-    let (out, err, code) = run_in(&sandbox.path(".git"), &["show", "register@goal"]);
-    assert_eq!(code, 0, "{out}{err}");
-
     // A hook sets this variable, and Git is then not asked which repository this is.
     let (out, err, code) = run_with_env(
         &trial.join(".git"),
@@ -1935,6 +1841,12 @@ fn no_command_acts_on_the_project_around_another_repository() {
     );
     assert_eq!(code, 2, "{out}{err}");
     assert_eq!(before, tree_bytes(&sandbox.dir));
+
+    // The project's own `.git` directory belongs to no other repository. The trial goes first, since
+    // no lookup answers while Git lists a repository whose files nobody reads.
+    std::fs::remove_dir_all(&trial).unwrap();
+    let (out, err, code) = run_in(&sandbox.path(".git"), &["show", "register@goal"]);
+    assert_eq!(code, 0, "{out}{err}");
 }
 
 /// The manifest around a trial repository can be one this version cannot read. It is another
@@ -2567,8 +2479,6 @@ fn id_answers_free_defined_and_malformed_ids_and_refuses_an_incomplete_model() {
         stderr.contains("the model is incomplete: phase 3"),
         "{stderr}"
     );
-    assert!(stderr.contains("No id is answered over it"), "{stderr}");
-    assert!(!stderr.contains("Nothing was written"), "{stderr}");
 }
 
 /// For an argument with an `@`, a goal's reference included, the message adds that the id has to be
@@ -2811,22 +2721,16 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
     );
 }
 
-/// A file at the path of a home's other shape is no home: docs/open-issues.md and docs/work.md for
-/// registers kept in a directory, and a file docs/rules for one kept in docs/rules.md.
+/// A file at the path of a home's other shape is no home: docs/work.md for a register kept in a
+/// directory, and a file docs/rules for one kept in docs/rules.md.
 #[test]
 fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
     let sandbox = with_rules("anchors-other-shape");
-    sandbox.write("docs/open-issues.md", "# Not the issue home\n");
     sandbox.write("docs/work.md", "# Not the working documents\n");
     sandbox.write("docs/rules", "not the home of rules\n");
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["issue", "docs/open-issues/"])),
-        "{out}"
-    );
     assert!(
         out.lines()
             .any(|l| l.split_whitespace().eq(["work", "docs/work/"])),
@@ -2875,10 +2779,9 @@ fn show_takes_backticks_answers_no_anchor_with_one_and_orders_its_citations() {
     );
 }
 
-/// A listing must still let the reader locate both definitions during a
-/// repair, including one in an undeclared group without a title.
+/// Without the marks, a missing title or value could pass for the author's choice.
 #[test]
-fn show_register_keeps_incomplete_and_duplicate_entries() {
+fn show_register_marks_what_an_entry_lacks() {
     let manifest = GAME_MANIFEST.replace(
         "[walk]",
         r#"
@@ -2902,22 +2805,17 @@ values = ["high", "low"]
                 "---\nstatus: open\npriority: high\n---\n# First observation\n",
             ),
             (
-                "docs/notes/drafts/first-note.md",
+                "docs/notes/drafts/second-note.md",
                 "---\npriority: low\n---\nUnfinished\n",
             ),
             (
                 "docs/goals.md",
-                "# Goals\n\n### A new idea\n\n### Second idea `##second-idea`\n",
+                "# Goals\n\n### Second idea `##second-idea`\n",
             ),
         ],
     );
     let (rows, err, code) = sandbox.run(&["show", "register@core-mock@note"]);
     assert_eq!(code, 0, "{rows}{err}");
-    assert_eq!(
-        rows.matches("note@core-mock@first-note").count(),
-        2,
-        "{rows}"
-    );
     for expected in [
         "First observation",
         "priority=\"high\"",
@@ -2926,16 +2824,12 @@ values = ["high", "low"]
         "priority=\"low\"",
         "status=[missing]",
         "[missing title]",
-        "docs/notes/drafts/first-note.md",
+        "docs/notes/drafts/second-note.md",
     ] {
         assert!(rows.contains(expected), "{expected} in {rows}");
     }
     let (headings, err, code) = sandbox.run(&["show", "register@goal"]);
     assert_eq!(code, 0, "{headings}{err}");
-    assert!(
-        headings.contains("A new idea — [missing slug]"),
-        "{headings}"
-    );
     assert!(
         headings.contains("Second idea — goal@second-idea"),
         "{headings}"

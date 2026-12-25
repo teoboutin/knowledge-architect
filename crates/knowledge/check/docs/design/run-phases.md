@@ -77,8 +77,8 @@ does not authorise adopting the handbook. See
 
 An identifier can appear free when its definition was unreadable.
 A list of references can omit that file even if every reported site
-is real. See `issue@knowledge@validate-record-for-exploration` for
-where the operations still differ.
+is real. The lookups therefore require the same three phases. See
+`design@query@reverse-lookup`.
 
 When a commit's tree stops early, the command cannot judge message
 references against it. Searching the message for identifiers of

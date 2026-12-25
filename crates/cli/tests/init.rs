@@ -2172,14 +2172,13 @@ fn nested_subjects_share_context_but_leave_supporting_files_outside_the_scan() {
     );
     assert!(run(&["check"], 1).contains("unknown-name"));
     assert!(run(&lookup, 0).contains("unknown-name"));
-    project.write(leaf, &format!("{account}\n## Missing"));
-    assert!(run(&lookup, 2).contains("time.md:6"));
     let overview = run(&["show", "register@*@numerics"], 0);
     assert!(
-        overview.contains("time.md:6") && overview.contains("sub: sub/docs/numerics/  (0 entries)"),
+        overview.contains("sub: sub/docs/numerics/  (0 entries)"),
         "{overview}"
     );
-    run(&["show", "register@goal"], 0);
+    project.write(leaf, &format!("{account}\n## Missing"));
+    run(&lookup, 2);
 }
 
 #[test]

@@ -36,8 +36,9 @@ same error and leave it undetected.
 
 Where the questions differ, identify the facts both callers need.
 A checker and an exploration tool should agree on which declarations
-they found in the same tree. A missing identity can warrant a finding
-while the exploration tool still shows the passage for repair.
+they found in the same tree. When an identity is missing, the lookup
+refuses to answer and the checker reports the passage to repair. They
+use what they found differently, and both have to notice the same gap.
 
 Try changing one input that both use. Would each caller see the
 change? Follow the result through selection and presentation. A

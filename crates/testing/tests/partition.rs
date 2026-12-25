@@ -50,26 +50,6 @@ fn a_whole_register_without_entries_exits_0() {
     assert!(text.contains("no entry under core-mock"), "{text}");
 }
 
-/// A register that could not be read is not an empty one. `partition` then exits 2 and names the
-/// place, so nobody concludes that there is no goal to examine.
-#[test]
-fn a_register_nobody_could_read_is_not_called_empty() {
-    let (repo, _) = worklist_project("partition-unread");
-    let refused = |place: &str| {
-        let (text, err, status) = repo.run(&["partition", "goal"]);
-        assert_eq!(status, 2, "{text}{err}");
-        assert!(text.is_empty(), "{text}");
-        assert!(err.contains(place), "{err}");
-    };
-    repo.write("docs/goals.md", "# Goals\n\n### A goal without a slug\n");
-    repo.stage();
-    refused("docs/goals.md:3 has no usable identifier");
-    std::fs::write(repo.path("docs/goals.md"), b"# Goals \xff\n").expect("invalid UTF-8");
-    refused("docs/goals.md cannot be read");
-    std::fs::remove_file(repo.path("docs/goals.md")).expect("a tracked file");
-    refused("docs/goals.md cannot be read");
-}
-
 /// The entries follow the order in which the README links the documents, which the owner chose, and
 /// not the file names.
 #[test]

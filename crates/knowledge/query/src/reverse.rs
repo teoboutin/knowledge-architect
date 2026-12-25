@@ -8,10 +8,9 @@ use std::collections::HashSet;
 /// What cites one entry.
 #[derive(Debug)]
 pub(crate) struct ReverseLookup<'a> {
-    /// The passages that declare their reliance on the entry. An error if a register of subjects is
-    /// broken or two declarations of a principle or an assumption compete.
-    pub(crate) applications: Result<Vec<Application<'a>>, String>,
-    /// The other citations, or all of them if `applications` is an error.
+    /// The passages that declare their reliance on the entry.
+    pub(crate) applications: Vec<Application<'a>>,
+    /// The other citations.
     pub(crate) references: Vec<Site>,
 }
 
@@ -19,43 +18,38 @@ pub(crate) struct ReverseLookup<'a> {
 pub(crate) struct ReverseIndex<'a> {
     index: Inbound,
     anchors: &'a Anchors,
-    declarations: Result<Foundations<'a>, String>,
+    foundations: Foundations<'a>,
 }
 
 impl<'a> ReverseIndex<'a> {
-    /// A broken register does not fail here. `foundations` and `lookup` report it.
+    /// # Errors
+    ///
+    /// A register of subjects is broken, or two declarations of a principle or an assumption
+    /// compete. Phase 3 of the check finds both.
     pub(crate) fn build(
         model: &crate::Model,
         anchors: &'a Anchors,
         entities: &'a Entities,
-    ) -> Self {
-        Self {
+    ) -> Result<Self, String> {
+        Ok(Self {
             index: Inbound::build(model, anchors),
             anchors,
-            declarations: Foundations::read(anchors, entities),
-        }
+            foundations: Foundations::read(anchors, entities)?,
+        })
     }
 
-    pub(crate) fn foundations(&self) -> Result<&Foundations<'a>, String> {
-        self.declarations.as_ref().map_err(Clone::clone)
+    pub(crate) fn foundations(&self) -> &Foundations<'a> {
+        &self.foundations
     }
 
-    /// Kinds that no argument can rely on, such as issues, get no error from a broken register.
     pub(crate) fn lookup(&self, target: &EntryKey) -> ReverseLookup<'a> {
         let (kind, anchor, id) = target;
         let mut sites = cited_at(&self.index, self.anchors, kind, anchor, id);
-        let applications = if self.anchors.registers().permits_reliance_on(kind) {
-            self.foundations()
-                .map(|readings| readings.applications(target))
-        } else {
-            Ok(Vec::new())
-        };
+        let applications = self.foundations.applications(target);
         // Take out only the declaring line. The same subject may also cite the entry in a
         // comparison.
-        if let Ok(uses) = &applications {
-            let declared: HashSet<_> = uses.iter().map(|usage| &usage.claim.site).collect();
-            sites.retain(|site| !declared.contains(site));
-        }
+        let declared: HashSet<_> = applications.iter().map(|u| &u.claim.site).collect();
+        sites.retain(|site| !declared.contains(site));
         ReverseLookup {
             applications,
             references: sites,
@@ -64,25 +58,22 @@ impl<'a> ReverseIndex<'a> {
 }
 
 pub(crate) fn render(incoming: &ReverseLookup<'_>) -> String {
-    let sites = &incoming.references;
-    match &incoming.applications {
-        Err(reason) => format!(
-            "Cannot distinguish declared applications. {reason}\n\n{}",
-            inbound_text(sites)
-        ),
-        Ok(uses) if uses.is_empty() => inbound_text(sites),
-        Ok(uses) => {
-            let mut out = String::new();
-            append_applications(&mut out, uses, true);
-            if !sites.is_empty() {
-                out.push_str("\nOther references");
-                for site in sites {
-                    out.push_str(&format!("\n  {site}"));
-                }
-            }
-            out.trim().to_owned()
+    let ReverseLookup {
+        applications,
+        references,
+    } = incoming;
+    if applications.is_empty() {
+        return inbound_text(references);
+    }
+    let mut out = String::new();
+    append_applications(&mut out, applications, true);
+    if !references.is_empty() {
+        out.push_str("\nOther references");
+        for site in references {
+            out.push_str(&format!("\n  {site}"));
         }
     }
+    out.trim().to_owned()
 }
 
 /// The answer when no passage declares its reliance.
@@ -167,16 +158,15 @@ Compare `design@sample@backup-duration`.
         ]);
         let anchors = Anchors::of(&manifest, model.listing());
         let entities = Entities::build(&model, &anchors);
-        let index = ReverseIndex::build(&model, &anchors, &entities);
+        let index = ReverseIndex::build(&model, &anchors, &entities).unwrap();
         let key = |kind, id: &str| (Kind::new(kind), "sample".to_owned(), id.to_owned());
         let target = key("design", "backup-duration");
         let answer = index.lookup(&target);
         assert!(index
             .lookup(&key("design", "backup-recovery"))
             .applications
-            .unwrap()
             .is_empty());
-        let uses = answer.applications.unwrap();
+        let uses = answer.applications;
         let [usage] = uses.as_slice() else {
             panic!("{uses:?}")
         };
@@ -193,21 +183,6 @@ Compare `design@sample@backup-duration`.
         assert_eq!(host.title, "Recovery");
         assert_eq!(answer.references.len(), 1);
         assert_eq!(answer.references[0].line, 7);
-    }
-
-    #[test]
-    fn failed_classification_keeps_the_manual_route_visible() {
-        let answer = ReverseLookup {
-            applications: Err("Incomplete map".into()),
-            references: vec![Site {
-                file: "storage.md".into(),
-                line: 7,
-            }],
-        };
-        let text = render(&answer);
-        assert!(text.contains("Incomplete map"));
-        assert!(text.contains("storage.md:7"));
-        assert!(!text.contains("referenced by nothing"));
     }
 
     /// The parent can reach a file of a nested component by a longer path. A citation of that path
