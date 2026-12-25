@@ -171,9 +171,9 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     ))
 }
 
-/// Refuses a destination where a write would change another file: a link on the way to it, or a
-/// file with a second name. Another process can still swap a file afterwards, so nobody else may
-/// use the checkout while we write.
+/// Refuses a link on the way to the destination, because the write would land elsewhere, and a file
+/// with a second name, because replacing it would separate the two. Another process can still swap a
+/// file afterwards, so nobody else may use the checkout while we write.
 ///
 /// On Windows, `0x400` is `FILE_ATTRIBUTE_REPARSE_POINT`, which symbolic links and junctions carry.
 fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
@@ -223,13 +223,20 @@ fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
     Ok(())
 }
 
-// Replaces a page in one step, so a write that fails leaves the old page whole. The temporary file
-// sits beside the page because a rename works only within one file system.
-fn replace_page(path: &Path, text: &str) -> std::io::Result<()> {
+// Replaces a file in one step, so a write that fails leaves the old one whole. A file cut short can
+// lose its first line, and the next run would take it for handwritten and refuse to replace it. The
+// temporary file sits beside the other because a rename works only within one file system.
+fn replace(path: &Path, text: &str) -> std::io::Result<()> {
     use std::io::Write;
     let temporary = path.with_extension(format!("klarch-{}.tmp", std::process::id()));
     let mut file = std::fs::File::create_new(&temporary)?;
-    let result = file.write_all(text.as_bytes());
+    let result = file
+        .write_all(text.as_bytes())
+        .and_then(|()| match std::fs::metadata(path) {
+            Ok(old) => file.set_permissions(old.permissions()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(e),
+        });
     drop(file);
     let result = result.and_then(|()| std::fs::rename(&temporary, path));
     if result.is_err() {
@@ -251,10 +258,8 @@ fn into_working_tree(root: &Path, paths: &BTreeMap<&Path, &Fix>, listed: &Listed
                 if let Some(parent) = rel.parent() {
                     std::fs::create_dir_all(root.join(parent))?;
                 }
-                replace_page(&root.join(rel), text)
-            } else {
-                std::fs::write(root.join(rel), text)
             }
+            replace(&root.join(rel), text)
         };
         if let Err(e) = publish() {
             applied.failure = Some(format!("{}: {e}", slashed(rel)));

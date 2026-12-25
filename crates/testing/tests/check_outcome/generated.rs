@@ -1197,8 +1197,8 @@ fn each_home_of_a_subject_register_lists_its_own_subjects() {
 }
 
 /// Keeps a directory read-only while it lives, so that no generated file can be written there. A
-/// read-only file alone would not do, because the handbook's writer replaces files instead of
-/// writing into them. Dropping it restores the permissions, or the sandbox could not be removed.
+/// read-only file alone would not do, because the run replaces files instead of writing into them.
+/// Dropping it restores the permissions, or the sandbox could not be removed.
 #[cfg(unix)]
 struct ReadOnlyDir(PathBuf);
 
@@ -1249,8 +1249,6 @@ fn make_stale(sandbox: &Sandbox, rel: &Path) {
 fn index_lists_no_file_after_the_one_it_failed_to_write() {
     let sandbox = handbook_project("index-stops-at-a-failure");
     let all = runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
-    // Not one of the reading copies before it. They are written in place, which a read-only
-    // directory does not stop.
     let failing = all
         .files
         .iter()
@@ -1266,6 +1264,65 @@ fn index_lists_no_file_after_the_one_it_failed_to_write() {
     assert!(outcome.failure.is_some(), "{outcome:?}");
     // In `all` every file was current, so the files before the page are listed as they were.
     assert_eq!(outcome.files, all.files[..failing]);
+}
+
+/// A full disk must not cut a generated file short. Without its first line, the next run would take
+/// a reading copy for handwritten and refuse to replace it. A limit on the size of files stands in
+/// for the full disk, since the file can then be opened and only the write fails.
+#[cfg(unix)]
+#[test]
+fn a_write_that_fails_leaves_the_old_file_and_the_next_fix_succeeds() {
+    let sandbox = handbook_project("fix-full-disk");
+    let copy = Path::new("docs/principles.md");
+    make_stale(&sandbox, copy);
+    sandbox.stage();
+    let old = std::fs::read(sandbox.dir.join(copy)).expect("the reading copy");
+    let names = || {
+        let mut names: Vec<_> = std::fs::read_dir(sandbox.path("docs"))
+            .expect("docs/")
+            .map(|entry| entry.expect("an entry").file_name())
+            .collect();
+        names.sort();
+        names
+    };
+    let before = names();
+
+    // Without the trap, the signal kills the process before the write can return its error.
+    let out = std::process::Command::new("sh")
+        .args(["-c", "trap '' XFSZ; ulimit -f 0; exec \"$@\"", "sh"])
+        .arg(crate::support::klarch())
+        .args(["check", "--fix"])
+        .current_dir(&sandbox.dir)
+        .output()
+        .expect("the limited run");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(2), "{err}");
+    assert!(err.contains("docs/principles.md"), "{err}");
+    assert_eq!(
+        std::fs::read(sandbox.dir.join(copy)).expect("the copy"),
+        old
+    );
+    assert_eq!(names(), before, "a temporary file was left");
+
+    let outcome = judged(&sandbox.dir, CheckMode::Fix);
+    assert_eq!(outcome.fixed, [FixedFile::Regenerated(copy.to_path_buf())]);
+}
+
+/// The new file replaces the old one, so its permissions have to be copied. Git would otherwise show
+/// an executable file as changed after each `generate`.
+#[cfg(unix)]
+#[test]
+fn a_rewritten_file_keeps_its_permissions() {
+    use std::os::unix::fs::PermissionsExt;
+    let sandbox = handbook_project("fix-permissions");
+    let copy = Path::new("docs/principles.md");
+    make_stale(&sandbox, copy);
+    let path = sandbox.dir.join(copy);
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).expect("executable");
+    let outcome = judged(&sandbox.dir, CheckMode::Fix);
+    assert_eq!(outcome.fixed, [FixedFile::Regenerated(copy.to_path_buf())]);
+    let mode = std::fs::metadata(&path).expect("the copy").permissions();
+    assert_eq!(mode.mode() & 0o777, 0o755);
 }
 
 /// The first file is written and the second fails. The exit code has to be 1, because 2 would

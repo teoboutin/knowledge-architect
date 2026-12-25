@@ -351,12 +351,15 @@ have it replaced, so choosing that path is the extension's responsibility.
 
 ### A path can reach another file
 
-A symbolic link in any parent directory leads the write elsewhere. A second
-hard link means that writing the file in place changes it under its other
-name too. `init` once changed a file outside its project this way.
-Refuse both. The inspection happens before the writes, so another process
-that swaps a file in between can defeat it. Run these commands with the
-checkout to yourself.
+A symbolic link in any parent directory leads the write elsewhere. With a second
+hard link, a write into the file changes it under its other name too, and
+`init` once changed a file outside its project this way. We now replace
+files, which would leave the old text under the other name instead.
+Refuse both kinds of link. `init` and `setup --handbook` accept that
+outcome for a hard link. We kept the refusal here without weighing it again.
+
+The inspection happens before the writes, so another process that swaps a
+file in between can defeat it. Run these commands with the checkout to yourself.
 
 ## What does the report after a fix prove? `subject:fixes-after-a-full-check`
 
@@ -402,12 +405,20 @@ and 2 otherwise. Retiring a page counts as a change. If the check
 after a repair cannot run, the files already repaired still matter.
 Look for the list of completed changes before the diagnostic.
 
-A first write can truncate a file before failing. The list records
-only completed changes, so even exit 2 with an empty list leaves the
-failed destination in doubt. See `issue@check@partial-output`.
-
 A failure to write standard output can itself produce exit 2, even
 after all the changes succeeded. Inspect the destination before retrying.
 See `design@cli@exit-code-ladder`.
 
 - `relies-on` `design@cli@exit-code-ladder`
+
+### A failed write leaves the old file whole
+
+A write into the file itself empties it first. When we made that write fail
+in a trial, docs/principles.md stayed empty, with no change listed. The next
+`check --fix` found no first line that marks it as generated, took it for
+handwritten and refused. We know of nobody who met this.
+
+So we write each generated file under a temporary name beside it, give it the
+permissions of the old one and rename it. An executable file stays executable.
+If the process is killed in between, a file named `*.klarch-<number>.tmp` can stay
+behind, and may be deleted.
