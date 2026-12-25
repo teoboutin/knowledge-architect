@@ -228,7 +228,7 @@ gives no route for it.
 Two checkouts that share a target directory can run each other's programs, as
 `grounding@knowledge-architect@shared-target-directory` shows. That misled us with the checker. We know of no one it happened to with a
 program of their own, so `init` ties `xtask` alone and .cargo/config.toml says how to tie the rest. Until 17 December 2026
-our setup text asked every project to do that for each library. We told the owner of the present choice and have no answer yet.
+our setup text asked every project to do that for each library.
 
 ### It refuses to join an existing workspace
 
