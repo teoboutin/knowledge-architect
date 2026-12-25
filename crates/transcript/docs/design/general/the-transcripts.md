@@ -79,7 +79,7 @@ that Claude Code deletes old ones.
 In `--containing`, `--from` and `--to` a space also matches a non-breaking space. A message of the owner once held one and was not found. `search` takes a regular
 expression, where a space is only a space. Write `\s` there to match both.
 
-On Windows the command can refuse, because it does not find the directory of the sessions. See `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`.
+On Windows the command can refuse, or answer from Codex alone, because it does not find the directory of Claude Code's sessions. See `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`.
 
 ### A search can stay in one session
 

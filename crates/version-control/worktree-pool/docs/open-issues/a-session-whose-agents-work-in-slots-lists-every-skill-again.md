@@ -1,65 +1,31 @@
 ---
 kind: observation
 ---
-# Does a session rediscover project-owned skills inside pool worktrees?
+# Agents that work in slots make their session list every project skill again
 
-After the agents of a session worked in slots of the pool, Claude Code listed
-every skill of the project again in that session, once for each slot. Each
-copy stays in context for every later turn. The act that brings a listing to
-an agent is now known. How it reaches the main session is not.
+A slot is a checkout, so it holds its own copy of the project's skills. When an agent reads a file there, Claude Code
+lists that copy to the agent, per `grounding@harnesses@second-agents-file`. It also lists it to the session that launched the agent and to
+other agents of that session. We do not know how the listing gets there.
 
-This repository no longer ships skills, so the cost falls on projects that
-have their own.
+This repository no longer ships skills, so the cost falls on projects that have their own.
 
-## What brings it
+## What we saw
 
-All six listings found in local transcripts, under 2.1.337 and 2.1.346, followed
-a Read of a file in a checkout that holds .claude/skills/. The documentation
-describes this for subdirectories. See
-`grounding@harnesses@second-agents-file`. The six records are in the agents'
-transcripts.
+The transcripts of 14 main sessions, from 5 to 14 December 2026, hold 51 such listings, one of them in another project. Claude Code
+was at 2.1.337 and 2.1.346, on Linux, and the pool lay below .git/klarch/. We have tried neither a later version nor today's place.
 
-## Context
+- A listing took 16,000 characters for the 16 skills of one slot. It stopped growing near 30,000, whether it named 32 skills or 187. It stays in the
+  context for the turns that follow.
+- After a compaction, the session got one listing that named up to eight slots at once. That accounts for 25 of the 51. The others added slots.
+- Agents pay too. 150 agents of these projects started with the copies in their context, before their first tool call.
+- None of the sessions had opened a file of the listed slot with its own Read, Edit or Write tool. One of them had also never changed its
+  directory to a slot. So keeping the main session out of the slots does not prevent it.
+- In one trial the session had entered a slot itself. The copies were still offered after the slot was removed.
 
-Instances seen:
+A copy also offers the session a skill from a checkout that the next take resets.
 
-- This repository, the session of 2026-12-05 that ran the review before the merge of the branch
-  that added the pool: reviewers dispatched into slots 1, 7 and 10 worked there, and the harness's
-  listing of skills then held every project skill three more times, scoped to
-  `.git/klarch/worktrees/1/`, `.git/klarch/worktrees/7/` and `.git/klarch/worktrees/10/`. The
-  session ran every command from the main checkout and never ran `cd` into a slot; it read the
-  reviewers' reports from their scratch directories, which lie outside every slot.
-- This repository, the session that wrote the pool's spec: once that session's own shell entered a
-  probe slot, the listing offered a copy of every skill scoped to the slot, and still offered them
-  once the slot was removed.
-- This repository, the session of 2026-12-06 that edited the code-split scout, on a tree at
-  `v0.11.0-390-g65a3caa8`: after seven reviewers dispatched into slots worked there, the harness
-  listed every project skill again, scoped to a slot's directory, as W3 of
-  2026-12-06-knowledge-architect-scout-units-klarch-workflow reports. That file states no
-  reproduction and does not say whether the session's own shell entered a slot.
+## Leads
 
-Conditions: Claude Code, on Linux, a session whose subagents ran their commands in a slot, the
-slot holding its own copy of the project's skills, of file “skills/”, since it is a
-checkout of the project.
-The harness version of the 2026-12-05 session was not recorded.
-
-Ruled out: the dispatching session's working directory, which never left the main checkout in the
-2026-12-05 session, so the rule of decision “dispatcher-never-enters-a-slot” does not
-prevent the listing.
-
-Not established: how a listing given to an agent reaches the session that
-launched it, and whether current versions still do this.
-
-## Why it matters
-
-Each copy of the listing is a description of every project skill, carried in every later turn of
-the dispatching session: the review before the merge of 2026-12-05 gathered thirteen reports, each
-from an agent of its own, so one review can add a copy per agent that holds a slot, a cost to the
-context of a session that carries its own work, per primer “dispatching-work”. A listing scoped to a slot also offers a session a skill read from a detached checkout, which the
-next take resets.
-
-## Possible resolution
-
-Take a slot in a project with skills, have one agent read a file there, and
-compare the main session's list before and after. If the copies still
-arrive, record them as a cost of the pool and report it upstream.
+With a current version, take a slot in a project with skills, have one agent read a file there, and compare the session's list before and after.
+Look also at the start of an agent launched afterwards, and at the session after a compaction. If the copies still arrive,
+record them as a cost of the pool and report it upstream.
