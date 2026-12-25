@@ -21,6 +21,7 @@ instruction has to say exactly what to compare, or someone else has to look.
 | Contradicting a recorded design without saying so | An alternative that was set aside comes back as a new idea. | Start from the designs of the area and ask of each whether the work still agrees. |
 | Stretching an argument to a new case | One more sentence in an existing design, which its reasons do not support. | Reread the argument with only the new case in mind. |
 | Losing conditions in a rewrite | The shorter text reads better and has lost a limit. | Put both versions side by side. |
+| Making much of a detail | A remark in passing hides what matters more, or becomes the reason for a design. "37 tests added, 258 in all" goes into a document, and later agents keep it up to date because somebody found it worth recording. | Ask [what a reader will learn from it](handbook:methods/record.md#what-will-a-reader-learn-from-this-statement), before you write it and before you update it. Often the answer is what the number means, or nothing. Give a remark the reach its author gave it. |
 | Keeping the old form for nobody | An alias, a near copy of a function, a reader for an old format or a fallback, and no one who still needs it. | Ask who would still use it, or which promise covers it. Compare with the last release and not with the last commit. |
 | Applying a rule where it was never meant to go | Work done only because a rule asks for it. | Say what the rule is for and what is enough. |
 

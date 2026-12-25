@@ -97,7 +97,8 @@ useful to future readers", and such records are "usually worth preserving".
 We draw two consequences, which nobody has tested. That confidence rests
 on the teaching, so it reaches less far for records written up to 0.12, whose
 rules could produce arguments nobody had. If bloat returns, look first at what
-the methods teach before limiting what may be written.
+the methods teach before limiting what may be written. The owner has since described how it feeds itself. A
+recorded detail looks important because somebody recorded it. See `habit@agents@magnifies-the-incidental`.
 
 ### Correcting a stale statement can keep one that teaches nothing
 

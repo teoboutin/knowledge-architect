@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Agents still record what you mention in passing when it can help with a later question. They do not turn it into a general rule, and leave out
+  what teaches nothing. The page on what agents tend to do has this habit too, making much of an unimportant detail.
+
 ## 0.14.0
 
 - Migration, patch: three headings of the handbook page methods/review.md are gone. For "When could an independent reading change

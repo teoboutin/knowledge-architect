@@ -60,6 +60,42 @@ them seems to call for one more rule. `design@knowledge@agents-stretch-rigid-rul
 
 Teaching what a step is for and when it stops helping. For a rule that has to stay, saying what is enough.
 
+## An unimportant detail is recorded and becomes important `subject:magnifies-the-incidental`
+
+### Seen. The owner reports it, and nobody counted
+
+The owner says something in passing, gives a small instruction, or the agent notices a small fact while it works. The agent gives it the
+same weight as everything else. Several things can follow, often together.
+
+- It hides the facts and decisions that matter more.
+- It becomes the reason for a choice. The agent builds an argument on it that nobody had, as in `habit@agents@invents-a-ground`.
+- It is generalised. A remark that holds for one case is recorded as a rule for all of them.
+- It is written down although nobody will need it. A reader then assumes that it matters, since somebody took the trouble to record it. They
+  weigh it, cite it and keep it up to date, and record more of the same kind.
+
+The last one feeds itself, so the record grows and gets harder to use with every session. The owner's example is an agent that proudly reports 37 new tests and
+writes in a document that the project now has 258. The number is soon wrong. Later agents spend effort on updating it, and
+conclude that a ledger of the test count is good practice here.
+
+Two other habits make it worse. `habit@agents@overweights-the-owner` turns the owner's remark into a decision, and
+`habit@agents@updates-a-useless-statement` keeps the detail alive.
+
+### Recording a remark in passing is not the fault
+
+A remark can let a later agent decide without asking, and the owner wants those recorded. See
+`design@methodology@autonomy-builds-on-recorded-answers`. In their words of 25 December 2026, recording them "when they would help future agents work autonomously is good, but
+generalising them is bad". So an instruction against this habit must not tell agents to ignore what is said in passing. One that asks them to look
+back at such remarks has to say that a remark keeps the reach it was given, and that many teach nothing.
+
+### What helps
+
+- Asking what a reader would learn from it, as for any statement, per `design@knowledge@preserving-understanding`. That no later
+  decision comes to mind is a hint and no proof, per `design@methodology@recognise-valuable-knowledge`.
+- Writing what the number means and leaving the number out. "The whole suite takes minutes" lasts longer than a count.
+- Asking the same before updating it. An update confirms to the next reader that the detail belongs there.
+- Recording a remark with the reach it was given, and asking the owner how far it goes when a choice would rest on more. What they were
+  talking about at the time need not limit it. "Laboratories often work without a network" can come up over a file format and hold everywhere.
+
 ## An outdated statement is updated though nobody needs it `subject:updates-a-useless-statement`
 
 ### Seen. The owner reports it as a tendency, and nobody counted

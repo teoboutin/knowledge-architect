@@ -562,8 +562,9 @@ considers a feature that needs one. It can decide alone only if that sentence
 left the conversation.
 
 Look back at what the owner said, including remarks made in passing. Ask which
-of them would settle a question that has not come up yet. Then keep each where an
-agent will look before making that kind of choice.
+of them would help with a question that has not come up yet. Keep each of those where an
+agent will look before making that kind of choice. Leave out what would teach a reader
+nothing, since a recorded remark looks important to whoever reads it later.
 
 | What the owner told you | Example | Where it helps |
 | --- | --- | --- |
@@ -574,8 +575,11 @@ agent will look before making that kind of choice.
 | What happens in the world outside | "The instrument was recalibrated in May." | Grounding, with who said it and when |
 | What to do in this one case | "Keep the old name here." | The design of that case |
 
-- Keep the question with the answer, and any condition the owner attached. An
-  answer about one export says little about the others.
+%% See `habit@agents@magnifies-the-incidental`. Keep both halves. Remarks in passing are worth recording, and generalising them is the fault.
+- Keep the question with the answer, and any condition the owner attached. Give it
+  the reach the owner gave it. "Laboratories often work without a network" holds beyond the file format
+  you were discussing. An answer about one export says little
+  about the others.
 - Quote the owner where the exact words matter. If they gave no reason, do
   not supply one.
 - If you cannot tell how far an answer reaches, ask while the owner is there.
