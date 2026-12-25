@@ -219,9 +219,13 @@ documents, first try caching inside the extension.
 - It cannot introduce a new kind of citation. The set of kinds is fixed so that
   every tool interprets the same text alike. A project that needs its own
   citable entries can declare a register.
-- It reads its manifest table as a value of the `toml` crate and must use a
-  compatible version of that crate. Whether we want that coupling is open in
-  `issue@check@manifest-table-exposes-the-toml-crate`.
+- It reads its manifest table as a value of the `toml` crate and must use the
+  same major version of that crate as we do. If we move to another one, count
+  it as a breaking change under `design@knowledge-architect@versioning-policy`.
+  thaum's extension converts the value into a type of its own with `try_into`,
+  so any other signature would break it. Re-exporting the crate would save an
+  author from matching the version, which has troubled nobody so far. A change
+  in the crate's interface would still reach them.
 - It gives one fixed text for each file it generates. The checker puts the command in front, since a stale
   file in the index needs a different one from a file on disk.
 
