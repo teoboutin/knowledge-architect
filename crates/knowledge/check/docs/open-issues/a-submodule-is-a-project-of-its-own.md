@@ -3,47 +3,22 @@ kind: opportunity
 ---
 # A submodule is a project of its own, or nothing, and the tool has no model for either
 
-The walk reads nothing under a submodule's gitlink entry and names it as a phase-2 finding, and
-an `exclude` row is the declared silence. Behind the finding is a question the tool has not
-decided: what a submodule is to a project this tool checks. Two answers are defensible, and this
-entry parks both until a project needs a submodule that uses the tool itself.
+A submodule is a checkout of another repository at a path of this one. Git records it as one entry that names a commit, and never lists
+what is below. The walk therefore reads nothing there and reports the entry, since the documents in it would otherwise seem to have
+been checked. An `exclude` row silences the finding.
 
-## Context
+Behind the finding is a question we have not decided. What is a submodule to the project that holds it? No project we know of has one that uses this
+tool, and we plan none. Two answers are defensible.
 
-A submodule is a checkout of another repository at a path of this one, recorded in the tree as
-one gitlink entry naming a commit. `git ls-files` lists the entry and never descends, so the
-walk reads nothing under it, and both readers name the entry by its mode. No project this tool
-checks holds one, and this repository plans none.
-
-Two readings of what a submodule is, either of which would give the tool a rule:
-
-- **A submodule holding a `knowledge-architect.toml` is a project of its own.** Its manifest
-  names its components and its registers, and its documents are conformant to it, not to the
-  enclosing project's manifest. The enclosing project's walk stops at the gitlink, as it does
-  today, and a finding names it as another project. What that leaves open is a reference from
-  one project into the other's entities, which the reference grammar cannot spell: an anchor
-  is a name declared in one manifest. A relation between the two manifests would have to say
-  how the outer project names the inner one — as an anchor of a new kind, or by mounting the
-  inner project's anchors under a prefix — and how the inner project's path references are
-  asserted from the outer tree.
-- **A submodule holding no `knowledge-architect.toml` is not documentation.** It is vendored code, and
-  the tool ignores it the way it ignores an excluded path, which is what an `exclude` row
-  naming it does today.
-
-The suspected mechanism, in one sentence: the tool models one manifest per walk, and a
-submodule is a second manifest inside the first's tree.
-
-## Why it matters
-
-A project vendored as a submodule is conformant by vacuum until its gitlink is excluded, and the
-finding is what says so. The cost of deciding early is a design discussion and a modelling
-change nobody needs yet; the cost of deciding late is nil while no checked project needs a
-submodule that uses the tool.
+- **With a `knowledge-architect.toml`, it is a project of its own.** Its documents follow its own manifest. The outer walk
+  stops at the entry as it does today, and the finding names it as another project. That leaves open how one project cites the other, since an
+  anchor is a name declared in one manifest. The inner project could be an anchor of a new kind, or its anchors could be
+  mounted under a prefix. We would also have to say how its paths are checked from outside.
+- **Without one, it is code from elsewhere and no documentation.** The tool ignores it as it ignores an excluded path, which is what an
+  `exclude` row does today.
 
 ## When to revisit
 
-A project needs a submodule that is itself checked by this tool: a project of the owner's, or a
-request from a user of the tool. Whoever adds that submodule has to decide how its documents are
-checked, so the two readings above are part of that work, and the discussion starts from them.
-A submodule that does not use the tool does not trigger this entry: an `exclude` row naming its
-gitlink is the declared silence, and the phase-2 finding asks for it.
+A project needs a submodule that is itself checked by this tool. Whoever adds it has to decide how its documents are checked, so the
+two answers are part of that work. Until then an early decision costs a design discussion and a change of the model that nobody needs, and
+waiting costs nothing. A submodule that does not use the tool is no reason to come back. Its `exclude` row is enough.

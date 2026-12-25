@@ -3,40 +3,26 @@ kind: opportunity
 ---
 # The citation regime could be offered by `check` over any pinned text
 
-thaum verifies every quote of a Comprehensive Rule against a pinned copy of the rules, and that
-machinery is placed in thaum's own extension, not in `check`, by
-`design@check@extensions-compiled-into-the-binary`. Its mechanism is not specific to the rules:
-a marker, an identifier form, a number grammar, a pinned text parsed into numbered entries, and
-the scope and distance a quote must sit within. A project that cites a specification, a standard
-or a law verbatim could use it. No project using `check` needs it yet.
+Thaum verifies every quote of a Comprehensive Rule against a pinned copy of the rules, in an extension of its own, per
+`design@check@extensions-compiled-into-the-binary`. A project that cites a specification, a standard or
+a law verbatim could use the same. Today it would have to copy the code out of Thaum, and two copies drift. We know of no such project yet.
 
-## Context
+Most of the mechanism has nothing to do with that game.
 
-The mechanism has two parts that separate cleanly:
+- **Generic:** the marker that introduces a claim about an entry of a text (`CR:` in Thaum), the identifier form a name carries (`cr_`), the
+  grammar of an entry number, the verification of a quote against the pinned text with elision marked, the whole-body rule for a name, and the rules
+  for the scope and distance within which a quote must stand.
+- **Specific to Thaum:** the parser of `MagicCompRules.txt` and its table-of-contents offset, the watch for new releases on Wizards' page, the archive of
+  past releases with its manifest, and the check of the changelog.
 
-- **Generic:** the marker that introduces a claim about an entry of a text (`CR:` in thaum), the
-  identifier form a name carries (`cr_` in thaum), the grammar of an entry number, verification of
-  a quote against the pinned text with elision marked, the whole-body rule for a name, and the
-  scope and distance rules.
-- **Specific to thaum:** the parser of `MagicCompRules.txt` and its table-of-contents offset, the
-  release watch reading Wizards' page, the archive of past releases and its manifest, and the
-  changelog check.
+## Two shapes
 
-Offering the generic part from `check` would mean a corpus trait the extension implements, with
-the marker, the identifier prefix and the number grammar declared rather than compiled in.
+- An extension implements a corpus trait, with the marker, the identifier prefix and the number grammar declared and not compiled in.
+- The manifest declares that a citation of certain places or registers always needs a verbatim quote. The text itself could be a custom register that the project
+  generates. The owner suggested this in December 2026 and thinks it "very doable". They see Thaum's quotes as the only reason why extensions exist today, and
+  would rather retire extensions one day, see `issue@knowledge-architect@distribution-without-rust-extensions`.
 
-## Why it matters
+The second shape might also serve quotations of a project's own record, see
+`issue@check@a-quotation-beside-a-reference-is-not-checked-against-its-entry`.
 
-`goal@accessible-adoption` serves every target project. A
-project that needs a verbatim-citation check and finds one only inside thaum's extension has to copy
-it, and two copies drift.
-
-It strains no recorded decision. `design@check@extensions-compiled-into-the-binary`
-already lets an extension carry the whole regime, which is where thaum's design places it.
-
-## When to revisit
-
-A project using `check` needs to verify verbatim quotes of a pinned external text. The session
-that designs that project's checks is already deciding how such quotes are verified, so the
-question of taking the mechanism from `check` rather than writing it again is part of its own
-work.
+Come back to this with a second project that needs verbatim quotes, or with the work on extensions.

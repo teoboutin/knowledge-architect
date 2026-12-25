@@ -3,48 +3,27 @@ kind: question
 ---
 # A changelog crate whose changelog no citation-free glob matches may hold a reference, and the assembled changelog copies it
 
-The changelog checks read the changelog of every changelog crate, while the citation-free level
-`all` reaches a file only through a glob of `[walk.citation-free]`. Nothing ties the two sets
-together. In this repository the glob matches the CHANGELOG.md of each directory of crates/, so a changelog crate whose
-directory is outside crates/ would hold a reference, resolving, with no finding, and the assembled
-root CHANGELOG.md would copy it. Should the checker read every changelog crate's changelog at the
-level `all`, or report one that no glob of that level matches?
+A changelog holds no citation, since nobody who reads it on crates.io can follow one. That is
+`design@knowledge-architect@changelog-section-fixed-at-release`, and a glob of the level `all` in `[walk.citation-free]` enforces it.
+The changelog checks read the changelog of every changelog crate, and nothing ties that set to the glob. In a crate
+that the glob misses, a citation resolves, `check` reports nothing, and the assembled CHANGELOG.md at the root copies it.
 
-## Context
+Every project that declares `[changelog]` depends on having written a matching glob. Ours covers crates/. The only component outside is
+xtask, which `design@knowledge-architect@one-program-for-the-tools` keeps unpublished, so nothing is wrong here today.
 
-- The row in knowledge-architect.toml: `all = ["crates/**/CRATES-IO.md", "crates/**/CHANGELOG.md"]`
-  under `[walk.citation-free]`. It follows the directory layout. The changelog crates follow
-  `[changelog]`: here every Component whose `Cargo.toml` Cargo would publish, per
-  `design@model@changelog-crates-are-listed-or-published`.
-- Reproduced by the adversarial reviewer of the review before the merge of slice 5 of the
-  per-crate changelogs, and again in the repairer's worktree, on the slice's tip:
-  1. remove the line `publish = false` from tools/xtask/Cargo.toml;
-  2. write tools/xtask/CHANGELOG.md with the preamble of crates/mutate/CHANGELOG.md, the package
-     name replaced by `xtask`, then `## Next release` and one entry whose text holds a backticked
-     reference to an existing design entry of `check`;
-  3. run `cargo klarch index`, then `cargo klarch check`.
+## Reproduce it here
 
-  `check` exits 0, `PASSED: no findings`, and the regenerated root CHANGELOG.md holds a section
-  `#### xtask` with the reference in it.
-- Today the state needs a second decision to change: the only Component outside crates/ is
-  xtask, and `design@knowledge-architect@one-program-for-the-tools` keeps it unpublished.
-- The same gap holds in any project that declares `[changelog]`: a changelog crate's file is
-  citation-free only where the project wrote a matching glob.
-- Ruled out: the removed xtask test `every_published_crate_carries_the_root_changelog`, which
-  looked only under crates/, never guarded this.
+1. Remove the line `publish = false` from tools/xtask/Cargo.toml.
+2. Write tools/xtask/CHANGELOG.md with the preamble of crates/mutate/CHANGELOG.md, the package name replaced by `xtask`. Add `## Next release`
+   and an entry such as `- New features, minor: see` followed by a backticked citation of an existing design subject.
+3. Run `cargo klarch generate`, then `cargo klarch check`.
 
-## Why it matters
+On 25 December 2026 `check` passed, and the root CHANGELOG.md had a section `#### xtask` with the citation.
 
-`design@knowledge-architect@changelog-section-fixed-at-release` keeps the changelogs free of
-citations by a glob of the level `all`, since a changelog is read where no reference resolves. That
-holds of this repository's crates by the layout alone. A changelog crate outside the glob ships a
-reference that names nothing to a consumer, and no check reports it.
+## What to decide
 
-## Possible resolution
+- Read every changelog crate's changelog at the level `all`, whatever `[walk.citation-free]` says.
+- Report a changelog crate whose changelog no glob of that level matches.
+- Leave the glob to the project.
 
-A ruling, through design guidance, between three shapes: the checker reads every changelog
-crate's changelog at the level `all` whatever `[walk.citation-free]` says, with a test over a mock
-project whose changelog crate sits outside the glob; a finding of the `changelog` check on a
-changelog crate whose changelog no glob of the level `all` matches; or nothing, the glob being the
-project's to keep, with the reason in the commit that deletes this entry. Each of the first two
-shapes makes the checker stricter, so it is placed on its branch as session guidance says.
+The first two make the checker stricter for projects that pass today.
