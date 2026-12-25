@@ -5,15 +5,15 @@
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! [`transcript`] lists the sessions of a project, shows one or searches them. It prints as it
-//! works instead of returning its result, see
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`. If the
-//! reader of stdout has gone, it ends the process with exit 2.
+//! [`transcript`] lists the sessions of a project, shows one or searches them. It prints nothing and
+//! returns an [`Answer`], per `design@knowledge-architect@a-typed-command-returns-its-outcome`.
+//! [`render`] prints that and gives the exit code. An `Err` means that the command could not run, and
+//! the caller prints the message and exits 2.
 //!
 //! The sessions of Claude Code are read under `CLAUDE_CONFIG_DIR`, or under `.claude` of `HOME`
-//! where that is unset or empty, and those of Codex under `CODEX_HOME` or `~/.codex`.
-//! [`ShowOptions::redact`] says what `show --redact` reads besides. A project in a Git
-//! repository includes every worktree that Git confirms.
+//! where that is unset or empty, and those of Codex under `CODEX_HOME` or `~/.codex`. An
+//! [`Environment`] holds these variables. [`ShowOptions::redact`] says what `show --redact` reads
+//! besides. A project in a Git repository includes every worktree that Git confirms.
 //!
 //! A program that declares these arguments can call [`check_since`] and [`check_pattern`] while it
 //! parses them.
@@ -22,10 +22,14 @@
 //! offers the command, and its library depends on this one, as the example calls it.
 //!
 //! ```no_run
-//! use knowledge_architect_transcript::{transcript, ListOptions, Project, TranscriptVerb};
+//! use knowledge_architect_transcript::{
+//!     render, transcript, Environment, ListOptions, Project, TranscriptVerb,
+//! };
 //!
 //! let project = Project::WorkTree(".".into());
-//! let code = transcript(&project, &TranscriptVerb::List(ListOptions::default()))?;
+//! let list = TranscriptVerb::List(ListOptions::default());
+//! let answer = transcript(&project, &list, &Environment::of_the_process())?;
+//! let code = render::print(answer, render::Form::default());
 //! # let _ = code;
 //! # Ok::<(), String>(())
 //! ```
@@ -39,9 +43,11 @@
 // repository, and nothing changes there.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+mod answer;
 mod command;
+mod environment;
 mod inventory;
-// The maintenance tool compiles `inventory`, `kinds` and `reader` as well, so each dependency and
+// The maintenance tool compiles `environment`, `inventory`, `kinds` and `reader` as well, so each dependency and
 // each `crate::` path that they use has to exist there too. The library declares `kinds` for its
 // tests alone. See `design@knowledge-architect@internals-included-not-exported`.
 #[cfg(test)]
@@ -49,11 +55,14 @@ mod kinds;
 mod output;
 mod reader;
 mod redact;
+pub mod render;
 
+pub use answer::Answer;
 pub use command::{
     check_pattern, check_since, transcript, ListOptions, Project, SearchOptions, ShowFrom,
     ShowOptions, ShowTo, TranscriptVerb, ROLES,
 };
+pub use environment::Environment;
 
 /// The directory this crate was built from.
 ///

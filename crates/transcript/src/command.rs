@@ -1,22 +1,19 @@
 //! The commands `list`, `show` and `search`. `history` reads the files, `query` chooses from them,
-//! and this module prints. `design@transcript@transcript-query-verbs` says what an answer has to
-//! tell.
-//!
-//! The output can change at any time, its JSON included, per
-//! `design@knowledge-architect@printed-output-internal-unless-named`.
+//! and this module makes the answer that `render` prints. `design@transcript@transcript-query-verbs`
+//! says what an answer has to tell.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
 
-use serde_json::{json, Value};
-
-use crate::inventory::{Cut, Inventory};
-use crate::output::outln;
+use crate::answer::{
+    Answer, Conversation, CutCount, Found, Hit, Lines, NoLine, NoSession, Row, Sessions,
+};
+use crate::environment::Environment;
+use crate::inventory::Inventory;
 use crate::reader::claude::{project_files, resolved, transcript_dir, Children, Corpus};
-use crate::reader::{thin, Child, Entry, Label, Session, ToolEvent};
-mod history;
+use crate::reader::{thin, Child, Entry, Label, Session};
 use crate::redact::Redaction;
+mod history;
 use history::{History, Keep};
 
 /// Every role that a line can have, for [`SearchOptions::roles`].
@@ -92,8 +89,6 @@ pub struct ListOptions {
     pub agent_runs: bool,
     /// Read the sessions of every project.
     pub all_projects: bool,
-    /// Print one JSON object per line, the header first. Its form can change in any release.
-    pub json: bool,
 }
 
 /// What `transcript show` shows.
@@ -115,12 +110,8 @@ pub struct ShowOptions {
     /// Leave out what the harness or another agent inserted. Count it by label at the end, with the
     /// tool lines if `tools` is off. A line of unknown author stays.
     pub conversation: bool,
-    /// Print long injected and tool texts whole.
-    pub full: bool,
     /// Look for the session in every project.
     pub all_projects: bool,
-    /// Print one JSON object per line, the header first. Its form can change in any release.
-    pub json: bool,
     /// Replace private data of this machine in all that is printed, refusals and errors included.
     ///
     /// - `<project>` for a path of the project, in its main checkout or a worktree that Git
@@ -194,24 +185,15 @@ pub struct SearchOptions {
     /// Search this session or agent alone, named as in [`ShowOptions::session`]. Refused with
     /// `branch` and `since`, which choose sessions too.
     pub session: Option<String>,
-    /// Print one JSON object per line, the header first. Its form can change in any release.
-    pub json: bool,
 }
 
-/// Without `--full`, an injected or tool text with more lines than this prints its first
-/// [`HEAD_LINES`]. Nobody measured which numbers suit a reader.
-const CUT_ABOVE: usize = 40;
-const HEAD_LINES: usize = 5;
-/// How many characters `list` keeps of the owner's first message, and `search` of a line that
-/// matches.
+/// How many characters `list` keeps of the owner's first message.
 const LIST_EXCERPT: usize = 80;
-const SEARCH_EXCERPT: usize = 200;
 
-/// Run one command and print its answer.
+/// Run one command and return its answer, which [`render`](crate::render) prints.
 ///
-/// Exit 1 means that no session or line was printed. Where no single session or line fits
-/// `session`, `from` or `to`, the output says why. If a part of the history cannot be read, the
-/// header names it and the answer comes from the rest.
+/// If a part of the history cannot be read, the answer names it and comes from the rest. A name, a
+/// start or an end that fits nothing, or a name that fits several sessions, is an answer too.
 ///
 /// # Errors
 ///
@@ -224,13 +206,21 @@ const SEARCH_EXCERPT: usize = 200;
 ///   `since` in a search.
 /// - With `redact`, the home directory is not known, or `APPDATA` is not set on Windows.
 /// - With `redact`, `redact.toml` cannot be read or holds anything but a list of non-empty strings
-///   under `terms` and a boolean under `paths-outside-project`. Nothing has been printed then.
-pub fn transcript(project: &Project, verb: &TranscriptVerb) -> Result<ExitCode, String> {
-    match verb {
-        TranscriptVerb::List(a) => list(project, a),
-        TranscriptVerb::Show(a) => show(project, a),
-        TranscriptVerb::Search(a) => search(project, a),
-    }
+///   under `terms` and a boolean under `paths-outside-project`.
+pub fn transcript(
+    project: &Project,
+    verb: &TranscriptVerb,
+    environment: &Environment,
+) -> Result<Answer, String> {
+    let found = match verb {
+        TranscriptVerb::List(a) => Found::Sessions(list(project, a, environment)?),
+        TranscriptVerb::Show(a) => return show(project, a, environment),
+        TranscriptVerb::Search(a) => search(project, a, environment)?,
+    };
+    Ok(Answer {
+        found,
+        redaction: None,
+    })
 }
 
 mod query;
@@ -307,13 +297,23 @@ fn may_be_owner(e: &Entry) -> bool {
     }
 }
 
-fn list(project: &Project, args: &ListOptions) -> Result<ExitCode, String> {
+fn list(
+    project: &Project,
+    args: &ListOptions,
+    environment: &Environment,
+) -> Result<Sessions, String> {
     check_date(&args.since)?;
     if let Some(date) = &args.before {
         check_since(date).map_err(|e| format!("--before: {e}"))?;
     }
     let keep = Keep::Entries(&may_be_owner);
-    let mut corpus = History::read(project.root(), args.all_projects, Children::Count, &keep)?;
+    let mut corpus = History::read(
+        environment,
+        project.root(),
+        args.all_projects,
+        Children::Count,
+        &keep,
+    )?;
     corpus.note_branch_gaps(&args.branch);
     let mut sessions: Vec<&Session> = corpus
         .sessions
@@ -340,118 +340,86 @@ fn list(project: &Project, args: &ListOptions) -> Result<ExitCode, String> {
     if let Some(limit) = args.limit {
         sessions.truncate(limit);
     }
-    name_project(project, args.all_projects, args.json, &mut None);
-    survey_header(&corpus.inventory, FILES_READ, &sessions, args.json);
-    let shown = sessions.len();
+    let mut hints = Vec::new();
     if found == 0 && agent_runs == 0 {
-        let mut hints = Vec::new();
         if args.containing.is_some() {
             hints.push(
                 "--containing reads what the owner typed, with its upper and lower case. An answer \
-                 in a dialog is found by `search --role owner-answer`",
+                 in a dialog is found by `search --role owner-answer`"
+                    .to_string(),
             );
         }
-        hints.extend((!args.all_projects).then_some(OTHER_PROJECTS));
-        let narrowed = narrowed(&args.branch, &args.since);
-        hints.extend(narrowed.iter().map(String::as_str));
-        let before = args.before.as_ref().map(|date| {
+        hints.extend((!args.all_projects).then(|| OTHER_PROJECTS.to_string()));
+        hints.extend(narrowed(&args.branch, &args.since));
+        hints.extend(args.before.as_ref().map(|date| {
             format!("sessions still in use on {date} or later were left out (--before)")
-        });
-        hints.extend(before.as_deref());
-        hints.push(DELETED);
-        nothing_found("no session matches", &hints, args.json, &mut None);
+        }));
+        hints.push(DELETED.to_string());
     }
-    if args.json {
-        outln!(
-            "{}",
-            json!({ "header": "sessions", "shown": shown, "found": found, "agent_runs_left_out": agent_runs })
-        );
-    } else {
-        if agent_runs > 0 {
-            outln!(
-                "# left out: {agent_runs} sessions without a message from the owner; --agent-runs \
-                 shows them"
-            );
-        }
-        if shown < found {
-            outln!(
-                "# the {shown} most recent of {found} sessions; --limit N or --limit all shows \
-                 more, --before DATE older ones, and --containing TEXT finds one by the owner's \
-                 words"
-            );
-        }
-    }
-    for s in &sessions {
-        let owner = s.entries.iter().filter(|e| e.label.owner_typed()).count();
-        let agents = s.subagents.len() + s.counted_subagents;
-        let first = s
-            .entries
-            .iter()
-            .find(|e| e.label.owner_typed())
-            .map(|e| one_line(&without_paste_tags(&e.text), LIST_EXCERPT))
-            .unwrap_or_default();
-        if args.json {
-            let mut row = json!({
-                "session": s.handle,
-                "session_id": s.session_id,
-                "file": s.file,
-                "started": s.first_timestamp,
-                "ended": s.last_timestamp,
-                "branches": s.branches,
-                "owner_lines": owner,
-                "compactions": s.compactions,
-                "subagents": agents,
-                "first_owner_message": first,
-            });
-            if let Some(parent) = &s.forked_from {
-                row["forked_from"] = json!(parent);
-            }
-            if let Some(child) = &s.continued_by {
-                row["continued_by"] = json!(child);
-            }
-            outln!("{}", row);
-        } else {
-            let mut links = String::new();
-            if let Some(parent) = &s.forked_from {
-                links.push_str(&format!("  forked from {parent}"));
-            }
-            if let Some(child) = &s.continued_by {
-                links.push_str(&format!("  continued by {child}"));
-            }
-            outln!(
-                "{}  {}  {}  {}  owner {}  compactions {}  subagents {}{links}  {}",
-                s.handle,
-                clock(&s.first_timestamp, true),
-                clock(&s.last_timestamp, true),
-                s.branches.join(", "),
-                owner,
-                s.compactions,
-                agents,
-                first
-            );
-        }
-    }
-    Ok(if sessions.is_empty() {
-        ExitCode::from(1)
-    } else {
-        ExitCode::SUCCESS
+    Ok(Sessions {
+        project: (!args.all_projects).then(|| project.clone()),
+        cuts: count_cuts(&sessions),
+        hints,
+        found,
+        agent_runs,
+        rows: sessions.into_iter().map(row).collect(),
+        inventory: corpus.inventory,
     })
 }
 
-fn show(project: &Project, args: &ShowOptions) -> Result<ExitCode, String> {
-    // Read this first, so that a refusal follows no output. The project's paths are replaced with
-    // `--all-projects` too.
+fn row(s: &Session) -> Row {
+    let typed = || s.entries.iter().filter(|e| e.label.owner_typed());
+    Row {
+        handle: s.handle.clone(),
+        session_id: s.session_id.clone(),
+        file: s.file.clone(),
+        started: s.first_timestamp.clone(),
+        ended: s.last_timestamp.clone(),
+        branches: s.branches.clone(),
+        owner_lines: typed().count(),
+        compactions: s.compactions,
+        subagents: s.subagents.len() + s.counted_subagents,
+        first_owner_message: typed()
+            .next()
+            .map(|e| one_line(&without_paste_tags(&e.text), LIST_EXCERPT))
+            .unwrap_or_default(),
+        forked_from: s.forked_from.clone(),
+        continued_by: s.continued_by.clone(),
+    }
+}
+
+fn count_cuts(sessions: &[&Session]) -> CutCount {
+    let cut: Vec<usize> = sessions
+        .iter()
+        .map(|s| s.all_cuts().count())
+        .filter(|n| *n > 0)
+        .collect();
+    CutCount {
+        texts: cut.iter().sum(),
+        sessions: cut.len(),
+    }
+}
+
+fn show(
+    project: &Project,
+    args: &ShowOptions,
+    environment: &Environment,
+) -> Result<Answer, String> {
+    // Read this first, so that a refusal can be redacted too. The project's paths are replaced with
+    // `--all-projects` as well.
     let mut redaction = if args.redact {
         let roots = project_roots(project.root())?;
-        Some(Redaction::from_env(&roots)?)
+        Some(Redaction::from_env(&roots, environment)?)
     } else {
         None
     };
-    let result = show_in(project, args, &mut redaction);
-    result.map_err(|message| match redaction.as_mut() {
-        Some(r) => r.text(&message),
-        None => message,
-    })
+    match show_in(project, args, environment) {
+        Ok(found) => Ok(Answer { found, redaction }),
+        Err(message) => Err(match redaction.as_mut() {
+            Some(r) => r.text(&message),
+            None => message,
+        }),
+    }
 }
 
 /// One session or one of its agents, found by name.
@@ -459,18 +427,17 @@ struct Opened {
     /// With an agent, its handle and its entries are the agent's.
     session: Session,
     inventory: Inventory,
-    title: String,
-    agent: bool,
+    /// The agent without its entries, if the name was that of one.
+    agent: Option<Child>,
 }
 
-/// Find what `name` means, a session or `SESSION/AGENT`. `None` where it means nothing or several,
-/// once the reason is printed.
+/// Find what `name` means, a session or `SESSION/AGENT`.
 fn open(
     project: &Project,
     named: &str,
-    (all_projects, subagents, json): (bool, bool, bool),
-    r: &mut Option<Redaction>,
-) -> Result<Option<Opened>, String> {
+    (all_projects, subagents): (bool, bool),
+    environment: &Environment,
+) -> Result<Result<Opened, NoSession>, String> {
     let (name, agent) = match named.split_once('/') {
         Some((name, agent)) if !name.is_empty() => (name, Some(agent)),
         _ => (named, None),
@@ -486,201 +453,160 @@ fn open(
         None if subagents => Children::All,
         None => Children::Skip,
     };
-    let refuse = |inventory: &Inventory, message: String, r: &mut Option<Redaction>| {
-        name_project(project, all_projects, json, r);
-        header(inventory, FILES_READ, json, r);
-        if json {
-            emit_value(r, json!({ "result": "no-session", "message": message }));
-        } else {
-            emit(r, &message);
-        }
-        counts(r, json);
-        Ok(None)
+    let none = |inventory: Inventory, message: String| {
+        Ok(Err(NoSession {
+            project: (!all_projects).then(|| project.clone()),
+            inventory,
+            message,
+        }))
     };
-    let (index, chosen) = History::find(project.root(), all_projects, children, name)?;
+    let (index, chosen) = History::find(environment, project.root(), all_projects, children, name)?;
     let chosen = match chosen {
         Ok(s) => s,
-        Err(message) => return refuse(&index.inventory, message, r),
+        Err(message) => return none(index.inventory, message),
     };
     let (mut session, inventory) = index.focus(chosen, children)?;
-    let mut title = format!("# session {}: {}", session.handle, session.file);
-    if let Some(agent) = agent {
-        match resolve_agent(&session.subagents, agent) {
-            Ok(i) => {
-                let child = session.subagents.swap_remove(i);
-                session.handle = format!("{}/{}", session.handle, child.agent_id);
-                title = agent_title(&session.handle, &child);
-                session.entries = child.entries;
-                session.subagents.clear();
-            }
-            Err(message) => {
-                let message = format!("in session {}, {message}", session.handle);
-                return refuse(&inventory, message, r);
-            }
+    let agent = match agent.map(|agent| resolve_agent(&session.subagents, agent)) {
+        None => None,
+        Some(Ok(i)) => {
+            let mut child = session.subagents.swap_remove(i);
+            session.handle = format!("{}/{}", session.handle, child.agent_id);
+            session.entries = std::mem::take(&mut child.entries);
+            session.subagents.clear();
+            Some(child)
         }
-    }
-    Ok(Some(Opened {
+        Some(Err(message)) => {
+            let message = format!("in session {}, {message}", session.handle);
+            return none(inventory, message);
+        }
+    };
+    Ok(Ok(Opened {
         session,
         inventory,
-        title,
-        agent: agent.is_some(),
+        agent,
     }))
 }
 
 fn show_in(
     project: &Project,
     args: &ShowOptions,
-    r: &mut Option<Redaction>,
-) -> Result<ExitCode, String> {
-    let how = (args.all_projects, args.subagents, args.json);
-    let Some(opened) = open(project, &args.session, how, r)? else {
-        return Ok(ExitCode::from(1));
+    environment: &Environment,
+) -> Result<Found, String> {
+    let how = (args.all_projects, args.subagents);
+    let Opened {
+        session,
+        inventory,
+        agent,
+    } = match open(project, &args.session, how, environment)? {
+        Ok(opened) => opened,
+        Err(none) => return Ok(Found::NoSession(none)),
     };
-    let (session, inventory, title) = (&opened.session, opened.inventory, opened.title);
-    let handle = &session.handle;
-    let kept = |e: &&Entry| args.tools || !matches!(e.label, Label::Tool(..));
-    let mut entries: Vec<&Entry> = session.entries.iter().filter(kept).collect();
+    let cuts = session.all_cuts().count();
+    let handle = session.handle;
+    let (mut entries, tools) = apart_from_tools(session.entries, args.tools);
+    let no_line = |inventory, by_text, message| {
+        Ok(Found::NoLine(NoLine {
+            inventory,
+            by_text,
+            message,
+        }))
+    };
     if let Some(from) = &args.from {
-        match start(&entries, from) {
-            Some(start) => entries.drain(..start).for_each(drop),
-            None => {
-                let message = match from {
-                    ShowFrom::Text(text) => {
-                        format!("no line the owner typed in {handle} contains \"{text}\"")
-                    }
-                    ShowFrom::Line(line) => {
-                        format!("no line {handle} keeps is at L{line} or after it")
-                    }
-                };
-                let typed = matches!(from, ShowFrom::Text(_));
-                no_line(&inventory, typed, &message, args.json, r);
-                return Ok(ExitCode::from(1));
-            }
-        }
+        let Some(start) = start(&entries, from) else {
+            // Put a quoted text between plain quotes. `{:?}` doubles the backslashes of a Windows
+            // path, and the redaction then misses it, per
+            // `design@transcript@what-makes-a-replacement-miss`.
+            let (by_text, message) = match from {
+                ShowFrom::Text(text) => (
+                    true,
+                    format!("no line the owner typed in {handle} contains \"{text}\""),
+                ),
+                ShowFrom::Line(line) => (
+                    false,
+                    format!("no line {handle} keeps is at L{line} or after it"),
+                ),
+            };
+            return no_line(inventory, by_text, message);
+        };
+        entries.drain(..start);
     }
     if let Some(to) = &args.to {
-        match end(&entries, to) {
-            Some(end) => entries.truncate(end),
-            None => {
-                let message = match to {
-                    ShowTo::Text(text) => format!(
+        let Some(end) = end(&entries, to) else {
+            let (by_text, message) = match to {
+                ShowTo::Text(text) => (
+                    true,
+                    format!(
                         "--to reaches no line: no line the owner typed in {handle} after the \
                          first line printed contains \"{text}\""
                     ),
-                    ShowTo::Line(line) => format!(
+                ),
+                ShowTo::Line(line) => (
+                    false,
+                    format!(
                         "--to-line reaches no line: no line {handle} keeps from the first line \
                          printed is at L{line} or before it"
                     ),
-                };
-                let typed = matches!(to, ShowTo::Text(_));
-                no_line(&inventory, typed, &message, args.json, r);
-                return Ok(ExitCode::from(1));
-            }
-        }
+                ),
+            };
+            return no_line(inventory, by_text, message);
+        };
+        entries.truncate(end);
     }
-    header(&inventory, FILES_OF_THE_SESSION, args.json, r);
-    let printed_here = |e: &&Entry| !args.conversation || e.label.in_conversation();
-    let children = session.subagents.iter().flat_map(|a| &a.entries);
-    let below: Vec<&Cut> = entries
-        .iter()
-        .copied()
-        .chain(children.filter(kept))
-        .filter(printed_here)
-        .flat_map(|e| &e.cuts)
-        .collect();
-    let elsewhere = session.all_cuts().count() - below.len();
-    show_cuts(&below, elsewhere, args.json, r);
-    let mut printed = 0;
-    let mut imitations = 0;
-    let mut left_out: BTreeMap<String, usize> = BTreeMap::new();
-    if args.conversation && !args.tools {
-        // A plan put to the owner or their refusal can be among these, see
-        // `issue@transcript@owner-words-in-a-refused-tool-call`.
-        let first = args
-            .from
-            .as_ref()
-            .and(entries.first())
-            .map_or(0, |e| e.line);
-        let last = args
-            .to
-            .as_ref()
-            .and(entries.last())
-            .map_or(usize::MAX, |e| e.line);
-        let own = session
-            .entries
-            .iter()
-            .filter(|e| (first..=last).contains(&e.line));
-        let attached = session.subagents.iter().flat_map(|a| &a.entries);
-        let tools = own
-            .chain(attached.filter(|_| args.subagents))
-            .filter(|e| matches!(e.label, Label::Tool(..)))
-            .count();
-        if tools > 0 {
-            left_out.insert("tool".to_string(), tools);
-        }
-    }
-    let mut print = |tag: &str, e: &Entry, r: &mut Option<Redaction>| {
-        if !printed_here(&e) {
-            *left_out.entry(e.label.display()).or_default() += 1;
-        } else {
-            imitations += print_entry(tag, e, args.full, args.json, r);
-            printed += 1;
-        }
-    };
-    if !args.json {
-        emit(r, &title);
-    }
-    for e in &entries {
-        print(handle, e, r);
-    }
+    // A plan put to the owner or their refusal can be among the tool lines, see
+    // `issue@transcript@owner-words-in-a-refused-tool-call`. So count those of the range.
+    let first = args.from.as_ref().and(entries.first());
+    let last = args.to.as_ref().and(entries.last());
+    let range = first.map_or(0, |e| e.line)..=last.map_or(usize::MAX, |e| e.line);
+    let mut tool_lines = tools.iter().filter(|e| range.contains(&e.line)).count();
+    let mut agents = Vec::new();
     if args.subagents {
-        for agent in &session.subagents {
-            let tag = format!("{handle}/{}", agent.agent_id);
-            if args.json {
-                emit_value(
-                    r,
-                    json!({
-                        "subagent": tag,
-                        "agent_type": agent.agent_type,
-                        "description": agent.description,
-                        "file": agent.file,
-                    }),
-                );
-            } else {
-                emit(r, &agent_title(&tag, agent));
-            }
-            for e in agent.entries.iter().filter(kept) {
-                print(&tag, e, r);
-            }
+        for mut child in session.subagents {
+            let (kept, tools) = apart_from_tools(child.entries, args.tools);
+            child.entries = kept;
+            tool_lines += tools.len();
+            agents.push(child);
         }
     }
-    if !left_out.is_empty() {
-        if args.json {
-            emit_value(r, json!({ "left_out": left_out }));
-        } else {
-            let rows: Vec<String> = left_out.iter().map(|(k, n)| format!("{k} {n}")).collect();
-            emit(
-                r,
-                &format!("# left out by --conversation: {}", rows.join(", ")),
-            );
+    let mut left_out: BTreeMap<String, usize> = BTreeMap::new();
+    if args.conversation {
+        if tool_lines > 0 {
+            left_out.insert("tool".to_string(), tool_lines);
+        }
+        for list in std::iter::once(&mut entries).chain(agents.iter_mut().map(|a| &mut a.entries)) {
+            list.retain(|e| {
+                let stays = e.label.in_conversation();
+                if !stays {
+                    *left_out.entry(e.label.display()).or_default() += 1;
+                }
+                stays
+            });
         }
     }
-    if imitations > 0 {
-        let line = format!(
-            "# lines of a text that look like the heading of an entry: {imitations}, each printed \
-             after `> `, which the original does not have"
-        );
-        emit(r, &line);
-    }
-    counts(r, args.json);
-    Ok(if printed == 0 {
-        ExitCode::from(1)
-    } else {
-        ExitCode::SUCCESS
-    })
+    let printed = entries.iter().chain(agents.iter().flat_map(|a| &a.entries));
+    let cuts_elsewhere = cuts - printed.map(|e| e.cuts.len()).sum::<usize>();
+    Ok(Found::Conversation(Conversation {
+        inventory,
+        handle,
+        file: session.file,
+        agent,
+        entries,
+        agents,
+        left_out,
+        cuts_elsewhere,
+    }))
 }
 
-fn search(project: &Project, args: &SearchOptions) -> Result<ExitCode, String> {
+/// The entries to show, and the tool lines among them unless `tools` asks for these too.
+fn apart_from_tools(entries: Vec<Entry>, tools: bool) -> (Vec<Entry>, Vec<Entry>) {
+    let kept = |e: &Entry| tools || !matches!(e.label, Label::Tool(..));
+    entries.into_iter().partition(kept)
+}
+
+fn search(
+    project: &Project,
+    args: &SearchOptions,
+    environment: &Environment,
+) -> Result<Found, String> {
     if let Some(role) = args.roles.iter().find(|r| !ROLES.contains(&r.as_str())) {
         return Err(format!(
             "no line carries the role {role}: one of {}",
@@ -712,13 +638,14 @@ fn search(project: &Project, args: &SearchOptions) -> Result<ExitCode, String> {
     // What an empty answer says about the one session searched.
     let mut only_one = None;
     let mut one_agent = false;
-    let (all, inventory) = if let Some(name) = &args.session {
-        let how = (args.all_projects, args.subagents, args.json);
-        let Some(opened) = open(project, name, how, &mut None)? else {
-            return Ok(ExitCode::from(1));
+    let (mut all, inventory) = if let Some(name) = &args.session {
+        let how = (args.all_projects, args.subagents);
+        let opened = match open(project, name, how, environment)? {
+            Ok(opened) => opened,
+            Err(none) => return Ok(Found::NoSession(none)),
         };
         let mut s = opened.session;
-        one_agent = opened.agent;
+        one_agent = opened.agent.is_some();
         only_one = Some(match s.handle.rsplit_once('/') {
             Some((session, _)) if one_agent => format!(
                 "only the agent {} was searched, not the rest of its session (--session {session})",
@@ -742,6 +669,7 @@ fn search(project: &Project, args: &SearchOptions) -> Result<ExitCode, String> {
             Children::Skip
         };
         let mut corpus = History::read(
+            environment,
             project.root(),
             args.all_projects,
             children,
@@ -750,136 +678,66 @@ fn search(project: &Project, args: &SearchOptions) -> Result<ExitCode, String> {
         corpus.note_branch_gaps(&args.branch);
         (corpus.sessions, corpus.inventory)
     };
-    let sessions: Vec<_> = all
-        .iter()
-        .filter(|s| session_kept(s, &args.branch, &args.branch_worktrees, &args.since))
-        .collect();
-    let scope = if only_one.is_some() {
-        FILES_OF_THE_SESSION
-    } else {
-        name_project(project, args.all_projects, args.json, &mut None);
-        FILES_READ
-    };
-    survey_header(&inventory, scope, &sessions, args.json);
-    let mut hits = 0;
-    for s in sessions {
-        let mut units: Vec<(String, &Vec<Entry>)> = vec![(s.handle.clone(), &s.entries)];
+    all.retain(|s| session_kept(s, &args.branch, &args.branch_worktrees, &args.since));
+    let cuts = count_cuts(&all.iter().collect::<Vec<_>>());
+    let mut hits = Vec::new();
+    for s in all {
+        let mut units = vec![(s.handle.clone(), s.entries)];
         if args.subagents {
-            for agent in &s.subagents {
-                units.push((format!("{}/{}", s.handle, agent.agent_id), &agent.entries));
+            for agent in s.subagents {
+                units.push((format!("{}/{}", s.handle, agent.agent_id), agent.entries));
             }
         }
-        for (tag, entries) in units {
-            for e in entries {
-                // The pattern sees the whole text, so it can span lines. Print the line where the
-                // match starts.
-                let found = pattern.find(&e.text).expect("only matches are kept");
-                let start = e.text[..found.start()].rfind('\n').map_or(0, |i| i + 1);
-                let end = e.text[found.start()..]
-                    .find('\n')
-                    .map_or(e.text.len(), |i| found.start() + i);
-                let matched = &e.text[start..end];
-                hits += 1;
-                if args.json {
-                    outln!("{}", event_json(&tag, e, matched));
-                } else {
-                    outln!(
-                        "{tag} L{} {}  {}",
-                        e.line,
-                        e.label_and_note(),
-                        cut(matched, SEARCH_EXCERPT)
-                    );
+        for (handle, entries) in units {
+            hits.extend(entries.into_iter().map(|mut entry| {
+                entry.text = matched_line(&entry.text, &pattern).to_string();
+                Hit {
+                    handle: handle.clone(),
+                    entry,
                 }
-            }
+            }));
         }
     }
-    if hits == 0 {
-        let mut hints = Vec::new();
-        hints.extend(only_one.as_deref());
+    let one = only_one.is_some();
+    let mut hints = Vec::new();
+    if hits.is_empty() {
+        hints.extend(only_one);
         let only = only_searched(args);
-        hints.extend(only.iter().map(String::as_str));
         let tools = args.tools || !only.is_empty();
-        hints
-            .extend((!tools).then_some("tool calls and their results were not searched (--tools)"));
-        hints.extend(
-            (!args.subagents && !one_agent)
-                .then_some("the agents a session started were not searched (--subagents)"),
-        );
-        let narrowed = narrowed(&args.branch, &args.since);
-        if only_one.is_none() {
-            hints.extend((!args.all_projects).then_some(OTHER_PROJECTS));
-            hints.extend(narrowed.iter().map(String::as_str));
-            hints.push(DELETED);
+        hints.extend(only);
+        if !tools {
+            hints.push("tool calls and their results were not searched (--tools)".into());
         }
-        hints.push("upper and lower case count, unless the pattern opens with (?i)");
-        nothing_found("no line matches", &hints, args.json, &mut None);
-    }
-    Ok(if hits == 0 {
-        ExitCode::from(1)
-    } else {
-        ExitCode::SUCCESS
-    })
-}
-
-/// Refuse a start or an end that reaches no line. In the message, put a quoted text between plain
-/// quotes. `{:?}` doubles the backslashes of a Windows path, and the redaction then misses it, per
-/// `design@transcript@what-makes-a-replacement-miss`.
-fn no_line(
-    inventory: &Inventory,
-    by_text: bool,
-    message: &str,
-    json: bool,
-    r: &mut Option<Redaction>,
-) {
-    header(inventory, FILES_OF_THE_SESSION, json, r);
-    if by_text {
-        let hint = "--from and --to read what the owner typed, with its upper and lower case. \
-                    `search` finds the number of any other line, for --from-line and --to-line";
-        nothing_found("no line to start or end at", &[hint], json, r);
-    }
-    if json {
-        emit_value(r, json!({ "result": "no-line", "message": message }));
-    } else {
-        emit(r, message);
-    }
-    counts(r, json);
-}
-
-/// Print a line of `show`, redacted if that was asked. A bare `outln!` there would print private
-/// data.
-fn emit(r: &mut Option<Redaction>, line: &str) {
-    match r {
-        Some(r) => outln!("{}", r.text(line)),
-        None => outln!("{line}"),
-    }
-}
-
-/// Print a JSON object of `show`. Its strings are redacted before they are serialised, since the
-/// escapes of JSON hide a path.
-fn emit_value(r: &mut Option<Redaction>, value: Value) {
-    let value = match r {
-        Some(r) => r.value(value),
-        None => value,
-    };
-    outln!("{value}");
-}
-
-/// What `show --redact` replaced and did not look for. Call it at each end of `show` that has
-/// printed something.
-fn counts(r: &mut Option<Redaction>, json: bool) {
-    if let Some(r) = r {
-        let (object, text) = r.closing();
-        if json {
-            outln!("{object}");
-        } else {
-            outln!("{}", text.join("\n"));
+        if !args.subagents && !one_agent {
+            hints.push("the agents a session started were not searched (--subagents)".into());
         }
+        if !one {
+            hints.extend((!args.all_projects).then(|| OTHER_PROJECTS.to_string()));
+            hints.extend(narrowed(&args.branch, &args.since));
+            hints.push(DELETED.to_string());
+        }
+        hints.push("upper and lower case count, unless the pattern opens with (?i)".into());
     }
+    Ok(Found::Lines(Lines {
+        project: (!one && !args.all_projects).then(|| project.clone()),
+        in_one_session: one,
+        inventory,
+        cuts,
+        hits,
+        hints,
+    }))
 }
 
-/// What the count of files in the header covers.
-const FILES_READ: &str = "files read";
-const FILES_OF_THE_SESSION: &str = "files of the session";
+/// The line of `text` where the first match starts. The pattern sees the whole text, so a match can
+/// span lines.
+fn matched_line<'a>(text: &'a str, pattern: &regex::Regex) -> &'a str {
+    let found = pattern.find(text).expect("only matches are kept");
+    let start = text[..found.start()].rfind('\n').map_or(0, |i| i + 1);
+    let end = text[found.start()..]
+        .find('\n')
+        .map_or(text.len(), |i| found.start() + i);
+    &text[start..end]
+}
 
 /// Transcripts are kept by directory, so a project that moved left its older sessions behind.
 const OTHER_PROJECTS: &str = "sessions of other projects, or of this one while it was in another \
@@ -937,190 +795,6 @@ fn only_searched(args: &SearchOptions) -> Vec<String> {
     hints
 }
 
-/// Say what an empty answer leaves open. Readers took one to mean that nobody had said it.
-fn nothing_found(what: &str, hints: &[&str], json: bool, r: &mut Option<Redaction>) {
-    if json {
-        emit_value(
-            r,
-            json!({ "header": "nothing-found", "text": what, "hints": hints }),
-        );
-        return;
-    }
-    emit(r, &format!("# {what}"));
-    for hint in hints {
-        emit(r, &format!("# - {hint}"));
-    }
-}
-
-/// Say which directory was taken for the project where no manifest declares one. In the wrong
-/// directory an empty answer would otherwise read as if the project had no such session.
-fn name_project(project: &Project, all_projects: bool, json: bool, r: &mut Option<Redaction>) {
-    let (found_by, explained) = match project {
-        _ if all_projects => return,
-        Project::Declared(_) => return,
-        Project::WorkTree(_) => ("git", "a Git repository, with its worktrees"),
-        Project::Directory(_) => ("directory", "the current directory, in no Git work tree"),
-    };
-    let root = project.root().display().to_string();
-    if json {
-        emit_value(
-            r,
-            json!({ "header": "project", "root": root, "found_by": found_by }),
-        );
-    } else {
-        emit(r, &format!("# project: {root} ({explained})"));
-    }
-}
-
-/// The header for many sessions. In text it counts their cuts, since a line for each would bury the
-/// rows.
-fn survey_header(inventory: &Inventory, scope: &str, sessions: &[&Session], json: bool) {
-    header(inventory, scope, json, &mut None);
-    let cut: Vec<usize> = sessions
-        .iter()
-        .map(|s| s.all_cuts().count())
-        .filter(|n| *n > 0)
-        .collect();
-    let (texts, sessions) = (cut.iter().sum::<usize>(), cut.len());
-    if texts == 0 {
-        return;
-    }
-    if json {
-        let count = json!({ "header": "cuts", "texts": texts, "sessions": sessions });
-        outln!("{count}");
-    } else {
-        outln!(
-            "# cut by the harness, or possibly: {texts} texts in {sessions} sessions; `show` marks each"
-        );
-    }
-}
-
-/// How many texts the harness cut. Each one printed has a note of its own. Naming the others here
-/// would bury a short range.
-fn show_cuts(below: &[&Cut], elsewhere: usize, json: bool, r: &mut Option<Redaction>) {
-    if json {
-        for cut in below {
-            emit_value(r, cut.object());
-        }
-        if elsewhere > 0 {
-            emit_value(r, json!({ "header": "cuts-not-shown", "count": elsewhere }));
-        }
-    } else if elsewhere + below.len() > 0 {
-        let line = format!(
-            "# cut by the harness, or possibly: {} of the texts below, each marked, and {elsewhere} \
-             not shown here, such as results that --tools prints",
-            below.len()
-        );
-        emit(r, &line);
-    }
-}
-
-/// The header: what was read, and what was not recognised.
-fn header(inventory: &Inventory, scope: &str, json: bool, r: &mut Option<Redaction>) {
-    for (object, text) in inventory.header_lines(scope) {
-        if json {
-            emit_value(r, object);
-        } else {
-            emit(r, &text);
-        }
-    }
-}
-
-fn agent_title(tag: &str, agent: &Child) -> String {
-    format!(
-        "# subagent {tag}: {} — {} ({})",
-        agent.agent_type, agent.description, agent.file
-    )
-}
-
-fn event_json(tag: &str, e: &Entry, text: &str) -> Value {
-    let mut row = json!({
-        "session":tag, "line":e.line, "label":e.label.display(),
-        "actor":e.evidence.actor,"recorded_role":e.evidence.role,
-        "timestamp":e.timestamp, "text":text,
-    });
-    if let Some(id) = &e.event_id {
-        row["event_id"] = json!(id);
-    }
-    if let Some(note) = &e.owner_note {
-        row["owner_note"] = json!(note);
-    }
-    if let Some(file) = &e.other_file {
-        row["file"] = json!(file);
-    }
-    if let Label::Tool(_, event) = e.label {
-        row["tool_id"] = json!(e.tool_use_id);
-        match event {
-            ToolEvent::Call => row["direction"] = json!("call"),
-            ToolEvent::Result { is_error } => {
-                row["direction"] = json!("result");
-                row["is_error"] = json!(is_error);
-            }
-        }
-    }
-    row
-}
-
-/// A line of a text that has the shape of the title that [`print_entry`] writes. Change the two
-/// together.
-static HEADING: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-    regex::Regex::new(r"(?m)^\[(?:\S+ )?L\d+ .+ \d{4}-\d\d-\d\d \d\d:\d\d\]\r?$")
-        .expect("the pattern parses")
-});
-
-/// Print one entry. Returns how many lines of its text look like the title of another entry. Each
-/// of them is printed after `> `, or a reader would take what follows for the words of somebody
-/// else, per `design@transcript@conversation-view`.
-fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Redaction>) -> usize {
-    if json {
-        emit_value(r, event_json(tag, e, &e.text));
-        return 0;
-    }
-    // The line of an agent carries its id, so that a quotation is not taken for the session's own.
-    let agent = tag
-        .split_once('/')
-        .map(|(_, id)| format!("{id} "))
-        .unwrap_or_default();
-    let title = format!(
-        "[{agent}L{} {} {}]",
-        e.line,
-        e.label_and_note(),
-        clock(&e.timestamp, true)
-    );
-    emit(r, &title);
-    let text = HEADING.replace_all(&e.text, "> $0");
-    let lines: Vec<&str> = text.lines().collect();
-    let shorten = !full && !e.label.never_cut() && lines.len() > CUT_ABOVE;
-    let shown = &lines[..if shorten { HEAD_LINES } else { lines.len() }];
-    for note in e.cuts.iter().filter_map(|cut| cut.note(shown)) {
-        emit(r, &note);
-    }
-    if shorten {
-        // One by one, so that the closing count leaves out what was not printed.
-        for line in shown {
-            emit(r, line);
-        }
-        outln!(
-            "({} lines omitted; --full prints them)",
-            lines.len() - HEAD_LINES
-        );
-    } else {
-        emit(r, &text);
-    }
-    outln!();
-    let printed = e.text.lines().take(shown.len());
-    printed.filter(|line| HEADING.is_match(line)).count()
-}
-
-/// `2026-10-25T15:36:05.195Z` as `2026-10-25 15:36`, or the time alone.
-fn clock(timestamp: &str, with_date: bool) -> String {
-    match (timestamp.get(..10), timestamp.get(11..16)) {
-        (Some(date), Some(time)) if with_date => format!("{date} {time}"),
-        (Some(_), Some(time)) => time.to_string(),
-        _ => timestamp.to_string(),
-    }
-}
-
 fn short(id: &str) -> String {
     id.chars().take(8).collect()
 }
@@ -1142,7 +816,7 @@ fn one_line(text: &str, max: usize) -> String {
     )
 }
 
-fn cut(text: &str, max: usize) -> String {
+pub(crate) fn cut(text: &str, max: usize) -> String {
     if text.chars().count() <= max {
         text.to_string()
     } else {
@@ -1152,35 +826,10 @@ fn cut(text: &str, max: usize) -> String {
     }
 }
 
-/// A call without a result must not look successful. Neither must a result that does not say
-/// whether it failed.
-#[test]
-fn action_evidence() {
-    let dir = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
-    let path = dir.path().join("test.jsonl");
-    std::fs::write(&path,concat!(
-        r#"{"type":"assistant","uuid":"a","sessionId":"s","message":{"content":[{"type":"tool_use","id":"1","name":"Read"},{"type":"tool_use","id":"2","name":"Read"},{"type":"tool_use","id":"3","name":"Read"}]}}"#, "\n",
-        r#"{"type":"user","uuid":"b","parentUuid":"a","sessionId":"s","message":{"content":[{"type":"tool_result","tool_use_id":"2","is_error":true,"content":"failed"},{"type":"tool_result","tool_use_id":"1","content":"partial"}]}}"#
-    )).unwrap();
-    let corpus = Corpus::read(dir.path(), &[path], Children::Skip);
-    let rows: Vec<_> = corpus.sessions[0]
-        .entries
-        .iter()
-        .map(|e| event_json("s", e, &e.text))
-        .collect();
-    assert_eq!(rows.len(), 5);
-    assert_eq!(rows[2]["tool_id"], "3");
-    assert_eq!(rows[2]["direction"], "call");
-    assert!(rows[2].get("is_error").is_none());
-    assert_eq!(rows[3]["tool_id"], "2");
-    assert_eq!(rows[3]["direction"], "result");
-    assert_eq!(rows[3]["is_error"], true);
-    assert_eq!(rows[4]["tool_id"], "1");
-    assert_eq!(rows[4].get("is_error"), Some(&Value::Null));
-}
-
 #[cfg(test)]
 mod tests {
+    use crate::reader::ToolEvent;
+
     /// Otherwise a typing mistake looks like words that nobody said.
     #[test]
     fn search_refuses_a_role_no_line_carries() {
@@ -1188,8 +837,13 @@ mod tests {
             roles: vec!["owmer".to_string()],
             ..Default::default()
         };
-        let err =
-            super::search(&Project::Directory("/nowhere".into()), &options).expect_err("refused");
+        let err = super::search(
+            &Project::Directory("/nowhere".into()),
+            &options,
+            &Environment::default(),
+        )
+        .err()
+        .expect("refused");
         assert!(err.contains("owmer"), "{err}");
     }
 
@@ -1254,27 +908,22 @@ mod tests {
     /// Options can be built without the parser that refuses such a date.
     #[test]
     fn list_and_search_refuse_a_since_that_is_no_date() {
-        let nowhere = &Project::Directory("/nowhere".into());
         let since = Some("2026-02-30".to_string());
-        let err = list(
-            nowhere,
-            &ListOptions {
-                since: since.clone(),
-                ..Default::default()
-            },
-        )
-        .expect_err("refused");
-        assert!(err.starts_with("--since: "), "{err}");
-        let err = search(
-            nowhere,
-            &SearchOptions {
-                pattern: ".".to_string(),
-                since,
-                ..Default::default()
-            },
-        )
-        .expect_err("refused");
-        assert!(err.starts_with("--since: "), "{err}");
+        let list = TranscriptVerb::List(ListOptions {
+            since: since.clone(),
+            ..Default::default()
+        });
+        let search = TranscriptVerb::Search(SearchOptions {
+            pattern: ".".to_string(),
+            since,
+            ..Default::default()
+        });
+        for verb in [list, search] {
+            let nowhere = Project::Directory("/nowhere".into());
+            let answer = transcript(&nowhere, &verb, &Environment::default());
+            let err = answer.err().expect("refused");
+            assert!(err.starts_with("--since: "), "{err}");
+        }
     }
 
     /// A year of a full century is a leap year only if 400 divides it, and `+1` would parse as a
@@ -1409,12 +1058,11 @@ mod tests {
     /// The agent can repeat the owner's words. A start by text has to find the owner's line.
     #[test]
     fn show_starts_at_the_owner_s_words_or_at_a_line_number() {
-        let lines = [
+        let entries = [
             kept(2, Label::Agent, "the words"),
             kept(5, Label::Owner, "the words again"),
             kept(9, Label::Agent, "after"),
         ];
-        let entries: Vec<&Entry> = lines.iter().collect();
         let text = |t: &str| start(&entries, &ShowFrom::Text(t.to_string()));
         assert_eq!(text("the words"), Some(1));
         assert_eq!(text("after"), None);
@@ -1428,13 +1076,12 @@ mod tests {
     /// The same words can start and end a range, so the first line printed does not end it.
     #[test]
     fn show_ends_after_the_owner_s_words_or_at_a_line_number() {
-        let lines = [
+        let entries = [
             kept(2, Label::Owner, "the words"),
             kept(4, Label::Agent, "the words"),
             kept(5, Label::Owner, "the words again"),
             kept(9, Label::Owner, "the words once more"),
         ];
-        let entries: Vec<&Entry> = lines.iter().collect();
         let text = |t: &str| end(&entries, &ShowTo::Text(t.to_string()));
         assert_eq!(text("the words"), Some(3));
         assert_eq!(text("once more"), Some(4));

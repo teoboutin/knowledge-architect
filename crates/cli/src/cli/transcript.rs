@@ -1,8 +1,9 @@
 //! The arguments of `transcript`, per `design@cli@arguments-parse-through-clap`. The work is done by
-//! `knowledge_architect_transcript::transcript`.
+//! `knowledge_architect_transcript::transcript`, and its `render` prints the answer.
 
 use clap::{Args, Subcommand};
 
+use knowledge_architect_transcript::render::Form;
 use knowledge_architect_transcript::{ListOptions, SearchOptions, ShowFrom, ShowOptions, ShowTo};
 
 /// The arguments of `transcript`.
@@ -180,6 +181,19 @@ fn pattern(value: &str) -> Result<String, String> {
     knowledge_architect_transcript::check_pattern(value).map(|()| value.to_string())
 }
 
+impl TranscriptVerb {
+    /// How the answer is printed. The conversion below leaves these options out.
+    #[must_use]
+    pub fn form(&self) -> Form {
+        let (json, full) = match self {
+            TranscriptVerb::List(a) => (a.json, false),
+            TranscriptVerb::Show(a) => (a.json, a.full),
+            TranscriptVerb::Search(a) => (a.json, false),
+        };
+        Form { json, full }
+    }
+}
+
 impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
     fn from(verb: TranscriptVerb) -> Self {
         match verb {
@@ -192,7 +206,6 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 limit: a.limit.0,
                 agent_runs: a.agent_runs,
                 all_projects: a.all_projects,
-                json: a.json,
             }),
             TranscriptVerb::Show(a) => Self::Show(ShowOptions {
                 session: a.session,
@@ -210,9 +223,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 subagents: a.subagents,
                 tools: a.tools,
                 conversation: a.conversation,
-                full: a.full,
                 all_projects: a.all_projects,
-                json: a.json,
                 redact: a.redact,
             }),
             TranscriptVerb::Search(a) => Self::Search(SearchOptions {
@@ -226,7 +237,6 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 since: a.since,
                 all_projects: a.all_projects,
                 subagents: a.subagents,
-                json: a.json,
             }),
         }
     }
@@ -254,21 +264,16 @@ mod tests {
             json: true,
             redact: true,
         };
-        let Typed::Show(o) = TranscriptVerb::Show(args).into() else {
+        let verb = TranscriptVerb::Show(args);
+        let form = verb.form();
+        let Typed::Show(o) = verb.into() else {
             panic!("another verb")
         };
+        assert!(form.json && form.full);
         assert_eq!(o.session, "s");
         assert_eq!(o.from, Some(ShowFrom::Text("f".to_string())));
         assert_eq!(o.to, Some(ShowTo::Text("t".to_string())));
-        assert!(
-            o.subagents
-                && o.tools
-                && o.conversation
-                && o.full
-                && o.all_projects
-                && o.json
-                && o.redact
-        );
+        assert!(o.subagents && o.tools && o.conversation && o.all_projects && o.redact);
     }
 
     #[test]
@@ -308,7 +313,9 @@ mod tests {
             subagents: true,
             json: true,
         };
-        let Typed::Search(o) = TranscriptVerb::Search(args).into() else {
+        let verb = TranscriptVerb::Search(args);
+        assert!(verb.form().json);
+        let Typed::Search(o) = verb.into() else {
             panic!("another verb")
         };
         assert_eq!(o.pattern, "p");
@@ -318,6 +325,6 @@ mod tests {
             (o.tool.as_deref(), o.branch.as_deref(), o.since.as_deref()),
             (Some("t"), Some("b"), Some("d"))
         );
-        assert!(o.tools && o.all_projects && o.subagents && o.json);
+        assert!(o.tools && o.all_projects && o.subagents);
     }
 }

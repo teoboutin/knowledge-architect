@@ -69,7 +69,7 @@ pub(super) fn cwd_inside(cwd: &str, dir: &Path) -> bool {
 }
 
 /// The index of the entry where `show` starts.
-pub(super) fn start(entries: &[&Entry], from: &ShowFrom) -> Option<usize> {
+pub(super) fn start(entries: &[Entry], from: &ShowFrom) -> Option<usize> {
     match from {
         ShowFrom::Text(text) => entries
             .iter()
@@ -80,7 +80,7 @@ pub(super) fn start(entries: &[&Entry], from: &ShowFrom) -> Option<usize> {
 
 /// How many entries `show` prints, from the first. The first one cannot end a range by text, so
 /// that the same words can start and end it.
-pub(super) fn end(entries: &[&Entry], to: &ShowTo) -> Option<usize> {
+pub(super) fn end(entries: &[Entry], to: &ShowTo) -> Option<usize> {
     match to {
         ShowTo::Text(text) => entries
             .iter()

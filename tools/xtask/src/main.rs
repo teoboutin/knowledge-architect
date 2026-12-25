@@ -14,9 +14,12 @@ mod transcript_kinds;
 // The transcript reader's own files, so that `transcript-kinds` reads and labels as
 // `klarch transcript` does. See `design@knowledge-architect@internals-included-not-exported`.
 //
-// They name each other as `crate::reader` and `crate::inventory`, so they have to be declared at
-// this root under these names. A module of that crate that they begin to use has to be added here.
-// Each holds code that this command does not use.
+// They name each other as `crate::reader`, `crate::inventory` and `crate::environment`, so they have
+// to be declared at this root under these names. A module of that crate that they begin to use has
+// to be added here. Each holds code that this command does not use.
+#[path = "../../../crates/transcript/src/environment.rs"]
+#[allow(dead_code)]
+mod environment;
 #[path = "../../../crates/transcript/src/inventory.rs"]
 #[allow(dead_code)]
 mod inventory;

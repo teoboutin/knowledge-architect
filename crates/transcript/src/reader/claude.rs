@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
+use crate::environment::{set, Environment};
 use crate::inventory::{Cut, CutEvidence, Inventory, KNOWN_ORIGIN_KINDS};
 
 /// The types of the lines that form the chain. Each has a `uuid`, a `parentUuid` and a `sessionId`.
@@ -45,26 +46,22 @@ const COMMAND_OUTPUT_TAG: &str = "<local-command-stdout>";
 const SKILL_BODY_PREFIX: &str = "Base directory for this skill:";
 
 /// The directory that holds the sessions of every project. `Err` when it cannot be found or read.
-pub(crate) fn transcript_dir() -> Result<PathBuf, String> {
-    projects_dir(&config_dir()?)
+pub(crate) fn transcript_dir(environment: &Environment) -> Result<PathBuf, String> {
+    projects_dir(&config_dir(environment)?)
 }
 
 /// The configuration directory of Claude Code. Windows sets `USERPROFILE` and often no `HOME`, see
 /// `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`.
-pub(crate) fn config_dir() -> Result<PathBuf, String> {
-    let config =
-        match std::env::var_os("CLAUDE_CONFIG_DIR") {
-            Some(dir) if !dir.is_empty() => PathBuf::from(dir),
-            _ => match std::env::var_os("HOME") {
-                Some(home) if !home.is_empty() => PathBuf::from(home).join(".claude"),
-                _ => return Err(
-                    "neither CLAUDE_CONFIG_DIR nor HOME is set, so no transcript directory can be \
-                     found"
-                        .to_string(),
-                ),
-            },
-        };
-    Ok(config)
+pub(crate) fn config_dir(environment: &Environment) -> Result<PathBuf, String> {
+    if let Some(dir) = set(&environment.claude_config_dir) {
+        return Ok(PathBuf::from(dir));
+    }
+    set(&environment.home)
+        .map(|home| PathBuf::from(home).join(".claude"))
+        .ok_or_else(|| {
+            "neither CLAUDE_CONFIG_DIR nor HOME is set, so no transcript directory can be found"
+                .to_string()
+        })
 }
 
 /// The `projects` directory in the configuration directory.
