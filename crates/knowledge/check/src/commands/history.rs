@@ -208,8 +208,8 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// no exemption, per `design@check@every-commit-judged-by-the-tip-checker`.
 ///
 /// Where a commit's manifest turns on `[commits] refuse-branch-shas`, we also search it for
-/// identifiers of the branch's commits. Those are the commits after the merge base with `base`, up to
-/// the newest commit judged, however short `range` is. When `base` is `None`, the one that the
+/// identifiers of the branch's commits. Those are the commits of the newest commit judged
+/// that `base` does not have, however short `range` is. When `base` is `None`, the one that the
 /// commit's own manifest names counts. See `design@check@branch-shas-are-refused`.
 ///
 /// `checker` holds the directories of the checker's own sources, whose strings are read as data.
@@ -617,7 +617,7 @@ fn branch_sha_findings(
 struct Branch {
     /// The base as the caller or the manifest names it.
     base: String,
-    /// The commits of `merge-base(<base>, <tip>)..<tip>`.
+    /// The commits of `<base>..<tip>`.
     shas: Vec<ObjectId>,
 }
 
@@ -669,7 +669,7 @@ impl Branches {
     }
 }
 
-/// The commits after the merge base of `base` and `tip`, up to `tip`, oldest first.
+/// The commits of `tip` that `base` does not have, oldest first.
 ///
 /// # Errors
 ///

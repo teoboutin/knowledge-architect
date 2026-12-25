@@ -82,6 +82,8 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: `check`, `generate` and the lookups read a file in conflict once. During a merge or a rebase it
   was read two or three times until you staged it. A file you had already repaired was then reported as defining its
   entries several times, and `generate` refused to run.
+- New features, patch: with `refuse-branch-shas`, `commits` no longer refuses the SHA of a commit that the base
+  already has. It could do so after the base and the branch had each merged the other.
 
 ## 0.13.0
 
