@@ -453,8 +453,7 @@ premise behind each one. Independent policies can still share a
 mechanism such as converting units.
 
 Our own exploration commands meet both situations. Whether the record is
-sound enough to explore is one question, and we have agreed that one
-function should answer it for all of them. They do not all get there yet,
+sound enough to explore is one question with the same answer for all of them,
 as `design@knowledge@validity-for-exploration` explains. Whether a
 particular request makes sense stays with the command that receives it.
 

@@ -71,7 +71,7 @@ described in `design@query@limits-of-direct-premises`.
 ### Stop before anyone starts from an incomplete selection
 
 - `relies-on` `principle@validate-before-exploration`
-  The whole record should be sound before anyone divides it.
+  A part missing from the selection cannot be noticed by the worker who receives it.
 
 An earlier version began with the recognised identifiers, so a subject
 without one silently left the assignment. Neither the person dividing the
@@ -85,12 +85,13 @@ single area or component does not avoid this. The damage may be what keeps
 a subject out of that area, or a principle may have a second definition
 elsewhere. See `design@query@reverse-lookup`.
 
-#### A premise that nothing defines does not stop it `tag:implementation-gap`
+#### The warning on broken citations stays with whoever divides the register
 
-The first three phases do not resolve citations. A portion with
-`--bodies` lists such a premise as unavailable, and the inventory alone says
-nothing. Run `klarch check` before dispatching. See
-`issue@knowledge@validate-record-for-exploration`.
+A citation that names nothing removes no subject from the selection. It can hide a reference between two
+of them. The warning goes to the person who prepares the work, on stderr, and no portion repeats it. They
+can repair the citation, or tell the workers when its repair is the work being divided. A
+portion with `--bodies` does list a premise that nothing defines as unavailable. The use
+that decided for a warning concerned `show`. We extended it to `partition` ourselves, so that all lookups behave alike.
 
 ### The text comes from the tree where the command runs
 
@@ -131,9 +132,9 @@ is left out. Its absence is no evidence that everything has been built,
 since an author can forget the mark.
 
 A title cannot say whether the limit affects this argument. Take the agreed
-rule that every query should refuse a broken record. Someone designing
-a new query from that rule is unaffected by the older queries that fall
-short of it. Someone building on one of those queries is directly affected.
+rule that every import should refuse a file without its calibration. Someone designing
+a new import from that rule is unaffected by an older one that falls
+short of it. Someone building on the older one is directly affected.
 Both declare the same reliance.
 
 ### Stop after one step
@@ -211,8 +212,5 @@ A heading with two markers has no single meaning. Leaving out its subject
 would give a shorter list that looks complete. The command prints no list
 while the first three phases of the check find anything in the project.
 
-#### Only `--bodies` shows that a premise is missing `tag:implementation-gap`
-
-The first three phases do not resolve citations. A listed subject can rely
-on something that nothing defines. Run `klarch check` before
-drawing a conclusion. See `issue@knowledge@validate-record-for-exploration`.
+A listed subject can still rely on something that nothing defines. Then the list
+comes with the warning that `design@query@reverse-lookup` describes, and `--bodies` shows which premise is missing.

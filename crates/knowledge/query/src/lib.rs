@@ -31,7 +31,7 @@
 //! use knowledge_architect_model::Manifest;
 //!
 //! let manifest = Manifest::find(std::path::Path::new(".")).map_err(|e| e.to_string())?;
-//! for issue in list(&manifest, "issue", &ListFilter::default(), &[])?.entries {
+//! for issue in list(&manifest, "issue", &ListFilter::default(), &[])?.found.entries {
 //!     println!("{}", issue.title);
 //! }
 //! # Ok::<(), String>(())
@@ -50,6 +50,7 @@ use knowledge_architect_cargo_reader as cargo_reader;
 use knowledge_architect_model as model;
 use model::{Manifest, Model};
 
+mod answer;
 mod changelog;
 mod components;
 mod id;
@@ -63,6 +64,7 @@ mod show;
 mod subjects;
 mod tagged;
 
+pub use answer::Answer;
 pub use changelog::{changelog, ChangelogRequest, ChangesInRange, VersionRange};
 pub use components::{components, Held, Mapped, ProjectMap};
 pub use id::{id, IdLookup, IdState};

@@ -19,7 +19,7 @@ An earlier lead was to rewrite citations into links and build the result with a 
 
 ## What to settle
 
-- Does the model resolve enough without the checker? See `issue@knowledge@validate-record-for-exploration`.
+- Does the model resolve enough without the checker? `broken_citations` in Model gives the citations that name nothing, per `design@knowledge@validity-for-exploration`.
 - Which documents and source files does a project publish? A path under an ignore rule can resolve although the file is absent, per
   `design@model@ignored-targets-are-not-asserted`.
 - Old plans cite things that are gone. Show what was there then, or leave them out.

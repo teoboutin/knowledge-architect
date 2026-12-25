@@ -286,13 +286,18 @@ something, wherever it is, the command prints no answer, exits with 2
 and sends the reader to the checker. A damaged file in an unrelated
 component stops it too, since that file could hold the missing citation.
 
-#### A citation that names nothing does not stop a lookup `tag:implementation-gap`
+### Warn when a citation names nothing
 
-The first three phases do not resolve citations. After a subject is
-renamed, a passage that still cites the old name is missing from the
-references of the new one, and the lookup does not say so. A premise
-that nothing defines is listed as unavailable. Run `klarch check` to
-find both. See `issue@knowledge@validate-record-for-exploration`.
+After a subject is renamed, a passage that still cites the old name is
+missing from the references of the new one. The lookup answers and says first,
+on stderr, how many citations of the record name nothing, with the first three places.
+Someone going through the passages to revisit can then open each entry.
+`design@knowledge@validity-for-exploration` explains why we do not refuse.
+
+The warning is the same for every question. We could have shown only the broken
+citations that resemble the reference asked for, but nobody can tell what a
+broken citation was meant for. The exit code does not change, so a script that
+tests it sees no difference. A program that calls the library finds the citations in `Answer::broken`.
 
 ## What does a path show when it names no file of one component? `subject:show-a-path-of-every-component`
 
@@ -355,14 +360,12 @@ the first three phases of the check to succeed and exits with 2 otherwise.
 It looks in the same table of entries as the checker, so a name reported
 free is not one the checker already knows.
 
-#### A name that is cited before it is defined appears free `tag:implementation-gap`
+#### A name can be free and already cited
 
 Someone may have cited a subject that nobody has written yet, or kept
-citing one that was renamed. `id` calls that name free, because the first
-three phases do not resolve citations. Once they are part of the verdict,
-a contributor writing a forward citation will have to complete
-the definition or remove the citation before checking names again.
-See `issue@knowledge@validate-record-for-exploration`.
+citing one that was renamed. `id` calls that name free, since nothing defines it.
+A new entry under the name would then receive citations meant for something else.
+The warning on broken citations comes with the answer, and `klarch check` names each of them.
 
 ### A malformed name is one answer among several
 

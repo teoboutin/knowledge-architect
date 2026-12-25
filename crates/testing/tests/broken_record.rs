@@ -1,4 +1,5 @@
-//! The lookups refuse a record that nobody could read in full, wherever the damage is. See
+//! The lookups refuse a record that nobody could read in full, wherever the damage is. If they can read
+//! it and a citation names nothing, they answer with a warning. See
 //! `principle@validate-before-exploration`.
 mod support;
 
@@ -115,6 +116,88 @@ fn every_lookup_refuses_a_record_that_could_not_be_read_whole() {
             );
         }
     }
+}
+
+/// Somebody changes a slug and wants to see what to revisit. The lookups have to go on answering, for
+/// the entries that hold the old name. Each says that a list can lack a place, or a forgotten
+/// citation would go unseen.
+#[test]
+fn every_lookup_warns_of_a_citation_that_names_nothing() {
+    let sandbox = sound("stale-citation");
+    let read = |file: &str| std::fs::read_to_string(sandbox.path(file)).expect("a file");
+    let notes = read("notes.md").replace("one-decision", "old-name");
+    std::fs::write(sandbox.path("notes.md"), notes).expect("a note");
+    // A comment in the code is often the only lead from it to its design.
+    std::fs::create_dir_all(sandbox.path("src")).expect("a directory");
+    let code = "//! See `design@core-mock@old-name`.\n";
+    std::fs::write(sandbox.path("src/stale.rs"), code).expect("a source file");
+    sandbox.stage();
+    for lookup in LOOKUPS {
+        let expected = i32::from(lookup.contains(&"--tag"));
+        let (out, err, code) = sandbox.run(lookup);
+        assert_eq!(code, expected, "{lookup:?}: {out}{err}");
+        assert_ne!(out, "", "{lookup:?}");
+        assert!(
+            err.starts_with("warning: 2 citations in the record name nothing")
+                && err.ends_with(
+                    "\n  notes.md:3  `design@core-mock@old-name`\n  \
+                     src/stale.rs:1  `design@core-mock@old-name`\n"
+                ),
+            "{lookup:?}: {err}"
+        );
+    }
+}
+
+/// The reader is sent to `check` for the repair, so `check` has to report whatever a lookup counts. The
+/// lists of references lack each of these places.
+#[test]
+fn a_lookup_counts_what_the_check_reports() {
+    let sandbox = sound("each-broken-citation");
+    let manifest = sandbox.manifest();
+    let count = |text: &str| {
+        let notes = format!("# Notes\n\n{text}\n");
+        std::fs::write(sandbox.path("notes.md"), notes).expect("a note");
+        sandbox.stage();
+        let map = knowledge_architect_query::components(&manifest, &[]);
+        let broken = map.unwrap_or_else(|why| panic!("{text}: {why}")).broken;
+        assert!(broken.iter().all(|b| b.site.line == 3), "{broken:?}");
+        broken.len()
+    };
+    for text in [
+        "See `path@core-mock@src/gone.rs`.",
+        // The file exists, but its list of references leaves out a path with a line.
+        "See `path@core-mock@README.md:1`.",
+        // It reaches the right file, but `show register@goal` does not list it.
+        "See `path@core-mock@docs/goals.md`.",
+        "See `desing@core-mock@one-decision`.",
+        "See `design@one-decision`.",
+        "See `core-mock@design@one-decision`.",
+        "See `design@core-mock@\none-decision`.",
+        "See `planned@core-mock@src/later.rs`.",
+    ] {
+        assert_eq!(count(text), 1, "{text}");
+        let (out, err, code) = sandbox.run(&["check"]);
+        assert_eq!(code, 1, "{text}: {out}{err}");
+        assert!(out.contains("\nnotes.md:3  "), "{text}: {out}");
+    }
+    assert_eq!(count("See `design@core-mock@one-decision` and `a@b`."), 0);
+}
+
+/// The author of a plan creates the files it announced. No answer lacks anything then, since a lookup
+/// of the file lists the plan.
+#[test]
+fn a_planned_path_that_now_exists_brings_no_warning() {
+    let sandbox = sound("planned-path-exists");
+    let plan = "docs/work/reader-work/README.md";
+    std::fs::create_dir_all(sandbox.path("docs/work/reader-work")).expect("a directory");
+    let text = "# Reader\n\nIt creates `planned@core-mock@notes.md`.\n";
+    std::fs::write(sandbox.path(plan), text).expect("a plan");
+    sandbox.stage();
+    let (out, _, code) = sandbox.run(&["check"]);
+    assert_eq!(code, 1, "{out}");
+    let (out, err, code) = sandbox.run(&["show", "path@core-mock@notes.md"]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    assert!(out.contains(&format!("{plan}:3")), "{out}");
 }
 
 /// Somebody who deletes a file and has not staged that yet will often meet the refusal. It has to

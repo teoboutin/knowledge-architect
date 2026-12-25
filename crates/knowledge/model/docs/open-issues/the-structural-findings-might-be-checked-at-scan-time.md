@@ -13,8 +13,7 @@ the guarantees and when readers need them. A lookup once answered from
 partial observations and called a subject uncited when its only caller
 could not be read. See `design@query@reverse-lookup`.
 
-Decide where validation runs when carrying out
-`issue@knowledge@validate-record-for-exploration`. Currently
+Decide where validation runs. Currently
 `Model::build` collects observations and a separate call to
 `foundation` judges them. Consider how a caller could accidentally
 bypass validation with each design. Keep enough information to

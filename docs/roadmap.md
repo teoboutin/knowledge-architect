@@ -33,9 +33,4 @@ items below can show what to change in them.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
 - `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`
 - `issue@mutate@a-mutation-of-several-files`
-- `issue@knowledge@validate-record-for-exploration`, on a branch of its own.
-  Lookups already refuse a record that could not be read in full. What is
-  left concerns citations and paths that lead nowhere, which the checker
-  reports, so it need not hold up a release. Reassess if a supported
-  migration needs semantic exploration before the record can be repaired.
 - `issue@knowledge-architect@our-record-holds-statements-that-teach-nothing`

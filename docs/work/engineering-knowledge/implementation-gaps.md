@@ -153,10 +153,10 @@ existing operations before marking anything.
 | A broken design register in another component | Subject lookup answers with notice. Principle lookup and the principles collection refuse. A partition outside the damage can answer. | Refuses | Refuses only when the scope includes it |
 | Reliance on a missing subject | Answer. The bodies name the premise as unavailable. | Answers | Answers |
 
-The gap is marked inside `principle@validate-before-exploration` and in
-five query subjects examined in this trial. The trial was not exhaustive. Since 25 December 2026
-every operation in the table refuses the first two kinds of damage. The third remains in
-`issue@knowledge@validate-record-for-exploration`.
+The gap was marked inside `principle@validate-before-exploration` and in
+five query subjects examined in this trial, until it was closed. The trial was not exhaustive. Since 25 December 2026
+every operation in the table refuses the first two kinds of damage, and answers with a warning over the third. See
+`design@knowledge@validity-for-exploration`.
 
 The [instruction review](material/migration/gaprecord.md) subsequently examined the guidance. The recording method
 grew past the size at which the authoring method suggests looking for

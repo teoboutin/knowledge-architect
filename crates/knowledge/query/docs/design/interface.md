@@ -17,9 +17,9 @@ reports whether the project follows a rule belongs in Check.
 
 A query that seems to need a check may have found a fact that both tools
 should get from the model. Whether the record is fit for exploration is
-the example at hand. We have agreed that a function of the model should
-decide it, as `design@knowledge@validity-for-exploration` explains, so
-making lookups stricter gives no reason to depend on Check.
+the example at hand. Two functions of the model decide it, one that reads the record and one that
+finds its broken citations, as `design@knowledge@validity-for-exploration` explains. So
+a lookup that warns of them has no reason to depend on Check.
 
 ### A test watches the boundary
 

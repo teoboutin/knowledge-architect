@@ -645,8 +645,9 @@ Restore it and change a reliance to a nonexistent subject. The identifier
 query can answer again while the checker reports a dangling citation.
 Reusing today's structural gate alone would miss this difference.
 
-Carry the implementation on a later branch under
-`issue@knowledge@validate-record-for-exploration`. A separate trial
+A later branch carried out the implementation. On 25 December 2026 the owner gave a use
+that decided against refusing over a citation that names nothing, and lookups warn of it. See
+`design@knowledge@validity-for-exploration`. A separate trial
 on a passing tree confirmed the generic path problem, which
 `design@query@show-a-path-of-every-component` now explains.
 A valid input can still be interpreted inconsistently. Assess that
@@ -703,7 +704,8 @@ and `anchors` answer questions about the record. The common verdict
 applies even when a caller wants help during repair. Diagnostics still
 need to explain the defect. Repairs require evidence adequate for
 their particular writes. Apply the exploration verdict to generated
-interpretations of the record, including the collections. Examine
+interpretations of the record, including the collections. This was not done for broken citations, see
+`design@check@a-writer-refuses-over-an-incomplete-model`. Examine
 handbook assembly by its actual inputs and outputs. No change to
 software behaviour in this pass.
 

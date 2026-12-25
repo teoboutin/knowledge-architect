@@ -60,9 +60,9 @@ pub fn partitions(
     component: Option<&str>,
     subject: Option<&str>,
     workers: NonZeroU32,
-) -> Result<Partitions, String> {
+) -> Result<crate::Answer<Partitions>, String> {
     let model = Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let items = select(
         &model,
         checked.anchors(),
@@ -74,7 +74,7 @@ pub fn partitions(
     let weights: Vec<u64> = items.iter().map(|i| i.body.len() as u64).collect();
     let ranges = split(&weights, workers);
     let count = ranges.len();
-    Ok(Partitions {
+    let found = Partitions {
         register: register.to_string(),
         component: component.map(str::to_string),
         parts: ranges
@@ -82,7 +82,13 @@ pub fn partitions(
             .enumerate()
             .map(|(n, r)| render(&items[r], n + 1, count))
             .collect(),
-    })
+    };
+    Ok(crate::Answer::new(
+        found,
+        manifest,
+        &checked,
+        &gathered.inputs(),
+    ))
 }
 
 /// One selected entry.

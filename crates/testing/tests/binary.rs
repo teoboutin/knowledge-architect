@@ -763,7 +763,7 @@ fn a_closed_stdout_ends_a_failing_check_with_exit_2() {
 /// This covers the copy of `query`.
 #[test]
 fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
-    let project = project("planted");
+    let project = project("minimal");
     let (reader, writer) = std::io::pipe().expect("a pipe");
     drop(reader);
     let out = Command::new(klarch())

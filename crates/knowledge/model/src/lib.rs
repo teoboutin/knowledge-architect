@@ -8,12 +8,14 @@
 //! A tool builds a [`Model`], asks [`foundation::complete_working_tree`] whether it can be trusted,
 //! and reads it. The checks of a document's content are in `knowledge-architect-check`.
 //!
-//! Two duties stay with the caller:
+//! Three duties stay with the caller:
 //!
 //! - Call [`extension::contribute`] before [`Model::build`]. Otherwise a manifest table that nobody
 //!   reads goes unreported, and files that an extension generates are read as documents.
 //! - Compare the version that the manifest pins with the running program. This library does not
 //!   refuse another version.
+//! - Before showing what cites an entry, ask [`foundation::broken_citations`] and pass these on. Each could be a
+//!   reference to the entry, and nothing else says that the list lacks it.
 //!
 //! ```no_run
 //! use knowledge_architect_model::{foundation, Manifest, Model};
@@ -60,6 +62,7 @@ mod contribution;
 mod design;
 mod edition;
 mod entity;
+mod exploration;
 mod finding;
 mod foundations;
 
@@ -194,6 +197,7 @@ pub mod generated {
 
 /// Phases 1 to 3: whether the model can be trusted.
 pub mod foundation {
+    pub use crate::exploration::{broken_citations, BrokenCitation};
     pub use crate::phases::{
         complete_working_tree, foundation, local_document_ignored, worktrees_ignored,
         CheckedStructure, Gathered, Phase, Stop, TreeInputs, LOCAL_DOCUMENT_RULE, PRIVATE_RULES,

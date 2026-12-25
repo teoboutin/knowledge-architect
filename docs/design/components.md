@@ -67,12 +67,6 @@ So `model` reads the manifest and the documents and resolves citations. `check` 
 A change to what identifies a subject goes in `model` and reaches both. A new policy over subjects goes in `check`. Where a tool needs
 the same judgement as the checker, move it into `model`, so that the two cannot disagree.
 
-### Some answers rest on relations nobody checked `tag:implementation-gap`
-
-`query` answers once the first three phases of `model` find nothing. They do not resolve citations, so a premise that nothing defines
-can go unnoticed while a lookup gives a plausible answer. That judgement still has to move into `model`. See
-`issue@knowledge@validate-record-for-exploration`.
-
 ### Whether these should be two crates is open
 
 The owner doubts it. Once the model is seen as one implementation of a specification, "fusing check and model in one crate

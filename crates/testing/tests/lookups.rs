@@ -65,7 +65,9 @@ fn with_rules(tag: &str) -> Sandbox {
 
 /// The entries of `register` that `filter` keeps.
 fn list(sandbox: &Sandbox, register: &str, filter: &ListFilter) -> Listing {
-    query::list(&sandbox.manifest(), register, filter, &[]).expect("a listing")
+    query::list(&sandbox.manifest(), register, filter, &[])
+        .expect("a listing")
+        .found
 }
 
 /// Every entry of `register`.
@@ -119,7 +121,9 @@ fn citations(listing: &Listing) -> Vec<&str> {
 /// What `id` finds for each of `ids`.
 fn id(sandbox: &Sandbox, ids: &[&str]) -> Vec<IdState> {
     let ids: Vec<String> = ids.iter().map(|id| id.to_string()).collect();
-    let lookup = query::id(&sandbox.manifest(), &ids, &[]).expect("an answer");
+    let lookup = query::id(&sandbox.manifest(), &ids, &[])
+        .expect("an answer")
+        .found;
     lookup.ids.into_iter().map(|(_, state)| state).collect()
 }
 
@@ -279,7 +283,9 @@ fn list_searches_every_register_and_the_headings_inside_its_subjects() {
 #[test]
 fn list_alone_gives_every_component_and_location_with_its_counts() {
     let sandbox = project("planted");
-    let map = query::components(&sandbox.manifest(), &[]).expect("the map");
+    let map = query::components(&sandbox.manifest(), &[])
+        .expect("the map")
+        .found;
     let anchor = |name: &str| {
         let mut anchors = map.anchors.iter();
         let anchor = anchors.find(|a| a.name == name);
@@ -545,7 +551,9 @@ fn show_answers_several_references_in_order() {
     let design = "design@minimal@mock-anchor";
     let show = |references: &[&str]| {
         let references: Vec<String> = references.iter().map(|r| r.to_string()).collect();
-        query::show(&sandbox.manifest(), &references, ShowView::Whole, &[]).expect("answers")
+        query::show(&sandbox.manifest(), &references, ShowView::Whole, &[])
+            .expect("answers")
+            .found
     };
     let together = show(&[goal, absent, design]);
     let alone = [goal, absent, design].map(|reference| show(&[reference]).remove(0));
@@ -1055,7 +1063,9 @@ fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
     ] {
         assert!(listing.contains(row), "no row `{row}`:\n{listing}");
     }
-    let map = query::components(&sandbox.manifest(), &[]).expect("the map");
+    let map = query::components(&sandbox.manifest(), &[])
+        .expect("the map")
+        .found;
     let gdd = map.anchors.iter().find(|a| a.name == "gdd").expect("gdd");
     assert_eq!(gdd.path, "game-design");
     let [held] = &gdd.registers[..] else {

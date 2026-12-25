@@ -331,13 +331,20 @@ unreadable, duplicating an identity in another component or removing
 the target of a relationship. Could someone act on the resulting
 selection as though it came from a sound record?
 
-Before answering even a local query, require the model to establish
-that it could read the declared record across the project, identify
+Before answering even a local query, have the model establish whether
+it could read the declared record across the project, identify
 its parts unambiguously and resolve the declared relationships to
 permitted targets. A caller in another component can otherwise
-disappear from an apparently complete list of references. Apply
-the same requirement before dividing a selection among investigators.
-Direct the caller to the checker for repairs when this fails.
+disappear from an apparently complete list of references. Do
+the same before dividing a selection among investigators.
+
+What follows depends on what the reader can still know.
+
+- **A source could not be read, or a part has no clear identity.** Give no
+  answer, and direct the caller to the checker. Nobody can say what is missing.
+- **A citation names nothing.** Answer, and say with the answer that such
+  citations exist and where. The places are known, and sometimes they are
+  what the reader is looking for.
 
 Judge the integrity of what the model represents even when no current
 command uses a particular connection. Otherwise adding a reader could
@@ -351,25 +358,15 @@ to what their form asserts about the target. Establish which paths
 belong to the project and apply the relevant existence and ignore
 rules before returning a verdict.
 
-Use one Model function to decide whether the project's documentation
-is fit for exploration. Give it the whole record, independently of
+Judge the whole record in Model, independently of
 the operation or selection the caller has in mind. Every exploration
-starts from that same verdict. An individual operation can still
+starts from that same judgement. An individual operation can still
 reject a bad request, such as a tag the selected register does not
 support.
 
 For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
-
-#### A broken citation still leaves the record open to exploration `tag:implementation-gap`
-
-`show`, `list`, `id` and `partition` refuse a record in which
-a source is unreadable, a part has no identity or two parts share one.
-They still answer when a citation, a declared reliance or a path
-leads nowhere, and the principles collection can still be regenerated.
-Run the checker to find those. The remaining work is in
-`issue@knowledge@validate-record-for-exploration`.
 
 #### What an empty result leaves open
 
@@ -384,7 +381,7 @@ Search relevant excluded sources directly and consider uses nobody declared.
 - What should opening a register show? `design@query@inventory-before-validation`
 - Which arguments use this premise? `design@query@reverse-lookup`
 - Divide a declared scope into readable portions `design@query@register-partitions`
-  The whole record should be sound before anyone divides it.
+  A part missing from the selection cannot be noticed by the worker who receives it.
 - Find the passages authors marked `design@query@selection-by-tag`
 
 ### Define simple conventions for the knowledge tools must recognise `principle@conventions-for-modelled-knowledge`

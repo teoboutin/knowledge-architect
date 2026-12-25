@@ -72,13 +72,20 @@ unreadable, duplicating an identity in another component or removing
 the target of a relationship. Could someone act on the resulting
 selection as though it came from a sound record?
 
-Before answering even a local query, require the model to establish
-that it could read the declared record across the project, identify
+Before answering even a local query, have the model establish whether
+it could read the declared record across the project, identify
 its parts unambiguously and resolve the declared relationships to
 permitted targets. A caller in another component can otherwise
-disappear from an apparently complete list of references. Apply
-the same requirement before dividing a selection among investigators.
-Direct the caller to the checker for repairs when this fails.
+disappear from an apparently complete list of references. Do
+the same before dividing a selection among investigators.
+
+What follows depends on what the reader can still know.
+
+- **A source could not be read, or a part has no clear identity.** Give no
+  answer, and direct the caller to the checker. Nobody can say what is missing.
+- **A citation names nothing.** Answer, and say with the answer that such
+  citations exist and where. The places are known, and sometimes they are
+  what the reader is looking for.
 
 Judge the integrity of what the model represents even when no current
 command uses a particular connection. Otherwise adding a reader could
@@ -92,25 +99,15 @@ to what their form asserts about the target. Establish which paths
 belong to the project and apply the relevant existence and ignore
 rules before returning a verdict.
 
-Use one Model function to decide whether the project's documentation
-is fit for exploration. Give it the whole record, independently of
+Judge the whole record in Model, independently of
 the operation or selection the caller has in mind. Every exploration
-starts from that same verdict. An individual operation can still
+starts from that same judgement. An individual operation can still
 reject a bad request, such as a tag the selected register does not
 support.
 
 For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
-
-#### A broken citation still leaves the record open to exploration `tag:implementation-gap`
-
-`show`, `list`, `id` and `partition` refuse a record in which
-a source is unreadable, a part has no identity or two parts share one.
-They still answer when a citation, a declared reliance or a path
-leads nowhere, and the principles collection can still be regenerated.
-Run the checker to find those. The remaining work is in
-`issue@knowledge@validate-record-for-exploration`.
 
 #### What an empty result leaves open
 
@@ -132,16 +129,66 @@ where a file is missing does not establish what to write there.
 
 Consider generated output from the recipient's point of view. A
 collection of principles and their applications gives a reader an
-answer about the record just as a lookup does. Require the same verdict
-before publishing it. For a method assembled from handbook sources,
+answer about the record just as a lookup does. Require the same readable
+record before publishing it. A collection generated while a citation names
+nothing can lack that application, and carries no warning. We had first agreed to refuse there too.
+`design@check@a-writer-refuses-over-an-incomplete-model` says why generation goes on. For a method assembled from handbook sources,
 establish what the assembly actually consumes. Sharing a command with
 the collections alone gives no reason to require a valid model for
 every output. See `design@check@a-writer-refuses-over-an-incomplete-model`.
 
+### Why answer while a citation is broken?
+
+Until December 2026 we had agreed that no lookup should answer then. The owner had
+proposed to require a sound record. "The checker is expected to pass on every commit", they said, and "When repairing a
+broken structure, you never care about the semantic". An agent proposed to count ordinary broken
+citations too, and the owner was strongly in favour of strict requirements.
+We built it, and before merging described the consequences to them again. They gave a use that decides against it.
+
+> Actually sometimes the intended use case is that you change a subject and
+> slug, and then you know what to revisit because of the broken links, so you
+> look up the entries to revisit using show
+
+The broken citations are then a list of work that the contributor made on
+purpose. To judge each place they have to read the entry around it, often with
+its own references. So a repair can depend on the meaning after all, and a refusal would take `show` away exactly there.
+
+We also looked at how often it happens. In 14 days of saved sessions, roughly one lookup in twenty
+ran after `check` had reported a broken citation and before the repair. The owner
+pointed out that those two weeks were a large restructuring and may not be typical.
+
+What the refusal protected against is still real. Rename a subject and look up
+the new name. A passage that cites the old one is missing from the list, which looks complete.
+The warning comes with every answer for that reason, whatever was asked, and stands before it.
+It names the first places and counts the rest, since a rename can break dozens.
+
+The danger of a warning is that readers stop seeing it. If one stands for
+days, or an agent removes a subject although the warning named a caller, reconsider this choice.
+
+### Which citations count?
+
+Every citation in backticks that the resolver does not accept, in any file
+the project reads. One exception is a planned path whose file now exists. A lookup of the
+file still lists the plan, and the author of a plan meets this each
+time they create a file it announced. If the file is the home of a register, `show` of the register lacks
+the plan and does not warn, a small loss that we accept.
+
+A citation without backticks is missing from the lists too, and no warning
+tells it. Only the backticks say that a text is a citation. Finding one without them is a guess of the
+checker, which reports it.
+
+Two more losses bring no warning. A citation in a file that no check reads, such as a CI workflow, has to
+be collected before a rename, see `design@query@reverse-lookup`. A Markdown link to a
+missing file is reported by the checker alone, since no lookup lists links.
+
+A project that upgrades from version 0.12.0 can hold many citations of things that no longer exist, such as
+the registers of rejected alternatives. In a trial upgrade 162 citations did not resolve. Its lookups
+warn until they are repaired.
+
 ### How long does the verdict hold?
 
 A single exploration can ask several questions of the same model.
-The verdict belongs to that model and can be cached as a boolean for
+The verdict belongs to that model and can be kept for
 its lifetime. Finish collecting the inputs first. In particular,
 include the configuration and observations that determine what belongs
 to the record. A different tree examined in the same process needs
@@ -149,8 +196,8 @@ its own model and verdict.
 
 ### Which questions can a model settle?
 
-These are the responsibilities we want across operations. Today's
-readers establish the first before answering.
+A reader refuses if the first fails, and warns if the second does. The other
+two do not concern it.
 
 | Validity | Question | Who can establish it? |
 | --- | --- | --- |
@@ -159,7 +206,8 @@ readers establish the first before answering.
 | Compliance with project rules | Does the intelligible record satisfy additional requirements, such as keeping generated copies current? | Check and project extensions enforce those policies. |
 | Semantic | Does the evidence support the explanation and the dependence it claims? | Contributors and reviewers examine the grounds and their application. |
 
-A reference to a nonexistent subject prevents interpreting the relation.
+A reference to a nonexistent subject prevents interpreting that relation, and leaves
+the rest of the record intelligible.
 A rejected approach with no incoming citation has an intelligible
 position in the record. Whether such an entry is allowed is a policy
 for the checker. A stale generated copy or an extension's need to
@@ -168,14 +216,14 @@ retrieve external evidence need not prevent reading the authored record.
 ### Why require the whole project?
 
 A file outside the requested component can refer to it or compete
-for a shared identifier. Allowing exploration through local failures
+for a shared identifier. Judging only what one lookup needs
 would require every operation to determine which omissions matter and
 every caller to interpret those limits. A new relation could silently
 invalidate several such judgements. With a single decision, introducing
-the relation means specifying its validity once. A successful narrow
+the relation means specifying its validity once. A narrow
 lookup then carries the same assurance about the record as a project-wide
-inventory. We expect contributors to restore a passing record before committing. For the brief period of
-repair, checker diagnostics and ordinary file tools suffice.
+inventory, and the same warning. We expect contributors to restore a passing record before committing. While
+a source cannot be read, checker diagnostics and ordinary file tools suffice.
 
 ### When do contributors need exploration most?
 
@@ -190,7 +238,7 @@ contributors to combine both approaches even as exploration improves.
 A living plan changes during investigation itself. Let its author
 leave questions unanswered, try a name and revise the outline without
 having to declare an identity for each idea. Once a plan contributes
-a definition or citation, apply the same validity requirements as
+a definition or citation, treat it as
 elsewhere. Prose can already name a proposed subject. A special form
 for future citations would add syntax and require updating the reference
 when the subject appears. Revisit the structure of plans if it repeatedly

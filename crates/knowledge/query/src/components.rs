@@ -5,7 +5,7 @@ use std::path::Path;
 use crate::model::declared::{Register, Shape};
 use crate::model::slashed;
 use crate::model::table::Anchor;
-use crate::Manifest;
+use crate::{Answer, Manifest};
 
 /// The components and locations of a project, with what each keeps.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -52,9 +52,9 @@ pub struct Held {
 ///
 /// The project cannot be read, or one of the first three phases of the check found something, such
 /// as a home that must exist and is missing. `klarch` prints the message and exits 2.
-pub fn components(manifest: &Manifest, checker: &[&Path]) -> Result<ProjectMap, String> {
+pub fn components(manifest: &Manifest, checker: &[&Path]) -> Result<Answer<ProjectMap>, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let anchors = checked.anchors();
     let components = manifest.components();
     let tree = components.outline();
@@ -114,11 +114,12 @@ pub fn components(manifest: &Manifest, checker: &[&Path]) -> Result<ProjectMap, 
             description: description.to_string(),
         });
     }
-    Ok(ProjectMap {
+    let found = ProjectMap {
         anchors: mapped,
         places,
         command: manifest.command().to_string(),
-    })
+    };
+    Ok(Answer::new(found, manifest, &checked, &gathered.inputs()))
 }
 
 /// The directory of a register, from the directory of the anchor that keeps it.

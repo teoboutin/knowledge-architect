@@ -315,7 +315,8 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
 /// Gather the working tree and run phases 1 to 3. Returns the observations and the checked indexes.
 ///
 /// Call it before answering from the model or writing files over it, in a tool that runs no check.
-/// An incomplete model would otherwise go unnoticed.
+/// An incomplete model would otherwise go unnoticed. A citation that names nothing passes, and
+/// [`broken_citations`](crate::foundation::broken_citations) gives those.
 ///
 /// # Errors
 ///

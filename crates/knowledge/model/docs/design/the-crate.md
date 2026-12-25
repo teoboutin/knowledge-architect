@@ -52,24 +52,20 @@ learned the citation form in one project can then use it in the next.
 A caller needs to know whether the record as a whole can support an answer
 before relying on any part of it. `foundation` runs the first three phases
 of `design@check@phases-gate-the-report` and either returns the structure
-it accepted or names the phase that stopped. We want one function in this
-crate to establish every condition for exploring the documentation,
-without being told what the caller intends to look up. The reasoning is in
+it accepted or names the phase that stopped. In a structure that it accepted, a design
+can still rely on a subject that does not exist. `broken_citations` gives every such
+place, and a tool that shows answers to people has to pass them on. Neither function is told what the
+caller intends to look up. The reasoning is in
 `design@knowledge@validity-for-exploration`.
 
 - `relies-on` `principle@validate-before-exploration`
 
-#### Passing the three phases leaves a missing target unnoticed `tag:implementation-gap`
+#### Nothing makes a new tool ask for the broken citations
 
-After `foundation` succeeds, a caller can rely on readable sources, the
-homes the project must have and unambiguous definitions, including those
-of project-wide principles. A design can still declare that it relies on a
-subject that does not exist. Check reports that in its last phase, and a
-tool that uses Model alone learns nothing of it.
-
-Run the checker before drawing a
-conclusion from what a query leaves out. The work is described in
-`issue@knowledge@validate-record-for-exploration`.
+The owner had asked for a single function. `foundation` could return the broken citations with the structure, and then a caller could not
+overlook them. `check` and the commands that write call it too. They would
+resolve every citation for nothing, or a second time. In Query, every answer is
+an `Answer`, which cannot be built without them.
 
 ## What should Model expose to the other crates? `subject:model-facade`
 

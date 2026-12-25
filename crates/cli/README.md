@@ -132,6 +132,7 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 - A command that **lists a whole collection**, or has **nothing to do**, gives `0`.
 - `show`, `list`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
   something, such as a file that cannot be read. The message gives the first finding, and `check` all of them.
+  A citation that names nothing brings a warning on stderr and leaves the code as it is.
 
 | Command | Code |
 | --- | ---: |
@@ -171,8 +172,13 @@ or a reference and look complete. A tracked file that you deleted or moved also 
 `git add`. So does a symlink or another repository that Git does not ignore, and a manifest table
 of an extension that the binary lacks. The refusal gives the first finding with its repair, and `check` gives all of them.
 Meanwhile, read the files directly.
-`check` can still find citations of something that was renamed or removed, which these commands do
-not report. Even a passing check leaves the grounds of each claim to the reader.
+
+While a citation in backticks names nothing, for example because its entry was renamed, they answer and print a warning first, on stderr.
+It gives the number of such citations in the whole record and the first three places. Each of them could be
+a reference to the entry you ask for, and is missing from its list. After a rename, `check` gives the places in Markdown and Rust
+files that still cite the old name, and `show` opens the entries that hold them. For other files, such as a CI workflow or a script,
+nothing warns you. Run `show` on the old name before the rename, which lists them last. A citation without backticks is missing too, and only `check` reports it.
+Even a passing check leaves the grounds of each claim to the reader.
 
 `show` takes several references of any form below, and its options apply to each. It answers in the order given, with
 a blank line between two answers, and reads the project once.
