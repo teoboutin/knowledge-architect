@@ -158,14 +158,9 @@ pub struct Inputs<'a> {
     pub links: &'a [crate::git::Entry],
     /// Whether the project's own ignore rule covers its worktree directory.
     pub(crate) worktrees_ignored: bool,
-    /// What `foundation::local_document_ignored` answered. With a handbook, `Some(false)` means
-    /// that the rules miss the private file or hide the handbook. Without one, it means that they
-    /// miss CLAUDE.local.md. `None` if there was nothing to ask.
+    /// What `foundation::local_document_ignored` answered. `Some(false)` means that the rules miss the
+    /// private file or hide the handbook. `None` if there was nothing to ask.
     pub(crate) local_document_ignored: Option<bool>,
-    /// Whether the tree judged is a commit that holds CLAUDE.local.md, in a project that serves
-    /// `claude` without a handbook. Always false for the working tree and the index, where phase 2
-    /// reports a tracked file that is ignored.
-    pub(crate) local_document_committed: bool,
     /// Whether somebody can still change the tree judged. Only then is its handbook compared with
     /// today's edition, or its adoption asked for. False for a commit.
     pub(crate) compare_entry: bool,

@@ -2,7 +2,6 @@
 
 mod entities;
 mod goals;
-mod harness;
 mod links;
 mod paths;
 mod planned;
@@ -259,7 +258,6 @@ fn found_under(
         links: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
-        local_document_committed: false,
         compare_entry: true,
     };
     check_under(&model, &inputs, anchors, free)

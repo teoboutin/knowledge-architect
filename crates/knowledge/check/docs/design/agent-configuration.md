@@ -5,15 +5,9 @@ It publishes instructions, chooses which harnesses get agent definitions and
 reserves places for files that belong to one machine. These subjects
 explain what the checker asks of that material.
 
-The layout has changed, and `commits` can meet the older one.
-
-| Layout | How a tree shows it |
-| --- | --- |
-| Handbook | The manifest declares `[project] handbook`. AGENTS.md and the handbook directory are generated. |
-| Installed for Claude | The manifest declares no handbook and the project serves `claude`. Skills, agents and a primer sit under .claude/. Version 0.12.0 and earlier installed them. |
-
-Setup only offers the first. Unless a subject says otherwise, it
-describes a project using the handbook.
+A project from version 0.12.0 or earlier declares no handbook. Setup offers
+the handbook alone, and these subjects describe a project that has it unless they
+say otherwise.
 
 ## Choose harnesses without changing what the project tells its readers `subject:agents-table`
 
@@ -32,8 +26,7 @@ Reading past sessions is independent too, as explained in
 
 Before the instructions were shared, an empty list meant that the project
 had no agent files at all and nothing about them was checked. A reader of
-older history can still meet that meaning. See
-`design@model@harness-kinds`.
+older history can still meet that meaning.
 
 ### The selection decides which agent definitions exist
 
@@ -138,7 +131,7 @@ limit from there once a project meets this.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`
 
-### Without the declaration a tree has the older layout
+### Without the declaration the project is asked to adopt it
 
 A manifest that declares no handbook describes a project from version 0.12.0
 or earlier. Read it that way in the working tree and in an old commit alike.
@@ -252,9 +245,7 @@ them. `check --fix` leaves the file alone, under
 
 Claude Code can load a CLAUDE.local.md from the project root. We used it for
 machine notes until local.md replaced it with a file no particular client
-owns. The checker still asks about it in trees that had the installed Claude
-layout. In a project using the handbook it does not, so a contributor who
-keeps one has to ignore it themselves.
+owns. A contributor who keeps one has to ignore it themselves.
 
 ## Print a command this project can actually run `subject:declared-command`
 
@@ -315,39 +306,3 @@ Collections such as docs/principles.md are different. Their content comes
 from the record in the same commit, so `commits` compares them. A change to
 the way the tool renders them would still fail older commits, just as
 a stricter rule does.
-
-## Read files we once installed without holding the project to their prose `subject:installed-files-outside-the-walk`
-
-This concerns commits from projects that installed instructions for Claude,
-up to version 0.12.0. A project that kept those files while converting its design
-layout can still reach these checks. A retired design file stops the
-run before citation resolution. See `design@model@installed-entities-from-the-tree`.
-
-### The project could not repair what it did not write
-
-The installed copies contained examples, including paths that existed in
-no real project. Checking them as documents would have reported those paths
-in every project that installed them. Leave the copies out of the walk
-and use them only to resolve citations, as described in
-`design@model@installed-entities-from-the-tree`.
-
-### A name can classify a file and still not prove who wrote it
-
-The installer owned the prefix `knowledge-architect-` among skills, agents
-and saved workflows, and the directory .claude/knowledge-architect/. For
-reading, that is enough to tell its copies from the project's own files.
-
-The old installer went further and deleted anything under those names that
-it no longer shipped. A project could have adapted a file there or added one.
-Setup now leaves all of them in place, under `design@cli@setup-ownership`. The handbook directory rests on a stronger
-basis, because the project declares it.
-
-### One check reached inside the copies by request
-
-A project could declare that certain files must contain no citations of its
-own entries, so that others could read them without its record. It could
-point that rule at the installed copies. When an old manifest did so, read
-the citations of the matching copies under `design@check@citation-free-paths`
-and apply nothing else to them. Read the copies themselves. They were
-assembled from fragments that only this repository holds, so a consumer
-has nothing else to inspect. The stricter level `all` never reaches them.

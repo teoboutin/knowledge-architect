@@ -69,7 +69,6 @@ fn a_plan_s_readme_owes_its_title_and_no_section() {
         links: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
-        local_document_committed: false,
         compare_entry: true,
     };
     let (_, counts) = check(&model, &manifest, &inputs);
@@ -134,7 +133,6 @@ fn phases_pass(manifest: &Manifest, present: &[String]) -> bool {
         links: &[],
         worktrees_ignored: true,
         local_document_ignored: None,
-        local_document_committed: false,
         compare_entry: true,
     };
     crate::check::foundation(&model, manifest, &inputs).is_ok()

@@ -823,36 +823,6 @@ fn a_hash_line_a_commit_holds_is_judged_and_not_cleaned_away() {
     );
 }
 
-/// A skill named by its bare name is a finding that gives the reference to write instead, both in
-/// the commit that adds the skill and in the one that deletes it.
-#[test]
-fn a_message_naming_a_skill_its_commit_adds_by_its_bare_name_is_a_finding() {
-    let history = History::new("commit-bare-skill");
-    tiny_project_serving_claude(&history);
-    let base = history.commit("The project is created\n");
-    history.write(
-        ".claude/skills/tiny-own/SKILL.md",
-        "---\nname: tiny-own\ndescription: a project skill\n---\n# Own\n",
-    );
-    let sha = history.commit("A skill arrives\n\nIt adds `tiny-own`.\n");
-    let cited = history.commit("A subject line\n\nIt cites `skill@tiny-own`.\n");
-    history.remove(".claude/skills/tiny-own/SKILL.md");
-    let gone = history.commit("A skill leaves\n\nIt deletes `tiny-own`.\n");
-    let outcome = commits_since(&history, &base);
-    let bare = || outside_form("tiny-own", IdForm::Bare, &["skill@tiny-own"]);
-    assert_eq!(
-        outcome.findings,
-        [
-            reference(bare(), message_line(&history, &sha, 3)),
-            reference(bare(), message_line(&history, &gone, 3)),
-        ]
-    );
-    assert_eq!(
-        verdicts(&outcome)[1],
-        (cited.as_str(), &CommitVerdict::Passed)
-    );
-}
-
 /// The subjects a message can cite are those of its commit's tree and of the first parent's. It can
 /// name what its commit adds or deletes, and a later message can no longer name what was deleted.
 #[test]

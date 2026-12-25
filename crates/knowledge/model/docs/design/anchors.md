@@ -195,7 +195,7 @@ used a short form that began with the anchor. With a component named `design`,
 the first word of such a text could be read either way, and the diagnosis
 of an old or mistaken citation would be misleading. Names of kinds are
 therefore refused for anchors, including registers declared by the project and
-kinds kept from older harness support.
+the reserved words of `design@model@harness-kinds`.
 
 This means that adding a register can conflict with an existing component. The
 finding appears in the manifest, where both names can be seen.

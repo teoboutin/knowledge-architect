@@ -331,42 +331,6 @@ pub fn stale_page(tag: &str) -> Sandbox {
 /// A note citing what no entry defines, so a tree has a finding of the reference check.
 pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.\n";
 
-/// A project as an installer for Claude Code left it before the handbook. The files under .claude/
-/// are written here with only the definitions that these histories cite, so that they do not follow
-/// a change in today's methods.
-pub fn tiny_project_serving_claude(history: &History) {
-    tiny_project(history, false);
-    // Generate the collected pages before adding legacy-only section definitions.
-    let (out, err, code) = history.run(&["generate"]);
-    assert_eq!(code, 0, "{out}{err}");
-    history.remove("AGENTS.md");
-    std::fs::remove_dir_all(history.dir.join(".knowledge-architect")).expect("no handbook yet");
-    history.write(
-        ".gitignore",
-        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
-    );
-    history.write(
-        "knowledge-architect.toml",
-        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
-         [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
-         [agents]\nharness = [\"claude\"]\n",
-    );
-    history.write(
-        "CLAUDE.md",
-        "@.claude/knowledge-architect/PRIMER.md\n\n# tiny\n\n\
-         Nothing here holds of any code: this project has none.\n",
-    );
-    history.write(
-        ".claude/knowledge-architect/PRIMER.md",
-        "# Primer\n\n## Room to judge `##room-to-judge`\n\nUse judgement.\n",
-    );
-    history.write(
-        ".claude/skills/knowledge-architect-review/SKILL.md",
-        "---\nname: knowledge-architect-review\ndescription: Review changes\n---\n\n\
-         # Review\n\n## Review axes `##review-axes`\n\nReview the whole change.\n",
-    );
-}
-
 /// Commit what the sandbox holds, with the identity `Sandbox::git_command` gives.
 pub fn commit_all(sandbox: &Sandbox, subject: &str) {
     sandbox.stage();

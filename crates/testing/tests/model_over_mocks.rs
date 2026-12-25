@@ -881,12 +881,7 @@ mod unsound {
         // An entry written without its slug is in no listing, so it has to be reported. Goals are
         // headings of level three. The title and the level-four heading beside it need no slug.
         let all = phase_three();
-        let (at, lost) = one_found(&all, |k| {
-            matches!(
-                k,
-                EntityFinding::UnsluggedEntry { .. } | EntityFinding::UnsluggedSection { .. }
-            )
-        });
+        let (at, lost) = one_found(&all, |k| matches!(k, EntityFinding::UnsluggedEntry { .. }));
         assert_eq!(at, line(GOALS, 13));
         assert!(
             matches!(

@@ -93,7 +93,7 @@ mod work;
 // `principle@git-is-reached-through-the-shared-library`.
 use knowledge_architect_git as git;
 
-pub use entity::{EntityFinding, HarnessKind, HeadingHome, Misplacement, SectionFile};
+pub use entity::{EntityFinding, HeadingHome, Misplacement};
 pub use finding::{
     escaped, finding_lines, slashed, sort_by_source, CommitId, Custom, Fix, Found, Judged,
     ModelFinding, Position, Region, RenderContext, Source,
@@ -113,10 +113,10 @@ pub mod declared {
     pub use crate::changelogs::ChangelogTable;
     pub use crate::citation_free::{CitationFree, Glob, Level};
     pub use crate::manifest::{
-        another_version, nearest_root, normalise_list, normalise_one, owned_path, Component,
-        Components, LocationDecl, Pin, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT,
-        ASSUMPTION_REGISTER, COMPONENT_DOCUMENTS, GOAL_REGISTER, HARNESSES, ISSUE_REGISTER,
-        LOCAL_AGENT_DOCUMENT, OWNED_PREFIX, PRINCIPLE_REGISTER, REJECTED_REGISTER, WORK_REGISTER,
+        another_version, nearest_root, normalise_list, normalise_one, Component, Components,
+        LocationDecl, Pin, Register, Registers, Scope, Shape, Walk, ASSUMPTION_REGISTER,
+        COMPONENT_DOCUMENTS, GOAL_REGISTER, HARNESSES, ISSUE_REGISTER, PRINCIPLE_REGISTER,
+        REJECTED_REGISTER, WORK_REGISTER,
     };
 }
 
@@ -152,8 +152,7 @@ pub mod table {
     };
     pub use crate::entity::{
         candidate, is_anchor_name, is_entity_id, is_entry_id, is_reserved_anchor, spelled, Anchor,
-        Anchors, Candidate, Entities, Home, Kind, Resolution, Site, EVERY_ANCHOR,
-        INSTRUCTIONS_KIND, REGISTER_KIND,
+        Anchors, Candidate, Entities, Home, Kind, Resolution, Site, EVERY_ANCHOR, REGISTER_KIND,
     };
     pub use crate::foundations::{
         append_applications, Application, Foundations, Host, NOTICE as FOUNDATIONS_NOTICE,
@@ -176,17 +175,15 @@ pub mod table {
 
 /// What a reference names, or why it names nothing, with no finding attached.
 ///
-/// [`reference`](resolve::reference) resolves a candidate of an anchored kind and
-/// [`harness`](resolve::harness) one of a harness kind. Each returns an
-/// [`Outcome`](resolve::Outcome), which holds a [`Target`](resolve::Target) or a
-/// [`Cause`](resolve::Cause). A caller prints [`texts`](resolve::Cause::texts) of a cause, or
+/// [`reference`](resolve::reference) returns an [`Outcome`](resolve::Outcome), which holds a
+/// [`Target`](resolve::Target) or a [`Cause`](resolve::Cause). A caller prints [`texts`](resolve::Cause::texts) of a cause, or
 /// [`texts_at`](resolve::Cause::texts_at) where it knows which document writes the reference. `rel`
 /// is that document.
 pub mod resolve {
     pub use crate::resolver::{
-        assert_target, document_form, harness, has_scheme, ignore_queries, in_work_directory,
-        is_navigation, link_target, path, planned, planned_target, reference, register, table,
-        Cause, DocumentLink, Outcome, Target,
+        assert_target, document_form, has_scheme, ignore_queries, in_work_directory, is_navigation,
+        link_target, path, planned, planned_target, reference, register, table, Cause,
+        DocumentLink, Outcome, Target,
     };
 }
 

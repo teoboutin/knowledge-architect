@@ -149,17 +149,6 @@ fn an_id_lint_in_a_goals_home_names_the_goals_home_repair() {
     assert!(!lint[0].contains("write `design@"), "{lint:#?}");
 }
 
-/// The harness kinds take a branch of their own in `judge_part`, which has to refuse them as well.
-#[test]
-fn a_goals_home_refuses_a_harness_reference() {
-    let found = goals_home_findings(vec![(
-        "docs/goals.md",
-        "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `skill@a-skill`.\n",
-    )]);
-    assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(found[0].contains("`skill@a-skill`"), "{found:#?}");
-}
-
 /// Offering both forms would include the one that the goals home refuses.
 #[test]
 fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
@@ -189,12 +178,11 @@ fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
 /// repair is compared, since an absence cannot be told from a fragment, per
 /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
 ///
-/// Three lines expose a particular mistake:
+/// Two lines expose a particular mistake:
 /// - The `register` citation with four segments ends in `goal`. Judged by its last segment, it
 ///   would be taken for one that the goals home admits.
 /// - The `path` citation gets the citation finding alone. Resolving it as well would add a second
 ///   finding.
-/// - The skill with a suffix resolves without it, and must not be told to drop it.
 #[test]
 fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
     let found = {
@@ -213,15 +201,13 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
                  Malformed, a goal's register last: `register@a-project@x@goal`.\n\n\
                  Undefined: `design@a-project@no-such-decision`.\n\n\
                  A skill: `skill@no-such-skill`.\n\n\
-                 A heading: `work@a-plan@in-readme`.\n\n\
-                 A suffixed skill: `skill@a-skill:3`.\n"
+                 A heading: `work@a-plan@in-readme`.\n"
                 .to_string(),
         ));
         all.push((
             "docs/work/a-plan/README.md",
             "# A plan\n\n### In the README `##in-readme`\n".to_string(),
         ));
-        all.push((".claude/skills/a-skill/SKILL.md", "# A\n".to_string()));
         let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
         let present = vec![
             "docs".to_string(),
@@ -237,8 +223,8 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
         .iter()
         .filter(|f| f.starts_with("docs/goals.md"))
         .collect();
-    // One finding for each line, and one more about the target on each of the last four.
-    assert_eq!(in_home.len(), 15, "{in_home:#?}");
+    // One finding for each line, and one more about the target of the design and of the heading.
+    assert_eq!(in_home.len(), 12, "{in_home:#?}");
     assert!(
         in_home
             .iter()

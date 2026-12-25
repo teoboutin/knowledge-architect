@@ -87,9 +87,7 @@ pub(crate) fn check(
     entities: &Entities,
 ) -> (Vec<Finding>, Counts) {
     let free = manifest.citation_free();
-    let (mut out, counts) = check_entities(model, entities, inputs, anchors, free);
-    out.extend(super::citation_free::installed(model, free, anchors));
-    (out, counts)
+    check_entities(model, entities, inputs, anchors, free)
 }
 
 /// `check`, with anchors and a citation-free table that the test states itself.
@@ -190,13 +188,7 @@ pub(crate) fn judge_part(
                         Candidate::Reference { kind, anchor, id } => {
                             counts.references += 1;
                             let citation = goals_of.and_then(|owner| {
-                                goals_home_citation(
-                                    &doc.rel,
-                                    l.line,
-                                    span,
-                                    owner,
-                                    Some((&kind, anchor)),
-                                )
+                                goals_home_citation(&doc.rel, l.line, span, owner, (&kind, anchor))
                             });
                             let refused_here = citation.is_some();
                             out.extend(citation);
@@ -220,20 +212,6 @@ pub(crate) fn judge_part(
                                     span,
                                     goals_of.is_some(),
                                     refused_here,
-                                ));
-                            }
-                        }
-                        Candidate::Harness { kind, owner, id } => {
-                            counts.references += 1;
-                            if let Some(home_owner) = goals_of {
-                                out.extend(goals_home_citation(
-                                    &doc.rel, l.line, span, home_owner, None,
-                                ));
-                            }
-                            if let Err(cause) = resolve::harness(&kind, owner, id, entities) {
-                                let in_home = goals_of.is_some();
-                                out.push(reported_in(
-                                    &cause, &doc.rel, l.line, span, in_home, in_home,
                                 ));
                             }
                         }

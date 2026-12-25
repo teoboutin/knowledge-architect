@@ -45,14 +45,6 @@ pub const MANIFEST_NAME: &str = "knowledge-architect.toml";
 /// asks for them from the register list.
 pub const COMPONENT_DOCUMENTS: [&str; 1] = ["README.md"];
 
-/// The file that held agent instructions in the layout of version 0.12.0. A project may delete it
-/// at any point of its upgrade, so nothing requires it.
-pub const AGENT_DOCUMENT: &str = "CLAUDE.md";
-
-/// Claude's machine-local instruction file. In the layout of version 0.12.0, no commit may hold it
-/// and the project's `.gitignore` files have to cover it.
-pub const LOCAL_AGENT_DOCUMENT: &str = "CLAUDE.local.md";
-
 /// The command printed when the manifest declares none: the binary that `knowledge-architect`
 /// installs. See `design@check@declared-command`.
 pub(crate) const DEFAULT_COMMAND: &str = "klarch";
@@ -60,10 +52,6 @@ pub(crate) const DEFAULT_COMMAND: &str = "klarch";
 /// The agent harnesses a manifest may declare, per `design@check@agents-table`. A new one also
 /// needs its form of agent definitions in the `methodology` crate.
 pub const HARNESSES: [&str; 2] = ["claude", "codex"];
-
-/// The prefix of the skills, agents and workflows that version 0.12.0 installed. See
-/// [`owned_path`].
-pub const OWNED_PREFIX: &str = "knowledge-architect-";
 
 /// The built-in issue register. It is the only built-in one that accepts a key, `kinds`.
 pub const ISSUE_REGISTER: &str = "issue";
@@ -589,19 +577,6 @@ impl Manifest {
             citation_free,
             changelog,
         };
-        // The installer of version 0.12.0 deleted what it did not know in its namespace. A
-        // changelog there would be deleted and written again for ever, per
-        // `design@model@assembled-changelog-location`. The question needs the built manifest, which
-        // knows whether the project has that layout.
-        let assembled = manifest
-            .changelog
-            .as_ref()
-            .map(|t| t.assembled().to_path_buf());
-        if let Some(path) = assembled.filter(|p| manifest.owned(p)) {
-            manifest
-                .complaints
-                .push(ManifestFinding::AssembledInNamespace { path }.on_manifest());
-        }
         // Put the complaints in the order a run prints them. An extension's come later, in
         // `record_extensions`.
         crate::finding::sort_by_source(&mut manifest.complaints, ModelFinding::source);
@@ -620,12 +595,6 @@ impl Manifest {
     /// Whether the project declares the generated handbook layout.
     pub fn handbook(&self) -> bool {
         self.declared.project.handbook.is_some()
-    }
-
-    /// Whether this tree has the files that version 0.12.0 and earlier installed for Claude: the
-    /// project serves `claude` and has not adopted the handbook.
-    pub fn installed_suite(&self) -> bool {
-        !self.handbook() && self.serves_claude()
     }
 
     /// The project's root: the directory where `find` found the manifest, or the one that `load` or
@@ -701,19 +670,6 @@ impl Manifest {
             None => vec!["claude"],
             Some(agents) => agents.harness.iter().map(String::as_str).collect(),
         }
-    }
-
-    /// Whether the project serves the `claude` harness, which is the default without an `[agents]`
-    /// table.
-    pub fn serves_claude(&self) -> bool {
-        self.harnesses().contains(&"claude")
-    }
-
-    /// Whether version 0.12.0's installer owned this project-relative path. Never true in a project
-    /// that has adopted the handbook or does not serve Claude. See
-    /// `design@check@installed-files-outside-the-walk`.
-    pub fn owned(&self, rel: &Path) -> bool {
-        self.installed_suite() && owned_path(rel)
     }
 
     /// A top-level table that is not built in, as written, for the extension that claims it.
@@ -1287,29 +1243,6 @@ fn collides(outer: &Candidate, inner: &Candidate) -> Option<ManifestFinding> {
         registers: held,
         outer: o.name.clone(),
     })
-}
-
-/// Whether version 0.12.0's installer owned this path: everything under
-/// .claude/knowledge-architect/, and the skills, agents and workflows whose name starts with
-/// [`OWNED_PREFIX`].
-///
-/// This looks at the path alone. Ask [`Manifest::owned`] whether the project has that layout.
-pub fn owned_path(rel: &Path) -> bool {
-    // The installer wrote no name that is not UTF-8. Skipping such a component would let the rest
-    // of the path match.
-    let Some(parts) = rel
-        .iter()
-        .map(|c| c.to_str())
-        .collect::<Option<Vec<&str>>>()
-    else {
-        return false;
-    };
-    match parts.as_slice() {
-        [".claude", "knowledge-architect", _, ..] => true,
-        [".claude", "skills", dir, _, ..] => dir.starts_with(OWNED_PREFIX),
-        [".claude", "agents" | "workflows", file] => file.starts_with(OWNED_PREFIX),
-        _ => false,
-    }
 }
 
 /// Refuse a command that cannot be printed, and keep the default. It appears in every repair and in

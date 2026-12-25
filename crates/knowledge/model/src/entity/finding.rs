@@ -48,50 +48,6 @@ pub enum EntityFinding {
         /// The slug's id.
         id: String,
     },
-    /// A skill or an agent whose name no reference can spell.
-    UnspellableHarnessName {
-        /// A skill or an agent.
-        kind: HarnessKind,
-        /// Its name.
-        name: String,
-    },
-    /// A skill whose name the harness reserves.
-    ReservedSkillName {
-        /// Its name.
-        name: String,
-    },
-    /// The frontmatter of a skill or an agent sets `name` twice.
-    NameSetTwice {
-        /// A skill or an agent.
-        kind: HarnessKind,
-        /// Its name, as its file or directory spells it.
-        name: String,
-    },
-    /// The frontmatter names a skill or an agent otherwise than its file or directory does.
-    NameMismatch {
-        /// A skill or an agent.
-        kind: HarnessKind,
-        /// The frontmatter's `name`.
-        set: String,
-        /// The name its file or directory gives.
-        name: String,
-    },
-    /// A level-2 heading of a section home that carries no slug.
-    UnsluggedSection {
-        /// The heading's text.
-        text: String,
-        /// The section home.
-        file: SectionFile,
-    },
-    /// A slug of a section home written away from a level-2 heading.
-    MisplacedSection {
-        /// The slug's id.
-        id: String,
-        /// The section home.
-        file: SectionFile,
-        /// The reference form of each entity its id names, filled in like those of `MisplacedSlug`.
-        forms: Vec<String>,
-    },
     /// A heading at a heading register's level, in its home, that carries no slug.
     UnsluggedEntry {
         /// The register's level.
@@ -157,56 +113,6 @@ pub struct HeadingHome {
     pub level: Option<u8>,
     /// Its directory, as the manifest declares it.
     pub dir: String,
-}
-
-/// A skill or an agent.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum HarnessKind {
-    /// A skill, named by its directory.
-    Skill,
-    /// An agent, named by its file.
-    Agent,
-}
-
-impl HarnessKind {
-    fn name(self) -> &'static str {
-        match self {
-            HarnessKind::Skill => "skill",
-            HarnessKind::Agent => "agent",
-        }
-    }
-
-    /// What names it on disk.
-    fn holder(self) -> &'static str {
-        match self {
-            HarnessKind::Skill => "the skill's directory",
-            HarnessKind::Agent => "the agent's file",
-        }
-    }
-}
-
-/// A section home of the harness.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum SectionFile {
-    /// A skill's file.
-    Skill,
-    /// An agent's file.
-    Agent,
-    /// The primer.
-    Primer,
-    /// The root CLAUDE.md.
-    Instructions,
-}
-
-impl SectionFile {
-    fn named(self) -> &'static str {
-        match self {
-            SectionFile::Skill => "this skill's file",
-            SectionFile::Agent => "this agent's file",
-            SectionFile::Primer => "the primer",
-            SectionFile::Instructions => "the root CLAUDE.md",
-        }
-    }
 }
 
 impl EntityFinding {
@@ -294,79 +200,6 @@ impl EntityFinding {
                  after that"
                     .to_string(),
             ),
-            EntityFinding::UnspellableHarnessName { kind, name } => {
-                let a = match kind {
-                    HarnessKind::Agent => "an",
-                    HarnessKind::Skill => "a",
-                };
-                let (kind, what) = (kind.name(), kind.holder());
-                (
-                    format!("`{name}` cannot be the name of {a} {kind}"),
-                    format!(
-                        "rename {what} in two or more lower-case words and digits joined by \
-                         hyphens; {a} {kind} no reference can spell is one every pointer misses"
-                    ),
-                )
-            }
-            EntityFinding::ReservedSkillName { name } => (
-                format!("the harness loads no skill named `{name}`"),
-                "rename the skill's directory; the harness loads no skill whose name begins \
-                 `anthropic-skills`"
-                    .to_string(),
-            ),
-            EntityFinding::NameSetTwice { kind, name } => (
-                format!(
-                    "the frontmatter of the {} `{name}` sets `name` twice",
-                    kind.name()
-                ),
-                "keep one `name` line; two values for one name leave the harness to pick"
-                    .to_string(),
-            ),
-            EntityFinding::NameMismatch { kind, set, name } => {
-                // Claude invoked a skill by its directory or by its `name`, and identified an agent
-                // by its `name` alone, so a mismatch has another effect for each. See
-                // `design@model@installed-entities-from-the-tree`.
-                let harness_reads = match kind {
-                    HarnessKind::Skill => "the harness answers to both, and a reference cites one",
-                    HarnessKind::Agent => {
-                        "the harness names the agent by its `name`, and a reference cites the \
-                         file's"
-                    }
-                };
-                let what = kind.holder();
-                (
-                    format!(
-                        "the frontmatter names this {} `{set}`, and {what} names it `{name}`",
-                        kind.name()
-                    ),
-                    format!(
-                        "make the two the same, renaming {what} or the frontmatter's `name`; \
-                         {harness_reads}"
-                    ),
-                )
-            }
-            EntityFinding::UnsluggedSection { text, file } => (
-                format!(
-                    "the level-2 heading \"{text}\" of {} carries no slug",
-                    file.named()
-                ),
-                "every level-2 heading of a skill, an agent, the primer and the root CLAUDE.md is \
-                 a section a reference can cite: end it with its slug, two hashes and the id in \
-                 backticks, the id naming the section's subject"
-                    .to_string(),
-            ),
-            EntityFinding::MisplacedSection { id, file, forms } => (
-                format!(
-                    "`##{id}` is written in {} away from a level-2 heading, and defines nothing",
-                    file.named()
-                ),
-                with_forms(
-                    "a section is defined at the end of a level-2 heading; move the slug to one, \
-                     or delete it"
-                        .to_string(),
-                    forms,
-                ),
-            ),
             EntityFinding::UnsluggedEntry {
                 level,
                 text,
@@ -417,8 +250,7 @@ impl EntityFinding {
     pub(crate) fn forms_mut(&mut self) -> Option<&mut Vec<String>> {
         match self {
             EntityFinding::MisplacedSlug { forms, .. }
-            | EntityFinding::MisplacedWorkHeading { forms, .. }
-            | EntityFinding::MisplacedSection { forms, .. } => Some(forms),
+            | EntityFinding::MisplacedWorkHeading { forms, .. } => Some(forms),
             _ => None,
         }
     }

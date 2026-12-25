@@ -26,8 +26,7 @@ pub struct Survey {
     /// one that says nothing.
     ///
     /// Left out are the files under a `[walk]` row, the generated ones, the paths of retired
-    /// listings, the files that an older version installed for Claude and what `refused` and
-    /// `links` hold. Material is listed.
+    /// listings and what `refused` and `links` hold. Material is listed.
     pub outside: Vec<(PathBuf, Outside)>,
     /// The files the walk refuses by name, per `walk::refused`. Nothing reads them, and the
     /// caller's checks report each once.
@@ -145,10 +144,6 @@ pub fn from_listing(
         // asked about before the set of documents.
         let refused_name = crate::walk::refused(rel);
         if !refused_name && covered.contains(rel.as_path()) {
-            continue;
-        }
-        // Only the model reads these, per `design@check@installed-files-outside-the-walk`.
-        if manifest.owned(rel) {
             continue;
         }
         // A file under a `[walk]` row is unchecked on purpose, and a generated one makes no claim

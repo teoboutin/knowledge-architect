@@ -11,9 +11,8 @@ session, and only a reviewer reading by hand found them.
 
 ## Context
 
-- Historical section homes under `design@model@section-homes-carry-slugs`
-  and `design@model@harness-kinds-cited-without-anchor` stopped at
-  level two. A numbered point of a list carried no slug.
+- Up to version 0.12.0 a record could cite a level-two section of an installed
+  instruction by a slug. A numbered point of a list carried none.
 - Examples in the installed instructions include "conditions 1, 3 and 4"
   of the planning skill's tripwire standard, "A load-bearing gap of point 2"
   in execution and "loop step" references in design. The goal reviewer

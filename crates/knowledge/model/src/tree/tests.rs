@@ -511,36 +511,15 @@ fn tree_findings(manifest: &Manifest, present: &[String]) -> Vec<(String, TreeFi
 }
 
 /// The findings of phase 2 under a `[walk.citation-free]` holding `table`, over empty walked
-/// documents and empty installed copies.
-fn citation_free_findings(
-    table: &str,
-    walked: &[&str],
-    installed: &[&str],
-) -> Vec<(String, TreeFinding)> {
-    citation_free_over(table, walked, installed, &[])
-}
-
-/// The same, with paths in `listed` that Git lists and the model holds no document of, such as a
-/// copy that is not text.
-fn citation_free_over(
-    table: &str,
-    walked: &[&str],
-    installed: &[&str],
-    listed: &[&str],
-) -> Vec<(String, TreeFinding)> {
+/// documents.
+fn citation_free_findings(table: &str, walked: &[&str]) -> Vec<(String, TreeFinding)> {
     let text = format!(
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n[walk.citation-free]\n{table}\n"
     );
     let manifest = Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration");
     let mut present = all_of("");
-    present.extend(
-        walked
-            .iter()
-            .chain(installed)
-            .chain(listed)
-            .map(|p| p.to_string()),
-    );
+    present.extend(walked.iter().map(|p| p.to_string()));
     let present: HashSet<PathBuf> = present.iter().map(PathBuf::from).collect();
     let directories = crate::phases::testing::implied_directories(&present);
     let inputs = TreeInputs {
@@ -552,28 +531,21 @@ fn citation_free_over(
         refused: &[],
         links: &[],
     };
-    let empty = |paths: &[&str]| -> Vec<(PathBuf, String)> {
-        paths
+    let model = Model::from_documents(
+        walked
             .iter()
             .map(|p| (PathBuf::from(p), String::new()))
-            .collect()
-    };
-    let mut model = Model::from_documents(empty(walked));
-    model.set_installed(empty(installed));
+            .collect(),
+    );
     kinds(&check(&model, &manifest, &inputs))
 }
 
-/// A dead glob would silently cover a file created later. The level `all` is matched against the
-/// walked files alone, and `entries` against the installed copies too.
+/// A dead glob would silently cover a file created later.
 #[test]
 fn a_citation_free_glob_that_matches_no_file_is_one_phase_two_finding() {
-    let walked = ["crates/a/CRATES-IO.md"];
-    let installed = [".claude/skills/knowledge-architect-x/SKILL.md"];
     let found = citation_free_findings(
-        "all = [\"crates/*/CRATES-IO.md\", \".claude/skills/*/SKILL.md\"]\n\
-             entries = [\".claude/skills/knowledge-architect-*/\", \"nowhere/*.md\"]",
-        &walked,
-        &installed,
+        "all = [\"crates/*/CRATES-IO.md\", \"gone/*.md\"]\nentries = [\"nowhere/*.md\"]",
+        &["crates/a/CRATES-IO.md"],
     );
     let nothing = |glob: &str, level: Level| {
         (
@@ -587,35 +559,9 @@ fn a_citation_free_glob_that_matches_no_file_is_one_phase_two_finding() {
     assert_eq!(
         found,
         [
-            nothing(".claude/skills/*/SKILL.md", Level::All),
+            nothing("gone/*.md", Level::All),
             nothing("nowhere/*.md", Level::Entries),
         ]
-    );
-}
-
-/// Calling a glob dead because a copy could not be read would send somebody to delete it. The
-/// paths therefore come from the listing and not from `model.installed()`. A glob that reaches
-/// only saved workflows matches files that no level reads, and must say that.
-#[test]
-fn an_entries_glob_is_matched_against_the_installed_copies_git_lists() {
-    let found = citation_free_over(
-        "entries = [\".claude/knowledge-architect/PRIMER.md\", \
-             \".claude/workflows/knowledge-architect-*.js\"]",
-        &[],
-        &[],
-        &[
-            ".claude/knowledge-architect/PRIMER.md",
-            ".claude/workflows/knowledge-architect-x.js",
-        ],
-    );
-    assert_eq!(
-        found,
-        [(
-            MANIFEST_NAME.to_string(),
-            TreeFinding::GlobMatchesUnreadInstalled {
-                glob: ".claude/workflows/knowledge-architect-*.js".to_string(),
-            },
-        )]
     );
 }
 
@@ -626,7 +572,6 @@ fn a_file_matched_at_both_levels_is_one_phase_two_finding() {
     let found = citation_free_findings(
             "all = [\"docs/all-*.md\", \"docs/b*.md\"]\nentries = [\"docs/both.md\", \"docs/entries-*.md\"]",
             &["docs/both.md", "docs/entries-only.md", "docs/all-only.md"],
-            &[],
         );
     assert_eq!(
         found,
@@ -844,54 +789,6 @@ fn a_readme_that_is_a_directory_is_moved_aside_before_it_is_created() {
         ),
     ] {
         assert_eq!(findings_at(&manifest, &present, at), [finding], "{at}");
-    }
-}
-
-/// Someone told to remove a `[walk]` row when an extension generates the file would find no row.
-/// Each cause that holds is named with its own repair, and both when both hold.
-#[test]
-fn a_root_claude_md_outside_the_walk_names_the_repair_of_its_cause() {
-    let waiver = "; or, where the project runs no agent under the `claude` harness, declare \
-                      `harness = []` in [agents]";
-    let row = "remove the row of [walk] that keeps it out";
-    let extension = "change the table of the extension that generates it, so that it \
-                         generates another file";
-    let mut present = all_of("");
-    present.push("CLAUDE.md".into());
-    let generating = |mut manifest: Manifest| {
-        manifest.record_extensions(Vec::new(), Vec::new(), vec![PathBuf::from("CLAUDE.md")]);
-        manifest
-    };
-    for (manifest, by_row, by_extension, repair) in [
-        (
-            declaring_full("", "", "[]", "[\"CLAUDE.md\"]", "[]", "[]"),
-            true,
-            false,
-            row.to_string(),
-        ),
-        (
-            generating(declaring("")),
-            false,
-            true,
-            extension.to_string(),
-        ),
-        (
-            generating(declaring_full("", "", "[]", "[\"CLAUDE.md\"]", "[]", "[]")),
-            true,
-            true,
-            format!("{row}, and {extension}"),
-        ),
-    ] {
-        let kind = TreeFinding::RootInstructionsOutsideWalk {
-            by_row,
-            by_extension,
-        };
-        assert_eq!(
-            findings_at(&manifest, &present, "CLAUDE.md"),
-            std::slice::from_ref(&kind)
-        );
-        let (_, action) = kind.texts(&RenderContext::default());
-        assert_eq!(action, format!("{repair}{waiver}"));
     }
 }
 

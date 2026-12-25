@@ -337,7 +337,6 @@ mod tests {
             links: &[],
             worktrees_ignored: true,
             local_document_ignored: None,
-            local_document_committed: false,
             compare_entry: true,
         };
         let found: Vec<String> = check(&model, &manifest, &inputs, &[])
@@ -371,7 +370,6 @@ mod tests {
             links: &[],
             worktrees_ignored: true,
             local_document_ignored: None,
-            local_document_committed: false,
             compare_entry: true,
         };
         let mut findings = Vec::new();
@@ -549,7 +547,6 @@ mod tests {
             links: &[],
             worktrees_ignored: true,
             local_document_ignored: None,
-            local_document_committed: false,
             compare_entry: true,
         };
         let mut out = Vec::new();

@@ -45,8 +45,7 @@ wants to add a kind repeats the defaults it still uses.
 A reference is interpreted from its first word. A register called
 `path` or `planned` could be filled with entries that no citation ever
 reached, since those words already mean something else. Refuse each
-word the tool reserves, including the harness kinds that only old trees
-use. A subject register called `methods` also needs `methods-area`
+word the tool reserves, including those of `design@model@harness-kinds`. A subject register called `methods` also needs `methods-area`
 for citing its areas, so another register cannot take that name.
 
 The same concern applies to directories. If two registers of one

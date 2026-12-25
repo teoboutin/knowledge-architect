@@ -87,34 +87,13 @@ fn declaring_full(
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
-/// A declaration with `extra` added as tables. It does not select the handbook, so the layout of
-/// version 0.12.0 applies.
+/// A declaration with `extra` added as tables.
 fn with_agents(extra: &str) -> Manifest {
     let text = format!(
         "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
          [walk]\nskip-dirs = []\nskip-files = []\n"
     );
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
-}
-
-/// Without a harness nothing is installed, so the same path is allowed.
-#[test]
-fn an_assembled_changelog_in_the_installer_s_namespace_is_refused() {
-    let table =
-        "[changelog]\ncategories = [\"A\"]\nassembled = \".claude/knowledge-architect/ALL.md\"\n";
-    let served = with_agents(table);
-    assert_eq!(
-        kinds(&served),
-        [ManifestFinding::AssembledInNamespace {
-            path: PathBuf::from(".claude/knowledge-architect/ALL.md")
-        }]
-    );
-    let unserved = with_agents(&format!("[agents]\nharness = []\n\n{table}"));
-    assert!(
-        unserved.complaints().is_empty(),
-        "{:?}",
-        unserved.complaints()
-    );
 }
 
 #[test]
@@ -228,41 +207,19 @@ fn the_base_is_a_project_key_and_the_branch_sha_option_needs_it() {
     }
 }
 
-/// The files installed for Claude belong to the installer only while the project serves `claude`,
-/// which it does by default.
+/// Claude alone is served by default.
 #[test]
-fn an_installation_is_read_only_under_the_claude_harness() {
-    let default = with_agents("");
-    assert!(default.serves_claude());
-    assert!(default.owned(Path::new(".claude/agents/knowledge-architect-a.md")));
-    let none = with_agents("[agents]\nharness = []\n");
-    assert!(!none.serves_claude());
-    assert!(!none.owned(Path::new(".claude/agents/knowledge-architect-a.md")));
-}
-
-/// Only Claude is served by default, and only Claude brings installed files.
-#[test]
-fn worker_selection_is_independent_of_claude_files() {
-    assert!(!with_agents("").harnesses().contains(&"codex"));
-    for (list, claude, codex) in [
-        ("[]", false, false),
-        (r#"["claude"]"#, true, false),
-        (r#"["codex"]"#, false, true),
-        (r#"["claude", "codex"]"#, true, true),
-        (r#"["codex", "claude"]"#, true, true),
+fn the_manifest_selects_the_harnesses() {
+    assert_eq!(with_agents("").harnesses(), ["claude"]);
+    for list in [
+        vec![],
+        vec!["claude"],
+        vec!["codex"],
+        vec!["codex", "claude"],
     ] {
-        let m = with_agents(&format!("[agents]\nharness = {list}\n"));
-        assert!(kinds(&m).is_empty(), "{list}");
-        assert_eq!(
-            (m.serves_claude(), m.harnesses().contains(&"codex")),
-            (claude, codex),
-            "{list}"
-        );
-        assert_eq!(
-            m.owned(Path::new(".claude/agents/knowledge-architect-a.md")),
-            claude,
-            "{list}"
-        );
+        let m = with_agents(&format!("[agents]\nharness = {list:?}\n"));
+        assert!(kinds(&m).is_empty(), "{list:?}");
+        assert_eq!(m.harnesses(), list);
     }
 }
 
@@ -276,49 +233,7 @@ fn an_unknown_harness_is_refused_and_named() {
             harness: "gemini".to_string()
         }]
     );
-    assert!(m.serves_claude());
-}
-
-/// The prefix has to open the name. A project's own `project-knowledge-architect-x` stays its own.
-#[test]
-fn the_owned_namespace_is_named_by_its_prefix() {
-    for owned in [
-        ".claude/skills/knowledge-architect-planning/SKILL.md",
-        ".claude/skills/knowledge-architect-planning/notes/a.md",
-        ".claude/agents/knowledge-architect-routing-reviewer.md",
-        ".claude/workflows/knowledge-architect-agentic-workflow-audit.js",
-        ".claude/knowledge-architect/PRIMER.md",
-    ] {
-        assert!(owned_path(Path::new(owned)), "{owned}");
-    }
-    for other in [
-        ".claude/skills/thaum-developing/SKILL.md",
-        ".claude/agents/thaum-rules-reviewer.md",
-        ".claude/knowledge-architect",
-        ".claude/skills/knowledge-architect-planning",
-        ".claude/skills/project-knowledge-architect-x/SKILL.md",
-        ".claude/agents/project-knowledge-architect-x.md",
-        ".claude/agents/knowledge-architect-dir/nested.md",
-        ".claude/workflows/project-audit.js",
-        ".claude/workflows/knowledge-architect-dir/nested.js",
-        "docs/knowledge-architect-x.md",
-        "CLAUDE.md",
-    ] {
-        assert!(!owned_path(Path::new(other)), "{other}");
-    }
-    // Windows refuses such a name, per `design@knowledge-architect@platform-skips`. For what the
-    // Git library does with one in a listing see
-    // `issue@git@paths-are-decoded-outside-the-listings`.
-    #[cfg(unix)]
-    {
-        use std::os::unix::ffi::OsStrExt;
-        let bytes = b"x\xff/.claude/agents/knowledge-architect-x.md";
-        let odd = Path::new(std::ffi::OsStr::from_bytes(bytes));
-        assert!(
-            !owned_path(odd),
-            "a component that is not UTF-8 owns nothing"
-        );
-    }
+    assert_eq!(m.harnesses(), ["claude"]);
 }
 
 /// Messages print the command on one line in a code span. The default replaces one that would break

@@ -162,8 +162,12 @@ Versions with no category and no class: 0.1.0.
   finding asks for no longer ends in `.md`, which was refused in turn. If docs/work/README.md cites a heading of a working
   document, the finding no longer says that the citation stands outside docs/work/.
   finding asks for no longer ends in `.md`, which was refused in turn.
-- Migration, minor: `Gathered` has no `installed` method any more. It gave an extension the text of the files that 0.12 installed for
-  Claude, and has been empty in every project with the handbook. `Manifest::owned` tells which files these are.
+- Migration, minor: `check`, `commits` and `klarch show` no longer read the instructions that 0.12 installed for Claude. In
+  a project without the handbook, a citation of a skill, an agent, the primer or a section of the root CLAUDE.md
+  used to resolve against them. It is now reported, as it already was in a project with the handbook, and `check` judges
+  what is still under .claude/ like any other document. Adopt the handbook first and delete the old files, as the notes of 0.13.0 say.
+  `check` no longer asks whether .gitignore covers CLAUDE.local.md. For an extension, `Gathered::installed`, `Manifest::owned`,
+  `Manifest::installed_suite` and `Manifest::serves_claude` are gone. `Manifest::harnesses` still lists the harnesses.
 
 ## 0.13.0
 

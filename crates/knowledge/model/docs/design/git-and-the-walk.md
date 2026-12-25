@@ -68,9 +68,7 @@ pass. See `issue@model@the-walk-may-exclude-a-file-the-model-requires`.
 
 `check --staged` and `commits` apply these exclusions to a tree held in Git's
 objects. See `design@check@staged-tree-source` and
-`design@check@a-commit-message-is-a-document`. An older commit can also hold
-instruction files that the tool installed at the time. They are left out under
-`design@check@installed-files-outside-the-walk`.
+`design@check@a-commit-message-is-a-document`.
 
 ### Two clean runs can disagree about what they read `tag:warning`
 
@@ -202,16 +200,6 @@ A glob that matches nothing is reported like any dead row of the manifest.
 Generated files do not count as matches, because their findings belong to their
 sources.
 
-At the level `entries` a historical tree needs more care. The instruction files
-once installed in projects are outside the walk, yet a glob at this level
-applies to the Markdown ones, per
-`design@check@installed-files-outside-the-walk`. A glob that reaches
-only such a copy is correct even when the copy cannot be read. Reporting it as
-dead would send someone to delete it. A glob that reaches only installed files
-of another kind gets a message of its own, since it matches files that no level
-reads. The level `all` leaves those copies out. They cite one another, and
-nothing the project could edit would remove the findings.
-
 ### One file, one level
 
 A file matched at both levels is reported. The two lists permit different
@@ -221,7 +209,6 @@ the level `all`, which admits nothing that `entries` would refuse.
 
 - `relies-on` `design@model@every-declared-path-is-checkable`
 - `relies-on` `design@check@citation-free-paths`
-- `relies-on` `design@check@installed-files-outside-the-walk`
 - `relies-on` `design@knowledge-architect@versioning-policy`
 
 ## Why is a symbolic link or a submodule not read as a document? `subject:links-are-no-documents`

@@ -119,25 +119,11 @@ pub struct Model {
     /// The checker's own directories as the summary names them, project-relative inside the root
     /// and absolute otherwise.
     checker_sources: Vec<PathBuf>,
-    /// The Markdown instructions that versions up to 0.12.0 installed, parsed but outside the walk.
-    /// They define what a citation of a skill, an agent or the primer names, per
-    /// `design@model@installed-entities-from-the-tree`. Their own citations are read only for the
-    /// findings of `[walk.citation-free] entries`. A file that could not be read as text is left
-    /// out.
-    installed: Vec<Document>,
     /// The changelog crates, read from each component's `Cargo.toml` before the walk, since they
     /// decide whether the assembled changelog is a generated file. See `crate::changelogs::crates`.
     /// Empty where the manifest declares no `[changelog]`, and in a model assembled in memory until
     /// the caller sets it.
     changelog_crates: crate::changelogs::Crates,
-}
-
-/// Parse and scan files that stay outside the walk.
-fn parsed_prose(files: Vec<(PathBuf, String)>) -> Vec<Document> {
-    files
-        .into_iter()
-        .map(|(rel, text)| Document::scanned(rel, text, &[]))
-        .collect()
 }
 
 /// Whether `rel` lies under .knowledge-architect/history/. The quotations there stay in the
@@ -265,7 +251,6 @@ impl Model {
         });
         generated.extend(retired);
         generated.extend(crate::entity::Anchors::of(manifest, &listing).subject_material(&listing));
-        generated.extend(files.iter().filter(|f| manifest.owned(f)).cloned());
         // The listing keeps these files, so a link to one resolves.
         generated.extend(
             files
@@ -288,27 +273,15 @@ impl Model {
             };
             docs.push(Document::scanned(rel, text, &checker));
         }
-        let installed = files
-            .iter()
-            .filter(|f| manifest.owned(f) && f.extension().is_some_and(|e| e == "md"))
-            .filter_map(|rel| {
-                let text = std::fs::read_to_string(root.join(rel)).ok()?;
-                Some((rel.clone(), text))
-            })
-            .collect();
-        let mut model = Self {
+        Ok(Self {
             root: root.to_path_buf(),
             docs,
             listing,
             links,
             untracked,
             checker_sources,
-            installed: Vec::new(),
-            changelog_crates: Default::default(),
-        };
-        model.changelog_crates = changelog_crates;
-        model.set_installed(installed);
-        Ok(model)
+            changelog_crates,
+        })
     }
 
     /// Git's listing of the project, project-relative, before any exclusion by the manifest. The
@@ -375,7 +348,6 @@ impl Model {
             links: Vec::new(),
             untracked: HashSet::new(),
             checker_sources: checker.iter().map(|p| p.to_path_buf()).collect(),
-            installed: Vec::new(),
             changelog_crates: Default::default(),
         }
     }
@@ -390,18 +362,6 @@ impl Model {
     /// [`changelog_crates`](crate::changelogs::changelog_crates).
     pub fn set_changelog_crates(&mut self, crates: crate::changelogs::Crates) {
         self.changelog_crates = crates;
-    }
-
-    /// Set the installed instruction files, each project-relative with its text. `commits` passes
-    /// those of the commit, so that each commit is read with the instructions it contained.
-    pub fn set_installed(&mut self, copies: Vec<(PathBuf, String)>) {
-        self.installed = parsed_prose(copies);
-    }
-
-    /// The installed instruction files, parsed. The entity table reads their definitions. Only the
-    /// findings of `[walk.citation-free] entries` read their references.
-    pub fn installed(&self) -> &[Document] {
-        &self.installed
     }
 
     /// Add a document the caller could not read, empty and carrying the reason, as [`Model::build`]
