@@ -5,6 +5,7 @@ The commands that maintain this repository.
 - `gates` runs our checks through the library of `path@gates@README.md`. Which ones, and why, is
   `design@xtask@gates-list-primary-home`.
 - `mutate` applies a change to the code and tells whether a command notices it. See `path@mutate@README.md`.
+- `ci-watch` waits for GitHub's check of the commit you pushed. It never merges.
 - `transcript-kinds` counts the kinds of lines in the transcripts of Claude Code or Codex. Run it before you decide how to read a new
   one.
 
@@ -19,6 +20,8 @@ cargo --locked x gates --merge-ready   # before a merge: add the rebased and cle
 cargo x mutate run --file <F> --replace <OLD> --with <NEW> -- <command>
                                   # apply one mutation, run the command, restore the file
 cargo x mutate restore            # put the file back after a run that was killed
+cargo x ci-watch                  # wait for the check of HEAD that a merge needs, at most 45 minutes
+cargo x ci-watch --windows [<PR>] # the same for the run on Windows, of a merged pull request by its number
 cargo x transcript-kinds [--codex] [--json]
                                   # count line kinds in Claude Code (default) or Codex, their
                                   # harness versions and keys, the measurement before a value of
@@ -87,6 +90,21 @@ The exit code is 0 when all gates passed, 1 when one failed and 2 when nothing r
 After `;` as above, the shell reports the code of `tail`, and
 usually after a pipe too, per `design@gates@a-pipe-on-the-report`. `design@gates@verdict-from-each-gate-s-own-result` says what a pass does
 not tell you.
+
+## Waiting for CI
+
+Run `cargo x ci-watch` in the background, from the worktree of the branch, after you opened the pull request and
+after each push. It asks `gh` every half minute and prints one line at the end, on failure with the address of the job.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | The check passed on HEAD. |
+| 1 | It failed, or was cancelled or skipped. |
+| 3 | The branch conflicts with main, so GitHub starts no run. |
+| 4 | There is no pull request, `gh` or Git failed at the first question, or there was no result in time. |
+
+It waits for the commit that was HEAD when you started it. After another push, start it again. Why it asks GitHub in this way
+is `design@knowledge-architect@ci-trigger-shape`.
 
 ## Good to know
 

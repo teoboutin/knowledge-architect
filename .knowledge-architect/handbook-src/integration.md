@@ -32,20 +32,7 @@ After opening it and after each push, wait for the check of the commit you pushe
 background command, so that you are called when it ends.
 
 ```sh
-gh pr view --json number -q .number || exit 4
-for try in $(seq 90); do
-  read -r head mergeable check < <(gh pr view --json headRefOid,mergeable,statusCheckRollup -q '"\(.headRefOid) \(.mergeable) \([.statusCheckRollup[] | select(.workflowName == "ci" and .name == "check")] | max_by(.startedAt) | if . == null then "NONE" elif .status != "COMPLETED" then "RUNNING" else .conclusion end)"')
-  if [ "$head" = "$(git rev-parse HEAD)" ]; then
-    case "$check" in
-      SUCCESS) echo "check passed on $head"; exit 0 ;;
-      NONE) [ "$mergeable" != CONFLICTING ] || [ "$try" -lt 3 ] || { echo "conflict with main, so GitHub starts no run"; exit 3; } ;;
-      RUNNING) ;;
-      *) echo "check ended with $check on $head"; gh pr checks --required; exit 1 ;;
-    esac
-  fi
-  sleep 30
-done
-echo "no result for $(git rev-parse HEAD) after 45 minutes. GitHub has ${head:-no answer}, with the check ${check:-unknown}"; exit 4
+cargo x ci-watch
 ```
 
 | Exit | Meaning |
@@ -94,10 +81,10 @@ the local feature branch, use `git branch -d <branch>`, or `git branch -D <branc
 if the rewritten identities prevent deletion.
 
 %% See `design@knowledge-architect@blocking-jobs`.
-Then read the result on Windows. This waits for it in one background command.
+Then read the result on Windows. Run this in the background too. It exits with the codes above.
 
 ```sh
-until n=$(gh pr view <number> --json statusCheckRollup -q '[.statusCheckRollup[] | select(.workflowName == "platforms")] | if length == 0 then 1 else map(select(.status != "COMPLETED")) | length end') && [ "$n" = 0 ]; do sleep 30; done; gh pr view <number> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "platforms") | [.name, .status, .conclusion] | @tsv'
+cargo x ci-watch --windows <number>
 ```
 
 If it failed, repair the code or the test on a new branch while you remember the change, or

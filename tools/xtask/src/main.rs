@@ -5,6 +5,7 @@
 //! belong here is `design@xtask@a-local-task-is-the-maintenance-tool-s`. Print with `say` and
 //! `complain` of the gates library. `println!` panics when the reader of a pipe has gone.
 
+mod ci_watch;
 mod gates;
 mod mutate;
 mod transcript_kinds;
@@ -46,6 +47,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Wait for GitHub's check of the commit you pushed, and exit with its result. Never merges.
+    CiWatch(ci_watch::CiWatchArgs),
     /// Run the CI gates, keep full logs, print what needs acting.
     Gates(GatesArgs),
     /// Apply one mutation you write, run a command against it, and put the file back.
@@ -67,6 +70,7 @@ enum Command {
 
 fn main() -> ExitCode {
     match Cli::parse().command {
+        Command::CiWatch(args) => ci_watch::run(&args),
         Command::Gates(args) => gates::run(&args),
         Command::Mutate { command } => mutate::run(&command),
         Command::TranscriptKinds { json, codex } => transcript_kinds::run(json, codex),
