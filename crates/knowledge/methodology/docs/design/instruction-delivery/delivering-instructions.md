@@ -51,6 +51,15 @@ shared text may use the word goal and never rely on what the list says.
 Nearly every rule stayed, since many of them hold back a habit in `register@agents@habit`. What went is the second telling, most examples, and
 details that a method gives when they are needed. Before you add to this text, look for the section that has the subject. If a method can say it in time, say it there.
 
+### Why the lists have no links
+
+A line of the lists used to repeat the long path of the handbook as a link. The directory now stands once above each list, and a line has the
+path below it, which an agent can join. This made our AGENTS.md 1.3 KB shorter, and every session and agent reads it. A person loses the
+link there and has it in the handbook index.
+
+We kept every reference in the list. The index has them all too, but that is one more file to open before a reader knows what exists.
+The methods lead to most references too, but only someone who has opened the right method meets them there. We have no count of what led readers to a reference.
+
 ### Who may change a published page?
 
 Editable project sources live apart from the generated files. After

@@ -23,6 +23,7 @@
 
 #### knowledge-architect-methodology
 
+- patch: the lists of methods and references in AGENTS.md give each file by its path below a directory named once above the list, and no longer as a link. A script that reads the links finds them in .knowledge-architect/handbook/README.md.
 - major: the page references/setup.md is now the method methods/setup.md and the references setup/tools.md and setup/harnesses.md. If an addition of yours has the target
   `references/setup`, `generate` refuses it. Choose one of `methods/setup`, `references/setup/tools` and `references/setup/harnesses`. Change links to the old page too. `generate` or `check` reports them, but not a page that your text names without a link.
   Once `generate` has written the new edition, read methods/setup.md before you finish this upgrade. It asks to compare your own instructions with what changed in ours, which the edition you upgrade from does not mention.
