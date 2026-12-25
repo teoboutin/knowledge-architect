@@ -24,6 +24,11 @@ On 24 December 2026 the owner called this the main flaw left in
 knowledge-architect: it would not work very well on a project with a team
 of human contributors. They left the design for later.
 
+On 25 December they ranked it behind improving the rest of
+knowledge-architect. For now they mostly use it in projects where they are
+the only developer. Support for teams also needs more than a design
+discussion: it has to be tested with a real team, which is hard to arrange.
+
 A consumer project showed some of it that day. Two people work on it with
 the same authority.
 
@@ -57,5 +62,6 @@ Knowing one identity would leave the other question open.
 
 Return to this question when the owner takes up work for teams or brings
 the proposal to design.
+Settle early how the result would be tried with several people.
 Examine cases involving several contributors before choosing what
 to record or how to represent it.
