@@ -67,6 +67,37 @@ because a string matched an identifier. The question is open in
 `issue@model@string-literals-in-code-may-not-need-reading-at-all`. A change has
 to say what happens to the assertion messages that an extension checks today.
 
+## What do we take from the Markdown parser? `subject:markdown-events-not-a-tree`
+
+Our code once found links, lists and code spans with readers of its own, though
+pulldown-cmark had already parsed the same text. Two readings can disagree. A
+link whose text went on to the next line was never checked, because our reader
+saw one line at a time.
+
+The parser now decides where a section, a list item, a code block, a link or a
+code span is, and which lines an HTML comment fills. We keep these with their
+positions in the file and drop the rest of what it reports.
+
+### Why not keep the whole tree?
+
+No reader has needed one. They ask which section holds a line, or whether some
+text is code, and a sorted list of positions answers that. An operation that has
+to move freely between a list, its items and their paragraphs would be a reason
+to build the tree.
+
+### Where do we still read the text ourselves?
+
+| What we read | Why the parser does not decide |
+| --- | --- |
+| How a heading or a `relies-on` bullet is written | We accept fewer spellings than Markdown, and a finding has to show what the author typed. See `design@model@headings-open-with-hash-marks`. |
+| A citation complete on one line | A stray backtick would hide the next citation. See `design@model@a-span-is-one-line`. |
+| Citations in a code block | Those complete on one line are checked, and the parser marks no span there. See `design@model@a-reference-is-live-in-every-prose`. |
+| Quotations between quotation marks | Markdown has no such structure. |
+| Where a paragraph ends, for a quotation left open | One short pattern does it. From reading the code, we expect that the parser's events would need as much. |
+
+Before adding a pattern for something that Markdown defines, see whether the
+parser already reports it.
+
 ## Why read Rust with `tree-sitter`? `subject:rust-parser-keeps-every-comment`
 
 Most Rust parsers serve a compiler, for which an ordinary comment means
