@@ -6,15 +6,13 @@
 //! name would then be refused. Once Git has made them, end every failure with [`undo`]. The
 //! exception is a checkout that a hook has changed. It stays, so that nobody loses what is in it.
 
-use crate::output::{exit_on, try_write};
 use crate::pool::Pool;
 use crate::target_rule::{require_target_ignored, target_refusal};
 use knowledge_architect_git::{
     add_branch_worktree, commit_of, delete_ref, ignores, is_branch_name, list_refs, ObjectId,
 };
-use std::io::{self, Write as _};
+use std::io;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
 
 /// The arguments of [`feature`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,55 +24,22 @@ pub struct FeatureArgs {
     pub at: Option<String>,
 }
 
-/// A feature worktree that was just made, and the commit its branch starts at.
+/// A feature worktree that was just made.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Made {
-    pub(crate) path: PathBuf,
-    pub(crate) commit: ObjectId,
-}
-
-/// Make a worktree on the new branch `args.branch` and print two lines. The first is its absolute
-/// path and nothing else, for a session to change into. The second is `branch <branch> at commit
-/// <id>`.
-///
-/// Returns exit 0. If stdout cannot be written, the caller never learns the path. The worktree and
-/// the branch are then removed, stderr says what is left, and the process ends with exit 2.
-///
-/// # Errors
-///
-/// Nothing was written, except perhaps the empty directory `features/`, if:
-///
-/// - `args.branch` is not a valid branch name, or is `@`, for which Git cannot make a worktree
-/// - the branch or the worktree's directory exists
-/// - `args.at`, or HEAD, names no commit
-/// - `root` lies in no repository, or `GIT_INDEX_FILE` is set
-/// - neither the project's ignore files in `root` nor the clone's `.git/info/exclude` ignore
-///   `target/`, since Git would later refuse to remove a worktree that holds a build
-/// - the `.gitignore` of the principal checkout has no rule for the pool, or a file in the pool is
-///   tracked or a directory of it is a link
-///
-/// The error says what became of the worktree and the branch if:
-///
-/// - Git or a `post-checkout` hook fails, and both are removed unless the hook left an edit, an
-///   untracked file or a commit
-/// - the new worktree does not ignore `target/`, since its commit has no such rule, and both are
-///   removed
-/// - a hook changed the files, the commit or the branch, and both stay so that you can look at them
-pub fn feature(root: &Path, args: &FeatureArgs) -> Result<ExitCode, String> {
-    let made = feature_worktree(root, args)?;
-    if let Err(e) = try_write(format_args!("{}\n", made_text(&made, &args.branch))) {
-        // If stderr cannot be written either, there is nobody left to tell.
-        let left = undo(root, &made, &args.branch);
-        let _ = writeln!(io::stderr(), "{left}");
-        exit_on(&e);
-    }
-    Ok(ExitCode::SUCCESS)
+pub struct Made {
+    /// Its directory, as an absolute path.
+    pub path: PathBuf,
+    /// The name of the new branch.
+    pub branch: String,
+    /// The commit that the branch starts at.
+    pub commit: ObjectId,
 }
 
 /// Remove the worktree and the branch that this run made, and say what was removed or why not. The
 /// branch goes only while it is at the commit where we made it, and not at all if the worktree
 /// stays.
-fn undo(root: &Path, made: &Made, branch: &str) -> String {
+pub(crate) fn undo(root: &Path, made: &Made) -> String {
+    let branch = &made.branch;
     if let Err(e) = crate::unrecorded::rollback_worktree(
         root,
         &made.path,
@@ -90,16 +55,6 @@ fn undo(root: &Path, made: &Made, branch: &str) -> String {
         Ok(()) => "The feature worktree and its branch were removed.".to_string(),
         Err(e) => format!("The feature worktree was removed; its branch `{branch}` was not: {e}"),
     }
-}
-
-/// What [`feature`] prints, without the last line break. Callers take the whole first line as the
-/// path.
-pub(crate) fn made_text(made: &Made, branch: &str) -> String {
-    format!(
-        "{}\nbranch {branch} at commit {}",
-        made.path.display(),
-        made.commit
-    )
 }
 
 /// The name of a branch's directory in `features/`, with `+` for each `/`, since a nested directory
@@ -126,8 +81,29 @@ pub fn feature_path(root: &Path, branch: &str) -> Result<Option<PathBuf>, String
     Ok(Some(Pool::open(root)?.features().join(dir_name(branch))))
 }
 
-/// The work of [`feature`], which prints the result.
-pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, String> {
+/// Make a worktree on the new branch `args.branch`.
+///
+/// # Errors
+///
+/// Nothing was written, except perhaps the empty directory `features/`, if:
+///
+/// - `args.branch` is not a valid branch name, or is `@`, for which Git cannot make a worktree
+/// - the branch or the worktree's directory exists
+/// - `args.at`, or HEAD, names no commit
+/// - `root` lies in no repository, or `GIT_INDEX_FILE` is set
+/// - neither the project's ignore files in `root` nor the clone's `.git/info/exclude` ignore
+///   `target/`, since Git would later refuse to remove a worktree that holds a build
+/// - the `.gitignore` of the principal checkout has no rule for the pool, or a file in the pool is
+///   tracked or a directory of it is a link
+///
+/// The error says what became of the worktree and the branch if:
+///
+/// - Git or a `post-checkout` hook fails, and both are removed unless the hook left an edit, an
+///   untracked file or a commit
+/// - the new worktree does not ignore `target/`, since its commit has no such rule, and both are
+///   removed
+/// - a hook changed the files, the commit or the branch, and both stay so that you can look at them
+pub fn feature(root: &Path, args: &FeatureArgs) -> Result<Made, String> {
     // Nothing is written until `create_dir_all`. Check the branch's name before you make a path of
     // it. Git refuses `..` and a name with a component that begins with `.`, so what it accepts
     // stays inside `features/`.
@@ -201,9 +177,9 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
                 root,
                 &Made {
                     path,
+                    branch: branch.to_string(),
                     commit: commit.clone(),
                 },
-                branch,
             );
             return Err(format!(
                 "git failed after it made the feature worktree of `{branch}`: {e}. {left}"
@@ -225,7 +201,11 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
             "git refused the feature worktree of `{branch}`: {e}. {left}"
         ));
     }
-    let made = Made { path, commit };
+    let made = Made {
+        path,
+        branch: branch.to_string(),
+        commit,
+    };
     crate::unrecorded::check_checkout(&made.path, &made.commit, Some(&full))
         .map_err(|e| format!("Feature checkout retained for investigation: {e}"))?;
     // `root` ignores `target/`, and the new worktree may not. `--at` can name an older commit, and
@@ -233,7 +213,7 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
     match ignores(&made.path, &format!("{prefix}target/")) {
         Ok(true) => Ok(made),
         Ok(false) => {
-            let left = undo(root, &made, branch);
+            let left = undo(root, &made);
             Err(target_refusal(
                 &format!("in the new worktree, at commit {},", made.commit),
                 &prefix,
@@ -242,7 +222,7 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
             ))
         }
         Err(e) => {
-            let left = undo(root, &made, branch);
+            let left = undo(root, &made);
             Err(format!(
                 "cannot ask git whether `target/` is ignored in {}: {e}. {left}",
                 made.path.display()
@@ -257,7 +237,7 @@ const WORKTREE_REMOVE_WOULD_REFUSE: &str =
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::list::listing;
+    use crate::list::{listing, Listing};
     use crate::prune::prune_pool;
     #[cfg(unix)]
     use crate::test_support::checkout_hook;
@@ -303,13 +283,13 @@ mod tests {
         }
     }
 
-    /// A session takes the first line as the path to change into.
+    /// The branch starts at HEAD, or at the commit that `at` names.
     #[test]
-    fn a_feature_worktree_is_made_on_a_new_branch_under_features_and_its_path_printed() {
+    fn a_feature_worktree_is_made_on_a_new_branch_under_features() {
         let repo = Repo::new("feature-made");
         let first = repo.head();
         let second = repo.commit_files(&[("b.md", "# B\n")], "the second commit");
-        let made = feature_worktree(&repo.root(), &args("feat/x", None)).expect("made");
+        let made = feature(&repo.root(), &args("feat/x", None)).expect("made");
         assert_eq!(
             made.path,
             repo.working_dir().join("features").join("feat+x")
@@ -318,12 +298,9 @@ mod tests {
         assert_eq!(made.commit, second);
         assert_eq!(commit_of(&made.path, "HEAD").expect("its HEAD"), second);
         assert_eq!(branch_of(&made.path), "refs/heads/feat/x");
-        assert_eq!(
-            made_text(&made, "feat/x"),
-            format!("{}\nbranch feat/x at commit {second}", made.path.display())
-        );
+        assert_eq!(made.branch, "feat/x");
 
-        let at = feature_worktree(&repo.root(), &args("older", Some(&first))).expect("made");
+        let at = feature(&repo.root(), &args("older", Some(&first))).expect("made");
         assert_eq!(commit_of(&at.path, "HEAD").expect("its HEAD"), first);
     }
 
@@ -334,11 +311,11 @@ mod tests {
         let repo = Repo::new("feature-refused");
         let features = repo.working_dir().join("features");
         for bad in ["..", "a..b", "-x", "@{-1}", "a b"] {
-            let why = feature_worktree(&repo.root(), &args(bad, None)).expect_err("refused");
+            let why = feature(&repo.root(), &args(bad, None)).expect_err("refused");
             assert!(why.contains("no valid branch name"), "{bad}: {why}");
         }
         assert!(!features.exists(), "an invalid name wrote nothing");
-        let why = feature_worktree(&repo.root(), &args("@", None)).expect_err("refused");
+        let why = feature(&repo.root(), &args("@", None)).expect_err("refused");
         assert!(why.contains("a directory named `@`"), "{why}");
         assert!(!features.exists(), "nothing was written: {why}");
         assert!(!branch_exists(&repo, "@"), "no branch `@` was made");
@@ -346,16 +323,16 @@ mod tests {
             .args(["branch", "taken"])
             .output()
             .expect("a branch");
-        let why = feature_worktree(&repo.root(), &args("taken", None)).expect_err("refused");
+        let why = feature(&repo.root(), &args("taken", None)).expect_err("refused");
         assert!(why.contains("already exists"), "{why}");
         assert!(!features.exists(), "nothing was written: {why}");
 
-        feature_worktree(&repo.root(), &args("twice", None)).expect("the first run");
-        let why = feature_worktree(&repo.root(), &args("twice", None)).expect_err("refused");
+        feature(&repo.root(), &args("twice", None)).expect("the first run");
+        let why = feature(&repo.root(), &args("twice", None)).expect_err("refused");
         assert!(why.contains("the branch `twice` already exists"), "{why}");
 
         let bare = Repo::with_files("feature-unignored", &[("README.md", "# R\n")]);
-        let why = feature_worktree(&bare.root(), &args("x", None)).expect_err("refused");
+        let why = feature(&bare.root(), &args("x", None)).expect_err("refused");
         assert!(why.contains("`target/` is not ignored"), "{why}");
         assert!(why.contains("`git worktree remove`"), "{why}");
         assert!(!bare.pool_dir().exists(), "nothing was written");
@@ -371,16 +348,16 @@ mod tests {
         let bare = repo.head();
         repo.commit_files(&[(".gitignore", BOTH_RULES)], "ignore target");
         let features = repo.working_dir().join("features");
-        let why = feature_worktree(&repo.root(), &args("f1", Some(&bare))).expect_err("refused");
+        let why = feature(&repo.root(), &args("f1", Some(&bare))).expect_err("refused");
         assert!(why.contains("in the new worktree, at commit"), "{why}");
         assert!(why.contains("its branch were removed"), "{why}");
         assert!(!features.join("f1").exists(), "the worktree was removed");
         assert!(!branch_exists(&repo, "f1"), "the branch was removed");
-        feature_worktree(&repo.root(), &args("f1", None)).expect("the same name, at HEAD");
+        feature(&repo.root(), &args("f1", None)).expect("the same name, at HEAD");
 
         let uncommitted = Repo::with_files("feature-target-uncommitted", &[("README.md", "# R\n")]);
         std::fs::write(uncommitted.root().join(".gitignore"), BOTH_RULES).expect("a rule");
-        let why = feature_worktree(&uncommitted.root(), &args("f2", None)).expect_err("refused");
+        let why = feature(&uncommitted.root(), &args("f2", None)).expect_err("refused");
         assert!(why.contains("in the new worktree"), "{why}");
         assert!(!branch_exists(&uncommitted, "f2"), "the branch was removed");
     }
@@ -393,14 +370,13 @@ mod tests {
         let repo = Repo::new("feature-hook-fails");
         checkout_hook(&repo, "exit 1");
         let path = repo.working_dir().join("features").join("f");
-        let why = feature_worktree(&repo.root(), &args("f", None)).expect_err("refused");
+        let why = feature(&repo.root(), &args("f", None)).expect_err("refused");
         assert!(why.contains("git failed after it made"), "{why}");
         assert!(why.contains("its branch were removed"), "{why}");
         assert!(!path.exists(), "the worktree was removed");
         assert!(!branch_exists(&repo, "f"), "the branch was removed");
         checkout_hook(&repo, "");
-        feature_worktree(&repo.root(), &args("f", None))
-            .expect("the same name, once the hook passes");
+        feature(&repo.root(), &args("f", None)).expect("the same name, once the hook passes");
     }
 
     /// The project's rule covers `proj/target/`. Asked about `target/` at the top of the worktree,
@@ -414,7 +390,7 @@ mod tests {
                 ("proj/README.md", "# P\n"),
             ],
         );
-        let made = feature_worktree(&repo.root().join("proj"), &args("f", None)).expect("made");
+        let made = feature(&repo.root().join("proj"), &args("f", None)).expect("made");
         assert!(made.path.join("proj").join("README.md").is_file());
     }
 
@@ -428,8 +404,8 @@ mod tests {
         let linked = repo.commit_files(&[], "proj is a link");
         std::fs::remove_file(repo.root().join("proj")).expect("the link removed");
         repo.commit_files(&[("proj/.gitignore", "/target/\n")], "proj is a directory");
-        let why = feature_worktree(&repo.root().join("proj"), &args("f", Some(&linked)))
-            .expect_err("refused");
+        let why =
+            feature(&repo.root().join("proj"), &args("f", Some(&linked))).expect_err("refused");
         assert!(
             why.contains("cannot ask git whether `target/` is ignored"),
             "{why}"
@@ -444,9 +420,9 @@ mod tests {
     #[test]
     fn an_undo_whose_removal_is_refused_keeps_the_branch() {
         let repo = Repo::new("feature-undo-refused");
-        let made = feature_worktree(&repo.root(), &args("f", None)).expect("made");
+        let made = feature(&repo.root(), &args("f", None)).expect("made");
         std::fs::write(made.path.join("untracked.txt"), "x\n").expect("an untracked file");
-        let left = undo(&repo.root(), &made, "f");
+        let left = undo(&repo.root(), &made);
         assert!(left.contains("could not be removed"), "{left}");
         assert!(made.path.is_dir(), "the worktree stays");
         assert!(branch_exists(&repo, "f"), "the branch stays");
@@ -458,7 +434,7 @@ mod tests {
         let repo = Repo::new("feature-exclusive");
         let path = repo.working_dir().join("features").join("a+b");
         std::fs::create_dir_all(&path).expect("an empty directory");
-        let why = feature_worktree(&repo.root(), &args("a/b", None)).expect_err("refused");
+        let why = feature(&repo.root(), &args("a/b", None)).expect_err("refused");
         assert!(why.contains("already exists"), "{why}");
         assert!(!branch_exists(&repo, "a/b"));
     }
@@ -472,7 +448,7 @@ mod tests {
             .args(["branch", "a"])
             .output()
             .expect("a branch");
-        let why = feature_worktree(&repo.root(), &args("a/b", None)).expect_err("refused");
+        let why = feature(&repo.root(), &args("a/b", None)).expect_err("refused");
         assert!(why.contains("git refused"), "{why}");
         assert!(why.contains("was removed"), "{why}");
         assert!(!repo.working_dir().join("features").join("a+b").exists());
@@ -484,7 +460,7 @@ mod tests {
     #[test]
     fn the_pool_is_shared_from_a_feature_worktree_and_never_counts_one_as_a_slot() {
         let repo = Repo::new("feature-pool");
-        let made = feature_worktree(&repo.root(), &args("feat", None)).expect("made");
+        let made = feature(&repo.root(), &args("feat", None)).expect("made");
         let taken =
             crate::take::take_slots(&made.path, &repo.args(&["a"], None), NOW, &mut Vec::new())
                 .expect("a take from the feature worktree");
@@ -495,7 +471,7 @@ mod tests {
         );
         repo.release_all(&taken);
 
-        let (_, slots, _) = listing(&repo.root(), NOW).expect("a listing");
+        let Listing { slots, .. } = listing(&repo.root(), NOW).expect("a listing");
         assert_eq!(slots.iter().map(|s| s.slot).collect::<Vec<_>>(), vec![1]);
         let pruned = prune_pool(
             &repo.root(),

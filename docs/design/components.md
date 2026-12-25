@@ -188,9 +188,17 @@ read it themselves.
 The owner asked that commands return data, so that a check can be a pure function and another frontend could show the
 same result. A function that prints as it goes can only be tested by reading its text.
 
-The checker's commands do it. They return what they found, wrote and refused, and one renderer prints that and chooses the
-exit code. An `Err` means that nothing was done. Keep the order of the reported changes when you separate the two, since a writer can
-stop part way.
+The commands of the checker and of the worktree pool do it. They return what they found, wrote and refused, and a module `render`
+in the same crate prints that and chooses the exit code. In the checker an `Err` means that nothing was done. Keep the order of the
+reported changes when you separate the two, since a writer can stop part way.
+
+How something is shown, such as `--json`, is an argument of the renderer. A command that can fail after it has something to
+say returns the two side by side. `take` returns its warnings also when it fails, since one of them can be the reason.
+`prune` and `release` do not do this yet for what they had already removed or freed when they fail part way, per
+`issue@worktree-pool@a-prune-that-fails-part-way-hides-what-it-removed`.
+
+If nobody receives the output of `worktree take` or `worktree feature`, the renderer undoes the command. The caller could
+not, since it never learned the take id or the path.
 
 ### Why it matters to the owner
 
@@ -211,7 +219,7 @@ Render." These are Rust types, and "every one of these concepts is testable on i
 
 ### The other commands still print as they work `tag:implementation-gap`
 
-`query`, `transcript`, `worktree-pool`, `history` and project creation do.
+`query`, `transcript`, `history` and project creation do.
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` describes what is in the way.
 
 - `relies-on` `design@cli@exit-code-ladder`

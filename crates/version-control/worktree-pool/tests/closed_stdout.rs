@@ -6,7 +6,7 @@
 //! own, because the test harness would write to that stdout first.
 
 use knowledge_architect_worktree_pool::{
-    feature, list, parse_agent, take, FeatureArgs, ListArgs, TakeArgs,
+    feature, list, parse_agent, render, take, FeatureArgs, TakeArgs,
 };
 use std::process::{Command, ExitCode};
 
@@ -20,22 +20,21 @@ fn main() -> ExitCode {
         let root = std::path::Path::new(&root);
         let verb = std::env::var(VERB).unwrap_or_default();
         let run = match verb.as_str() {
-            "take" => take(
-                root,
-                &TakeArgs {
+            "take" => {
+                let args = TakeArgs {
                     agents: vec![parse_agent("a").expect("an agent")],
                     at: None,
-                    json: false,
-                },
-            ),
-            "feature" => feature(
-                root,
-                &FeatureArgs {
+                };
+                render::take(root, take(root, &args), false)
+            }
+            "feature" => {
+                let args = FeatureArgs {
                     branch: "feat".to_string(),
                     at: None,
-                },
-            ),
-            _ => list(root, &ListArgs::default()),
+                };
+                feature(root, &args).map(|made| render::feature(root, &made))
+            }
+            _ => list(root).map(|listing| render::list(&listing, false)),
         };
         return match run {
             Ok(code) => code,

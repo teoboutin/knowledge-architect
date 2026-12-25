@@ -103,7 +103,6 @@ impl Repo {
                 .map(|a| parse_agent(a).expect("an agent"))
                 .collect(),
             at: at.map(ObjectId::to_string),
-            json: false,
         }
     }
 
@@ -214,4 +213,32 @@ pub(crate) fn mutation_record(path: &Path) -> PathBuf {
     let record = git_path(path, crate::MUTATE_RECORD).expect("the record's path");
     write(&record, "pre-image", "the only copy\n");
     record
+}
+
+/// A program that somebody left at work in a directory. It is stopped when dropped.
+#[cfg(target_os = "linux")]
+pub(crate) struct Left(std::process::Child);
+
+#[cfg(target_os = "linux")]
+impl Left {
+    pub(crate) fn in_dir(dir: &Path) -> Left {
+        let sleep = std::process::Command::new("sleep")
+            .arg("300")
+            .current_dir(dir)
+            .spawn();
+        Left(sleep.expect("a program"))
+    }
+
+    /// How a message names it.
+    pub(crate) fn shown(&self) -> String {
+        format!("\n  {}  sleep 300", self.0.id())
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Drop for Left {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
 }

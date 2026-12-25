@@ -480,7 +480,7 @@ mod tests {
     /// pool.
     #[test]
     fn linked_take_and_principal_release_share_the_pool() {
-        use crate::list::listing;
+        use crate::list::{listing, Listing};
         use crate::release::{release_leases, ReleaseArgs};
         use crate::take::take_slots;
         use crate::test_support::{holder, Repo, NOW};
@@ -492,11 +492,11 @@ mod tests {
         add_branch_worktree(&repo.root(), &linked, "a-feature", &repo.head()).unwrap();
         let taken =
             take_slots(&linked, &repo.args(&["reader"], None), NOW, &mut Vec::new()).unwrap();
-        let (directory, slots, takes) = listing(&repo.root(), NOW).unwrap();
+        let Listing { pool, slots, takes } = listing(&repo.root(), NOW).unwrap();
         assert_eq!(slots.len(), 1);
         assert_eq!(takes.len(), 1);
         assert_eq!(
-            directory.canonicalize().unwrap(),
+            pool.canonicalize().unwrap(),
             repo.working_dir().canonicalize().unwrap()
         );
         assert_eq!(slots[0].path, repo.working_dir().join("slots/1"));
@@ -597,7 +597,7 @@ mod tests {
         assert!(warnings[0].contains("Leave it"), "{warnings:?}");
         assert!(!warnings[0].contains("--detach"), "{warnings:?}");
 
-        let (_, rows, _) = crate::list::listing(&repo.root(), NOW).unwrap();
+        let rows = crate::list::listing(&repo.root(), NOW).unwrap().slots;
         let said: Vec<_> = rows
             .iter()
             .map(|r| (r.slot, r.unusable.is_some()))
@@ -617,7 +617,7 @@ mod tests {
         assert!(report.is_file());
 
         knowledge_architect_git::unlock_worktree(&slot).unwrap();
-        let (_, rows, _) = crate::list::listing(&repo.root(), NOW).unwrap();
+        let rows = crate::list::listing(&repo.root(), NOW).unwrap().slots;
         let why = rows[0].unusable.as_deref().unwrap();
         assert!(why.contains("git switch --detach"), "{why}");
         repo.release_all(&second);
@@ -644,7 +644,7 @@ mod tests {
         let path = gone.slots[0].path.clone();
         std::fs::remove_dir_all(&path).unwrap();
 
-        let (_, rows, _) = crate::list::listing(&repo.root(), NOW + 2).unwrap();
+        let rows = crate::list::listing(&repo.root(), NOW + 2).unwrap().slots;
         assert_eq!(rows[0].lease, crate::list::LeaseShown::Unknown);
         assert!(rows[0].unusable.is_some());
         assert!(rows[1].unusable.is_none());

@@ -1,5 +1,5 @@
-//! Print to stdout with `outln!` or [`try_write`] alone. `println!` panics when the reader has
-//! closed the pipe.
+//! Write to stdout. Only [`crate::render`] does. `println!` panics when the reader has closed the
+//! pipe.
 //!
 //! `check`, `query`, `transcript` and `history` have copies of [`write()`]. Look at them too when
 //! you change it. `design@knowledge-architect@output-nobody-reads` says why the process ends, and
@@ -8,19 +8,18 @@
 use std::io::{ErrorKind, Write};
 
 /// Write to stdout, or end the process as [`exit_on`] does.
-pub(crate) fn write(args: std::fmt::Arguments<'_>) {
-    if let Err(e) = try_write(args) {
+pub(crate) fn write(text: &str) {
+    if let Err(e) = try_write(text) {
         exit_on(&e);
     }
 }
 
-/// Write to stdout and flush it, or return the failure. `take` and `feature` use it, since they
-/// have to undo their work before they call [`exit_on`]. Their caller has not received the take id
-/// or the path, and could not undo it.
-pub(crate) fn try_write(args: std::fmt::Arguments<'_>) -> std::io::Result<()> {
+/// Write to stdout and flush it, or return the failure, for a caller that has something to undo
+/// before it calls [`exit_on`].
+pub(crate) fn try_write(text: &str) -> std::io::Result<()> {
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
-    lock.write_fmt(args)?;
+    lock.write_all(text.as_bytes())?;
     lock.flush()
 }
 
@@ -32,10 +31,3 @@ pub(crate) fn exit_on(e: &std::io::Error) -> ! {
     }
     std::process::exit(2);
 }
-
-macro_rules! outln {
-    () => { $crate::output::write(format_args!("\n")) };
-    ($($arg:tt)*) => { $crate::output::write(format_args!("{}\n", format_args!($($arg)*))) };
-}
-
-pub(crate) use outln;

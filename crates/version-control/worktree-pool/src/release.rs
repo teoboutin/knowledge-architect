@@ -2,13 +2,12 @@
 //! changes nothing. Why it needs the take id is `design@worktree-pool@slot-lease`.
 
 use crate::lease::Lease;
-use crate::output::outln;
 use crate::pool::Pool;
 use crate::processes;
 use crate::time::{now, parse_take_id};
+use crate::Warned;
 use knowledge_architect_git::unlock_worktree;
-use std::io::Write;
-use std::process::ExitCode;
+use std::path::Path;
 
 /// The arguments of [`release`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,20 +27,21 @@ pub enum ReleaseArgs {
     },
 }
 
+/// A lease that was ended.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Ended {
-    pub(crate) slot: u32,
-    pub(crate) holder: String,
+pub struct Ended {
+    /// The number of the slot, which is free now.
+    pub slot: u32,
+    /// Who held it.
+    pub holder: String,
 }
 
-/// End the leases that `args` names and print a line for each. The slots, their builds and the
-/// scratch directories stay. The state of each slot, and the record of each take that holds nothing
-/// any more, get the time of the release, from which `prune` counts.
+/// End the leases that `args` names. The result is empty if the slots were free already. The slots,
+/// their builds and the scratch directories stay. The state of each slot, and the record of each
+/// take that holds nothing any more, get the time of the release, from which `prune` counts.
 ///
-/// A warning on stderr names each program that still works in one of the slots, or says that some
-/// may not be visible. The leases end all the same, and the exit code does not change.
-///
-/// Returns exit 0 if a lease was ended, and exit 1 if the slots were free already.
+/// A warning names each program that still works in one of the slots, or says that some may not be
+/// visible. The leases end all the same.
 ///
 /// # Errors
 ///
@@ -56,32 +56,13 @@ pub(crate) struct Ended {
 ///
 /// Some leases may have ended if a lease cannot be removed, or a file of the pool cannot be read or
 /// written after that.
-pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, String> {
-    let mut warnings = Vec::new();
-    let ended = release_leases(root, args, now(), &mut warnings);
-    for warning in &warnings {
-        let _ = writeln!(std::io::stderr(), "warning: {warning}");
-    }
-    let ended = ended?;
-    if ended.is_empty() {
-        match args {
-            ReleaseArgs::Take { take, slots } if slots.is_empty() => {
-                outln!("no lease was ended: take {take} holds no slot");
-            }
-            _ => outln!("no lease was ended: the slots named are free"),
-        }
-        return Ok(ExitCode::from(1));
-    }
-    for e in &ended {
-        outln!("released slot {}, held by {}", e.slot, e.holder);
-    }
-    Ok(ExitCode::SUCCESS)
+pub fn release(root: &Path, args: &ReleaseArgs) -> Warned<Vec<Ended>> {
+    Warned::collect(|warnings| release_leases(root, args, now(), warnings))
 }
 
-/// The work of [`release`], which prints the result. `warnings` gets the programs that still work
-/// in the slots.
+/// [`release`] at the time `now`.
 pub(crate) fn release_leases(
-    root: &std::path::Path,
+    root: &Path,
     args: &ReleaseArgs,
     now: u64,
     warnings: &mut Vec<String>,
@@ -206,11 +187,7 @@ pub(crate) fn release_leases(
 mod tests {
     use super::*;
 
-    fn release_leases(
-        root: &std::path::Path,
-        args: &ReleaseArgs,
-        now: u64,
-    ) -> Result<Vec<Ended>, String> {
+    fn release_leases(root: &Path, args: &ReleaseArgs, now: u64) -> Result<Vec<Ended>, String> {
         super::release_leases(root, args, now, &mut Vec::new())
     }
     use crate::test_support::*;
@@ -342,22 +319,9 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn a_command_left_in_a_slot_is_named_and_the_slot_released() {
-        struct Stopped(std::process::Child);
-        impl Drop for Stopped {
-            fn drop(&mut self) {
-                let _ = self.0.kill();
-                let _ = self.0.wait();
-            }
-        }
         let repo = Repo::new("release-leftover");
         let taken = repo.take(&["a", "b"], NOW).expect("a take");
-        let left = Stopped(
-            std::process::Command::new("sleep")
-                .arg("300")
-                .current_dir(&taken.slots[1].path)
-                .spawn()
-                .expect("a command"),
-        );
+        let left = Left::in_dir(&taken.slots[1].path);
         let mut warnings = Vec::new();
         let args = by_take(&taken.take, &[]);
         let ended = super::release_leases(&repo.root(), &args, NOW + 60, &mut warnings);
@@ -365,10 +329,7 @@ mod tests {
         let named: Vec<_> = warnings.iter().filter(|w| w.contains("in slot")).collect();
         assert_eq!(named.len(), 1, "{warnings:?}");
         assert!(named[0].contains("in slot 2 "), "{warnings:?}");
-        assert!(
-            named[0].contains(&format!("\n  {}  sleep 300", left.0.id())),
-            "{warnings:?}"
-        );
+        assert!(named[0].contains(&left.shown()), "{warnings:?}");
         warnings.clear();
         let again = super::release_leases(&repo.root(), &args, NOW + 90, &mut warnings);
         assert_eq!((again, warnings), (Ok(vec![]), vec![]));

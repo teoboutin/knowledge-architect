@@ -1,5 +1,5 @@
 //! The arguments of `worktree`, per `design@cli@arguments-parse-through-clap`. The work is done by
-//! `knowledge_architect_worktree_pool`, with one function for each verb.
+//! `knowledge_architect_worktree_pool`, with one function for each verb and one that prints its result.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -7,8 +7,7 @@ use std::process::ExitCode;
 use clap::{Args, Subcommand};
 
 use knowledge_architect_worktree_pool::{
-    self as pool, parse_agent, parse_take_id, FeatureArgs, ListArgs, PruneArgs, ReleaseArgs,
-    TakeArgs,
+    self as pool, parse_agent, parse_take_id, render, FeatureArgs, PruneArgs, ReleaseArgs, TakeArgs,
 };
 
 /// The arguments of `worktree`.
@@ -131,9 +130,9 @@ pub struct WorktreeFeatureArgs {
 
 #[derive(Debug)]
 pub(super) enum Typed {
-    Take(TakeArgs),
+    Take { args: TakeArgs, json: bool },
     Release(ReleaseArgs),
-    List(ListArgs),
+    List { json: bool },
     Prune(PruneArgs),
     Feature(FeatureArgs),
 }
@@ -143,11 +142,13 @@ impl WorktreeVerb {
     /// `--force`, where this would ignore `--force`.
     pub(super) fn typed(&self) -> Typed {
         match self {
-            WorktreeVerb::Take(a) => Typed::Take(TakeArgs {
-                agents: a.agents.clone(),
-                at: a.at.clone(),
+            WorktreeVerb::Take(a) => Typed::Take {
+                args: TakeArgs {
+                    agents: a.agents.clone(),
+                    at: a.at.clone(),
+                },
                 json: a.json,
-            }),
+            },
             WorktreeVerb::Release(a) => Typed::Release(match &a.take {
                 Some(take) => ReleaseArgs::Take {
                     take: take.clone(),
@@ -157,7 +158,7 @@ impl WorktreeVerb {
                     slots: a.force.clone(),
                 },
             }),
-            WorktreeVerb::List(a) => Typed::List(ListArgs { json: a.json }),
+            WorktreeVerb::List(a) => Typed::List { json: a.json },
             WorktreeVerb::Prune(a) => Typed::Prune(PruneArgs {
                 unused_for_days: a.unused_for,
                 slots_only: a.slots_only,
@@ -171,14 +172,14 @@ impl WorktreeVerb {
     }
 }
 
-/// Run one verb over the pool of the clone that holds `root`.
+/// Run one verb over the pool of the clone that holds `root`, and print its result.
 pub(super) fn run(root: &Path, typed: &Typed) -> Result<ExitCode, String> {
     match typed {
-        Typed::Take(args) => pool::take(root, args),
-        Typed::Release(args) => pool::release(root, args),
-        Typed::List(args) => pool::list(root, args),
-        Typed::Prune(args) => pool::prune(root, args),
-        Typed::Feature(args) => pool::feature(root, args),
+        Typed::Take { args, json } => render::take(root, pool::take(root, args), *json),
+        Typed::Release(args) => render::release(args, pool::release(root, args)),
+        Typed::List { json } => pool::list(root).map(|listing| render::list(&listing, *json)),
+        Typed::Prune(args) => pool::prune(root, args).map(|pruned| render::prune(args, &pruned)),
+        Typed::Feature(args) => pool::feature(root, args).map(|made| render::feature(root, &made)),
     }
 }
 
@@ -194,12 +195,12 @@ mod tests {
             at: Some("HEAD~1".to_string()),
             json: true,
         });
-        let Typed::Take(t) = verb.typed() else {
+        let Typed::Take { args: t, json } = verb.typed() else {
             panic!("not a take")
         };
         assert_eq!(t.agents, ["a", "b"]);
         assert_eq!(t.at.as_deref(), Some("HEAD~1"));
-        assert!(t.json);
+        assert!(json);
     }
 
     #[test]
@@ -230,10 +231,8 @@ mod tests {
 
     #[test]
     fn list_and_prune_convert_their_fields() {
-        let Typed::List(l) = WorktreeVerb::List(WorktreeListArgs { json: true }).typed() else {
-            panic!("not a list")
-        };
-        assert!(l.json);
+        let list = WorktreeVerb::List(WorktreeListArgs { json: true }).typed();
+        assert!(matches!(list, Typed::List { json: true }), "{list:?}");
         for (slots_only, dry_run) in [(true, false), (false, true)] {
             let verb = WorktreeVerb::Prune(WorktreePruneArgs {
                 unused_for: 14,

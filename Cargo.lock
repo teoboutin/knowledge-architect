@@ -334,6 +334,7 @@ dependencies = [
  "knowledge-architect-git",
  "knowledge-architect-methodology",
  "knowledge-architect-model",
+ "knowledge-architect-worktree-pool",
  "serde_json",
  "tempfile",
  "toml",

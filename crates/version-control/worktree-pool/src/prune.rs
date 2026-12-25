@@ -2,14 +2,12 @@
 //! it may remove, and who may run it, is `design@worktree-pool@slot-pruning`.
 
 use crate::list::size_of;
-use crate::output::outln;
 use crate::pool::Pool;
 use crate::processes;
 use crate::time::now;
 use crate::unrecorded::verify_slot;
 use knowledge_architect_git::remove_slot;
-use std::io::Write;
-use std::process::ExitCode;
+use std::path::{Path, PathBuf};
 
 /// The arguments of [`prune`].
 #[derive(Clone, Debug)]
@@ -19,39 +17,49 @@ pub struct PruneArgs {
     pub unused_for_days: u64,
     /// Leave every scratch directory, however old.
     pub slots_only: bool,
-    /// Remove nothing, and print what would go with its size.
+    /// Remove nothing, and return what would go in [`Pruned::planned`].
     pub dry_run: bool,
 }
 
-/// What a prune did. [`report`] prints the fields by hand, except `blind`.
+/// What a prune did. The renderer names the fields by hand.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Pruned {
-    pub(crate) slots: Vec<u32>,
-    pub(crate) skipped: Vec<(u32, String)>,
-    pub(crate) takes: Vec<String>,
-    /// What a dry run would remove, one line for each. `slots` and `takes` are then empty.
-    pub(crate) planned: Vec<String>,
+pub struct Pruned {
+    /// The slots that were removed.
+    pub slots: Vec<u32>,
+    /// The free slots that were left, each with the reason.
+    pub skipped: Vec<(u32, String)>,
+    /// The takes whose scratch directories were removed.
+    pub takes: Vec<String>,
+    /// What a dry run would remove. `slots` and `takes` are then empty.
+    pub planned: Vec<Planned>,
     /// Why a program that works in a slot may have been missed.
-    pub(crate) blind: Option<&'static str>,
+    pub blind: Option<&'static str>,
 }
 
-/// Remove each free slot and each scratch directory that was not used for `args.unused_for_days`,
-/// and print a line for each. Nothing brings them back, and a scratch directory can hold the only
-/// copy of a report. With `slots_only` all of those stay, so that an agent can free disk space
-/// without deciding about someone's report.
+/// What a dry run would remove.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Planned {
+    /// A slot, with the size of all its files in bytes.
+    Slot(u32, u64),
+    /// A take, with the directory that holds its scratch directories and the size of that in bytes.
+    /// `None` if someone deleted it already.
+    Take(String, Option<(PathBuf, u64)>),
+}
+
+/// Remove each free slot and each scratch directory that was not used for `args.unused_for_days`.
+/// Nothing brings them back, and a scratch directory can hold the only copy of a report. With
+/// `slots_only` all of those stay, so that an agent can free disk space without deciding about
+/// someone's report.
 ///
 /// A slot counts as used when it is taken and when it is released, and a scratch directory until
 /// the last lease of its take ends. Whatever is still leased stays. A scratch directory without a
 /// record of its take stays too.
 ///
-/// A free slot is skipped, with a line that says why, if a program still works in it, if something
-/// is wrong with it, if its last use is not known, or if Git cannot remove it. A warning on stderr
-/// says when some programs may not be visible.
+/// A free slot is skipped if a program still works in it, if something is wrong with it, if its last
+/// use is not known, or if Git cannot remove it.
 ///
-/// With `dry_run`, print what would be removed. The removal itself can still fail, or a take can
-/// lease a slot before it.
-///
-/// Returns exit 0, or exit 1 if a slot was skipped.
+/// With `dry_run`, nothing is removed. The removal itself can still fail, or a take can lease a slot
+/// before it.
 ///
 /// # Errors
 ///
@@ -60,61 +68,12 @@ pub(crate) struct Pruned {
 ///   Nothing was removed.
 /// - A lease or a directory cannot be read, or a file or a scratch directory cannot be removed.
 ///   What was removed before that is gone.
-pub fn prune(root: &std::path::Path, args: &PruneArgs) -> Result<ExitCode, String> {
-    let pruned = prune_pool(root, args, now())?;
-    if let Some(blind) = pruned.blind {
-        let _ = writeln!(std::io::stderr(), "warning: {blind}");
-    }
-    let (lines, code) = report(&pruned, args);
-    for line in lines {
-        outln!("{line}");
-    }
-    Ok(ExitCode::from(code))
+pub fn prune(root: &Path, args: &PruneArgs) -> Result<Pruned, String> {
+    prune_pool(root, args, now())
 }
 
-/// The lines that `prune` prints, and its exit code.
-fn report(pruned: &Pruned, args: &PruneArgs) -> (Vec<String>, u8) {
-    let mut lines = pruned.planned.clone();
-    lines.extend(pruned.slots.iter().map(|n| format!("removed slot {n}")));
-    lines.extend(
-        pruned
-            .skipped
-            .iter()
-            .map(|(n, why)| format!("skipped slot {n}: {why}")),
-    );
-    lines.extend(
-        pruned
-            .takes
-            .iter()
-            .map(|take| format!("removed take {take}")),
-    );
-    if lines.is_empty() {
-        let what = if args.slots_only {
-            "no free slot"
-        } else {
-            "nothing"
-        };
-        let days = args.unused_for_days;
-        lines.push(format!("{what} was unused for {days} days or more"));
-    }
-    (lines, u8::from(!pruned.skipped.is_empty()))
-}
-
-/// The size in KB below one MB, since a report is that small, and in MB above.
-fn shown_size(bytes: u64) -> String {
-    if bytes < 1_000_000 {
-        format!("{} KB", bytes.div_ceil(1000))
-    } else {
-        format!("{} MB", bytes / 1_000_000)
-    }
-}
-
-/// The work of [`prune`], which prints the result.
-pub(crate) fn prune_pool(
-    root: &std::path::Path,
-    args: &PruneArgs,
-    now: u64,
-) -> Result<Pruned, String> {
+/// [`prune`] at the time `now`.
+pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Pruned, String> {
     let pool = Pool::open(root)?;
     let cutoff = now.saturating_sub(args.unused_for_days.saturating_mul(86_400));
     pool.require_untracked()?;
@@ -157,10 +116,7 @@ pub(crate) fn prune_pool(
             continue;
         }
         if args.dry_run {
-            let size = shown_size(size_of(&path));
-            pruned
-                .planned
-                .push(format!("would remove slot {n}, {size}"));
+            pruned.planned.push(Planned::Slot(n, size_of(&path)));
             continue;
         }
         // `remove_slot` passes one `--force` to Git, which refuses a slot that a take has leased in
@@ -199,14 +155,11 @@ pub(crate) fn prune_pool(
         }
         let scratch = pool.scratch_of(&take);
         if args.dry_run {
-            let what = if scratch.exists() {
-                format!("{} in {}", shown_size(size_of(&scratch)), scratch.display())
-            } else {
-                "whose scratch directory is already gone".to_string()
-            };
-            pruned
-                .planned
-                .push(format!("would remove take {take}, {what}"));
+            let held = scratch.exists().then(|| {
+                let bytes = size_of(&scratch);
+                (scratch, bytes)
+            });
+            pruned.planned.push(Planned::Take(take, held));
             continue;
         }
         if scratch.exists() {
@@ -377,19 +330,56 @@ mod tests {
             ..unused_for(1)
         };
         let run = |args: &PruneArgs| prune_pool(&repo.root(), args, NOW + 10 * DAY).unwrap();
-        let (lines, code) = report(&run(&args), &args);
-        assert_eq!((lines.len(), code), (2, 0), "{lines:?}");
-        assert_eq!(lines[0], "would remove slot 1, 2 MB");
-        let scratch = slot.scratch.parent().unwrap().display();
-        assert_eq!(
-            lines[1],
-            format!("would remove take {}, 6 KB in {scratch}", taken.take)
-        );
+        let planned = run(&args).planned;
+        let [Planned::Slot(1, size), Planned::Take(take, Some((scratch, report)))] = &planned[..]
+        else {
+            panic!("{planned:?}");
+        };
+        assert!(*size >= 2_000_000, "{planned:?}");
+        assert!((5_500..6_000).contains(report), "{planned:?}");
+        assert_eq!(*take, taken.take);
+        assert_eq!(Some(scratch.as_path()), slot.scratch.parent());
         args.slots_only = true;
-        assert_eq!(run(&args).planned, ["would remove slot 1, 2 MB"]);
+        assert_eq!(run(&args).planned, [Planned::Slot(1, *size)]);
         assert!(slot.path.join("target/build").is_file());
         assert!(slot.scratch.join("report.md").is_file());
         assert_eq!(run(&unused_for(1)).slots, [1], "it was there to remove");
+    }
+
+    /// A program outlives the agent that started it. A prune, dry or not, leaves that slot and names
+    /// the program, and removes the slot once the program has ended.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_program_left_in_a_slot_keeps_it_from_prune() {
+        let repo = Repo::new("prune-leftover");
+        let taken = repo.take(&["a", "b"], NOW).unwrap();
+        let left = Left::in_dir(&taken.slots[0].path);
+        release(&repo, &taken.take, NOW);
+        let prune = PruneArgs {
+            slots_only: true,
+            ..unused_for(1)
+        };
+        let dry = PruneArgs {
+            dry_run: true,
+            ..prune.clone()
+        };
+        let run = |args: &PruneArgs| prune_pool(&repo.root(), args, NOW + 10 * DAY).unwrap();
+        let planned = run(&dry);
+        assert!(
+            matches!(planned.planned[..], [Planned::Slot(2, _)]),
+            "{planned:?}"
+        );
+        let pruned = run(&prune);
+        assert_eq!(pruned.slots, [2]);
+        for ran in [planned, pruned] {
+            let [(1, why)] = &ran.skipped[..] else {
+                panic!("{ran:?}");
+            };
+            assert!(why.starts_with("programs still work in it:"), "{why}");
+            assert!(why.contains(&left.shown()), "{why}");
+        }
+        drop(left);
+        assert_eq!(run(&prune).slots, [1]);
     }
 
     #[test]
@@ -419,40 +409,6 @@ mod tests {
         assert!(knowledge_architect_git::lock_worktree(slot, "another user").unwrap());
         assert!(remove_slot(&repo.root(), slot).is_err());
         assert!(slot.join("README.md").is_file());
-    }
-
-    #[test]
-    fn the_report_of_prune_exits_1_where_a_slot_was_skipped() {
-        let nothing = Pruned::default();
-        assert_eq!(
-            report(&nothing, &unused_for(14)),
-            (
-                vec!["nothing was unused for 14 days or more".to_string()],
-                0
-            )
-        );
-        let removed = Pruned {
-            slots: vec![2],
-            skipped: Vec::new(),
-            takes: vec!["t1".to_string()],
-            ..Pruned::default()
-        };
-        assert_eq!(
-            report(&removed, &unused_for(14)),
-            (
-                vec!["removed slot 2".to_string(), "removed take t1".to_string()],
-                0
-            )
-        );
-        let skipped = Pruned {
-            slots: Vec::new(),
-            skipped: vec![(3, "a reason".to_string())],
-            ..Pruned::default()
-        };
-        assert_eq!(
-            report(&skipped, &unused_for(14)),
-            (vec!["skipped slot 3: a reason".to_string()], 1)
-        );
     }
 
     use knowledge_architect_git::git;

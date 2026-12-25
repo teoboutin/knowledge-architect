@@ -11,7 +11,7 @@ session." See `design@knowledge-architect@a-typed-command-returns-its-outcome`.
 
 ## What exists
 
-The commands of `check` return an outcome, and one renderer prints it. `query`, `transcript`, `worktree-pool`,
+The commands of `check` and `worktree-pool` return an outcome, and a renderer prints it. `query`, `transcript`,
 `history` and project creation print as they go and return an exit code. A refusal
 is an `Err` with its text, so a test can already compare that.
 
@@ -24,7 +24,7 @@ is an `Err` with its text, so a test can already compare that.
   `design@knowledge-architect@output-nobody-reads`.
 - `init` prints what it did in several steps and then runs a check.
 
-On 24 December 2026 the lines that print were 48 in `query`, 15 in `transcript`, 5 in `worktree-pool`, 35 in `history` and 10 in project creation.
+On 24 December 2026 the lines that print were 48 in `query`, 15 in `transcript`, 35 in `history` and 10 in project creation.
 
 ## A manifest that nobody configured gives a false pass
 

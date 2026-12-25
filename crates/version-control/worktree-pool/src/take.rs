@@ -8,22 +8,18 @@
 
 use crate::agent::parse_agent;
 use crate::lease::{Holder, Lease, STALE_LEASE_SECONDS};
-use crate::output::{exit_on, try_write};
 use crate::pool::{Pool, SlotState, TakeRecord};
 use crate::target_rule::require_target_ignored;
 use crate::time::{now, take_id_base};
 use crate::unrecorded::verify_slot;
+use crate::Warned;
 use knowledge_architect_git::{
     add_detached_worktree, clean_slot, commit_of, lock_worktree, reset_detached_slot, tracked_at,
     unlock_worktree, ObjectId,
 };
-use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::io;
-// For stderr, where the result is ignored, per `design@knowledge-architect@output-nobody-reads`.
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
 
 /// The arguments of [`take`].
 #[derive(Clone, Debug, Default)]
@@ -33,50 +29,48 @@ pub struct TakeArgs {
     /// The commit for every slot, as any revision that Git reads. `None` means the HEAD of the
     /// worktree that `root` lies in.
     pub at: Option<String>,
-    /// Print one JSON object in place of lines.
-    pub json: bool,
 }
 
-/// What one agent received. [`taken_text`] and [`taken_json`] list the fields by hand, so add a new
-/// one there too.
+/// What one agent received. The renderer names the fields by hand, once as a line and once as JSON,
+/// so add a new one there too. Every path is absolute.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Leased {
-    pub(crate) agent: String,
-    pub(crate) slot: u32,
-    pub(crate) path: PathBuf,
-    /// The project's `target/` in the slot.
-    pub(crate) target: PathBuf,
-    pub(crate) scratch: PathBuf,
+pub struct Leased {
+    /// The agent's name.
+    pub agent: String,
+    /// The number of its slot.
+    pub slot: u32,
+    /// The slot's checkout.
+    pub path: PathBuf,
+    /// The project's `target/` in the slot. The build of an earlier holder may be in it.
+    pub target: PathBuf,
+    /// The agent's scratch directory.
+    pub scratch: PathBuf,
 }
 
+/// What a take leased.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct Taken {
-    /// The id for `release`.
-    pub(crate) take: String,
-    pub(crate) commit: ObjectId,
+pub struct Taken {
+    /// The id for [`crate::release`].
+    pub take: String,
+    /// The commit in every slot.
+    pub commit: ObjectId,
     /// In the order in which the agents were named.
-    pub(crate) slots: Vec<Leased>,
+    pub slots: Vec<Leased>,
 }
 
-/// Lease a slot to each agent of `args`, all at one commit. Print the take id and the commit, then
-/// for each agent in the given order its slot, the slot's path, its target directory and its
-/// scratch directory. With `json`, print one object, `{"take", "commit", "slots": [{"agent",
-/// "slot", "path", "target", "scratch"}]}`. Every path is absolute.
+/// Lease a slot to each agent of `args`, all at one commit. The caller has to end the leases with
+/// the take id. [`crate::render::take`] does that if it cannot print the id.
 ///
-/// The target directory is the project's `target/` in the slot. The build of an earlier holder may
-/// be in it. Everything else an earlier holder left in a slot is deleted, commits on its detached
-/// HEAD included. Only a submodule that it checked out is not reset, per
+/// Everything an earlier holder left in a slot is deleted, except for the build in `target/`, and
+/// commits on its detached HEAD are lost too. Only a submodule that it checked out is not reset, per
 /// `issue@worktree-pool@a-submodule-in-a-slot-is-not-reset`.
 ///
 /// Each scratch directory is new, and no take deletes one. It is an empty Git repository with a
 /// `Cargo.toml` that opens an empty workspace, so that neither `git add` nor `cargo new` changes
 /// the principal checkout from it. A `cargo` command for a package of the project refuses there.
 ///
-/// Warnings go to stderr, so that the JSON on stdout stays one value. There is one for each lease
-/// older than 24 hours, with its holder, and one for each slot that is skipped, with the reason.
-///
-/// Returns exit 0. If stdout cannot be written, the caller never learns the take id. The leases are
-/// then ended, and the process ends with exit 2.
+/// There is a warning for each lease older than 24 hours, with its holder, and one for each slot
+/// that is skipped, with the reason. The reason of a failure can point to one of them.
 ///
 /// # Errors
 ///
@@ -97,63 +91,8 @@ pub(crate) struct Taken {
 /// - Git cannot add a slot, or a file of the pool cannot be read or written
 ///
 /// What was deleted from the slots until then does not come back.
-pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
-    let now = now();
-    let mut warnings = Vec::new();
-    let taken = take_slots(root, args, now, &mut warnings);
-    for warning in &warnings {
-        let _ = writeln!(std::io::stderr(), "warning: {warning}");
-    }
-    let taken = taken?;
-    // The caller needs the take id to release the slots. If it cannot be delivered, end the leases
-    // here. One write for all of it, so that no caller has only a part.
-    if let Err(e) = try_write(format_args!("{}", taken_text(&taken, args.json))) {
-        if let Ok(pool) = Pool::open(root) {
-            let leased: Vec<(String, u32)> = taken
-                .slots
-                .iter()
-                .map(|s| (s.agent.clone(), s.slot))
-                .collect();
-            abandon(&pool, &taken.take, &taken.commit, &leased, now);
-        }
-        exit_on(&e);
-    }
-    Ok(ExitCode::SUCCESS)
-}
-
-fn taken_text(taken: &Taken, json: bool) -> String {
-    if json {
-        return format!("{}\n", taken_json(taken));
-    }
-    let mut text = format!("take {} at commit {}\n", taken.take, taken.commit);
-    for s in &taken.slots {
-        text.push_str(&format!(
-            "{}  slot {}  {}  target {}  scratch {}\n",
-            s.agent,
-            s.slot,
-            s.path.display(),
-            s.target.display(),
-            s.scratch.display()
-        ));
-    }
-    text
-}
-
-fn taken_json(taken: &Taken) -> Value {
-    let slots: Vec<Value> = taken
-        .slots
-        .iter()
-        .map(|s| {
-            json!({
-                "agent": s.agent,
-                "slot": s.slot,
-                "path": s.path.to_string_lossy(),
-                "target": s.target.to_string_lossy(),
-                "scratch": s.scratch.to_string_lossy(),
-            })
-        })
-        .collect();
-    json!({"take": taken.take, "commit": taken.commit.as_str(), "slots": slots})
+pub fn take(root: &Path, args: &TakeArgs) -> Warned<Taken> {
+    Warned::collect(|warnings| take_slots(root, args, now(), warnings))
 }
 
 /// The `Cargo.toml` in each scratch directory, per
@@ -163,8 +102,7 @@ const SCRATCH_WORKSPACE: &str = "[workspace]\nresolver = \"2\"\n";
 
 const BUILD_VISIBLE: &str = "build output could be tracked as project work";
 
-/// The work of [`take`], which prints the result. `warnings` is filled also when it fails, since a
-/// warning can say why.
+/// [`take`] at the time `now`.
 pub(crate) fn take_slots(
     root: &Path,
     args: &TakeArgs,
@@ -1000,7 +938,7 @@ mod tests {
             branch: "topic".to_string(),
             at: None,
         };
-        let made = crate::feature::feature_worktree(&repo.root(), &args).expect("a feature");
+        let made = crate::feature::feature(&repo.root(), &args).expect("a feature");
         assert!(made.path.join("src/lib.rs").is_file());
         assert!(!made.path.join("big").exists());
     }
@@ -1111,7 +1049,6 @@ mod tests {
         let args = TakeArgs {
             agents: vec!["../up".to_string()],
             at: None,
-            json: false,
         };
         let why = take_slots(&repo.root(), &args, NOW, &mut Vec::new()).expect_err("refused");
         assert!(why.contains("is refused"), "{why}");
@@ -1200,21 +1137,6 @@ mod tests {
             "{warnings:?}"
         );
         assert!(!stale[0].contains(&young.take), "{warnings:?}");
-    }
-
-    #[test]
-    fn the_json_of_a_take_is_one_object_with_every_field() {
-        let repo = Repo::new("json");
-        let taken = repo.take(&["a"], NOW).expect("a take");
-        let value = taken_json(&taken);
-        assert_eq!(value["take"], taken.take);
-        assert_eq!(value["commit"], repo.head().as_str());
-        let slot = &value["slots"][0];
-        assert_eq!(slot["agent"], "a");
-        assert_eq!(slot["slot"], 1);
-        for key in ["path", "target", "scratch"] {
-            assert!(Path::new(slot[key].as_str().expect(key)).is_absolute());
-        }
     }
 
     /// The warnings can say why the take failed, so they must not be lost with it.
