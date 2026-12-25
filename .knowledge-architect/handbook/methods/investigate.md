@@ -227,7 +227,7 @@ what you need to know about the tool or system.
 | Question | How to check |
 | --- | --- |
 | How do I write a citation? | Follow the documented syntax and examples. |
-| Did the scanner recognise this particular citation? | Run `cargo klarch show` on the target. Look for this use among its incoming references. If the use is missing, check the revision, scan boundaries and any unreadable files reported by `cargo klarch check`. A passing check alone can miss ignored text. |
+| Did the scanner recognise this particular citation? | Run `cargo klarch show` on the target. Look for this use among its incoming references. If the use is missing, check the revision and the scan boundaries. A use that cites an old name appears only in `cargo klarch check`. A passing check alone can miss ignored text. |
 | Have I found every use? | Establish which files and forms the scanner covers. Search outside that scope and look for earlier spellings and uncited uses. |
 | Is the scanner correct? | Compare its recognition logic with the documented rules. Test cases where plausible interpretations differ. |
 
@@ -519,8 +519,8 @@ depends on it and relevant circumstances. Make the proposal available
 if it differs from the assigned revision. Distinguish promising leads
 from limits on what they may examine. A partition gives a reader
 somewhere to start. Say explicitly when every entry needs attention.
-Run `cargo klarch check` before using `cargo klarch partition` for that. An entry
-with no identifier can be missing from its list.
+Run `cargo klarch check` before dividing a register with `cargo klarch partition`,
+which says nothing about a citation of something undefined.
 
 Check what the investigator can actually use. A survey may require
 web access. A question about the owner's intent may require an
