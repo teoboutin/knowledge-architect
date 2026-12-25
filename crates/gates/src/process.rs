@@ -1,25 +1,24 @@
-//! Spawning a child and capturing what it said. The gates use it, and a project's own commands
-//! may too: a new command calls this and never edits it.
+//! Starts a command and captures what it says. The gates use it, and a project's other commands can
+//! too. A command started in another way gets none of the protection described at [`Spec`].
 
 use knowledge_architect_git::REPOSITORY_VARIABLES;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 
-/// What to spawn. The child inherits the environment, except `RUSTC_BOOTSTRAP` and the variables by which
-/// Git names a repository or its index: `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
-/// `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES` and `GIT_INDEX_FILE`. A command that needs
-/// one of them sets it in `envs`.
+/// What to start. The child inherits the environment, except `RUSTC_BOOTSTRAP` and the variables by
+/// which Git names a repository or its index: `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
+/// `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES` and `GIT_INDEX_FILE`. A command that
+/// needs one of them sets it in `envs`. The child's input is empty.
 pub struct Spec<'a> {
     /// The program to run.
     pub program: &'a str,
     /// Its arguments.
     pub args: &'a [&'a str],
-    /// Variables set beside the inherited environment, each replacing an inherited one of its
-    /// name.
+    /// Variables to set. Each replaces an inherited one of the same name.
     pub envs: &'a [(&'a str, &'a str)],
-    /// The child's working directory. Gates pass the project root, so the child and the
-    /// log paths agree on where `target/` is whatever directory the tool was invoked from.
+    /// The child's working directory. The gates pass the project root, so that `target/` is the
+    /// same place for the child and for the logs.
     pub cwd: &'a Path,
 }
 
@@ -31,18 +30,17 @@ pub struct Completed {
     pub success: bool,
 }
 
-/// Runs the child to completion, capturing both streams. When `live` is set, every chunk
-/// is also written to this process's stdout as it arrives.
+/// Runs the child to its end and captures both streams. With `live` its output also goes to this
+/// process's stdout as it arrives.
 ///
-/// The child's processes share one pipe for the two streams. The call returns once all of them have
-/// closed it, so a server that the child leaves running holds the call until the server ends.
+/// The call returns once every process that holds the child's output has closed it. A server that
+/// the child leaves running therefore holds the call until the server ends.
 ///
 /// # Errors
 ///
-/// When the child cannot be spawned, as for a program not found or a working directory that does
-/// not exist; when waiting for it fails; or when reading its output fails. A child that
-/// exits nonzero is no error: that is `Completed { success: false, .. }`, with whatever output the
-/// child produced.
+/// When the child cannot be started, as for a missing program or working directory, and when
+/// reading its output or waiting for it fails. A child that exits with a failure is no error. It
+/// gives `Completed { success: false, .. }` with what it printed.
 pub fn run_captured(spec: &Spec, live: bool) -> std::io::Result<Completed> {
     let (output, status) = capture(spec, live)?;
     Ok(Completed {
@@ -51,20 +49,22 @@ pub fn run_captured(spec: &Spec, live: bool) -> std::io::Result<Completed> {
     })
 }
 
-/// [`run_captured`], with how the child ended.
+/// [`run_captured`], with the child's exit status.
 pub(crate) fn capture(spec: &Spec, live: bool) -> std::io::Result<(Vec<u8>, ExitStatus)> {
-    // One pipe for both streams. Cargo names the test binary on stderr and libtest prints its
-    // failures on stdout, so with two pipes a failure could appear under another binary's name. See
+    // Give both streams one pipe. Cargo names a test binary on stderr and libtest prints its
+    // failures on stdout, so with two pipes a failure can appear under another binary's name. See
     // `design@gates@distill-over-full-logs`.
     let (mut reader, writer) = std::io::pipe()?;
     let mut command = Command::new(spec.program);
     command
         .args(spec.args)
-        // A stable toolchain accepts unstable features under this variable, and CI does not have
-        // it. See `design@gates@gates-scrub-rustc-bootstrap`. A spec that needs it sets it in `envs`.
+        // With it a stable compiler accepts code that fails for everyone else. See
+        // `design@gates@gates-scrub-rustc-bootstrap`, which covers Git's variables below too.
+        // Remove before setting `envs`, so that a command can set any of them for itself.
         .env_remove("RUSTC_BOOTSTRAP");
-    // Git sets them for a hook and below `git rebase -x`. A test that makes a repository would then write
-    // into the caller's. Same design, and `envs` comes after them for the same reason.
+    // Git sets them for a hook and under `git rebase -x`, and a test that makes a repository would
+    // then write into the caller's. The documentation of `Spec` and `path@xtask@tests/gates_bin.rs`
+    // name each one, so change them if the list changes.
     for variable in REPOSITORY_VARIABLES {
         command.env_remove(variable);
     }
@@ -76,7 +76,7 @@ pub(crate) fn capture(spec: &Spec, live: bool) -> std::io::Result<(Vec<u8>, Exit
         .stdout(writer.try_clone()?)
         .stderr(writer);
     let mut child = command.spawn()?;
-    // It holds our own write ends. Until they are closed the reader below never sees the end.
+    // It still holds our write ends of the pipe, and the reader would wait for them for ever.
     drop(command);
 
     let mut output = Vec::new();
@@ -86,7 +86,7 @@ pub(crate) fn capture(spec: &Spec, live: bool) -> std::io::Result<(Vec<u8>, Exit
             Ok(0) => break Ok(()),
             Ok(n) => {
                 if live {
-                    // A closed stdout must not stop the capture, which the log still needs.
+                    // Go on if stdout is closed, since the log still needs the output.
                     let _ = std::io::stdout().write_all(&chunk[..n]);
                 }
                 output.extend_from_slice(&chunk[..n]);
@@ -95,27 +95,26 @@ pub(crate) fn capture(spec: &Spec, live: bool) -> std::io::Result<(Vec<u8>, Exit
             Err(error) => break Err(error),
         }
     };
-    // Closed before the wait, so that a child still writing after a failed read is not stuck.
+    // Before the wait, or a child that still writes after a failed read would block for ever.
     drop(reader);
     let status = child.wait()?;
     read?;
     Ok((output, status))
 }
 
-/// stdout is best-effort: when the reader closed the pipe (`cargo x gates | head`), what
-/// is printed truncates, and never the run, the logs or the exit code.
+/// Writes to stdout and ignores an error. If the reader has gone, as with `cargo x gates | head`,
+/// only the report is cut, and not the run, the logs or the exit code.
 pub fn say(text: &str) {
     let _ = std::io::stdout().write_all(text.as_bytes());
 }
 
-/// stderr, same contract as `say`.
+/// Writes a line to stderr and ignores an error, as [`say`] does.
 pub fn complain(line: &str) {
     let _ = writeln!(std::io::stderr(), "{line}");
 }
 
-/// A step name, printed before its child runs so a long silence is attributed. Terminal
-/// only: in a capture the carriage return does not erase, and the captured report would
-/// carry every announce beside its result line.
+/// Prints the name of a step before it starts, so that a long silence has a name. Only on a
+/// terminal, where the next line overwrites it. In a file every name would stay.
 pub fn announce(name: &str) {
     use std::io::IsTerminal;
     if std::io::stdout().is_terminal() {
@@ -124,13 +123,13 @@ pub fn announce(name: &str) {
     }
 }
 
-/// The line `announce` writes for a step, which the step's own line is printed over.
+/// The line that `announce` writes. The step's result has to be at least as long to cover it.
 pub(crate) fn announcement(name: &str) -> String {
     format!("{name:<10} ...")
 }
 
-/// The project root: the nearest ancestor of `start` holding a file named `marker`, such as the
-/// checker's manifest. `None` when no ancestor holds one.
+/// The project root: the nearest directory from `start` upwards that holds a file named `marker`,
+/// such as the checker's manifest.
 pub fn project_root(start: &Path, marker: &str) -> Option<PathBuf> {
     start
         .ancestors()
@@ -142,8 +141,8 @@ pub fn project_root(start: &Path, marker: &str) -> Option<PathBuf> {
 mod tests {
     use super::*;
 
-    /// The gates themselves use `capture`, so no run of the whole program reaches this function. The
-    /// child is this test program, which refuses an option it does not have.
+    /// The gates use `capture`, so their tests never reach this function. The child is this test
+    /// program itself.
     #[test]
     fn a_child_that_fails_is_reported_as_failed() {
         let program = std::env::current_exe().expect("the test program");

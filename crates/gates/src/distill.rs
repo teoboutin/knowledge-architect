@@ -1,34 +1,33 @@
-//! What a failed gate shows: the parts of its output that need acting on. This code follows the
-//! output formats of Cargo and libtest, which nothing else of the crate does.
+//! Chooses what the report shows of a failed gate. This is the only code of the crate that knows
+//! how Cargo and libtest write their output.
+//!
+//! Drop only what you know to be useless, per `design@gates@distill-over-full-logs`.
 
-/// What a failed gate shows on stdout, chosen from its full output. The log always holds every
-/// byte.
+/// What the report shows of a failed gate. The log always holds every byte.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Distiller {
-    /// The output, whole: a report already meant to be read in full, such as a formatter's or the
+    /// All of the output, for a report that is meant to be read whole, such as a formatter's or the
     /// checker's.
     Whole,
-    /// The output without cargo's build-progress lines, such as a linter's.
+    /// The output without Cargo's lines about its progress, for a linter.
     WithoutProgress,
-    /// A test run without the lines of the tests that passed. What libtest or Cargo says of a
-    /// failure stays, under the name of its test binary, and so does every line this library does
-    /// not recognise.
+    /// A test run without the lines about tests that passed. What libtest or Cargo says of a
+    /// failure stays, under the name of its test binary. So does a line this library does not
+    /// recognise. If a binary printed more than twenty such lines before libtest's report of its
+    /// failures, only the last twenty are shown, unless that report holds no output of a test.
     Tests,
-    /// An ancestry check that answers by its exit code alone: a silent failure is shown as the
-    /// hint that HEAD does not contain `base`.
+    /// A check of ancestry that answers by its exit code alone. If it fails in silence, the report
+    /// says that HEAD does not contain `base`.
     Ancestry {
-        /// The branch HEAD must contain, such as origin/main.
+        /// The branch HEAD must contain, such as `origin/main`.
         base: String,
     },
 }
 
-/// Cargo's build-progress lines. These lines say what cargo is doing, not what is wrong,
-/// and on a workspace build they are the bulk of a failing gate's output.
-// Cargo writes each status verb right-aligned in a 12-column field, then a space, as
-// `   Compiling` and ` Documenting`, so the match is on that field, never on the verb after the
-// leading spaces are trimmed. A line another program wrote is kept unless its verb, too, ends at
-// column 12: cargo prints a failed build script's output indented by two spaces, so a build
-// script's `Generated ...` line starts at column 3 and stays in the extract.
+/// Whether Cargo says here what it is doing, and not what is wrong.
+// Match the column too, and not the verb alone. Cargo right-aligns its verb in 12 columns, as in
+// `   Compiling`. It indents what a failed build script printed by two spaces, so a line there that
+// begins with `Generated` is kept. A verb missing from the list only makes the report longer.
 fn is_progress(line: &str) -> bool {
     const VERBS: [&str; 13] = [
         "Compiling",
@@ -60,26 +59,25 @@ pub(crate) fn without_progress(text: &str) -> String {
     kept
 }
 
-/// The test gate's distiller. It drops what it knows to be about tests that passed and keeps
-/// everything else. A binary can fail in ways that libtest does not report, such as a stack
-/// overflow or a test with its own `main`, and only an unfamiliar line then says why. See
-/// `design@gates@distill-over-full-logs`.
+/// Shows a failed test gate. It keeps every line it does not know, since a binary can fail in ways
+/// that libtest does not report, such as a stack overflow or a test with its own `main`.
 pub(crate) fn distill_test(text: &str) -> String {
     let mut kept = String::new();
-    // What one test binary printed, or what Cargo printed before the first of them.
+    // What one test binary printed, or before the first of them what Cargo printed.
     let mut header: Option<&str> = None;
     let mut section: Vec<&str> = Vec::new();
     // Where the lines begin that belong to no finished report.
     let mut loose = 0;
     let mut report: Option<Report> = None;
     for line in text.lines() {
-        // A failed test can have printed anything, the output of another test run included. So
-        // nothing inside a report is interpreted or left out.
+        // Interpret nothing inside a report. A failed test can have printed anything, even the
+        // output of another test run.
         if let Some(open) = &mut report {
             section.push(line);
             if open.ends_with(line) {
-                // libtest does not capture what a test writes to the stream directly, and that can
-                // be hundreds of lines. Without captured output, those lines hold the panics.
+                // A test can write to the stream directly, past libtest's capture, and that can be
+                // hundreds of lines. If the report holds no captured output, those lines hold the
+                // panics, so all of them stay.
                 const SHOWN: usize = 20;
                 if open.first.is_some() && open.start - loose > SHOWN {
                     let left_out = "[earlier lines of this binary are in the log]";
@@ -91,7 +89,7 @@ pub(crate) fn distill_test(text: &str) -> String {
             continue;
         }
         let names_a_binary = names_a_binary(line);
-        // Cargo's closing list of the targets that failed belongs to no binary.
+        // Cargo's closing list of failed targets belongs to no binary.
         if names_a_binary || (line.starts_with("error: ") && line.ends_with(" failed:")) {
             push_section(&mut kept, header, &section);
             section.clear();
@@ -99,7 +97,7 @@ pub(crate) fn distill_test(text: &str) -> String {
             header = names_a_binary.then_some(line);
         }
         if line.starts_with("test result: ok.") {
-            // These tests passed, so what they wrote directly is of no use.
+            // Everything since the last report came from tests that passed.
             section.truncate(loose);
         } else if !names_a_binary && !is_progress(line) && !is_passing(line) {
             if line == "failures:" {
@@ -116,20 +114,20 @@ pub(crate) fn distill_test(text: &str) -> String {
     kept
 }
 
-/// libtest's account of the tests that failed in one binary. It has the output of each, then their
+/// libtest's report of the failures in one binary: the output of each failed test, then their
 /// names, then the result.
 struct Report<'a> {
     /// The line of the section where it starts.
     start: usize,
-    /// The test whose output comes first. No output of another run can come before it.
+    /// The test whose output comes first. Nothing that a test printed can come before it.
     first: Option<&'a str>,
-    /// Whether that test has been listed by name, which tells this report's own end from the end of
-    /// one that a test printed.
+    /// Whether that test was listed by name. Only then is a result line the end of this report, and
+    /// not the end of one that a test printed.
     listed: bool,
 }
 
 impl<'a> Report<'a> {
-    /// Reads the next line, and answers whether the report ends with it.
+    /// Reads the next line and says whether the report ends with it.
     fn ends_with(&mut self, line: &'a str) -> bool {
         let output_of = line
             .strip_prefix("---- ")
@@ -143,8 +141,9 @@ impl<'a> Report<'a> {
     }
 }
 
-/// Whether Cargo names the next test binary, as `     Running tests/a.rs (target/debug/deps/a-1)` or
-/// `   Doc-tests name`. Cargo aligns the verb, and a test that prints such a word rarely does.
+/// Whether Cargo names the next test binary, as in
+/// `     Running tests/a.rs (target/debug/deps/a-1)` or `   Doc-tests name`. The leading spaces
+/// matter, since a test can print a line that begins with `Running`.
 fn names_a_binary(line: &str) -> bool {
     line.starts_with("   Doc-tests ") || (line.starts_with("     Running ") && line.ends_with(')'))
 }
@@ -159,7 +158,7 @@ fn push_section(kept: &mut String, header: Option<&str>, section: &[&str]) {
     }
     let mut blank = true;
     for line in header.iter().chain(section) {
-        // Blank lines stood around the lines that are gone.
+        // A run of blank lines is left where lines were dropped. Keep one.
         if !(blank && line.trim().is_empty()) {
             kept.push_str(line);
             kept.push('\n');
@@ -168,7 +167,8 @@ fn push_section(kept: &mut String, header: Option<&str>, section: &[&str]) {
     }
 }
 
-/// A line of libtest or rustdoc about tests that did not fail. The slow tests are reported apart.
+/// A line of libtest or rustdoc about tests that did not fail. [`slow_tests`] reports the slow
+/// ones, so their warning is dropped here.
 fn is_passing(line: &str) -> bool {
     let test = line.starts_with("test ")
         && (line.ends_with(" ... ok")
@@ -179,8 +179,8 @@ fn is_passing(line: &str) -> bool {
         || line.starts_with("all doctests ran in ")
 }
 
-/// The text without colours and other terminal codes. `CARGO_TERM_COLOR=always`, common in
-/// workflows, puts them inside the words by which the lines are recognised.
+/// Removes colours and other terminal codes. With `CARGO_TERM_COLOR=always`, common in workflows,
+/// they stand inside the words by which we recognise a line.
 pub(crate) fn plain(text: &str) -> String {
     let mut kept = String::with_capacity(text.len());
     let mut rest = text;
@@ -190,7 +190,7 @@ pub(crate) fn plain(text: &str) -> String {
         let end = if let Some(body) = code.strip_prefix('[') {
             body.find(|c: char| ('@'..='~').contains(&c)).map(|i| i + 2)
         } else if code.starts_with(']') {
-            // A link, which ends with BEL or with ESC and a backslash.
+            // A link. It ends with BEL or with ESC and a backslash.
             code.find(['\u{7}', '\u{1b}']).map(|i| {
                 i + if code[i..].starts_with("\u{1b}\\") {
                     2
@@ -201,17 +201,16 @@ pub(crate) fn plain(text: &str) -> String {
         } else {
             None
         };
-        // An unfinished code loses its escape character alone.
+        // Of an unfinished code only the escape character goes.
         rest = &code[end.unwrap_or(0)..];
     }
     kept.push_str(rest);
     kept
 }
 
-/// Stable libtest prints this for a test that crosses 60 seconds while others run
-/// concurrently — a single-threaded run (`RUST_TEST_THREADS=1`) emits no such warning.
-/// The gates surface those lines because a slow test is noticed when the suite drags, and
-/// the warning is otherwise buried among hundreds of passing lines.
+/// libtest prints this for a test that runs longer than 60 seconds beside others, and never with
+/// `RUST_TEST_THREADS=1`. The report shows these tests, since the warning is lost among hundreds of
+/// lines.
 const SLOW_MARKER: &str = " has been running for over 60 seconds";
 
 pub(crate) fn slow_tests(text: &str) -> Vec<&str> {
@@ -220,8 +219,8 @@ pub(crate) fn slow_tests(text: &str) -> Vec<&str> {
         .collect()
 }
 
-/// What a silent ancestry failure tells the reader to run: `git fetch <remote> <branch>` when
-/// the base reads as a remote's branch, such as origin/main.
+/// What to run when HEAD does not contain `base`. A base with a `/` is taken as a branch of a
+/// remote.
 pub(crate) fn ancestry_hint(base: &str) -> String {
     match base.split_once('/') {
         Some((remote, branch)) => format!(
@@ -270,8 +269,7 @@ mod tests {
         assert!(kept.contains("--> crates/git/src/lib.rs:3:22"));
     }
 
-    /// Cargo indents what a failed build script printed by two spaces and its own verbs to column
-    /// 12. An earlier version matched the verb alone and hid such a line.
+    /// Matching the verb without its column would hide the line about `Generated tables`.
     #[test]
     fn a_build_script_line_starting_with_a_verb_stays_in_the_extract() {
         let text = concat!(
@@ -310,7 +308,6 @@ test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 error: test failed, to rerun pass `-p thaum-engine --lib`
 ";
 
-    /// The panic, the names, the result, the binary and Cargo's hint are what a repair starts from.
     #[test]
     fn test_extract_keeps_failures_blocks_and_their_binary() {
         let kept = distill_test(FAILING_SUITE);
@@ -335,9 +332,8 @@ error: test failed, to rerun pass `-p thaum-engine --lib`
         assert!(kept.contains("thaum_engine-abc123"));
     }
 
-    // The output of `cargo test --no-fail-fast`, taken with cargo 1.98.0 over two test binaries,
-    // `a` aborted by a signal and `b` with a failing test, cut to them, with a third binary `c`
-    // written in `b`'s shape, and the target list and the paths edited to match.
+    // Cargo 1.98.0 printed this over the test binaries `a`, which aborted, and `b`, which failed.
+    // The third, `c`, was written by hand after `b`.
     const NO_FAIL_FAST_SUITE: &str = "     Running tests/a.rs (target/debug/deps/a-2e7c767c0d7db909)
 
 running 1 test
@@ -390,7 +386,7 @@ error: 3 targets failed:
     `--test c`
 ";
 
-    /// A run that goes on past a failing binary reports each of them, one that died included.
+    /// `a` died before libtest could report anything.
     #[test]
     fn test_extract_keeps_every_failing_binary_of_a_no_fail_fast_run() {
         let kept = distill_test(NO_FAIL_FAST_SUITE);
@@ -436,8 +432,8 @@ error: a line quoting \"test x has been running for over 60 seconds\" mid-senten
         assert_eq!(slow_tests(text), ["soak::three_sides", "view::round_trip"]);
     }
 
-    /// Each binary fails in a way that libtest does not report, beside one with an ordinary
-    /// failure. Every cause was once dropped because the output held a `failures:` block.
+    /// Each binary but one fails in a way that libtest does not report. Keeping only the
+    /// `failures:` blocks would drop their causes, because one block is there.
     #[test]
     fn test_extract_keeps_causes_that_libtest_does_not_report() {
         let text = "     Running tests/deep.rs (target/debug/deps/deep-1)
@@ -489,8 +485,7 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
         }
     }
 
-    /// A test that writes to stdout directly escapes libtest's capture. In our own suite that is over
-    /// a thousand lines, and one failure would have shown them all.
+    /// In our own suite the tests write over a thousand such lines, which would bury one failure.
     #[test]
     fn test_extract_leaves_out_what_passing_tests_wrote() {
         let noise: String = (0..50).map(|i| format!("noise {i}\n")).collect();
@@ -510,8 +505,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
         assert!(kept.contains("first_strike_damage"), "{kept}");
     }
 
-    /// What a failed test printed can look like a new binary, or be a whole test run. The report was
-    /// once cut there, and lost the panics of the tests before it.
+    /// What a failed test printed can look like a new binary or be a whole test run. A report cut
+    /// there would lose the panics of the tests before it.
     #[test]
     fn test_extract_keeps_every_panic_whatever_the_tests_printed() {
         let inner = "     Running tests/inner.rs (target/debug/deps/inner-1)\n\n\
@@ -546,7 +541,8 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
         }
     }
 
-    /// Under `RUST_TEST_NOCAPTURE` the panics come before the report, which has no output to show.
+    /// With `RUST_TEST_NOCAPTURE` the panics come before the report, which then has no output to
+    /// show.
     #[test]
     fn test_extract_keeps_panics_that_were_not_captured() {
         let lines: String = (0..30).map(|i| format!("panic {i}.\n")).collect();

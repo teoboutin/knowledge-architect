@@ -1,12 +1,12 @@
-//! The clean tree: whether the working tree a project lies in holds what HEAD holds, asked of git
-//! through the git library. What it cannot see is in `design@gates@merge-checks-behind-one-flag`.
+//! The gate `clean`. It asks Git whether the working tree holds what HEAD holds. What it cannot see
+//! is in `design@gates@merge-checks-behind-one-flag`.
 
 use crate::process::Completed;
 use std::path::Path;
 
-/// Asks git about the whole worktree `root` lies in, from its top. It goes through the git library, so
-/// a variable such as `GIT_DIR` in the caller's shell cannot point it at another repository. The library
-/// refuses while `GIT_INDEX_FILE` is set, and `design@gates@gates-scrub-rustc-bootstrap` says why that stays.
+/// Judges the whole worktree that `root` lies in, from its top. The Git library ignores a variable
+/// such as `GIT_DIR` in the caller's shell, and refuses while `GIT_INDEX_FILE` is set.
+/// `design@gates@gates-scrub-rustc-bootstrap` says why we keep that refusal.
 pub(crate) fn clean_tree(root: &Path) -> Completed {
     let answer = knowledge_architect_git::worktree_prefix(root).and_then(|prefix| {
         let listed = knowledge_architect_git::worktree_clean(root)?;
@@ -26,16 +26,16 @@ pub(crate) fn clean_tree(root: &Path) -> Completed {
     tree_verdict(answer)
 }
 
-/// The files git ignores in a place where Cargo looks for sources and tests. A build here reads them
-/// and a build of the commit elsewhere does not have them.
+/// The files Git ignores in a place where Cargo looks for sources and tests. A build reads them
+/// here, and the commit does not hold them.
 ///
-/// Asked of a tree where git lists no change, in which every untracked entry is an ignored one.
+/// Call it only when Git lists no change. The untracked entries are then exactly the ignored ones.
 fn ignored_sources(root: &Path) -> std::io::Result<Paths> {
     let top = knowledge_architect_git::top_level(root)?.unwrap_or_else(|| root.to_owned());
     let mut entries = knowledge_architect_git::untracked_entries(&top)?;
     entries.retain(|entry| {
         let entry = String::from_utf8_lossy(entry);
-        // Git lists an empty directory as well.
+        // Git lists an empty directory too.
         a_build_may_read(&entry) && (!entry.ends_with('/') || holds_a_file(&top.join(&*entry)))
     });
     Ok(entries)
@@ -49,8 +49,11 @@ fn holds_a_file(directory: &Path) -> bool {
     })
 }
 
-/// Whether Cargo's usual layout gives a path to a build or a test. An ignored directory is one path that
-/// ends with `/`. Those that tools fill are left out, or the list would show them at every merge.
+/// Whether a build or a test may read a path, by Cargo's usual layout. An ignored directory comes
+/// as one path that ends with `/`. A directory that tools fill does not count, or the note would
+/// show it at every merge.
+///
+/// The documentation of `Check::CleanTree` repeats these places.
 fn a_build_may_read(path: &str) -> bool {
     let mut parts = path.trim_end_matches('/').split('/');
     let name = parts.next_back().unwrap_or_default();
@@ -61,24 +64,23 @@ fn a_build_may_read(path: &str) -> bool {
     name == "build.rs" || parts.any(place) || (path.ends_with('/') && place(name))
 }
 
-/// Paths as git spells them, bytes since a path need not be UTF-8.
+/// Paths as Git prints them. A path need not be UTF-8.
 type Paths = Vec<Vec<u8>>;
 
 /// What git says of the tree.
 #[derive(Default)]
 struct Answer {
-    /// The project's directory from the worktree's top, empty at the top.
+    /// The project's directory below the top of the worktree, empty at the top.
     prefix: Vec<u8>,
     /// What `git status` lists.
     listed: Paths,
-    /// What an index mark hides from it.
+    /// What an index mark hides from `git status`.
     hidden: Paths,
     /// What [`ignored_sources`] found.
     ignored: Paths,
 }
 
-/// The verdict and its text. A listed path, a hidden one and a failure of git each fail the tree. An
-/// ignored file does not, since a project can generate one on purpose. It is reported.
+/// Ignored files are reported and do not fail the gate, since a project can generate one on purpose.
 fn tree_verdict(answer: std::io::Result<Answer>) -> Completed {
     let Answer {
         prefix,
@@ -105,8 +107,8 @@ fn tree_verdict(answer: std::io::Result<Answer>) -> Completed {
         }
         let target = [prefix.as_slice(), b"target/"].concat();
         if listed.iter().any(|path| path.starts_with(&target)) {
-            // A rule of `.git/info/exclude` is anchored at the worktree's top, and one of the
-            // project's `.gitignore` at the project's directory, so the two spell it apart.
+            // `.git/info/exclude` counts from the top of the worktree and `.gitignore` from its own
+            // directory, so the same rule is written differently in each.
             output.push_str(&format!(
                 "add the rule `/target/` to the `.gitignore` at the project's root, or \
                  `/{}target/` to `.git/info/exclude`, so the run's own output is ignored\n",
@@ -186,7 +188,7 @@ mod tests {
         assert!(text(&failed).contains("no repository"));
     }
 
-    /// The two files spell the rule apart, since each is anchored at its own directory.
+    /// The project lies below the top of the worktree here, so the two files need different rules.
     #[test]
     fn the_run_s_own_logs_name_the_rule_that_ignores_them() {
         let own = tree_verdict(Ok(Answer {
@@ -211,8 +213,8 @@ mod tests {
         assert!(text(&done).contains("  src/9.rs\n  and 2 more\n"));
     }
 
-    /// The second list is what people commonly ignore. A note that shows it at every merge would
-    /// teach them to skip the note.
+    /// The second list is what people commonly ignore. If the note showed it at every merge, they
+    /// would learn to skip the note.
     #[test]
     fn only_places_where_cargo_looks_are_reported() {
         for path in [
