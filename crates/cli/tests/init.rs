@@ -856,6 +856,58 @@ fn new_component_refuses_before_any_write() {
     );
 }
 
+/// On macOS /tmp is a link, so an ordinary absolute path goes through one. The refusals that read the
+/// path have to hold for it too. A path typed through a link inside the project stays refused, even where
+/// the link leads elsewhere in the project. Git ignores those links here, because the check refuses one
+/// that it can see.
+#[test]
+fn new_component_takes_an_absolute_path_through_a_link() {
+    let scratch = Scratch::new("nc-link");
+    assert_eq!(klarch(scratch.dir(), &["init", "p"]).2, 0);
+    std::fs::create_dir(scratch.path("elsewhere")).unwrap();
+    std::fs::create_dir(scratch.path("p/crates")).unwrap();
+    link_dir(scratch.path("p"), scratch.path("link"));
+    link_dir(scratch.path("elsewhere"), scratch.path("p/out"));
+    link_dir(scratch.path("p/crates"), scratch.path("p/alias"));
+    let rules = std::fs::read_to_string(scratch.path("p/.gitignore")).unwrap();
+    scratch.write("p/.gitignore", &format!("{rules}/out\n/alias\n"));
+    let manifest = scratch.path("p/knowledge-architect.toml");
+    let before = std::fs::read_to_string(&manifest).unwrap();
+    let add = |dir: &Path| {
+        klarch(
+            &scratch.path("p"),
+            &[
+                "new-component",
+                dir.to_str().unwrap(),
+                "--description",
+                "Service",
+            ],
+        )
+    };
+
+    for (dir, reason) in [
+        ("link", "is the project's root"),
+        ("link/.git/svc", "lies in a git directory"),
+        ("link/out/svc", "is outside the project"),
+        ("elsewhere/svc", "is outside the project"),
+    ] {
+        let (out, err, code) = add(&scratch.path(dir));
+        assert_eq!(code, 2, "{dir}: {out}{err}");
+        assert!(err.contains(reason), "{dir}: {err}");
+    }
+    // Relative, because on macOS the scratch directory itself lies behind a link.
+    let (out, err, code) = add(Path::new("alias/svc"));
+    assert_eq!(code, 2, "{out}{err}");
+    assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
+    assert_eq!(listing(&scratch.path("elsewhere")), Vec::<PathBuf>::new());
+
+    let (out, err, code) = add(&scratch.path("link/crates/svc"));
+    assert_eq!(code, 0, "{out}{err}");
+    let after = std::fs::read_to_string(&manifest).unwrap();
+    assert!(after.contains("\"crates/svc\""), "{after}");
+    assert!(scratch.path("p/crates/svc/README.md").is_file());
+}
+
 /// A new repository starts on `main` even where Git is set to another name. `init` commits nothing.
 #[test]
 fn init_rust_then_check_passes() {
