@@ -440,8 +440,8 @@ impl Cause {
                 slug,
             } => (
                 format!(
-                    "`{span}` cites a heading of the working document `{document}` from outside \
-                     {WORK_DIR}/"
+                    "`{span}` cites a heading of the working document `{document}`, which only a \
+                     working document may cite"
                 ),
                 format!(
                     "cite the document whole as `{form}`. Describe the significance of #{slug} in \
@@ -650,8 +650,8 @@ impl Cause {
             AtDocument { name, link } => (
                 format!("`{span}` names a file of the working document `{name}` by its path"),
                 format!(
-                    "cite the document as `{WORK_REGISTER}@{name}`, and from {WORK_DIR}/ a heading \
-                     that carries a slug as `{WORK_REGISTER}@{name}@<slug>`{}",
+                    "cite the document as `{WORK_REGISTER}@{name}`, and from a working document a \
+                     heading that carries a slug as `{WORK_REGISTER}@{name}@<slug>`{}",
                     link_clause(link, site)
                 ),
             ),
@@ -2499,8 +2499,8 @@ mod tests {
         assert!(repair("p-one", "material/a(b).rs", false, readme).contains(&bracketed));
         let whole = |name: &str| {
             format!(
-                "cite the document as `work@{name}`, and from docs/work/ a heading that carries a \
-                 slug as `work@{name}@<slug>`"
+                "cite the document as `work@{name}`, and from a working document a heading that \
+                 carries a slug as `work@{name}@<slug>`"
             )
         };
         for (name, path, planned, site) in [

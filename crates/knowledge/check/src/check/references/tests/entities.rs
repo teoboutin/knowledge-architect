@@ -215,11 +215,11 @@ fn a_path_at_a_working_document_refused_in_its_readme_names_the_relative_link() 
     assert_eq!(found.len(), 2, "{found:#?}");
 }
 
-/// From outside docs/work/ the repair is to cite the whole document, even if the heading does not
+/// Outside a working document the repair is to cite the whole document, even if the heading does not
 /// exist. Correcting the slug first would only lead to the next refusal. A working document takes
 /// no `path` citation either.
 #[test]
-fn a_heading_resolves_from_inside_docs_work_and_is_refused_from_outside() {
+fn a_heading_resolves_from_a_working_document_and_is_refused_elsewhere() {
     let m = manifest();
     let docs = vec![
         (
@@ -231,6 +231,8 @@ fn a_heading_resolves_from_inside_docs_work_and_is_refused_from_outside() {
             "notes/prose.md",
             "`work@a-plan@step-one`, `work@a-plan@none-such`, `work@a-plan` and `path@a-plan@x.md`.\n",
         ),
+        // It lies in docs/work/ and belongs to no working document.
+        ("docs/work/README.md", "First `work@a-plan@step-one`.\n"),
     ];
     let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
     let anchors = Anchors::of(&m, &tree);
@@ -238,9 +240,14 @@ fn a_heading_resolves_from_inside_docs_work_and_is_refused_from_outside() {
     let (found, _) = checked_under(docs, &present, &anchors);
     let outside: Vec<&String> = found
         .iter()
-        .filter(|f| f.contains("cites a heading of the working document `a-plan` from outside"))
+        .filter(|f| {
+            f.contains(
+                "cites a heading of the working document `a-plan`, which only a working document \
+                 may cite",
+            )
+        })
         .collect();
-    assert_eq!(outside.len(), 2, "{found:#?}");
+    assert_eq!(outside.len(), 3, "{found:#?}");
     assert!(
         outside[0].contains("cite the document whole as `work@a-plan`")
             && outside[0].contains("Describe the significance of #step-one"),
@@ -249,14 +256,14 @@ fn a_heading_resolves_from_inside_docs_work_and_is_refused_from_outside() {
     assert!(found
         .iter()
         .any(|f| f.contains("`path@a-plan@x.md`") && f.contains("by its path")));
-    // Inside docs/work/, a heading that does not exist is an ordinary dangling citation.
+    // In a working document, a heading that does not exist is an ordinary dangling citation.
     assert!(found
         .iter()
         .any(|f| f.contains("no heading of the working document `a-plan` has the slug `no-such`")));
-    assert_eq!(found.len(), 4, "{found:#?}");
+    assert_eq!(found.len(), 5, "{found:#?}");
 }
 
-/// Nothing outside docs/work/ may cite the heading, per `design@model@plan-item-scope`. A finding
+/// Nothing but a working document may cite the heading, per `design@model@plan-item-scope`. A finding
 /// on the plain word there would suggest a form that is refused.
 #[test]
 fn a_heading_s_slug_written_plain_is_reported_inside_docs_work_alone() {

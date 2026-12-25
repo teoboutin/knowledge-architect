@@ -244,8 +244,8 @@ carrying that work. See `design@methodology@retiring-plans`.
 
 ### Everything else cites the undertaking
 
-A citation of a heading from outside docs/work/ is refused, including one in
-a commit message. Its repair names the whole document. Working documents leave,
+A citation of a heading from anywhere else is refused, including one in
+a commit message or in docs/work/README.md. Its repair names the whole document. Working documents leave,
 and a maintained explanation should not rest on their interior. Move
 lasting knowledge into the record and cite it there.
 
