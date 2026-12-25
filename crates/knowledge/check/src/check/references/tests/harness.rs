@@ -136,7 +136,7 @@ fn a_bare_name_of_a_skill_or_an_agent_is_reported() {
     found.sort();
     assert_eq!(
         found,
-        vec![
+        [
             "notes/prose.md:1  `a-skill` is written in backticks without its kind, and names \
                  `skill@a-skill`\n    → write `skill@a-skill`",
             "notes/prose.md:1  `an-agent` is written in backticks without its kind, and names \
@@ -153,7 +153,11 @@ fn a_bare_name_of_a_skill_or_an_agent_is_reported() {
                  `skill@twin-name`",
             "src/lib.rs:1  `a-skill` is written in backticks without its kind, and names \
                  `skill@a-skill`\n    → write `skill@a-skill`",
-        ],
+        ]
+        .map(|f| format!(
+            "{f}; if the sentence is about another entry that had this id and was removed, say so \
+             in words and cite what replaced it, if anything did"
+        )),
         "{found:#?}"
     );
 }

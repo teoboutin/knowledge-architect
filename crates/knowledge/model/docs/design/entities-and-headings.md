@@ -439,7 +439,7 @@ It reports the first part that fails.
 | No anchor has this name | The names of the anchors |
 | The anchor exists and doesn't carry this register | The anchors that do |
 | A heading of a working document is cited from outside docs/work/ | The form that cites the whole document |
-| Everything fits except the id | To define the entry or correct the id |
+| Everything fits except the id | To define the entry or correct the id. If the entry was removed, to cite what replaced it or say it in words |
 
 Saying that an id is undefined when the component is misspelled invites the
 author to create a duplicate entry in order to satisfy the checker. Paths,

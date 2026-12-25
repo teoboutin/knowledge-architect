@@ -410,7 +410,15 @@ fn id_texts(id: &str, how: IdForm, forms: &[String]) -> (String, String) {
         ""
     };
     let (written, word) = match how {
-        IdForm::Bare => ("in backticks without its kind", String::new()),
+        // The sentence may be about another entry that had the id and is gone. Following the
+        // citation would then make it false. The text says "another" because in a commit message
+        // the entry offered can be the one the commit removes, and citing it is right.
+        IdForm::Bare => (
+            "in backticks without its kind",
+            "; if the sentence is about another entry that had this id and was removed, say so in \
+             words and cite what replaced it, if anything did"
+                .to_string(),
+        ),
         IdForm::Plain => (
             "as a plain word",
             format!(
