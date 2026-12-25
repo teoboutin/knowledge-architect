@@ -234,8 +234,7 @@ pub enum NoPlace {
     Restricted {
         /// The entry's category.
         category: String,
-        /// The Components the category's row admits, in the row's order; empty where the row
-        /// admits none.
+        /// The Components the category's row admits, in the row's order.
         admitted: Vec<String>,
         /// The Component whose changelog holds the entry.
         component: String,
@@ -264,19 +263,6 @@ impl NoPlace {
                      categories",
                     declared.join(", ")
                 ),
-            ),
-            // An empty list of Components would show the reader nothing. No changelog admits the
-            // entry, so moving it is no repair.
-            NoPlace::Restricted {
-                category,
-                admitted,
-                component,
-            } if admitted.is_empty() => (
-                format!(
-                    "the category `{category}` is admitted for no Component by \
-                     [changelog.category-components], and this is the changelog of `{component}`"
-                ),
-                "add this Component to the category's row".to_string(),
             ),
             NoPlace::Restricted {
                 category,

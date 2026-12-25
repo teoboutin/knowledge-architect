@@ -83,8 +83,7 @@ impl ChangelogTable {
                 .is_none_or(|list| list.iter().any(|c| c == component))
     }
 
-    /// The Components a category is restricted to, or `None` where it has no row. An empty list
-    /// admits the category nowhere.
+    /// The Components a category is restricted to, at least one, or `None` where it has no row.
     pub fn restricted_to(&self, category: &str) -> Option<&[String]> {
         self.category_components.get(category).map(Vec::as_slice)
     }
@@ -182,6 +181,11 @@ pub(crate) fn resolve(
             });
             continue;
         }
+        if list.is_empty() {
+            complain(ManifestFinding::EmptyCategoryRow {
+                category: category.clone(),
+            });
+        }
         let kept: Vec<String> = list
             .iter()
             .filter(|c| {
@@ -193,7 +197,9 @@ pub(crate) fn resolve(
             })
             .cloned()
             .collect();
-        category_components.insert(category.clone(), kept);
+        if !kept.is_empty() {
+            category_components.insert(category.clone(), kept);
+        }
     }
 
     // The preamble writes both values into one sentence, where a line break would add a line.
@@ -289,6 +295,28 @@ mod tests {
         );
         let (what, _) = complaints[0].texts(&crate::finding::RenderContext::default());
         assert!(what.contains("[changelog] category-components A"), "{what}");
+    }
+
+    /// No changelog could hold an entry of the category, and the author would learn it only from the
+    /// first entry. A row whose Components are all unknown has a complaint for each, and no more.
+    #[test]
+    fn a_category_s_row_without_a_component_is_refused() {
+        let (table, complaints) = resolved(
+            "categories = [\"A\", \"B\"]\n\n[category-components]\nA = []\nB = [\"nope\"]\n",
+        );
+        assert_eq!(table.restricted_to("A"), None);
+        assert_eq!(
+            complaints.iter().map(kind).collect::<Vec<_>>(),
+            [
+                ManifestFinding::EmptyCategoryRow {
+                    category: "A".to_string(),
+                },
+                ManifestFinding::ChangelogUnknownComponent {
+                    component: "nope".to_string(),
+                    list: ChangelogList::CategoryComponents("B".to_string()),
+                }
+            ]
+        );
     }
 
     /// Each key has its default or its complaint. The row of an undeclared category is dropped

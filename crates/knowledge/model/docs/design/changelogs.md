@@ -128,7 +128,9 @@ in every project and built into the tool. Categories describe what a project's
 own users want to find. The project names them in its manifest, in the order the
 assembled changelog should use. It can also reserve a category for particular
 components. In this repository only the crate that carries the guidance may
-report changes to the way of working.
+report changes to the way of working. A reservation that names no component is
+refused in the manifest. Nobody could use the category, and an author would
+learn it only from a finding on the first entry.
 
 A category cannot contain a comma or a colon. Those characters end the category
 and the class in an entry, so a name containing one could be read back as
