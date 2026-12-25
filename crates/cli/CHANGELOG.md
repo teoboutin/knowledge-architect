@@ -17,6 +17,10 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: if `generate` or `check --fix` cannot write a generated file, for example because the disk is
   full, the old file stays whole. Before, docs/principles.md, docs/assumptions.md, an assembled changelog or an
   output of an extension could be left empty or cut short, and the next run could then refuse to replace it.
+- Migration, patch: on Linux and macOS, `init` and `setup --handbook` of 0.13.0 created AGENTS.md, .gitignore,
+  the handbook, its sources and our agent definitions with mode 0600, so only their owner could read them. New
+  files now follow the umask. If other accounts read a checkout where 0.13.0 created these files, run
+  `chmod a+r` on them there. Git does not record the difference, so a clone is not affected.
 
 ## 0.13.0
 

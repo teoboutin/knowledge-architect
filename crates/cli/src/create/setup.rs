@@ -171,14 +171,17 @@ pub(crate) fn update(
 }
 
 /// Write one file, or fail where it changed since the edit was planned. It is replaced by renaming a
-/// new one over it, so another hard link to it keeps the old text. A file that did not exist gets the
-/// mode of the temporary one, which is 0600 on Unix.
+/// new one over it, so another hard link to it keeps the old text.
 pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
     let path = root.join(&edit.path);
     if let Some(parent) = edit.path.parent() {
         fs::create_dir_all(root.join(parent)).map_err(message)?;
     }
-    let mut tmp = tempfile::NamedTempFile::new_in(root).map_err(message)?;
+    // `NamedTempFile::new_in` gives mode 0600, and a new file would keep it. Nobody else could then read
+    // AGENTS.md in a checkout that several people share.
+    let mut tmp = tempfile::Builder::new()
+        .make_in(root, |path| fs::File::create_new(path))
+        .map_err(message)?;
     tmp.write_all(edit.after.as_bytes()).map_err(message)?;
     tmp.as_file().sync_all().map_err(message)?;
     if read(root, &edit.path)? != edit.before {
