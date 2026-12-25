@@ -8,8 +8,8 @@ use crate::model::declared::{Register, Shape};
 use crate::model::foundation::TreeInputs;
 use crate::model::slashed;
 use crate::model::table::{
-    spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, Kind, RegisterInventory,
-    Site, EVERY_ANCHOR,
+    spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, EntryKey, Kind,
+    RegisterInventory, Site, EVERY_ANCHOR,
 };
 use crate::output::outln;
 use crate::partition::{collection, Item};
@@ -422,13 +422,35 @@ fn show_entry(
         }
     }
     if !found {
-        outln!("{reference} resolves to nothing");
+        outln!("{}", nothing_there(project, &key, reference));
         return false;
     }
 
     let incoming = index.lookup(&key);
     outln!("\n{}", crate::reverse::render(&incoming));
     true
+}
+
+/// The answer for a reference that names nothing. An old citation often has the right identifier under
+/// a component that was since renamed or split, so this says which entries have it. It opens none of
+/// them, because two components can give one identifier to different subjects. See
+/// `design@query@say-where-a-missing-identifier-exists`.
+fn nothing_there(project: &Project<'_>, (kind, anchor, id): &EntryKey, reference: &str) -> String {
+    let mut answer = format!("{reference} resolves to nothing");
+    // The anchor of a harness reference is the name of a skill or an agent.
+    if !kind.is_harness() && project.anchors.by_name(anchor).is_none() {
+        answer.push_str(&format!(
+            ": no component, location or working document is named {anchor}"
+        ));
+    }
+    // The last part of a path is no identifier, though an area can be spelled like one.
+    if !kind.takes_a_path() {
+        let same = crate::id::citations(&project.entities.by_id(), id);
+        if !same.is_empty() {
+            answer.push_str(&format!(". This identifier exists as {}", same.join(", ")));
+        }
+    }
+    answer
 }
 
 /// List the components that have a path, each by the citation that opens its copy, and the passages

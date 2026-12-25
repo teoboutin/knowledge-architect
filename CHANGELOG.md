@@ -59,6 +59,8 @@
 - minor: `klarch show` takes several references and answers them in order, for example
   `klarch show goal@fast-imports design@parser@empty-field`. It reads the project once, where a loop over single
   lookups reads it each time.
+- minor: when `klarch show` finds nothing under a citation, it names the entries that have the same identifier
+  elsewhere, as after a component was renamed, and says if the component itself is unknown. The exit is still 1.
 
 ### Workflow
 

@@ -1,8 +1,10 @@
 //! `id`: whether an id is free.
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::process::ExitCode;
 
+use crate::model::table::{spelled, Kind};
 use crate::output::outln;
 use crate::Manifest;
 
@@ -39,14 +41,7 @@ pub fn id(manifest: &Manifest, ids: &[String], checker: &[&Path]) -> Result<Exit
             outln!("{candidate}{pad}  {}", not_an_id(candidate));
             continue;
         }
-        let mut forms: Vec<String> = by_id
-            .get(candidate.as_str())
-            .into_iter()
-            .flatten()
-            .map(|(kind, anchor)| crate::model::table::spelled(kind.name(), anchor, candidate))
-            .collect();
-        forms.sort();
-        forms.dedup();
+        let forms = citations(&by_id, candidate);
         if forms.is_empty() {
             outln!("{candidate}{pad}  free");
             continue;
@@ -66,6 +61,20 @@ pub fn id(manifest: &Manifest, ids: &[String], checker: &[&Path]) -> Result<Exit
     } else {
         ExitCode::FAILURE
     })
+}
+
+/// The citation of every entry that has this id, sorted. `by_id` comes from
+/// [`Entities::by_id`](crate::model::table::Entities::by_id).
+pub(crate) fn citations(by_id: &HashMap<&str, Vec<(&Kind, &str)>>, id: &str) -> Vec<String> {
+    let mut forms: Vec<String> = by_id
+        .get(id)
+        .into_iter()
+        .flatten()
+        .map(|(kind, anchor)| spelled(kind.name(), anchor, id))
+        .collect();
+    forms.sort();
+    forms.dedup();
+    forms
 }
 
 /// Why `candidate` is refused. Somebody who pasted a whole citation is told what part to give.
