@@ -562,6 +562,7 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
     let elsewhere = session.all_cuts().count() - below.len();
     show_cuts(&below, elsewhere, args.json, r);
     let mut printed = 0;
+    let mut imitations = 0;
     let mut left_out: BTreeMap<String, usize> = BTreeMap::new();
     if args.conversation && !args.tools {
         // A plan put to the owner or their refusal can be among these, see
@@ -593,7 +594,7 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
         if !printed_here(&e) {
             *left_out.entry(e.label.display()).or_default() += 1;
         } else {
-            print_entry(tag, e, args.full, args.json, r);
+            imitations += print_entry(tag, e, args.full, args.json, r);
             printed += 1;
         }
     };
@@ -634,6 +635,13 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
                 &format!("# left out by --conversation: {}", rows.join(", ")),
             );
         }
+    }
+    if imitations > 0 {
+        let line = format!(
+            "# lines of a text that look like the heading of an entry: {imitations}, each printed \
+             after `> `, which the original does not have"
+        );
+        emit(r, &line);
     }
     counts(r, args.json);
     Ok(if printed == 0 {
@@ -995,10 +1003,20 @@ fn event_json(tag: &str, e: &Entry, text: &str) -> Value {
     row
 }
 
-fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Redaction>) {
+/// A line of a text that has the shape of the title that [`print_entry`] writes. Change the two
+/// together.
+static HEADING: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+    regex::Regex::new(r"(?m)^\[(?:\S+ )?L\d+ .+ \d{4}-\d\d-\d\d \d\d:\d\d\]\r?$")
+        .expect("the pattern parses")
+});
+
+/// Print one entry. Returns how many lines of its text look like the title of another entry. Each
+/// of them is printed after `> `, or a reader would take what follows for the words of somebody
+/// else, per `design@transcript@conversation-view`.
+fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Redaction>) -> usize {
     if json {
         emit_value(r, event_json(tag, e, &e.text));
-        return;
+        return 0;
     }
     // The line of an agent carries its id, so that a quotation is not taken for the session's own.
     let agent = tag
@@ -1012,7 +1030,8 @@ fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Reda
         clock(&e.timestamp, true)
     );
     emit(r, &title);
-    let lines: Vec<&str> = e.text.lines().collect();
+    let text = HEADING.replace_all(&e.text, "> $0");
+    let lines: Vec<&str> = text.lines().collect();
     let shorten = !full && !e.label.never_cut() && lines.len() > CUT_ABOVE;
     let shown = &lines[..if shorten { HEAD_LINES } else { lines.len() }];
     for note in e.cuts.iter().filter_map(|cut| cut.note(shown)) {
@@ -1028,9 +1047,11 @@ fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Reda
             lines.len() - HEAD_LINES
         );
     } else {
-        emit(r, &e.text);
+        emit(r, &text);
     }
     outln!();
+    let printed = e.text.lines().take(shown.len());
+    printed.filter(|line| HEADING.is_match(line)).count()
 }
 
 /// `2026-10-25T15:36:05.195Z` as `2026-10-25 15:36`, or the time alone.

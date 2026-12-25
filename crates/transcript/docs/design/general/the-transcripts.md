@@ -174,11 +174,19 @@ A command can print the mark of a cut from another file. Where the surroundings 
 The count takes in the results that Codex shortened. They were about a third of all, and a search that found nothing did not mention them. Codex's own warning stands
 in the text, so `show` adds a note only when the warning is below the lines it prints without `--full`. The whole output is usually in the `tool command` entry just above, which holds up to 64 KiB. `--tools --full` prints it and `search --tools` reads it.
 
+### A quoted heading gets a mark
+
+Agents quote earlier outputs, and with them headings such as `[L99 owner 2026-12-01 10:00]`. A reader would take what follows for the owner's words. In a conversation
+saved to Git nobody has the original beside it. So `show` prints `> ` before a line of a text that has exactly this shape, and says at the end how many there were.
+The text then differs from the original, unlike with a count alone. But a count does not tell which heading is false. `--json` keeps the text, since each
+entry is an object there.
+
+In December 2026 one message of an agent on our machine had such a line. The results of tools had thousands, because agents read transcripts with this command.
+
 ### What stays hidden without a sign
 
 - **Progress messages stored as thinking** are dropped. Asked about them, the owner said "I see some of them but not all. I think the current show should be right" (Q1477).
 - **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
-- **A line inside a message can look like the heading of a new entry.** See `issue@transcript@a-message-can-imitate-the-heading-of-an-entry`.
 - **The second file of an agent stored twice** is not read when the agent is named by its whole identifier. See
   `issue@transcript@an-agent-stored-twice-is-refused-by-its-short-name`.
 - **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
