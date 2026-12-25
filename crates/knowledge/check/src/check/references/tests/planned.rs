@@ -339,7 +339,7 @@ fn a_plan_directory_is_no_place_a_first_segment_is_read_from() {
 #[test]
 fn an_ignored_first_segment_is_silent_and_asks_git_nothing() {
     // A path into an ignored directory stays silent. Asking Git about every span at every place
-    // would be costly, and Git fails on a path through a symbolic link.
+    // would be costly.
     let m = manifest();
     let anchors = Anchors::of(&m, &[] as &[std::path::PathBuf]);
     let text = "It writes `build/out.bin`.\n";

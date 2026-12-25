@@ -63,12 +63,11 @@ reason to revisit the choice.
 ### Why ignored files are not looked up
 
 Asking Git about ignored paths would recognise pointers to build outputs. It
-was tried and brought three problems. A project that ignores everything except
-a list of exceptions made `application/json` a finding again. A path through a
-symbolic link made Git refuse the question, and the whole run stopped without
-a verdict. In the original review a synthetic tree with 60 components and
-20,000 distinct spans took about nine seconds with the extra Git queries
-and half a second with the listing alone. The list of the project's files answers without any of these.
+was tried and brought two problems. A project that ignores everything except
+a list of exceptions made `application/json` a finding again. In the original
+review a synthetic tree with 60 components and 20,000 distinct spans took about
+nine seconds with the extra Git queries and half a second with the listing
+alone. The list of the project's files answers without either.
 
 - `relies-on` `design@model@every-path-names-its-anchor`
 - `relies-on` `design@model@path-shaped-span`

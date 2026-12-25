@@ -32,8 +32,7 @@ pub(super) fn followed(base: &Path, path: &str) -> Option<std::path::PathBuf> {
 ///
 /// Git's ignore rules are not asked, so a pointer into an ignored directory stays silent. To ask
 /// would take one question for each span and place. Where a `.gitignore` lists only what it keeps,
-/// every name would count as ignored and so as a pointer. Git also fails on a path that leads
-/// through a symlink.
+/// every name would count as ignored and so as a pointer.
 pub(super) fn names_this_tree(span: &str, rel: &Path, anchors: &Anchors, inputs: &Inputs) -> bool {
     let path = span.split([':', '#']).next().unwrap_or(span);
     let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();

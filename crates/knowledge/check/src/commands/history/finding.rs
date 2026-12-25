@@ -16,11 +16,6 @@ pub enum CommitsFinding {
         /// Why. The repair depends on it.
         cause: Unloadable,
     },
-    /// Git refused to say whether the paths that the commit's message names are ignored.
-    IgnoreRefused {
-        /// Git's reason.
-        reason: String,
-    },
     /// A word of the commit's message, or of a document of its tree, cites a commit of the branch
     /// by its SHA.
     BranchShaCited {
@@ -43,13 +38,6 @@ impl CommitsFinding {
                     cause.why()
                 ),
                 cause.repair(context.judged).to_string(),
-            ),
-            CommitsFinding::IgnoreRefused { reason } => (
-                format!(
-                    "git refused to say whether the paths this commit's message names are \
-                     ignored, so its message was judged with no ignore answer: {reason}"
-                ),
-                IGNORE_REPAIR.to_string(),
             ),
             CommitsFinding::BranchShaCited { word, commit, base } => (
                 format!(
@@ -103,11 +91,6 @@ pub enum Unloadable {
         /// The parser's reason.
         reason: String,
     },
-    /// Git refused to say which paths named in the documents are ignored.
-    IgnoreUnasked {
-        /// Git's reason.
-        reason: String,
-    },
     /// An extension cannot prepare over the tree.
     ExtensionUnprepared {
         /// The extension's reason.
@@ -128,6 +111,8 @@ pub enum GitRead {
     Blobs,
     /// The contents of the generated files.
     GeneratedFiles,
+    /// Which paths named in the documents are ignored.
+    Ignored,
     /// Whether the ignore rules cover the private instruction file.
     LocalDocumentIgnored,
     /// Whether the ignore rule for worktrees is there and takes effect.
@@ -166,6 +151,7 @@ impl Unloadable {
                     GitRead::Manifest => format!("its {MANIFEST_NAME} could not be read"),
                     GitRead::Blobs => "its blobs could not be read".to_string(),
                     GitRead::GeneratedFiles => "its generated files could not be read".to_string(),
+                    GitRead::Ignored => "its ignore rules could not be asked".to_string(),
                     GitRead::WorktreesIgnored => {
                         "the worktree ignore rule could not be checked".to_string()
                     }
@@ -192,9 +178,6 @@ impl Unloadable {
             Unloadable::ManifestAbsent => format!("its tree holds no {MANIFEST_NAME}"),
             Unloadable::ManifestRefused { reason } => {
                 format!("its {MANIFEST_NAME} does not parse: {reason}")
-            }
-            Unloadable::IgnoreUnasked { reason } => {
-                format!("its ignore rules could not be asked: {reason}")
             }
             Unloadable::ExtensionUnprepared { reason } => reason.clone(),
         }
@@ -236,24 +219,7 @@ impl Unloadable {
             Unloadable::ManifestRefused { .. } => {
                 "correct knowledge-architect.toml as the reason says, and stage it"
             }
-            Unloadable::IgnoreUnasked { .. } => IGNORE_REPAIR,
             Unloadable::ExtensionUnprepared { .. } => crate::commands::EXTENSION_REPAIR,
         }
     }
 }
-
-/// The repair when Git refuses to say what is ignored, for the paths of a document or of a message.
-///
-/// Do not shorten this to advice about rewording. Git answers about the working tree alone. A path
-/// can be right in the judged commit while the working tree holds a link or a submodule in its
-/// place, and then nothing in the text is wrong. See
-/// `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`. The refusal still fails
-/// the run, since nobody judged the path, per `design@git@failed-git-is-an-error`.
-const IGNORE_REPAIR: &str = "where a tree the span is judged in holds the path git's reason \
-     names, the span is correct, and git, which answers about the working tree alone, refuses it \
-     because the working tree holds a symbolic link or a submodule in its place: run again from a \
-     working tree that holds that path as that tree does, and where the branch's tip must hold the \
-     link, report the case to the checker's maintainers, since nothing in the span is wrong; where \
-     no tree the span is judged in holds that path, or git's reason names a pathspec magic, reword \
-     the span so that git reads it as the path it is; otherwise repair what git's reason names, \
-     and run again";

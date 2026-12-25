@@ -145,6 +145,10 @@
   such as `@parser@src/input.rs`.
 - patch: `check` and `commits` no longer report a slug in the form of a definition, `##<slug>`, in a quotation,
   between double quotation marks or in a blockquote. The finding asked to move or delete it, which would have changed someone else's words.
+- patch: one citation of a path that leads through a symbolic link or into a submodule, or begins like
+  `:!`, no longer stops `check` and `generate` with exit 2 and Git's own error. It is judged like any other, and the finding
+  names its file and line. If the link is ignored, such as a `target` kept on another disk, a citation below it passes.
+  `commits` no longer fails a message that was right in its commit because a directory became a link later.
 
 ### Workflow
 

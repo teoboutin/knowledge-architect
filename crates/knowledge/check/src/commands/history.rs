@@ -223,11 +223,11 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// - Git cannot say what HEAD or the first parent of a commit is, or cannot read a message;
 /// - Git cannot list the tree of a parent, which may be a commit of the range that got a finding for
 ///   it just before;
+/// - Git cannot say which paths of a message or of a parent are ignored;
 /// - the option above is on, and the base names no commit, shares no merge base with the newest
 ///   commit, as in a clone that is too shallow, or Git cannot list the branch.
 ///
-/// A commit whose tree does not load is by itself a finding and no error. So is a refusal of Git to
-/// say which paths of a message are ignored.
+/// A commit whose tree does not load is by itself a finding and no error.
 pub fn commits(
     manifest: &Manifest,
     range: Option<&str>,
@@ -421,8 +421,7 @@ pub fn commits(
                     return Err(cause.refusal(&lead, check::Judged::Commit));
                 }
                 // This fails nothing by itself. A refused manifest is expected where a branch
-                // starts with an upgrade of the checker. `IgnoreUnasked` comes from Git too, but
-                // its answer depends on the working tree, and the parent may be sound.
+                // starts with an upgrade of the checker.
                 Err(cause) => {
                     parent_unread = Some((parent, cause.why()));
                     None
@@ -440,18 +439,7 @@ pub fn commits(
         // is part of what readers see.
         let message = crate::git::commit_message(root, sha).map_err(|e| e.to_string())?;
         let entities = Entities::build(&tree.model, &tree.anchors());
-        // Git refuses the whole batch for one path it cannot take, such as one beyond a symbolic
-        // link, per `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`. Only
-        // this commit fails then, and its message is judged without the answers. The refusal has to
-        // be a finding, because the exit code counts findings alone.
-        let ignored = match message_ignored(root, &message, &tree, parent.map(|(a, _)| a)) {
-            Ok(ignored) => ignored,
-            Err(reason) => {
-                causes.push(CommitCause::IgnoreRefused);
-                findings.push(of_message(sha, CommitsFinding::IgnoreRefused { reason }).into());
-                HashSet::new()
-            }
-        };
+        let ignored = message_ignored(root, &message, &tree, parent.map(|(a, _)| a))?;
         let found = judge_message(&message, &tree, &entities, parent, &ignored);
         if !found.is_empty() {
             causes.push(CommitCause::MessageFindings {

@@ -61,11 +61,8 @@ project is asked to do.
   when the work is done. A gitlink is outside the proposed fix: its `exclude` row stays.
 - **The cost to weigh there**: a project that keeps AGENTS.md or CLAUDE.md as a link to the other
   must replace it with a file to adopt the checker, against `goal@accessible-adoption`.
-- **What it fixes**: the disagreement above between `check`, `check --staged` and `commits`; the
-  skipped comparison of `check --fix`; and the refusal of `commits` over a path under a link the
-  tip's working tree holds, the symbolic-link cause of
-  `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`, whose gitlink cause stays
-  there.
+- **What it fixes**: the disagreement above between `check`, `check --staged` and `commits`, and the
+  skipped comparison of `check --fix`.
 - **What leaves with it**: repair texts this branch wrote become unreachable: the symbolic-link case
   of `read_tree`'s refusal of a manifest held as a link, its gitlink case staying, and the finding on
   a symlink at a generated path in `declarations` of `path@model@src/tree.rs`.
