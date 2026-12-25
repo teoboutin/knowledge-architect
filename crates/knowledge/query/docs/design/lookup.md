@@ -94,7 +94,12 @@ text, so take it as an order of magnitude.
 
 The owner thought of these two commands in December 2026, with `anchors` and `issues` moved below them. We could have
 repaired the search of `issues` alone, which left design without one. Listing through `show` would have made
-its answer sometimes a text and sometimes an inventory. The layout of the rows is our choice, made while the owner was away.
+its answer sometimes a text and sometimes an inventory. The layout of the rows was our choice, made while the owner was away. They
+then called the output "pretty good".
+
+The old names have no alias. The owner remarked that these commands are mostly for agents, who "only learn about it fresh in each session from
+documentation", so such a change "never breaks anyone's habits". What can still hold an old name is a project's own instructions or scripts,
+which the changelog asks to update. See `issue@methodology@writing-tools-for-agents`.
 
 ### Look for each word on its own
 
