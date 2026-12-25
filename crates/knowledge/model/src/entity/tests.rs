@@ -40,7 +40,7 @@ fn action(k: &EntityFinding) -> String {
 
 /// A project whose root component is `a-project` with one component under `parts/`.
 fn anchors() -> Anchors {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
+    let text = "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
     Anchors::declared(&Manifest::parse(Path::new("/nowhere"), text).expect("a declaration"))
@@ -49,7 +49,7 @@ fn anchors() -> Anchors {
 /// The project of [`anchors`] with two heading registers of its own, `alarm` at level two and
 /// `refusal` at level three, over a tree holding `paths`.
 fn declaring_anchors(paths: &[&str]) -> Anchors {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
+    let text = "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
          [registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n[registers.refusal]\nscope = \"component\"\nshape = \"heading\"\ndir = \"refusals\"\nlevel = 3\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
@@ -137,7 +137,7 @@ fn every_component_owes_a_design_map() {
 /// The table of a tree of working documents, whose anchors are read off the paths of the files.
 fn work_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)>) {
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n";
     let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
     let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
