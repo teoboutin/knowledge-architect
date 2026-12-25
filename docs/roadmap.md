@@ -41,6 +41,5 @@ that needs a migrated record. The items below follow.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
-- `issue@methodology@a-head-s-measurement-says-nothing-of-its-magnitude`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@xtask@the-merge-predicate-has-no-command`
