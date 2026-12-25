@@ -259,6 +259,17 @@ pub(crate) fn judge_part(
                             &doc.rel,
                             l.line,
                         )),
+                        Candidate::UnknownKind { head } => out.push(at(
+                            ReferencesFinding::UnknownKind {
+                                span: span.clone(),
+                                head: head.to_string(),
+                                kinds: anchors.kinds_listed(),
+                                goals_home: goals_of.is_some(),
+                                level: Default::default(),
+                            },
+                            &doc.rel,
+                            l.line,
+                        )),
                         Candidate::NotOne => {}
                     }
                 }

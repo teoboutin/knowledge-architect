@@ -45,6 +45,10 @@
   if one of these leads to a missing file, or is a relative link in a document that may hold none. A backslash
   before a parenthesis is no longer taken for part of the file name. Brackets that a renderer shows as text, such as
   `[t](a(b)` or a definition written directly below a line of text, are no longer reported.
+- minor: `check` and `commits` report a citation whose kind is misspelt, such as `desing@parser@empty-field`,
+  if an anchor of the project and an entry's id or an area's path follow it. It used to pass, and `klarch show` left it out of the
+  list of uses. A citation of a register that you removed from the manifest is reported too. Write one of the kinds
+  that the finding lists.
 
 ### New features
 

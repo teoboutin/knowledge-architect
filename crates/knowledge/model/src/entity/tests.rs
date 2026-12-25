@@ -926,18 +926,32 @@ fn the_candidate_rule_admits_a_kind_or_an_anchor_at_the_head_and_nothing_else() 
             "{span}"
         );
     }
-    // An address, a remote, a misspelt kind, an annotation, a scoped package and the import line of
+    // An address, a remote, a misspelt kind before no anchor or before no id, an annotation, a scoped package and the import line of
     // an instruction file are ordinary text.
     for span in [
         "user@example.test",
         "git@host:x/y.git",
-        "desing@a-project@x",
+        "desing@elsewhere-else@x-y",
+        "desing@a-project@1.0",
         "@Test",
         "@types/node",
         "@types/node@22.1.0",
         "@docs/x.md",
     ] {
         assert_eq!(candidate(span, &a), Candidate::NotOne, "{span}");
+    }
+    // Before an anchor and an id or an area's path, the word was meant as a kind.
+    for span in [
+        "desing@a-project@x-y",
+        "arg@a-part@x-y",
+        "desing-area@a-project@one/two",
+    ] {
+        let head = span.split('@').next().unwrap();
+        assert_eq!(
+            candidate(span, &a),
+            Candidate::UnknownKind { head },
+            "{span}"
+        );
     }
     // An empty head before an anchor is a pointer whose kind is missing. Left alone, no check would
     // read it.
@@ -1466,6 +1480,14 @@ fn a_working_document_and_its_headings_share_one_kind_word() {
     assert_eq!(
         candidate("work heading@a-plan@a-step", &a),
         Candidate::NotOne
+    );
+    // A misspelt kind is reported here too, once the document exists.
+    assert_eq!(
+        candidate(
+            "wrok@a-plan@a-step",
+            &declaring_anchors(&["docs/work/a-plan/README.md"])
+        ),
+        Candidate::UnknownKind { head: "wrok" }
     );
 }
 

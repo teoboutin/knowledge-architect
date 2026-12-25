@@ -11,7 +11,6 @@ reason and its closing work; this entry holds only that they go together.
 
 The members:
 
-- `issue@model@a-span-whose-head-shortens-a-kind-passes-the-check-silent`
 - `issue@model@a-slug-in-a-quotation-is-reported-as-a-misplaced-definition`
 
 They go on one branch because each changes how a span or a heading is read, in the scan, the

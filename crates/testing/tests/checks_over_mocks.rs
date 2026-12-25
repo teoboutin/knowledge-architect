@@ -559,6 +559,17 @@ mod planted {
                         43,
                         kept,
                     ),
+                    references(
+                        ReferencesFinding::UnknownKind {
+                            span: s("desing@planted@twice-defined"),
+                            head: s("desing"),
+                            kinds: s(KINDS),
+                            goals_home: false,
+                            level: kept,
+                        },
+                        "notes/structure.md",
+                        45,
+                    ),
                     // notes/plans.md. A working document has a citation of its own and may not be
                     // cited by path. `plans` was the anchor of earlier versions.
                     unresolved(

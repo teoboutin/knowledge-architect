@@ -817,6 +817,12 @@ pub enum Candidate<'a> {
         /// The first segment, as written.
         head: &'a str,
     },
+    /// The first segment is no kind, and what follows it reads as the rest of a citation. The kind
+    /// is probably misspelt.
+    UnknownKind {
+        /// The first segment, as written.
+        head: &'a str,
+    },
     /// Not a reference, and nothing to report.
     NotOne,
     /// A reference of a harness kind, which names no anchor. `kind`, `owner` and `id` are its key
@@ -857,8 +863,8 @@ pub fn spelled(kind: &str, anchor: &str, id: &str) -> String {
 ///
 /// The word before the first `@` decides. A kind starts a reference. An anchor there is a path in
 /// the old form, without a kind. Some words that were kinds in earlier versions are reported with
-/// what replaces them. Anything else is silent, a misspelt kind included. See
-/// `design@model@at-span-candidate-rule`.
+/// what replaces them. Any other word is reported as a misspelt kind if an anchor and an entry's id
+/// or an area's path follow it, and is silent otherwise. See `design@model@at-span-candidate-rule`.
 ///
 /// The kind also decides how many segments follow. Never tell the kind from their number, or a
 /// reference that lacks its anchor could pass as another form. Everything after the anchor of a
@@ -924,6 +930,14 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
         }
         if anchors.is_anchor_word(head) {
             return Candidate::AnchorInKindPosition { head };
+        }
+        // This comes after the words above, whose findings say what replaced them. An area's path
+        // has the shape of an id between its slashes.
+        let names_entry = rest
+            .split_once('@')
+            .is_some_and(|(_, id)| id.split('/').all(is_entity_id));
+        if names_anchor && names_entry {
+            return Candidate::UnknownKind { head };
         }
         return Candidate::NotOne;
     };

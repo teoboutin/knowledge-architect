@@ -41,3 +41,5 @@ A link outside a navigation home: [a link](p.md).
 A slug mentioned in the middle of a line is planted in the `unsound` project.
 
 A pointer whose kind was forgotten: `@planted@notes/p.md`.
+
+A pointer whose kind is misspelt: `desing@planted@twice-defined`.
