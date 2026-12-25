@@ -373,11 +373,10 @@ impl EntityFinding {
                 register,
             } => (
                 format!(
-                    "the level-{level} heading \"{text}\" in a {register} home carries no slug"
+                    "the level-{level} heading \"{text}\" in a home of the {register} register carries no slug"
                 ),
                 format!(
-                    "every level-{level} heading in a {register} home is an entry: end it with its \
-                     slug, written as two hashes and the id in backticks, or move it to another \
+                    "every level-{level} heading there is an entry: end it with its slug, written as two hashes and the id in backticks, or move it to another \
                      level if it is no entry"
                 ),
             ),

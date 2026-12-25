@@ -457,7 +457,8 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
     );
     let w = what(&found[0].1);
     assert!(
-        w.contains("heading \"Guarding it\"") && w.contains("in a alarm home carries no slug"),
+        w.contains("heading \"Guarding it\"")
+            && w.contains("in a home of the alarm register carries no slug"),
         "{found:#?}"
     );
     assert_eq!(

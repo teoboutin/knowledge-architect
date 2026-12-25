@@ -158,6 +158,12 @@ Versions with no category and no class: 0.1.0.
   in backticks.
 - New features, patch: for an extension, the scope of a Rust item now includes the doc comment above an attribute of several
   lines. Of two items that open on one line, `scope_at` gives the inner one.
+- New features, patch: for a path to a working document that is a single file, such as docs/work/new-parser.md, the citation that the
+  finding asks for no longer ends in `.md`, which was refused in turn. If docs/work/README.md cites a heading of a working
+  document, the finding no longer says that the citation stands outside docs/work/.
+  finding asks for no longer ends in `.md`, which was refused in turn.
+- Migration, minor: `Gathered` has no `installed` method any more. It gave an extension the text of the files that 0.12 installed for
+  Claude, and has been empty in every project with the handbook. `Manifest::owned` tells which files these are.
 
 ## 0.13.0
 

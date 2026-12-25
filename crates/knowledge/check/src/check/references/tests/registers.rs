@@ -267,7 +267,8 @@ fn a_path_to_the_root_s_goals_home_names_it_with_no_anchor() {
         let found = register_checked(&format!("See `{span}`.\n"));
         assert_eq!(found.len(), 1, "{span}: {found:#?}");
         assert!(
-            found[0].contains("write `register@goal`"),
+            found[0].contains("names `a-project`'s home")
+                && found[0].contains("write `register@goal`"),
             "{span}: {found:#?}"
         );
     }

@@ -164,6 +164,7 @@ fn a_path_into_a_working_document_is_told_its_form() {
             Some("work@p-one"),
         ),
         ("docs/work/gone-plan/README.md", Some("work@gone-plan")),
+        ("docs/work/one-file.md", Some("work@one-file")),
         ("docs/work/README.md", None),
         ("docs/work/index.md", None),
         ("docs/other.md", None),
