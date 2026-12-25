@@ -1,10 +1,7 @@
-//! An extension written against the library's public paths alone, run as an extension's own
-//! tests run it.
+//! What an extension can do, and what the commands do with it.
 //!
-//! The claim is that the public API suffices to write an extension and to test it over a mock
-//! project: configure it, gather the inputs, run phases 1 to 3, then the last phase with the
-//! extension prepared. An integration test is compiled as a separate crate, so a public item
-//! this file needs that the facade leaves private is a compile error here.
+//! The extensions here use nothing but what `knowledge_architect` exports. This file is compiled as
+//! a crate of its own, so if something that an author needs is private, it does not build.
 
 mod mocks;
 
@@ -25,7 +22,8 @@ use knowledge_architect_check::{CommitId, Source};
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
 use links::link_dir;
 
-/// The mock projects of this crate. A test here runs in process, and no command refuses a pin there.
+/// The mock projects of this crate. A test here runs in process, and no command refuses the version
+/// that a mock pins there.
 fn mocks() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/projects")
 }
@@ -58,7 +56,8 @@ impl Extension for FirstHeading {
         tree: Tree<'_>,
         purpose: Purpose,
     ) -> Result<Box<dyn Prepared>, String> {
-        // Exhaustive on purpose: a new tree kind must make an extension say how it reads it.
+        // Exhaustive on purpose, so that with a new kind of tree an extension has to say how it
+        // reads it.
         match tree {
             Tree::Checkout(_) => {}
             Tree::Snapshot(_) => return Err("this extension reads the checkout only".into()),
@@ -92,7 +91,7 @@ impl Prepared for Prepared1 {
                 "nothing: this extension reports it to show it ran",
             )));
         }
-        // Each line of a summary starts with a newline, as `check`'s lines do.
+        // Each line of a summary starts with a newline, as those of `check` do.
         report.summary = format!("\nfirst-heading: {} file(s) present", inputs.present.len());
         report
     }
@@ -144,8 +143,7 @@ fn an_extension_written_against_the_public_api_runs_over_a_mock_project() {
         &[(extensions[0].checks(), prepared.as_ref())],
     );
 
-    // The line the heading is on, read from the file rather than from the model, so the
-    // observation's line number is what is checked.
+    // Read from the file and not from the model, so that the line number in the model is tested.
     let text = std::fs::read_to_string(root.join("README.md")).expect("the mock's README");
     let line = text
         .lines()
@@ -164,8 +162,8 @@ fn an_extension_written_against_the_public_api_runs_over_a_mock_project() {
     );
     assert_eq!(report.findings[0].line(), Some(line));
     assert!(report.failed(), "a finding fails the run");
-    // `changelog` runs where the manifest declares `[changelog]` alone, which dirhome does not, and
-    // `versions` where a lock file holds our crates.
+    // `changelog` runs only if the manifest declares `[changelog]`, and `versions` only if a lock
+    // file holds our crates.
     let mut checks: Vec<&str> = CHECKS
         .iter()
         .copied()
@@ -186,7 +184,7 @@ fn an_extension_written_against_the_public_api_runs_over_a_mock_project() {
     );
 }
 
-/// An extension that generates one file, `listing.md`: the number of walked documents.
+/// Generates one file, `listing.md`, with the number of walked documents.
 #[derive(Default)]
 struct Listing;
 
@@ -244,8 +242,7 @@ impl Prepared for ListingPrepared {
     }
 }
 
-/// The same generated file, from an extension that prepares for the first check of a run and
-/// cannot prepare for any later one.
+/// Generates the same file, and can prepare only for the first check of a run.
 #[derive(Default)]
 struct ListingThenFails {
     checks: usize,
@@ -285,7 +282,7 @@ impl Extension for ListingThenFails {
     }
 }
 
-/// Run git in `dir`, with the per-user ignore file pinned away, as the binary tests do.
+/// Runs Git in `dir` without the user's ignore file.
 fn git(dir: &std::path::Path, args: &[&str]) {
     let status = std::process::Command::new("git")
         .args(["-c", "core.excludesFile=/dev/null"])
@@ -299,10 +296,8 @@ fn git(dir: &std::path::Path, args: &[&str]) {
     assert!(status.success(), "git {args:?}");
 }
 
-/// The claim: `check --fix` writes an extension's generated file,
-/// prepared for the index, and the check that follows, prepared for the check, finds it current.
-/// Mutation checked: leaving the extensions out of the generated list leaves the file missing,
-/// and the run fails.
+/// `check --fix` writes the generated file of an extension, and the check that follows finds it
+/// current.
 #[test]
 fn check_fix_writes_an_extensions_generated_file_and_the_run_passes() {
     let scratch =
@@ -351,10 +346,9 @@ fn listing_project(tag: &str) -> (tempfile::TempDir, Manifest, Vec<Box<dyn Exten
     (scratch, manifest, extensions)
 }
 
-/// The claim: `generate --staged` says in its outcome what it did with an extension's generated
-/// file, staged and its working copy out of date on a first run, then already current. Mutation
-/// checked: `(rel, IndexState::Staged)` made `(rel, IndexState::Rewritten)` where `index_staged`
-/// extends its files; caught.
+/// The outcome of `generate --staged` says what it did with an extension's file. The first run
+/// stages it and names the working copy, which does not exist, as out of date. The second finds it
+/// current.
 #[test]
 fn index_staged_holds_what_it_did_with_an_extensions_file_in_its_outcome() {
     let (_scratch, manifest, mut extensions) = listing_project("index-staged-outcome");
@@ -380,9 +374,8 @@ fn index_staged_holds_what_it_did_with_an_extensions_file_in_its_outcome() {
     assert_eq!(state(&second), Some(IndexState::Current));
 }
 
-/// The claim: `check --fix` lists in its outcome the extension's file it wrote, beside the
-/// judgement of the final check. Mutation checked: `FixedFile::Regenerated(rel)` made
-/// `FixedFile::Installed(rel)` where `into_working_tree` records a generated file it wrote; caught.
+/// The outcome of `check --fix` lists the extension's file that it wrote, and holds the judgement
+/// of the final check.
 #[test]
 fn check_fix_holds_an_extensions_file_it_wrote_and_its_judgement_in_its_outcome() {
     let (_scratch, manifest, mut extensions) = listing_project("fix-outcome");
@@ -396,8 +389,8 @@ fn check_fix_holds_an_extensions_file_it_wrote_and_its_judgement_in_its_outcome(
     assert!(!judgement.failed(), "{:?}", judgement.report.findings);
 }
 
-/// An extension whose check raises one finding carrying `fix`, and whose message check raises
-/// one finding with no place where `message_finding`.
+/// An extension whose check raises one finding with `fix`. If `message_finding` is set, it also
+/// raises one on each message without saying where.
 struct MisFixing {
     fix: Option<Fix>,
     message_finding: bool,
@@ -477,9 +470,8 @@ fn configured_copy(
     (scratch, manifest, extensions)
 }
 
-/// The claim: an extension's fix that writes a generated file with bytes its generator did not
-/// compute is refused before any write, whoever raised it, per `design@check@safe-fix-definition`.
-/// Mutation checked: in `admitted`, `if expected == text {` made `if true {`; caught.
+/// A finding may ask to write a generated file, but only with the text that its generator computed.
+/// Any other text is refused before anything is written, per `design@check@fix-scope`.
 #[test]
 fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
     let index = "docs/principles.md";
@@ -508,9 +500,8 @@ fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
     );
 }
 
-/// The claim: in `commits`, an extension's message finding with no place is a finding of its
-/// commit's message as a whole, so it names its commit. Mutation checked: the arm of `relabelled`
-/// that sets the source of a finding with none removed; caught.
+/// An extension can raise a finding on a message without a place. `commits` still says which commit
+/// it is about.
 #[test]
 fn commits_names_the_commit_of_a_message_finding_with_no_place() {
     let (scratch, manifest, mut extensions) = configured_copy(
@@ -559,10 +550,9 @@ fn commits_names_the_commit_of_a_message_finding_with_no_place() {
     );
 }
 
-/// The claim: once `check --fix` has written a file, a final check that cannot run exits 1, not
-/// 2, since 2 promises a caller an untouched tree. The extension prepares for the first check,
-/// whose findings carry the fix, and refuses the final one. Mutation checked: passing the final check's
-/// error through makes `cli::run` return it, which a binary exits 2 on.
+/// The first check leads to a write, and then the extension cannot prepare for the final one. The
+/// exit code has to be 1, because 2 would promise that nothing changed. See
+/// `design@check@fix-exit-code-after-a-write`.
 #[test]
 fn check_fix_after_a_write_never_reports_could_not_run() {
     let scratch =
@@ -589,7 +579,7 @@ fn check_fix_after_a_write_never_reports_could_not_run() {
     );
 }
 
-/// An extension that claims a table and holds no check.
+/// Claims the table `[rules]` and has no check.
 #[derive(Default)]
 struct ClaimsRules;
 
@@ -621,11 +611,10 @@ impl Extension for ClaimsRules {
     }
 }
 
-/// The claim: a command of `query`, which links no extension, reads a project with an extension's table
-/// as the binary that registers the extension reads it, since `cli::run` configures the manifest before
-/// it dispatches, per `design@query@a-function-takes-a-configured-manifest`.
-/// `id` is the command that gates on phase 1: with the extension it answers, and with none it refuses the table.
-/// Mutation checked: `configure` removed from `cli::run` refuses the table with the extension too.
+/// `query` does not know the extensions, so `cli::run` has to configure the manifest before it
+/// calls a command of it, per `design@query@a-function-takes-a-configured-manifest`. The test uses
+/// `id` because it refuses a table that nobody claims. Most of those commands would answer either
+/// way.
 #[test]
 fn a_command_over_the_record_reads_an_extensions_table_as_the_checker_does() {
     let scratch =
@@ -650,7 +639,7 @@ fn a_command_over_the_record_reads_an_extensions_table_as_the_checker_does() {
     assert!(without.is_err(), "no extension claims the table");
 }
 
-/// An extension whose generated file sits in a directory the tree does not hold.
+/// Generates a file in a directory that the tree does not hold.
 #[derive(Default)]
 struct ListingNowhere;
 
@@ -706,11 +695,8 @@ impl Prepared for NowherePrepared {
     }
 }
 
-/// The claim: a generated destination in a directory the tree does not hold makes the run exit 2
-/// with nothing written, and no directory is created for it: the registers check, not a writer,
-/// reports a missing home. Mutation checked: creating the missing directory before the write
-/// fails it. Dropping the refusal alone survives, since the write then fails with the same code;
-/// the refusal's own contribution is a message naming the directory.
+/// `check --fix` creates no directory for the file of an extension. It refuses with 2 and writes
+/// nothing.
 #[test]
 fn check_fix_refuses_a_destination_whose_directory_is_missing() {
     let scratch =
@@ -734,8 +720,8 @@ fn check_fix_refuses_a_destination_whose_directory_is_missing() {
     assert!(!root.join("nowhere").exists());
 }
 
-/// The claim: a binary that flattens `check`'s commands and describes nothing of itself shows no
-/// description, rather than the doc comment `check` writes for a binary's author.
+/// A binary may take our commands and describe nothing of itself. Its help must then not show the
+/// comment that we wrote for its author.
 #[test]
 fn a_binary_that_describes_nothing_shows_no_description() {
     use clap::{CommandFactory, Parser};
@@ -751,14 +737,13 @@ fn a_binary_that_describes_nothing_shows_no_description() {
     assert_eq!(command.get_long_about(), None);
 }
 
-/// The claim: a copy of a mock project outside its library's directory, where `"fixture"` is
-/// refused, is accepted when its manifest pins `CHECKER_VERSION`, so a test names the version
-/// from the library it links rather than from a manifest of its repository.
+/// The author of an extension can pin a copied mock to `CHECKER_VERSION` instead of finding out the
+/// version. In such a copy "fixture" is refused.
 #[test]
 fn a_copied_mock_pinned_to_the_exported_version_is_accepted() {
-    // This package and the library's carry one version, per
-    // `design@knowledge-architect@version-lockstep`, so its package version is the library's. The refusal
-    // reads the constant as well, so without this line a wrong constant would pass.
+    // Our crates share one version, per `design@knowledge-architect@version-lockstep`, so the
+    // version of this package is the library's. The refusal reads the constant too, so without this
+    // line a wrong constant would pass.
     assert_eq!(
         knowledge_architect::CHECKER_VERSION,
         env!("CARGO_PKG_VERSION")
@@ -784,8 +769,7 @@ fn a_copied_mock_pinned_to_the_exported_version_is_accepted() {
     assert_eq!(accepted, Ok(()));
 }
 
-/// The same generated file, from an extension that prepares over the checkout and refuses a
-/// snapshot.
+/// Generates the same file, but prepares over the checkout alone and refuses the index or a commit.
 struct ListingCheckoutOnly;
 
 impl Extension for ListingCheckoutOnly {
@@ -819,9 +803,9 @@ impl Extension for ListingCheckoutOnly {
     }
 }
 
-/// The claim: where the index differs from HEAD and the staged tree's generated files cannot be
-/// computed for a reason other than an unmerged index or a staged stop, `check --fix` refuses,
-/// exit 2, and writes no generated file, rather than skipping the comparison in silence.
+/// If the generated files of the staged tree cannot be computed, nobody can tell whether a fix
+/// would spoil a partial commit. The run refuses and writes nothing, per
+/// `design@check@fix-refusal-mixed-state`.
 #[test]
 fn check_fix_refuses_when_the_staged_side_cannot_be_computed() {
     let scratch =
@@ -863,8 +847,7 @@ fn check_fix_refuses_when_the_staged_side_cannot_be_computed() {
     );
 }
 
-/// The claim: `generate --staged` refuses, staging nothing, a generated file whose directory the
-/// staged tree does not hold, as `index` refuses one the working tree does not hold.
+/// `generate --staged` stages no file of an extension if the index does not hold its directory.
 #[test]
 fn index_staged_refuses_a_destination_whose_directory_is_not_staged() {
     let scratch = tempfile::TempDir::with_prefix("klarch-index-staged-nowhere-")
@@ -896,7 +879,7 @@ fn index_staged_refuses_a_destination_whose_directory_is_not_staged() {
     assert!(staged.stdout.is_empty(), "nothing is staged");
 }
 
-/// `init`'s arguments for a project at `path`, with no flag.
+/// The arguments of `init` for a project at `path`, with no option.
 fn init_args(path: &Path) -> cli::InitArgs {
     cli::InitArgs {
         path: Some(path.to_path_buf()),
@@ -907,12 +890,8 @@ fn init_args(path: &Path) -> cli::InitArgs {
     }
 }
 
-/// The claims: `init` and `new-component`, run by a binary that registers an extension, configure
-/// the manifest they wrote before the walk of the check they end with, so an extension's generated
-/// file is outside that walk and current, and a check run afterwards agrees with theirs. Mutation
-/// checked: removing the call of `configure` from `finish` makes `init` exit 1, reporting
-/// `listing.md` missing; skipping it only once the Component `svc` exists makes `new-component`
-/// exit 1 with the same finding.
+/// `init` and `new-component` end with a check. They have to apply the extensions to the manifest
+/// they just wrote, or that check would report `listing.md` as missing.
 #[test]
 fn init_and_new_component_configure_the_manifest_they_wrote() {
     let scratch =
@@ -952,14 +931,13 @@ fn init_and_new_component_configure_the_manifest_they_wrote() {
     assert_eq!(code, std::process::ExitCode::SUCCESS);
 }
 
-/// The claim: `new-component` over a manifest loaded from a relative root adds the Component, as
-/// over the same root given absolute. Mutation checked: comparing DIR with the root as loaded,
-/// unresolved, refuses it as outside the project.
+/// `new-component` compares its directory with the project's root. If the root was given as a
+/// relative path and is not resolved first, the directory is refused as outside the project.
 #[test]
 fn new_component_accepts_a_relative_root() {
-    // On the drive of the working directory, since no relative path leads to another one: the
-    // temporary directory where it is on that drive, else the target directory, where the
-    // temporary directory can be on another drive on Windows. A repository of its own, since this one ignores the target directory.
+    // No relative path leads to another drive, and on Windows the temporary directory can be on
+    // one. The scratch directory then goes into the target directory. It is a repository of its
+    // own, since ours ignores the target directory.
     let cwd = std::env::current_dir().expect("the working directory");
     let scratch =
         tempfile::TempDir::with_prefix("klarch-relative-root-").expect("a scratch directory");
@@ -974,7 +952,7 @@ fn new_component_accepts_a_relative_root() {
     let code = cli::init(init_args(&root), &[], &[], &[], &mut []).expect("init runs");
     assert_eq!(code, std::process::ExitCode::SUCCESS);
 
-    // The same root, relative to the working directory the test runs in.
+    // The same root, relative to the working directory of the test.
     let named = |path: &Path| -> Vec<std::ffi::OsString> {
         path.components()
             .filter(|c| matches!(c, std::path::Component::Normal(_)))
@@ -1000,12 +978,12 @@ fn new_component_accepts_a_relative_root() {
     assert!(root.join("svc/README.md").is_file());
 }
 
-/// The tool's source the tests of the checker directories plant: one unbound string literal,
-/// which the walk reads as data under a checker directory and as prose elsewhere, per
+/// A source file with one string that holds a citation. The string is data if the file lies in a
+/// directory of checker source, and prose otherwise, per
 /// `design@check@checker-source-literals-are-data`.
 const TOOL: &str = "tool/src/lib.rs";
 
-/// How the walk read the string literals of [`TOOL`], one line per walked copy.
+/// How the strings of [`TOOL`] were read.
 fn tool_literals(model: &Model) -> String {
     model
         .documents()
@@ -1015,8 +993,8 @@ fn tool_literals(model: &Model) -> String {
         .collect()
 }
 
-/// An extension that reports how the walk read the literals of [`TOOL`]: its `dump` records it,
-/// and it generates `literals.md` holding it.
+/// Reports how the strings of [`TOOL`] were read, through its `dump` and in the generated
+/// `literals.md`.
 #[derive(Default)]
 struct ToolLiterals {
     dumped: std::sync::Arc<std::sync::Mutex<String>>,
@@ -1077,8 +1055,7 @@ impl Prepared for ToolLiteralsPrepared {
     }
 }
 
-/// A copy of `dirhome` under the temporary directory, `tag` naming it, with [`TOOL`] citing an
-/// entry, every file staged. It is removed when dropped.
+/// A copy of `dirhome` with [`TOOL`], staged. It is removed when dropped.
 fn dirhome_with_a_tool(tag: &str) -> tempfile::TempDir {
     let scratch =
         tempfile::TempDir::with_prefix(format!("klarch-{tag}-")).expect("a scratch directory");
@@ -1095,11 +1072,9 @@ fn dirhome_with_a_tool(tag: &str) -> tempfile::TempDir {
     scratch
 }
 
-/// The claim: `cli::run` hands `index` the checker directories it is given, so an extension
-/// generates its file over a walk that reads the literals under one of them as data; with none,
-/// as prose. Mutation checked: in `run` of `path@cli@src/cli/mod.rs`,
-/// `commands::index(manifest, mode, checker, extensions)` made
-/// `commands::index(manifest, mode, &[], extensions)`; caught.
+/// `cli::run` has to pass the directories of checker source on. If it passed none, the program
+/// would still build, and an extension would generate its file from another reading of the project.
+/// The next two tests ask the same of `model` and `new-component`.
 #[test]
 fn run_hands_index_the_checker_directories() {
     let scratch = dirhome_with_a_tool("run-checker-index");
@@ -1122,11 +1097,7 @@ fn run_hands_index_the_checker_directories() {
     assert_eq!(index(&[]), "Prose\n");
 }
 
-/// The claim: `cli::run` hands `model` the checker directories it is given, so the model it
-/// dumps, which an extension's `dump` receives, reads the literals under one of them as data; with
-/// none, as prose. Mutation checked: in `run` of `path@cli@src/cli/mod.rs`,
-/// `Command::Model => commands::model(manifest, checker, extensions),` made
-/// `Command::Model => commands::model(manifest, &[], extensions),`; caught.
+/// The same for `model`, seen through the `dump` of an extension.
 #[test]
 fn run_hands_model_the_checker_directories() {
     let scratch = dirhome_with_a_tool("run-checker-model");
@@ -1147,12 +1118,8 @@ fn run_hands_model_the_checker_directories() {
     assert_eq!(dumped(&[]), "Prose\n");
 }
 
-/// The claim: `cli::run` hands `new-component` the checker directories it is given, so the check
-/// it ends with reads a literal under one of them as data, and a reference in it that names no
-/// entry is no finding; with none, it is, and the run exits 1. Mutation checked: in `run` of
-/// `path@cli@src/cli/mod.rs`,
-/// `crate::create::new_component(manifest, &args.dir, checker, extensions)` made
-/// `crate::create::new_component(manifest, &args.dir, &[], extensions)`; caught.
+/// The same for `new-component`. The check it ends with reports the string only if its directory is
+/// not given.
 #[test]
 fn run_hands_new_component_the_checker_directories() {
     let scratch =
@@ -1184,8 +1151,8 @@ fn run_hands_new_component_the_checker_directories() {
     assert_eq!(add("live", &[]), std::process::ExitCode::FAILURE);
 }
 
-/// An extension that generates one file at `listed` and whose check reports one finding carrying
-/// `fix`, so a fix of an extension's `Custom` reaches `check --fix` with nothing else to refuse it.
+/// Generates the file `listed` and raises one finding with `fix`, so that `check --fix` has nothing
+/// else to refuse.
 struct Fixing {
     listed: PathBuf,
     fix: Fix,
@@ -1258,10 +1225,10 @@ impl Prepared for FixingPrepared {
     }
 }
 
-/// What `Fixing` generates, and what its write fixes hold.
+/// What `Fixing` generates, and what the fixes of `write` hold.
 const LISTED: &str = "listed\n";
 
-/// Every file under `dir`, `.git` left out, with its bytes, without following a link.
+/// Every file under `dir` with its bytes, except those of `.git`. Links are not followed.
 fn files(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     let mut out = Vec::new();
     for entry in std::fs::read_dir(dir).expect("a readable directory") {
@@ -1280,9 +1247,9 @@ fn files(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     out
 }
 
-/// Run `check --fix` over a copy of `dirhome` beside an empty directory `outside`, with `Fixing`
-/// listing `listed` and fixing by `fix`, each given the copy's root; `prepare` shapes the copy
-/// first. The exit code, and whether any file of the copy or of `outside` changed.
+/// Runs `check --fix` with `Fixing` over a copy of `dirhome`, which `prepare` may change first. An
+/// empty directory `outside` lies beside the copy. `listed` and `fix` are given the root of the
+/// copy. Returns the exit code, and whether a file of either directory changed.
 fn fix_with(
     tag: &str,
     listed: impl Fn(&Path) -> PathBuf,
@@ -1331,20 +1298,17 @@ fn plain(path: &str) -> impl Fn(&Path) -> PathBuf + '_ {
     move |_| PathBuf::from(path)
 }
 
-/// The claim, per `design@check@fix-scope`: `check --fix` refuses, exit 2 with nothing written, a fix
-/// of an extension's `Custom` that is not a write of a listed generated file: a removal of one, and
-/// a write of a file the run does not list. The same extension with a write of its listed file
-/// writes it, exit 1 since its finding stays. Mutations checked: `holds(&listed.generated)` made
-/// `true` in `admitted` of `path@check@src/commands/apply.rs` writes the unlisted file; the
-/// `Fix::Remove` arm made to accept any path removes the generated one.
+/// A fix that an extension asks for may only write a listed generated file, per
+/// `design@check@fix-scope`. Removing one or writing another is refused with nothing written. The
+/// last case shows that the same extension can write its own file. It ends with 1 because the
+/// finding stays.
 #[test]
 fn apply_refuses_a_fix_of_an_unlisted_kind_or_file() {
     let none = |_: &Path| {};
     let remove = |_: &Path| Fix::Remove {
         path: PathBuf::from("listed.md"),
     };
-    // Current, so the generated check carries no write of it, which would refuse the set as a
-    // second fix of one file.
+    // The file is there and current, so its removal is the only fix of the run that names it.
     let present = |root: &Path| std::fs::write(root.join("listed.md"), LISTED).unwrap();
     assert_eq!(
         fix_with("remove", plain("listed.md"), remove, present),
@@ -1364,10 +1328,8 @@ fn apply_refuses_a_fix_of_an_unlisted_kind_or_file() {
     );
 }
 
-/// The claim: `check --fix` refuses, exit 2 with nothing written, a fix whose path is not a plain
-/// path under the root, though the extension lists that very path as generated: with `..`, with
-/// `.`, and absolute. Mutation checked: the `plain` test of `admitted` made `true` writes outside
-/// the project through `..`.
+/// An extension lists its own outputs, so it can name a path outside the project. A path that is
+/// absolute or holds `..` or `.` is refused, with nothing written.
 #[test]
 fn apply_refuses_a_path_that_is_not_plain() {
     let none = |_: &Path| {};
@@ -1393,13 +1355,11 @@ fn apply_refuses_a_path_that_is_not_plain() {
     );
 }
 
-/// The claim: `check --fix` refuses, exit 2 with nothing written, a fix whose path goes through a
-/// symbolic link on disk, here a directory of the project that links to one outside it. Mutation
-/// checked: the loop over `refuse_a_link` in `apply` of `path@check@src/commands/apply.rs` removed
-/// writes the file outside the project.
+/// Here the path is plain, but a directory on the way is a link that leads out of the project. The
+/// write is refused.
 #[test]
 fn apply_refuses_a_path_through_a_symbolic_link() {
-    // The walk reads no document through a link, so the manifest keeps it out, as its finding says.
+    // The link would stop the run in phase 2, so the manifest keeps it out of the walk.
     let linked = |root: &Path| {
         link_dir(root.join("../outside"), root.join("linked"));
         let manifest = root.join("knowledge-architect.toml");
@@ -1419,8 +1379,12 @@ fn apply_refuses_a_path_through_a_symbolic_link() {
     );
 }
 
-/// Listing a destination cannot transfer ownership of project guidance
-/// or private data. Mutation removes the reserved-path comparison.
+/// An extension cannot take over what people write, or what the tool depends on, by listing it as
+/// its output. Case makes no difference.
+///
+/// `admitted` in `path@check@src/commands/apply.rs` lists such paths by hand, so a path added there
+/// needs a line here. `.knowledge-architect/handbook-src`, `.knowledge-architect/history` and
+/// `.git` are listed there and have none yet.
 #[test]
 fn generated_writes_preserve_project_inputs() {
     for path in [
@@ -1441,8 +1405,8 @@ fn generated_writes_preserve_project_inputs() {
     }
 }
 
-/// A hard link would overwrite another file even though every ancestor
-/// is a plain directory. Mutation bypasses the link-count refusal.
+/// A hard link gives the file a second name, outside the project. Writing into the file would
+/// change it there too, although every directory on the way is an ordinary one.
 #[cfg(any(unix, windows))]
 #[test]
 fn generated_writes_preserve_other_names() {

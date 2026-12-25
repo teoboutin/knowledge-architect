@@ -1,4 +1,5 @@
-//! Machine-local information is private for every harness selection.
+//! `check` asks every project to ignore .knowledge-architect/local.md, the notes about one machine,
+//! whichever harnesses it uses.
 
 mod support;
 
@@ -13,8 +14,8 @@ fn unignored(tag: &str) -> Sandbox {
     sandbox
 }
 
-/// The claim: the rule is required even if there is no machine-local file.
-/// Restoring the rule makes an untracked private file invisible to the walk.
+/// The rule is required even while no such file exists. With the rule, the walk passes over the
+/// file.
 #[test]
 fn an_unignored_local_instruction_file_fails_the_check() {
     let sandbox = unignored("local-unignored");
@@ -36,10 +37,9 @@ fn an_unignored_local_instruction_file_fails_the_check() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: a line in the per-user excludes file does not pass a project whose `.gitignore`
-/// lacks it. The precondition shows the user-level file works for git run without the pin. Both
-/// runs name that file's configuration as git's global one, through `GIT_CONFIG_GLOBAL`, so the
-/// configuration of the machine that runs the test decides nothing.
+/// A rule in the user's own excludes file protects nobody else, so it does not count. The first
+/// assertion shows that git honours that file here, or the test would prove nothing.
+/// `GIT_CONFIG_GLOBAL` names it in both runs, so the configuration of the machine plays no part.
 #[test]
 fn the_per_user_excludes_file_does_not_pass_the_check() {
     let sandbox = unignored("local-user-level");
@@ -69,11 +69,8 @@ fn the_per_user_excludes_file_does_not_pass_the_check() {
     assert_eq!(out.matches(FINDING).count(), 1, "{out}");
 }
 
-/// The claim: a local instruction file the index holds, under a rule that covers it, is the phase-2
-/// finding on a tracked and ignored file, and the run stops there, so the last phase's finding is
-/// not printed beside it. A regression guard over the phase gate, which no edit of this change's
-/// code alone undoes: the wrong implementation, the finding raised in phase 2, spans the gathering,
-/// `tree` and the check.
+/// A local instruction file that was added by force is reported in phase 2 as tracked and ignored.
+/// The run stops there, so the finding about the rules is not printed beside it.
 #[test]
 fn a_forced_local_instruction_file_is_tracked_and_ignored() {
     let sandbox = Sandbox::new("local-forced", "minimal");

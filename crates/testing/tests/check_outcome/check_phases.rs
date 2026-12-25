@@ -1,8 +1,6 @@
-//! `check` through phases 1 to 3, the walk and what it reads, the untracked files of a run's
-//! findings, `--staged` as a reader of the index, and the root's register `goal`: each test runs
-//! `check` through the library and asserts on the judgement it returns, the phase that stopped
-//! the run, the findings as variants with their sources, the walked count, the untracked set and
-//! the tree judged.
+//! `check` in the phases before the last: what the walk reads, what stops a run, `--staged`, the
+//! untracked files among the findings, and the register `goal`, which the root alone carries. A few
+//! references whose judgement depends on the walk or on an anchor are here too.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -67,7 +65,8 @@ fn manifest(kind: ManifestFinding) -> Finding {
     }))
 }
 
-/// The reference [`DANGLING`] holds, as the finding on it in `file` of `anchor`'s project.
+/// The finding on a reference to the design `id` of `anchor`, which nothing defines, at a line of
+/// `file`.
 fn dangling(anchor: &str, id: &str, file: &str, line: u32) -> Finding {
     Finding::References(Found {
         kind: ReferencesFinding::Unresolved {
@@ -101,7 +100,7 @@ fn unresolved(findings: &[Finding]) -> Vec<(&str, &Cause)> {
         .collect()
 }
 
-/// The file the manifest names, rewritten with `from` replaced by `to`, which it must hold.
+/// The text of the manifest with `from`, which it must hold, replaced by `to`. Nothing is written.
 fn edit_manifest(dir: &Path, from: &str, to: &str) -> String {
     let text = std::fs::read_to_string(dir.join("knowledge-architect.toml")).expect("the manifest");
     assert!(text.contains(from), "{text}");
@@ -118,9 +117,7 @@ fn head(dir: &Path) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// The claim: a table no extension of the run reads is a phase-1 finding on the manifest, naming
-/// its key, when the run registers no extension, as the binary registers none. The exit code and
-/// the summary's phase line stay tested in `path@testing@tests/binary.rs`.
+/// A table that no registered extension reads is a finding of phase 1 on the manifest.
 #[test]
 fn the_binary_refuses_a_table_no_extension_of_it_claims() {
     let sandbox = project("core");
@@ -143,9 +140,9 @@ fn the_binary_refuses_a_table_no_extension_of_it_claims() {
     );
 }
 
-/// The claim: a definition-site defect alone stops the run at phase 3, and the references
-/// that would dangle because of it are not judged. Tried on a slug at a level its register does
-/// not declare, and on a design area its map does not list.
+/// A defect where something is defined stops the run at phase 3. No reference is judged then, since
+/// it may dangle only because of that defect and need no repair. Tried on an identifier at a
+/// heading level its register does not declare, and on a design area that its map does not list.
 #[test]
 fn a_definition_site_defect_stops_the_run_at_phase_three() {
     let only_finding = |tag: &str, file: &str, text: &str| {
@@ -153,7 +150,7 @@ fn a_definition_site_defect_stops_the_run_at_phase_three() {
         let judgement = judge(&sandbox.dir, Working);
         let mut findings = judgement.report.findings;
         assert_eq!(judgement.report.phase, Phase::Definitions, "{findings:#?}");
-        // One finding, the definition's: no finding of phase 4 on the reference to it.
+        // The finding on the definition, and none on the reference in the same file.
         assert_eq!(findings.len(), 1, "{findings:#?}");
         findings.remove(0)
     };
@@ -195,9 +192,9 @@ fn a_definition_site_defect_stops_the_run_at_phase_three() {
     );
 }
 
-/// The claim: a symlink at a walked name is read as no document and is a phase-2 finding,
-/// whether the index records it or only the working tree holds it, and a `skip-files` row keeps
-/// it.
+/// A symbolic link at a walked name is a finding and is not read as a document, whether the index
+/// records it or only the working tree has it. A `skip-files` row keeps it. See
+/// `design@model@links-are-no-documents`.
 #[test]
 fn a_symlink_is_a_phase_two_finding_in_both_readers_and_a_skip_row_keeps_it() {
     let link = || {
@@ -214,7 +211,7 @@ fn a_symlink_is_a_phase_two_finding_in_both_readers_and_a_skip_row_keeps_it() {
     let judgement = judge(&sandbox.dir, Working);
     assert_eq!(judgement.report.phase, Phase::Tree);
     assert_eq!(judgement.report.findings, vec![link()]);
-    // Untracked, the same: the kind is read off the working tree where the index has none.
+    // Untracked, so the kind is read off the working tree.
     let untracked = Sandbox::new("symlink-untracked", "minimal");
     link_file("a.md", untracked.path("notes/link.md"));
     assert_eq!(judge(&untracked.dir, Working).report.findings, vec![link()]);
@@ -232,16 +229,15 @@ fn a_symlink_is_a_phase_two_finding_in_both_readers_and_a_skip_row_keeps_it() {
     assert!(!judgement.failed(), "{:#?}", judgement.report.findings);
 }
 
-/// The claim: a submodule's gitlink is a phase-2 finding naming it, `commits` reports the same
-/// finding in the commit that adds it, and an `exclude` row is the declared silence. The entry is
-/// written straight into the index, since a submodule needs no checkout to be one.
+/// `check` and `commits` report a submodule alike, and an `exclude` row silences the finding. The
+/// entry is written straight into the index, since a submodule needs no checkout to be one.
 #[test]
 fn a_gitlink_is_a_phase_two_finding_and_an_exclude_row_declares_the_silence() {
     let history = History::new("gitlink");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    // A gitlink names a commit, which need not be reachable; the empty directory is what an
-    // uninitialised submodule looks like, and what keeps the staging step from removing it.
+    // The commit it names need not exist. The empty directory is what an uninitialised submodule
+    // looks like, and without it `History::commit` would stage the removal of the entry.
     std::fs::create_dir_all(history.dir.join("vendor/sub")).expect("the submodule's place");
     history.git(&[
         "update-index",
@@ -262,7 +258,7 @@ fn a_gitlink_is_a_phase_two_finding_and_an_exclude_row_declares_the_silence() {
     let sha = history.commit("A submodule is added\n");
     let commits = runner::commits(&history.dir, &format!("{base}..HEAD"))
         .unwrap_or_else(|e| panic!("commits could not run: {e}"));
-    // The two readers agree: the same finding, in the commit's tree.
+    // The same finding as `check`, in the commit's tree.
     let mut in_commit = gitlink;
     in_commit
         .source_mut()
@@ -288,15 +284,8 @@ fn a_gitlink_is_a_phase_two_finding_and_an_exclude_row_declares_the_silence() {
     assert!(!judgement.failed(), "{:#?}", judgement.report.findings);
 }
 
-/// The claim: a tracked document a `.gitignore` line covers is still walked, and the pair is a
-/// finding naming the file.
-///
-/// The recipe is the one the tracker entry this closed carried, and the entry is gone with the
-/// defect. Under the hand-rolled matcher the second run found nothing:
-/// the ignore line pruned the document from the walk AND from the inverse assertion, so the
-/// dangling reference in it was read by no check and the run passed. Git's tracked listing is
-/// unaffected by the ignore rules, so the reference is still found, and the contradiction
-/// between the index and the ignore rules is reported instead of being silent.
+/// An ignore rule must not take a tracked document out of every check in silence. The document is
+/// still walked, and the pair is a finding.
 #[test]
 fn a_tracked_document_an_ignore_line_covers_is_walked_and_reported() {
     let sandbox = Sandbox::new("tracked-ignored", "minimal");
@@ -310,17 +299,15 @@ fn a_tracked_document_an_ignore_line_covers_is_walked_and_reported() {
         "the dangling reference is a finding"
     );
 
-    // The recipe: one root gitignore line holding the document's bare filename. The document
-    // is already tracked, so `git add -A` leaves it tracked.
+    // The document is already tracked, so `git add -A` leaves it tracked.
     sandbox.write(
         ".gitignore",
         "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\nb.md\n",
     );
     sandbox.stage();
     let after = judge(&sandbox.dir, Working);
-    // The contradiction is a phase-2 fact, so the run stops there and the dangling reference
-    // is not judged: nothing later is judged over an incomplete model. That the document is still
-    // walked is what the walk count says.
+    // The run stops in phase 2, before the dangling reference would be judged. The number of walked
+    // files says that the document is still among them.
     assert_eq!(after.report.phase, Phase::Tree);
     assert_eq!(
         after.report.findings,
@@ -331,17 +318,14 @@ fn a_tracked_document_an_ignore_line_covers_is_walked_and_reported() {
         after.report.structure.walked, before.report.structure.walked,
         "the document must still be walked"
     );
-    // The report counts what was walked, on a failing run as readily as a passing one.
     assert!(after.report.structure.walked > 0);
 }
 
-/// The claim: a file outside the walk that cannot be read stops the run at phase 2, in one finding
-/// on it.
+/// A file outside the walk that cannot be read stops the run at phase 2.
 ///
-/// The read is made to fail by a loop, not by a mode: the tracked file is replaced on disk by a
-/// symlink to itself, which every user fails to open, root included, where root reads through a
-/// mode of 000. The index still records a regular file, so the listing does not report a
-/// symlink and the file reaches the read.
+/// The file is replaced on disk by a link to itself, which nobody can open. Root would read through
+/// a mode of 000. The index still records a regular file, so the listing reports no link and the
+/// file reaches the read.
 #[test]
 fn an_unreadable_file_outside_the_walk_is_a_phase_two_finding_naming_it() {
     let sandbox = Sandbox::seeded("unreadable-outside", "minimal", &[("notes/old.txt", "x\n")]);
@@ -374,9 +358,8 @@ fn an_unreadable_file_outside_the_walk_is_a_phase_two_finding_naming_it() {
     assert!(!judgement.failed(), "{:#?}", judgement.report.findings);
 }
 
-/// The claim: a file outside the walk that git lists and the disk does not hold, and an untracked
-/// nested repository, are each one phase-2 finding of a kind of its own, not the one for a file
-/// that could not be read.
+/// A listed file that is not on disk and an untracked nested repository each have a finding of
+/// their own kind, since neither is repaired like a file that cannot be read.
 #[test]
 fn a_missing_file_and_a_nested_repository_outside_the_walk_are_named_for_what_they_are() {
     let sandbox = Sandbox::seeded("missing-outside", "minimal", &[("notes/old.txt", "x\n")]);
@@ -395,12 +378,10 @@ fn a_missing_file_and_a_nested_repository_outside_the_walk_are_named_for_what_th
     );
 }
 
-/// The claim: a name the walk refuses is reported as git lists it, by `check --staged` and in a
-/// commit's tree by `commits`, a link's as a file's, and is reported beside a file whose path
-/// differs from it by the separator alone. The index and the commit hold the names, so every
-/// system runs it, though Windows alone can take one for the other; there a path compares equal
-/// whatever its separator, so the spelling is asserted on the location a run prints. Mutation
-/// checked: `Source::location` of `path@model@src/finding.rs` respelling `\` as `/`; caught.
+/// A name that the walk refuses is reported as Git lists it. On Windows two paths compare equal
+/// whichever separator they hold. So notes/b.md stands beside `notes\b.md`, which could be taken
+/// for it, and the spelling is asserted on the location that a run prints. The refused names exist
+/// only in the index and in the commit, so every system can run this.
 #[test]
 fn a_refused_name_of_an_index_or_a_commit_is_printed_as_listed() {
     let history = History::new("refused-listed");
@@ -471,10 +452,9 @@ fn a_refused_name_of_an_index_or_a_commit_is_printed_as_listed() {
     );
 }
 
-/// The claim: an untracked file whose name is not UTF-8 and that is no text is among the run's
-/// untracked files, which asks git's listing for the finding's file by the bytes the name has.
-/// Windows and macOS refuse the name, per `design@knowledge-architect@platform-skips`. Mutation:
-/// `spelled` of `path@model@src/finding.rs` giving the text of `slashed` on every system; caught.
+/// An untracked file is recognised by the bytes of its name, even if they are not UTF-8. Text made
+/// from the name would no longer match Git's listing. Windows and macOS refuse such a name, per
+/// `design@knowledge-architect@platform-skips`.
 #[cfg(target_os = "linux")]
 #[test]
 fn an_untracked_file_whose_name_is_not_utf_eight_is_named_as_untracked() {
@@ -493,8 +473,8 @@ fn an_untracked_file_whose_name_is_not_utf_eight_is_named_as_untracked() {
     );
 }
 
-/// The claim: a symlink whose name the walk refuses is one finding, the link's, and not a second
-/// for its name. Windows refuses the name, per `design@knowledge-architect@platform-skips`.
+/// A symbolic link whose name the walk refuses is one finding, the link's, and not a second for its
+/// name. Windows refuses the name, per `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 #[test]
 fn a_symlink_with_a_refused_name_is_one_finding() {
@@ -512,16 +492,12 @@ fn a_symlink_with_a_refused_name_is_one_finding() {
     );
 }
 
-/// The claim: a name holding a line break is one finding, whose location a run prints on one
-/// line, and the file is read by nothing; a `skip-files` row keeps it. Windows refuses the name,
-/// per `design@knowledge-architect@platform-skips`.
+/// A name with a line break is one finding, whose location is printed on one line, and nothing
+/// reads the file. Windows refuses the name, per `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 #[test]
 fn a_name_holding_a_newline_is_one_finding_on_one_line_and_its_contents_are_read_by_nothing() {
-    // The reproduction the issue named: a markdown file whose name holds a newline, holding a
-    // reference that would be a finding if the file were read. The refusal is the one finding,
-    // its location on one line with the newline escaped; the reference inside is reported by
-    // nothing.
+    // The reference in the file would be a finding if the file were read.
     let sandbox = Sandbox::seeded("newline-name", "minimal", &[("notes/a\nb.md", DANGLING)]);
     let judgement = judge(&sandbox.dir, Working);
     assert_eq!(
@@ -535,9 +511,7 @@ fn a_name_holding_a_newline_is_one_finding_on_one_line_and_its_contents_are_read
     );
     assert_eq!(judgement.report.findings[0].location(), "notes/a\\nb.md");
 
-    // The declared way to keep such a file: a `skip-files` row, which a TOML string spells
-    // with an escape. The row takes the file out of the walk like any other, so the run
-    // passes and the file is still read by nothing.
+    // A `skip-files` row keeps such a file. A TOML string writes the line break as an escape.
     let kept = Sandbox::seeded("newline-kept", "minimal", &[("notes/a\nb.md", DANGLING)]);
     kept.write(
         "knowledge-architect.toml",
@@ -552,11 +526,8 @@ fn a_name_holding_a_newline_is_one_finding_on_one_line_and_its_contents_are_read
     assert!(!judgement.failed(), "{:#?}", judgement.report.findings);
 }
 
-/// The claim: a `.gitignore` below the root decides the walk too.
-///
-/// The matcher this replaced read the root file alone, so a document under a nested ignore was
-/// walked and its planted defect reported. Both halves are asserted, because a test that only
-/// showed the silence would pass over a walk that had stopped reading anything at all.
+/// A `.gitignore` below the root decides the walk too. A second copy without the rule shows that
+/// the file is read there, since a walk that read nothing would be silent as well.
 #[test]
 fn a_nested_gitignore_is_honoured() {
     let ignored = Sandbox::seeded(
@@ -585,20 +556,16 @@ fn a_nested_gitignore_is_honoured() {
         vec![dangling("minimal", "no-such-thing", "notes/scratch.md", 3)],
         "without the rule the file is live"
     );
-    // Exactly one file separates the two copies, and the count says so. A count that did not
-    // follow the walk would read alike here.
+    // Exactly one file separates the two copies.
     assert_eq!(
         live.report.structure.walked,
         silent.report.structure.walked + 1
     );
 }
 
-/// The claim: a path reference whose target the ignore rules cover is exempt from the existence
-/// assertion, and the exemption is decided by the rules rather than by what is on disk.
-///
-/// The target below is on no disk at all: it is a generated path, which is the case the
-/// exemption exists for. A run that asked the filesystem, or that asked git nothing, reports it
-/// as dangling — so the second half of the test is the same tree without the ignore line.
+/// The ignore rules decide whether a target may be missing, and not what is on disk. The targets
+/// here exist nowhere, like a build output in a fresh clone. The same tree without the rule reports
+/// both.
 #[test]
 fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
     let pointer = "# A mock document\n\nIt points at `path@minimal@build-output/out.txt` and at \
@@ -624,7 +591,7 @@ fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
     let asserted = Sandbox::seeded("unignored-target", "minimal", &[("notes/a.md", pointer)]);
     let judgement = judge(&asserted.dir, Working);
     let findings = &judgement.report.findings;
-    // Both the file claim and the directory claim, and nothing else.
+    // Both the file and the directory, and nothing else.
     assert_eq!(findings.len(), 2, "{findings:#?}");
     assert_eq!(
         unresolved(findings),
@@ -645,12 +612,8 @@ fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
     );
 }
 
-/// The claim: a tracked file the working tree does not hold is reported, not dropped.
-///
-/// An unstaged deletion leaves a path in git's listing with no bytes behind it. Dropping it
-/// would take a live document out of every check on the strength of a working-tree state, which
-/// is the shape `design@model@a-failed-parse-is-loud` refuses. The finding names the deletion
-/// rather than reporting an encoding failure, because the two need different repairs.
+/// An unstaged deletion leaves a path in Git's listing with no file behind it. Dropping it would
+/// take a document out of every check in silence, per `design@model@a-failed-parse-is-loud`.
 #[test]
 fn a_tracked_file_the_working_tree_does_not_hold_is_reported() {
     let sandbox = Sandbox::new("deleted-tracked", "minimal");
@@ -678,9 +641,8 @@ fn a_tracked_file_the_working_tree_does_not_hold_is_reported() {
         "the path stays in the walk while the index holds it"
     );
 
-    // Staging the deletion is the repair, and it takes the path out of the listing. What is
-    // then reported is the fixture's own pointer at the file, dangling, which is the tree's
-    // fact and not the walk's.
+    // Staging the deletion repairs it and takes the path out of the listing. What is reported then
+    // is the mock's own reference to the file.
     sandbox.stage();
     let after = judge(&sandbox.dir, Working);
     assert_eq!(
@@ -713,10 +675,8 @@ fn tree_at(kind: TreeFinding, path: &str, line: u32) -> Finding {
     }))
 }
 
-/// The claim: the files of a run's findings that git does not track are the run's untracked
-/// files, each once, since the walk reads such a file whether or not it is committed; a finding in
-/// a tracked file adds none. The note that names them, its repair and its place above the verdict
-/// stay tested in `path@testing@tests/binary.rs`.
+/// The untracked files of a run are those with a finding, each once. A finding in a tracked file
+/// adds none.
 #[test]
 fn a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it() {
     // Each finding is an unanchored path into `docs/`, a directory the mock holds.
@@ -756,13 +716,13 @@ fn a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it() {
     );
 }
 
-/// The claim: a finding with no line, from a run stopped at phase 2, puts its file among the
-/// untracked files like any other, its name kept whole where it holds a line break. The note's
-/// escaping of that name stays tested in `path@testing@tests/binary.rs`.
+/// A finding without a line, in a run stopped at phase 2, puts its file among the untracked ones
+/// too. A line break in the name is kept here and escaped only when printed.
 #[test]
 fn the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name() {
     let mut cases = vec![("bytes", "bytes.md", &b"\xff\xfe\n"[..])];
-    // Windows refuses a name that holds a line break, per `design@knowledge-architect@platform-skips`.
+    // Windows refuses a name that holds a line break, per
+    // `design@knowledge-architect@platform-skips`.
     if cfg!(unix) {
         cases.push(("name", "nl\nname.md", b"text\n"));
     }
@@ -780,8 +740,8 @@ fn the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name() {
     }
 }
 
-/// The claim: an untracked manifest is no untracked file of the run, since it is read whatever git
-/// says of it and neither moving it out nor ignoring it is a way out.
+/// The manifest is read whether or not Git tracks it. Neither moving it out nor ignoring it is a
+/// way out, so it does not count as an untracked file of the run.
 #[test]
 fn an_untracked_manifest_brings_no_untracked_note() {
     let sandbox = Sandbox::new("untracked-note-manifest", "core");
@@ -800,9 +760,8 @@ fn an_untracked_manifest_brings_no_untracked_note() {
     assert!(judgement.untracked.is_empty(), "{:?}", judgement.untracked);
 }
 
-/// The claim: `check --staged` judges the tree git's index would commit and nothing of the
-/// working tree, in both directions, and plain `check` judges the working tree and names no tree.
-/// With nothing staged it says it judged HEAD's tree. Per `design@check@staged-tree-source`.
+/// `check --staged` judges the tree that git's index would commit, and `check` the working tree.
+/// Each has to fail where only its own tree is wrong. See `design@check@staged-tree-source`.
 #[test]
 fn check_staged_judges_the_index_and_not_the_working_tree() {
     let sandbox = Sandbox::new("staged-verdict", "dirhome");
@@ -812,7 +771,7 @@ fn check_staged_judges_the_index_and_not_the_working_tree() {
     let line = u32::try_from(readme.lines().count() + 2).expect("a line number");
     let finding = dangling("dirhome", "no-such-entry", "README.md", line);
 
-    // A dangling reference staged, and the working tree restored: the index fails alone.
+    // A dangling reference staged, and the working tree restored. The index fails alone.
     sandbox.write("README.md", &dangling_text);
     sandbox.git(&["add", "README.md"]);
     sandbox.write("README.md", &readme);
@@ -853,10 +812,8 @@ fn check_staged_judges_the_index_and_not_the_working_tree() {
     );
 }
 
-/// The claim: a required document missing at the root Component is a finding that marks it the
-/// root's, which takes the one repair that applies, creating it: the root is no member of
-/// `[project] components`, so the repair a listed Component's finding names, to stop listing it,
-/// cannot be carried out there.
+/// A listed component without a required document can also be repaired by no longer listing it. The
+/// root is in no list, so its finding is marked and offers only to create the document.
 #[test]
 fn a_root_missing_a_required_document_is_told_only_to_create_it() {
     let sandbox = Sandbox::new("root-readme", "dirhome");
@@ -875,11 +832,10 @@ fn a_root_missing_a_required_document_is_told_only_to_create_it() {
     );
 }
 
-/// The claim, per `design@model@escape-anchor-elsewhere`: an escape whose target is a working
-/// document's directory or any file inside it, a nested document or a file of its `material/`
-/// included, is told the working document's own form, never a `path` the next run refuses; and a
-/// path opening with `..` is read from its document first, so the form names the file its writer
-/// meant.
+/// An escape for a path that exists here is told the form to write. That form has to pass the next
+/// run, so for anything inside a working document it is the document's own reference, since a
+/// `path` there is refused. A path that begins with `..` is read from the document that holds it.
+/// See `design@model@escape-anchor-elsewhere`.
 #[test]
 fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
     let sandbox = Sandbox::new("escape-forms", "dirhome");
@@ -903,8 +859,6 @@ fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
         .collect();
     sandbox.write("docs/probe.md", &format!("# Probe\n\n{text}"));
     sandbox.stage();
-    // The working documents' index lists the new working document, so the one stale file is not
-    // among the findings.
     let indexed = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
     assert_eq!(indexed.failure, None);
     sandbox.stage();
@@ -940,9 +894,8 @@ fn a_link_into_another_working_document_is_told_its_identity() {
     assert!(out.contains("cite it as `work@one-plan`"), "{out}");
 }
 
-/// The claim: `check --staged` reads a staged file outside the walk whose bytes are not UTF-8 as
-/// `check` reads it on disk, binary, and so judges it no differently. Mutation checked: `read_tree`
-/// keeping no state for a blob that does not decode reports the file as unreadable.
+/// A staged file outside the walk whose bytes are not UTF-8 counts as binary, as it does on disk.
+/// It must not be reported as unreadable.
 #[test]
 fn check_staged_reads_a_staged_binary_file_as_check_does() {
     let sandbox = Sandbox::new("staged-binary", "minimal");
@@ -962,12 +915,12 @@ fn check_staged_reads_a_staged_binary_file_as_check_does() {
     }
 }
 
-/// The claim: `check --staged` reports a file git both tracks and ignores, as `check` does,
-/// since the question is about the index.
+/// A file that git both tracks and ignores is a fact about the index, so `check --staged` reports
+/// it as `check` does.
 #[test]
 fn check_staged_reports_a_tracked_file_the_ignore_rules_cover() {
     let sandbox = Sandbox::new("staged-tracked-ignored", "dirhome");
-    // Staged first, then covered: the add finds the file already in the index.
+    // Staged first, then covered, since `git add` passes over an ignored file.
     sandbox.write("notes.txt", "kept\n");
     sandbox.stage();
     sandbox.write(
@@ -980,11 +933,8 @@ fn check_staged_reports_a_tracked_file_the_ignore_rules_cover() {
     assert_eq!(judge(&sandbox.dir, Staged).report.findings, expected);
 }
 
-/// The claim: a path reference whose path holds a shape the resolver refuses, a leading slash or
-/// an upward segment, at a named anchor or at `*`, is one finding at its line, and the rest of the
-/// run goes on: git is asked nothing about such a path, since `git check-ignore` fails the whole
-/// batch over a path outside the repository. Mutation checked: removing the test of `refused` from
-/// the span arm of `ignore_queries` makes the run fail with git's `outside repository`.
+/// `git check-ignore` fails the whole batch over one path outside the repository. The run must
+/// therefore not ask about a path that is refused anyway, or one bad reference would stop it.
 #[test]
 fn a_refused_path_shape_is_one_finding_and_the_run_goes_on() {
     let sandbox = Sandbox::seeded(
@@ -1020,9 +970,9 @@ fn a_refused_path_shape_is_one_finding_and_the_run_goes_on() {
     );
 }
 
-// --- the register `goal` is the root's alone, and is cited with no anchor ----------------------
+// The register `goal` belongs to the root alone and is cited with no anchor.
 
-/// A goals home at `home` in the Component `part`, which holds an entry or none.
+/// The finding on a goals home at `home` in the component `part`.
 fn foreign_goals_home(home: &str, holds_entries: bool) -> Finding {
     tree(
         TreeFinding::ForeignRootHome {
@@ -1035,12 +985,9 @@ fn foreign_goals_home(home: &str, holds_entries: bool) -> Finding {
     )
 }
 
-/// The claim: a goals home in a Component other than the root is refused, at phase 2, with the
-/// repair of its case, which `holds_entries` chooses: inspect for useful prose before removal where it holds no goal, its goals
-/// moved where it holds one; and the same Component with no goals home passes. Mutations checked,
-/// in `foreign_root_homes` of `path@model@src/tree.rs`: the presence test made `if true {`, which
-/// reports nothing; and `holds_entries` made `false`, which misses the move for a home holding
-/// a goal; each caught.
+/// Goals belong to the root. A goals home in another component is a finding of phase 2, whose
+/// repair depends on whether it holds a goal: move the goals, or look for useful prose before
+/// removing the file.
 #[test]
 fn a_goals_home_in_a_component_is_refused_with_the_repair_of_its_case() {
     let none = judge(&core_with_a_part("goals-home-none", &[]).dir, Working);
@@ -1083,11 +1030,8 @@ fn a_goals_home_in_a_component_is_refused_with_the_repair_of_its_case() {
     );
 }
 
-/// The claim: a goals home in a Component in its directory shape is refused too, its repair by
-/// what its files hold. Mutations checked, in `foreign_root_homes` of `path@model@src/tree.rs`:
-/// `for home in [file, base] {` made `for home in [file] {`, which leaves the directory unreported;
-/// and the file filter `d.rel == home || d.rel.starts_with(&home)` made `d.rel == home`, which tells
-/// a directory holding a goal to be deleted; each caught.
+/// The same for a goals home that is a directory. Its goals are in the files below it, and missing
+/// them would lead to the advice for an empty home.
 #[test]
 fn a_goals_home_in_a_component_in_its_directory_shape_is_refused() {
     let empty = core_with_a_part(
@@ -1118,9 +1062,7 @@ fn a_goals_home_in_a_component_in_its_directory_shape_is_refused() {
     );
 }
 
-/// The claim: a goal is cited `goal@<id>` whichever theme file of the root's goals home in its
-/// directory shape holds it. Test: the `dirhome` mock, whose goals home is a directory, with a
-/// second theme file and a design head citing a goal of each.
+/// A goal is cited in the same way whichever file of docs/goals/ holds it.
 #[test]
 fn a_goal_is_cited_with_no_anchor_whatever_theme_file_holds_it() {
     let sandbox = Sandbox::seeded(
@@ -1156,10 +1098,7 @@ fn a_goal_is_cited_with_no_anchor_whatever_theme_file_holds_it() {
     assert!(!judgement.failed(), "{:#?}", judgement.report.findings);
 }
 
-/// The claim: a location that declares the register `goal` is refused, the register dropped from
-/// its row and the run stopped at phase 1, the manifest's phase. Mutation checked: the refusal in
-/// `resolve_anchors` of `path@model@src/manifest.rs`, `if known.scope == Scope::Root {` made
-/// `if false {`; caught.
+/// A location that declares the register `goal` is refused in phase 1.
 #[test]
 fn a_location_that_declares_the_goal_register_is_refused() {
     let text = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
@@ -1175,7 +1114,7 @@ fn a_location_that_declares_the_goal_register_is_refused() {
     );
     let judgement = judge(&sandbox.dir, Working);
     assert_eq!(judgement.report.phase, Phase::Resolution);
-    // One finding, the manifest's: none on notes/goals.md.
+    // One finding, the manifest's, and none on notes/goals.md.
     assert_eq!(
         judgement.report.findings,
         vec![manifest(ManifestFinding::LocationRootRegister {
@@ -1185,14 +1124,8 @@ fn a_location_that_declares_the_goal_register_is_refused() {
     );
 }
 
-/// The claim: a goal is cited `goal@<id>` and the root's goals home `register@goal`, and each
-/// anchored form is refused with the form with no anchor as its repair. Mutations checked, in
-/// `candidate` of `path@model@src/entity.rs`: the arm of a root-scoped register made to fall
-/// through, `if anchors.registers.is_root_register(kind.name()) {` made `if false {`, which
-/// refuses `goal@<id>` as two segments; the `register` arm's no-anchor case made to fall
-/// through, `None if anchors.registers.is_root_register(rest)` made `None if false`, which refuses
-/// `register@goal`; and its anchored case, `Some((_, id)) if anchors.registers.is_root_register(id)`
-/// made `Some((_, id)) if false`, which accepts `register@core-mock@goal`; each caught.
+/// A goal and the goals home are cited with no anchor. Each form with an anchor is refused, and the
+/// repair gives the form without one.
 #[test]
 fn a_goal_is_cited_with_no_anchor_and_each_anchored_form_is_refused() {
     let goals = "# Goals — core-mock\n\n### A goal of the root `##core-goal`\n\nIt.\n";

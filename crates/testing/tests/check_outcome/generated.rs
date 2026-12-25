@@ -1,10 +1,9 @@
-//! The generated files: what `check` finds on them in each reader, what `generate` and
-//! `generate --staged` write and refuse, what `check --fix` writes and refuses on them, and the
-//! declared subject registers at a location's own path and at a Component's.
+//! Generated files: what `check` finds on them, what `generate` writes and refuses, and what `check
+//! --fix` does with them. Some tests are about registers that a project declares, at a location or
+//! at a component.
 //!
-//! Register indexes are no longer generated, so the generated files here are the ones that remain:
-//! a handbook's pages and root entry, which `check` and `check --staged` compare, and an assembled
-//! changelog, which `commits` compares as well.
+//! Most tests use the pages of a handbook and AGENTS.md. `commits` does not ask an old commit for
+//! today's text of those. A test over commits uses the assembled changelog, which it does compare.
 
 use std::path::{Path, PathBuf};
 
@@ -31,11 +30,11 @@ use crate::support::Sandbox;
 /// The assembled changelog of a `changelog_project`.
 const ASSEMBLED: &str = "ALL-CHANGES.md";
 
-/// The changelog of the Component `lib` of a `changelog_project`.
+/// The changelog of the component `lib` of a `changelog_project`.
 const LIB_CHANGELOG: &str = "lib/CHANGELOG.md";
 
-/// A changelog of `package` in the layout the manifest of a `changelog_project` determines, with
-/// one entry of the next release.
+/// A changelog of `package` with one entry for the next release. Its opening has to be exactly the
+/// one that the changelog check expects, and other test files spell it out too.
 fn crate_changelog(package: &str, entry: &str) -> String {
     format!(
         "# Changelog of {package}\n\nThis file holds the entries of this crate only. The changelog \
@@ -44,10 +43,8 @@ fn crate_changelog(package: &str, entry: &str) -> String {
     )
 }
 
-/// A copy of `core` grown into a project of two changelog crates, the root's package and the
-/// Component `lib`, whose manifest assembles their changelogs at `ASSEMBLED`, the file written by
-/// `generate` and staged, so the tree passes. The assembled changelog is the generated file every
-/// reader compares, `commits` included.
+/// A copy of `core` with two crates, the root and `lib`, whose changelogs are assembled at
+/// `ASSEMBLED`. The file is generated and everything is staged, so the project passes.
 fn changelog_project(tag: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "core");
     let manifest =
@@ -99,8 +96,8 @@ fn changelog_project(tag: &str) -> Sandbox {
     sandbox
 }
 
-/// A `handbook_project`, committed, whose method source is then edited twice: the first edit
-/// staged, the second left in the working tree, so the two trees need different pages.
+/// A committed `handbook_project` whose method source has one edit staged and a second one
+/// unstaged, so the index and the working tree need different pages.
 fn partial_commit(tag: &str) -> Sandbox {
     let sandbox = handbook_project(tag);
     commit_all(&sandbox, "the base");
@@ -110,7 +107,7 @@ fn partial_commit(tag: &str) -> Sandbox {
     sandbox
 }
 
-/// The judgement a run reached, or a panic naming how it ended.
+/// The judgement of a run that must reach one.
 fn judgement(outcome: &CheckOutcome) -> &Judgement {
     outcome
         .judgement()
@@ -124,7 +121,7 @@ fn judged(dir: &Path, mode: CheckMode) -> CheckOutcome {
     outcome
 }
 
-/// The findings of `check` in `mode` over `dir`, with the context they render against.
+/// The findings of `check` in `mode`, with the context that their texts are rendered with.
 fn findings(
     dir: &Path,
     mode: CheckMode,
@@ -139,7 +136,7 @@ fn tree(kind: TreeFinding, path: &str) -> Finding {
     Finding::from(ModelFinding::from(Found::in_file(kind, path)))
 }
 
-/// A finding with its fix left out, for a claim to which the bytes a fix writes are incidental.
+/// The finding without its fix, for tests that are not about the bytes a fix writes.
 fn without_fix(finding: &Finding) -> Finding {
     match finding {
         Finding::Generated(found) => Finding::Generated(Found {
@@ -150,7 +147,7 @@ fn without_fix(finding: &Finding) -> Finding {
     }
 }
 
-/// The finding of the family `generated` on a missing file, its fix left out.
+/// The finding that a generated file is missing, without its fix.
 fn missing(path: &str) -> Finding {
     Finding::from(Found::in_file(
         GeneratedFinding::Missing {
@@ -160,7 +157,7 @@ fn missing(path: &str) -> Finding {
     ))
 }
 
-/// The same finding as one commit's: its source names the commit.
+/// The same finding in the tree of `commit`.
 fn of_commit(finding: &Finding, commit: &CommitId) -> Finding {
     let mut finding = finding.clone();
     finding
@@ -170,7 +167,7 @@ fn of_commit(finding: &Finding, commit: &CommitId) -> Finding {
     finding
 }
 
-/// HEAD's full object name in the sandbox.
+/// The full object name of HEAD.
 fn head(sandbox: &Sandbox) -> CommitId {
     let out = sandbox
         .git_command(&["rev-parse", "HEAD"])
@@ -179,7 +176,7 @@ fn head(sandbox: &Sandbox) -> CommitId {
     CommitId(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
-/// A reference of `file`, on line `line`, that the resolver refuses for `cause`.
+/// A citation on line `line` of `file` that does not resolve, for `cause`.
 fn unresolved(file: &str, line: u32, span: &str, cause: Cause) -> Finding {
     Finding::from(Found::at(
         ReferencesFinding::Unresolved {
@@ -194,7 +191,7 @@ fn unresolved(file: &str, line: u32, span: &str, cause: Cause) -> Finding {
     ))
 }
 
-/// The findings of the family `references`, the others left out.
+/// The findings of the family `references`.
 fn references(findings: &[Finding]) -> Vec<Finding> {
     findings
         .iter()
@@ -203,8 +200,8 @@ fn references(findings: &[Finding]) -> Vec<Finding> {
         .collect()
 }
 
-/// An extension that generates the file which `[changelog] assembled` names. It is refused before it
-/// has anything to prepare.
+/// An extension that generates the file which `[changelog] assembled` names. The run stops before
+/// it has anything to prepare.
 struct TakesTheChangelog;
 
 impl Extension for TakesTheChangelog {
@@ -264,10 +261,9 @@ fn an_assembled_path_that_an_extension_generates_is_refused() {
     assert_eq!(before, after);
 }
 
-/// The claim: a symlink at a generated path is told to leave and the file to be generated in its
-/// place, not to be replaced by its target or kept by a walk row, in both readers: the variant is
-/// the generated path's, not the one of a symlink at any walked name; and the repair it names makes
-/// each reader pass.
+/// A symbolic link stands where the assembled changelog goes. The advice for an ordinary link, to
+/// put its target in its place or keep it out of the walk, would be wrong. The link has to go and
+/// `generate` writes the file. After that the index and the working tree pass.
 #[test]
 fn a_symlink_at_a_generated_path_is_told_to_make_way_for_the_generated_file() {
     let sandbox = changelog_project("symlink-generated");
@@ -290,7 +286,7 @@ fn a_symlink_at_a_generated_path_is_told_to_make_way_for_the_generated_file() {
         );
     }
 
-    // `-f`, since the link is staged over the committed file.
+    // `-f`, because the staged link differs from the committed file.
     sandbox.git(&["rm", "-q", "-f", ASSEMBLED]);
     let staged = runner::index(&sandbox.dir, IndexMode::Staged).expect("generate --staged runs");
     assert_eq!(staged.failure, None);
@@ -306,11 +302,8 @@ fn a_symlink_at_a_generated_path_is_told_to_make_way_for_the_generated_file() {
     );
 }
 
-/// The claim: a symlink at a generated path is told to make way for the file that the project's
-/// declared command writes, in each reader and in `commits`, so a finding's repair is rendered with
-/// the command of the run. The claim is the repair a run's context renders, so the finding's texts
-/// are rendered against the outcome's `context`. Mutation checked: in `working_tree` of
-/// `path@check@src/commands/mod.rs`, the context's command made `klarch`; caught.
+/// A project can run the checker under a command of its own. The repair names that command, in the
+/// working tree, in the index and in `commits`.
 #[test]
 fn a_symlink_at_a_generated_path_names_the_declared_command() {
     let sandbox = changelog_project("symlink-generated-command");
@@ -357,8 +350,7 @@ fn a_symlink_at_a_generated_path_names_the_declared_command() {
     );
 }
 
-/// The claim: a writer refuses over an incomplete model. `generate` over `unsound`, which stops at
-/// phase 2, cannot run, and writes nothing.
+/// `generate` writes nothing from an incomplete record. `unsound` stops in phase 2.
 #[test]
 fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
     let sandbox = Sandbox::new("index-refuses", "unsound");
@@ -371,15 +363,10 @@ fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
     );
 }
 
-/// The claim: `check --fix` rewrites a stale generated file, lists it, and the run then passes,
-/// so an edit cycle is one command; and the finding the run reports before carries as its fix the
-/// bytes `--fix` writes. Mutation checked: skipping the write of the generated list leaves the
-/// file stale, and the run fails.
-///
-/// The claim: the stale file's finding names the repair and no cause, per
-/// `design@check@finding-names-the-repair`. The claim is the repair a run's context renders, so the
-/// finding's action is rendered against the outcome's `context` and compared whole: a cause
-/// appended to it fails the test.
+/// One `check --fix` repairs a stale page and passes. The finding carries the exact text that gets
+/// written. Its advice ends with the command and guesses no cause, per
+/// `design@check@finding-names-the-repair`. Before that it says where to move direct edits, because
+/// they would be lost.
 #[test]
 fn check_fix_rewrites_a_stale_generated_file_and_the_run_passes() {
     let sandbox = stale_page("fix-stale");
@@ -414,11 +401,7 @@ fn check_fix_rewrites_a_stale_generated_file_and_the_run_passes() {
     assert!(command.ends_with("run `klarch generate`"), "{advice}");
 }
 
-/// The claim: the stale file's action names the command the project declares, not the
-/// default one, so a project that runs the checker through its own command is told that one. The
-/// claim is the repair a run's context renders, so the action is rendered against the outcome's
-/// `context`. Mutation checked: in `working_tree` of `path@check@src/commands/mod.rs`, the context's
-/// command made `klarch`; caught.
+/// The advice on a stale page names the project's own command as well.
 #[test]
 fn the_stale_file_action_names_the_declared_command() {
     let sandbox = stale_page("stale-command");
@@ -431,13 +414,13 @@ fn the_stale_file_action_names_the_declared_command() {
             "name = \"minimal\"\ncommand = \"probe klarch\"\n",
         ),
     );
-    // After the manifest, whose write publishes the page again.
+    // After the manifest, because writing that publishes the page again.
     sandbox.write(FIX_SOURCE, "# A method retitled once more\n");
     sandbox.stage();
     let (found, context) = findings(&sandbox.dir, CheckMode::Working);
     assert_eq!(context.command, "probe klarch");
-    // Another generated file may name the command and be stale too; the page copies its retitled
-    // source, so it is out of date from its first line.
+    // Another generated file may name the command and be stale too, so look for the page. It
+    // repeats the title of its source, so it differs from its first line.
     let stale = found
         .iter()
         .find(|f| f.path() == Some(Path::new(FIX_PAGE)))
@@ -458,9 +441,8 @@ fn the_stale_file_action_names_the_declared_command() {
         .ends_with("run `probe klarch generate`"));
 }
 
-/// The claim: a finding of phases 1 to 3 stops a `--fix` run before any generated file is
-/// written, so no writer writes over an incomplete model. Mutation checked: removing the gate's
-/// stop writes the page over the incomplete model.
+/// With the goals missing the run stops in phase 2, and `--fix` writes no page from an incomplete
+/// record.
 #[test]
 fn check_fix_writes_no_generated_file_over_an_incomplete_model() {
     let sandbox = stale_page("fix-incomplete");
@@ -478,11 +460,8 @@ fn check_fix_writes_no_generated_file_over_an_incomplete_model() {
     );
 }
 
-/// The claim: a generated destination that is a symlink is refused before anything is written,
-/// naming the symlink, and nothing is written through it. Mutation checked: in
-/// `check_destinations` of `path@check@src/commands/mod.rs`, the symlink refusal made `false &&`;
-/// caught, the applier's own refusal of the link then ending the run as a could-not-run rather than
-/// as the outcome's refusal.
+/// A walk row hides the page, so phase 2 does not stop at the link. `--fix` must still not write
+/// through it into a file outside the project. It refuses before it writes anything.
 #[test]
 fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     let sandbox = stale_page("fix-symlink");
@@ -497,7 +476,7 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
             &format!("skip-files = [\"notes/generated.md\", \"{FIX_PAGE}\"]"),
         ),
     );
-    // After the manifest, whose write publishes the page again.
+    // After the manifest, because writing that publishes the page again.
     std::fs::remove_file(sandbox.path(FIX_PAGE)).expect("the page is removed");
     link_file(&outside, sandbox.path(FIX_PAGE));
     sandbox.stage();
@@ -513,13 +492,9 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     );
 }
 
-/// The claim: `check --fix` over a tree that stops at phases 1 to 3 ends with the judgement of the
-/// stop, and refuses nothing a later step would refuse over the incomplete model, per
-/// `design@check@fixes-after-a-full-check`. The case is a symlink at a generated path that no walk row
-/// keeps out: it is a phase-2 finding, and the same path is one `check_destinations` refuses.
-/// Mutation checked: in `fix_then_check` of `path@check@src/commands/mod.rs`, the stop
-/// `if report.phase != crate::model::foundation::Phase::Content {` made `if false {` ends the run
-/// with the destination's refusal; caught.
+/// Here no walk row hides the link. The run ends with the finding of phase 2, as `check` would, and
+/// not with the refusal of the destination that would come later. See
+/// `design@check@fixes-after-a-full-check`.
 #[test]
 fn check_fix_over_a_stopped_tree_ends_with_the_stop_and_refuses_nothing() {
     let sandbox = changelog_project("fix-stopped-symlink");
@@ -543,11 +518,9 @@ fn check_fix_over_a_stopped_tree_ends_with_the_stop_and_refuses_nothing() {
     );
 }
 
-/// The claim: `generate --staged` names each generated file whose working copy is out of date for
-/// the working tree, with the command that rewrites it, and names no other. The case named is a
-/// source edit staged whole, after which the working copy of its page is stale for both trees; the
-/// case not named is the partial commit the command serves, where the working copy holds the
-/// working tree's page and the staged file the staged tree's.
+/// `generate --staged` leaves the working copy of a page alone, which can then be out of date for
+/// the working tree. The command names those files. In a partial commit the working copy can be
+/// right although it differs from the staged page, and then nothing is named.
 #[test]
 fn index_staged_names_a_working_copy_out_of_date_for_the_working_tree() {
     let sandbox = handbook_project("index-staged-stale");
@@ -557,14 +530,13 @@ fn index_staged_names_a_working_copy_out_of_date_for_the_working_tree() {
     let outcome = runner::index(&sandbox.dir, IndexMode::Staged).expect("generate --staged runs");
     assert_eq!(outcome.out_of_date, vec![PathBuf::from(FIX_PAGE)]);
     assert_eq!(outcome.command, "klarch");
-    // After `generate`, the working copy matches, and a second run names nothing.
+    // Once `generate` has written the working copy, a second run names nothing.
     runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
     let outcome = runner::index(&sandbox.dir, IndexMode::Staged).expect("generate --staged runs");
     assert_eq!(outcome.out_of_date, Vec::<PathBuf>::new());
 
-    // A partial commit: one edit of the source staged, another left in the working tree, whose
-    // page copies the second. The working copy is current for the working tree, so nothing is
-    // named.
+    // A partial commit. The working page follows the second edit, so it is current for the working
+    // tree.
     commit_all(&sandbox, "the method is edited");
     sandbox.write(FIX_SOURCE, "# Measure, staged\n");
     sandbox.git(&["add", FIX_SOURCE]);
@@ -594,10 +566,8 @@ fn index_staged_names_a_working_copy_out_of_date_for_the_working_tree() {
     );
 }
 
-/// The claim of `design@check@index-staged-write`: `generate --staged` changes exactly the staged
-/// entries of the generated files whose staged bytes differ, a missing one included, and no
-/// working-tree file. After it the staged tree passes, while the working tree still needs its own
-/// generation.
+/// `generate --staged` changes exactly the staged generated files that are out of date or missing,
+/// and no file on disk. The staged tree then passes. See `design@check@index-staged-write`.
 #[test]
 fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
     let sandbox = handbook_project("index-staged");
@@ -605,7 +575,7 @@ fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
     sandbox.write(FIX_SOURCE, "# Measure, staged\n");
     sandbox.git(&["add", FIX_SOURCE]);
     sandbox.write(FIX_INTRODUCTION, "Inspect the apparatus later.\n");
-    // The root entry leaves the index, so it is a missing generated file of the staged tree.
+    // AGENTS.md leaves the index, so it is missing from the staged tree.
     sandbox.git(&["rm", "-q", "--cached", FIX_ENTRY]);
     assert!(
         judgement(&judged(&sandbox.dir, CheckMode::Staged)).failed(),
@@ -650,11 +620,9 @@ fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
     assert!(!outcome.wrote(), "a second run stages nothing: {outcome:?}");
 }
 
-/// The claim, per `design@check@finding-names-the-repair`: the finding on a missing generated file
-/// names the one command that writes it into the tree the run judges: `generate --staged` under
-/// `check --staged`, which then passes, and `generate` under `check` and under `commits`, whose
-/// repair is a history edit running it. The claim is the repair a run's context renders, so the
-/// finding's action is rendered against the outcome's `context`.
+/// The repair of a missing file names the one command that writes it into the tree that was judged,
+/// per `design@check@finding-names-the-repair`. That is `generate --staged` for `check --staged`,
+/// and `generate` for `check` and `commits`.
 #[test]
 fn a_missing_generated_file_names_the_command_that_writes_the_tree_judged() {
     let sandbox = changelog_project("index-repair-per-tree");
@@ -701,9 +669,8 @@ fn a_missing_generated_file_names_the_command_that_writes_the_tree_judged() {
     }
 }
 
-/// The claim: a generated file deleted from the working tree alone, which git still lists, is
-/// reported as missing, not as a file that cannot be read as UTF-8 text: the working tree's read
-/// tells an absent file from one that does not decode, since the listing holds both.
+/// Git still lists a file that was deleted without staging. The finding has to say that it is
+/// missing, and not that it cannot be read as text.
 #[test]
 fn a_generated_file_deleted_from_the_working_tree_alone_is_missing() {
     let sandbox = changelog_project("index-deleted-unstaged");
@@ -716,10 +683,9 @@ fn a_generated_file_deleted_from_the_working_tree_alone_is_missing() {
     );
 }
 
-/// The claim: a `register.toml` whose bytes are not UTF-8 is one finding, on the options not being
-/// text, under `check`, `check --staged`, with the file skipped by a walk row so the snapshot reads
-/// it apart from the walk, and `commits`; its group directory is not reported as undeclared, since
-/// what the file declares is unknown.
+/// A `register.toml` that is not UTF-8 is the only finding. We cannot tell which groups it
+/// declares, so no directory is reported as undeclared. A file that a walk row skips is read
+/// separately, and gives the same finding.
 #[test]
 fn a_register_s_options_that_are_not_utf8_are_one_finding_in_every_reader() {
     let options = "docs/open-issues/register.toml";
@@ -767,9 +733,8 @@ fn a_register_s_options_that_are_not_utf8_are_one_finding_in_every_reader() {
     );
 }
 
-/// `design@check@index-staged-write`: `generate --staged` stages nothing when git's index lock is
-/// held, the failure its outcome's, and cannot run when phases 1 to 3 of the staged tree find
-/// anything; git's index is unchanged in both.
+/// If another process holds Git's lock, or the staged tree stops early, `generate --staged` leaves
+/// the index as it was. See `design@check@index-staged-write`.
 #[test]
 fn index_staged_refuses_with_the_index_unchanged() {
     let sandbox = handbook_project("index-staged-refused");
@@ -786,8 +751,7 @@ fn index_staged_refuses_with_the_index_unchanged() {
     std::fs::remove_file(&lock).expect("the lock released");
     assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 
-    // A gitlink staged in the index stops the staged tree in phase 2, per
-    // `design@model@links-are-no-documents`.
+    // A submodule stops the staged tree in phase 2, per `design@model@links-are-no-documents`.
     let head = head(&sandbox).0;
     sandbox.git(&[
         "update-index",
@@ -801,8 +765,8 @@ fn index_staged_refuses_with_the_index_unchanged() {
     assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 }
 
-/// The claim: `check --fix` runs where the staged tree and the working tree need the
-/// same generated files, though the index differs from HEAD.
+/// Staged and unstaged edits are no reason to refuse while both trees need the same generated
+/// files.
 #[test]
 fn fix_runs_where_both_trees_need_the_same_generated_files() {
     let sandbox = handbook_project("fix-same");
@@ -815,8 +779,9 @@ fn fix_runs_where_both_trees_need_the_same_generated_files() {
     assert!(!judgement(&outcome).failed(), "{:?}", outcome.end);
 }
 
-/// The claim: `check --fix` refuses, with nothing written, where the index differs from HEAD and
-/// the two trees need different generated files, naming each and both repairs.
+/// The page that `--fix` would write includes the unstaged edit, and staging it would spoil the
+/// partial commit. So nothing is written, and the refusal names the page and both ways forward. See
+/// `design@check@fix-refusal-mixed-state`.
 #[test]
 fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     let sandbox = partial_commit("fix-differs");
@@ -840,18 +805,16 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     assert_eq!(working_files(&sandbox), before, "nothing is written");
 }
 
-/// The claim: the refusal of a partial commit names only the generated files `--fix` would write,
-/// never one already current on disk that differs between the two trees, per
-/// `design@check@fix-refusal-mixed-state`. Mutation checked: in `fix_then_check`, the filter
-/// `written_here.contains(&path.as_path())` removed; caught.
+/// The refusal names only the files that `--fix` would write. A page that is already current on
+/// disk is not one of them, even if the staged tree needs another.
 #[test]
 fn fix_refuses_naming_only_the_files_it_would_write() {
     let sandbox = partial_commit("fix-differs-current");
-    // The page is made current on disk, so `--fix` does not write it, though the staged tree,
-    // which holds the first edit alone, needs another.
+    // The page is now current on disk, while the staged tree needs the one with the first edit
+    // alone.
     let generated = runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
     assert_eq!(generated.failure, None);
-    // An introduction the working tree alone holds leaves the root entry for `--fix` to write.
+    // This introduction is not staged and leaves AGENTS.md for `--fix` to write.
     sandbox.write(FIX_INTRODUCTION, "Inspect the apparatus later.\n");
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).expect("the fix runs");
     match &outcome.end {
@@ -863,8 +826,7 @@ fn fix_refuses_naming_only_the_files_it_would_write() {
     }
 }
 
-/// The claim: with the index equal to HEAD, `check --fix` compares nothing and writes the working
-/// tree's generated files as before.
+/// With nothing staged there is no partial commit to protect, and `--fix` writes.
 #[test]
 fn fix_writes_the_working_trees_files_where_nothing_is_staged() {
     let sandbox = handbook_project("fix-unstaged");
@@ -878,8 +840,7 @@ fn fix_writes_the_working_trees_files_where_nothing_is_staged() {
     assert!(!judgement(&outcome).failed(), "{:?}", outcome.end);
 }
 
-/// The failure of a run of `generate` that started and wrote nothing, which the run stops at, or a
-/// panic naming what it did.
+/// The failure of a run of `generate` that started and wrote nothing.
 fn refusal(outcome: Result<IndexOutcome, String>) -> String {
     let outcome = outcome.unwrap_or_else(|e| panic!("the run starts: {e}"));
     assert!(!outcome.wrote(), "{outcome:?}");
@@ -888,11 +849,10 @@ fn refusal(outcome: Result<IndexOutcome, String>) -> String {
         .unwrap_or_else(|| panic!("a failure: {:?}", outcome.files))
 }
 
-/// The claim: `generate --staged` refuses, with the index unchanged, a generated path the index
-/// holds as a gitlink, a symlink or a directory, naming which, though a walk row hides the path
-/// from the survey: it never writes a generated file's text under another kind of entry, nor
-/// replaces the entries under a directory. A directory at a handbook page stops the edition before
-/// anything is staged, so that case is the edition's refusal rather than the stage's.
+/// A walk row hides the page, so only the writer can notice that the index holds a submodule, a
+/// symbolic link or a directory in its place. It must not replace such an entry, or those below the
+/// directory. The directory is already refused while the handbook is assembled, so `index` returns
+/// an error for it.
 #[test]
 fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
     let sandbox = handbook_project("index-staged-kinds");
@@ -928,7 +888,7 @@ fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
         );
     }
 
-    // A directory in the index at the generated path.
+    // A directory in the index at the path of the page.
     sandbox.git(&["rm", "-q", "-f", "--cached", FIX_PAGE]);
     let blob = sandbox
         .git_command(&["hash-object", "-w", "--stdin"])
@@ -960,9 +920,9 @@ fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
     assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 }
 
-/// The claim: `check --fix` refuses only for a generated file it would write. With the working
-/// tree's page already current, a partial stage makes it write nothing, and the repair the refusal
-/// names, `generate`, leaves nothing to refuse: `--fix` runs as `check` does.
+/// With the page current on disk `--fix` has nothing to write, so a partial commit is no reason to
+/// refuse. Otherwise `generate`, one of the two remedies that the refusal names, could never clear
+/// it.
 #[test]
 fn fix_refuses_nothing_where_it_would_write_nothing() {
     let sandbox = partial_commit("fix-writes-nothing");
@@ -972,14 +932,11 @@ fn fix_refuses_nothing_where_it_would_write_nothing() {
     assert!(!judgement(&outcome).failed(), "{:?}", outcome.end);
 }
 
-/// The claim: in a clone under `core.autocrlf=true`, whose every text file holds CRLF, `check`
-/// passes, `check --fix` writes no generated file and refuses nothing, over a partial commit
-/// included, and `generate --staged` names no working copy out of date, since a generated file that
-/// differs by its line endings alone is current at each place that asks. `generate` and what
-/// `generate --staged` stages are asked to write, so they compare bytes: such a file is rewritten,
-/// and such a blob staged again. Mutations checked: in `index_working`, the comparison made
-/// `is_current(&path, &text)`; in `index_staged`, the filter on the committed text made one of
-/// `current`; each caught.
+/// With `core.autocrlf=true` a clone holds CRLF in every text file, and it has to pass before
+/// anyone edits it. So a generated file that differs only in its line endings is current for
+/// `check`, for `check --fix`, and for the working copies that `generate --staged` names. See
+/// `design@check@generated-text-compared-without-line-endings`. `generate` and `generate --staged`
+/// compare bytes in the tree they write, and write such a file again.
 #[test]
 fn a_clone_that_converts_line_endings_holds_current_generated_files() {
     let source = changelog_project("autocrlf");
@@ -998,8 +955,8 @@ fn a_clone_that_converts_line_endings_holds_current_generated_files() {
     let outcome = runner::index(&clone, IndexMode::Staged).expect("generate --staged runs");
     assert_eq!(outcome.out_of_date, Vec::<PathBuf>::new());
 
-    // A partial commit: the staged tree gains an entry that the working tree lacks, so the two
-    // need different assembled files, and the one on disk is current for the working tree.
+    // A partial commit. The staged changelog gains an entry that the working copy lacks, so the two
+    // trees need different assembled files. The one on disk is right for the working tree.
     let lib = std::fs::read_to_string(clone.join(LIB_CHANGELOG)).expect("the clone's changelog");
     std::fs::write(
         clone.join(LIB_CHANGELOG),
@@ -1042,10 +999,9 @@ fn a_clone_that_converts_line_endings_holds_current_generated_files() {
     );
 }
 
-/// The claim: an `opt-in` subject register at a location's own path holds its areas and subjects
-/// under that one anchor, so a subject of another area, an area as a whole, the home and a file of
-/// an area all resolve. The anchors, the citations `anchors` and `show` print, and the outline
-/// `show` lists of the home are `path@testing@tests/binary.rs`'s test of the same name.
+/// A register can occupy a location's own directory and be divided into areas. All its citations
+/// then use the name of that location. What `anchors` and `show` print about it is in the test of
+/// the same name in `path@testing@tests/binary.rs`.
 #[test]
 fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
     let sandbox = game_sandbox("subject-register");
@@ -1057,10 +1013,9 @@ fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
     );
 }
 
-/// The claim: a subject register at its carrier's own path has the carrier's directory and its
-/// README as its home, so a path to either, from the anchor above, from the carrier, through the
-/// escape anchor, or as a `planned` path the tree now holds, is refused with the `register` form
-/// as the repair.
+/// If a register occupies a location's directory, that directory and its README.md are the
+/// register. Citing either by its path is refused, from every anchor and also as `planned`, and the
+/// finding names the `register` form.
 #[test]
 fn every_path_to_a_home_at_its_carrier_s_path_names_the_register() {
     let sandbox = game_sandbox("carrier-home-forms");
@@ -1103,13 +1058,10 @@ fn every_path_to_a_home_at_its_carrier_s_path_names_the_register() {
     );
 }
 
-/// The claim: an `opt-in` register the project attaches to a Component is carried by that
-/// Component at its `docs/<dir>/`, so the same game design sits under the root's docs/ with no
-/// location, its subjects cited as entries of the root, per
-/// `design@model@a-component-carries-what-a-project-attaches`. A Component whose home holds no
-/// entry may lack the directory, which the first entry creates, and a file standing where that
-/// directory belongs is reported. The anchors and the citations `anchors` and `show` print are
-/// `path@testing@tests/binary.rs`'s test of the same name.
+/// A register attached to a component lies under its docs/ and needs no location, per
+/// `design@model@a-component-carries-what-a-project-attaches`. The directory may be absent while
+/// there is no entry, but a file in its place is reported. What `anchors` and `show` print is in
+/// the test of the same name in `path@testing@tests/binary.rs`.
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
     let sandbox = attached_game_sandbox("component-attached");
@@ -1136,10 +1088,8 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
     );
 }
 
-/// The claim: a register at its carrier's own path has no single-file shape, so a file beside the
-/// location named like it is an ordinary document of the anchor that holds it, never a second
-/// home, for a heading register and for a file register alike, per
-/// `design@model@home-at-the-carrier-path`.
+/// A register that occupies its location's directory cannot be a single file instead. So `rules.md`
+/// and `notes.md` here are ordinary documents, per `design@model@home-at-the-carrier-path`.
 #[test]
 fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
     let manifest =
@@ -1169,10 +1119,9 @@ fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
     assert_eq!(found, Vec::new());
 }
 
-/// The claim: what has no `register` form is refused with the form that names it: a register
-/// attached to Components by one of them, under `register` and under a `path` through `*`; and a
-/// register at its carrier's own path is named by the repair of an undefined entry as that
-/// carrier's own directory.
+/// No citation names a register at every component it is attached to, neither by `register` nor by
+/// `path`, and the finding says what to write. The third citation is about an entry that is not
+/// defined, and the finding has to say that its register occupies the location's own directory.
 #[test]
 fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
     let manifest = GAME_MANIFEST.replace(
@@ -1227,10 +1176,9 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
     );
 }
 
-/// The claim: a subject register kept by two homes, and a component-scoped one at the root's
-/// `docs/<dir>/`, leave nothing found in either tree, and no listing is generated for either home.
-/// The outline `show` lists of each home, its own subjects alone, and the home `anchors` prints for
-/// the component's register are `path@testing@tests/binary.rs`'s test of the same name.
+/// A register can have two homes, and one that every component carries can sit at the root. Neither
+/// raises a finding, and no listing is written for the homes. What `show` and `anchors` print about
+/// them is in the test of the same name in `path@testing@tests/binary.rs`.
 #[test]
 fn each_home_of_a_subject_register_lists_its_own_subjects() {
     let sandbox = two_homes_sandbox("subject-two-homes");
@@ -1248,17 +1196,16 @@ fn each_home_of_a_subject_register_lists_its_own_subjects() {
     assert_eq!(found, Vec::new());
 }
 
-/// A directory made read-only while the guard lives, so a generated file written into it cannot be
-/// created or replaced, and made writable again when it is dropped, so the sandbox can be removed.
-/// The handbook's writer replaces a file rather than writing through it, so a read-only file alone
-/// does not make its write fail.
+/// Keeps a directory read-only while it lives, so that no generated file can be written there. A
+/// read-only file alone would not do, because the handbook's writer replaces files instead of
+/// writing into them. Dropping it restores the permissions, or the sandbox could not be removed.
 #[cfg(unix)]
 struct ReadOnlyDir(PathBuf);
 
 #[cfg(unix)]
 impl ReadOnlyDir {
-    /// The parent directory of `rel` in `sandbox`, read-only, or `None` where the permissions do
-    /// not bind the user, such as root, who cannot make the write fail.
+    /// Makes the parent directory of `rel` read-only. Returns `None` for a user such as root, whom
+    /// permissions do not stop.
     fn of(sandbox: &Sandbox, rel: &Path) -> Option<Self> {
         use std::os::unix::fs::PermissionsExt;
         let dir = sandbox
@@ -1286,8 +1233,8 @@ impl Drop for ReadOnlyDir {
     }
 }
 
-/// Put a generated file out of date below its first line, which is what tells a generated reading
-/// copy from an authored register: without it the run refuses the file and writes nothing.
+/// Changes the end of a generated file and leaves its first line. Without that line a reading copy
+/// counts as written by hand, and the run would refuse it instead of writing.
 #[cfg(unix)]
 fn make_stale(sandbox: &Sandbox, rel: &Path) {
     let path = sandbox.dir.join(rel);
@@ -1295,16 +1242,15 @@ fn make_stale(sandbox: &Sandbox, rel: &Path) {
     std::fs::write(&path, format!("{text}stale\n")).expect("the stale file");
 }
 
-/// The claim: `generate` that cannot write a generated file stops there, and lists no file after
-/// it, since it never reached them. Mutation checked: in `index_working`, the `break` after a file it
-/// did not write made `continue`; caught.
+/// `generate` stops at the first file it cannot write. It lists none after it, since it never
+/// reached them.
 #[cfg(unix)]
 #[test]
 fn index_lists_no_file_after_the_one_it_failed_to_write() {
     let sandbox = handbook_project("index-stops-at-a-failure");
     let all = runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
-    // The first handbook page, since a reading copy before it is written in place, which a
-    // read-only directory does not stop.
+    // Not one of the reading copies before it. They are written in place, which a read-only
+    // directory does not stop.
     let failing = all
         .files
         .iter()
@@ -1318,21 +1264,19 @@ fn index_lists_no_file_after_the_one_it_failed_to_write() {
     };
     let outcome = runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
     assert!(outcome.failure.is_some(), "{outcome:?}");
-    // `all` found every file current, so the files before the page are listed as they were.
+    // In `all` every file was current, so the files before the page are listed as they were.
     assert_eq!(outcome.files, all.files[..failing]);
 }
 
-/// The claim: when a second generated file refuses a write, check --fix
-/// reports the first write, names the failure and exits 1. Returning 2
-/// would promise an untouched tree. Mutation checked by making failed_after
-/// return 2 even after a successful write.
+/// The first file is written and the second fails. The exit code has to be 1, because 2 would
+/// promise that nothing changed. See `design@check@fix-exit-code-after-a-write`.
 #[cfg(unix)]
 #[test]
 fn check_fix_exits_one_when_a_write_fails_after_a_write() {
     let sandbox = handbook_project("fix-partway");
     let all = runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
     let first = &all.files[0].0;
-    // The first generated file after it in another directory, so the first stays writable.
+    // In another directory, so that the first file stays writable.
     let second = &all
         .files
         .iter()

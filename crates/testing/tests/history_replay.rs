@@ -1,24 +1,20 @@
-//! `klarch history move-commits`, run as a caller runs it, over a copy of a mock project whose
-//! commits each write a generated file: the hook `cli` builds where the manifest is found
-//! regenerates each new commit's generated files, and the rewritten branch passes `commits`.
+//! `klarch history move-commits`, run as a caller runs it, in a project whose commits write a
+//! generated file. The generated files of each new commit are computed again, which also resolves a
+//! conflict in one of them.
 //!
-//! The generated file most of these commits write is the assembled changelog of a project of two
-//! changelog crates, the root's package and the Component `lib`: a register no longer has a
-//! generated listing, and each entry a crate's changelog gains changes the assembled file.
-//!
-//! Each project is a copy of `core`, configured in its own repository so the machine's
-//! configuration reaches no commit, per `design@knowledge-architect@tests-apart-from-the-callers-git`.
+//! That file is mostly the changelog assembled from two crates, the root and `lib`, because each
+//! new entry changes it.
 
 mod support;
 
 use std::process::Command;
 use support::Sandbox;
 
-/// The `[changelog]` table that has the two crates' changelogs assembled at `ALL-CHANGES.md`.
+/// The table that assembles the changelogs of the two crates.
 const TABLE: &str = "\n[changelog]\nassembled = \"ALL-CHANGES.md\"\ncategories = [\"Migration\", \"New features\"]\n";
 
-/// The changelog of the crate `package`, its preamble naming the assembled file, then `entries`
-/// under `## Next release`.
+/// A changelog of `package` with `entries` for the next release. Its opening has to be exactly the
+/// one that the changelog check expects, and other test files spell it out too.
 fn changelog(package: &str, entries: &str) -> String {
     format!(
         "# Changelog of {package}\n\nThis file holds the entries of this crate only. The \
@@ -27,13 +23,12 @@ fn changelog(package: &str, entries: &str) -> String {
     )
 }
 
-/// The root's changelog entries in every project below; a test adds its own after them.
+/// The root's changelog entries in every project below. A test adds its own after them.
 const ROOT_ENTRIES: &str = "- Migration, minor: the root moves.\n";
 
-/// The files that make `core` a project of two changelog crates: `lib` declared a Component, a
-/// Cargo workspace of the root's package and `lib`'s, the root's changelog holding
-/// [`ROOT_ENTRIES`] and `lib`'s none yet. With `table`, the manifest declares [`TABLE`], so the
-/// changelogs are assembled; without it, nothing is.
+/// The files that make `core` a project of two crates, the root and `lib`. The root's changelog
+/// holds [`ROOT_ENTRIES`], and that of `lib` no entry yet. With `table` the manifest declares
+/// [`TABLE`], and without it nothing is assembled.
 fn two_crates(table: bool) -> Vec<(&'static str, String)> {
     let manifest =
         std::fs::read_to_string(support::source("core").join("knowledge-architect.toml"))
@@ -79,9 +74,8 @@ fn based_on_two_crates(tag: &str, table: bool, nested: bool) -> Sandbox {
     based(tag, &extra, nested)
 }
 
-/// A copy of `core`, `extra` written into it, its generated files written by `generate`, committed
-/// and tagged `base`; with `nested`, the repository's top is the directory above the project, so
-/// the project lies below the top level.
+/// A copy of `core` with `extra`, its files generated, committed and tagged `base`. With `nested`
+/// the repository begins one directory above the project.
 fn based(tag: &str, extra: &[(&str, &str)], nested: bool) -> Sandbox {
     let sandbox = if nested {
         let sandbox = Sandbox::without_git(tag, "core");
@@ -102,6 +96,8 @@ fn based(tag: &str, extra: &[(&str, &str)], nested: bool) -> Sandbox {
     } else {
         Sandbox::seeded(tag, "core", extra)
     };
+    // In the repository and not with `-c`, because `klarch` starts Git too and has to meet the same
+    // settings.
     let hooks = sandbox.outside("no-hooks");
     for (key, value) in [
         ("user.name", "fixture"),
@@ -117,7 +113,7 @@ fn based(tag: &str, extra: &[(&str, &str)], nested: bool) -> Sandbox {
     sandbox
 }
 
-/// Write the generated files, stage everything and commit it under `subject`; the new commit's id.
+/// Generates the files, stages and commits everything. Returns the commit's identifier.
 fn commit_generated(sandbox: &Sandbox, subject: &str) -> String {
     sandbox.stage();
     let (out, err, code) = sandbox.run(&["generate"]);
@@ -127,30 +123,20 @@ fn commit_generated(sandbox: &Sandbox, subject: &str) -> String {
     stdout(sandbox, &["rev-parse", "HEAD"])
 }
 
-/// The stdout of one git command in the copy, which must succeed, trimmed.
+/// What one Git command in the copy prints, trimmed. It must succeed.
 fn stdout(sandbox: &Sandbox, args: &[&str]) -> String {
     let out = sandbox.git_command(args).output().expect("git runs");
     assert!(out.status.success(), "git {args:?}");
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// With the CLI hook, in a project whose commits each add an entry to a crate's changelog, the
-/// first the root's, the second `lib`'s, each under a category the assembled file held no entry
-/// of, moving the newer commit first conflicts in the assembled file at both commits, each
-/// conflict is resolved by the regeneration, and `--apply` leaves a branch every commit of which
-/// `commits` passes, the tree at HEAD unchanged and `git status` printing nothing; the two undo
-/// commands the report prints, run in order, bring the branch, the index and the working tree
-/// back to the old tip. It holds for a project at the top level of its repository and for one
-/// below it, whose generated files the hook names from the top. Mutations checked: in the `history`
-/// arm of `run` of `path@cli@src/cli/mod.rs`,
-/// `knowledge_architect_history::run(&top, &command, manifest.base(), Some(&hook))` made
-/// `knowledge_architect_history::run(&top, &command, manifest.base(), None)`, which stops
-/// the plan at the first conflict; in `regenerate` of `path@cli@src/cli/generated_files.rs`,
-/// `git::write_tree(root, Some(&tree), &changes)` made `git::write_tree(root, Some(&tree), &[])`,
-/// which keeps the conflicted file; in `GeneratedFiles::new` of
-/// `path@cli@src/cli/generated_files.rs`,
-/// `prefix: prefix.into_bytes(),` made `prefix: Vec::new(),`, which writes the nested project's
-/// generated file at the top; each caught.
+/// Two commits each add an entry to the changelog of another crate, and both change the assembled
+/// one. Moving the second commit first conflicts there at both, and generating the file again
+/// resolves it. After `--apply` every commit passes `commits`, the tree at HEAD is the same, and
+/// the undo that the report prints brings the branch, the index and the files back.
+///
+/// It has to work for a project below the top of its repository too, where Git names the generated
+/// file by a longer path.
 #[test]
 fn a_reorder_regenerates_the_assembled_changelog_and_passes_commits() {
     for nested in [false, true] {
@@ -158,8 +144,7 @@ fn a_reorder_regenerates_the_assembled_changelog_and_passes_commits() {
     }
 }
 
-/// The run of [`a_reorder_regenerates_the_assembled_changelog_and_passes_commits`], the project at
-/// the top level of its repository or below it.
+/// The test above, for a project at the top of its repository or below it.
 fn reorder(nested: bool) {
     let sandbox = based_on_two_crates("history-reorder", true, nested);
     sandbox.write(
@@ -210,8 +195,7 @@ fn reorder(nested: bool) {
     let (checked, err, code) = sandbox.run(&["commits", "base..HEAD"]);
     assert_eq!(code, 0, "{checked}{err}");
 
-    // The undo, as the report prints it: one command that moves the branch back, then the index
-    // and the working tree.
+    // The undo is one command line, which moves the branch back and then the index and the files.
     let undo: Vec<&str> = out
         .lines()
         .filter_map(|l| l.strip_prefix("undo:   "))
@@ -232,11 +216,8 @@ fn reorder(nested: bool) {
     assert_eq!(stdout(&sandbox, &["status", "--porcelain=v2"]), "");
 }
 
-/// The claim (C16): a commit whose tree holds a crate changelog with a line the parse cannot read
-/// stops the rewrite at that commit, naming it and the line, exit 1, and `--apply` moves no ref.
-/// Mutation checked, in `generated_files_of_commit` of
-/// `path@check@src/commands/history/tree.rs`: the `generated_list(` call's `.map_err(|r| {` arm made
-/// to answer an empty list, which writes no changelog and refuses nothing; caught.
+/// An entry that we cannot read keeps the assembled changelog from being computed. The rewrite
+/// stops at that commit, names the line, and moves no ref with `--apply` either.
 #[test]
 fn a_changelog_line_the_parse_cannot_read_stops_the_rewrite() {
     let sandbox = based_on_two_crates("history-unread-changelog", true, false);
@@ -282,7 +263,7 @@ fn a_changelog_line_the_parse_cannot_read_stops_the_rewrite() {
     }
 }
 
-/// The files that make `lib` a Component of the `core` copy, beside its declaration.
+/// The files that make `lib` a component, apart from its declaration.
 const LIB: [(&str, &str); 3] = [
     ("lib/README.md", "# lib\n\nThe library.\n"),
     (
@@ -295,7 +276,7 @@ const LIB: [(&str, &str); 3] = [
     ),
 ];
 
-/// `move-commits <commit> --after base --base base`, its plan run; the output and the code.
+/// The plan that moves `commit` to directly after `base`.
 fn plan_move(sandbox: &Sandbox, commit: &str) -> (String, String, i32) {
     sandbox.run(&[
         "history",
@@ -308,13 +289,9 @@ fn plan_move(sandbox: &Sandbox, commit: &str) -> (String, String, i32) {
     ])
 }
 
-/// The claim (C3 and C5 with the hook `cli` builds): a conflict at a generated file that the
-/// replayed commit's own regeneration does not write stops the plan, exit 1, naming the path,
-/// since the commit would keep what the merge left there. Here the commit moved before the one that
-/// declares the `[changelog]` table no longer generates the assembled changelog, which its change
-/// edits and the merge leaves conflicted against its absence. Mutation checked, in `unresolved` of
-/// `path@history@src/replay.rs`: `.filter(|p| !generated.contains(p))` made `.filter(|_| false)`,
-/// which commits the stale file and exits 0.
+/// The commit moves before the one that declares the `[changelog]` table, so the assembled
+/// changelog is no longer generated for it. Nothing resolves the conflict in that file, and going
+/// on would commit what the merge left there. So the plan stops and names it.
 #[test]
 fn a_conflict_at_a_file_the_commit_does_not_generate_stops_the_rewrite() {
     let sandbox = based_on_two_crates("history-ungenerated-conflict", false, false);
@@ -340,11 +317,8 @@ fn a_conflict_at_a_file_the_commit_does_not_generate_stops_the_rewrite() {
     assert!(out.contains("conflicts at ALL-CHANGES.md"), "{out}");
 }
 
-/// The claim (C16): a commit of the range whose manifest the checker refuses stops the plan as a
-/// refusal, exit 1, not as a run that could not answer, and the line says which commit of the range
-/// the commit written for the hook stands for. Mutation checked, in `generated_files_of_commit` of
-/// `path@check@src/commands/history/tree.rs`: `if e.repair == GIT_REPAIR {` made
-/// `if e.repair != GIT_REPAIR {`, which reports exit 2.
+/// A commit of the branch has a manifest that is refused. The plan exits with 1, a refusal, and not
+/// with 2, which would mean that it could not run.
 #[test]
 fn a_commit_whose_manifest_is_refused_stops_the_rewrite_as_a_refusal() {
     let sandbox = based("history-refused-manifest", &[], false);
@@ -366,13 +340,10 @@ fn a_commit_whose_manifest_is_refused_stops_the_rewrite_as_a_refusal() {
     assert!(out.contains("as the rewrite would write it"), "{out}");
 }
 
-/// The claim (C16): a commit whose tree gives an incomplete model stops the plan, exit 1. Here the
-/// commit before it keeps `ALL-CHANGES.md` by hand and declares no `[changelog]` table, so the file
-/// is a document the walk reads; the move conflicts there, and the conflict's `=======` line under
-/// text reads as a heading the checker does not, a finding of phase 2. Mutation checked, in
-/// `generated_files_of_commit` of
-/// `path@check@src/commands/history/tree.rs`: `.filter(|_| assembly.stopped.is_some())` made
-/// `.filter(|_| false)`, which panics.
+/// A commit wrote ALL-CHANGES.md by hand and declared no `[changelog]` table. Another commit is
+/// moved to directly after it and conflicts in that file, which is an ordinary document there. The
+/// conflict leaves a `=======` line under text. Markdown reads that as a heading and our checker
+/// does not, which is a finding of phase 2. The files cannot be generated then, and the plan stops.
 #[test]
 fn a_commit_whose_model_is_incomplete_stops_the_rewrite() {
     let sandbox = based_on_two_crates("history-incomplete-model", false, false);
@@ -407,10 +378,8 @@ fn a_commit_whose_model_is_incomplete_stops_the_rewrite() {
     assert!(out.contains("gives an incomplete model"), "{out}");
 }
 
-/// The claim: a commit whose tree holds no manifest needs no generated file, so commits made before
-/// the project's manifest exists are reordered with the hook. Mutation checked, in
-/// `generated_files_of_commit` of `path@check@src/commands/history/tree.rs`: the early
-/// `return Ok(Vec::new());` for a tree with no manifest removed, which refuses them.
+/// A commit without a manifest needs no generated file, so commits from before the project had one
+/// can be moved.
 #[test]
 fn commits_with_no_manifest_are_reordered_with_the_hook() {
     let sandbox = based("history-no-manifest", &[], false);
@@ -438,10 +407,9 @@ fn commits_with_no_manifest_are_reordered_with_the_hook() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// What the lines of a run tell its reader: a note is announced for a commit the rewrite replaces
-/// and not for one it leaves in place, the count is of commits written, and a rewrite refused
-/// because HEAD held a stale generated file names that file, which is what the reader has to
-/// commit first.
+/// What the report tells its reader. It mentions the notes of the commits that are replaced, and
+/// not of those left in place, and counts the commits written. If HEAD holds a stale generated
+/// file, the refusal names it, because the reader has to commit that first.
 #[test]
 fn a_rewrite_says_which_commits_and_which_files_it_touches() {
     let sandbox = based_on_two_crates("history-report", true, false);
@@ -498,7 +466,7 @@ fn a_rewrite_says_which_commits_and_which_files_it_touches() {
 }
 
 /// Agents read the order in the plan before they add `--apply`, so it has to be the order that is
-/// written. Two commits share a subject, and each keeps its own change.
+/// written. The commits share a subject, and each keeps its own change.
 #[test]
 fn the_plan_lists_the_commits_in_the_order_that_is_written() {
     let sandbox = based_on_two_crates("history-order", true, false);

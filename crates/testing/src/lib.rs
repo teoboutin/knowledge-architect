@@ -1,19 +1,15 @@
 //! What an extension's tests need to run the checker over a mock project, as the binary runs it.
 //!
-//! Part of knowledge-architect's consumer interface, per
-//! `design@knowledge-architect@this-repository-s-consumer-interface`.
-//!
-//! A project that writes an extension adds this crate to its dev-dependencies, beside its dependency
-//! on `knowledge-architect` and at the same exact version: another version brings a second `check`,
-//! whose types are not those of `knowledge-architect`. A project with no extension never names it, and no crate of
-//! knowledge-architect depends on it.
+//! A project that writes an extension adds this crate to its dev-dependencies, at the exact version
+//! of its dependency on `knowledge-architect`. Another version brings a second `check`, whose types
+//! are not those of `knowledge-architect`. A project with no extension never names it.
 //!
 //! # Testing an extension
 //!
-//! A test runs your checks over a **mock**, a small project of its own that you keep in your
-//! repository. It configures the extensions, gathers the inputs and runs phases 1 to 3 with
-//! [`foundation`]. Once that returns `Ok` and each extension is prepared, it runs the last phase with
-//! [`run_with`], and compares what your extension reported:
+//! A test runs your checks over a **mock**, a small project that you keep in your repository.
+//! [`foundation`] runs phases 1 to 3, which look at the manifest, the files and what is defined
+//! where. Once it returns `Ok` and each extension is prepared, [`run_with`] runs the last phase,
+//! and the test compares what your extension reported:
 //!
 //! ```no_run
 //! # use knowledge_architect::extension::Extension;
@@ -92,22 +88,26 @@
 //!
 //! ## What else does the report hold?
 //!
-//! A test reads `report.checks`, `report.not_run` and `report.summaries` rather than the printed
-//! lines they produce. `report.checks` lists every check the last phase performed or was asked
-//! to, `report.not_run` those the tree gave no input to, so a check ran when it is in the first and
-//! not in the second, and `report.summaries` holds each extension's block of the summary.
+//! A test can read these fields instead of the printed lines they produce.
+//!
+//! | Field | What it holds |
+//! | --- | --- |
+//! | `report.checks` | Every check that the last phase performed or was asked to |
+//! | `report.not_run` | Those of them that got no input. A check ran if it is in `checks` and not here. |
+//! | `report.summaries` | Each extension's block of the summary |
 //!
 //! # Compatibility
 //!
 //! Under the crate's versioning policy, a breaking change to this API is major. While the
 //! version is 0.x, a major change bumps 0.MINOR, so a break never ships in a patch.
 
-// A `pub` item no consumer can reach is refused, per `design@knowledge-architect@api-facade`.
+// What this crate exports is promised to the authors of extensions, per
+// `design@knowledge-architect@this-repository-s-consumer-interface`. A `pub` item that no consumer
+// can reach is refused, per `design@knowledge-architect@api-facade`.
 #![warn(unreachable_pub)]
 
 // Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. Elsewhere the variable is unset.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 pub use knowledge_architect_check::run::{

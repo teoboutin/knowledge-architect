@@ -1,9 +1,9 @@
-//! What the test files that run the binary share: `klarch`, built from this checkout, and
+//! What the test files that run the program share: `klarch`, built from this checkout, and
 //! `Sandbox`, a throwaway copy of a mock project to run it in.
 //!
-//! For a mutation of code built into the executable use
-//! `cargo build -p knowledge-architect --bin klarch` as the build probe.
-//! Building this test target alone can miss a binary compilation failure.
+//! Under `cargo x mutate`, pass `--build 'cargo build -p knowledge-architect --bin klarch'`.
+//! Building a test file does not build the program, and a mutant that does not compile then looks
+//! caught.
 
 // Each test file that includes this module uses what it needs of it.
 #![allow(dead_code)]
@@ -18,14 +18,11 @@ pub mod mocks;
 
 pub use mocks::source;
 
-/// The real binary, built from this checkout once per run of this test file.
+/// The program `klarch`, built from this checkout by the first test that asks for it, per
+/// `design@testing@nested-cargo-builds-the-binary`. Use the path that cargo reports. One worked out
+/// here led to an older program when another build target was configured.
 ///
-/// `CARGO_BIN_EXE_klarch` is set in `klarch`'s own package alone, and a dev-dependency on it does not
-/// build its binary, so this test asks the cargo that runs it, per
-/// `design@testing@nested-cargo-builds-the-binary`. The path is the one cargo reports for the build, so a
-/// `CARGO_BUILD_TARGET` or any other setting that moves the output cannot leave a test judging an older
-/// binary. A binary that does not build fails each test that asks for it: a mutation run owes a
-/// `--build` probe that builds `klarch`, or a mutant that does not compile reads as caught.
+/// Panics if it does not build.
 pub fn klarch() -> &'static Path {
     static BUILT: OnceLock<PathBuf> = OnceLock::new();
     BUILT.get_or_init(|| {
@@ -82,7 +79,8 @@ pub fn built_executable(messages: &str) -> Option<PathBuf> {
     Some(PathBuf::from(&rest[..rest.find('"')?]))
 }
 
-/// Stdout, stderr and the exit code of one run in a directory.
+/// Runs `klarch` in a directory. Returns stdout, stderr and the exit code, which is -1 if a signal
+/// ended the run.
 pub fn run_in(dir: &Path, args: &[&str]) -> (String, String, i32) {
     let out = Command::new(klarch())
         .args(args)
@@ -100,7 +98,9 @@ fn recorded(out: std::process::Output) -> (String, String, i32) {
     (stdout, stderr, code)
 }
 
-/// Stdout, stderr and the exit code of one run in a directory, with environment variables replaced.
+/// The same with environment variables set. For `transcript` it also names a Codex store that does
+/// not exist, unless `env` gives one, so that no test reads the machine's own. `run_in` does
+/// neither.
 pub fn run_with_env(dir: &Path, args: &[&str], env: &[(&str, &Path)]) -> (String, String, i32) {
     let mut command = Command::new(klarch());
     command.args(args).current_dir(dir);
@@ -114,23 +114,18 @@ pub fn run_with_env(dir: &Path, args: &[&str], env: &[(&str, &Path)]) -> (String
     recorded(out)
 }
 
-/// A copy of a mock project, a [`Sandbox`] its caller owns, for a test that needs nothing of its own
-/// in it: each call makes a copy, so no two tests share one.
+/// A copy of a mock project for a test that adds nothing to it.
 pub fn project(name: &str) -> Sandbox {
     Sandbox::new(name, name)
 }
 
-/// A throwaway copy of a mock project, pinned to this binary's version, removed when dropped.
+/// A throwaway copy of a mock project, pinned to this program's version and removed when dropped.
 ///
-/// **The copy is a git repository of its own.** The walk is `git ls-files` from the project
-/// root, so in a copy outside any worktree every command stops with git's message. `git init` and
-/// `git add -A` are what make the copied files live, and anything a test wants staged, a
-/// `.gitignore` above all, is written by `seeded` BEFORE the add.
+/// It is a git repository of its own, because the tools read git's list of files. A test gives the
+/// files that have to be there before `git add` to `seeded`, above all a `.gitignore`.
 ///
-/// **It sits in the temporary directory**, under a random name, so two runs do not meet, and it is
-/// outside every worktree, this repository's included, as long as that directory is. The project is
-/// a directory of the sandbox's own, so a test has a place outside the project that goes with it,
-/// `outside`.
+/// The project is a directory inside a temporary one, so a test can put a file beside it, with
+/// `outside`, that is removed as well.
 pub struct Sandbox {
     scratch: tempfile::TempDir,
     pub dir: PathBuf,
@@ -148,13 +143,12 @@ impl Sandbox {
             sandbox.write(rel, text);
         }
         sandbox.git(&["init", "-q"]);
-        // `add` needs no identity, so none is configured: a fixture that wrote one would be
-        // recording a name in a temporary repository nobody reads.
         sandbox.stage();
         sandbox
     }
 
-    /// A copy that is NOT a git repository, for the tests about a project outside a worktree.
+    /// A copy that is no git repository, for tests of a project outside a work tree. It needs a
+    /// temporary directory that lies in no repository.
     pub fn without_git(tag: &str, from: &str) -> Self {
         let scratch =
             tempfile::TempDir::with_prefix(format!("klarch-{tag}-")).expect("a scratch directory");
@@ -163,12 +157,12 @@ impl Sandbox {
         Sandbox { scratch, dir }
     }
 
-    /// A copy of `core` that still holds records of version 0.12.0, with one of each: a
-    /// rejected design `other-way`, which the decision cites, an empty tripwire home, an issue
-    /// `an-old-issue` in the shape with sections, and the two listings that version generated.
+    /// A copy of `core` that still holds records of version 0.12.0: a rejected design `other-way`,
+    /// which the decision cites, an empty tripwire home, an issue `an-old-issue` in the shape with
+    /// sections, and the two listings that version generated.
     ///
-    /// **For a test about upgrading, and no other.** Every mock is in the current format, so a test
-    /// elsewhere judges what a new project gets.
+    /// Use it for a test about upgrading, and for no other. The mocks are in the current format, so
+    /// the other tests judge what a project gets today.
     pub fn with_old_records(tag: &str) -> Self {
         let sandbox = Self::new(tag, "core");
         let listing = "**Generated — do not edit.** `klarch index`\n\n0 entries\n";
@@ -199,28 +193,21 @@ impl Sandbox {
         sandbox
     }
 
-    /// Stage whatever the copy holds now.
+    /// Stages whatever the copy holds. Call it after a deletion too. The tools read git's list, and
+    /// report a file as unreadable if it is gone and still listed.
     ///
-    /// A test that deletes a fixture file has to call this: the walk reads git's listing, and
-    /// a deleted file the index still holds is listed, read, and reported as unreadable.
-    ///
-    /// **The per-user ignore file is pinned away for this invocation and for no other.** `add`
-    /// honours it, so a developer's global rule would otherwise decide which fixture files are
-    /// tracked. Nothing is written to the copy's configuration: the tool's own pin is what a
-    /// test of that pin has to be able to see.
+    /// The user's own ignore file is set aside for this command alone, since it would decide which
+    /// fixtures are tracked. The copy's configuration does not say so, because a test may ask
+    /// whether the tool itself sets that file aside.
     pub fn stage(&self) {
         self.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
     }
 
-    /// One git command in the copy, not yet run, for a test that judges its exit itself.
+    /// A git command in the copy, for a test that looks at its exit itself.
     ///
-    /// **It carries the sandbox's identity, and no other**: `user.name` and `user.email` on its
-    /// command line, and the environment variables that would override them removed. A command
-    /// that writes a commit asks for an identity, a merge before it starts, and a test that passed
-    /// on a machine with an identity would otherwise fail on a runner with none; git also exports
-    /// `GIT_AUTHOR_NAME` and its kin to a commit hook, so a suite run from one would otherwise
-    /// commit under the hook's identity. The identity is written to no configuration file: a
-    /// command line reaches only the command it is given to.
+    /// It carries an identity, since a commit or a merge fails on a machine without one. The
+    /// variables that git gives to a hook are removed. They would replace the identity or lead to
+    /// the outer repository.
     pub fn git_command(&self, args: &[&str]) -> Command {
         let mut command = Command::new("git");
         command
@@ -262,9 +249,9 @@ impl Sandbox {
         self.scratch.path().join(rel)
     }
 
-    /// Write a file into the copy; a manifest is written pinned to this binary's version, and the
-    /// handbook it declares is published again, since the project map comes from it. So it is for a
-    /// goal, whose title AGENTS.md lists.
+    /// Writes a file into the copy and does not stage it. A manifest is pinned to this program's
+    /// version. After a manifest or a goal the handbook is published again, because AGENTS.md holds
+    /// the project map and the titles of the goals.
     pub fn write(&self, rel: &str, text: &str) {
         let path = self.path(rel);
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("the parent directory");
@@ -284,11 +271,9 @@ impl Sandbox {
     }
 }
 
-/// Copy a mock project with its handbook, and its manifest pinned to this binary's version.
-///
-/// A mock says `checker-version = "fixture"`, which the binary confirms only inside a library it
-/// links, per `design@check@checked-sentinel-values`, and this crate is none, so a copy carries the
-/// version.
+/// Copies a mock project with its handbook, and pins its manifest to this program's version. A mock
+/// says `checker-version = "fixture"`, which the program does not accept in a copy, per
+/// `design@check@checked-sentinel-values`.
 pub fn copy_dir(from: &Path, to: &Path) {
     mocks::copy_tree(from, to);
     let manifest = to.join("knowledge-architect.toml");
@@ -296,9 +281,8 @@ pub fn copy_dir(from: &Path, to: &Path) {
     std::fs::write(&manifest, pinned(&text)).expect("a pinned manifest");
 }
 
-/// A manifest's text with `[project] checker-version` set to this binary's version: the key's
-/// line replaced where `[project]` holds one, and inserted after the `[project]` line where it
-/// does not. A text with no `[project]` table is returned as it is.
+/// Sets `[project] checker-version` to this program's version in the text of a manifest. A text
+/// without a `[project]` table stays as it is.
 pub fn pinned(text: &str) -> String {
     let key = format!("checker-version = \"{}\"", env!("CARGO_PKG_VERSION"));
     let mut out = Vec::new();
@@ -359,9 +343,10 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
     Sandbox::seeded(tag, "core", &borrowed)
 }
 
-/// The manifest of the worklist project: the root `core-mock`, a Component `widget` whose design
-/// home holds one area of two subjects, and a location `notes` carrying a declared file register with groups, a
-/// declared subject register, `topic`, and a declared heading register, `rule`.
+/// The manifest of the worklist project. It has the root `core-mock`, a component `widget` whose
+/// design home holds one area of two subjects, and a location `notes` with three declared
+/// registers: `reading` of files, where the group `loops` holds one of them, `topic` of subjects
+/// and `rule` of headings.
 pub const WORKLIST_MANIFEST: &str =
     "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = [{ path = \"widget\", description = \"Test widget records\" }]\n\n\
@@ -468,7 +453,7 @@ pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
     (sandbox, out)
 }
 
-/// The claim of a refused invocation: exit 2, and the project left as it was.
+/// A refused run exits 2 and leaves the project as it was, ignored files included.
 pub fn refused_with_an_untouched_tree(sandbox: &Sandbox, args: &[&str]) {
     let status = || {
         let out = sandbox

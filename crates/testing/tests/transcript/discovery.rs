@@ -1,7 +1,10 @@
+//! Which sessions `transcript` finds, how it names them, and what an answer says about those it
+//! left out.
 use super::*;
 
-/// A session opens where the `sessionId` changes and at a root that is no compaction; a compaction
-/// and a resumed process stay inside their session.
+/// Inside a file a session begins where the `sessionId` changes, and at a line without a parent
+/// that is no compaction. A compaction and a resumed process stay in their session. See
+/// `design@transcript@transcript-session-split`.
 #[test]
 fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
     let (stdout, stderr, code) = transcript("split", "split-list", &["list"]);
@@ -33,13 +36,11 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
     assert!(rows[0].starts_with("bbbbbbbb#2 "), "{stdout}");
 }
 
-/// The claim: `list --branch` and `search --branch` keep a session that moved into the branch's
-/// feature worktree by `cd`, whose lines carry `gitBranch` `main`, then `HEAD`, as the harness can
-/// write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
-/// whose directory name extends this one's, per
-/// `design@transcript@branch-sessions-by-git-branch-or-worktree`. The worktree need not exist any
-/// more. Failed discovery returns an error before a partial list or search result can reach the
-/// caller.
+/// `--branch` finds a session that moved by `cd` into the feature worktree of the branch, although
+/// its lines name `main` or `HEAD` as the branch. The worktree may be gone. One whose name only
+/// begins alike does not count. While `GIT_INDEX_FILE` is set, our Git library refuses to look for
+/// worktrees. The command then fails and prints no partial answer. See
+/// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
 #[test]
 fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktree() {
     let (sandbox, config) = transcript_case("worktree", "worktree-branch");
@@ -81,8 +82,8 @@ fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktr
     }
 }
 
-/// A cleared session is listed apart, found by its first owner message, and its `/clear` is the
-/// owner's command, per `design@transcript@transcript-session-split`.
+/// A session after `/clear` is listed apart and found by its own first message. The `/clear` is
+/// shown as the owner's command.
 #[test]
 fn transcript_a_cleared_session_is_listed_apart_and_found_by_its_first_owner_message() {
     let (stdout, _, code) = transcript("cleared", "cleared-list", &["list"]);
@@ -111,8 +112,9 @@ fn transcript_a_cleared_session_is_listed_apart_and_found_by_its_first_owner_mes
     assert!(stdout.contains("injected meta"), "{stdout}");
 }
 
-/// A project's sessions are its by the `cwd` of their first line, a worktree under the root
-/// included; a log with no field is placed by no text, so its lines are unlabelled and reported.
+/// A project's sessions are those whose first line ran in it, a worktree below its root included. A
+/// log without any field that tells the author is listed too, and its lines are reported as
+/// unlabelled.
 #[test]
 fn transcript_a_project_s_sessions_are_found_by_their_cwd() {
     let (stdout, _, code) = transcript("places", "places-list", &["list"]);
@@ -141,8 +143,9 @@ fn transcript_a_project_s_sessions_are_found_by_their_cwd() {
     assert!(!stdout.contains("no line carries a field"), "{stdout}");
 }
 
-/// One `sessionId` in two files gives two handles; `list` puts the last active first; `--since` keeps a session
-/// that ends on the date; subagents go to the session whose call dispatched them, or to the last.
+/// Two files with one `sessionId` give two handles. `list` puts the session last in use first, and
+/// `--since` keeps one that ended on that day. An agent goes to the session whose call started it,
+/// or else to the last.
 #[test]
 fn transcript_handles_order_and_placement_hold_across_files() {
     let (stdout, _, code) = transcript("twofiles", "two-list", &["list", "--agent-runs"]);
@@ -211,8 +214,7 @@ fn transcript_handles_order_and_placement_hold_across_files() {
     );
 }
 
-/// From a linked worktree of the project, as every reviewer runs, the project's sessions are those
-/// that ran in the main checkout, at the same path.
+/// A reviewer works in a linked worktree and has to find the sessions of the main checkout.
 #[test]
 fn transcript_a_linked_worktree_reads_the_sessions_of_its_main_checkout() {
     let sandbox = Sandbox::new("transcript-worktree", "core");
@@ -238,9 +240,7 @@ fn transcript_a_linked_worktree_reads_the_sessions_of_its_main_checkout() {
     assert!(!stdout.contains("99999999 "), "another project:\n{stdout}");
 }
 
-/// From a subdirectory, the sessions are those of the project, not of the working directory:
-/// `cli::run` hands `transcript` the project's root, per
-/// `design@transcript@transcript-query-verbs`.
+/// A subdirectory gives the sessions of the whole project.
 #[test]
 fn transcript_from_a_subdirectory_reads_the_sessions_of_the_project() {
     let sandbox = Sandbox::new("transcript-subdirectory", "core");
@@ -264,8 +264,8 @@ fn transcript_from_a_subdirectory_reads_the_sessions_of_the_project() {
     );
 }
 
-/// A file whose first chain line holds no `cwd` is left out of a run over one project, and the
-/// header names it as a gap; a run over every project reads it.
+/// A file whose first chain line has no `cwd` could belong to any project. A run over one project
+/// leaves it out and names it, and a run over all of them reads it.
 #[test]
 fn transcript_a_file_with_no_cwd_is_reported_where_it_is_left_out() {
     let (stdout, _, code) = transcript("gaps", "gaps-nocwd", &["list"]);
@@ -307,8 +307,8 @@ fn transcript_two_session_ids_sharing_a_prefix_give_two_handles() {
     );
 }
 
-/// A file whose `cwd` reaches the project's root through a symbolic link is the project's, since
-/// both sides are canonicalised before they are compared.
+/// A session can record the project's root through a symbolic link, so both paths are made
+/// canonical before they are compared.
 #[test]
 fn transcript_a_cwd_through_a_symlink_is_the_project_s() {
     let sandbox = project("core");
@@ -371,8 +371,8 @@ fn transcript_the_walk_passes_over_what_is_no_transcript() {
     assert!(row.contains("subagents 0"), "{row}");
 }
 
-/// A subagent file whose `sessionId` no session of its parent file carries is attached to that
-/// file's last session, per `design@transcript@transcript-session-split`.
+/// A subagent whose `sessionId` is that of no session in its parent's file goes to the last session
+/// of that file.
 #[test]
 fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
     let id = "f1f1f1f1-0000-0000-0000-000000000040";
@@ -403,9 +403,8 @@ fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
     assert!(stdout.contains("the brief of the stray agent"), "{stdout}");
 }
 
-/// An empty `CLAUDE_CONFIG_DIR` reads as unset, so the transcripts are those under `.claude` of
-/// `HOME`, and an empty `HOME` as unset too, so with both empty no directory is looked for and the
-/// refusal names both.
+/// An empty `CLAUDE_CONFIG_DIR` or `HOME` counts as unset. If both are empty, the refusal names
+/// both.
 #[test]
 fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
     let id = "b8b8b8b8-0000-0000-0000-000000000043";
@@ -438,8 +437,8 @@ fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
     );
 }
 
-/// Only the fork with a matching parent edge joins two handles. A repeated id cannot put inherited
-/// words in the continuation.
+/// `list` links the two parts of a fork only if the file declares a fork and the first new line
+/// continues the last copied one. The ids alone would also link the older session `earlier root`.
 #[test]
 fn fork_continuation() {
     let meta = r#"{"type":"derived-from","v":1,"sessionId":"bbbbbbbb","sessions":[{"type":"claude_code_session","via":"fork","id":"aaaaaaaa"}]}"#;
@@ -487,9 +486,8 @@ fn fork_continuation() {
     }
 }
 
-/// The claim: `list` prints at most `--limit` sessions, the most recently active first, and says
-/// how many the filters kept; `all` prints every one and says nothing; `--before` leaves out a
-/// session active on or after the date; a limit of zero is refused.
+/// `list` prints the sessions last in use, at most `--limit` of them, and says how many there are.
+/// `--limit all` prints every one. `--before` leaves out a session active on that day or later.
 #[test]
 fn a_list_shows_the_most_recent_and_says_how_many_there_are() {
     let rows = |out: &str| -> Vec<String> {
@@ -526,9 +524,8 @@ fn a_list_shows_the_most_recent_and_says_how_many_there_are() {
     assert_eq!(code, 2, "{stderr}");
 }
 
-/// The claim: `list` leaves out a session without a message from the owner and counts it, and
-/// `--agent-runs` prints it. One whose line no field places stays, since the owner may have typed
-/// it.
+/// `list` leaves out and counts the sessions without a message from the owner, and `--agent-runs`
+/// prints them. A session with a line of unknown author stays, since the owner may have typed it.
 #[test]
 fn a_list_leaves_out_what_the_owner_took_no_part_in() {
     let line = |id: &str, extra: &str| {

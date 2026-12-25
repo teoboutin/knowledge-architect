@@ -1,11 +1,6 @@
-//! `klarch history reword` and `klarch history backups`, run as a caller runs them, in git
-//! repositories built by each test with git, in a directory of their own, never in this checkout,
-//! per `design@history@report-before-apply` and `design@history@old-head-kept`.
-//!
-//! A file of its own beside `path@testing@tests/history.rs`, which holds `list-large-paths` and the
-//! dispatch, per `issue@testing@binary-rs-is-past-one-read`: the rewrites need a repository whose
-//! own configuration isolates every commit from the machine's, which that file's repository does
-//! not set.
+//! `klarch history reword` and `klarch history backups`, run as a caller runs them. Each test
+//! builds a repository of its own. What the commands promise is in
+//! `design@history@report-before-apply` and `design@history@old-head-kept`.
 
 mod support;
 
@@ -13,9 +8,9 @@ use std::path::PathBuf;
 use std::process::Command;
 use support::run_in;
 
-/// A git repository with no manifest, in a scratch directory removed when dropped, whose own
-/// configuration sets the identity, signing off, a hooks directory that holds no hook and no line
-/// ending conversion, so the machine's configuration reaches no commit, per
+/// A git repository with no manifest, removed when dropped. Its own configuration sets the
+/// identity, no signing, a hooks directory without a hook and no conversion of line endings, so
+/// that the settings of the machine change no commit. On Windows nothing else keeps them out, per
 /// `design@knowledge-architect@tests-apart-from-the-callers-git`.
 struct Repo {
     _scratch: tempfile::TempDir,
@@ -42,8 +37,9 @@ impl Repo {
         repo
     }
 
-    /// One git command in the repository, which must succeed, with none of the variables that
-    /// would point git elsewhere, and fixed dates; its stdout.
+    /// Runs git in the repository and returns its stdout. Panics if git fails. The variables that
+    /// would point it elsewhere are removed. The dates are fixed in the past, so a rewrite that
+    /// puts in the current time shows.
     fn git(&self, args: &[&str]) -> String {
         let out = Command::new("git")
             .args(args)
@@ -95,7 +91,7 @@ impl Repo {
         .to_string()
     }
 
-    /// The message of `commit`, every byte of its object after the blank line ending its headers.
+    /// The message of `commit`, byte for byte as its object holds it.
     fn message(&self, commit: &str) -> Vec<u8> {
         let out = Command::new("git")
             .args(["cat-file", "commit", commit])
@@ -110,8 +106,8 @@ impl Repo {
         raw[at + 2..].to_vec()
     }
 
-    /// Every ref with its object, and the object store's counts: equal before and after a run that
-    /// moved no ref and wrote no object.
+    /// Every ref with its object, and the counts of the object store. They are the same before and
+    /// after a run that moved no ref and wrote no object.
     fn state(&self) -> String {
         let refs = self.git(&["for-each-ref", "--format=%(objectname) %(refname)"]);
         let counts = self.git(&["count-objects", "-v"]);
@@ -133,8 +129,8 @@ impl Repo {
         run_in(&self.dir, args)
     }
 
-    /// The git hook `name`, a shell script holding `body`, in a hooks directory of its own that
-    /// the repository's configuration then names.
+    /// Installs the git hook `name`, a shell script holding `body`, and points `core.hooksPath` at
+    /// it.
     #[cfg(unix)]
     fn hook(&self, name: &str, body: &str) {
         use std::os::unix::fs::PermissionsExt;
@@ -170,15 +166,9 @@ fn line<'a>(out: &'a str, prefix: &str) -> &'a str {
         .unwrap_or_else(|| panic!("no line `{prefix}` in:\n{out}"))
 }
 
-/// The claim (C6): `reword` without `--apply` writes nothing, no ref moved and no object written,
-/// and exits 0 where `--apply` would succeed and 1 where it would refuse; the plan counts as
-/// rewritten the commits from the first one named, and names no note on a commit before it.
-/// Mutations checked, in `reword` of `path@history@src/reword.rs`: `let _ = git::reword(top,
-/// &old.iter().map(|(i, _)| i.clone()).collect::<Vec<_>>(), &plan.messages);` put before
-/// `if !args.apply {`, which writes the new commits in the plan run; and the refusal's
-/// `return Ok(ExitCode::from(1));` made `return Ok(ExitCode::SUCCESS);`; and in `plan` (R6 of the
-/// adversarial review of `reword`), `first = first.min(at);` made `first = 0;`, which counts every
-/// commit of the range; each caught.
+/// Without `--apply` nothing is written, not even an object, and the exit code says whether
+/// `--apply` would succeed. The plan counts as rewritten only the commits from the first one named,
+/// and mentions no note on a commit before it.
 #[test]
 fn a_plan_run_writes_nothing_and_says_whether_apply_would_succeed() {
     let (repo, [one, two, _]) = three_commits("reword-plan");
@@ -234,18 +224,9 @@ fn a_plan_run_writes_nothing_and_says_whether_apply_would_succeed() {
     assert!(!out.contains(&format!("note: {one}")), "{out}");
 }
 
-/// The claim (C7): `reword --apply` replaces the messages it names, byte for byte, and nothing
-/// else: every rewritten commit keeps its tree, author, committer and dates, every commit it did
-/// not name keeps its message, the tree at HEAD is unchanged, the backup ref holds the old head,
-/// the branch moved, and the output names the backup ref and the undo, which moves the branch back;
-/// the plan names a signature it drops and a note left on an old commit. Mutations checked: in
-/// `CommitObject::rewritten` of `path@git@src/objects.rs`, `raw.extend_from_slice(bytes);` made
-/// `raw.extend_from_slice(if name == b"committer" { b"committer x <x@x> 1 +0000\n" } else { bytes });`,
-/// a fresh committer on each rewritten commit, which the run's verification refuses; in `plan` of
-/// `path@history@src/reword.rs`, `messages.insert(commits[at].0.clone(), message.clone());` made
-/// `messages.insert(commits[(at + 1).min(commits.len() - 1)].0.clone(), message.clone());`, which
-/// rewords the commit after the one named; and in `plan_lines`, `if let Some(refs) = notes.get(id) {`
-/// made `if let Some(refs) = None::<&Vec<String>> {`; each caught.
+/// `reword --apply` replaces the named messages byte for byte and nothing else. Trees, authors,
+/// committers, dates and the other messages stay. The output names the backup ref and an undo that
+/// works. The plan names a signature that it drops and a note that stays on an old commit.
 #[test]
 fn apply_replaces_the_named_messages_and_nothing_else() {
     let repo = Repo::new("reword-apply");
@@ -334,30 +315,11 @@ fn apply_replaces_the_named_messages_and_nothing_else() {
     assert_eq!(repo.id("HEAD"), three, "the undo moved the branch back");
 }
 
-/// The claim (C8, P4 of the milestone): `reword --apply` with staged and unstaged changes and an
-/// untracked file leaves the index, the working tree and `git status --porcelain=v2`, read with
-/// `--no-optional-locks`, byte-identical. The status is read with `--no-optional-locks` since a
-/// plain `git status` rewrites `.git/index` when its cached stat data is stale, which would change
-/// the index this test compares. Measured with git 2.53.0, the Debian package: after a `touch` of a
-/// tracked file, the index's bytes and its modification time are unchanged by
-/// `git --no-optional-locks status --porcelain`, and both change with `git status --porcelain`. The
-/// script, run in a new empty directory:
+/// `reword --apply` works beside uncommitted changes, and leaves the index, the files and the
+/// status byte for byte as they were.
 ///
-/// ```sh
-/// export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
-/// export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
-/// git init -q -b main st; cd st; git config commit.gpgsign false
-/// echo a >a; git add a; git commit -qm a; sleep 1.1; touch a
-/// sha1sum .git/index; stat -c %y .git/index
-/// git --no-optional-locks status --porcelain; sha1sum .git/index; stat -c %y .git/index   # same
-/// git status --porcelain; sha1sum .git/index; stat -c %y .git/index                       # changed
-/// ```
-///
-/// Mutations checked, in `apply` of
-/// `path@history@src/reword.rs`, put after `Moved::Done { backup } => {`:
-/// `let _ = git::git(top).args(["reset", "-q"]).output();`, a reset of the index to HEAD; and,
-/// separately, `let _ = git::git(top).args(["checkout", "-q", "--force", "main"]).output();`; each
-/// caught.
+/// Read the status here with `--no-optional-locks`. A plain `git status` can write the index that
+/// this test compares, per `grounding@version-control@stale-index-entries`.
 #[test]
 fn apply_with_a_dirty_tree_leaves_the_index_the_tree_and_the_status_as_they_were() {
     let (repo, [one, ..]) = three_commits("reword-dirty");
@@ -395,13 +357,9 @@ fn apply_with_a_dirty_tree_leaves_the_index_the_tree_and_the_status_as_they_were
     );
 }
 
-/// The claim (C12, P5 of the milestone): the plan prints the base, and, where it is a
-/// remote-tracking ref, when that ref last moved, the newest entry of its reflog, or that its
-/// reflog holds no entry. Mutations checked: in `ref_last_moved` of `path@git@src/refs.rs`,
-/// `"1",` made `"2",`, which reads the older entry of two; and in `base_line` of
-/// `path@history@src/range.rs`, `Some((name, moved.map(crate::utc::seconds)))` made
-/// `moved.map(|m| (name, Some(crate::utc::seconds(m))))`, which omits the line where the reflog
-/// holds no entry; each caught.
+/// The plan prints the base. For a remote-tracking ref it adds when the ref last moved, since an
+/// old one puts commits into the range that have landed. The time is that of the newest entry in
+/// the reflog, so the reflog here has two. Without an entry the plan says so.
 #[test]
 fn the_plan_prints_when_a_remote_tracking_base_last_moved() {
     let (repo, [one, ..]) = three_commits("reword-base");
@@ -455,16 +413,10 @@ fn the_plan_prints_when_a_remote_tracking_base_last_moved() {
     assert_eq!(line(&out, "base: "), "base");
 }
 
-/// The claim (C15): a range holding a merge commit is refused, exit 1 in the plan run, naming the
-/// merge by its two parents, and `--apply` then writes nothing; the refusal holds where
-/// `git replace --graft` makes the merge look single-parent, and where a `.git/info/grafts` line
-/// does; a detached HEAD is refused the same way. Mutations checked: in `read_commit_object` of
-/// `path@git@src/objects.rs`, `"--no-replace-objects",` removed, which the replace case sees as no
-/// merge; in `commits` of `path@history@src/reword.rs`, each object rewritten with the parents
-/// `commits_with_parents` lists, `.map(|(id, listed)|` and
-/// `Ok((id, object.rewritten(&object.tree(), &listed, object.message())))`, which the grafts case
-/// sees as no merge; and in `plan`, the arm `(None, None) => refusals.push(` made
-/// `(None, None) => {}` with its message removed; each caught.
+/// A merge in the range and a detached HEAD are refused, in the plan and with `--apply`, and
+/// nothing is written. With a replace ref or a line in .git/info/grafts, git lists the merge with a
+/// single parent. Rewriting it from that list would lose the other one, so the stored commit has to
+/// decide.
 #[test]
 fn a_merge_in_the_range_and_a_detached_head_are_refused() {
     let repo = Repo::new("reword-merge");
@@ -545,8 +497,8 @@ fn a_merge_in_the_range_and_a_detached_head_are_refused() {
     }
 }
 
-/// Run `reword` on `commit` with the message `bytes`, plan then `--apply`, and assert each is
-/// refused, exit 1, naming the commit and `expected`, with nothing written.
+/// Runs `reword` on `commit` with the message `bytes`, first the plan and then `--apply`. Each has
+/// to exit 1, name the commit, say `expected` and write nothing.
 fn refused_message(repo: &Repo, commit: &str, bytes: &[u8], expected: &str) {
     let file = repo.message_file("refused.msg", bytes);
     let before = repo.state();
@@ -571,25 +523,17 @@ fn refused_message(repo: &Repo, commit: &str, bytes: &[u8], expected: &str) {
     }
 }
 
-/// The claim (C18): a message holding a NUL byte is refused, exit 1 in the plan run, naming the
-/// commit, and `--apply` then writes nothing, by `git`'s `check_message`, before `hash-object`
-/// runs. Mutation checked, in `check_message` of `path@git@src/rewrite.rs`:
-/// `match message.iter().position(|b| *b == 0) {` made `match None::<usize> {`; caught.
+/// Git refuses to write a commit whose message holds a NUL byte. The plan has to say so before, and
+/// nothing is written.
 #[test]
 fn a_message_holding_a_nul_byte_is_refused() {
     let (repo, [one, ..]) = three_commits("reword-nul");
     refused_message(&repo, &one, b"one\0reworded\n", "NUL byte");
 }
 
-/// The claim (C19): a new message equal to the commit's own, an empty one, zero bytes or only
-/// whitespace, and a target whose `encoding` header is not UTF-8 are each refused, exit 1 in the
-/// plan run, naming the commit, and `--apply` then writes nothing; a target whose header says
-/// UTF-8 in another case, or under the name `utf8`, is reworded. Mutations checked, in `plan` of
-/// `path@history@src/reword.rs`: `} else if message.iter().all(u8::is_ascii_whitespace) {` made
-/// `} else if false {`; `} else if message == object.message() {` made `} else if false {`; and in
-/// `path@history@src/encoding.rs`, `match object.header("encoding") {` made
-/// `match None::<Vec<u8>> {`; and (R5 of the adversarial review of `reword`) `const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];` made
-/// `const UTF8_NAMES: [&str; 2] = ["utf-8", "utf-8"];`; each caught.
+/// The plan already refuses a message equal to the current one, an empty one, which includes white
+/// space alone, and a commit whose `encoding` header is not UTF-8. `UTF-8` in any case and `utf8`
+/// both count as UTF-8.
 #[test]
 fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
     let (repo, [one, ..]) = three_commits("reword-messages");
@@ -631,12 +575,9 @@ fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
     }
 }
 
-/// The claim, `design@history@messages-in-another-encoding`: a new message whose
-/// bytes are not valid UTF-8 is refused, exit 1 in the plan run, naming the commit and the byte,
-/// and `--apply` then writes nothing; the same text in UTF-8 is written byte for byte, and so is a
-/// noncharacter, which git's own check refuses and UTF-8 admits. Mutation checked, in
-/// `file_refusal` of `path@history@src/encoding.rs`: `std::str::from_utf8(message).err().map(` made
-/// `std::str::from_utf8(message).err().filter(|_| false).map(`; caught.
+/// A message that is not valid UTF-8 is refused with the place of the first bad byte, per
+/// `design@history@messages-in-another-encoding`. U+FFFE is valid UTF-8 and has to be written,
+/// although git's own check refuses it.
 #[test]
 fn a_message_that_is_not_utf_8_is_refused() {
     let (repo, [.., three]) = three_commits("reword-not-utf8");
@@ -660,13 +601,13 @@ fn a_message_that_is_not_utf_8_is_refused() {
     }
 }
 
-/// The backup refs of the fixture of `backups`, a stamp of 2000 old and one of 2999 young whatever
-/// the clock says.
+/// The backup refs of `with_backups`. Their dates are far from the present, so one is old and the
+/// other young whatever the clock says.
 const OLD: &str = "refs/klarch-history/reword/gone/20000101T000000Z";
 const YOUNG: &str = "refs/klarch-history/reword/gone/29991231T000000Z";
 
-/// A repository holding two backup refs of a branch since deleted, whose commit nothing else holds,
-/// as after a rebase merge.
+/// A repository with two backup refs of a deleted branch. Nothing else holds their commit, as after
+/// a rebase merge.
 fn with_backups(tag: &str) -> Repo {
     let (repo, _) = three_commits(tag);
     repo.git(&["checkout", "-q", "-b", "gone"]);
@@ -690,10 +631,8 @@ fn backup_refs(repo: &Repo) -> Vec<String> {
     .collect()
 }
 
-/// The undo and the clean-up commands `reword --apply` prints, run by `sh` as printed, handle a branch
-/// whose name holds `;` and `$(` and run nothing else. Mutation checked, in `undo` of
-/// `path@history@src/backup.rs`, `quoted(branch),` made `branch.to_string(),`, the line of the
-/// port before the repair; caught.
+/// Someone pastes the printed undo and clean-up commands into a shell. With `;` and `$(` in the
+/// name of the branch they still have to act on that branch and run nothing else.
 #[cfg(unix)]
 #[test]
 fn the_printed_commands_run_as_printed_whatever_the_branch_s_name() {
@@ -771,9 +710,7 @@ fn backups_leave_by_age_or_by_name() {
     assert_eq!(backup_refs(&repo), [""; 0]);
 }
 
-/// The claim (C13, its last part): no other command drops a backup ref: a second `reword --apply`
-/// keeps the first's backup ref beside its own. Regression guard: `delete_ref` is called by
-/// `path@history@src/backups.rs` alone.
+/// A second rewrite keeps the backup of the first beside its own.
 #[test]
 fn a_rewrite_drops_no_backup_ref() {
     let (repo, [one, two, _]) = three_commits("reword-keeps-backups");
@@ -812,14 +749,9 @@ fn a_rewrite_drops_no_backup_ref() {
     assert!(drop.split(' ').all(|word| word != left[0]), "{drop}");
 }
 
-/// The claim (the rows "the first drop failed" and "a drop failed after another ref was dropped"
-/// of the milestone's table "Outcome to exit code", B5 and B6 of the adversarial review of
-/// `backups`): where git refuses the first drop, the run exits 2, nothing dropped; where it refuses
-/// a later one, the run exits 1, naming the ref, the earlier drop made. git's refusal is a
-/// `reference-transaction` hook that aborts the delete of one ref. Mutations checked, in `backups`
-/// of `path@history@src/backups.rs`: `Err(e) if dropped == 0 => {` made `Err(e) if false => {`;
-/// and the `return Ok(ExitCode::from(1));` after `not dropped` made
-/// `return Ok(ExitCode::SUCCESS);`; each caught.
+/// Exit 2 says that nothing was dropped, so it is right only if git refuses the first drop. After
+/// another drop the exit code is 1 and the output names the ref that stayed. A
+/// `reference-transaction` hook makes git refuse one ref.
 #[cfg(unix)]
 #[test]
 fn a_failed_drop_exits_2_where_it_is_the_first_and_1_after_another() {
@@ -852,17 +784,9 @@ fn a_failed_drop_exits_2_where_it_is_the_first_and_1_after_another() {
     assert_eq!(backup_refs(&repo), [YOUNG]);
 }
 
-/// The claim (C15, R1 of the adversarial review of `reword`): a HEAD that is a symbolic ref to a
-/// tag, or to a remote-tracking ref, is on no branch, and every rewrite refuses it as it refuses a
-/// detached HEAD, exit 1 in the plan run, naming the ref, the plan's `range:` line naming it too,
-/// and `--apply` then moves no ref.
-/// Mutations checked: in `current_branch` of `path@git@src/refs.rs`,
-/// `Ok(target.starts_with("refs/heads/").then_some(target))` made `Ok(Some(target))`, which moves
-/// the tag; and in `plan` of `path@history@src/reword.rs`, the arm `(None, Some(target)) =>
-/// refusals.push(format!(` made `(None, Some(_)) => {}` with its message removed, which plans the
-/// run as if HEAD were on a branch; and (finding 2 of the adversarial review of the repairs of
-/// step 5), in `reword` of the same file, `.or(head_ref.as_deref())` made `.or(None)`, which
-/// prints the plan's `range:` line as on a detached HEAD; each caught.
+/// A HEAD that points to a tag or to a remote-tracking ref is on no branch. Rewriting there would
+/// move that ref, so it is refused like a detached HEAD. The `range:` line of the plan names the
+/// ref too.
 #[test]
 fn a_head_on_a_tag_or_a_remote_tracking_ref_is_refused() {
     for (tag, target) in [
@@ -906,16 +830,9 @@ fn a_head_on_a_tag_or_a_remote_tracking_ref_is_refused() {
     }
 }
 
-/// The claim (the row "the compare-and-swap lost" of the milestone's table "Outcome to exit code",
-/// R2 and R3 of the adversarial review of `reword`): where the branch moves between the creation
-/// of the backup ref and the move, `reword --apply` exits 1, the branch as the other writer left
-/// it, the backup ref left at the old head and named. The other writer is a
-/// `reference-transaction` hook that moves `main` once a ref under `refs/klarch-history/` is
-/// committed. Mutations checked: in `keep_and_move` of `path@history@src/backup.rs`, the arm
-/// `Err(e) => Moved::NotMoved {` made to force the move, `Err(_) => { let _ =
-/// git::git(top).args(["update-ref", branch, new.as_str()]).output(); Moved::Done { backup } }`;
-/// and in `apply` of `path@history@src/reword.rs`, the `Ok(ExitCode::from(1))` of the arm
-/// `Moved::NotMoved` made `Ok(ExitCode::SUCCESS)`; each caught.
+/// Someone else moves the branch after the backup ref is made and before the rewrite moves it.
+/// Their move stays. `reword --apply` exits 1 and names the backup, which holds the old head. The
+/// other writer here is a hook that runs once the backup ref is committed.
 #[cfg(unix)]
 #[test]
 fn a_lost_compare_and_swap_leaves_the_backup_ref_and_exits_1() {
@@ -953,10 +870,8 @@ fn a_lost_compare_and_swap_leaves_the_backup_ref_and_exits_1() {
     assert_eq!(repo.id(backup), three, "the backup ref holds the old head");
 }
 
-/// The claim (R4 of the adversarial review of `reword`): a commit named twice, under two
-/// revisions, is refused, exit 2, nothing written. Mutation checked, in `reword` of
-/// `path@history@src/reword.rs`: `if named.iter().any(|(n, _)| *n == id) {` made `if false {`;
-/// caught.
+/// Two messages for one commit, named by two revisions, are refused with exit 2 and nothing is
+/// written.
 #[test]
 fn a_commit_named_twice_is_refused() {
     let (repo, [one, ..]) = three_commits("reword-twice");
@@ -986,10 +901,8 @@ fn a_commit_named_twice_is_refused() {
     assert_eq!(repo.state(), before, "written");
 }
 
-/// The claim (G8 of slice 1's inventory of the triocfd tool, kept as R19): a range with no commit,
-/// the base at HEAD, is refused, exit 1 in the plan run and with `--apply`, nothing written,
-/// naming the empty range and the named commit outside it. Mutation checked, in `reword_refusals`
-/// of `path@git@src/rewrite.rs`, `if commits.is_empty() {` made `if false {`; caught.
+/// With the base at HEAD the range is empty. The refusal says so, and names the commit that is
+/// outside it.
 #[test]
 fn an_empty_range_is_refused() {
     let (repo, [.., three]) = three_commits("reword-empty-range");
@@ -1019,11 +932,8 @@ fn an_empty_range_is_refused() {
     }
 }
 
-/// The claim (R7 of the adversarial review of `reword`): a commit whose stored parent is not the
-/// commit before it in the range, as a grafts line makes the range read, is refused, exit 1 in the
-/// plan run. Mutation checked, in `reword_refusals` of `path@git@src/rewrite.rs`, which the plan
-/// calls: `if !matches!(&parents[..], [one] if one == previous) {` made
-/// `if !matches!(&parents[..], [_]) {`; caught.
+/// With a line in .git/info/grafts, git can list a range whose commits do not follow each other.
+/// The stored parent decides, and the plan refuses.
 #[test]
 fn a_parent_that_is_not_the_commit_before_it_is_refused() {
     let (repo, [one, _, three]) = three_commits("reword-grafted");

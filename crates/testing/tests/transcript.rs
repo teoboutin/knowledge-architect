@@ -1,8 +1,5 @@
-//! `klarch transcript`, run as a caller runs it, over fixtures of Claude Code's transcripts, per
+//! `klarch transcript`, run as a caller runs it, over stored sessions written for these tests, per
 //! `design@transcript@transcript-command-reads-any-project`.
-//!
-//! Each test runs in a copy of a mock project under `path@testing@tests/projects/`, as the tests of
-//! `path@testing@tests/binary.rs` do, with the transcripts written outside it.
 
 #[path = "transcript/bounds.rs"]
 mod bounds;
@@ -26,13 +23,10 @@ fn in_transcripts(rel: &str) -> String {
     rel.replace('/', std::path::MAIN_SEPARATOR_STR)
 }
 
-// ---- `transcript` ------------------------------------------------------------------------------
-//
-// The fixtures under `path@testing@tests/transcripts/` are Claude Code transcript directories, one per
-// case, whose `cwd` fields hold `{{root}}`. Each run writes its case into a directory of its own,
-// with `{{root}}` replaced by the root of its copy of the mock `core`, and runs the binary in that
-// copy with `CLAUDE_CONFIG_DIR` pointed at the directory, so no test reads the machine's own
-// transcripts. The mock gains no file: `transcript` reads nothing of the project but its root.
+// The cases under `path@testing@tests/transcripts/` are laid out as Claude Code stores its
+// sessions, with `{{root}}` in the `cwd` fields. A run gets a copy of the mock `core`, whose root
+// replaces `{{root}}`, and the case as its `CLAUDE_CONFIG_DIR`. `run_with_env` also hides the Codex
+// sessions of the machine, which a test that starts the program itself would read.
 
 #[path = "transcript/classification.rs"]
 mod classification;
@@ -43,13 +37,13 @@ mod discovery;
 #[path = "transcript/output.rs"]
 mod output;
 
-/// The session of the case `gaps` that holds the cut texts, named by a prefix of its `sessionId`:
-/// its handle is one the case's other session carries too.
+/// The session of the case `gaps` that holds the cut texts, by its whole `sessionId`. Another
+/// session of the case has the same first eight characters.
 const GAPS_SESSION: &str = "9a9a9a9a-0000-0000-0000-000000000020";
 
-/// A copy of the mock `core` for the test `tag`, with a transcript directory outside it holding each
-/// `(path, text)` of `files`, `{{root}}` replaced by the copy's root; the copy, and the directory to
-/// hand as `CLAUDE_CONFIG_DIR`, which goes with it.
+/// A copy of the mock `core` with `files` written beside it, each a path and a text in which
+/// `{{root}}` becomes the root of the copy. Returns the copy and the directory for
+/// `CLAUDE_CONFIG_DIR`, which is removed with it.
 fn transcript_config(tag: &str, files: &[(&str, &str)]) -> (Sandbox, PathBuf) {
     let sandbox = Sandbox::new(&format!("transcript-{tag}"), "core");
     let root = harness_root(&sandbox);
@@ -62,7 +56,7 @@ fn transcript_config(tag: &str, files: &[(&str, &str)]) -> (Sandbox, PathBuf) {
     (sandbox, config)
 }
 
-/// One chain line of a session the owner opens with `text`, in the copy whose root replaces
+/// A line that opens a session with `text` typed by the owner. `transcript_config` replaces its
 /// `{{root}}`.
 fn transcript_line(uuid: &str, session_id: &str, text: &str) -> String {
     format!(

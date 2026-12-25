@@ -1,6 +1,9 @@
+//! The exit codes of `transcript`, and what it prints around the lines: the header, the marks on
+//! texts that the harness cut, excerpts and `--json`.
 use super::*;
 
-/// The exit codes: a negative answer is 1, an input that cannot be used is 2.
+/// A negative answer exits 1, and an input that cannot be used exits 2, per
+/// `design@cli@exit-code-ladder`.
 #[test]
 fn transcript_exit_codes_follow_the_ladder() {
     let code = |case: &str, tag: &str, args: &[&str]| transcript(case, tag, args).2;
@@ -45,10 +48,9 @@ fn transcript_exit_codes_follow_the_ladder() {
     assert_eq!(code, 2, "{stderr}");
 }
 
-/// A `--since` date that is no day of the calendar and a pattern that does not parse are refused
-/// while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`: exit 2
-/// with clap's refusal of the value, before the transcript directory is looked for, which would
-/// refuse with its own reason.
+/// Clap refuses these values, per
+/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. The transcript directory
+/// here does not exist, and would give another message if it were looked for first.
 #[test]
 fn transcript_refuses_a_date_or_a_pattern_while_parsing() {
     let sandbox = project("core");
@@ -71,8 +73,8 @@ fn transcript_refuses_a_date_or_a_pattern_while_parsing() {
     }
 }
 
-/// What the second adversarial review found untested: the shapes counted, the rows it mutated, the
-/// cuts and excerpts, the header's gap and scope, `search`'s scopes and `--json`.
+/// Shapes that the reader cannot place, long texts, the header, the scopes of `search` and
+/// `--json`, each once over the small fixtures.
 #[test]
 fn transcript_shapes_rows_and_output_forms_hold() {
     let (stdout, _, code) = transcript("extras", "adv-show", &["show", "12345678", "--tools"]);
@@ -149,7 +151,7 @@ fn transcript_shapes_rows_and_output_forms_hold() {
     );
     assert!(stdout.starts_with("# files of the session:"), "{stdout}");
 
-    // A project's file is the one whose first chain line ran in its root.
+    // A file belongs to the project if its first chain line ran there.
     let (stdout, _, _) = transcript("places", "adv-mixed", &["list"]);
     assert!(!stdout.contains("77777777 "), "{stdout}");
 
@@ -209,8 +211,8 @@ fn transcript_the_list_previews_the_words_inside_a_pasted_content_tag() {
     assert!(!row.contains("pasted_content"), "{row}");
 }
 
-/// The request to report a gap names what it covers, and a log with no field, whose lines no row
-/// places, asks for it.
+/// The request to report a gap says what it covers. It is also made for a log whose lines have no
+/// field that tells the author.
 #[test]
 fn transcript_the_gap_request_names_what_it_covers() {
     let (stdout, _, _) = transcript("labels", "gap-words", &["show", "eeeeeeee"]);
@@ -270,8 +272,8 @@ fn transcript_a_text_the_harness_cut_is_marked_where_it_is_printed() {
     assert!(stdout.contains(r#""header":"possible-cut"}"#), "{stdout}");
 }
 
-/// The claim: `list` and `search` count the cuts in one line, so the rows stay near the top, and
-/// `--json` still names each.
+/// `list` and `search` give the number of cuts in one line, so that the rows stay near the top.
+/// `--json` names each cut.
 #[test]
 fn a_survey_counts_the_cuts_and_names_none() {
     for (tag, args) in [
@@ -291,7 +293,7 @@ fn a_survey_counts_the_cuts_and_names_none() {
     }
 }
 
-/// A filter removes cut notices even when the input still had to be surveyed.
+/// A session that the filter leaves out was read all the same, and its cuts are not mentioned.
 #[test]
 fn filtered_cuts() {
     for (tag, args) in [
@@ -316,8 +318,7 @@ fn filtered_cuts() {
     }
 }
 
-/// A matching line prints from the start of the text's line where the match starts, never from an
-/// earlier line break, in either form.
+/// A hit prints from the start of the line where the match begins, in text and in `--json`.
 #[test]
 fn transcript_search_prints_the_line_a_match_starts_on() {
     let (stdout, _, code) = transcript("labels", "bounds-text", &["search", "(?m)^body line 3$"]);
@@ -337,8 +338,8 @@ fn transcript_search_prints_the_line_a_match_starts_on() {
     assert!(stdout.contains("\"text\":\"body line 3\""), "{stdout}");
 }
 
-/// The claim: `transcript`, whose crate holds a copy of the writer, ends the same way, per
-/// `design@cli@exit-code-ladder`.
+/// `transcript` has a copy of its own of the function that writes to stdout. With nobody reading,
+/// it ends with exit 2 and says nothing, per `design@knowledge-architect@output-nobody-reads`.
 #[test]
 fn a_closed_stdout_ends_transcript_with_exit_2() {
     let (project, config) = transcript_case("kinds", "closed-stdout");

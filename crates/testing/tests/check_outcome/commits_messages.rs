@@ -1,7 +1,7 @@
-//! `commits` over a message: the references and the lints of a commit's message, each judged
-//! against the commit's own tree and its first parent's, read on the findings the run returns and
-//! on each commit's verdict. What the binary prints of a range, its count line, its verdict line
-//! and its exit codes, stays tested in `path@testing@tests/binary.rs`.
+//! `commits` over messages. The references of a message, and the advice on how to write one, are
+//! judged against the tree of its commit and that of the first parent, per
+//! `design@check@message-references-resolve-in-either-tree`. What the binary prints of a range is
+//! tested in `path@testing@tests/binary.rs`.
 
 use std::process::Command;
 
@@ -22,8 +22,7 @@ fn commits_since(history: &History, base: &str) -> CommitsOutcome {
         .unwrap_or_else(|e| panic!("commits runs: {e}"))
 }
 
-/// The full object name of the commit `short` names in `history`'s repository, as a finding's
-/// source holds it.
+/// The full object name of the commit `short`, as a finding's source holds it.
 fn commit_id(history: &History, short: &str) -> CommitId {
     let out = Command::new("git")
         .args(["rev-parse", "--verify", &format!("{short}^{{commit}}")])
@@ -83,7 +82,7 @@ fn unanchored(span: &str) -> ReferencesFinding {
     }
 }
 
-/// An id written outside its reference form, `how`, naming the entities of `forms`.
+/// An id written outside its reference form. `forms` are the references it can stand for.
 fn outside_form(id: &str, how: IdForm, forms: &[&str]) -> ReferencesFinding {
     ReferencesFinding::IdOutsideForm {
         id: id.to_string(),
@@ -109,9 +108,8 @@ fn verdicts(outcome: &CommitsOutcome) -> Vec<(&str, &CommitVerdict)> {
         .collect()
 }
 
-/// The one finding of `outcome` of the family `commits`, which must be an ignore refusal of the
-/// message of the commit `short` whose reason is git's refusal beyond a symbolic link; its repair,
-/// as the run renders it.
+/// The repair of the one finding of the family `commits`, as the run renders it. The finding must
+/// be Git's refusal to look beyond a symbolic link for the message of the commit `short`.
 fn the_ignore_refusal(history: &History, outcome: &CommitsOutcome, short: &str) -> String {
     let own: Vec<&Finding> = outcome
         .findings
@@ -141,9 +139,8 @@ fn the_ignore_refusal(history: &History, outcome: &CommitsOutcome, short: &str) 
     finding.texts(&outcome.context).1
 }
 
-/// The claim: a message naming nothing that exists fails its commit, its verdict naming the one
-/// finding of its message, and the finding names the commit and the line inside the message: the
-/// body sits on line three.
+/// The finding names the commit and the line of the message. The body of these messages sits on
+/// line three.
 #[test]
 fn a_message_naming_nothing_that_exists_fails_and_names_the_commit_and_the_line() {
     let history = History::new("commit-dangling");
@@ -172,8 +169,7 @@ fn a_message_naming_nothing_that_exists_fails_and_names_the_commit_and_the_line(
     );
 }
 
-/// The claim: a message naming the entry its commit deletes resolves against the parent tree,
-/// which still defines it, so the commit passes.
+/// A message can cite the issue that its commit deletes, since the parent's tree still defines it.
 #[test]
 fn a_message_naming_the_entry_its_commit_deletes_resolves_against_the_parent() {
     let history = History::new("commit-parent");
@@ -187,9 +183,8 @@ fn a_message_naming_the_entry_its_commit_deletes_resolves_against_the_parent() {
     assert_eq!(verdicts(&outcome), [(sha.as_str(), &CommitVerdict::Passed)]);
 }
 
-/// The claim: in a message, an unanchored path whose first segment only the parent tree holds
-/// is still a finding, since the message points at what its commit deletes; a path-shaped span
-/// that names nothing in either tree is silent.
+/// A bare path to the file that the commit deletes is a finding, although only the parent's tree
+/// holds it. A span like `application/json` names nothing in either tree and is left alone.
 #[test]
 fn a_message_naming_the_file_its_commit_deletes_by_a_bare_path_is_a_finding() {
     let history = History::new("commit-bare-path");
@@ -219,10 +214,8 @@ fn a_message_naming_the_file_its_commit_deletes_by_a_bare_path_is_a_finding() {
 /// The one design area of a `tiny_project`.
 const RECORDED: &str = "docs/design/recorded.md";
 
-/// The claim: a message's lints on ids read its first parent's tree too, so a message that names
-/// in words the decision its commit deletes is reported, and one that names it in the commit
-/// before is reported too, against its own tree. Mutation checked: judging the message's lints
-/// against its own tree alone leaves the deleting commit's message silent.
+/// An id written in plain words is a finding in the message of the commit that deletes its entry
+/// too. Only the parent's tree still defines it there.
 #[test]
 fn a_message_naming_in_words_the_entry_its_commit_deletes_is_a_finding() {
     let history = History::new("commit-plain-id");
@@ -250,9 +243,8 @@ fn a_message_naming_in_words_the_entry_its_commit_deletes_is_a_finding() {
     );
 }
 
-/// The claim: an id that a commit's tree and its parent's define under different kinds is one
-/// finding in its message, listing both references, not one finding per tree. Mutation checked:
-/// judging the message's lints on ids once per tree gives two findings on the line.
+/// The commit's tree and its parent's define the id under different kinds. The message has one
+/// finding that lists both references, and not one for each tree.
 #[test]
 fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
     let history = History::new("commit-id-two-trees");
@@ -287,9 +279,8 @@ fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
     );
 }
 
-/// The claim: a commit whose message alone carries findings is failed, and its verdict says so,
-/// while the commit before it passes; judged alone, it is still failed. Mutation checked: the
-/// message's findings left out of the causes.
+/// A commit whose message alone has findings fails, after a commit that passes and in a range of
+/// its own.
 #[test]
 fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     let history = History::new("commit-message-fails");
@@ -331,8 +322,8 @@ fn a_commit_failing_on_its_message_alone_is_counted_failed() {
     assert_eq!(verdicts(&alone), [(sha.as_str(), &carries_two)]);
 }
 
-/// The claim: a lint both trees raise on one line is reported once, and a lint on another line
-/// is reported again. Mutation checked: the union of the two trees' lints made a plain extend.
+/// Both trees report the same path on the same line, and the reader sees it once. A second line
+/// gets a finding of its own.
 #[test]
 fn a_lint_both_trees_raise_is_reported_once() {
     let history = History::new("commit-lint-once");
@@ -349,15 +340,15 @@ fn a_lint_both_trees_raise_is_reported_once() {
     );
 }
 
-/// The claim: a message's `path` reference to a target an ignore rule covers is exempt, as the
-/// same reference in a document is, though no document of either tree cites it. Mutation checked:
-/// the message's own ignore answers left empty reports the target as missing.
+/// A reference to a target that an ignore rule covers may be missing, in a message as in a
+/// document. No document cites this one, so the run has to ask Git about the message's paths as
+/// well.
 #[test]
 fn a_message_citing_an_ignored_target_no_document_cites_passes() {
     let history = History::new("commit-message-ignored");
     tiny_project(&history, false);
-    // No file is written under `build/`: an ignored target is exempt whether or not it exists,
-    // and a file on disk would not tell the two trees' listings from the ignore answer.
+    // No file is written under `build/`. If one were there, its presence could make the reference
+    // pass.
     history.write(
         ".gitignore",
         "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\nbuild/\n",
@@ -369,12 +360,9 @@ fn a_message_citing_an_ignored_target_no_document_cites_passes() {
     assert!(!outcome.failed());
 }
 
-/// The claim: each tree judges a message's span with the message's own ignore answers, asked
-/// against its own anchors: in a commit that renames the project, a span to an ignored path at
-/// the old root's name, which only the parent's anchors hold, and one at the new name, which only
-/// the commit's own hold, both pass. Mutations checked: the commit's tree, or the parent's, judged
-/// with its own answers alone, and the parent's anchors left out of the message's batch, each
-/// reports a span.
+/// The commit renames the project. The old name is an anchor in the parent's tree alone, and the
+/// new one in the commit's alone. The references through both have to be asked about, each with the
+/// anchors of its own tree.
 #[test]
 fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
     let history = History::new("commit-message-ignored-rename");
@@ -398,8 +386,8 @@ fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
         }
     };
     rename();
-    // The old name alone is the case where only the parent's anchors give the question: both
-    // names are the root's, so a span at the new name asks git the same path.
+    // The second message holds the old name alone. In the first, both names lead to the same path,
+    // so the question for the new one would hide that the old one was not asked.
     for message in [
         "The project is renamed\n\nIts old build output was `path@tiny@build/out.txt`.\n\
          Its new one is `path@small@build/out.txt`.\n",
@@ -413,10 +401,8 @@ fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
     }
 }
 
-/// The claim: a message's span that git refuses to be asked about, one beyond a symbolic link,
-/// fails its commit alone, naming git's reason, and the run judges the range rather than stopping
-/// with an error. Mutation checked: the refusal propagated with `?` again makes the run an `Err`,
-/// with no commit judged.
+/// Git refuses to answer about a path beyond a symbolic link. That fails the commit whose message
+/// holds the path, and does not stop the run with an error.
 #[test]
 fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     let history = History::new("commit-message-beyond-link");
@@ -439,12 +425,9 @@ fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     the_ignore_refusal(&history, &outcome, &sha);
 }
 
-/// The claim: a message's ignore batch that git refuses fails the run, though nothing else is
-/// wrong with the commit: the refusal is the one finding, naming the commit and git's reason, and
-/// its repair, as the run renders it, names the case of a correct span first, since the span is
-/// correct here. The commit's tree holds the target as a file under a directory, so the span
-/// resolves; the working tree then holds that directory as a symbolic link, which git refuses to
-/// be asked through.
+/// Git's refusal fails the commit even if nothing else is wrong with it. The commit holds `link/`
+/// as a directory, so its reference is right. The working tree then has a link in its place. The
+/// repair has to begin with this case, where the message needs no change.
 #[test]
 fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
     let history = History::new("commit-message-refused-alone");
@@ -464,13 +447,10 @@ fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
     assert!(repair.starts_with(CORRECT_SPAN_REPAIR), "{repair}");
 }
 
-/// The claim, per `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`: a branch
-/// whose later commit replaces a directory by a symbolic link fails `commits` on the earlier
-/// commit whose message names a path under that directory, though the span is correct in its own
-/// tree and the tip passes `check`; the finding's repair, as the run renders it, names that case
-/// as a correct span, which no reword of the message repairs. Mutation checked: `IGNORE_REPAIR`
-/// given its former text, which named a reword of the span for a path beyond a symbolic link,
-/// fails the repair's assertion.
+/// The reference is right in its commit, and the tip passes `check`. The commit still fails,
+/// because Git answers about the working tree, where a later commit put a link. The repair must not
+/// ask for another wording of a message that is right. See
+/// `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`.
 #[test]
 fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_reword() {
     let history = History::new("commit-message-tip-link");
@@ -503,10 +483,8 @@ fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_rewo
     assert!(repair.starts_with(CORRECT_SPAN_REPAIR), "{repair}");
 }
 
-/// The claim: a span repeated on one line of a message is one finding per occurrence, whichever
-/// tree holds what it names: the commit's own, both, or the parent's alone, as the commit that
-/// deletes the file has it. Mutation checked: the union of the two trees' lints made a set again
-/// collapses the parent's two occurrences into one.
+/// A path written twice on a line is two findings, whether both trees hold it or the parent's
+/// alone.
 #[test]
 fn a_lint_repeated_on_a_line_is_one_finding_per_occurrence_in_either_tree() {
     let history = History::new("commit-lint-repeated");
@@ -533,9 +511,8 @@ fn a_lint_repeated_on_a_line_is_one_finding_per_occurrence_in_either_tree() {
     );
 }
 
-/// The claim: in a message, a backticked `#<id>` is read by no check, whether its id is an entry
-/// of the project or names nothing here. Observed failing before the lint was removed: the
-/// commit naming `#tiny-anchor` failed the range.
+/// In a message `#123` and `#include` are ordinary text, and no check reads a backticked `#<id>`,
+/// even where an entry has that id.
 #[test]
 fn a_message_holding_a_hash_slug_span_passes() {
     let history = History::new("commit-hash-slug");
@@ -554,8 +531,8 @@ fn a_message_holding_a_hash_slug_span_passes() {
     );
 }
 
-/// The claim: in a message, an unanchored path whose first segment only the commit's own tree
-/// holds is a finding, as one only the parent holds is.
+/// A bare path is a finding if only the commit's own tree holds it, as it is if only the parent's
+/// does.
 #[test]
 fn a_message_naming_the_file_its_commit_adds_by_a_bare_path_is_a_finding() {
     let history = History::new("commit-bare-added");
@@ -573,8 +550,8 @@ fn a_message_naming_the_file_its_commit_adds_by_a_bare_path_is_a_finding() {
     );
 }
 
-/// The claim: in a message, a bare path is read from the parent's anchors in the parent's tree, so
-/// a path relative to a Component the commit removes is still a finding.
+/// A bare path is also read from each component of the parent's tree, so one below a component that
+/// the commit removes is still a finding.
 #[test]
 fn a_message_naming_a_path_of_a_component_its_commit_removes_is_a_finding() {
     let history = History::new("commit-bare-component");
@@ -621,9 +598,8 @@ fn a_message_naming_a_path_of_a_component_its_commit_removes_is_a_finding() {
     );
 }
 
-/// The claim: an unanchored path through a tracked symlink is judged like any other, in a
-/// document and in a message, and asks git nothing that a symlink makes it refuse: both runs
-/// return their findings rather than an error.
+/// Git refuses questions about a path through a symbolic link. A path without an anchor is reported
+/// without asking, in a message and in a document.
 #[test]
 fn a_bare_path_through_a_tracked_symlink_is_a_finding_and_not_an_error() {
     let history = History::new("bare-symlink");
@@ -658,7 +634,8 @@ fn a_bare_path_through_a_tracked_symlink_is_a_finding_and_not_an_error() {
     );
 }
 
-/// A message can refer to each working document it removes through the first parent.
+/// A message can cite each working document that its commit removes, since the parent's tree still
+/// has it.
 #[test]
 fn a_message_naming_the_plan_its_commit_deletes_resolves_against_the_parent() {
     let history = History::new("commit-plan-parent");
@@ -708,7 +685,8 @@ fn a_message_naming_the_plan_its_commit_deletes_resolves_against_the_parent() {
     );
 }
 
-/// A message is outside the working document. It can name the working document as a whole.
+/// A message is outside the working document, so it can cite the document as a whole and none of
+/// its items.
 #[test]
 fn a_message_cites_a_plan_whole_and_never_an_item() {
     let history = History::new("commit-plan-item");
@@ -748,16 +726,10 @@ fn a_message_cites_a_plan_whole_and_never_an_item() {
     );
 }
 
-/// The claims of a working document's `material/` under `commits`: no change under it is a
-/// finding of
-/// `commits`, since material adds no definitions and leaves the content walk; so moving a nested
-/// document into it, a file added beside the moved one, an edit of a material file and its
-/// deletion each pass, though the added file cites what nothing defines and the edit gives the
-/// moved document the slug of a maintained item; the working document's README.md linking into
-/// material resolves. And a transcript,
-/// `material/transcripts/1.txt`, holding a dangling reference, a slug definition and the SHA of a
-/// commit of the range yields no finding, under `refuse-branch-shas`. A regression guard: no code
-/// under test remains to mutate for the first claim.
+/// Nothing under the `material/` of a working document is a finding of `commits`: a reference to
+/// nothing, an item with the slug of a maintained one, or the SHA of a commit of the range, which
+/// this project refuses elsewhere. Moving a nested document there, and adding, editing or deleting
+/// a file, passes too.
 #[test]
 fn no_change_under_material_is_a_finding_of_commits() {
     let history = History::new("commit-material");
@@ -807,10 +779,8 @@ fn no_change_under_material_is_a_finding_of_commits() {
     assert_eq!(verdicts(&outcome), passed);
 }
 
-/// The claim: the anchors a message is judged against are its commit's, working documents included,
-/// and not the working tree's. The working document's deletion is staged and not committed before
-/// the range is judged, so git's listing of the working tree holds no anchor `a-milestone`, and a
-/// run that read the anchors off it would find none in either tree.
+/// The anchors come from the commit's own tree. The working document is deleted and the deletion is
+/// staged before the run, so a run that read the anchors off the working tree would not find it.
 #[test]
 fn a_commit_s_plan_anchors_are_read_off_its_own_tree() {
     let history = History::new("commit-plan-anchor");
@@ -834,19 +804,16 @@ fn a_commit_s_plan_anchors_are_read_off_its_own_tree() {
     assert_eq!(verdicts(&outcome), [(sha.as_str(), &CommitVerdict::Passed)]);
 }
 
-/// The claim: a reference that resolves in NEITHER tree is reported, however differently the
-/// two trees phrase their refusal.
-///
-/// A commit that adds a component makes the two arms disagree about the cause: the parent has
-/// no such anchor at all, the commit has the anchor and not the id. Intersecting the findings
-/// whole then produces the empty set, and a reference nothing defines anywhere passes.
+/// Neither tree defines the reference, and each gives another reason. The parent has no such
+/// component, and the commit has the component and not the id. If only findings that are equal in
+/// both trees counted, the reference would pass.
 #[test]
 fn a_reference_no_tree_defines_is_reported_though_the_two_refuse_it_differently() {
     let history = History::new("commit-both-refuse");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
 
-    // A second component, which the parent tree does not know as an anchor at all.
+    // A second component, which the parent's tree does not know as an anchor.
     for (rel, text) in [
         ("other/README.md", "# other\n\nA second component.\n"),
         (
@@ -894,11 +861,8 @@ fn a_reference_no_tree_defines_is_reported_though_the_two_refuse_it_differently(
     assert_eq!(source, &message_line(&history, &sha, 3));
 }
 
-/// The claim: a `#` line a commit actually holds is judged like any other line.
-///
-/// Git's default cleanup for `-m` is whitespace-only, so such a line reaches the commit.
-/// `commits` reads the message the commit holds and cleans nothing, or a `CR:` marker on such a
-/// line would leave the regime in silence.
+/// `git commit -m` keeps a line that begins with `#`, so readers of the message see it. `commits`
+/// judges it like any other line.
 #[test]
 fn a_hash_line_a_commit_holds_is_judged_and_not_cleaned_away() {
     let history = History::new("commit-hash-line");
@@ -918,12 +882,8 @@ fn a_hash_line_a_commit_holds_is_judged_and_not_cleaned_away() {
     );
 }
 
-/// The claim: a commit message naming a skill by its bare name is a finding, judged against the
-/// commit's own tree and its parent's, so a project skill the commit adds is reported in its
-/// message, and so is one it deletes, each naming the reference to write instead,
-/// `skill@tiny-own`; the message citing the skill as a reference passes. Mutations checked: the
-/// bare-name arm left out of the lints part makes the planted message pass; the parent tree's
-/// lints dropped makes the deleting commit's message pass.
+/// A skill named by its bare name is a finding that gives the reference to write instead, both in
+/// the commit that adds the skill and in the one that deletes it.
 #[test]
 fn a_message_naming_a_skill_its_commit_adds_by_its_bare_name_is_a_finding() {
     let history = History::new("commit-bare-skill");
@@ -952,11 +912,8 @@ fn a_message_naming_a_skill_its_commit_adds_by_its_bare_name_is_a_finding() {
     );
 }
 
-/// The claim: `commits` judges a message against the subject registers of its own commit's tree, or
-/// of its first parent's: a message naming an area and a subject the commit adds resolves, one
-/// naming them from the commit that deletes them resolves against the parent, and one naming the
-/// subject after resolves to nothing. The working documents of each commit's tree are
-/// `a_commit_s_plan_anchors_are_read_off_its_own_tree`'s.
+/// The subjects a message can cite are those of its commit's tree and of the first parent's. It can
+/// name what its commit adds or deletes, and a later message can no longer name what was deleted.
 #[test]
 fn commits_reads_the_subjects_of_each_commit_s_own_tree() {
     let history = History::new("subject-commits");
@@ -1002,10 +959,9 @@ fn commits_reads_the_subjects_of_each_commit_s_own_tree() {
     assert_eq!(source, &message_line(&history, &late, 1));
 }
 
-/// The claim: a Markdown file under `.knowledge-architect/history/` quoting a citation nothing
-/// defines passes `check`; a range that commits it and then removes it passes `commits`; git
-/// recovers it, `log --diff-filter=A` naming the commit that added it and `show` giving its text
-/// back; and the same text at a maintained path still fails `check`.
+/// A history record may quote a citation that nothing defines, and the same text at a maintained
+/// path is a finding. After the record is removed, Git still finds the commit that added it and
+/// gives its text back.
 #[test]
 fn a_history_record_quoting_a_missing_citation_passes_and_stays_recoverable() {
     let history = History::new("history-record");

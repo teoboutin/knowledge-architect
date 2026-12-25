@@ -1,5 +1,4 @@
-//! The fixtures of the tests of `klarch transcript`, which `path@testing@tests/transcript.rs` and
-//! `path@testing@tests/transcript_redact.rs` share.
+//! The fixtures that the tests of `klarch transcript` share.
 
 // Each test file that includes this module uses what it needs of it.
 #![allow(dead_code)]
@@ -7,14 +6,14 @@
 use crate::support::{run_with_env, Sandbox};
 use std::path::{Path, PathBuf};
 
-/// The directory that holds the transcripts' fixtures: this crate's.
+/// The directory of this crate, which holds tests/transcripts and tests/golden.
 pub fn transcript_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-/// A copy of the mock `core` for the test `tag`, with the case `case` written outside it, its
-/// `{{root}}` replaced by the copy's root; the copy, and the directory to hand as
-/// `CLAUDE_CONFIG_DIR`, which goes with it.
+/// A copy of the mock `core` with the case `case` written beside it, in which `{{root}}` becomes
+/// the root of the copy. Returns the copy and the directory for `CLAUDE_CONFIG_DIR`, which is
+/// removed with it.
 pub fn transcript_case(case: &str, tag: &str) -> (Sandbox, PathBuf) {
     let sandbox = Sandbox::new(&format!("transcript-{tag}"), "core");
     let config = sandbox.outside("config");
@@ -64,7 +63,7 @@ pub fn copy_rendered(from: &Path, to: &Path, root: &str) {
     }
 }
 
-/// One `transcript` run over a case, in a copy of the mock `core`.
+/// Runs `transcript` over a case, in a copy of the mock `core`.
 pub fn transcript(case: &str, tag: &str, args: &[&str]) -> (String, String, i32) {
     let (sandbox, config) = transcript_case(case, tag);
     let mut all = vec!["transcript"];
@@ -72,7 +71,8 @@ pub fn transcript(case: &str, tag: &str, args: &[&str]) -> (String, String, i32)
     run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
 }
 
-/// The line numbers of the entries a text output of `show` prints, the subagents' included.
+/// How each printed entry of `show` opens: `[L4` for a line of the session, and the agent's id, as
+/// in `[0000000b`, for a line of a subagent.
 pub fn printed_lines(stdout: &str) -> Vec<String> {
     stdout
         .lines()

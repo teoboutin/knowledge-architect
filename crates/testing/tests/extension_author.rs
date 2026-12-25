@@ -1,7 +1,9 @@
-//! The mock project and the test that the crate documentation shows to the author of an extension.
+//! Runs the mock and the test that the documentation of this crate shows to the author of an
+//! extension.
 //!
-//! The example there compiles and does not run. A phase that came to ask for one more file would make
-//! its four-file mock stop short of the extension, and only a run shows that.
+//! The example there is only compiled. If a phase came to need one more file, a mock of those four
+//! files would no longer reach the extension, and only a run shows that. The files and the steps
+//! are repeated here by hand, so change both.
 
 use std::path::Path;
 

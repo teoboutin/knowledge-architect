@@ -1,15 +1,14 @@
-//! `klarch worktree`, run as a caller runs it, over a copy of a mock project that is a repository
-//! with one commit, per `design@testing@binary-tests-in-testing`. The pool's own behaviour is tested
-//! in `knowledge-architect-worktree-pool`; these tests hold what the binary adds: the declaration,
-//! the dispatch with the located project's root, and the output as a caller reads it.
+//! `klarch worktree`, run as a caller runs it. The pool itself is tested in
+//! `knowledge-architect-worktree-pool`. These tests show what the program adds: the arguments, the
+//! root of the project and the output.
 
 mod support;
 
 use std::path::{Path, PathBuf};
 use support::{run_in, run_with_env, Sandbox};
 
-/// A copy of the mock `minimal`, its `.gitignore` ignoring `target/`, as `take` asks, committed so
-/// that HEAD names a commit.
+/// A copy of the mock `minimal` with one commit. Its `.gitignore` covers `target/`, or `take` would
+/// refuse it.
 fn committed(tag: &str) -> Sandbox {
     let sandbox = Sandbox::seeded(
         tag,
@@ -23,7 +22,7 @@ fn committed(tag: &str) -> Sandbox {
     sandbox
 }
 
-/// The working directories under the ignored root of the principal checkout.
+/// The directory of the pool, which git ignores.
 fn pool(sandbox: &Sandbox) -> PathBuf {
     sandbox.path(".knowledge-architect/worktrees")
 }
@@ -37,7 +36,8 @@ fn head(sandbox: &Sandbox) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// The claim: `klarch worktree --help` lists the five verbs, from any directory.
+/// The help lists every verb, also outside a project. A new verb has to be added by hand to this
+/// test and the next one, which pass without it.
 #[test]
 fn worktree_help_lists_the_five_verbs() {
     let dir = tempfile::TempDir::with_prefix("klarch-worktree-help-").expect("a scratch directory");
@@ -53,10 +53,8 @@ fn worktree_help_lists_the_five_verbs() {
     }
 }
 
-/// The claim of `design@cli@arguments-parse-through-clap` on each verb: an argument the verb
-/// does not declare, beside every argument it requires, is exit 2, and nothing is written, the
-/// ignored pool and its metadata included. The same `take`
-/// without that argument does write the pool, so the absence is the refusal's.
+/// Each verb refuses an unknown argument with exit 2 and writes nothing. The `take` at the end
+/// shows that it would have written the pool.
 #[test]
 fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
     let sandbox = committed("worktree-refused");
@@ -101,10 +99,9 @@ fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
     assert!(pool(&sandbox).exists(), "{out}{err}");
 }
 
-/// The claim: a take through the binary, in the located project, prints the take id and the commit,
-/// then for each agent its slot, the slot's path, its target, its scratch directory and its job
-/// count, each path existing where the pool makes it; a release of that take ends each lease, exit
-/// 0, and a second release ends none, exit 1.
+/// `take` prints its id and the commit, then for each agent the slot, its path, its target and a
+/// scratch directory. `release` frees the slots, and a second one finds nothing to free and exits
+/// 1.
 #[test]
 fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
     let sandbox = committed("worktree-take");
@@ -153,12 +150,11 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
     assert_eq!(code, 1, "{out}{err}");
 }
 
-/// The claim: `take --json` prints one JSON object on stdout, `{"take", "commit", "slots": [{"agent",
-/// "slot", "path", "target", "scratch"}]}`, at the commit `--at` names, behind HEAD.
+/// A script that reads this object breaks if a key is renamed.
 #[test]
 fn a_take_with_json_prints_one_object() {
     let sandbox = committed("worktree-json");
-    // `--at` names the first commit, behind HEAD, so the commit printed is the one asked for.
+    // `--at` names a commit behind HEAD, since at HEAD an ignored option would not show.
     let commit = head(&sandbox);
     sandbox.git(&["commit", "-q", "--allow-empty", "-m", "a second commit"]);
     let (out, err, code) = sandbox.run(&[
@@ -187,13 +183,8 @@ fn a_take_with_json_prints_one_object() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: `list --json` reaches the pool's listing with its flag, one JSON object whose slot is
-/// free after the release, and `prune --unused-for 1` reaches the prune with its age: a slot and a
-/// take released a moment ago stay, exit 0. Mutations checked, in `run` of
-/// `path@cli@src/cli/worktree.rs`: `Typed::List(args) => pool::list(root, args),` made
-/// `Typed::List(args) => pool::list(root, &ListArgs { json: !args.json }),`; caught.
-/// `Typed::Prune(args) => pool::prune(root, args),` made
-/// `Typed::Prune(_) => pool::prune(root, &PruneArgs { unused_for_days: 0, ..*args }),`; caught.
+/// `list --json` and `prune --unused-for 1` reach the pool with their values. If the age got lost,
+/// the prune would delete the slot released a moment ago.
 #[test]
 fn list_and_prune_reach_the_pool_with_their_values() {
     let sandbox = committed("worktree-list-prune");
@@ -277,17 +268,9 @@ fn a_program_left_in_a_slot_is_named_by_release_and_keeps_the_slot_from_prune() 
     assert!(!slot.exists(), "{out}");
 }
 
-/// The claims: `feature` through the binary, in the located project, prints the feature worktree's
-/// absolute path alone on its first line, a worktree at the commit `--at` names on the new branch,
-/// then the branch and its commit; and with `GIT_INDEX_FILE` set it is refused at its entry, exit
-/// 2, writing nothing, no pool and no branch. Mutations checked, in `run` of `path@cli@src/cli/worktree.rs`:
-/// `Typed::Feature(args) => pool::feature(root, args),` made
-/// `Typed::Feature(_args) => Ok(ExitCode::SUCCESS),`; caught. In `WorktreeFeatureArgs`:
-/// `#[arg(long, value_name = "COMMIT")]` on `at` made `#[arg(long = "start", value_name = "COMMIT")]`;
-/// caught. In `feature_worktree` of `path@worktree-pool@src/feature.rs`: the refusal
-/// `if std::env::var_os("GIT_INDEX_FILE").is_some() {` made `if false {`; caught. In `made_text`
-/// of the same file, the printed path alone made wrong, `made.path.display(),` made
-/// `made.path.join("..").display(),`, which the canonicalized comparison still tells apart; caught.
+/// `feature` prints the path of the new worktree alone on its first line, where contributors are
+/// told to look for it, then the branch and its commit. With `GIT_INDEX_FILE` set it is refused and
+/// writes nothing.
 #[test]
 fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
     let sandbox = committed("worktree-feature");

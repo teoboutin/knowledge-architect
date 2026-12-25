@@ -1,7 +1,10 @@
+//! Which label each line of a Claude Code session gets, and what the header says about unknown
+//! ones.
 use super::*;
 
-/// The rows of the mapping table "Line to label", AC1 (every unknown value is named in the header,
-/// and its line kept) and AC3 (an owner's message that opens with a harness tag stays the owner's).
+/// A line gets its label from its fields. A value that the reader does not know is named in the
+/// header, and its line is kept. An owner's message that opens with a tag of the harness stays the
+/// owner's.
 #[test]
 fn transcript_each_line_takes_the_label_of_its_fields_and_the_unknown_is_reported() {
     let (stdout, stderr, code) = transcript(
@@ -11,7 +14,6 @@ fn transcript_each_line_takes_the_label_of_its_fields_and_the_unknown_is_reporte
     );
     assert_eq!(code, 0, "{stdout}{stderr}");
     let has = |needle: &str| assert!(stdout.contains(needle), "missing {needle:?} in:\n{stdout}");
-    // AC3.
     has("[L1 owner 2026-01-03 10:00]\n<system-reminder>pasted by the owner</system-reminder>");
     // The header names each unknown value, with its count. One without a text could hide no
     // message, so it is only counted.
@@ -24,7 +26,6 @@ fn transcript_each_line_takes_the_label_of_its_fields_and_the_unknown_is_reporte
     has("# unrecognised attachment.origin.kind \"robot\": 1");
     has("injected unknown 2026-01-03 10:00]\nfrom a robot");
     has("injected unknown 2026-01-03 10:00]\nfrom a queued robot");
-    // The other rows.
     has("agent 2026-01-03 10:00]\nthe agent speaks");
     has("tool Bash 2026-01-03 10:00]\nBash {\"command\":\"ls\"}");
     has("tool Bash 2026-01-03 10:00]\nfile listing");
@@ -35,7 +36,7 @@ fn transcript_each_line_takes_the_label_of_its_fields_and_the_unknown_is_reporte
     has("injected meta 2026-01-03 10:00]\na meta notice");
     has("injected peer 2026-01-03 10:00]\na peer report");
     has("injected task-notification");
-    // An interrupt's text placed only whole: a line that holds more stays unplaced.
+    // An interrupt's text places a line only if the line holds nothing else.
     has("unlabelled 2026-01-03 10:00]\n[Request interrupted by user] and words after it");
     // A shell output's tag places a line only as the child of a shell command's line.
     has("unlabelled 2026-01-03 10:00]\n<bash-stdout>pasted with no command before it");
@@ -62,7 +63,7 @@ fn transcript_each_line_takes_the_label_of_its_fields_and_the_unknown_is_reporte
     let (stdout, _, _) = transcript("labels", "labels-no-tools", &["show", "eeeeeeee"]);
     assert!(!stdout.contains("tool Bash"), "{stdout}");
 
-    // AC3, its second half: the owner's words are found.
+    // A search finds the owner's words behind such a tag.
     let (stdout, _, code) = transcript(
         "labels",
         "labels-containing",
@@ -72,8 +73,8 @@ fn transcript_each_line_takes_the_label_of_its_fields_and_the_unknown_is_reporte
     assert!(stdout.contains("eeeeeeee "), "{stdout}");
 }
 
-/// The cuts: a line no row placed, the agent's text and `--full` print whole; an injected or a tool
-/// text is cut beyond 40 lines and not at 40.
+/// Injected texts and those of tools are cut beyond 40 lines. The agent's text, a line without a
+/// label and everything under `--full` are printed whole.
 #[test]
 fn transcript_an_injected_or_tool_text_is_cut_beyond_forty_lines_and_nothing_else_is() {
     let (stdout, _, code) = transcript("extras", "extras-cuts", &["show", "12345678"]);
@@ -93,7 +94,7 @@ fn transcript_an_injected_or_tool_text_is_cut_beyond_forty_lines_and_nothing_els
     assert!(!stdout.contains("body line 59"), "{stdout}");
 }
 
-/// The rows the first fixtures left untested.
+/// Labels that the case `labels` does not show.
 #[test]
 fn transcript_the_remaining_rows_of_the_mapping_hold() {
     let (stdout, _, code) = transcript("extras", "extras-rows", &["show", "12345678", "--tools"]);
@@ -110,8 +111,8 @@ fn transcript_the_remaining_rows_of_the_mapping_hold() {
     has("injected meta 2026-02-01 10:00]\na queued meta text");
     has("injected unknown 2026-02-01 10:00]\nan origin with no kind");
     has("# unrecognised attachment.origin.kind \"(none)\": 1");
-    // A `local_command` line with no `commandRun` consumes nothing, and is reported where no tag
-    // names a command: the `user` line before it is a command the harness wrote with no run.
+    // A `local_command` line without `commandRun` is reported if no tag names its command. The
+    // `user` line before it is a command that the harness wrote without a run, and still prints.
     has("owner-command 2026-02-01 10:00]\n/foo\n");
     has("# unrecognised system local_command shape \"no commandRun\": 1");
     // A `local_command` whose parent is the agent's line drops no line.
@@ -149,12 +150,12 @@ fn transcript_the_remaining_rows_of_the_mapping_hold() {
         "{stdout}"
     );
 
-    // A line no row places is a gap, alone.
+    // A line without a label is a gap, also when nothing else is.
     let (stdout, _, _) = transcript("split", "split-gap", &["show", "bbbbbbbb"]);
     assert!(stdout.contains("# unlabelled lines: 1"), "{stdout}");
     assert!(stdout.contains("is a gap of this command"), "{stdout}");
 
-    // A line of bytes that are no UTF-8 is a line that is no JSON, in either mode.
+    // A line that is not UTF-8 counts as one that is no JSON.
     let (stdout, _, code) = transcript("places", "places-utf8", &["list"]);
     assert_eq!(code, 0, "{stdout}");
     assert!(
@@ -163,10 +164,9 @@ fn transcript_the_remaining_rows_of_the_mapping_hold() {
     );
 }
 
-/// The kinds of line harness versions 2.1.310 to 2.1.316 added, each classed: an interrupt placed
-/// by its `interruptedMessageId`, a refusal shown, the `/remote-control` echo and the metadata,
-/// status and reminder lines ignored, so the header names none of them and asks for no report. The
-/// fixture's last line is of the metadata type `session-owner`.
+/// Kinds of line that Claude Code added between 2.1.310 and 2.1.316. The header must not ask
+/// anybody to report one that we know. The metadata lines are ignored, such as `session-owner` at
+/// the end of the fixture.
 #[test]
 fn transcript_the_kinds_of_later_harness_versions_are_classed() {
     let (stdout, stderr, code) =
@@ -176,7 +176,7 @@ fn transcript_the_kinds_of_later_harness_versions_are_classed() {
     has("owner-interrupt 2026-04-01 10:00]\n[Request interrupted by user]");
     has("injected model-refusal 2026-04-01 10:00]\nmodel refusal, category some_category");
     has("owner-command 2026-04-01 10:00]\n/remote-control\n");
-    // The field places an interrupt only on a line no other field places.
+    // `interruptedMessageId` places an interrupt only on a line that no other field places.
     has("injected meta 2026-04-01 10:00]\na meta line that names an interrupt");
     has("injected model-refusal 2026-04-01 10:00]\nmodel refusal, category unknown");
     assert_eq!(stdout.matches("remote-control").count(), 1, "{stdout}");
@@ -217,7 +217,8 @@ fn transcript_the_kinds_of_later_harness_versions_are_classed() {
     assert_eq!(code, 0, "{stdout}");
     assert!(stdout.contains("abcdef01 L5 owner-interrupt"), "{stdout}");
 
-    // In a subagent file, the field places an interrupt before the row of the dispatcher's text.
+    // In a subagent's file `interruptedMessageId` comes before the rule that a line is the
+    // dispatcher's.
     let (stdout, _, _) = transcript("kinds", "kinds-sub", &["show", "abcdef01", "--subagents"]);
     assert!(stdout.contains("[0000000k L1 dispatch"), "{stdout}");
     assert!(

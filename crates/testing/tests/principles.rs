@@ -1,9 +1,9 @@
-//! Principles and assumptions declared inside design subjects, run through `klarch` as a caller
-//! runs it: read as a live collection or one at a time, published as a reading copy, and cited
-//! with no anchor whichever component declares them.
+//! Principles and assumptions declared inside design subjects: read together or one at a time,
+//! generated into docs/principles.md and docs/assumptions.md, and cited without an anchor whichever
+//! component declares them.
 //!
-//! Each test runs in a copy of the mock `core` with a Component `part` beside the root, whose one
-//! design area holds the declarations.
+//! Most tests run in a copy of the mock `core` with a component `part`, whose one design area holds
+//! the declarations.
 
 mod support;
 
@@ -26,7 +26,7 @@ const PART_RULES: &str = "# Rules\n\n\
      Without it the order of readings is unknown.\n\n\
      ### Afterwards\n\nOutside both declarations.\n";
 
-/// The project of `PART_RULES`, its reading copies not generated yet.
+/// The project of `PART_RULES`. Its reading copies are out of date until the test runs `generate`.
 fn declaring(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
     let mut files = vec![PART_MAP, ("part/docs/design/rules.md", PART_RULES)];
     files.extend_from_slice(extra);
@@ -40,9 +40,9 @@ fn run(project: &Sandbox, args: &[&str], expected: i32) -> String {
     out
 }
 
-/// The claim: `show principles` and `show assumptions` read the declarations live, each with its
-/// source, its whole passage and its declared applications, before any copy is generated. A copy
-/// that lacks them is out of date, and the generated one holds the same reading below its notice.
+/// `show principles` and `show assumptions` read the declarations live, each with its source, its
+/// whole passage and its applications. `check` reports a generated copy that lacks them. A copy
+/// generated again holds the same text below a notice.
 #[test]
 fn a_collection_is_read_live_and_published_with_its_sources() {
     let project = declaring("collections", &[]);
@@ -98,9 +98,8 @@ fn a_collection_is_read_live_and_published_with_its_sources() {
     run(&project, &["check", "--staged"], 0);
 }
 
-/// The claim: `show` prints one declaration by its identity alone, with what cites it and without
-/// the other kind; an identity nothing declares resolves to nothing; and a project that declares
-/// none has a collection saying so.
+/// A declaration opens by its identity alone, without the other kind. An identity resolves to
+/// nothing if only the other kind declares it. A project that declares none is told so.
 #[test]
 fn one_declaration_is_read_by_its_identity() {
     let project = declaring("one-declaration", &[]);
@@ -123,9 +122,9 @@ fn one_declaration_is_read_by_its_identity() {
     }
 }
 
-/// The claim: a declaration of a Component is cited across the project with no anchor. An anchored
-/// citation and a citation of the retired registers are malformed, the second naming the live
-/// collection, and an identity nothing declares is a finding.
+/// A declaration is cited from the whole project without an anchor. A citation with an anchor and
+/// one of the former registers are malformed. For the latter the finding names the command that
+/// lists the declarations.
 #[test]
 fn a_declaration_is_project_wide_and_cited_with_no_anchor() {
     let cited = declaring(
@@ -164,8 +163,7 @@ fn a_declaration_is_project_wide_and_cited_with_no_anchor() {
     assert!(out.contains("FAILED: 5 findings above"), "{out}");
 }
 
-/// The claim: neither kind is a register, so a location that asks to carry one is refused, and the
-/// run stops at phase 1.
+/// Neither kind is a register, so a location that asks to carry one is refused in phase 1.
 #[test]
 fn a_location_carries_neither_kind() {
     let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
@@ -190,9 +188,8 @@ fn a_location_carries_neither_kind() {
     }
 }
 
-/// The claim: a declaration explains where it applies in prose. The label lists of the former
-/// registers are findings at their lines, each with a repair, even where their items name a
-/// Component, since nothing reads them any more.
+/// Where a declaration applies is said in prose. The lists that the former registers used are
+/// reported, each at its line and with a repair, because nothing reads them.
 #[test]
 fn applicability_is_prose_and_a_retired_list_is_a_finding() {
     let area = |body: &str| {

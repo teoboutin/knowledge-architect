@@ -1,6 +1,5 @@
-//! The runs of the checker's commands over the library, as the binary's dispatch makes them: the
-//! manifest found from a directory, configured with no extension, and the command given no
-//! checker directory.
+//! Runs the checker's commands from the library as `klarch` does, with no extension. They get no
+//! directory of checker source either, so no file counts as the checker's own.
 
 #![allow(dead_code)]
 
@@ -12,26 +11,25 @@ use knowledge_architect_check::commands::{
 use knowledge_architect_check::extension::configure;
 use knowledge_architect_check::Manifest;
 
-/// The manifest of the project found from `dir`, configured as the binary configures it with no
-/// extension.
+/// The manifest of the project at or above `dir`, as the binary configures it without an extension.
 pub fn manifest(dir: &Path) -> Manifest {
     let mut manifest = Manifest::find(dir).unwrap_or_else(|e| panic!("a manifest: {e}"));
     configure(&mut manifest, &mut []);
     manifest
 }
 
-/// `check` in `mode` over the project found from `dir`, or its could-not-run message.
+/// `check` in `mode`. The error says why it could not run.
 pub fn check(dir: &Path, mode: CheckMode) -> Result<CheckOutcome, String> {
     commands::check(&manifest(dir), mode, &[], &mut [])
 }
 
-/// `commits <range>` over the project found from `dir`, or its could-not-run message.
+/// `commits <range>`. The error says why it could not run.
 pub fn commits(dir: &Path, range: &str) -> Result<CommitsOutcome, String> {
     commits_over(dir, Some(range), None)
 }
 
-/// `commits`, over `range` or HEAD alone, with `--base` where `base` is given, over the project
-/// found from `dir`, or its could-not-run message.
+/// `commits` over `range`, or over HEAD alone, with `--base` if `base` is given. The error says why
+/// it could not run.
 pub fn commits_over(
     dir: &Path,
     range: Option<&str>,
@@ -40,7 +38,7 @@ pub fn commits_over(
     commands::commits(&manifest(dir), range, base, &[], &mut [])
 }
 
-/// `index` in `mode` over the project found from `dir`, or its could-not-run message.
+/// `generate`, with `--staged` if `mode` says so. The error says why it could not run.
 pub fn index(dir: &Path, mode: IndexMode) -> Result<IndexOutcome, String> {
     commands::index(&manifest(dir), mode, &[], &mut [])
 }
