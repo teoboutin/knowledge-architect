@@ -1093,6 +1093,8 @@ mod tests {
             unmerged(repo).expect("a listing"),
             vec![PathBuf::from("c.md")]
         );
+        let (listed, _) = crate::entries(repo).expect("the files on disk");
+        assert_eq!(listed.len(), 1);
         assert!(
             snapshot_entries(repo, Source::Index).is_err(),
             "a `U` row is refused"
