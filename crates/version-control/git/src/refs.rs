@@ -26,10 +26,6 @@ fn full_name(name: &str) -> io::Result<&str> {
     }
 }
 
-fn move_ref_invocation(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> Invocation {
-    git(root).args(["update-ref", "--no-deref", name, new.as_str(), old.as_str()])
-}
-
 /// Move the ref `name` from `old` to `new` in one step.
 ///
 /// If `name` is a symbolic ref, it becomes an ordinary one at `new`, and the ref it pointed to
@@ -43,7 +39,9 @@ fn move_ref_invocation(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) 
 /// - The ref is no longer at `old`, since someone else moved it, or git fails. The error carries
 ///   git's reason, as [`Invocation::output`] says.
 pub fn move_ref(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> io::Result<()> {
-    move_ref_invocation(root, full_name(name)?, new, old)
+    let name = full_name(name)?;
+    git(root)
+        .args(["update-ref", "--no-deref", name, new.as_str(), old.as_str()])
         .output()
         .map(|_| ())
 }
@@ -127,10 +125,6 @@ fn ref_exists(root: &Path, name: &str) -> io::Result<bool> {
     Ok(code == 0)
 }
 
-fn delete_ref_invocation(root: &Path, name: &str, old: &ObjectId) -> Invocation {
-    git(root).args(["update-ref", "--no-deref", "-d", name, old.as_str()])
-}
-
 /// Delete the ref `name` and its reflog, only where it is at `old`. If it is a symbolic ref, the
 /// ref it points to stays.
 ///
@@ -141,7 +135,9 @@ fn delete_ref_invocation(root: &Path, name: &str, old: &ObjectId) -> Invocation 
 /// - `name` does not begin with `refs/`.
 /// - The ref is not at `old`, or git fails, with its reason.
 pub fn delete_ref(root: &Path, name: &str, old: &ObjectId) -> io::Result<()> {
-    delete_ref_invocation(root, full_name(name)?, old)
+    let name = full_name(name)?;
+    git(root)
+        .args(["update-ref", "--no-deref", "-d", name, old.as_str()])
         .output()
         .map(|_| ())
 }

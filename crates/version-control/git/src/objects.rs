@@ -1,7 +1,9 @@
 //! Reads and writes git's objects as they are stored: commits with every header, and trees one
 //! level at a time without an index. Why is in `design@git@commits-rewritten-from-the-raw-object`.
 
-use crate::invocation::{git, Invocation};
+use crate::invocation::git;
+#[cfg(doc)]
+use crate::invocation::Invocation;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::io;
@@ -286,16 +288,11 @@ pub fn read_commit_object(root: &Path, id: &ObjectId) -> io::Result<CommitObject
 ///
 /// When the system cannot create the thread that writes git's input.
 pub fn write_blob(root: &Path, bytes: &[u8]) -> io::Result<ObjectId> {
-    let out = write_blob_invocation(root).stdin(bytes.to_vec()).output()?;
+    let out = git(root)
+        .args(["hash-object", "-w", "--stdin"])
+        .stdin(bytes.to_vec())
+        .output()?;
     printed_id(&out, "`git hash-object`")
-}
-
-fn write_blob_invocation(root: &Path) -> Invocation {
-    git(root).args(["hash-object", "-w", "--stdin"])
-}
-
-fn write_commit_invocation(root: &Path) -> Invocation {
-    git(root).args(["hash-object", "-w", "-t", "commit", "--stdin"])
 }
 
 /// Store `commit` as it is and give its id, which is the old one if nothing changed. No ref moves.
@@ -309,7 +306,8 @@ fn write_commit_invocation(root: &Path) -> Invocation {
 ///
 /// When the system cannot create the thread that writes git's input.
 pub fn write_commit_object(root: &Path, commit: &CommitObject) -> io::Result<ObjectId> {
-    let out = write_commit_invocation(root)
+    let out = git(root)
+        .args(["hash-object", "-w", "-t", "commit", "--stdin"])
         .stdin(commit.raw.clone())
         .output()?;
     printed_id(&out, "`git hash-object`")
@@ -375,10 +373,6 @@ fn parse_tree(mut body: &[u8], raw_len: usize) -> Option<Vec<TreeEntry>> {
     Some(out)
 }
 
-fn make_tree_invocation(root: &Path) -> Invocation {
-    git(root).args(["mktree", "-z"])
-}
-
 /// Store one tree with `entries` and give its id. Git sorts them, and none at all makes the empty
 /// tree.
 ///
@@ -410,7 +404,7 @@ where
         input.extend_from_slice(&entry.name);
         input.push(0);
     }
-    let out = make_tree_invocation(root).stdin(input).output()?;
+    let out = git(root).args(["mktree", "-z"]).stdin(input).output()?;
     printed_id(&out, "`git mktree`")
 }
 
