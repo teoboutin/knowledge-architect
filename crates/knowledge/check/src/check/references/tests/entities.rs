@@ -497,14 +497,16 @@ fn a_span_whose_head_is_neither_kind_nor_anchor_is_silent() {
     // `issue@model@a-span-whose-head-shortens-a-kind-passes-the-check-silent`.
     let (found, counts) = checked(
         &manifest(),
-        "`user@example.test`, `git@host:x/y.git`, `desing@a-project@x`, `@Test`\n",
+        "`user@example.test`, `git@host:x/y.git`, `desing@a-project@x`, `@Test`, `@types/node`\n",
         &[],
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
     assert_eq!(counts.references, 0);
-    // An empty kind before a path is reported, since a writer who forgets the kind leaves the same
-    // text.
-    let (found, _) = checked(&manifest(), "the retired escape `@docs/a.md`\n", &[]);
+    let (found, _) = checked(
+        &manifest(),
+        "a kind forgotten `@a-project@docs/a.md`\n",
+        &[],
+    );
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
         found[0].contains("is malformed: the kind segment is empty"),

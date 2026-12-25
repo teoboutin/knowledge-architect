@@ -76,17 +76,22 @@ that word and an at sign. Writing such an address in backticks here gives a
 finding about a missing kind, while the same text passes in most projects.
 A placeholder for part of the address avoids it.
 
-A span with nothing before its at sign and a slash after it is reported as a
-citation with an empty kind. The form was once an escape for paths, and it
-is also what remains when an author forgets the kind. Other tools use the
-same shape. Scoped packages of the JavaScript ecosystem are written
-`@<scope>/<package>`, and a project that documents one with its real name
-receives a finding about a citation it never wrote. An import line in agent
-instructions met the same finding. Whether the case still earns its place is
-open in `issue@model@a-span-with-an-empty-head-is-malformed-against-its-head`.
+### What if nothing stands before the at sign?
 
-Characters that merely look like an at sign are not treated as one. The
-fullwidth sign used in East Asian typography is an example. Accepting
+An author can forget the kind and write `@<anchor>@<path>`. The span is
+reported as a citation with an empty kind if the word after the first at sign
+is an anchor and a second at sign follows.
+
+We once reported every span with an empty kind and a slash, because
+`@<path>` had been an escape for paths. Other tools use the same shape. A
+scoped package of the JavaScript ecosystem such as `@types/node` got a finding
+about a citation nobody wrote, and so did an import line in agent
+instructions. The narrower rule leaves both alone. A project that still
+holds the old escape no longer learns of it.
+
+### Why not read the lookalikes of the at sign?
+
+The fullwidth sign used in East Asian typography is an example. Accepting
 lookalikes would add every script's punctuation to the grammar for a mistake
 nobody has reported.
 

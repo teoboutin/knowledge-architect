@@ -40,4 +40,4 @@ A link outside a navigation home: [a link](p.md).
 
 A slug mentioned in the middle of a line is planted in the `unsound` project.
 
-The retired escape, an empty head in front of a path: `@notes/p.md`.
+A pointer whose kind was forgotten: `@planted@notes/p.md`.

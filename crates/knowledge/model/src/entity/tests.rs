@@ -926,22 +926,27 @@ fn the_candidate_rule_admits_a_kind_or_an_anchor_at_the_head_and_nothing_else() 
             "{span}"
         );
     }
-    // An address, a remote, a misspelt kind and an annotation are ordinary text.
+    // An address, a remote, a misspelt kind, an annotation, a scoped package and the import line of
+    // an instruction file are ordinary text.
     for span in [
         "user@example.test",
         "git@host:x/y.git",
         "desing@a-project@x",
         "@Test",
+        "@types/node",
+        "@types/node@22.1.0",
+        "@docs/x.md",
     ] {
         assert_eq!(candidate(span, &a), Candidate::NotOne, "{span}");
     }
-    // An empty head before a path is a pointer whose kind is missing. Left alone, no check would
+    // An empty head before an anchor is a pointer whose kind is missing. Left alone, no check would
     // read it.
-    assert!(
-        matches!(candidate("@docs/x.md", &a), Candidate::Malformed { .. }),
-        "{:?}",
-        candidate("@docs/x.md", &a)
-    );
+    for span in ["@a-project@docs/x.md", "@*@docs/x.md", "@a-part@x-y"] {
+        assert!(
+            matches!(candidate(span, &a), Candidate::Malformed { .. }),
+            "{span}"
+        );
+    }
 }
 
 #[test]
