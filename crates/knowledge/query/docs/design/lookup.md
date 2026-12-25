@@ -145,6 +145,22 @@ is one of the answers and the others follow.
 
 A citation that names nothing is an answer. It says so in its place, the others are printed, and the exit is 1.
 
+## What if a citation names nothing? `subject:say-where-a-missing-identifier-exists`
+
+We rename and split components. A citation in an old report then often has the right identifier under the wrong
+component, and the reader learned only that it resolves to nothing. A script found that answer in about 70 calls
+of 25 days of saved sessions, up to December 2026.
+
+### Give the entries that have the identifier
+
+`show` lists the citation of each, of any kind, from the same table as `klarch id`. An issue that became a design of the same name can
+be found this way too. If the component itself is unknown, it says so, since the identifier may then be fine.
+
+### Leave it to the reader to open one
+
+Two components can use one identifier for different subjects. Printing the other entry would answer a question
+nobody asked, and a script would take it for the entry it named. So the exit stays 1.
+
 ## Which arguments use this premise? `subject:reverse-lookup`
 
 A maintainer has to correct a finding and wants to know what was built on

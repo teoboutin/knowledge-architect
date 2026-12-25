@@ -181,6 +181,7 @@ a blank line between two answers, and reads the project once.
 with `file:line` locations. For subjects of design, of grounding and of a register your project declares, and for principles and assumptions,
 declared applications appear separately with the source identity and any explanation.
 Other references can still lead to dependencies.
+If nothing has the citation, `show` exits `1` and names the entries that have the same `<id>` elsewhere.
 
 - a file register's entry is printed **whole**, frontmatter included;
 - a heading register's entry is printed as **its section** — the heading through to the next

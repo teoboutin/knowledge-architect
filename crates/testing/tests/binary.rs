@@ -610,6 +610,33 @@ fn show_prints_the_entry_and_what_points_at_it() {
     }
 }
 
+/// An old citation often has the right identifier under a component that was renamed. The answer
+/// stays negative, since the entry found can be about something else.
+#[test]
+fn show_says_where_a_missing_identifier_exists() {
+    let sandbox = Sandbox::new("show-moved", "minimal");
+    for (reference, answer) in [
+        (
+            "design@nope@mock-anchor",
+            "design@nope@mock-anchor resolves to nothing: no component, location or working \
+             document is named nope. This identifier exists as design@minimal@mock-anchor\n",
+        ),
+        (
+            "issue@minimal@mock-anchor",
+            "issue@minimal@mock-anchor resolves to nothing. This identifier exists as \
+             design@minimal@mock-anchor\n",
+        ),
+        (
+            "design@minimal@no-such-entry",
+            "design@minimal@no-such-entry resolves to nothing\n",
+        ),
+    ] {
+        let (out, stderr, code) = sandbox.run(&["show", reference]);
+        assert_eq!(code, 1, "{stderr}");
+        assert_eq!(out, answer);
+    }
+}
+
 /// Each answer is the one the reference gets alone, so a reader can trust it as much. The absent
 /// one stands between two others, since the exit code must survive the answer after it.
 #[test]

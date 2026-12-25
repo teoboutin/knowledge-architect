@@ -53,6 +53,8 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `klarch show` takes several references and answers them in order, for example
   `klarch show goal@fast-imports design@parser@empty-field`. It reads the project once, where a loop over single
   lookups reads it each time.
+- New features, minor: when `klarch show` finds nothing under a citation, it names the entries that have the same identifier
+  elsewhere, as after a component was renamed, and says if the component itself is unknown. The exit is still 1.
 - Migration, patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
   The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
   under it only their line. A script that reads a path on every line has to remember the last one.
