@@ -109,6 +109,10 @@
   extension out of date.
 - patch: the finding on a heading of a working document cited elsewhere no longer says that
   docs/work/README.md lies outside docs/work/.
+- patch: if a citation in a message does not resolve and `commits` could not read the commit's first
+  parent, for example because its manifest is older than the checker, the line of the commit names the parent and the
+  reason. The citation may be right, since it may name something that the commit removed. If Git cannot list the tree
+  of that parent, the run now stops with Git's reason and exit 2.
 
 ### Workflow
 

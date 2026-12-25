@@ -366,6 +366,11 @@ fn cause(cause: &CommitCause) -> String {
         CommitCause::MessageFindings { findings } => {
             format!("its message carries {findings} finding(s)")
         }
+        CommitCause::ParentUnread { parent, reason } => format!(
+            "its parent {} could not be read, so the message may be right to cite something this \
+             commit removed: {reason}",
+            parent.short()
+        ),
         CommitCause::CitesShas { citations } => {
             format!("it cites the branch's commits by SHA {citations} time(s)")
         }
@@ -377,6 +382,7 @@ mod tests {
     use super::{commit_lines, counts, index, verdict, Report};
     use crate::check::{Phase, CHECKS};
     use crate::commands::{CommitCause, CommitVerdict, CommitsOutcome, IndexOutcome, IndexState};
+    use crate::model::CommitId;
 
     fn report() -> Report {
         Report {
@@ -531,6 +537,18 @@ mod tests {
                         ],
                     },
                 ),
+                (
+                    "ccccccc".to_string(),
+                    CommitVerdict::Failed {
+                        causes: vec![
+                            CommitCause::MessageFindings { findings: 1 },
+                            CommitCause::ParentUnread {
+                                parent: CommitId("d".repeat(40)),
+                                reason: "the reason".to_string(),
+                            },
+                        ],
+                    },
+                ),
             ],
             shared_generated: vec![("CHANGELOG.md".into(), 3)],
             findings: Vec::new(),
@@ -540,6 +558,9 @@ mod tests {
             commit_lines(&outcome),
             "  aaaaaaa passed\n  bbbbbbb failed: its tree stops at phase 2 with 2 finding(s); its \
              message was judged against nothing; it cites the branch's commits by SHA 1 time(s)\n  \
+             ccccccc failed: its message carries 1 finding(s); its parent ddddddd could not be \
+             read, so the message may be right to cite something this commit removed: the \
+             reason\n  \
              CHANGELOG.md: 3 commits fail on this generated file; regenerate it at \
              each of them and fold each regeneration into its commit\n"
         );

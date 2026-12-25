@@ -726,23 +726,23 @@ fn a_commit_holding_a_blob_that_is_not_text_fails_its_tree() {
     );
 }
 
-/// Deletes the loose object of the file at `path` in HEAD, as a damaged repository would lack it.
-fn lose_the_blob(history: &History, path: &str) {
+/// Deletes the loose object that `name` resolves to, as a damaged repository would lack it.
+fn lose_the_object(history: &History, name: &str) {
     let out = Command::new("git")
-        .args(["rev-parse", &format!("HEAD:{path}")])
+        .args(["rev-parse", name])
         .current_dir(history.repo.path())
         .output()
         .expect("git runs");
-    let blob = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    let id = String::from_utf8_lossy(&out.stdout).trim().to_string();
     std::fs::remove_file(
         history
             .repo
             .path()
             .join(".git/objects")
-            .join(&blob[..2])
-            .join(&blob[2..]),
+            .join(&id[..2])
+            .join(&id[2..]),
     )
-    .expect("the loose object of the note");
+    .expect("a loose object");
 }
 
 /// When Git has lost the contents of a document, the finding has to say so, and not that the
@@ -754,7 +754,7 @@ fn a_commit_whose_walked_blob_is_missing_names_the_object_store() {
     let base = history.commit("The project is created\n");
     history.write("docs/gone.md", "# Gone\n\nA note whose object is lost.\n");
     let sha = history.commit("A note is added\n");
-    lose_the_blob(&history, "docs/gone.md");
+    lose_the_object(&history, "HEAD:docs/gone.md");
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
@@ -784,7 +784,7 @@ fn a_commit_whose_unwalked_blob_is_missing_is_told_to_restore_it() {
     let base = history.commit("The project is created\n");
     history.write("notes/gone.txt", "A note whose object is lost.\n");
     let sha = history.commit("A note is added\n");
-    lose_the_blob(&history, "notes/gone.txt");
+    lose_the_object(&history, "HEAD:notes/gone.txt");
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &sha),
@@ -941,6 +941,79 @@ fn a_tree_whose_phase_one_fails_serves_as_no_parent() {
         ],
         "{:#?}",
         outcome.findings
+    );
+    let reason = unread_parent(&outcome, &next, &id(&history, &failed_tree));
+    assert!(reason.contains("[lint]"), "{reason}");
+}
+
+/// The reason given for not reading `parent`, beside the two findings on the message of the commit
+/// `short`. Panics if the commit failed for anything else.
+fn unread_parent<'a>(outcome: &'a CommitsOutcome, short: &str, parent: &CommitId) -> &'a str {
+    match verdict(outcome, short) {
+        CommitVerdict::Failed { causes } => match causes.as_slice() {
+            [CommitCause::MessageFindings { .. }, CommitCause::ParentUnread {
+                parent: named,
+                reason,
+            }] if named == parent => reason,
+            other => panic!("{other:?}"),
+        },
+        CommitVerdict::Passed => panic!("{short} passed"),
+    }
+}
+
+/// The first commit of a branch upgrades the checker, so the running one cannot read its parent. A
+/// message that rightly closes an issue is then reported, and only the note about the parent tells
+/// the author that it may be right. A message without such a citation passes, or every upgrade
+/// would fail.
+#[test]
+fn a_parent_the_checker_cannot_read_is_named_where_a_citation_does_not_resolve() {
+    let history = History::new("commit-unread-parent");
+    tiny_project(&history, true);
+    let base = history.commit("The old form\n");
+    tiny_project(&history, false);
+    history.remove("docs/open-issues/a-closable-issue.md");
+    let closing = history.commit("Closes `issue@tiny@a-closable-issue`\n");
+    let outcome = judged(&history, &base);
+    assert_eq!(unresolved(&outcome).len(), 1, "{:#?}", outcome.findings);
+    let reason = unread_parent(&outcome, &closing, &id(&history, &base));
+    assert!(reason.contains("no-such-key"), "{reason}");
+
+    history.git(&["commit", "-q", "--amend", "-m", "Closes the issue"]);
+    let outcome = judged(&history, &base);
+    assert!(!outcome.failed(), "{:#?}", outcome.findings);
+}
+
+/// A parent from before the project was adopted holds no entry. A citation that does not resolve is
+/// then simply wrong, and a note about the parent would suggest otherwise.
+#[test]
+fn a_parent_without_a_manifest_is_not_named() {
+    let history = History::new("commit-parent-no-project");
+    history.write("notes.txt", "Before the project.\n");
+    let base = history.commit("A note\n");
+    tiny_project(&history, false);
+    let sha = history.commit("Follows `design@tiny@no-such-decision`\n");
+    let outcome = judged(&history, &base);
+    assert_eq!(
+        verdict(&outcome, &sha),
+        &failed([CommitCause::MessageFindings { findings: 1 }])
+    );
+}
+
+/// If Git fails to read the parent, we do not know whether the message is right, so the run stops
+/// with Git's reason, per `design@git@failed-git-is-an-error`.
+#[test]
+fn a_parent_that_git_fails_to_read_stops_the_run() {
+    let history = History::new("commit-parent-git-fails");
+    tiny_project(&history, false);
+    let base = history.commit("The project is created\n");
+    history.write("notes.txt", "A note.\n");
+    let sha = history.commit("A note is added\n");
+    lose_the_object(&history, &format!("{base}^{{tree}}"));
+    let refused = runner::commits_over(&history.dir, Some(&format!("{base}..HEAD")), Some(&base))
+        .expect_err("the parent cannot be read");
+    assert!(
+        refused.starts_with(&format!("the parent of {sha} cannot be read: ")),
+        "{refused}"
     );
 }
 

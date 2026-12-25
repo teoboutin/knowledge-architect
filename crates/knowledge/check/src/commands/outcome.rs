@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use crate::check::{Phase, Report};
 use crate::commands::history::finding::Unloadable;
-use crate::model::RenderContext;
+use crate::model::{CommitId, RenderContext};
 use crate::Finding;
 
 /// The judgement of one tree, with what is needed to print it.
@@ -117,6 +117,15 @@ pub enum CommitCause {
     MessageFindings {
         /// How many.
         findings: usize,
+    },
+    /// Its message has citations that do not resolve, and may be right about them: the checker
+    /// could not read its first parent, which may hold what they name. Always beside
+    /// [`CommitCause::MessageFindings`].
+    ParentUnread {
+        /// The parent.
+        parent: CommitId,
+        /// Why, as a clause about the parent.
+        reason: String,
     },
     /// Its message or its tree cites commits of the branch by SHA.
     CitesShas {
