@@ -26,9 +26,10 @@ Models change, so an entry says when its cases date from. Most come from
 sessions of Claude Code and Codex between October and December 2026, under
 instructions that already tried to prevent the habit. They tell little
 about how often it happens today. Correct an entry when newer models do
-better. `issue@methodology@habits-without-an-answer-in-0-13` names others that have no entry yet. Keep causes apart from what was seen, since we rarely know them.
+better. `issue@methodology@habits-without-an-answer-in-0-13` names others, most without an entry yet. Keep causes apart from what was seen, since we rarely know them.
 
 - `habit-area@agents@owner` — What agents do with the owner's words and goals
 - `habit-area@agents@claims` — What agents state, and what they take as true
 - `habit-area@agents@knowledge` — What agents do with the designs and texts a project already has
 - `habit-area@agents@code` — What agents do when they write code
+- `habit-area@agents@attention` — What slips when attention lapses
