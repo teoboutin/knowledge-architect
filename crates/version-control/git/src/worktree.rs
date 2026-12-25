@@ -36,7 +36,35 @@ fn rev_parse_path(dir: &Path, asked: &[&str]) -> io::Result<PathBuf> {
         .args(["rev-parse", "--path-format=absolute"])
         .args(asked)
         .output()?;
-    let line = out.strip_suffix(b"\n").unwrap_or(&out);
+    printed_path(out.strip_suffix(b"\n").unwrap_or(&out)).ok_or_else(|| {
+        io::Error::other(format!(
+            "`git rev-parse {}` printed no path in {}",
+            asked.join(" "),
+            dir.display()
+        ))
+    })
+}
+
+/// The absolute paths that `git rev-parse` prints in `dir` for two options, from one start of git,
+/// which costs much more on Windows than elsewhere.
+fn rev_parse_two(dir: &Path, first: &str, second: &str) -> io::Result<(PathBuf, PathBuf)> {
+    let out = git(dir)
+        .args(["rev-parse", "--path-format=absolute", first, second])
+        .output()?;
+    if let [one, two, b""] = out.split(|b| *b == b'\n').collect::<Vec<_>>()[..] {
+        if let (Some(one), Some(two)) = (printed_path(one), printed_path(two)) {
+            return Ok((one, two));
+        }
+    }
+    // A name can hold a line break. Then only an answer of its own shows where each path ends.
+    Ok((
+        rev_parse_path(dir, &[first])?,
+        rev_parse_path(dir, &[second])?,
+    ))
+}
+
+/// The path in a line of `git rev-parse`, or `None` for an empty line.
+fn printed_path(line: &[u8]) -> Option<PathBuf> {
     // No Windows name holds a carriage return. Elsewhere one can end a name, such as one given to
     // `git_path`.
     let line = if cfg!(windows) {
@@ -44,14 +72,7 @@ fn rev_parse_path(dir: &Path, asked: &[&str]) -> io::Result<PathBuf> {
     } else {
         line
     };
-    if line.is_empty() {
-        return Err(io::Error::other(format!(
-            "`git rev-parse {}` printed no path in {}",
-            asked.join(" "),
-            dir.display()
-        )));
-    }
-    Ok(as_path(line))
+    (!line.is_empty()).then(|| as_path(line))
 }
 
 /// The git directory that all worktrees of a repository share, as an absolute path. In an ordinary
@@ -192,8 +213,7 @@ pub fn git_path(worktree: &Path, name: &str) -> io::Result<PathBuf> {
 
 /// The lock file of a linked worktree. Git reads none for a main worktree, so that is an error.
 fn lock_file(worktree: &Path) -> io::Result<PathBuf> {
-    let git_dir = rev_parse_path(worktree, &["--git-dir"])?;
-    let common = rev_parse_path(worktree, &["--git-common-dir"])?;
+    let (git_dir, common) = rev_parse_two(worktree, "--git-dir", "--git-common-dir")?;
     if git_dir == common {
         return Err(io::Error::other(format!(
             "{} lies in a main worktree, which git locks never: only a linked worktree has a lock",

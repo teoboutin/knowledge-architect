@@ -3,9 +3,9 @@
 //! one. Missing worktrees are listed too, because git refuses to add another at such a path without
 //! `--force`, per `grounding@version-control@worktree-records`.
 
-use super::{common_dir, refuse_index_file};
+use super::{common_dir, refuse_index_file, rev_parse_two};
 use crate::invocation::{as_path, git};
-use crate::{top_level, ObjectId};
+use crate::ObjectId;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -14,6 +14,8 @@ use std::path::{Path, PathBuf};
 pub struct Worktrees {
     /// The top of the main worktree, which exists and belongs to this repository.
     pub principal: PathBuf,
+    /// The git directory that they all share, as [`common_dir`] gives it.
+    pub common: PathBuf,
     /// The linked ones in git's order. Check each before you act on it.
     pub linked: Vec<Registration>,
 }
@@ -34,21 +36,23 @@ pub struct Registration {
 
 impl Registration {
     /// Check that the worktree is still the one on record, in the repository whose common directory
-    /// is `common`. The `.git` file has to lead to git's record, and the record back to it. The
-    /// first alone does not settle it, since a directory on record can hold the `.git` file of
-    /// another worktree.
+    /// is `common`, as in [`Worktrees::common`]. The `.git` file has to lead to git's record, and
+    /// the record back to it. The first alone does not settle it, since a directory on record can
+    /// hold the `.git` file of another worktree.
     ///
     /// # Errors
     ///
     /// The check fails, the worktree is missing, or git fails.
     pub fn verify(&self, common: &Path) -> io::Result<()> {
         let marker = self.path.join(".git");
-        if !marker.symlink_metadata()?.is_file()
-            || common_dir(&self.path)?.canonicalize()? != common.canonicalize()?
-        {
-            return Err(invalid("unexpected repository at a registered path"));
+        let unexpected = || invalid("unexpected repository at a registered path");
+        if !marker.symlink_metadata()?.is_file() {
+            return Err(unexpected());
         }
-        let admin = super::rev_parse_path(&self.path, &["--git-dir"])?;
+        let (admin, found) = rev_parse_two(&self.path, "--git-dir", "--git-common-dir")?;
+        if found.canonicalize()? != common.canonicalize()? {
+            return Err(unexpected());
+        }
         verify_backlink(&admin, &marker)
     }
 }
@@ -82,18 +86,25 @@ pub fn registered_worktrees(dir: &Path) -> io::Result<Worktrees> {
     let out = git(dir)
         .args(["worktree", "list", "--porcelain", "-z"])
         .output()?;
-    let registry = parse(&out)?;
-    verify_principal(dir, &registry.principal)?;
-    Ok(registry)
+    let (principal, linked) = parse(&out)?;
+    let common = common_dir(dir)?;
+    verify_principal(&principal, &common)?;
+    Ok(Worktrees {
+        principal,
+        common,
+        linked,
+    })
 }
 
-// After `git init --separate-git-dir`, git lists that directory in place of the main worktree
-// (2.53.0).
-fn verify_principal(dir: &Path, principal: &Path) -> io::Result<()> {
-    let top = top_level(principal)?.ok_or_else(|| invalid("no principal working tree"))?;
-    if top.canonicalize()? != principal.canonicalize()?
-        || common_dir(principal)?.canonicalize()? != common_dir(dir)?.canonicalize()?
-    {
+// After `git init --separate-git-dir` and in a submodule, git lists the git directory in place of the
+// main worktree (2.53.0). Git refuses `--show-toplevel` in the first. A submodule sets
+// `core.worktree`, so there it succeeds and names another directory than the one listed.
+fn verify_principal(principal: &Path, common: &Path) -> io::Result<()> {
+    let (top, found) = rev_parse_two(principal, "--show-toplevel", "--git-common-dir")?;
+    if top.canonicalize()? != principal.canonicalize()? {
+        return Err(invalid("no principal working tree"));
+    }
+    if found.canonicalize()? != common.canonicalize()? {
         return Err(invalid("the principal path belongs to another checkout"));
     }
     Ok(())
@@ -106,7 +117,8 @@ fn invalid(reason: &str) -> io::Error {
     )
 }
 
-fn parse(out: &[u8]) -> io::Result<Worktrees> {
+/// The path of the first worktree in the listing, and the others.
+fn parse(out: &[u8]) -> io::Result<(PathBuf, Vec<Registration>)> {
     let bytes = out
         .strip_suffix(b"\0")
         .ok_or_else(|| invalid("missing terminator"))?;
@@ -124,7 +136,7 @@ fn parse(out: &[u8]) -> io::Result<Worktrees> {
         }
         linked.push(row);
     }
-    Ok(Worktrees { principal, linked })
+    Ok((principal, linked))
 }
 
 fn registration<'a>(
@@ -256,8 +268,33 @@ mod tests {
     fn principal_is_a_worktree_of_this_repository() {
         let repo = isolated_repository("principal");
         let other = isolated_repository("other");
-        assert!(verify_principal(repo.path(), &repo.path().join(".git")).is_err());
-        assert!(verify_principal(repo.path(), other.path()).is_err());
+        let common = common_dir(repo.path()).unwrap();
+        assert!(verify_principal(repo.path(), &common).is_ok());
+        assert!(verify_principal(&repo.path().join(".git"), &common).is_err());
+        assert!(verify_principal(other.path(), &common).is_err());
+        // As in a submodule, whose working tree is not at the listed path.
+        git(repo.path())
+            .args(["config", "core.worktree"])
+            .args([other.path()])
+            .output()
+            .unwrap();
+        assert!(verify_principal(repo.path(), &common).is_err());
+    }
+
+    /// `git rev-parse` ends each path with a line break, and a directory's name can hold one too.
+    /// Windows refuses such a name.
+    #[cfg(unix)]
+    #[test]
+    fn a_repository_whose_path_holds_a_line_break_is_listed() {
+        let scratch = isolated_repository("line-break");
+        let repo = scratch.path().join("a\nb");
+        std::fs::create_dir(&repo).unwrap();
+        git(&repo).args(["init", "-q"]).output().unwrap();
+        let registry = registered_worktrees(&repo).unwrap();
+        assert_eq!(
+            registry.principal.canonicalize().unwrap(),
+            repo.canonicalize().unwrap()
+        );
     }
 
     /// A name can hold a line break and bytes that are not UTF-8.
@@ -268,7 +305,7 @@ mod tests {
         let mut row = b"worktree /a\xff\nname".to_vec();
         row.extend(format!("\0HEAD {}\0detached\0\0", "0".repeat(40)).as_bytes());
         assert_eq!(
-            parse(&row).unwrap().principal.as_os_str().as_bytes(),
+            parse(&row).unwrap().0.as_os_str().as_bytes(),
             b"/a\xff\nname"
         );
     }

@@ -82,6 +82,10 @@ one.
 - `git rev-parse --show-toplevel` exits 128 in a bare repository and outside
   any repository. `--is-inside-work-tree` prints `false` in the first and exits
   128 in the second. (T1)
+- Asked both at once, Git exits 128 in either case. Its message says "this operation must be run in a
+  work tree" in the first and "not a git repository" in the second. (T2, with 2.53.0)
+- With `core.worktree` set, `--show-toplevel` exits 0 and names that directory even where
+  `--is-inside-work-tree` prints `false`. (T3, with 2.53.0)
 - `git merge-base` exits 1 when two commits have no common ancestor.
 - `git check-ignore target` does not match a rule `/target/` while the directory
   is absent. `target/` does. When `target` is a link the question fails with 128.

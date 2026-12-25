@@ -7,7 +7,7 @@
 //! record, and `prune` leaves it.
 
 use crate::lease::{Holder, Lease};
-use knowledge_architect_git::{common_dir, registered_worktrees, worktree_lock_holder};
+use knowledge_architect_git::{registered_worktrees, worktree_lock_holder};
 use serde_json::{json, Value};
 use std::io;
 use std::path::{Path, PathBuf};
@@ -50,16 +50,10 @@ impl Pool {
     /// It refuses if one of the pool's own directories or records is a link, since we write and
     /// delete through them. Add a new directory of the pool to the list here.
     pub(crate) fn open(root: &Path) -> Result<Pool, String> {
-        let common = common_dir(root).map_err(|e| {
-            format!(
-                "cannot find git's common directory from {}: {e}",
-                root.display()
-            )
-        })?;
-        let dir = common.join("klarch");
-        let principal = registered_worktrees(root)
-            .map_err(|e| format!("cannot list worktrees: {e}"))?
-            .principal;
+        let registry =
+            registered_worktrees(root).map_err(|e| format!("cannot list worktrees: {e}"))?;
+        let dir = registry.common.join("klarch");
+        let principal = registry.principal;
         let parent = principal.join(".knowledge-architect");
         let working = parent.join("worktrees");
         for path in [
@@ -234,7 +228,7 @@ impl Pool {
                 if row.prunable {
                     return Err(format!("git finds no worktree at {}", row.path.display()));
                 }
-                row.verify(self.dir.parent().expect("metadata has a parent"))
+                row.verify(&registry.common)
                     .map_err(|e| format!("cannot verify {}: {e}", row.path.display()))?;
                 Ok(true)
             };
