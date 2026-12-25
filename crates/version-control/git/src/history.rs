@@ -1,5 +1,6 @@
-//! What git says of the history of commits: the revisions of a range, a commit's message, the merge base of two commits, the blobs a range adds, the
-//! commits of a range with their parents, and the paths two trees differ by.
+//! Reads the history of commits: ranges, messages, merge bases, the blobs a range adds and the
+//! paths where two trees differ. Why each call states so many options is in
+//! `design@git@git-output-read-in-a-form-no-configuration-changes`.
 
 #[cfg(doc)]
 use crate::invocation::Invocation;
@@ -9,18 +10,20 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::Path;
 
-/// The commits a range names, oldest first.
+/// The commits a range names, oldest first, each after its parents.
 ///
-/// **Topological order, not date order.** `--reverse` alone reverses git's default
-/// reverse-chronological listing, and a commit whose recorded date precedes its parent's — a
-/// rebase across a clock skew produces one — then lands before the commit it descends from.
-/// The per-commit check reuses the previous model as the next commit's parent tree, so an
-/// order that is not the parent chain would resolve a message against the wrong tree.
+/// Without `--topo-order`, a commit dated before its parent can come ahead of it where the range
+/// holds a merge, per `grounding@version-control@configuration-changes-output`. The `commits`
+/// command keeps the model of each commit for the next one, which helps only while the parent comes
+/// right before.
+///
+/// A replace ref changes the answer, unlike that of [`commits_with_parents`], per
+/// `issue@git@a-commit-s-tree-and-a-range-are-read-through-replace-refs`.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git rev-list` fails, as on a range that names a revision
-/// git does not know, as [`Invocation::output`] says.
+/// Git fails, as on a range that names an unknown revision. The error carries its reason, as
+/// [`Invocation::output`] says.
 pub fn rev_list(root: &Path, range: &str) -> io::Result<Vec<String>> {
     let out = git(root)
         .args(["rev-list", "--reverse", "--topo-order", "--end-of-options"])
@@ -34,8 +37,12 @@ pub fn rev_list(root: &Path, range: &str) -> io::Result<Vec<String>> {
         .collect())
 }
 
-/// Whether `range` holds a commit without parents in a shallow clone, where git shows the commits at
-/// the clone's boundary that way. [`rev_list`] is then missing every commit beyond it.
+/// Whether `range` may lack commits because the clone is shallow. Git shows the commits where the
+/// clone was cut as commits without parents, and [`rev_list`] misses all that lies beyond them
+/// without an error.
+///
+/// The answer is `true` for any commit without parents in a shallow clone, so also for the
+/// project's real first commit.
 ///
 /// # Errors
 ///
@@ -51,18 +58,17 @@ pub fn is_cut_short(root: &Path, range: &str) -> io::Result<bool> {
         .map(|out| !out.is_empty())
 }
 
-/// One commit's message, subject line and body, as its stored object holds it: every byte after
-/// the blank line that ends its headers, read by [`read_commit_object`], so neither a configuration
-/// of `git log` nor a replace ref reaches it, such as `log.showSignature`, which prints a signature's verification
-/// before the message, or `i18n.logOutputEncoding`, which transcodes it. Bytes that are no UTF-8,
-/// as a message under an `encoding` header other than UTF-8 holds, are each replaced by U+FFFD;
-/// git adds no newline.
+/// A commit's message, subject and body, as the commit object stores it.
+///
+/// It is read by [`read_commit_object`] and not by `git log`, which can print a signature check
+/// before it (`log.showSignature`), convert its encoding (`i18n.logOutputEncoding`) and add a
+/// newline. A replace ref is not followed. Bytes that are not UTF-8 become U+FFFD, also where the
+/// commit declares another encoding.
 ///
 /// # Errors
 ///
-/// - `sha` is no full object name, before git runs;
-/// - git fails, as for a `sha` that names no commit, with git's reason, as [`Invocation::output`]
-///   says, or the object is no commit.
+/// - `sha` is not a full object name. `HEAD` and abbreviations are refused before git runs.
+/// - `sha` names no commit, or git fails. The error carries git's reason.
 pub fn commit_message(root: &Path, sha: &str) -> io::Result<String> {
     let id = ObjectId::from_hex(sha)
         .ok_or_else(|| io::Error::other(format!("`{sha}` is no full object name")))?;
@@ -70,14 +76,13 @@ pub fn commit_message(root: &Path, sha: &str) -> io::Result<String> {
     Ok(String::from_utf8_lossy(object.message()).into_owned())
 }
 
-/// The merge base of `a` and `b`, the best common ancestor `git merge-base` names; `None` where
-/// they have none, which git tells by its exit code 1, as for histories with no common commit, or
-/// a shallow clone cut above it.
+/// The merge base of `a` and `b`, or `None` where they have none: their histories share no commit,
+/// or the clone is shallow and lacks it. Where there are several, it is the one `git merge-base`
+/// prints.
 ///
 /// # Errors
 ///
-/// Any other failure of git, with git's reason, as [`Invocation::output`] says: never read as no
-/// merge base.
+/// Any other failure of git, with its reason.
 pub fn merge_base(root: &Path, a: &ObjectId, b: &ObjectId) -> io::Result<Option<ObjectId>> {
     let (code, out) = git(root)
         .args(["merge-base", a.as_str(), b.as_str()])
@@ -89,16 +94,15 @@ pub fn merge_base(root: &Path, a: &ObjectId, b: &ObjectId) -> io::Result<Option<
     printed_id(&out, "`git merge-base`").map(Some)
 }
 
-/// The commits of the branch of `tip` over `base`, `merge-base(<base>, <tip>)..<tip>`, oldest
-/// first, as [`rev_list`] lists them; `None` where `base` and `tip` have no merge base, as
-/// [`merge_base`] says. One operation in git's terms, per
-/// `design@git@one-tested-way-to-use-git`: what a tool does with the branch,
-/// such as refusing a citation of one of its commits, is the tool's.
+/// The commits after the merge base of `base` and `tip` up to `tip`, oldest first, or `None` where
+/// the two have no merge base.
+///
+/// After merges in both directions there can be several merge bases. Git picks one, and the list
+/// can then hold commits that `base` already has.
 ///
 /// # Errors
 ///
-/// Any failure of git, with git's reason, as [`merge_base`] and [`rev_list`] say: never read as an
-/// empty branch.
+/// Git fails, with its reason.
 pub fn branch_commits(
     root: &Path,
     base: &ObjectId,
@@ -110,56 +114,50 @@ pub fn branch_commits(
     rev_list(root, &format!("{}..{}", start.as_str(), tip.as_str())).map(Some)
 }
 
-/// One blob a range adds, with its size in bytes and each path it is added under.
+/// One blob a range adds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AddedBlob {
     /// The blob.
     pub id: ObjectId,
     /// Its size in bytes.
     pub size: u64,
-    /// Each path a commit of the range writes the blob at, in the order the range first does so.
+    /// Each path where a commit of the range writes the blob, in the order the range first does so.
     pub paths: Vec<AddedPath>,
 }
 
-/// One path a blob is added under, and the commits of the range that write it there.
+/// One path a blob is added under.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AddedPath {
-    /// The path from the repository's top, git's bytes, `/` between segments, per
+    /// The path from the top of the repository, as git's bytes with `/` between segments, per
     /// `design@git@a-path-is-bytes`.
     pub path: Vec<u8>,
     /// Each commit that writes the blob at the path, oldest first.
     pub commits: Vec<ObjectId>,
 }
 
-/// Every blob the commits of `base..head` write, which `base`'s tree does not hold, each with its
-/// size and every path a commit writes it at, with the commits that do: added, or changed to it.
+/// The blobs that the commits of `base..head` add or change a file to, except those in `base`'s own
+/// tree. They come in the order the range first writes them, each with its size and every path and
+/// commit that wrote it.
 ///
-/// **Read per commit, by `git log --raw`**, along the first parent, each commit compared with its
-/// first parent, a merge included: a blob copied to a second path, then deleted at the first, is
-/// reported under both paths. `git rev-list --objects` would name it once, under one path, with no
-/// commit: with git 2.53.0, a blob added as `big1`, copied to `big2`, then `big1` deleted, is named
-/// once, under `big2`, which `a_copied_blob_is_reported_under_both_paths_the_deleted_one_dead` of
-/// `path@testing@tests/history.rs` shows, its mutant reading `rev-list --objects` caught. A gitlink is no blob and is not reported; a symbolic link's target is. `log.*` and
-/// `diff.*` configuration reach nothing here: the signature lines are turned off, a merge is
-/// compared with its first parent whatever `log.diffMerges` says, and renames, which would hide
-/// the path a blob is added under, are not detected. Run from the repository's top, or from any
-/// directory of it, whatever `diff.relative` says: every path is named from the top. Blobs come in
-/// the order the range first writes them, oldest first.
+/// Only the first parent of a merge is followed. What a merged branch brought is reported against
+/// the merge. A blob that the branch added and removed again before the merge is not reported,
+/// although the history holds it.
 ///
-/// **Read with `--no-replace-objects`**, every one of its reads, as [`crate::read_commit_object`] is: the
-/// list names the stored objects, the base's tree, the range's commits and trees and the blobs'
-/// sizes, which a rewrite reads and replaces raw, never the objects a replace ref puts in their
-/// place.
+/// `git rev-list --objects` would be simpler. It names a blob once, under one path, even when the
+/// range copied it and deleted the original, per
+/// `grounding@version-control@configuration-changes-output`.
+///
+/// The target of a symbolic link is a blob too. A submodule is not. Paths start at the top of the
+/// repository even when `root` is a subdirectory. The stored objects are read, never what a replace
+/// ref puts in their place.
 ///
 /// # Errors
 ///
-/// git fails, with git's reason, as [`Invocation::output`] says, or prints a record this cannot
-/// read; never an empty list.
+/// Git fails, with its reason, or prints a record this cannot read.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input.
 pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<Vec<AddedBlob>> {
     let held: BTreeSet<ObjectId> = {
         let listed = git(root)
@@ -192,12 +190,10 @@ pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<
             "--no-abbrev",
             "-z",
             "--first-parent",
-            // Not `-m`, which takes its format from `log.diffMerges`: under `combined`,
-            // `dense-combined`, `remerge` or `off`, measured with git 2.53.0, it prints no record
-            // of what a merge brings along its first parent.
+            // Not `-m`, which prints no record of what a merge brings along its first parent when
+            // `log.diffMerges` is `combined`, `dense-combined`, `remerge` or `off` (git 2.53.0).
             "--diff-merges=first-parent",
-            // `diff.relative`, which git 2.28 added, would name paths from the working directory
-            // and drop the others, measured with git 2.53.0.
+            // With `diff.relative` set, git would drop the paths outside the working directory.
             "--no-relative",
             "--reverse",
             "--format=%H",
@@ -236,9 +232,8 @@ pub fn added_blobs(root: &Path, base: &ObjectId, head: &ObjectId) -> io::Result<
     Ok(blobs)
 }
 
-/// `additions`, each commit with the blob it writes and the path, grouped by blob in the order
-/// first met, each blob's paths in that order, each path's commits once, in the order met; a blob
-/// `held` names, which the base holds, is left out. The sizes are left at 0 for the caller.
+/// Groups `additions`, each a commit, the blob it writes and the path, by blob and then by path.
+/// Blobs in `held` are left out. The caller must set each `size`, which is 0 here.
 fn grouped(
     additions: Vec<(ObjectId, ObjectId, Vec<u8>)>,
     held: &BTreeSet<ObjectId>,
@@ -274,13 +269,15 @@ fn grouped(
     blobs
 }
 
-/// The additions of `git log --raw -z --format=%H` output: each commit, the blob it writes and the
-/// path, for each record whose destination is a blob, added, modified or changed in type to it.
+/// Reads the output of `git log --raw -z --format=%H` into a commit, a blob and a path for each
+/// record that writes a blob.
 ///
-/// Each commit prints its id, then each record as a header, `:<src mode> <dst mode> <src id> <dst
-/// id> <status>`, and its path, each field ended by a NUL; a newline opens the records of a commit
-/// that has any. The path is taken by its position after its header, so a path that opens with
-/// `:` or holds a newline is read whole.
+/// A commit prints its id. Each of its records is a header, `:<old mode> <new mode> <old id> <new
+/// id> <status>`, then the path, all ended by NUL. A newline comes before the first record of a
+/// commit. The path is taken by its position, since it can itself begin with `:` or a newline.
+///
+/// A rename or copy record has two paths. The caller turns their detection off. With it on, the
+/// second path would be read as a commit id and refused.
 fn log_raw_additions(raw: &[u8]) -> io::Result<Vec<(ObjectId, ObjectId, Vec<u8>)>> {
     let mut out = Vec::new();
     let mut commit: Option<ObjectId> = None;
@@ -330,17 +327,16 @@ fn trim_newlines(mut field: &[u8]) -> &[u8] {
     field
 }
 
-/// The commits of `base..head`, oldest first along the parent chain, each with the parents
-/// `git --no-replace-objects rev-list --parents` names.
+/// The commits of `base..head`, oldest first and each after its parents, with the parents git
+/// names.
 ///
-/// A replace ref hides no parent here, but a `.git/info/grafts` line still does, measured with git
-/// 2.53.0, so a caller that must know a commit is no merge reads its parents from
-/// [`crate::read_commit_object`].
+/// Replace refs are not followed. A line in `.git/info/grafts` still hides a parent, per
+/// `grounding@version-control@replaced-objects`. A caller that must know that a commit is no merge
+/// asks [`crate::read_commit_object`].
 ///
 /// # Errors
 ///
-/// git fails, with git's reason, as [`Invocation::output`] says, or prints a line this cannot
-/// read; never an empty list.
+/// Git fails, with its reason, or prints a line this cannot read.
 pub fn commits_with_parents(
     root: &Path,
     base: &ObjectId,
@@ -374,10 +370,9 @@ pub fn commits_with_parents(
         .collect()
 }
 
-/// The diff options every comparison of two trees here passes, so no configuration changes what
-/// it reads: no rename or copy detection, which would hide a path behind another, and which
-/// `diff-tree` makes only when an option asks for it; every path from
-/// the top, whatever `diff.relative` says; no external diff and no text conversion.
+/// Names every path from the top, shows a moved file at both of its paths and runs no program of
+/// the user's. With git 2.53.0 `diff-tree` does this without the rename and the relative option, so
+/// no test fails when one is removed. They guard against a later option that turns either on.
 const TREE_DIFF: [&str; 5] = [
     "-r",
     "--no-renames",
@@ -386,13 +381,13 @@ const TREE_DIFF: [&str; 5] = [
     "--no-textconv",
 ];
 
-/// The paths at which the trees `from` and `to` differ, from the repository's top, git's bytes,
-/// in git's order, each once: a file added, removed or changed, its mode included; a rename is a
-/// removal and an addition. Empty where the trees are equal.
+/// The paths where the trees `from` and `to` differ in content or mode, each once, from the top of
+/// the repository, as git's bytes. A moved file gives both of its paths. The list is empty where
+/// the trees are equal.
 ///
 /// # Errors
 ///
-/// git fails, with git's reason, as [`Invocation::output`] says: never an empty list.
+/// Git fails, with its reason.
 pub fn changed_paths(root: &Path, from: &ObjectId, to: &ObjectId) -> io::Result<Vec<Vec<u8>>> {
     let out = git(root)
         .args(["diff-tree", "-z", "--name-only"])
@@ -416,11 +411,8 @@ mod tests {
     use crate::snapshot::{blobs, snapshot_entries, Source};
     use std::path::PathBuf;
 
-    /// The claim: a message is read from the commit's object, so a configuration of `git log` does
-    /// not reach it: under `log.showSignature`, with a `gpg.program` that writes to its stderr,
-    /// which `git log` prints before the message, a signed commit's message comes back alone,
-    /// with no newline added; and a replace ref is not followed. Mutation checked: `commit_message`'s
-    /// body made `git log -1 --format=%B <sha>`, as it read before; caught.
+    /// With `log.showSignature` set, `git log` would print what the signature program says before
+    /// the message. The program here writes to its stderr, as gpg does.
     #[test]
     fn a_message_is_read_from_the_object_whatever_the_log_configuration() {
         let scratch = isolated_repository("message-object");
@@ -455,7 +447,7 @@ mod tests {
         }
         let message = commit_message(repo, signed.as_str()).expect("a message");
         assert_eq!(message, "the subject\n\nthe body\n");
-        // A replace ref is not followed: the message is the stored object's.
+        // A replace ref is not followed.
         git(repo)
             .args(["replace", signed.as_str(), base.as_str()])
             .output()
@@ -467,11 +459,8 @@ mod tests {
         assert!(commit_message(repo, "HEAD").is_err(), "no full object name");
     }
 
-    /// The claim: a commit's message comes back as it was written, and the walk over a range
-    /// follows the parent chain.
-    ///
-    /// The order matters because the previous commit's model is reused as the next one's
-    /// parent tree: an order that is not the chain resolves a message against the wrong tree.
+    /// This linear range comes out oldest first without `--topo-order` too. The test of
+    /// [`commits_with_parents`] with odd dates shows what the option is for.
     #[test]
     fn a_range_walks_the_parent_chain_and_each_message_comes_back_whole() {
         let scratch =
@@ -525,15 +514,9 @@ mod tests {
         );
     }
 
-    /// The claim (C14, `git`'s part): the blobs a range adds are each blob its commits write that
-    /// the base's tree does not hold, under every path a commit writes it at, with those commits,
-    /// read per commit: a blob added as `big1`, copied to `big2`, then deleted at `big1`, is
-    /// reported under both paths; a blob the base holds, copied to a new path, is not reported;
-    /// sizes are the blobs'. `rev-list --objects`, measured again here, names that blob once,
-    /// under `big2` alone. Mutations checked, in `added_blobs`: `format!("{base}..{head}")` made
-    /// `format!("{head}")`, which reports a blob of a commit before the base; and the
-    /// `held.contains(&id)` skip removed, which reports the base's blob under its copy; each
-    /// caught.
+    /// A large file copied and then deleted at its first path must be found under both. The end of
+    /// the test shows that `rev-list --objects` names it once, which is why it is not used. The
+    /// file `early.txt` exists only before the base, so it shows when the range starts too early.
     #[test]
     fn the_blobs_a_range_adds_are_reported_under_every_path_with_their_commits() {
         let scratch = isolated_repository("added-blobs");
@@ -604,7 +587,7 @@ mod tests {
             .is_empty());
     }
 
-    /// A commit of `tree` with `parents`, its dates `seconds`, written raw.
+    /// A commit written raw, so that a test chooses its parents and date.
     fn raw_commit(repo: &Path, tree: &ObjectId, parents: &[&ObjectId], seconds: u32) -> ObjectId {
         let parents: String = parents.iter().map(|p| format!("parent {p}\n")).collect();
         hash_raw(
@@ -618,17 +601,10 @@ mod tests {
         )
     }
 
-    /// The claim (C14, `git`'s part, under the configuration a user may set): the blobs a range
-    /// adds include a type change's blob and a renamed blob's new path; a merge's blobs are
-    /// reported once, against the merge, from its first parent, whatever `log.diffMerges` says;
-    /// a gitlink is not reported; and every path is named from the top when run from a
-    /// subdirectory under `diff.relative`. Mutations checked, in `added_blobs`:
-    /// `"--diff-merges=first-parent",` made `"-m",`, which prints no record of the merge under
-    /// `log.diffMerges=combined`; `"--no-relative",` removed, which drops the paths outside the
-    /// working directory; `"--first-parent",` removed, which reports the side commit too;
-    /// `"--no-renames",` removed, which drops the renamed path; and in `log_raw_additions`,
-    /// `"A" | "M" | "T"` made `"A" | "M"`, which drops the type change, and `"" | "40000" |
-    /// "160000"` made `"" | "40000"`, which reports the gitlink; each caught.
+    /// What a user has configured must not hide an added file. `log.diffMerges=combined` would hide
+    /// what a merge brings, `diff.relative` the paths outside `sub`, and `diff.renames` the new
+    /// path of the moved file. The range also turns a link into a file and adds a submodule, which
+    /// is no blob. The file from the side branch is reported once, against the merge.
     #[test]
     fn the_blobs_a_range_adds_hold_a_merge_a_type_change_and_a_rename_under_any_configuration() {
         let scratch = isolated_repository("added-blobs-configured");
@@ -717,13 +693,9 @@ mod tests {
         );
     }
 
-    /// The claim: the blobs a range adds are read from the stored objects, whatever a replace ref
-    /// says: a replace ref on the base, on a commit of the range and on a blob of the range
-    /// changes neither the blobs, their paths, their commits nor their sizes. Mutations checked,
-    /// in `added_blobs`: `"--no-replace-objects",` removed from the `ls-tree` of the base, which
-    /// drops a blob the replacement base holds; from the `log`, which reads the replacement
-    /// commit's tree; and from the `cat-file --batch-check`, which gives the replacement blob's
-    /// size; each caught.
+    /// Each of the three replace refs covers one of the reads: the base's tree, the log of the
+    /// range and the sizes. The added `y` is also in the replacement of the base, so it would be
+    /// missing if that were read.
     #[test]
     fn the_blobs_a_range_adds_are_the_stored_objects_whatever_a_replace_ref_says() {
         let scratch = isolated_repository("added-blobs-replaced");
@@ -789,9 +761,8 @@ mod tests {
         assert_eq!(shown(), stored);
     }
 
-    /// The claim: the commits of a range come oldest first along the parent chain where a
-    /// commit's date precedes its parent's, which git's date order would list before its parent.
-    /// Mutation checked, in `commits_with_parents`: `"--topo-order",` removed; caught.
+    /// `a` is dated before its parent `b`, so an order by date would list it first. That takes a
+    /// second branch such as `c`. In a linear history git gives the right order by date too.
     #[test]
     fn the_commits_of_a_range_follow_the_parents_whatever_their_dates() {
         let scratch = isolated_repository("with-parents-skew");
@@ -815,10 +786,7 @@ mod tests {
         );
     }
 
-    /// The claim: the paths two trees differ by are every path added, removed or changed, a moved
-    /// file at both of its paths, none for equal trees. `"--no-renames"` removed from `TREE_DIFF`
-    /// survives with `diff.renames` set, measured on git 2.53.0: `diff-tree` reads no
-    /// `diff.renames`, so the option guards only against a detection a later option would turn on.
+    /// A file is moved here so that rename detection, which would name only its new path, shows.
     #[test]
     fn two_trees_differ_by_every_path_added_removed_or_changed() {
         let scratch = isolated_repository("changed-paths");
@@ -851,9 +819,8 @@ mod tests {
         assert!(changed_paths(repo, &t0, &t0).expect("read").is_empty());
     }
 
-    /// The claim: the merge base of two commits is `Some`, and `None` where their histories have
-    /// no common commit, while a failure of git is an `Err`. Mutation checked, in `merge_base`:
-    /// `.accept(1)` removed, which reads no merge base as a failure; caught.
+    /// Unrelated histories are `None`, while a commit that does not exist is an error. Git exits 1
+    /// for the first alone.
     #[test]
     fn a_merge_base_is_none_only_where_the_histories_share_no_commit() {
         let scratch = isolated_repository("merge-base");
@@ -876,12 +843,9 @@ mod tests {
         assert!(merge_base(repo, &missing, &head).is_err());
     }
 
-    /// The claim: the branch of a tip over a base is the commits after their merge base up to the
-    /// tip, oldest first, the tip of a side branch included, and `None` where the two share no
-    /// commit. Mutation checked, in `branch_commits`: `return Ok(None)` made
-    /// `return Ok(Some(Vec::new()))`; caught. The listing of `{start}..{tip}` made `{base}..{tip}`
-    /// survives, and is equivalent: git lists the same commits for both wherever a merge base
-    /// exists, so the merge base serves to tell that none does.
+    /// The branch excludes what came after the fork on main, and is `None`, not empty, for
+    /// unrelated histories. The merge base is asked for because of the second. In this repository
+    /// `main..side` would list the same commits.
     #[test]
     fn a_branch_is_the_commits_after_the_merge_base_up_to_the_tip() {
         let scratch = isolated_repository("branch-commits");
@@ -910,11 +874,9 @@ mod tests {
         assert_eq!(branch_commits(repo, &other, &two).expect("none"), None);
     }
 
-    /// The claim: the commits of a range come oldest first with the parents the objects name
-    /// through a replace ref, while a `.git/info/grafts` line still hides a merge's second parent
-    /// from them, measured again here on the git of the machine: the trap that makes a caller read
-    /// a merge from the raw object. Mutation checked, in `commits_with_parents`:
-    /// `"--no-replace-objects",` removed, which the replace case sees as one parent; caught.
+    /// A merge must not look like an ordinary commit. A replace ref cannot hide its second parent,
+    /// but a grafts line can. The last assertion shows that the raw object still names both, which
+    /// is why a caller that depends on it reads the object.
     #[test]
     fn a_replace_ref_hides_no_parent_from_the_range_and_a_grafts_line_still_does() {
         let scratch = isolated_repository("with-parents");
@@ -974,14 +936,8 @@ mod tests {
             "the raw object names both"
         );
     }
-    /// The claim: the parser of `git log --raw -z` reads each record's path by its position after
-    /// the header, so a path that opens with `:`, one that opens with a newline and one that holds
-    /// a newline are read whole; it keeps an addition, a modification and a type change to a blob,
-    /// and drops a deletion, a directory and a gitlink. Mutations checked, in
-    /// `log_raw_additions`: `let path = fields.next().ok_or_else(|| {` made
-    /// `let path = fields.clone().next().ok_or_else(|| {`, which reads the path again as a field;
-    /// `path.to_vec(),` made `trim_newlines(path).to_vec(),`; `matches!(status, "A" | "M" | "T")`
-    /// made `matches!(status, "A" | "M")`; each caught.
+    /// A path that begins with `:` looks like a header, and one that begins with a newline must
+    /// keep it. The directory and the submodule have status `A` as a file does.
     #[test]
     fn the_additions_of_a_raw_log_are_read_with_every_path_whole() {
         let hex = |n: u8| format!("{n:02x}").repeat(20);
@@ -1013,11 +969,8 @@ mod tests {
         );
     }
 
-    /// The claim: the additions are grouped by blob in the order first met, each blob's paths in
-    /// that order, each path's commits once, and a blob the base holds is left out. Mutations
-    /// checked, in `grouped`: `held.contains(&id)` made `false`; `.position(|b| b.id == id)` made
-    /// `.position(|_| false)`; `.find(|p| p.path == path)` made `.find(|_| false)`; and
-    /// `if !p.commits.contains(&commit) {` made `if true {`; each caught.
+    /// The blob `1` comes back at the same path and commit, and the blob `9` is in the base
+    /// already.
     #[test]
     fn the_additions_are_grouped_by_blob_then_path_each_commit_once() {
         let id = |n: u8| ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id");

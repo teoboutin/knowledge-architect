@@ -1,30 +1,25 @@
-//! The range every command that takes a base reads: `merge-base(<base>, HEAD)..HEAD`, its base the
-//! command's `--base` over the manifest's `[project] base`, per `design@history@range-and-base`.
+//! Which commits does a command work on? `merge-base(<base>, HEAD)..HEAD`, per
+//! `design@history@range-and-base`.
 
 use knowledge_architect_git::{self as git, ObjectId};
 use std::path::Path;
 
-/// A command's range, the base resolved once to its commit and the full name of the ref it names,
-/// so every later question to git names a commit or that full name and never the caller's text
-/// again.
+/// The commits a command works on. The base is resolved once, together with the ref it names. Ask
+/// git about the ids and the ref's full name from then on, since the caller's text could by now
+/// name something else.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Range {
-    /// The base as the caller named it, for the output.
+    /// The base as the caller wrote it, for the output only.
     pub(crate) base: String,
-    /// The full name of the ref the base names, read with its commit; `None` where it names an
-    /// object and no ref.
+    /// The full name of the ref that the base names, or `None` where it names no ref.
     pub(crate) base_ref: Option<String>,
-    /// The merge base of the base and HEAD, the range's exclusive start.
+    /// The merge base, right before the first commit of the range.
     pub(crate) merge_base: ObjectId,
-    /// HEAD's commit, the range's inclusive end.
+    /// The commit of HEAD, the last of the range.
     pub(crate) head: ObjectId,
 }
 
-/// The base a command reads its range from: `argument`, its `--base`, over `configured`, the
-/// manifest's `[project] base`, which a run with no manifest has none of.
-///
-/// The refusal names both repairs, since either gives a base; it is a refusal of the arguments,
-/// exit 2, before git runs.
+/// The base to use, `argument` from `--base` before `configured` from the manifest.
 pub(crate) fn base<'a>(
     argument: Option<&'a str>,
     configured: Option<&'a str>,
@@ -36,13 +31,13 @@ pub(crate) fn base<'a>(
     })
 }
 
-/// The range of `base` in the repository whose top level is `top`.
+/// The range from `base` to HEAD.
 ///
 /// # Errors
 ///
-/// Each is exit 2, nothing written: `base` or HEAD names no commit, with git's reason, a `base`
-/// that starts with `-` among them; no merge base of the two, the refusal [`no_merge_base`] words;
-/// and any failure of git, with its reason, never read as an empty range.
+/// - `base` or HEAD names no commit.
+/// - They have no merge base. An empty range would look like an answer about the branch.
+/// - Git fails, with its reason.
 pub(crate) fn range(top: &Path, base: &str) -> Result<Range, String> {
     let resolved =
         git::resolve_revision(top, base).map_err(|e| format!("`{base}` names no commit: {e}"))?;
@@ -67,15 +62,12 @@ pub(crate) fn range(top: &Path, base: &str) -> Result<Range, String> {
     }
 }
 
-/// The line a plan prints for the base of `range`: where it names a remote-tracking ref, that
-/// ref's full name, as the range's resolution read it, and when it last moved, read from the
-/// newest entry of its reflog, or that its reflog holds no entry, so a stale base, which would put
-/// commits already on the main branch in the range, shows before the run writes anything, per
-/// `design@history@range-and-base`. The base is not handed to git again.
+/// The line of a plan that names the base. For a remote-tracking ref it says when the ref last
+/// moved, since an old one puts commits into the range that have already landed.
 ///
 /// # Errors
 ///
-/// git fails to read the reflog, with git's reason, exit 2.
+/// Git cannot read the reflog.
 pub(crate) fn base_line(top: &Path, range: &Range) -> Result<String, String> {
     let remote = match &range.base_ref {
         Some(name) if name.starts_with("refs/remotes/") => {
@@ -88,8 +80,8 @@ pub(crate) fn base_line(top: &Path, range: &Range) -> Result<String, String> {
     Ok(printed_base(&range.base, remote))
 }
 
-/// The base's line: `base` alone, or with its remote-tracking ref and when it last moved, in
-/// seconds since the Unix epoch, `None` where its reflog holds no entry.
+/// The text of [`base_line`]. `remote` is the remote-tracking ref with the time it last moved, in
+/// seconds since the Unix epoch. Nobody knows the time if the reflog is empty.
 fn printed_base(base: &str, remote: Option<(&str, Option<u64>)>) -> String {
     match remote {
         None => format!("base: {base}"),
@@ -105,10 +97,8 @@ fn printed_base(base: &str, remote: Option<(&str, Option<u64>)>) -> String {
     }
 }
 
-/// The refusal where `base` and HEAD have no merge base: it names both causes, two histories that
-/// share no commit and a shallow clone cut above their common commit, and, in a shallow clone, the
-/// command that fetches the rest of the history. Read as an empty range instead, a command would
-/// report on no commit, which is no answer about the branch.
+/// Why there is no range between `base` and HEAD. In a shallow clone the text also gives the
+/// command that fetches the rest of the history.
 pub(crate) fn no_merge_base(base: &str, shallow: bool) -> String {
     let mut text = format!(
         "`{base}` and HEAD have no merge base: their histories share no commit, or this clone is \
@@ -124,10 +114,8 @@ pub(crate) fn no_merge_base(base: &str, shallow: bool) -> String {
 mod tests {
     use super::*;
 
-    /// The claim (C11, its part in the crate): `--base` overrides the configured base, the
-    /// configured base serves where no `--base` is given, and with neither the refusal names both
-    /// repairs. Mutation checked, in `base`: `argument.or(configured)` made
-    /// `configured.or(argument)`; caught.
+    /// `--base` replaces the configured base for one run. Without either, the refusal says how to
+    /// give one.
     #[test]
     fn the_argument_overrides_the_configured_base_and_neither_names_both_repairs() {
         assert_eq!(base(Some("a"), Some("b")), Ok("a"));
@@ -138,11 +126,8 @@ mod tests {
         assert!(refused.contains("`[project]`"), "{refused}");
     }
 
-    /// The claim (C12, its wording): the base's line names a remote-tracking ref with when it last
-    /// moved, or that its reflog holds no entry, and a base that is no remote-tracking ref alone.
-    /// Mutation checked, in `printed_base`: the arm `Some((name, None)) => format!(` made
-    /// `Some((_, None)) => format!("base: {base}"), Some((name, None)) => format!(`, which omits the
-    /// line where the reflog holds no entry; caught.
+    /// An empty reflog must be mentioned. Otherwise the reader takes a base of unknown age for a
+    /// fresh one.
     #[test]
     fn the_base_line_names_when_a_remote_tracking_base_last_moved() {
         assert_eq!(printed_base("HEAD~2", None), "base: HEAD~2");
@@ -158,9 +143,7 @@ mod tests {
         assert!(unknown.contains("reflog holds no entry"), "{unknown}");
     }
 
-    /// The claim (C21, its wording): the refusal names both causes, and, in a shallow clone
-    /// alone, `git fetch --unshallow`. Mutation checked, in `no_merge_base`: `if shallow` made
-    /// `if !shallow`; caught.
+    /// Fetching the rest of the history helps only in a shallow clone.
     #[test]
     fn the_refusal_with_no_merge_base_names_both_causes_and_the_unshallow_in_a_shallow_clone() {
         for shallow in [false, true] {

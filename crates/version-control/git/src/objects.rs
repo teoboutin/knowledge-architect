@@ -1,5 +1,5 @@
-//! Git objects read and written raw: an object's id, a commit object's bytes with every header and
-//! the message kept, a tree's own entries, and trees written one level at a time, with no index.
+//! Reads and writes git's objects as they are stored: commits with every header, and trees one
+//! level at a time without an index. Why is in `design@git@commits-rewritten-from-the-raw-object`.
 
 use crate::invocation::{git, Invocation};
 use std::collections::{BTreeMap, BTreeSet};
@@ -7,18 +7,14 @@ use std::fmt;
 use std::io;
 use std::path::Path;
 
-/// The full name of one git object: 40 lowercase hexadecimal digits in a SHA-1 repository, 64 in
-/// a SHA-256 one.
-///
-/// It is never an abbreviation, a ref or a revision expression, so it reaches git as an object
-/// name and never as an option: a function that takes one asks git about that object alone.
+/// The full name of a git object, in lowercase: 40 hexadecimal digits in a SHA-1 repository, 64 in
+/// a SHA-256 one. It can stand among git's arguments, since it is never read as an option or a ref.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct ObjectId(String);
 
 impl ObjectId {
-    /// `text` read as a full object name, or `None` where it is anything else: an abbreviation,
-    /// uppercase digits, a ref, a revision such as `HEAD`. A revision a caller names is resolved
-    /// first, by [`crate::commit_of`], whose answer this reads.
+    /// `text` as a full object name, or `None` for anything else, such as an abbreviation,
+    /// uppercase digits or `HEAD`. Resolve a revision with [`crate::commit_of`] first.
     pub fn from_hex(text: &str) -> Option<ObjectId> {
         let hex = text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
         (hex && matches!(text.len(), 40 | 64)).then(|| ObjectId(text.to_string()))
@@ -29,7 +25,7 @@ impl ObjectId {
         &self.0
     }
 
-    /// The number of bytes the name holds in a tree object's binary entry: 20 or 32.
+    /// The length of the name in bytes inside a tree object.
     fn raw_len(&self) -> usize {
         self.0.len() / 2
     }
@@ -41,7 +37,7 @@ impl fmt::Display for ObjectId {
     }
 }
 
-/// An object name git printed, read as an [`ObjectId`], or an error naming what printed it.
+/// Reads an object name that git printed. `what` names the command for the error.
 pub(crate) fn printed_id(bytes: &[u8], what: &str) -> io::Result<ObjectId> {
     let text = String::from_utf8_lossy(bytes);
     ObjectId::from_hex(text.trim()).ok_or_else(|| {
@@ -52,19 +48,20 @@ pub(crate) fn printed_id(bytes: &[u8], what: &str) -> io::Result<ObjectId> {
     })
 }
 
-/// What one entry of a tree names, read off its mode.
+/// What an entry of a tree names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ObjectKind {
-    /// A file or a symbolic link's target: any mode but `40000` and `160000`.
+    /// A file, or the target of a symbolic link.
     Blob,
-    /// A directory: mode `40000`.
+    /// A directory, mode `40000`.
     Tree,
-    /// A submodule's commit, a gitlink: mode `160000`.
+    /// A submodule's commit, mode `160000`.
     Commit,
 }
 
 impl ObjectKind {
-    /// The kind a tree entry of `mode` names, as git reads the mode.
+    /// The kind for `mode`, with or without zeros in front. Any mode but the two above is a blob,
+    /// one that git does not know included.
     pub fn of_mode(mode: &str) -> ObjectKind {
         match mode.trim_start_matches('0') {
             "40000" => ObjectKind::Tree,
@@ -82,48 +79,41 @@ impl ObjectKind {
     }
 }
 
-/// One entry of one tree, the level a tree object holds, never the entries of its subtrees.
-///
-/// `mode` is git's octal digits as the tree object stores them: `100644`, `100755`, `120000` for a
-/// symbolic link, `40000` for a tree, `160000` for a gitlink. `name` is the entry's name, git's
-/// bytes, never decoded, per `design@git@a-path-is-bytes`; it holds no `/`.
+/// One entry of a tree object, at that tree's own level.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TreeEntry {
-    /// The mode, as above.
+    /// The octal digits as stored: `100644`, `100755`, `120000` for a symbolic link, `40000` for a
+    /// tree, `160000` for a gitlink.
     pub mode: String,
-    /// What the mode names; `make_tree` writes it, and git refuses a kind its mode contradicts.
+    /// What the mode names. Git refuses to write a kind that contradicts the mode.
     pub kind: ObjectKind,
     /// The object the entry names.
     pub id: ObjectId,
-    /// The entry's name in its tree.
+    /// The name, without any `/`, as git's bytes, per `design@git@a-path-is-bytes`.
     pub name: Vec<u8>,
 }
 
-/// One commit object, its bytes as git stores them: every header, the signature headers among
-/// them, and the message, kept byte for byte.
-///
-/// It comes from [`read_commit_object`], from [`CommitObject::rewritten`] or from
-/// [`CommitObject::parse`], and [`write_commit_object`] writes it.
+/// A commit object, byte for byte as git stores it, even headers that this library does not know.
+/// Write it with [`write_commit_object`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CommitObject {
     raw: Vec<u8>,
-    /// The tree its first header names, read once by the parse.
+    /// Read once by `parse`, so the accessor cannot fail.
     tree: ObjectId,
 }
 
-/// The headers that sign a commit's bytes: a signature over bytes a rewrite changed certifies
-/// nothing, so [`CommitObject::rewritten`] drops them.
+/// A signature covers the bytes of the commit, so it is void after a change.
 const SIGNATURE_HEADERS: [&[u8]; 2] = [b"gpgsig", b"gpgsig-sha256"];
 
 impl CommitObject {
-    /// The bytes `raw` read as a commit object, as git stores one, with no git run: a caller that
-    /// holds an object's bytes from elsewhere, such as a test of a check over objects, builds it
-    /// here. Nothing but the first header is checked: [`write_commit_object`] has git refuse an
-    /// object it cannot store.
+    /// Read `raw` as a commit object without running git.
+    ///
+    /// Only the first header is checked. Git refuses a malformed object when
+    /// [`write_commit_object`] writes it.
     ///
     /// # Errors
     ///
-    /// The first header is no `tree` line naming a full object name.
+    /// The first line is not `tree` and a full object name.
     pub fn parse(raw: Vec<u8>) -> io::Result<CommitObject> {
         let first = raw.split(|b| *b == b'\n').next().unwrap_or_default();
         let tree = first
@@ -140,9 +130,8 @@ impl CommitObject {
         &self.raw
     }
 
-    /// The header block, each header's last newline included, the message after the blank line
-    /// that ends it, and whether the object holds that blank line. An object with no blank line is
-    /// all headers, with an empty message.
+    /// The headers with their last newline, the message, and whether there is a blank line between
+    /// them. Git stores an object without one. It has no message.
     fn split(&self) -> (&[u8], &[u8], bool) {
         match self.raw.windows(2).position(|w| w == b"\n\n") {
             Some(i) => (&self.raw[..=i], &self.raw[i + 2..], true),
@@ -150,15 +139,15 @@ impl CommitObject {
         }
     }
 
-    /// Each header as its name, its whole text after the name's space, continuation lines
-    /// included with their leading space, the last newline left out, and its bytes as the object
-    /// holds them, the last newline included where the object holds one.
+    /// Each header as its name, its value and its own bytes. The value keeps the lines that
+    /// continue it, with the space each begins with, and lacks the last newline. The bytes keep
+    /// that newline.
     fn headers(&self) -> Vec<(&[u8], &[u8], &[u8])> {
         let (block, _, _) = self.split();
         let mut out: Vec<(&[u8], &[u8], &[u8])> = Vec::new();
         let mut start = 0;
         while start < block.len() {
-            // A header runs to the newline before the next line that does not open with a space.
+            // A line that begins with a space continues the header.
             let mut end = start;
             loop {
                 end += block[end..]
@@ -181,13 +170,13 @@ impl CommitObject {
         out
     }
 
-    /// The tree the commit records.
+    /// The commit's tree.
     pub fn tree(&self) -> ObjectId {
         self.tree.clone()
     }
 
-    /// The parents the object itself names, in order, whatever a replace ref or a grafts file
-    /// says of them.
+    /// The parents that the object itself names, in order, whatever a replace ref or a grafts file
+    /// says.
     pub fn parents(&self) -> Vec<ObjectId> {
         self.ids(b"parent")
     }
@@ -200,8 +189,8 @@ impl CommitObject {
             .collect()
     }
 
-    /// The value of the first header named `name`, such as `encoding`, its continuation lines
-    /// joined by newlines with their leading space removed; `None` where no header has that name.
+    /// The value of the first header called `name`, such as `encoding`, or `None`. The lines of a
+    /// longer value are joined by newlines, without the space each begins with.
     pub fn header(&self, name: &str) -> Option<Vec<u8>> {
         let (_, value, _) = self
             .headers()
@@ -219,31 +208,26 @@ impl CommitObject {
         Some(out)
     }
 
-    /// The message, every byte after the blank line that ends the headers.
+    /// The message: every byte after the blank line that ends the headers.
     pub fn message(&self) -> &[u8] {
         self.split().1
     }
 
-    /// Whether the object carries a `gpgsig` or a `gpgsig-sha256` header.
+    /// Whether the commit has a signature, `gpgsig` or `gpgsig-sha256`.
     pub fn is_signed(&self) -> bool {
         self.headers()
             .iter()
             .any(|(n, _, _)| SIGNATURE_HEADERS.contains(n))
     }
 
-    /// The same commit with `tree`, `parents` and `message`, unwritten.
+    /// This commit with another tree, other parents and another message, not yet written.
     ///
-    /// **Where all three equal the commit's own, it is the commit itself**, its bytes and so its
-    /// id and its signature kept. Otherwise the `tree` and `parent` lines are replaced and the
-    /// message is `message`, byte for byte; the signature headers, `gpgsig` and `gpgsig-sha256`,
-    /// are dropped, since a signature over changed bytes certifies nothing, and every other
-    /// header, `author`, `committer`, `encoding` and any other, is kept byte for byte, in its
-    /// order, a header with no value included. The blank line that ends the headers is kept as
-    /// the object holds it: an object with none and an empty `message` gains none.
-    /// [`CommitObject::is_signed`] on `self` then tells whether a signature was dropped.
+    /// If all three are the same as before, the result is this commit unchanged, so it keeps its id
+    /// and its signature. Otherwise the signature is dropped, and the caller can tell its user so
+    /// by asking [`CommitObject::is_signed`] of `self`. Every other header keeps its bytes and its
+    /// place.
     ///
-    /// The message is not checked here: a message holding a NUL byte is refused by
-    /// [`crate::check_message`], which a caller runs before writing.
+    /// The message is not checked. Call [`crate::check_message`] before you write it.
     pub fn rewritten(&self, tree: &ObjectId, parents: &[ObjectId], message: &[u8]) -> CommitObject {
         if *tree == self.tree() && parents == self.parents() && message == self.message() {
             return self.clone();
@@ -257,14 +241,14 @@ impl CommitObject {
             if name == b"tree" || name == b"parent" || SIGNATURE_HEADERS.contains(&name) {
                 continue;
             }
-            // The header's own bytes, never rebuilt from its name and value: a header with no
-            // value has no space after its name, and a rebuilt one would gain it.
+            // Not rebuilt from name and value. That would add a space to a header that has no
+            // value.
             raw.extend_from_slice(bytes);
         }
         let (_, _, blank_line) = self.split();
         if blank_line || !message.is_empty() {
-            // Only the last header of an object with no blank line can lack its newline, which
-            // `hash-object` refuses as an unterminated header; the blank line needs one before it.
+            // In an object without a blank line the last header can lack its newline, and
+            // `hash-object` refuses that.
             if raw.last() != Some(&b'\n') {
                 raw.push(b'\n');
             }
@@ -278,18 +262,12 @@ impl CommitObject {
     }
 }
 
-/// The commit object `id` names, read raw: every header and the message, byte for byte.
-///
-/// **Read with `--no-replace-objects`**, so a replace ref, which `git replace --graft` writes,
-/// hides none of its parents: [`CommitObject::parents`] answers what the object holds. A
-/// `.git/info/grafts` line changes nothing here either, since the object's own bytes are read.
-/// No `log.*` configuration reaches it, unlike a read through `git log`.
+/// The commit object `id` names, as stored. A replace ref or a grafts file changes nothing in it,
+/// and no `log.*` setting either, per `grounding@version-control@replaced-objects`.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git cat-file` fails, as for an `id` that names no
-/// object or an object that is no commit, as [`Invocation::output`] says; an `Err` where the
-/// object's first header is no `tree` line.
+/// `id` names no commit, or git fails, with its reason, as [`Invocation::output`] says.
 pub fn read_commit_object(root: &Path, id: &ObjectId) -> io::Result<CommitObject> {
     let raw = git(root)
         .args(["--no-replace-objects", "cat-file", "commit", id.as_str()])
@@ -297,48 +275,39 @@ pub fn read_commit_object(root: &Path, id: &ObjectId) -> io::Result<CommitObject
     CommitObject::parse(raw)
 }
 
-/// Write `bytes` into the object store as a blob, and give its id; no ref, no index and no
-/// working-tree file is touched, so a blob no tree names is removed by `git gc`.
+/// Store `bytes` as a blob and give its id. No ref, index or file changes, so `git gc` can remove
+/// the blob in time unless a tree or an index names it.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git hash-object` fails, as [`Invocation::output`] says.
+/// Git fails, with its reason.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input.
 pub fn write_blob(root: &Path, bytes: &[u8]) -> io::Result<ObjectId> {
     let out = write_blob_invocation(root).stdin(bytes.to_vec()).output()?;
     printed_id(&out, "`git hash-object`")
 }
 
-/// `git hash-object -w --stdin`, unrun.
 fn write_blob_invocation(root: &Path) -> Invocation {
     git(root).args(["hash-object", "-w", "--stdin"])
 }
 
-/// `git hash-object -w -t commit --stdin`, unrun.
 fn write_commit_invocation(root: &Path) -> Invocation {
     git(root).args(["hash-object", "-w", "-t", "commit", "--stdin"])
 }
 
-/// Write `commit` into the object store as it is, and give its id.
-///
-/// The bytes are written as they stand: writing a [`CommitObject`] that
-/// [`CommitObject::rewritten`] answered unchanged gives back the id it was read from. git checks
-/// the object before writing it, as `hash-object` does without `--literally`: it refuses a malformed
-/// author line and a message holding a NUL byte. No ref moves.
+/// Store `commit` as it is and give its id, which is the old one if nothing changed. No ref moves.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git hash-object` refuses the object or fails, as
-/// [`Invocation::output`] says.
+/// Git fails or refuses the object, with its reason. It checks the form, and refuses for example a
+/// malformed author line or a NUL byte in the message.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input.
 pub fn write_commit_object(root: &Path, commit: &CommitObject) -> io::Result<ObjectId> {
     let out = write_commit_invocation(root)
         .stdin(commit.raw.clone())
@@ -346,22 +315,17 @@ pub fn write_commit_object(root: &Path, commit: &CommitObject) -> io::Result<Obj
     printed_id(&out, "`git hash-object`")
 }
 
-/// The entries of the one tree `tree` names, its own level alone, in the order the tree object
-/// stores them, read by one `git cat-file --batch`.
-///
-/// **Read with `--no-replace-objects`**, as [`read_commit_object`] is: a replace ref on the tree
-/// hides none of its entries, so [`write_tree`] over a base keeps what the base holds.
+/// The entries of one tree in its stored order, without those of its subtrees. Replace refs are not
+/// followed. Otherwise [`write_tree`] would drop entries that a replacement hides.
 ///
 /// # Errors
 ///
-/// - git fails, with git's reason, as [`Invocation::output`] says;
-/// - `tree` names no object, or an object that is no tree;
-/// - the object's bytes are not a tree's: an `Err` naming the tree.
+/// - `tree` names no tree, or its bytes cannot be read as one.
+/// - Git fails, with its reason.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input.
 pub fn read_tree_entries(root: &Path, tree: &ObjectId) -> io::Result<Vec<TreeEntry>> {
     let out = git(root)
         .args(["--no-replace-objects", "cat-file", "--batch"])
@@ -390,8 +354,8 @@ pub fn read_tree_entries(root: &Path, tree: &ObjectId) -> io::Result<Vec<TreeEnt
         .ok_or_else(|| io::Error::other(format!("tree {tree} holds bytes that are no tree entry")))
 }
 
-/// A tree object's bytes as its entries: each `<mode> <name>`, a NUL, then the object's name in
-/// `raw_len` binary bytes. `None` where the bytes break that shape.
+/// Reads a tree object. Each entry is `<mode> <name>`, a NUL and the object's name in `raw_len`
+/// bytes. `None` means that the bytes have another form.
 fn parse_tree(mut body: &[u8], raw_len: usize) -> Option<Vec<TreeEntry>> {
     let mut out = Vec::new();
     while !body.is_empty() {
@@ -411,25 +375,23 @@ fn parse_tree(mut body: &[u8], raw_len: usize) -> Option<Vec<TreeEntry>> {
     Some(out)
 }
 
-/// `git mktree -z`, unrun.
 fn make_tree_invocation(root: &Path) -> Invocation {
     git(root).args(["mktree", "-z"])
 }
 
-/// Write one tree holding `entries`, its own level, and give its id; git sorts the entries.
-///
-/// No `entries` writes the empty tree. git checks that each entry's object exists and that its
-/// kind matches its mode, and refuses a name holding `/`.
+/// Store one tree with `entries` and give its id. Git sorts them, and none at all makes the empty
+/// tree.
 ///
 /// # Errors
 ///
-/// - a name that is empty or holds a NUL byte, before git runs;
-/// - git refuses an entry or fails, with git's reason, as [`Invocation::output`] says.
+/// - A name is empty or holds a NUL byte. This is checked before git runs, since `git mktree -z`
+///   would write a malformed tree.
+/// - Git fails or refuses an entry, with its reason. It refuses an object that does not exist, one
+///   of another kind than the mode says, and a name with `/`.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input.
 pub(crate) fn make_tree<'a, I>(root: &Path, entries: I) -> io::Result<ObjectId>
 where
     I: IntoIterator<Item = &'a TreeEntry>,
@@ -452,23 +414,22 @@ where
     printed_id(&out, "`git mktree`")
 }
 
-/// One change [`write_tree`] makes to a tree, at a path from its top, `/` between segments, git's
-/// bytes.
+/// One change that [`write_tree`] makes. Paths start at the top of the tree, as git's bytes with
+/// `/` between segments.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TreeChange {
-    /// The entry at `path` names `id`, under `mode` as [`TreeEntry`] spells it, replacing what
-    /// the path held, a directory included; the directories above it are created as needed.
+    /// Put an object at `path`. It replaces what is there, even a whole directory, and creates the
+    /// directories above.
     Put {
         /// The path.
         path: Vec<u8>,
-        /// The mode.
+        /// The mode, as [`TreeEntry::mode`] spells it.
         mode: String,
         /// The object.
         id: ObjectId,
     },
-    /// The entry at `path` is removed, with everything under it; a path the tree does not hold
-    /// changes nothing, a path under a file or a gitlink included. A directory left empty is
-    /// removed too.
+    /// Remove what is at `path`, with everything below, and each directory this leaves empty.
+    /// Nothing happens if the tree does not hold the path.
     Remove {
         /// The path.
         path: Vec<u8>,
@@ -490,26 +451,19 @@ impl TreeChange {
     }
 }
 
-/// The tree `base` names, or the empty tree, with `changes` made, written with no index, and its
-/// id.
-///
-/// **Each level a change reaches is written again, deepest first**, each by `make_tree`, and
-/// every other subtree is kept by its id, read by [`read_tree_entries`]; no index is read or
-/// written, so `GIT_INDEX_FILE` plays no part, per `design@git@index-file-variable-kept`. A tree
-/// written from the empty tree with a [`TreeChange::Put`] for every file of a work tree is the
-/// tree `git write-tree` writes for that work tree staged.
+/// Store the tree `base`, or an empty one, with `changes` made, and give its id. No index is used,
+/// so `GIT_INDEX_FILE` has no effect.
 ///
 /// # Errors
 ///
-/// - before anything is written: a path that is empty, holds an empty segment, a `.` or a `..`
-///   segment, or a NUL byte; two changes at one path; a change at a path and another under it;
-/// - git fails, with git's reason, as [`Invocation::output`] says; the trees written before the
-///   failure stay in the object store, reached by nothing.
+/// - A path is empty, holds a NUL byte, or has an empty, `.` or `..` segment. Two changes are at
+///   one path, or one lies below another. Nothing has been written then.
+/// - Git fails, with its reason. Trees written before that stay in the object store, where nothing
+///   names them.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
+/// When the system cannot create the thread that writes git's input.
 pub fn write_tree(
     root: &Path,
     base: Option<&ObjectId>,
@@ -531,9 +485,8 @@ pub fn write_tree(
         }
         pending.push((path, change.target()));
     }
-    // Refused before any write, so a run that cannot finish writes no tree at all. Each path's
-    // every directory above it is looked up, never its neighbour in sorted order alone: a byte
-    // below `/`, as in `a.txt`, sorts between `a` and `a/b`.
+    // All changes are checked before the first write. Look up every directory above a path, not
+    // only its neighbour in the sorted order: `a.txt` sorts between `a` and `a/b`.
     let mut paths: BTreeSet<&[u8]> = BTreeSet::new();
     for (path, _) in &pending {
         if !paths.insert(*path) {
@@ -553,7 +506,6 @@ pub fn write_tree(
     }
 }
 
-/// The refusal of two changes that reach `path`: one at it, and another at it or below it.
 fn clash(path: &[u8]) -> io::Error {
     io::Error::other(format!(
         "two changes reach `{}`: a path takes one change, and none below it",
@@ -561,13 +513,12 @@ fn clash(path: &[u8]) -> io::Error {
     ))
 }
 
-/// A path below the level being written, and what it is to hold: a mode and an object, or
-/// nothing.
+/// A path below the level being written, with the mode and object to put there, or `None` to remove
+/// it.
 type Pending<'a> = (&'a [u8], Option<(&'a str, &'a ObjectId)>);
 
-/// One level of [`write_tree`]: `tree`'s entries, or none, with the changes made at this level
-/// and each subtree a change reaches written first; `None` where the level ends up empty, which
-/// its parent then drops.
+/// Writes the subtrees that `changes` reach, then this level. `None` means that the level is empty,
+/// and the parent drops it, since git keeps no empty directories.
 fn write_level(
     root: &Path,
     tree: Option<&ObjectId>,
@@ -622,11 +573,11 @@ fn write_level(
                     },
                 );
             }
-            // Removed only where it is a directory the changes emptied: below a file, a gitlink
-            // or nothing, an empty level means the removals reached no path the tree holds.
             None if subtree.is_some() => {
                 entries.remove(name);
             }
+            // The changes were removals below a file, a gitlink or nothing at all. They reached no
+            // path of the tree, so an entry of that name stays.
             None => {}
         }
     }
@@ -645,14 +596,9 @@ mod tests {
         printed_id(&git(repo).args(args).output().expect(args[0]), args[0]).expect("an id")
     }
 
-    /// The claim (C3): a tree written by `write_tree` from the empty tree equals the tree
-    /// `git write-tree` writes for the same content, nested directories, an executable file and a
-    /// symbolic link included; and a tree written over a base with a path removed, a directory
-    /// left empty by it, and a path added under a new nested directory equals `git write-tree`
-    /// after the same changes to the index. The index is built by `update-index --cacheinfo`, so
-    /// no link is made on disk. Mutation checked, in `write_level`:
-    /// `write_level(root, subtree.as_ref(), changes)?` made `write_level(root, None, changes)?`,
-    /// which drops the base's level under a changed directory; caught.
+    /// Compared with `git write-tree`, which is independent of our code. The second half works on a
+    /// base: one removal empties the directory `a/b`, and one addition needs two new directories.
+    /// The index is filled without files on disk, so the link needs no support from the system.
     #[test]
     fn a_tree_written_level_by_level_equals_the_tree_git_write_tree_writes() {
         let scratch = isolated_repository("write-tree");
@@ -730,11 +676,8 @@ mod tests {
         );
     }
 
-    /// The claim: a path a tree cannot hold, and two changes reaching one path, are refused before
-    /// any object is written, a path sorting between a directory's name and a path under it, as
-    /// `a.txt` between `a` and `a/b`, included. Mutation checked, in `write_tree`:
-    /// `if paths.contains(&path[..i]) {` made a test of the path's predecessor in sorted order
-    /// alone; caught.
+    /// `a.txt` and `a-` sort between `a` and what lies below it, so a check of neighbours alone
+    /// would miss the clash. The count of objects shows that the refusal comes before any write.
     #[test]
     fn a_change_a_tree_cannot_hold_is_refused_before_any_write() {
         let scratch = isolated_repository("write-tree-refused");
@@ -767,12 +710,8 @@ mod tests {
         assert_eq!(object_counts(repo), before);
     }
 
-    /// The claim: over a base, a removal under a file or a gitlink changes nothing; a put under a
-    /// file makes that path a directory holding the put; and a replace ref on a subtree of the base
-    /// hides none of its entries from the write. Mutations checked: `None if subtree.is_some() =>`
-    /// made `None if true =>` in `write_level`, which drops the file; `.filter(|e| e.kind == ObjectKind::Tree)` removed from
-    /// `write_level`, which reads the file as a tree; `"--no-replace-objects",` removed from
-    /// `read_tree_entries`, which writes the replacement's entries; each caught.
+    /// A rewrite must not lose files of the base. A removal below a file `f` must not drop `f`, and
+    /// a replace ref on a directory must not put the replacement's entries into the new tree.
     #[test]
     fn a_change_under_a_file_or_a_replaced_subtree_keeps_what_the_base_holds() {
         let scratch = isolated_repository("write-tree-base");
@@ -840,12 +779,7 @@ mod tests {
         );
     }
 
-    /// The claim: a tree entry with an empty name, or a name holding a NUL byte, is refused before
-    /// git runs, which `git mktree -z` would write as a malformed tree; and an object that is no
-    /// tree is refused by `read_tree_entries`, a blob whose bytes read as a tree entry included.
-    /// Mutations checked: `if entry.name.is_empty() || entry.name.contains(&0) {` made
-    /// `if false {` in `make_tree`; `[_, "tree", size] => size` made `[_, _, size] => size` in
-    /// `read_tree_entries`; each caught.
+    /// The blob holds bytes that are a valid tree entry, so only its type shows that it is no tree.
     #[test]
     fn an_empty_entry_name_and_an_object_that_is_no_tree_are_refused() {
         let scratch = isolated_repository("tree-refused");
@@ -868,10 +802,8 @@ mod tests {
         let fake = hash_raw(repo, "blob", &like_a_tree);
         assert!(read_tree_entries(repo, &fake).is_err());
     }
-    /// The claim: a commit object's headers are read whole, a signature's continuation lines
-    /// included, and its message is every byte after the blank line, `#` lines and trailing blank
-    /// lines kept. Mutation checked, in `CommitObject::headers`: `block[end] != b' '` made
-    /// `true`, which ends a header at its first line; caught.
+    /// The signature spans several lines, and the message holds a `#` line and blank lines at its
+    /// end, which git's own clean-up would remove.
     #[test]
     fn a_commit_object_reads_its_headers_whole_and_its_message_byte_for_byte() {
         let tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
@@ -905,13 +837,9 @@ mod tests {
         assert!(CommitObject::parse(b"author a\n\nm".to_vec()).is_err());
     }
 
-    /// The claim (C2, an object of any shape git accepts): a commit rewritten with a new parent
-    /// differs from the old only in its `parent` line, a header with no value and an object with
-    /// no blank line after its headers included, both of which `git hash-object` writes; a
-    /// message given to an object with no blank line gains one before it. Mutations checked, in
-    /// `CommitObject::rewritten`: `raw.extend_from_slice(bytes);` made a header rebuilt from its
-    /// name, a space and its value; and `if blank_line || !message.is_empty() {` made `if true {`;
-    /// each caught.
+    /// `git hash-object` stores a header with no value, and a commit without a blank line after its
+    /// headers. A rewrite with a new parent must change the `parent` line alone in both. A blank
+    /// line is added only to separate a message.
     #[test]
     fn a_rewritten_commit_keeps_a_header_with_no_value_and_a_missing_blank_line() {
         let tree = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
@@ -938,11 +866,7 @@ mod tests {
         );
     }
 
-    /// The claim: `ObjectId::from_hex` takes 40 or 64 lowercase hexadecimal digits and nothing
-    /// else, a revision, an option, an abbreviation, uppercase digits and a letter past `f`
-    /// refused, so an `ObjectId` reaches git as an object name and never as an option. Mutations
-    /// checked, in `from_hex`: `b'0'..=b'9' | b'a'..=b'f'` made `b'0'..=b'9' | b'a'..=b'f' |
-    /// b'A'..=b'F'`, and `matches!(text.len(), 40 | 64)` made `text.len() >= 39`; each caught.
+    /// An `ObjectId` goes among git's arguments unguarded, so `-q` or `HEAD` must never become one.
     #[test]
     fn an_object_id_is_a_full_lowercase_hexadecimal_name() {
         assert!(ObjectId::from_hex(&"a".repeat(40)).is_some());

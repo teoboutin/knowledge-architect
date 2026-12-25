@@ -1,8 +1,5 @@
-//! `release`: the leases of one take ended, or those of named slots, and the slots and the scratch
-//! directories left as they are.
-//!
-//! Every named slot is judged before the first lease is removed, so a refusal writes nothing, per
-//! `design@worktree-pool@slot-lease`.
+//! `release` ends leases. It looks at every slot before it ends the first one, so that a refusal
+//! changes nothing. Why it needs the take id is `design@worktree-pool@slot-lease`.
 
 use crate::lease::Lease;
 use crate::output::outln;
@@ -13,57 +10,52 @@ use knowledge_architect_git::unlock_worktree;
 use std::io::Write;
 use std::process::ExitCode;
 
-/// What `worktree release` ends.
+/// The arguments of [`release`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReleaseArgs {
-    /// The leases of one take: every lease it holds where `slots` is empty, otherwise those of the
-    /// named slots, each of which must be free or leased by that take.
+    /// End the leases of one take.
     Take {
-        /// The take id `take` printed.
+        /// The take id that `take` printed.
         take: String,
-        /// Slot numbers, as `take` printed them.
+        /// End only these. Each must be free or held by this take. Empty means all of its slots.
         slots: Vec<u32>,
     },
-    /// The leases of the named slots, whatever take or tool holds them. The holder may still run,
-    /// and the next take resets the slot under it, which cannot be undone, so the owner runs it, or
-    /// a session on the owner's word.
+    /// End the leases of these slots, whoever holds them. The holder may still be at work, and the
+    /// next take deletes what is in the slot. So only the owner decides this.
     Force {
-        /// Slot numbers, at least one.
+        /// At least one.
         slots: Vec<u32>,
     },
 }
 
-/// One lease ended: its slot, and its holder as it reads.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Ended {
     pub(crate) slot: u32,
     pub(crate) holder: String,
 }
 
-/// End the leases `args` names, print one line per lease ended, and write the release time into
-/// each slot's state and into the record of each take that then holds no lease. The slots, their
-/// `target/` and the scratch directories stay.
+/// End the leases that `args` names and print a line for each. The slots, their builds and the
+/// scratch directories stay. The state of each slot, and the record of each take that holds nothing
+/// any more, get the time of the release, from which `prune` counts.
 ///
-/// A warning on stderr names each program that still works in a slot it ends the lease of, or says
-/// that it could not see them all. The leases end all the same, and the exit code does not change.
+/// A warning on stderr names each program that still works in one of the slots, or says that some
+/// may not be visible. The leases end all the same, and the exit code does not change.
 ///
-/// Exit 0 where it ended a lease; exit 1 where it ended none, the take's leases or the named slots'
-/// being already free. A slot named twice is ended and printed once.
+/// Returns exit 0 if a lease was ended, and exit 1 if the slots were free already.
 ///
 /// # Errors
 ///
-/// An `Err`, the command could not run, where, writing nothing:
+/// Nothing was changed if:
 ///
-/// - under [`ReleaseArgs::Take`], the take id is not of the shape [`crate::parse_take_id`] reads,
-///   or the pool holds no take of that id;
-/// - under [`ReleaseArgs::Force`], no slot is named;
-/// - a named slot does not exist;
-/// - under [`ReleaseArgs::Take`], a named slot is leased by another take or another tool;
-/// - `root` lies in no repository, `GIT_INDEX_FILE` is set, or a lease cannot be read.
+/// - the pool holds no take with this id, or it is no take id
+/// - a named slot does not exist, or is held by someone else and [`ReleaseArgs::Force`] was not
+///   used
+/// - [`ReleaseArgs::Force`] names no slot
+/// - a lease cannot be read and may be one of those to end
+/// - `root` lies in no repository, `GIT_INDEX_FILE` is set, or a directory of the pool is a link
 ///
-/// And, after the leases before it were removed, which stay removed, where a lease file cannot be
-/// removed, a slot state or a take record cannot be written, or the directory of the slots cannot
-/// be read for the question whether a take still holds a lease.
+/// Some leases may have ended if a lease cannot be removed, or a file of the pool cannot be read or
+/// written after that.
 pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, String> {
     let mut warnings = Vec::new();
     let ended = release_leases(root, args, now(), &mut warnings);
@@ -81,20 +73,20 @@ pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, S
     Ok(ExitCode::SUCCESS)
 }
 
-/// The release itself, at `now`: each lease ended. `warnings` gains what still works in the slots.
+/// The work of [`release`], which prints the result. `warnings` gets the programs that still work
+/// in the slots.
 pub(crate) fn release_leases(
     root: &std::path::Path,
     args: &ReleaseArgs,
     now: u64,
     warnings: &mut Vec<String>,
 ) -> Result<Vec<Ended>, String> {
-    // A take id of another shape could name a directory of the pool that is no take's, such as
-    // `..` the pool's own, which would pass the test of a take's existence below.
+    // `..` would otherwise name a directory that exists, and pass for a take.
     if let ReleaseArgs::Take { take, .. } = args {
         parse_take_id(take)?;
     }
     let pool = Pool::open(root)?;
-    // A slot in an unexpected state still has a lease its holder can end.
+    // The holder of a slot that no take can use can still end the lease.
     let known = pool.slots()?;
     let slots = known.numbers();
     let (named, take) = match args {
@@ -107,13 +99,14 @@ pub(crate) fn release_leases(
             (slots.clone(), Some(take.as_str()))
         }
         ReleaseArgs::Force { slots } => {
+            // Without this, an empty list would end every lease in the pool. See `candidates`
+            // below.
             if slots.is_empty() {
                 return Err("`--force` ends the leases of the slots named: name one".to_string());
             }
             (slots.clone(), None)
         }
     };
-    // A slot named twice is one lease, ended and printed once.
     let mut named_once: Vec<u32> = Vec::new();
     for n in named {
         if !slots.contains(&n) {
@@ -124,13 +117,13 @@ pub(crate) fn release_leases(
         }
     }
     let named = named_once;
-    // Judge every slot before the first removal.
+    // Look at every slot before the first lease ends.
     let mut to_end = Vec::new();
     let candidates = if named.is_empty() { &slots } else { &named };
     for &n in candidates {
         let lease = match pool.lease(n) {
             Ok(lease) => lease,
-            // Another take's slot. Its state cannot keep this one from ending.
+            // Another take used this slot last, so an unreadable lease is not ours to end.
             Err(_)
                 if named.is_empty()
                     && pool.state(n).is_some_and(|s| Some(s.take.as_str()) != take) =>
@@ -138,7 +131,7 @@ pub(crate) fn release_leases(
                 continue
             }
             Err(why) => {
-                // Why the slot was set aside says how to repair it.
+                // What is wrong with the slot also says how to repair it.
                 let state = known.unusable.iter().find(|(at, _)| *at == n);
                 return Err(state.map_or(why, |(_, state)| format!("slot {n}: {state}")));
             }
@@ -163,7 +156,7 @@ pub(crate) fn release_leases(
             }
         }
     }
-    // Before the first lease ends. A program seen afterwards could belong to the next holder.
+    // Search before the first lease ends. A program seen later could belong to the next holder.
     if !to_end.is_empty() {
         let search = processes::search();
         for (n, ..) in &to_end {
@@ -224,10 +217,7 @@ mod tests {
         }
     }
 
-    /// The claim: releasing a take ends that take's leases alone, writes the release time into
-    /// their slot states and the take's record, and leaves the slots and the scratch directories.
-    /// Mutation checked, in `release_leases`: `if h.take == id` made `if true`, which ends every
-    /// lease of the pool; caught.
+    /// Another session's take must keep its slot.
     #[test]
     fn releasing_a_take_ends_its_leases_alone() {
         let repo = Repo::new("release-take");
@@ -257,9 +247,8 @@ mod tests {
         );
     }
 
-    /// The claim: a named slot of another take is refused without `--force`, ending nothing, and
-    /// ended with it. Mutation checked, in `release_leases`: `(Some(_), _) if named.is_empty() =>
-    /// {}` made `(Some(_), _) => {}`, which passes over the other take's slot; caught.
+    /// An agent gives a wrong slot number. Nothing may end, not even its own lease in the same
+    /// command.
     #[test]
     fn a_named_slot_of_another_take_is_refused_without_force() {
         let repo = Repo::new("release-other");
@@ -284,10 +273,8 @@ mod tests {
         assert!(holder(&first.slots[0].path).is_some());
     }
 
-    /// The claim: a take id the pool does not hold is refused, and so is a text of another shape
-    /// that names a directory of the pool, an empty one, `..` or `../worktrees`, each ending no
-    /// lease. Mutation checked, in `release_leases`: `parse_take_id(take)?;` made
-    /// `let _ = parse_take_id(take);`; caught, `..` passing the test of existence.
+    /// `..` and the like name directories that exist, so a test for existence alone would accept
+    /// them.
     #[test]
     fn an_unknown_take_is_refused() {
         let repo = Repo::new("release-unknown");
@@ -302,8 +289,6 @@ mod tests {
         assert!(holder(&taken.slots[0].path).is_some(), "no lease was ended");
     }
 
-    /// The claim: a slot named twice is ended and reported once. Mutation checked, in
-    /// `release_leases`: `if !named_once.contains(&n) {` made `if true {`; caught.
     #[test]
     fn a_slot_named_twice_is_released_once() {
         let repo = Repo::new("release-twice");
@@ -313,9 +298,8 @@ mod tests {
         assert_eq!(ended.iter().map(|e| e.slot).collect::<Vec<_>>(), vec![1]);
     }
 
-    /// The claim: `--force` with no slot is refused and ends no lease, where a value built by hand
-    /// past the declaration's `num_args` reaches it. Mutation checked, in `release_leases`:
-    /// `if slots.is_empty() {` made `if false {`, which ends every lease of the pool; caught.
+    /// The program refuses this while it parses its arguments. A caller of the library can still
+    /// pass an empty list, which must not mean every slot of the pool.
     #[test]
     fn force_with_no_slot_is_refused_and_ends_nothing() {
         let repo = Repo::new("release-force-none");
@@ -330,9 +314,8 @@ mod tests {
         assert!(holder(&taken.slots[0].path).is_some(), "no lease was ended");
     }
 
-    /// The claim: releasing part of a take's slots writes no release time into its record, which
-    /// gets one once its last lease ends. Mutation checked, in `release_leases`:
-    /// `if pool.take_holds_a_lease(&id)? {` with its `continue;` removed; caught.
+    /// `prune` counts the age of a take from this time. It must not begin while an agent of the
+    /// take still works.
     #[test]
     fn a_partial_release_leaves_the_take_record_unreleased() {
         let repo = Repo::new("release-partial");
@@ -349,8 +332,8 @@ mod tests {
         assert_eq!(again, Ok(vec![]), "a second release ends nothing");
     }
 
-    /// A command left behind in one slot of a take is named with its slot, and every slot is
-    /// released. A free slot is not searched.
+    /// The program is named with its slot, and both slots are released. The second release finds
+    /// the slots free and does not search.
     #[cfg(target_os = "linux")]
     #[test]
     fn a_command_left_in_a_slot_is_named_and_the_slot_released() {

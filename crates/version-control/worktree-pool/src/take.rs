@@ -1,15 +1,10 @@
-//! `take`: one slot leased per agent named, at one commit, each reset to that commit, with a
-//! scratch directory per agent.
+//! `take` leases a slot to each agent, resets it to one commit, and gives the agent a scratch
+//! directory. What it may delete in a slot, and why it checks the result, is
+//! `design@worktree-pool@take-resets-slot`.
 //!
-//! Check the target ignore rule before allocation. Hold a Git lock while
-//! replacing a verified slot's disposable contents. Recheck after checkout
-//! hooks and refuse any uncertainty before delivery.
-//!
-//! Why: `design@worktree-pool@take-resets-slot`,
-//! `design@worktree-pool@build-output-is-ignored`,
-//! `design@worktree-pool@slot-naming`,
-//! `design@worktree-pool@scratch-per-agent-of-a-take` and
-//! `design@worktree-pool@scratch-holds-a-workspace-of-its-own`.
+//! [`take_slots`] first asks the questions that can refuse the take, before it writes anything. A
+//! step that you add after its first write has to end in [`abandon`] when it fails, or the slots
+//! stay leased under an id that nobody received.
 
 use crate::agent::parse_agent;
 use crate::lease::{Holder, Lease, STALE_LEASE_SECONDS};
@@ -25,91 +20,83 @@ use knowledge_architect_git::{
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::io;
-// Stderr is written with `writeln!`, its error ignored, per
-// `design@knowledge-architect@output-nobody-reads`.
+// For stderr, where the result is ignored, per `design@knowledge-architect@output-nobody-reads`.
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// What `worktree take` takes.
+/// The arguments of [`take`].
 #[derive(Clone, Debug, Default)]
 pub struct TakeArgs {
-    /// The agents' names, each leased its own slot and given its own scratch directory; at least
-    /// one, and no name twice. Each is checked as [`crate::parse_agent`] checks it.
+    /// The agents, at least one and none twice. A name has to satisfy [`crate::parse_agent`].
     pub agents: Vec<String>,
-    /// The commit every slot is detached at, as a revision `git rev-parse` reads, resolved once
-    /// before any write; HEAD of the worktree the take runs in where `None`.
+    /// The commit for every slot, as any revision that Git reads. `None` means the HEAD of the
+    /// worktree that `root` lies in.
     pub at: Option<String>,
-    /// Print one JSON object rather than lines.
+    /// Print one JSON object in place of lines.
     pub json: bool,
 }
 
-/// One agent's slot, as a take leased it.
+/// What one agent received. [`taken_text`] and [`taken_json`] list the fields by hand, so add a new
+/// one there too.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Leased {
-    /// The agent's name.
     pub(crate) agent: String,
-    /// Number identifying the slot within the shared pool.
     pub(crate) slot: u32,
-    /// Absolute checkout path.
     pub(crate) path: PathBuf,
-    /// Build output directory for this slot.
+    /// The project's `target/` in the slot.
     pub(crate) target: PathBuf,
-    /// This agent's own scratch directory for the take.
     pub(crate) scratch: PathBuf,
 }
 
-/// One successful allocation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Taken {
-    /// The id a release names.
+    /// The id for `release`.
     pub(crate) take: String,
-    /// Resolved revision shared by the slots.
     pub(crate) commit: String,
-    /// One lease per agent in request order.
+    /// In the order in which the agents were named.
     pub(crate) slots: Vec<Leased>,
 }
 
-/// Lease one slot per agent of `args`, at one commit, and print the take id, then, in the order the
-/// agents are named, each agent's slot number, the slot's path, its target directory for `CARGO_TARGET_DIR` and its scratch
-/// directory; the target directory is the project's
-/// `target/` in the slot, under the project's path from its worktree's top, which is empty unless
-/// the project lies in a subdirectory of its repository; with `json`, one JSON object,
-/// `{"take", "commit", "slots": [{"agent", "slot", "path", "target", "scratch"}]}`.
-/// Every path printed is absolute, as the system writes it.
+/// Lease a slot to each agent of `args`, all at one commit. Print the take id and the commit, then
+/// for each agent in the given order its slot, the slot's path, its target directory and its
+/// scratch directory. With `json`, print one object, `{"take", "commit", "slots": [{"agent",
+/// "slot", "path", "target", "scratch"}]}`. Every path is absolute.
 ///
-/// A warning goes to stderr, in both modes, so the JSON on stdout stays one value: each lease older
-/// than 24 hours, with its holder, and each slot skipped, with why.
-/// Releasing a verified slot makes its edits, detached commits, ignored files
-/// and mutation records disposable. Only the assigned target cache survives
-/// ordinary reuse. A failed reset skips the slot. Each scratch directory
-/// is new. It is an empty Git repository, so Git run there does not reach the principal checkout. Its
-/// one file is a `Cargo.toml` that holds `[workspace]` and `resolver = "2"` alone, so
-/// a package made under it joins that workspace rather than one Cargo finds above it, and a cargo
-/// command run there that names a package of the project refuses. No scratch directory of any take
-/// is deleted.
+/// The target directory is the project's `target/` in the slot. The build of an earlier holder may
+/// be in it. Everything else an earlier holder left in a slot is deleted, commits on its detached
+/// HEAD included. Only a submodule that it checked out is not reset, per
+/// `issue@worktree-pool@a-submodule-in-a-slot-is-not-reset`.
 ///
-/// Exit 0 once every agent holds its slot.
+/// Each scratch directory is new, and no take deletes one. It is an empty Git repository with a
+/// `Cargo.toml` that opens an empty workspace, so that neither `git add` nor `cargo new` changes
+/// the principal checkout from it. A `cargo` command for a package of the project refuses there.
+///
+/// Warnings go to stderr, so that the JSON on stdout stays one value. There is one for each lease
+/// older than 24 hours, with its holder, and one for each slot that is skipped, with the reason.
+///
+/// Returns exit 0. If stdout cannot be written, the caller never learns the take id. The leases are
+/// then ended, and the process ends with exit 2.
 ///
 /// # Errors
 ///
-/// An `Err`, the command could not run, where, writing nothing:
+/// Nothing was written if:
 ///
-/// - `agents` is empty, holds a name [`crate::parse_agent`] refuses, or names an agent twice;
-/// - `GIT_INDEX_FILE` is set;
-/// - `at` names no commit, with git's reason, or `root` lies in no repository;
-/// - `target/` is not ignored in `root` by the project's ignore files or the clone's
-///   `.git/info/exclude`: the message names the rule to add.
+/// - `args.agents` is empty, names an agent twice or holds a name that [`crate::parse_agent`]
+///   refuses
+/// - `root` lies in no repository, or `GIT_INDEX_FILE` is set
+/// - `args.at`, or HEAD, names no commit
+/// - neither the project's ignore files in `root` nor the clone's `.git/info/exclude` ignore
+///   `target/`, or the commit tracks files in it
+/// - the `.gitignore` of the principal checkout has no rule for the pool, or a file in the pool is
+///   tracked or a directory of it is a link
 ///
-/// - the commit tracks files under `target/`.
+/// The take began and its leases were ended again if:
 ///
-/// And where, after its first write, a new
-/// slot it made is skipped, as its warning says, a directory of the pool cannot be read, a file of
-/// the pool cannot be written, or git cannot add a new slot: the take's leases are then removed,
-/// its record written with its end. Discarded experiments cannot be restored.
-/// A stdout that cannot be written ends
-/// the take the same way, then the process with exit 2, since the caller never receives the take
-/// id.
+/// - a new slot is skipped, for the reason in the warning
+/// - Git cannot add a slot, or a file of the pool cannot be read or written
+///
+/// What was deleted from the slots until then does not come back.
 pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
     let now = now();
     let mut warnings = Vec::new();
@@ -118,9 +105,8 @@ pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
         let _ = writeln!(std::io::stderr(), "warning: {warning}");
     }
     let taken = taken?;
-    // The whole output in one write: the take id reaches the caller, who releases by it, only
-    // through it, so a take whose output cannot be written ends its leases before it exits 2,
-    // rather than leave them held under an id no one received.
+    // The caller needs the take id to release the slots. If it cannot be delivered, end the leases
+    // here. One write for all of it, so that no caller has only a part.
     if let Err(e) = try_write(format_args!("{}", taken_text(&taken, args.json))) {
         if let Ok(pool) = Pool::open(root) {
             let leased: Vec<(String, u32)> = taken
@@ -135,8 +121,6 @@ pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// What [`take`] prints for `taken`: one JSON object with `json`, lines otherwise, each ending
-/// with a line feed.
 fn taken_text(taken: &Taken, json: bool) -> String {
     if json {
         return format!("{}\n", taken_json(taken));
@@ -172,22 +156,21 @@ fn taken_json(taken: &Taken) -> Value {
     json!({"take": taken.take, "commit": taken.commit, "slots": slots})
 }
 
-/// The `Cargo.toml` a take writes into each agent's scratch directory, per
-/// `design@worktree-pool@scratch-holds-a-workspace-of-its-own`.
+/// The `Cargo.toml` in each scratch directory, per
+/// `design@worktree-pool@scratch-holds-a-workspace-of-its-own`. It names the resolver, since a
+/// workspace without a package otherwise gets the oldest one. `"3"` would need Cargo 1.84.
 const SCRATCH_WORKSPACE: &str = "[workspace]\nresolver = \"2\"\n";
 
-/// What a `target/` left unignored breaks for a take.
 const BUILD_VISIBLE: &str = "build output could be tracked as project work";
 
-/// The take itself, at `now`: what [`take`] prints, and each
-/// warning pushed onto `warnings`, those before a refusal included.
+/// The work of [`take`], which prints the result. `warnings` is filled also when it fails, since a
+/// warning can say why.
 pub(crate) fn take_slots(
     root: &Path,
     args: &TakeArgs,
     now: u64,
     warnings: &mut Vec<String>,
 ) -> Result<Taken, String> {
-    // The refusals that write nothing.
     if args.agents.is_empty() {
         return Err("name at least one agent to take a slot for".to_string());
     }
@@ -214,11 +197,11 @@ pub(crate) fn take_slots(
     let commit = commit_of(root, revision)
         .map_err(|e| format!("cannot resolve `{revision}` to a commit: {e}"))?;
     let pool = Pool::open(root)?;
-    // A project can lie in a subdirectory of its repository: its build's `target/` is then under
-    // that directory, in `root` and in each slot alike, and the question names that path.
+    // The project can lie in a subdirectory of its repository. Its `target/` is then below that
+    // directory, in `root` and in every slot.
     let prefix = require_target_ignored(root, BUILD_VISIBLE)?;
-    // A slot keeps its build there from one take to the next, so a commit's own files would mix
-    // with it. Asked before a slot is touched, since the slots themselves are not at fault.
+    // A slot keeps its build from one take to the next, and files of the commit would mix with it.
+    // Ask before we touch a slot, since the slots are not at fault.
     if tracked_at(root, &commit, "target").map_err(|e| e.to_string())? {
         return Err(format!(
             "the commit {commit} tracks files under {prefix}target/, where a slot keeps its build. \
@@ -226,10 +209,11 @@ pub(crate) fn take_slots(
         ));
     }
     pool.require_allocation()?;
+    // For its refusal alone. A directory of takes that cannot be read stops us before we write.
     pool.takes()?;
     warn_about_slots(&pool, now, warnings)?;
 
-    // The first write: the take's scratch directory, created exclusively, which gives it its id.
+    // The first write. From here on, `abandon` has to end a take that fails.
     let take = new_take_id(&pool, now)?;
     let mut leased: Vec<(String, u32)> = Vec::new();
     let to = ResetTo {
@@ -248,15 +232,12 @@ pub(crate) fn take_slots(
             let scratch = pool.scratch_of(&take).join(agent);
             std::fs::create_dir(&scratch)
                 .map_err(|e| format!("cannot create {}: {e}", scratch.display()))?;
-            // A workspace of the agent's own, so a package made under its directory joins it
-            // rather than the main checkout's, which Cargo finds above, per
-            // `design@worktree-pool@scratch-holds-a-workspace-of-its-own`. Written in the directory
-            // the line above created, so it overwrites nothing.
             let manifest = scratch.join("Cargo.toml");
             std::fs::write(&manifest, SCRATCH_WORKSPACE)
                 .map_err(|e| format!("cannot write {}: {e}", manifest.display()))?;
-            // Git looks upwards too, and would otherwise find the principal checkout.
-            // Without the sample hooks, which nobody here would use.
+            // Git run here would otherwise act on the principal checkout, per
+            // `design@worktree-pool@git-stays-in-scratch`. The empty template leaves out the sample
+            // hooks.
             knowledge_architect_git::git(&scratch)
                 .args(["init", "-q", "--initial-branch=main", "--template="])
                 .output()
@@ -302,12 +283,12 @@ pub(crate) fn take_slots(
     }
 }
 
-/// End a take that failed after its first write, at `now`: remove the lease of each slot of
-/// `leased`, and write the take's record with its release time, so that `prune` ages its scratch
-/// directory, which a take directory with no record would keep for ever. Every path that ends a
-/// take after its first write calls it, so they leave one state. Nothing is deleted. A lease that
-/// cannot be removed stays, which `list` shows and `release` ends; a record that cannot be written
-/// stays absent.
+/// End a take that failed after its first write. Its leases are removed, and its record gets a
+/// release time, since `prune` keeps a scratch directory without a record for ever. Nothing else is
+/// deleted.
+///
+/// Failures here are ignored, since the take already has an error to report. `list` shows a lease
+/// that could not be removed.
 fn abandon(pool: &Pool, take: &str, commit: &str, leased: &[(String, u32)], now: u64) {
     for (_, n) in leased {
         let _ = unlock_worktree(&pool.slot_path(*n));
@@ -321,8 +302,8 @@ fn abandon(pool: &Pool, take: &str, commit: &str, leased: &[(String, u32)], now:
     let _ = pool.write_take_record(take, &record);
 }
 
-/// Push a warning for each slot no take can use, with the reason, and for each lease of the pool
-/// older than [`STALE_LEASE_SECONDS`], with its holder.
+/// Warn about each slot that no take can use, and about each lease older than
+/// [`STALE_LEASE_SECONDS`].
 fn warn_about_slots(pool: &Pool, now: u64, warnings: &mut Vec<String>) -> Result<(), String> {
     let slots = pool.slots()?;
     for (n, why) in &slots.unusable {
@@ -342,8 +323,8 @@ fn warn_about_slots(pool: &Pool, now: u64, warnings: &mut Vec<String>) -> Result
     Ok(())
 }
 
-/// Create the take's scratch directory under an id made from `now`, `-2`, `-3` and so on added
-/// where a take of the same second holds it, and give the id.
+/// Create the take's directory in `scratch/` and return its name, the take id. Creating it
+/// exclusively gives two takes in the same second different ids.
 fn new_take_id(pool: &Pool, now: u64) -> Result<String, String> {
     let root = pool.scratch_root();
     std::fs::create_dir_all(&root).map_err(|e| format!("cannot create {}: {e}", root.display()))?;
@@ -354,7 +335,7 @@ fn new_take_id(pool: &Pool, now: u64) -> Result<String, String> {
         } else {
             format!("{base}-{n}")
         };
-        // Someone can delete an old report's directory and leave its record.
+        // Someone may have deleted the directory of an earlier take and left its record.
         if pool.take_record(&id).is_some() {
             continue;
         }
@@ -367,7 +348,8 @@ fn new_take_id(pool: &Pool, now: u64) -> Result<String, String> {
     unreachable!("a u32 of suffixes runs out before the directory entries of one second")
 }
 
-/// Lease a slot for each agent, pushing each onto `leased` as it is leased.
+/// Lease a slot to each agent. `leased` is filled one by one, so that the caller can end these
+/// leases if a later one fails.
 fn lease_all(
     pool: &Pool,
     take: &str,
@@ -377,7 +359,7 @@ fn lease_all(
     leased: &mut Vec<(String, u32)>,
     warnings: &mut Vec<String>,
 ) -> Result<(), String> {
-    // Warn once per skipped slot, even in a multi-agent allocation.
+    // The slots we have warned about, so that a second agent does not warn again.
     let mut skipped = HashSet::new();
     for agent in agents {
         let holder = Holder {
@@ -391,8 +373,9 @@ fn lease_all(
     Ok(())
 }
 
-/// Lease one slot: the lowest free one, or a new slot where none is free. A slot in `skipped` is passed over, and a slot this
-/// call skips is added to it.
+/// Lease the lowest free slot, or a new one if none is free, per
+/// `design@worktree-pool@slot-naming`. Slots in `skipped` are passed over, and those skipped here
+/// are added.
 fn lease_one(
     pool: &Pool,
     holder: &Holder,
@@ -406,7 +389,7 @@ fn lease_one(
         }
         match reset_slot(pool, n, holder, to, warnings)? {
             Reset::Taken => return Ok(n),
-            // Not kept in `skipped`: another holder's lease can end within the take.
+            // Not added to `skipped`, since its holder can release it before the next agent's turn.
             Reset::Held => {}
             Reset::Skipped => {
                 skipped.insert(n);
@@ -417,10 +400,10 @@ fn lease_one(
         let n = new_slot(pool, to.commit, &holder.take, holder.time)?;
         match reset_slot(pool, n, holder, to, warnings)? {
             Reset::Taken => return Ok(n),
-            // Another take leased the new slot before this one did: the next number is made.
+            // Another take was faster. Make another slot.
             Reset::Held => {}
-            // A new slot holds nothing of an earlier lease, so what skips it would skip every
-            // new slot, and making the next would never end.
+            // Nobody has used a new slot, so the reason would hold for the next one too, and we
+            // would make slots for ever.
             Reset::Skipped => {
                 return Err(format!(
                     "the new slot {n} is skipped, as the warning above says, so no slot can be \
@@ -432,36 +415,35 @@ fn lease_one(
     }
 }
 
-/// What every slot of one take is reset to: the commit, and the project's path from its
-/// worktree's top, as [`worktree_prefix`] spells it, under which its `target/` lies.
+/// The commit for all slots of a take, and the project's path in its worktree, which ends in `/`
+/// unless it is empty.
 #[derive(Clone, Copy)]
 struct ResetTo<'a> {
     commit: &'a str,
     prefix: &'a str,
 }
 
-/// What [`reset_slot`] did with a slot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Reset {
-    /// Leased, detached and cleaned.
+    /// The slot is leased and holds the commit.
     Taken,
-    /// Leased by another holder, and left as it was.
+    /// Someone else has a lease on it. Nothing was changed.
     Held,
-    /// Skipped, with a warning, and left unleased.
+    /// Something is wrong with it, and a warning says what. It has no lease of ours.
     Skipped,
 }
 
-/// Make a new slot, the lowest number that has no directory and that git does not list, detached at `commit`, and
-/// write its slot state, its last take `take` and its last use `now`, so a slot whose take then
-/// fails is aged by `prune` like any other, rather than skipped for ever as one with no state. The
-/// directory is created exclusively before git adds the worktree into it, since git accepts an
-/// existing empty directory, so two takes that pick one number at once never add two worktrees at
-/// one path: the loser moves to the next number.
+/// Make a slot at `commit`, with the lowest number that is not in use, and return the number. It is
+/// not leased yet, so another take can get it first.
+///
+/// Creating the directory exclusively decides between two takes that want the same number. Git
+/// would accept an existing empty directory. The state is written at once, so that `prune` can
+/// remove the slot if the take fails.
 fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, String> {
     let worktrees = pool.worktrees();
     std::fs::create_dir_all(&worktrees)
         .map_err(|e| format!("cannot create {}: {e}", worktrees.display()))?;
-    // Git refuses the place of a held slot whose directory was deleted by hand.
+    // A held slot whose directory someone deleted looks free on disk, and Git refuses its place.
     let registered = pool.slots()?.numbers();
     for n in (1u32..).filter(|n| !registered.contains(n)) {
         let path = worktrees.join(n.to_string());
@@ -475,7 +457,7 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
             if let Some(refusal) = made_then_failed(pool, &path, commit, &e) {
                 return Err(refusal);
             }
-            // The empty directory this run created, and nothing else.
+            // Only an empty directory, so nothing of anybody is lost.
             let _ = std::fs::remove_dir(&path);
             return Err(format!("cannot add a slot at {}: {e}", path.display()));
         }
@@ -493,13 +475,11 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
     unreachable!("a u32 of slot numbers runs out before the directory entries of one directory")
 }
 
-/// The refusal of a take whose add of the slot at `path` failed with `e` after git made and
-/// registered the worktree, as a `post-checkout` hook that fails makes it, a linked worktree
-/// holding a `.git` file; `None` where git made none. Such a worktree holds no slot state and no
-/// lease, and its checkout ran a hook that failed, so its tree may be incomplete, as an LFS
-/// checkout's is where `git-lfs` is missing: a later take would lease it as a slot, so it is
-/// removed, as `feature` removes its own, and the refusal names git's error and whether the
-/// removal succeeded.
+/// The refusal for a slot that Git made before it failed, or `None` if Git made nothing. A failing
+/// `post-checkout` hook does this, and may leave the files incomplete.
+///
+/// The worktree has no mark of the pool yet. If it stayed, every later take would skip it with a
+/// warning, so it is removed unless the hook left something in it.
 fn made_then_failed(pool: &Pool, path: &Path, commit: &str, e: &io::Error) -> Option<String> {
     if !path.join(".git").exists() {
         return None;
@@ -514,7 +494,12 @@ fn made_then_failed(pool: &Pool, path: &Path, commit: &str, e: &io::Error) -> Op
     ))
 }
 
-/// Reclaim only a verified slot under this take's lock.
+/// Lease slot `n` to `holder` and bring it to the commit. The order matters.
+///
+/// - The lease comes first, since nobody else may be in the slot when we delete.
+/// - A `post-checkout` hook can change the files, the slot's private directory and the lease, so
+///   all of it is checked after the checkout.
+/// - The clean comes last, so that it also deletes the untracked files of a hook.
 fn reset_slot(
     pool: &Pool,
     n: u32,
@@ -545,7 +530,6 @@ fn reset_slot(
             std::fs::remove_dir_all(&record).map_err(|e| e.to_string())?;
         }
         reset_detached_slot(&path, commit).map_err(|e| e.to_string())?;
-        // A post-checkout hook can alter the index, checkout or private state.
         if verify_slot(pool, n)? != record
             || crate::pool::plain_directory(&record)?
             || pool.lease(n)? != Some(Lease::Pool(holder.clone()))
@@ -569,9 +553,7 @@ mod tests {
     use crate::test_support::*;
     use knowledge_architect_git::git;
 
-    /// If Git refuses both attempts before checkout, the next take can still
-    /// claim the lowest number. Mutation caught in `new_slot` by removing the
-    /// call to `std::fs::remove_dir` on the empty directory.
+    /// An empty directory left behind would keep its number from every later take.
     #[test]
     fn a_refused_add_leaves_no_empty_directory() {
         let repo = Repo::new("refused-slot");
@@ -582,11 +564,8 @@ mod tests {
         assert_eq!(slot_numbers(&repo.take(&["reader"], NOW).unwrap()), [1]);
     }
 
-    /// The claim: a package that `cargo new` makes in an agent's scratch directory joins the
-    /// workspace the take wrote there, and leaves the main checkout's manifest unchanged, where the
-    /// main checkout is a workspace whose directory holds the pool. Mutation checked, in
-    /// `take_slots`: the write of `SCRATCH_WORKSPACE` made `std::io::Result::Ok(())`, no file
-    /// written, so `cargo new` adds the package to the main checkout's `members`; caught.
+    /// `cargo new` adds a package to the first workspace it finds above. Without the one in
+    /// scratch, that is the project's, and its `Cargo.toml` is edited.
     #[test]
     fn a_package_made_in_a_scratch_directory_leaves_the_main_workspace_unchanged() {
         let root_manifest = "[workspace]\nresolver = \"2\"\n";
@@ -616,13 +595,8 @@ mod tests {
         assert!(own.contains("\"p\""), "{own}");
     }
 
-    /// The claim: a take of N agents leases N distinct slots and N distinct scratch directories,
-    /// each slot detached at the commit with its lease held by the take, and a second take while
-    /// they are leased makes N new slots; each scratch directory holds an empty repository and the
-    /// workspace manifest, its resolver named. Mutation checked, in `reset_slot`: `Ok(false) => return
-    /// Ok(Reset::Held)` made `Ok(false) => {}`, so a leased slot is taken again; caught. Mutation
-    /// checked, in `SCRATCH_WORKSPACE`: the `resolver` line removed, which the test of `cargo new`
-    /// lets pass; caught.
+    /// Three agents get three slots, and a second take while they are held gets three more. The
+    /// text of the manifest is compared, since `cargo new` works without the `resolver` line too.
     #[test]
     fn n_agents_lease_n_distinct_slots_and_a_second_take_makes_new_ones() {
         let repo = Repo::new("distinct");
@@ -647,12 +621,8 @@ mod tests {
         assert_ne!(first.take, second.take);
     }
 
-    /// The claim: two takes that run at once never share a slot: each slot is leased by one take,
-    /// the loser of a slot number or of a lease moving to the next (P3), and two takes in one
-    /// second get distinct ids, the second with `-2`. Mutations checked: in `new_take_id`,
-    /// `format!("{base}-{n}")` made `format!("{base}.{n}")`; caught. In `new_slot`:
-    /// the `AlreadyExists` arm's `continue` made `{}`, so two takes add a worktree at one path;
-    /// caught.
+    /// Both takes want the same slot numbers and the same take id. If they shared one, each would
+    /// reset the slot under the other's agents.
     #[test]
     fn two_racing_takes_never_share_a_slot() {
         let repo = Repo::new("race");
@@ -731,9 +701,7 @@ mod tests {
         );
     }
 
-    /// The claim: a take of several agents judges a free slot it skips once, so the slot's warning
-    /// is printed once, not once per agent, and each agent takes another slot. Mutation checked, in
-    /// `lease_one`: `skipped.insert(n);` made `let _ = n;`; caught.
+    /// A free slot that no take can use is reported once, and not once for each agent.
     #[test]
     fn a_take_of_several_agents_warns_once_on_a_skipped_slot() {
         let repo = Repo::new("dirty-several");
@@ -836,10 +804,6 @@ mod tests {
         }
     }
 
-    /// The claim: where the rules that count do not ignore `target/` in the worktree the take runs
-    /// in, the take refuses, names the rule to add, and writes nothing: no pool directory, no
-    /// slot, no scratch. Mutation checked, in `require_target_ignored` of the module `target_rule`:
-    /// `if !ignored {` made `if false {`; caught, as `a_refused_feature_writes_nothing` catches it.
     #[test]
     fn an_unignored_target_is_refused_naming_the_rule_and_nothing_is_written() {
         let repo = Repo::with_files("unignored", &[("README.md", "# R\n")]);
@@ -850,8 +814,8 @@ mod tests {
         assert!(!repo.working_dir().exists(), "nothing is written");
     }
 
-    /// The build survives a take at a commit older than the ignore rule. The clean names the
-    /// directory it keeps, so the rules of the commit do not matter.
+    /// The rule for `target/` does not exist at this commit. The build must survive all the same,
+    /// since the clean spares the directory by its name.
     #[test]
     fn a_commit_older_than_the_ignore_rule_can_be_taken() {
         let repo = Repo::new("old-rule");
@@ -868,8 +832,8 @@ mod tests {
         assert!(!slot.join("notes.txt").exists());
     }
 
-    /// A commit that tracks `target/` is refused before any slot is touched, and an index that
-    /// tracks it does not keep a slot from the next take.
+    /// The commit is refused before a slot is touched, so the slot stays free. A slot in which an
+    /// agent staged a file of `target/` can be taken again too.
     #[test]
     fn a_commit_tracking_target_is_refused_and_spoils_no_slot() {
         let repo = Repo::new("tracks-target");
@@ -903,7 +867,8 @@ mod tests {
         assert!(warnings.is_empty(), "{warnings:?}");
     }
 
-    /// A released slot is taken again in whatever state Git was left, and shows none of it.
+    /// A released slot can be taken whatever Git operation was left unfinished in it, and shows
+    /// none of it.
     #[test]
     fn a_slot_left_in_the_middle_of_a_git_operation_is_taken_again() {
         let repo = Repo::new("unfinished");
@@ -933,7 +898,7 @@ mod tests {
                     "SERIES" => series.as_str(),
                     other => other,
                 });
-                // Each stops on its conflict, which is the state wanted here.
+                // All but `bisect` stop at a conflict, which is the state we want.
                 let _ = git(&slot).args(args).output();
             }
             let status = |slot: &Path| {
@@ -957,8 +922,8 @@ mod tests {
         }
     }
 
-    /// A holder's `git merge --autostash` stopped on a conflict. Git keeps the edit beside the
-    /// slot, and a checkout would then put it on the stash that every session shares.
+    /// `git merge --autostash` stopped at a conflict and has put an edit aside. An ordinary
+    /// checkout would add it to the stash, which every session shares.
     #[test]
     fn a_take_adds_nothing_to_the_shared_stash() {
         let repo = Repo::new("autostash");
@@ -978,7 +943,8 @@ mod tests {
         assert!(run(&repo.root(), &["stash", "list"]).unwrap().is_empty());
     }
 
-    /// The older way to make a sparse checkout is a setting that all worktrees share.
+    /// This older way to make a sparse checkout is a setting of the whole clone, so deleting the
+    /// slot's own settings does not end it.
     #[test]
     fn a_clone_with_a_shared_sparse_setting_gets_whole_slots() {
         let repo = Repo::new("shared-sparse");
@@ -998,8 +964,7 @@ mod tests {
         }
     }
 
-    /// A held slot whose directory was deleted by hand stays registered, and git refuses its place.
-    /// The next number is used.
+    /// Git still lists the slot and refuses its place, so the take has to use the next number.
     #[test]
     fn a_held_slot_without_its_directory_does_not_stop_a_take() {
         let repo = Repo::new("directory-gone");
@@ -1009,8 +974,8 @@ mod tests {
         assert_eq!(slot_numbers(&next), [2]);
     }
 
-    /// Git copies a sparse checkout into each worktree it adds. A slot still gets every file, since
-    /// its user is there to examine the commit, and a feature worktree keeps the clone's choice.
+    /// Git copies the sparse checkout into each worktree it adds. An agent examines the commit, so
+    /// its slot has every file. A feature worktree keeps the clone's choice.
     #[test]
     fn a_sparse_clone_gets_whole_slots() {
         let repo = Repo::new("sparse");
@@ -1039,12 +1004,8 @@ mod tests {
         assert!(!made.path.join("big").exists());
     }
 
-    /// The claim: a take that fails after its first write, here where the pool's slot states
-    /// cannot be written, ends every lease it made and writes its take record with its release
-    /// time, as a take that fails while leasing does, so `prune` can age its scratch directory.
-    /// Mutations checked, in `abandon`: the loop `for (_, n) in leased { let _ =
-    /// unlock_worktree(&pool.slot_path(*n)); }` removed; caught. `let _ =
-    /// pool.write_take_record(take, &record);` made `let _ = &record;`; caught.
+    /// The state of the slot cannot be written, since a directory is in its place. The leases must
+    /// end, and the record must say so, or `prune` never removes the scratch directory.
     #[test]
     fn a_take_that_fails_after_its_first_write_ends_its_leases_and_records_its_end() {
         let repo = Repo::new("finish-fails");
@@ -1075,8 +1036,7 @@ mod tests {
         );
     }
 
-    /// The claim: a slot whose directory was deleted by hand, whose record git keeps, is made
-    /// again by the next take that needs a new slot.
+    /// Git still lists the deleted slot. Its number is used again as if it had never been.
     #[test]
     fn a_slot_deleted_by_hand_is_made_again() {
         let repo = Repo::new("deleted-slot");
@@ -1088,12 +1048,8 @@ mod tests {
         assert!(second.slots[0].path.join("README.md").is_file());
     }
 
-    /// The claim: where git fails after it made the worktree of a new slot, as a `post-checkout`
-    /// hook that exits 1 makes it, the take is refused and the worktree removed, so a take with the
-    /// hook gone leases slot 1; the refusal carries git's first error, not that of a second add at
-    /// the path. Mutations checked, in `new_slot`: `if path.join(".git").exists() {` made `if false
-    /// {`; the removal's `remove_worktree(&pool.root, &path)` made `Ok::<(), std::io::Error>(())`; and
-    /// the refusal's `{e}` removed; each caught.
+    /// A `post-checkout` hook fails after Git made the slot. The error has to be the one that Git
+    /// gave then. A second try at the same path would replace it with `already exists`.
     #[cfg(unix)]
     #[test]
     fn a_failure_of_git_after_it_made_a_slot_removes_its_worktree() {
@@ -1133,12 +1089,7 @@ mod tests {
         assert_eq!(slot_numbers(&taken), vec![1]);
     }
 
-    /// The claim: for a project in a subdirectory of its repository, whose own `.gitignore` ignores
-    /// `/target/` and whose repository's top ignores nothing, a take run from the project's
-    /// directory is not refused in the slot, and the target it prints is the project's `target/`
-    /// in the slot. Mutations checked, in `reset_slot`: `&format!("{prefix}target/")` made
-    /// `"target/"`, which asks of the slot's top; caught. In `take_slots`:
-    /// `path.join(&prefix).join("target")` made `path.join("target")`; caught.
+    /// The target directory that we print is the project's, not one at the top of the slot.
     #[test]
     fn a_project_in_a_subdirectory_takes_with_its_own_target() {
         let repo = Repo::with_files(
@@ -1152,9 +1103,8 @@ mod tests {
         assert_eq!(slot.target, slot.path.join("sub").join("target"));
     }
 
-    /// The claim: for a project in a subdirectory of its repository whose ignore rules leave its
-    /// `target/` unignored, the refusal before any write names the project's own `.gitignore`.
-    /// Mutation checked, in `take_slots`: the refusal's `&prefix,` made `"",`; caught.
+    /// The rule belongs in the project's own `.gitignore`, so the message must not name the one at
+    /// the top of the repository.
     #[test]
     fn the_refusal_names_the_gitignore_of_a_project_in_a_subdirectory() {
         let repo = Repo::with_files("subdirectory-refused", &[("sub/README.md", "# R\n")]);
@@ -1167,9 +1117,8 @@ mod tests {
         assert!(!repo.working_dir().exists(), "nothing is written");
     }
 
-    /// The claim: a take into a new slot, which holds no `target/` yet, under a `/target/` rule
-    /// of `.gitignore`, does not refuse, since the question spells `target/` with its trailing
-    /// slash.
+    /// Nobody has built yet, so there is no `target/`. Git matches the rule `/target/` against an
+    /// absent path only if the question ends in a slash.
     #[test]
     fn a_new_slot_without_a_target_under_a_directory_rule_is_not_refused() {
         let repo = Repo::with_files(
@@ -1181,9 +1130,6 @@ mod tests {
         assert_eq!(taken.slots[0].target, taken.slots[0].path.join("target"));
     }
 
-    /// The claim: an agent named twice, and a name outside the plain words, are refused before any
-    /// write. Mutation checked, in `take_slots`: `if !names.insert(entry.name.as_str())` made
-    /// `if false && !names.insert(entry.name.as_str())`; caught.
     #[test]
     fn a_repeated_or_malformed_agent_name_is_refused_writing_nothing() {
         let repo = Repo::new("names");
@@ -1200,6 +1146,8 @@ mod tests {
         assert!(!repo.working_dir().exists(), "nothing is written");
     }
 
+    /// The directory `project[1]` is a Git pattern that matches `project1` too. If it is not
+    /// quoted, the clean spares the `target/` of both.
     #[test]
     fn only_the_nested_projects_target_is_cached() {
         let repo = Repo::with_files("nested-project", &[("project[1]/.gitignore", "/target/\n")]);
@@ -1218,6 +1166,8 @@ mod tests {
         assert!(!slot.path.join("target").exists());
     }
 
+    /// An agent replaced `target/` with a link. The next take must not delete what it points to.
+    /// The link in place of the mutation record is not tested, since the take gets slot 1 alone.
     #[cfg(unix)]
     #[test]
     fn redirected_recovery_and_cache_paths_cannot_delete_external_content() {
@@ -1241,13 +1191,7 @@ mod tests {
         );
     }
 
-    /// The claim: a take deletes no scratch directory of an earlier take, and the clean of a slot
-    /// reaches no scratch directory, while it deletes a file left in the slot under the earlier
-    /// lease and keeps the slot's ignored `target/`. Mutations checked: in `reset_slot`,
-    /// the call of `clean_slot` made `Ok::<(), io::Error>(())`, so the left file stays; caught. In
-    /// `take_slots`, the scratch's `std::fs::create_dir(&scratch)` preceded by
-    /// `let _ = std::fs::remove_dir_all(pool.scratch_root());`, a take that empties the scratch of
-    /// earlier takes; caught.
+    /// Often nobody has read an agent's report when its slot gets a new holder, so it has to stay.
     #[test]
     fn a_take_preserves_earlier_scratch_and_its_build_cache() {
         let repo = Repo::new("scratch");
@@ -1264,17 +1208,11 @@ mod tests {
         assert!(first.slots[0].path.join("target/debug/build.txt").is_file());
     }
 
-    /// The claim: a lease older than 24 hours is reported with its holder, and a younger one is
-    /// not (P2). The lease is made old by its holder's time, not by waiting. Mutations checked, in
-    /// `warn_stale_leases`: `> STALE_LEASE_SECONDS` made `> STALE_LEASE_SECONDS * 2`; caught.
-    /// `now.saturating_sub(holder.time) > STALE_LEASE_SECONDS` made
-    /// `now.saturating_sub(holder.time) >= STALE_LEASE_SECONDS / 2`; caught, the young lease aged
-    /// 23 hours.
     #[test]
     fn a_lease_older_than_a_day_is_reported_with_its_holder() {
         let repo = Repo::new("stale");
         let old = repo.take(&["sleeper"], NOW).expect("a take");
-        // 23 hours old at the third take, so a bound lowered from below is caught too.
+        // 23 hours old at the third take, so a lower limit would fail the test too.
         let young = repo.take(&["awake"], NOW + 2 * 3600).expect("a take");
         let mut warnings = Vec::new();
         repo.take_warned(&["late"], NOW + 25 * 3600, &mut warnings)
@@ -1291,8 +1229,6 @@ mod tests {
         assert!(!stale[0].contains(&young.take), "{warnings:?}");
     }
 
-    /// The claim: the JSON of a take is one object holding the take id, the commit, and per agent
-    /// its name, its slot and its paths.
     #[test]
     fn the_json_of_a_take_is_one_object_with_every_field() {
         let repo = Repo::new("json");
@@ -1308,16 +1244,14 @@ mod tests {
         }
     }
 
-    /// The claim: a take that fails still names the old holders and the slots it skipped, which can
-    /// be why it failed. Mutation checked, in `take_slots`: `warn_about_slots` handed a vector of its
-    /// own in place of `warnings`; caught.
+    /// The warnings can say why the take failed, so they must not be lost with it.
     #[test]
     fn a_failed_take_keeps_its_warnings() {
         let repo = Repo::new("take-failed-warns");
         let old = repo.take(&["prior"], NOW).expect("a take");
         let mut warnings = Vec::new();
         let later = NOW + STALE_LEASE_SECONDS + 1;
-        // A directory where the state of the next slot goes makes the take fail.
+        // A directory in place of the state of the next slot makes the take fail.
         std::fs::create_dir(repo.pool_dir().join("slots/2")).expect("a directory");
         let args = repo.args(&["new"], None);
         take_slots(&repo.root(), &args, later, &mut warnings).expect_err("refused");

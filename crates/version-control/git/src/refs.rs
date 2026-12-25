@@ -1,21 +1,13 @@
-//! Refs read, created, moved and deleted: the compare-and-swap move, the create that overwrites no
-//! ref but in the race `create_ref` names, the delete of a ref still at an expected value, the refs under a prefix, the full
-//! name of the ref a revision names, the objects a notes ref annotates, the branch HEAD is on, and
-//! when a ref last moved.
+//! Reads, creates, moves and deletes refs. A write says which value it expects to find, per
+//! `design@git@ref-writes-never-overwrite-another-writer`.
 //!
-//! **Every invocation here that creates, moves or deletes a ref carries `--no-deref`, so it writes the ref it names and never the ref a
-//! symbolic ref of that name points to**: without it, `update-ref -d` of a symbolic ref deletes
-//! its target, and a create through a dangling symbolic ref creates the ref it points to,
-//! measured with git 2.53.0. A caller that means a branch HEAD is on names it, as
-//! [`current_branch`] answers it, the chain of symbolic refs followed to its end.
+//! When you add a function here:
 //!
-//! Every function that takes a ref name, a prefix of one or a notes ref, `move_ref`, `create_ref`,
-//! `create_unique_ref`, `delete_ref`, `list_refs`, `ref_last_moved` and `noted_objects`, refuses
-//! one that does not open with `refs/`, or `refs/notes/` for a notes ref, before git runs, so a
-//! caller's word never reaches git as an option. `full_ref_name` takes a revision, which it hands
-//! git after `--end-of-options`, and `current_branch` takes none. Every read answers a failure of git as an `Err`
-//! carrying git's reason, per `design@git@failed-git-is-an-error`: an empty list of refs read from
-//! a failed git would say that no such ref exists.
+//! - Pass `--no-deref` to every write. Git otherwise writes or deletes the ref that a symbolic ref
+//!   points to, per `grounding@version-control@writing-refs`.
+//! - Pass every ref name from the caller through `full_name`. One that begins with `-` would
+//!   otherwise reach git as an option. A revision cannot be checked that way and goes after
+//!   `--end-of-options`.
 
 use crate::invocation::{git, Invocation};
 use crate::objects::{printed_id, ObjectId};
@@ -23,7 +15,7 @@ use std::io;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-/// `name`, where it is a full ref name; an `Err` naming it otherwise.
+/// Refuses a name that does not begin with `refs/`.
 fn full_name(name: &str) -> io::Result<&str> {
     if name.starts_with("refs/") {
         Ok(name)
@@ -34,45 +26,44 @@ fn full_name(name: &str) -> io::Result<&str> {
     }
 }
 
-/// `git update-ref --no-deref <name> <new> <old>`, unrun.
 fn move_ref_invocation(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> Invocation {
     git(root).args(["update-ref", "--no-deref", name, new.as_str(), old.as_str()])
 }
 
-/// Move the ref `name` to `new`, only where it is at `old`, in one compare-and-swap of git's.
+/// Move the ref `name` from `old` to `new` in one step.
 ///
-/// Where the ref is no longer at `old`, another writer having moved it, nothing moves: the lost
-/// swap is an `Err`, never forced. A symbolic ref of that name is itself made a ref at `new`, and
-/// the ref it pointed to stays as it was.
+/// If `name` is a symbolic ref, it becomes an ordinary one at `new`, and the ref it pointed to
+/// stays as it was. To move the branch HEAD is on, name it with [`current_branch`].
 ///
 /// # Errors
 ///
-/// - `name` is no full ref name, before git runs;
-/// - the ref is not at `old`, or git fails, with git's reason, the ref as it was, as
-///   [`Invocation::output`] says.
+/// The ref then stays as it was.
+///
+/// - `name` does not begin with `refs/`.
+/// - The ref is no longer at `old`, since someone else moved it, or git fails. The error carries
+///   git's reason, as [`Invocation::output`] says.
 pub fn move_ref(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> io::Result<()> {
     move_ref_invocation(root, full_name(name)?, new, old)
         .output()
         .map(|_| ())
 }
 
-/// `git update-ref --no-deref <name> <id> ""`, unrun: the empty old value is
-/// git's "must not exist".
+/// The empty last argument is git's "must not exist". Without it an existing ref is overwritten.
 fn create_ref_invocation(root: &Path, name: &str, id: &ObjectId) -> Invocation {
     git(root).args(["update-ref", "--no-deref", name, id.as_str(), ""])
 }
 
-/// Create the ref `name` at `id`, only where no ref of that name exists: git's create refuses a
-/// ref of that name, and a symbolic ref of that name is refused first, by a read of its own, per
-/// `design@git@ref-writes-never-overwrite-another-writer`. A symbolic ref made between the read and
-/// the create is still replaced on some versions, per `grounding@version-control@writing-refs`.
+/// Create the ref `name` at `id`, only where none exists.
+///
+/// A symbolic ref is looked for first, since some versions of git replace one that points nowhere.
+/// One that another process makes right after that look is still replaced there, per
+/// `design@git@ref-writes-never-overwrite-another-writer`.
 ///
 /// # Errors
 ///
-/// - `name` is no full ref name, before git runs;
-/// - a symbolic ref of that name exists, its target existing or not, which stays as it was;
-/// - a ref of that name exists, which stays as it was, or git fails, with git's reason, as
-///   [`Invocation::output`] says.
+/// - `name` does not begin with `refs/`.
+/// - A ref or a symbolic ref of that name exists. It stays as it was.
+/// - Git fails, with its reason.
 pub(crate) fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<()> {
     let name = full_name(name)?;
     if is_symbolic_ref(root, name)? {
@@ -83,10 +74,9 @@ pub(crate) fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<(
     create_ref_invocation(root, name, id).output().map(|_| ())
 }
 
-/// Whether the full name `name`, which opens with `refs/` and so reads as no option, is a symbolic ref, its target existing or not: `git symbolic-ref
-/// -q` exits 0 for one, and 1 for a ref that is none or for no ref, measured with git 2.40.0,
-/// 2.43.0 and 2.53.0. `for-each-ref`, which `list_refs` runs, lists no symbolic ref whose target
-/// does not exist, measured on the same three.
+/// Whether `name` is a symbolic ref, also one that points nowhere. `git symbolic-ref -q` exits 1
+/// for an ordinary ref and for none. `for-each-ref` cannot answer this, since it leaves out a link
+/// that points nowhere (both with git 2.40.0, 2.43.0 and 2.53.0).
 fn is_symbolic_ref(root: &Path, name: &str) -> io::Result<bool> {
     let code = git(root)
         .args(["symbolic-ref", "-q", name])
@@ -95,22 +85,18 @@ fn is_symbolic_ref(root: &Path, name: &str) -> io::Result<bool> {
     Ok(code == 0)
 }
 
-/// Create a ref at `id` named `name`, or, where that name exists, `<name>-<n>` with the smallest
-/// `n` from 2 that names no ref, and give the name created.
-///
-/// Each attempt is a create that refuses an existing ref, so none changes, whatever another writer
-/// creates meanwhile, except a symbolic ref made between the check and the create, which some
-/// versions of git replace, per `grounding@version-control@writing-refs`. A name taken in between is
-/// passed over for the next.
+/// Create a ref at `id` called `name`, or `<name>-2`, `<name>-3` and so on where that is taken, and
+/// give the name used. A name that another process takes in the meantime is passed over, so neither
+/// overwrites the other. The one exception is a symbolic ref, as
+/// `design@git@ref-writes-never-overwrite-another-writer` explains.
 ///
 /// # Errors
 ///
-/// - `name` is no full ref name, before git runs;
-/// - git fails asked whether a name exists, or fails to create a name that does not exist, with
-///   git's reason, as [`Invocation::output`] says; no ref is then created. A dangling symbolic
-///   ref at a candidate name is such a name: `git show-ref --verify` reads it as no ref, and
-///   the create refuses it, so the run ends there rather than passing over it, and nothing is
-///   lost.
+/// No ref is created then.
+///
+/// - `name` does not begin with `refs/`.
+/// - Git fails, or refuses a name that is free, with its reason. A symbolic ref that points nowhere
+///   counts as free here and is refused, so the search ends at it.
 pub fn create_unique_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<String> {
     let name = full_name(name)?;
     let mut n = 1u64;
@@ -132,8 +118,7 @@ pub fn create_unique_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<S
     }
 }
 
-/// Whether a ref of the full name `name` exists: `git show-ref --verify --quiet` exits 0 for one,
-/// 1 for none.
+/// Whether git finds a ref called `name`. A symbolic ref that points nowhere is not found.
 fn ref_exists(root: &Path, name: &str) -> io::Result<bool> {
     let code = git(root)
         .args(["show-ref", "--verify", "--quiet", name])
@@ -142,42 +127,40 @@ fn ref_exists(root: &Path, name: &str) -> io::Result<bool> {
     Ok(code == 0)
 }
 
-/// `git update-ref --no-deref -d <name> <old>`, unrun.
 fn delete_ref_invocation(root: &Path, name: &str, old: &ObjectId) -> Invocation {
     git(root).args(["update-ref", "--no-deref", "-d", name, old.as_str()])
 }
 
-/// Delete the ref `name`, only where it is at `old`, with its reflog. A symbolic ref of that name
-/// is deleted itself, and the ref it points to stays.
+/// Delete the ref `name` and its reflog, only where it is at `old`. If it is a symbolic ref, the
+/// ref it points to stays.
 ///
 /// # Errors
 ///
-/// - `name` is no full ref name, before git runs;
-/// - the ref is not at `old`, or git fails, with git's reason, the ref as it was, as
-///   [`Invocation::output`] says.
+/// The ref then stays as it was.
+///
+/// - `name` does not begin with `refs/`.
+/// - The ref is not at `old`, or git fails, with its reason.
 pub fn delete_ref(root: &Path, name: &str, old: &ObjectId) -> io::Result<()> {
     delete_ref_invocation(root, full_name(name)?, old)
         .output()
         .map(|_| ())
 }
 
-/// One ref, as [`list_refs`] lists it.
+/// One ref.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListedRef {
     /// Its full name, such as `refs/heads/main`.
     pub name: String,
-    /// The object it names, a symbolic ref's being its target's.
+    /// The object it names. For a symbolic ref, the one its target names.
     pub id: ObjectId,
 }
 
-/// Every ref under `prefix`, a full ref name or a part of one ending at a `/`, such as
-/// `refs/heads/`, with the object it names, sorted by name: `git for-each-ref`, which matches a
-/// prefix by whole segments. `refs/` lists every ref.
+/// The refs under `prefix`, sorted by name. `prefix` is a full ref name or whole segments of one,
+/// such as `refs/heads/`, or `refs/` for all. A symbolic ref that points nowhere is left out.
 ///
 /// # Errors
 ///
-/// - `prefix` does not open with `refs/`, before git runs;
-/// - git fails, with git's reason, as [`Invocation::output`] says; never an empty list.
+/// `prefix` does not begin with `refs/`, or git fails, with its reason.
 pub fn list_refs(root: &Path, prefix: &str) -> io::Result<Vec<ListedRef>> {
     let out = git(root)
         .args([
@@ -199,16 +182,15 @@ pub fn list_refs(root: &Path, prefix: &str) -> io::Result<Vec<ListedRef>> {
         .collect()
 }
 
-/// The full name of the branch HEAD is on, such as `refs/heads/main`, a branch with no commit yet
-/// included, a chain of symbolic refs followed to its end; `None` where HEAD is on no branch:
-/// detached, which `git symbolic-ref -q HEAD` tells by its exit code 1, or a symbolic ref to a ref
-/// outside `refs/heads/`, such as a tag or a remote-tracking ref, which [`full_ref_name`] of
-/// `HEAD` names.
+/// The full name of the branch HEAD is on, such as `refs/heads/main`, also before its first commit.
+/// Symbolic refs are followed to the last one.
+///
+/// `None` means that HEAD is detached, or names a ref outside `refs/heads/`, such as a tag.
+/// [`full_ref_name`] of `HEAD` tells which.
 ///
 /// # Errors
 ///
-/// Any other failure of git, with git's reason, as [`Invocation::output`] says: never read as a
-/// HEAD on no branch.
+/// Git fails, with its reason.
 pub fn current_branch(root: &Path) -> io::Result<Option<String>> {
     let (code, out) = git(root)
         .args(["symbolic-ref", "-q", "HEAD"])
@@ -221,18 +203,17 @@ pub fn current_branch(root: &Path) -> io::Result<Option<String>> {
     Ok(target.starts_with("refs/heads/").then_some(target))
 }
 
-/// When the ref `name` last moved: the time of the newest entry of its reflog, read by
-/// `git reflog show`; `None` where its reflog holds no entry, as for a ref git keeps no reflog
-/// for, such as one outside `refs/heads/`, `refs/remotes/` and `refs/notes/` by default.
+/// When the ref `name` last moved, by its reflog. `None` means that the reflog holds no entry. By
+/// default git keeps none for a ref outside `refs/heads/`, `refs/remotes/` and `refs/notes/`, and a
+/// fresh clone has none for a remote branch such as `refs/remotes/origin/main`.
 ///
 /// # Errors
 ///
-/// - `name` is no full ref name, before git runs;
-/// - no ref of that name exists, or git fails, with git's reason, as [`Invocation::output`] says;
-/// - git prints an entry whose time this cannot read.
+/// - `name` does not begin with `refs/`, or no such ref exists.
+/// - Git fails, with its reason, or prints an entry this cannot read.
 pub fn ref_last_moved(root: &Path, name: &str) -> io::Result<Option<SystemTime>> {
-    // `%gd` with `--date=unix` prints `<name>@{<seconds>}`; the reflog is listed newest first, so
-    // `-n 1` is the newest entry. `--` ends the revisions, so a file of the same name is no path.
+    // This prints `<name>@{<seconds>}` for the newest entry. `--` keeps git from taking the name
+    // for a file.
     let out = git(root)
         .args([
             "reflog",
@@ -248,21 +229,19 @@ pub fn ref_last_moved(root: &Path, name: &str) -> io::Result<Option<SystemTime>>
     reflog_time(&String::from_utf8_lossy(&out))
 }
 
-/// The full name of the ref `revision` names, such as `refs/remotes/origin/main` for
-/// `origin/main` and the branch HEAD is on for `HEAD`, a symbolic ref followed to the ref it
-/// names; `None` where `revision` names an object and no ref, such as a hex object name, `HEAD~1`
-/// or a detached HEAD, where it names a pseudo-ref outside `refs/`, such as `ORIG_HEAD`, and where
-/// it names more than one ref, which git reports on stderr. A
-/// revision that starts with `-` is read as a revision, never as an option.
+/// The full name of the ref `revision` names, such as `refs/remotes/origin/main` for `origin/main`.
+/// Symbolic refs are followed, so `HEAD` gives its branch.
+///
+/// `None` means that it names an object but no ref under `refs/`, as an object name, `HEAD~1`, a
+/// detached HEAD or `ORIG_HEAD` do, or that it fits several refs.
 ///
 /// # Errors
 ///
-/// A revision that names nothing, or any other failure of git, with git's reason, as
-/// [`Invocation::output`] says: never read as a revision that names no ref.
+/// `revision` names nothing, or git fails, with its reason. One that begins with `-` is read as a
+/// revision, not as an option.
 pub fn full_ref_name(root: &Path, revision: &str) -> io::Result<Option<String>> {
-    // `--verify`: without it, git 2.53.0 prints `--end-of-options` itself as a line of the
-    // answer, as it echoes every argument that is no revision; with it, the answer is the ref's
-    // name alone, or no line where the revision names no ref.
+    // Without `--verify`, git prints `--end-of-options` as the first line of its answer, per
+    // `grounding@version-control@configuration-changes-output`.
     let out = git(root)
         .args([
             "rev-parse",
@@ -272,22 +251,19 @@ pub fn full_ref_name(root: &Path, revision: &str) -> io::Result<Option<String>> 
             revision,
         ])
         .output()?;
-    // A detached HEAD prints `HEAD`, and a pseudo-ref its own name, measured with git 2.53.0:
-    // neither is a ref under `refs/`.
+    // A detached HEAD prints `HEAD`, and `ORIG_HEAD` its own name.
     let name = String::from_utf8_lossy(&out).trim().to_string();
     Ok(name.starts_with("refs/").then_some(name))
 }
 
-/// Whether `name` is a valid branch name, as `git check-ref-format --branch` reads one: `feat/x`
-/// is one, and `..`, `a..b`, a name with a space and a name that starts with `-` are not. A name
-/// git expands, such as `@{-1}` for the branch checked out before, is no branch name here, since
-/// the branch it names is another name: the answer is `true` only where git prints `name` back
-/// unchanged.
+/// Whether git accepts `name` for a branch. `feat/x` is accepted, and `..`, `a b` and `-x` are not.
+/// `@{-1}` is not either, since git expands it to the name of another branch.
+///
+/// Git also exits 128 when it cannot read its configuration. The answer is then `false` too.
 ///
 /// # Errors
 ///
-/// git cannot start, or exits with a code other than 0 and 128, which it gives a name it refuses;
-/// an `Err` carrying git's reason, as [`Invocation::output`] says.
+/// Git cannot start, or fails with another code than the 128 it gives a refused name.
 pub fn is_branch_name(root: &Path, name: &str) -> io::Result<bool> {
     let (code, out) = git(root)
         .args(["check-ref-format", "--branch", name])
@@ -297,15 +273,13 @@ pub fn is_branch_name(root: &Path, name: &str) -> io::Result<bool> {
     Ok(code == 0 && printed == name.as_bytes())
 }
 
-/// Every object the notes ref `notes_ref` annotates, such as `refs/notes/commits`: the second
-/// field of each line of `git notes --ref=<notes_ref> list`, in git's order. A note is bound to an
-/// object's id, so a rewritten commit leaves the note on its old id.
+/// The objects that have a note in `notes_ref`, such as `refs/notes/commits`, in git's order. A
+/// note belongs to an id, so a rewritten commit leaves its note behind.
 ///
 /// # Errors
 ///
-/// - `notes_ref` does not open with `refs/notes/`, before git runs;
-/// - git fails, with git's reason, as [`Invocation::output`] says, or prints a line this cannot
-///   read; never an empty list, which would read as no commit carrying a note.
+/// - `notes_ref` does not begin with `refs/notes/`.
+/// - Git fails, with its reason, or prints a line this cannot read.
 pub fn noted_objects(root: &Path, notes_ref: &str) -> io::Result<Vec<ObjectId>> {
     if !notes_ref.starts_with("refs/notes/") {
         return Err(io::Error::other(format!(
@@ -325,7 +299,7 @@ pub fn noted_objects(root: &Path, notes_ref: &str) -> io::Result<Vec<ObjectId>> 
         .collect()
 }
 
-/// The time `<name>@{<seconds>}` names, or `None` for no line.
+/// Reads the time in `<name>@{<seconds>}`, or `None` where nothing was printed.
 fn reflog_time(printed: &str) -> io::Result<Option<SystemTime>> {
     let line = printed.trim();
     if line.is_empty() {
@@ -347,11 +321,7 @@ mod tests {
     use super::*;
     use crate::invocation::tests::{commit_all, isolated_repository, write};
 
-    /// The claim: `is_branch_name` accepts a branch name with a `/` and refuses a name git refuses
-    /// as a branch's, a name that starts with `-` included, and a name git expands to another
-    /// branch's, `@{-1}` once a branch was checked out before. Mutation checked, in
-    /// `is_branch_name`: `printed == name.as_bytes()` made `!printed.is_empty()`, which reads
-    /// `@{-1}` as a branch name; caught.
+    /// Git exits 0 for `@{-1}` once another branch was checked out, and prints that branch.
     #[test]
     fn a_branch_name_is_checked_as_git_checks_one() {
         let scratch = isolated_repository("branch-name");
@@ -383,15 +353,9 @@ mod tests {
             .map(|r| r.id.to_string())
     }
 
-    /// The claim (C4): a ref move whose expected old value is stale fails and leaves the ref as
-    /// it was; a create over an existing ref fails and leaves it as it was; a create that must
-    /// find a free name takes the next suffix `-<n>`, n from 2; a delete at a stale value fails;
-    /// a name outside `refs/` is refused. Mutations checked: `old.as_str()` removed from
-    /// `move_ref_invocation`, which forces the stale move; `""` removed from
-    /// `create_ref_invocation`, which overwrites; `format!("{name}-{n}")` made
-    /// `format!("{name}-{}", n + 1)`; and `Err(_) if ref_exists(root, &candidate)? => continue,`
-    /// made `Err(_) => continue,` in `create_unique_ref`, which passes over a name git refuses for
-    /// another reason than its existence, a ref under it, and creates the next; each caught.
+    /// A stale move or delete, and a create over an existing ref, would lose another session's
+    /// work. The ref `clash/a` makes git refuse the name `clash` although no ref of that name
+    /// exists. The search must then stop, not go on to `clash-2`.
     #[test]
     fn a_stale_move_and_a_create_over_an_existing_ref_fail_and_leave_it_as_it_was() {
         let scratch = isolated_repository("refs");
@@ -450,9 +414,9 @@ mod tests {
             assert!(list_refs(root, refused).is_err(), "{refused}");
         }
     }
-    /// A delete, a move and a create of a name that is a symbolic ref write that name alone, never
-    /// the ref it points to. The library refuses the create itself, and git's option covers the
-    /// moment between that check and the write.
+    /// The library refuses to create over a symbolic ref. The last lines run git's own command
+    /// without that check, since a link can appear in between, and show that the target stays
+    /// untouched.
     #[test]
     fn a_write_of_a_symbolic_ref_never_reaches_its_target() {
         let scratch = isolated_repository("symbolic");
@@ -485,17 +449,13 @@ mod tests {
             refused.to_string().contains("is a symbolic ref"),
             "the library's own refusal: {refused}"
         );
-        // Git 2.40.0 and 2.43.0 replace the link and 2.53.0 refuses. Neither writes the target.
+        // Git 2.40.0 and 2.43.0 replace the link and 2.53.0 refuses. None writes the target.
         let _ = create_ref_invocation(root, link, &first).output();
         assert_eq!(at(root, "refs/heads/nowhere"), None);
     }
 
-    /// The claim: the branch HEAD is on is its full name, through a chain of symbolic refs; a
-    /// detached HEAD, and a HEAD that is a symbolic ref to a tag or to a remote-tracking ref, are
-    /// `None`; and a failure of git is an `Err`, never read as a detached HEAD. Mutations checked,
-    /// in `current_branch`: `.accept(1)` removed, which reads a detached HEAD as a failure; and
-    /// `Ok(target.starts_with("refs/heads/").then_some(target))` made `Ok(Some(target))`, which
-    /// answers a tag as the branch; each caught.
+    /// A caller that took a tag or a remote ref for the current branch would move it. A failure
+    /// must not read as a detached HEAD either.
     #[test]
     fn the_current_branch_is_none_on_a_detached_head_and_an_error_outside_a_repository() {
         let scratch = isolated_repository("current-branch");
@@ -535,10 +495,7 @@ mod tests {
         assert!(list_refs(outside.path(), "refs/").is_err());
     }
 
-    /// The claim: when a ref last moved is the time of its reflog's newest entry; a ref with no
-    /// reflog entry answers `None`, and a ref that does not exist an `Err`. The reflog is written
-    /// by hand, with fixed times. Mutation checked, in `ref_last_moved`: `"1",` made `"2",`, which
-    /// reads the older entry of two; caught.
+    /// The reflog is written by hand so that the two times are known.
     #[test]
     fn a_ref_last_moved_at_its_newest_reflog_entry() {
         let scratch = isolated_repository("reflog");
@@ -568,13 +525,7 @@ mod tests {
         assert!(ref_last_moved(root, "refs/remotes/origin/none").is_err());
     }
 
-    /// The claim: a revision that names a ref answers its full name, a symbolic ref followed; one
-    /// that names an object and no ref answers `None`, and so do a detached HEAD and a pseudo-ref
-    /// outside `refs/`; one that names nothing is an `Err`, never `None`; and no line of git's own
-    /// echo of `--end-of-options` is read as a name. Mutations checked, in `full_ref_name`:
-    /// `"--verify",` removed, which reads the echoed `--end-of-options` as the name of `HEAD~1`;
-    /// and `Ok(name.starts_with("refs/").then_some(name))` made
-    /// `Ok((!name.is_empty()).then_some(name))`, which names a detached HEAD `HEAD`; each caught.
+    /// `HEAD~1` shows whether git's echo of `--end-of-options` is taken for a ref.
     #[test]
     fn a_revision_names_its_ref_in_full_or_none() {
         let scratch = isolated_repository("full-ref-name");
@@ -605,11 +556,7 @@ mod tests {
         assert_eq!(name("HEAD"), None);
     }
 
-    /// The claim: the objects a notes ref annotates are read from every line of its listing, a
-    /// notes ref with no note answers none, a name outside `refs/notes/` is refused before git
-    /// runs, and a failure of git is an `Err`. Mutation checked, in `noted_objects`:
-    /// `map_or("", |(_, object)| object)` made `map_or("", |(note, _)| note)`, which reads the
-    /// note's own blob; caught.
+    /// Each line of the listing names the note first and the object second.
     #[test]
     fn the_objects_a_notes_ref_annotates() {
         let scratch = isolated_repository("notes");

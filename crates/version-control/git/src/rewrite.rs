@@ -1,11 +1,9 @@
-//! The rewrites of a range of commits, composed of the objects and refs of the library: the reword,
-//! which replaces the messages of commits and keeps every tree, and the merge replay, which writes
-//! each commit again onto a new parent, by [`replay`], or folds commits into others, by [`fold`],
-//! each step merged by `git merge-tree`.
+//! Writes a range of commits again, with other messages ([`reword`]), onto another parent
+//! ([`replay`]), or with some folded into others ([`fold`]). No ref moves and no file on disk
+//! changes. The caller moves the branch.
 //!
-//! A rewrite writes objects through
-//! `path@git@src/objects.rs` and moves no ref:
-//! which ref moves, and when, is its caller's.
+//! `design@git@commits-rewritten-from-the-raw-object` explains how a commit is copied, and
+//! `design@git@replay-and-fold-answer-one-commit-at-a-time` how the changes are merged.
 
 use crate::invocation::git;
 use crate::objects::{read_commit_object, write_commit_object, CommitObject, ObjectId};
@@ -15,8 +13,8 @@ use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Why a message cannot be a commit's: it holds a NUL byte, which a commit object cannot carry,
-/// since git reads the message as text ending at the first NUL.
+/// A message that git would refuse, because it holds a NUL byte, per
+/// `grounding@version-control@commit-messages`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MessageError {
     offset: usize,
@@ -41,14 +39,12 @@ impl fmt::Display for MessageError {
 
 impl std::error::Error for MessageError {}
 
-/// Whether `message` can be a commit's message: an `Err` where it holds a NUL byte.
-///
-/// Pure, so a plan that writes nothing refuses the message too, where git refuses it only as it
-/// writes the commit. [`reword`] runs it on every message before any write.
+/// Refuse a message that holds a NUL byte. This runs no git, so a plan that writes nothing can
+/// refuse the message too. Git itself would refuse it only while writing the commit.
 ///
 /// # Errors
 ///
-/// [`MessageError`], naming the offset of the first NUL byte.
+/// [`MessageError`], with the place of the first NUL byte.
 pub fn check_message(message: &[u8]) -> Result<(), MessageError> {
     match message.iter().position(|b| *b == 0) {
         Some(offset) => Err(MessageError { offset }),
@@ -56,17 +52,17 @@ pub fn check_message(message: &[u8]) -> Result<(), MessageError> {
     }
 }
 
-/// What a rewrite wrote: the new head, and each old commit whose rewrite dropped its signature
-/// headers, oldest first, which a caller names to its user.
+/// What a rewrite wrote.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Rewritten {
     /// The commit that takes the place of the last commit of the range.
     pub head: ObjectId,
-    /// Each commit of the range, by its old id, that carried a signature and was rewritten.
+    /// The commits, by their old ids and oldest first, that lost their signature. Nothing in the
+    /// new commits says so, so tell the user. Fixups are left out.
     pub signatures_dropped: Vec<ObjectId>,
 }
 
-/// Why [`reword`] wrote nothing, or stopped.
+/// Why [`reword`] refused or failed.
 #[derive(Debug)]
 pub enum RewordError {
     /// No commit to replay was given.
@@ -80,16 +76,15 @@ pub enum RewordError {
         /// Why.
         error: MessageError,
     },
-    /// `commit` does not have exactly one parent, the commit before it, or, for the first, the
-    /// base: a merge, a root commit, or a list that is no chain. `parents` is what its own object
-    /// names, whatever a replace ref or a grafts file says.
+    /// `commit` is a merge, a root commit, or does not follow the commit before it. The first one
+    /// has to follow the base.
     NotLinear {
         /// The commit.
         commit: ObjectId,
-        /// The parents its object names.
+        /// The parents stored in the commit, whatever a replace ref or a grafts file says.
         parents: Vec<ObjectId>,
     },
-    /// git failed, with its reason; objects written before the failure are reached by no ref.
+    /// Git failed, with its reason. No ref leads to what was written before that.
     Git(io::Error),
 }
 
@@ -114,20 +109,12 @@ impl fmt::Display for RewordError {
 
 impl std::error::Error for RewordError {}
 
-/// Every reason [`reword`] refuses to replay `commits`, oldest first, each with its raw object, over
-/// `base`, with `messages`, in the order found; empty where the replay may run. Pure: it runs no git,
-/// so a caller that plans a reword and writes nothing makes the same checks over objects it read.
+/// Every reason not to write `commits` again over `base` with `messages`, in the order found. Empty
+/// if there is none. Give the commits oldest first, each with its stored object.
 ///
-/// The checks, each reported as the variant of [`RewordError`] it names:
-///
-/// - [`RewordError::EmptyRange`]: `commits` is empty;
-/// - [`RewordError::NotLinear`]: a commit whose object does not name exactly one parent, the
-///   commit before it, or `base` for the first; the parents are read from the objects themselves,
-///   so a merge stays a merge where a replace ref or a grafts file shows it with one parent;
-/// - [`RewordError::Message`]: a message [`check_message`] refuses;
-/// - [`RewordError::NotInRange`]: a commit of `messages` that is not one of `commits`.
-///
-/// It never gives [`RewordError::Git`].
+/// It runs no git and never gives [`RewordError::Git`], so a plan can make the same checks as
+/// [`reword`]. The parents come from the stored objects. A replace ref or a grafts file can hide
+/// the second parent of a merge, and a rewrite would then drop that side of the history.
 pub fn reword_refusals(
     base: &ObjectId,
     commits: &[(ObjectId, CommitObject)],
@@ -162,29 +149,21 @@ pub fn reword_refusals(
     refusals
 }
 
-/// Replay `commits`, oldest first, over `base`, each with the message `messages` gives it or its
-/// own, every tree kept, and give the new head with each commit whose signature was dropped.
+/// Write `commits` again over `base`, oldest first, each with its message from `messages` or its
+/// own. A message is taken byte for byte, and every commit keeps its files.
 ///
-/// **Nothing is written until every check has passed**: each commit's raw object is read by
-/// [`read_commit_object`], and [`reword_refusals`] makes every check over the objects; the first
-/// refusal it finds is the error.
-///
-/// Then each commit is written again by [`CommitObject::rewritten`] with its tree, its new
-/// parent and its message: the commits before the first one `messages` names change in nothing
-/// and keep their ids and their signatures, and every commit after it differs from its old self in
-/// its `parent` line, its message where `messages` names it, and its dropped signature headers. A
-/// message is taken byte for byte, its end included. No ref moves.
+/// The commits before the first changed message keep their ids and signatures. From there on, each
+/// one has a new message or parent and loses its signature. Nothing else in it changes.
 ///
 /// # Errors
 ///
-/// - before any write: each refusal of [`reword_refusals`], and [`RewordError::Git`] where git
-///   fails to read a commit;
-/// - [`RewordError::Git`] where git fails to write a commit, with git's reason.
+/// - Before anything is written, the first refusal of [`reword_refusals`], or [`RewordError::Git`]
+///   if a commit cannot be read.
+/// - [`RewordError::Git`] if a commit cannot be written.
 ///
 /// # Panics
 ///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`crate::Invocation::output`] says.
+/// As [`Invocation::output`](crate::Invocation::output).
 pub fn reword(
     root: &Path,
     base: &ObjectId,
@@ -219,36 +198,35 @@ pub fn reword(
     })
 }
 
-/// The oldest git these tools support, per `design@version-control@git-floor`. The merge replay
-/// checks it, since an older one can lack `merge-tree --merge-base` and answer with its usage.
+/// The oldest git we support, per `design@version-control@git-floor`. Only the replay checks it. An
+/// older git may not know `merge-tree --merge-base`, and would answer with its usage.
 const GIT_FLOOR: GitVersion = GitVersion {
     major: 2,
     minor: 43,
     patch: 0,
 };
 
-/// What the merge of one step wrote: the merged tree, or a tree holding git's conflict markers with the
-/// paths in conflict.
+/// The result of merging one step.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Merged {
     /// The merge met no conflict.
     Clean(ObjectId),
-    /// The merge met a conflict at each of `paths`, as git spells them from the top of the
-    /// repository, in git's order, each once; `tree` holds the conflicted files with git's markers.
+    /// The merge met a conflict.
     Conflicted {
-        /// The tree git wrote.
+        /// The tree git wrote, with conflict markers in the files.
         tree: ObjectId,
-        /// The paths in conflict.
+        /// The paths in conflict, each once, spelled from the top of the repository, in git's
+        /// order.
         paths: Vec<Vec<u8>>,
-        /// What git says of each conflict that concerns none of `paths`, such as a file added to a
-        /// directory whose files the other side moved to several places. Settling every path
-        /// leaves these open.
+        /// What git says of each conflict that concerns none of `paths`, which can then be empty.
+        /// One comes from adding a file to a directory that the other side split up, per
+        /// `grounding@version-control@merge-tree`. **Settling every path does not settle these.**
         elsewhere: Vec<String>,
     },
 }
 
 impl Merged {
-    /// The tree written, clean or with conflict markers.
+    /// The tree written, with conflict markers in it if there was a conflict.
     pub fn tree(&self) -> &ObjectId {
         match self {
             Merged::Clean(tree) | Merged::Conflicted { tree, .. } => tree,
@@ -256,14 +234,15 @@ impl Merged {
     }
 }
 
-/// Merge the commits `ours` and `theirs` over the commit `base`, as
-/// `git merge-tree --write-tree --merge-base=<base> <ours> <theirs>` does. Applying the change of a
-/// commit `C` onto `N` is the merge of `N` and `C` over `C`'s parent. Nothing is written but
-/// objects, which no ref reaches; the index and the working tree are not read.
+/// Merge the commits `ours` and `theirs` over the commit `base`. To apply the change of a commit to
+/// another, give the other as `ours`, the commit as `theirs` and the commit's parent as `base`.
+///
+/// Only objects are written. Of the files on disk, git reads `.gitattributes`, per
+/// `grounding@version-control@merge-tree`.
 ///
 /// # Errors
 ///
-/// git fails, as distinct from meeting a conflict, with its reason.
+/// Git fails, with its reason. A conflict is no failure.
 fn merge_tree(
     root: &Path,
     base: &ObjectId,
@@ -275,16 +254,17 @@ fn merge_tree(
         .args(["--name-only", "--messages"])
         .args([format!("--merge-base={base}")])
         .args([ours.as_str(), theirs.as_str()])
-        // git exits 1 where the merge met a conflict, having written its tree.
+        // 1 means a conflict. Git has written its tree all the same.
         .accept(1)
         .code_and_output()?;
     parse_merge_tree(code, &out)
 }
 
-/// The output of `git merge-tree --write-tree -z --name-only --messages`, which exited `code`: the
-/// tree's id, then, after a conflict, each conflicted path, an empty field, and the messages. A
-/// message is the number of its paths, the paths, its type and its text. Every field ends in a NUL
-/// byte. The types are the same in every language, and that of a conflict starts with `CONFLICT`.
+/// Read what `git merge-tree --write-tree -z --name-only --messages` printed when it exited `code`.
+/// The tree's id comes first. After a conflict come the conflicted paths, an empty field and the
+/// messages. A message is the number of its paths, the paths, its type and its text, and each field
+/// ends in NUL. Git translates the text and not the type, which starts with `CONFLICT` for a
+/// conflict.
 fn parse_merge_tree(code: i32, out: &[u8]) -> io::Result<Merged> {
     let unread = || {
         io::Error::other(format!(
@@ -329,35 +309,33 @@ fn parse_merge_tree(code: i32, out: &[u8]) -> io::Result<Merged> {
     })
 }
 
-/// One fold of [`fold`]: the commits `fixups` folded into the commit `target`, which takes the
-/// message `message`, byte for byte.
+/// The commits `fixups` folded into the commit `target`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fold {
-    /// The commit the fixups are folded into, which keeps its place in the range.
+    /// It keeps its place among the commits.
     pub target: ObjectId,
-    /// The commits folded into it; their changes and the target's are applied in the order the
-    /// commits replayed list them.
+    /// Their order here does not count. The changes of a fold are applied in the order of the
+    /// commits replayed.
     pub fixups: Vec<ObjectId>,
-    /// The message of the commit written in the target's place.
+    /// The message of the folded commit, taken byte for byte.
     pub message: Vec<u8>,
 }
 
-/// Why [`replay`] or [`fold`] wrote nothing.
+/// Why [`replay`] or [`fold`] did not start. Nothing is written in any of these cases.
 #[derive(Debug)]
 pub enum ReplayError {
-    /// The git that serves the repository is older than 2.43.0; the version found.
+    /// Git is older than 2.43.0. This is the version found.
     GitTooOld(GitVersion),
-    /// `commit` does not have exactly one parent: a merge, or a root commit. `parents` is what its
-    /// own object names, whatever a replace ref or a grafts file says.
+    /// `commit` is a merge or a root commit.
     NotOneParent {
         /// The commit.
         commit: ObjectId,
-        /// The parents its object names.
+        /// The parents stored in the commit, whatever a replace ref or a grafts file says.
         parents: Vec<ObjectId>,
     },
-    /// A fold names `commit`, as a target or a fixup, and it is not among the commits replayed.
+    /// A fold names `commit`, which is not among the commits replayed.
     NotInRange(ObjectId),
-    /// `commit` is named twice across the folds, as a target or a fixup.
+    /// The folds name `commit` twice.
     NamedTwice(ObjectId),
     /// The message of the fold of `target` cannot be a commit's.
     Message {
@@ -366,7 +344,7 @@ pub enum ReplayError {
         /// Why.
         error: MessageError,
     },
-    /// git failed, with its reason; objects written before the failure are reached by no ref.
+    /// Git could not give its version or read a commit, with its reason.
     Git(io::Error),
 }
 
@@ -397,20 +375,19 @@ impl fmt::Display for ReplayError {
 
 impl std::error::Error for ReplayError {}
 
-/// One step of a [`Replay`]: the change of `commit` merged onto the commit written last.
+/// One commit to write, as [`Replay::step`] gives it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Step {
     /// The commit of the range whose change this step applies.
     pub commit: ObjectId,
-    /// The tree of the commit the commit this step closes will name as its parent: the commit
-    /// written last for a commit replayed alone, the commit written before the target for a fold.
-    /// A closing tree equal to it is a commit the rewrite empties.
+    /// The tree of the parent that the finished commit will have. For a fold, that is the commit
+    /// before the target. If a closing step writes this same tree, its commit is left without a
+    /// change.
     pub parent_tree: ObjectId,
-    /// The tree the merge wrote, or the paths in conflict.
+    /// The merged tree, or the conflict.
     pub merged: Merged,
-    /// Whether [`Replay::write`] for this step writes a commit of the new history: a commit
-    /// replayed alone, or the last step of a fold. A step that does not close writes a provisional
-    /// commit, which the next step of its fold merges onto and no ref or later commit reaches.
+    /// Whether [`Replay::write`] writes a commit of the new history for this step. It does not for
+    /// a step of a fold before the last. That commit is only there for the next step to merge onto.
     pub closes: bool,
 }
 
@@ -419,9 +396,9 @@ pub struct Step {
 enum Finish {
     /// Alone, with its own message.
     Own,
-    /// A step of a fold before its last: a provisional commit.
+    /// A step of a fold before the last.
     Provisional,
-    /// The last step of a fold: the target, given by its object, with the fold's message.
+    /// The last step of a fold. The target's commit is written, with the fold's message.
     Fold {
         target: ObjectId,
         object: CommitObject,
@@ -429,62 +406,63 @@ enum Finish {
     },
 }
 
-/// One commit of the range, as the replay applies it.
+/// One commit whose change is to be applied.
 #[derive(Debug)]
 struct Change {
     commit: ObjectId,
     object: CommitObject,
-    /// The one parent its object names, the base of its merge.
+    /// Its one parent, over which its change is merged.
     parent: ObjectId,
     finish: Finish,
 }
 
-/// A merge replay under way, which [`replay`] and [`fold`] give: one step per commit of the range,
-/// the caller asking each step's merge with [`Replay::step`], deciding which conflicts it accepts,
-/// changing the tree where it chooses, and writing it with [`Replay::write`]; then
-/// [`Replay::finish`] gives the new head. A commit replayed alone whose parent is the commit
-/// written last is kept as it is, with no step: the start of the range the rewrite leaves alone
-/// keeps its ids and its signatures. No ref moves, and the index and the working tree are not read.
+/// A rewrite under way, from [`replay`] or [`fold`]. Call [`Replay::step`] and then
+/// [`Replay::write`] until `step` gives `None`, and then [`Replay::finish`]. Between the two calls
+/// you can stop at a conflict, or make another tree than the merged one.
+///
+/// A commit that is in no fold and already follows the right one is kept without a step, with its
+/// id and its signature. No ref moves, and the index and the files on disk do not change. The
+/// `.gitattributes` on disk can change the result, since git takes merge drivers from it.
 #[derive(Debug)]
 pub struct Replay {
     root: PathBuf,
     changes: VecDeque<Change>,
-    /// The commit written last, or kept, and its tree.
+    /// The commit written or kept last, and its tree.
     tip: ObjectId,
     tip_tree: ObjectId,
-    /// The commit the fold under way will name as its parent, and its tree.
+    /// While a fold is under way, the commit that its result will follow, and its tree.
     fold_parent: Option<(ObjectId, ObjectId)>,
-    /// The change of the step given and not yet written.
+    /// The step given and not written yet.
     pending: Option<Change>,
     signatures_dropped: Vec<ObjectId>,
 }
 
-/// Replay `commits`, oldest first, onto the commit `onto`: each commit's change, the difference
-/// from the one parent its object names to it, is merged onto the commit written before it, `onto`
-/// for the first, as [`Replay`] says. Every commit keeps its message, its author and its committer
-/// headers byte for byte; the replay of a list in another order than the range's moves commits, and
-/// the replay of the range onto another base moves the range.
+/// Write `commits` again on top of `onto`, in the order given. The change of each one, from its own
+/// parent, is merged onto the commit before it. Give them in another order to move commits within
+/// the range, or another `onto` to move the range. The message, the author and the committer stay
+/// byte for byte.
 ///
 /// # Errors
 ///
-/// Before any write: [`ReplayError::GitTooOld`];
-/// [`ReplayError::NotOneParent`] for a merge or a root commit; [`ReplayError::Git`] where git fails
-/// to read a commit or its version.
+/// Nothing is written in these cases.
+///
+/// - [`ReplayError::GitTooOld`].
+/// - [`ReplayError::NotOneParent`].
+/// - [`ReplayError::Git`].
 pub fn replay(root: &Path, onto: &ObjectId, commits: &[ObjectId]) -> Result<Replay, ReplayError> {
     fold(root, onto, commits, &[])
 }
 
-/// Replay `commits`, oldest first, onto the commit `onto`, as [`replay`] does, each fold of `folds`
-/// applied: at its target's place, the changes of the target and of each of its fixups are merged
-/// in the order `commits` lists them, and one commit is written, the target's object with the merged tree and
-/// the fold's message; a fixup writes no commit of its own. The commits named by no fold are
-/// replayed as [`replay`] replays them.
+/// As [`replay`], with the commits of each fold written as one. That commit stands where the target
+/// stood. It is the target's commit with the merged files and the fold's message.
 ///
 /// # Errors
 ///
-/// Before any write: each refusal of [`replay`]; [`ReplayError::NotInRange`] for a target or a
-/// fixup that is not one of `commits`; [`ReplayError::NamedTwice`] for a commit two folds name, or
-/// one fold twice; [`ReplayError::Message`] for a message [`check_message`] refuses.
+/// Nothing is written in these cases.
+///
+/// - Those of [`replay`].
+/// - [`ReplayError::NotInRange`] and [`ReplayError::NamedTwice`].
+/// - [`ReplayError::Message`], for a message that [`check_message`] refuses.
 pub fn fold(
     root: &Path,
     onto: &ObjectId,
@@ -540,9 +518,8 @@ pub fn fold(
             });
             continue;
         };
-        // The changes of the target and its fixups in the order `commits` gives them, so a
-        // change that builds on an older one of the group is merged after it, whichever commit
-        // of the group is the target.
+        // In the order of `commits`, so that a change is merged after the older one it builds on,
+        // also where the target is the newest of the group.
         let mut group = vec![(commit.clone(), object.clone(), parent)];
         for fixup in &f.fixups {
             let (o, p) = read(fixup)?;
@@ -584,15 +561,16 @@ pub fn fold(
 }
 
 impl Replay {
-    /// The next step, its merge run; `None` once every commit is written or kept.
+    /// The next commit to write, with its change merged. `None` at the end.
     ///
     /// # Errors
     ///
-    /// git fails to merge, as distinct from meeting a conflict, with git's reason.
+    /// Git fails, with its reason. A conflict is no failure. **Stop after an error.** The commit
+    /// has left the queue, so the next call would go on without it.
     ///
     /// # Panics
     ///
-    /// When the step given last is not written yet.
+    /// If the last step is not written yet.
     pub fn step(&mut self) -> Option<io::Result<Step>> {
         assert!(
             self.pending.is_none(),
@@ -602,7 +580,7 @@ impl Replay {
             let change = self.changes.pop_front()?;
             let onto_tip = change.parent == self.tip;
             if onto_tip && matches!(change.finish, Finish::Own) {
-                // Its change already sits on the tip: the commit stays as it is.
+                // It already follows the right commit, so it stays as it is.
                 self.tip_tree = change.object.tree();
                 self.tip = change.commit;
                 continue;
@@ -633,20 +611,19 @@ impl Replay {
         }
     }
 
-    /// Write the commit of the step given last, with `tree`, the merged tree or the tree its caller
-    /// made from it: a commit replayed alone or a fold's provisional commit is its own object with
-    /// `tree` and the tip as parent; the last step of a fold writes the target's object with `tree`,
-    /// the commit before the fold as parent, and the fold's message. Every other header is kept, as
-    /// [`CommitObject::rewritten`] says, which drops the signature of an object it changes.
+    /// Write the commit of the last step with `tree`, the merged one or another that you made from
+    /// it. **Look at [`Step::merged`] first.** The tree of a conflict is written too, with git's
+    /// markers in its files. A commit that changes loses its signature. Its author, its committer
+    /// and its other headers stay.
     ///
     /// # Errors
     ///
-    /// git fails to write the commit, with git's reason.
+    /// Git fails, with its reason. You can then call this again.
     ///
     /// # Panics
     ///
-    /// When no step is given and unwritten, and when the operating system cannot create the thread
-    /// that writes git's input, as [`crate::Invocation::output`] says.
+    /// If no step is waiting to be written, and as
+    /// [`Invocation::output`](crate::Invocation::output).
     pub fn write(&mut self, tree: &ObjectId) -> io::Result<()> {
         let change = self
             .pending
@@ -695,12 +672,12 @@ impl Replay {
         Ok(())
     }
 
-    /// The new head, the commit written or kept last, `onto` for an empty range, and each commit,
-    /// by its old id, whose rewrite dropped its signature, oldest first.
+    /// The new head, and the commits that lost their signature. Without any commits the head is
+    /// `onto`.
     ///
     /// # Panics
     ///
-    /// When a step remains, or was given and not written.
+    /// If a step is left.
     pub fn finish(self) -> Rewritten {
         assert!(
             self.pending.is_none() && self.changes.is_empty(),
@@ -738,8 +715,8 @@ mod tests {
     const SIGNATURE: &str =
         "gpgsig -----BEGIN PGP SIGNATURE-----\n \n iQEz\n -----END PGP SIGNATURE-----\n";
 
-    /// A signed commit with fixed dates, an `encoding` header and a message holding `#` lines and
-    /// trailing blank lines, written raw.
+    /// A signed commit with an `encoding` header. Its message has a line that begins with `#`, and
+    /// blank lines at its end. An editor or `git commit-tree` would lose some of this.
     fn signed(repo: &Path, tree: &ObjectId, parent: &ObjectId, n: u32) -> (ObjectId, String) {
         let raw = format!(
             "tree {tree}\nparent {parent}\nauthor A <a@x> 100000000{n} +0100\n\
@@ -759,15 +736,8 @@ mod tests {
         .expect("UTF-8")
     }
 
-    /// The claim (C2): a commit before the first one reworded keeps its id and its signature; the
-    /// one reworded differs from the old only in its message and its dropped signature headers;
-    /// one after it differs only in its `parent` line and its dropped signature headers; and the
-    /// run names each commit whose signature it dropped, and no unsigned commit it rewrote.
-    /// Mutations checked: `SIGNATURE_HEADERS.contains(&name)` made `false` in
-    /// `CommitObject::rewritten`, which keeps the signature; `write_commit_object(root, &new)`
-    /// replaced in `reword` by a `git commit-tree` of the new tree and parent, which drops every
-    /// other header; `if object.is_signed() {` made `if true {` in `reword`, which names the
-    /// unsigned commit; each caught.
+    /// Whole stored commits are compared, since a header that the rewrite does not know has to
+    /// survive too. The commit without a signature must not be reported as having lost one.
     #[test]
     fn a_reword_changes_the_message_it_names_and_the_parents_after_it_and_nothing_else() {
         let scratch = isolated_repository("reword");
@@ -820,12 +790,8 @@ mod tests {
         assert_eq!(raw_of(repo, &new_three), expected_three);
     }
 
-    /// The claim (C18, `git`'s part): a message holding a NUL byte is refused by
-    /// `check_message`, which writes nothing, and `reword` refuses it naming the commit before it
-    /// writes any object, on every git version. Mutations checked: `Some(offset) =>
-    /// Err(MessageError { offset })` made `Some(_) => Ok(())` in `check_message`, caught by the
-    /// pure assertion; and the call of `check_message` removed from `reword_refusals`, caught, since git
-    /// 2.40 or newer refuses the message only as it writes it, an `Err` of another variant.
+    /// Git would refuse the message only while writing its commit, and `reword` has to refuse it
+    /// before writing anything.
     #[test]
     fn a_message_holding_a_nul_byte_is_refused_before_any_write() {
         assert_eq!(check_message(b"sub\0ject").map_err(|e| e.offset()), Err(3));
@@ -848,14 +814,10 @@ mod tests {
         assert_eq!(object_counts(repo), before);
     }
 
-    /// The claim (C15, `git`'s part): `reword` writes nothing for a range holding a merge, nor
-    /// where a replace ref or a `.git/info/grafts` line makes the merge look single-parent, since
-    /// it reads each commit's parents from its raw object; nor for a list that is no chain.
-    /// Mutation checked: `"--no-replace-objects",` removed from `read_commit_object`, which the
-    /// replace case sees as a merge accepted; caught. The grafts case is a regression guard: the
-    /// parents are read from the object's bytes, which no grafts line changes, and a read of
-    /// `git --no-replace-objects rev-list --parents -n 1` in their place was caught by it when the
-    /// check sat in `reword` itself.
+    /// If the second parent stayed hidden, the merge would be written again as an ordinary commit,
+    /// without that side of the history. A grafts line hides it even from
+    /// `git --no-replace-objects rev-list --parents`, per
+    /// `grounding@version-control@replaced-objects`.
     #[test]
     fn a_reword_writes_nothing_over_a_merge_whatever_hides_its_parents() {
         let scratch = isolated_repository("reword-merge");
@@ -927,8 +889,7 @@ mod tests {
         ));
     }
 
-    /// A commit object over the empty tree, `n` in its dates, with `parents` and `message`, built
-    /// from its bytes with no git.
+    /// A commit of the empty tree, made without git. `n` is its date.
     fn object(parents: &[&ObjectId], n: u32, message: &str) -> CommitObject {
         let mut raw = format!("tree {}\n", "4b825dc642cb6eb9a060e54bf8d69288fbee4904");
         for p in parents {
@@ -940,17 +901,8 @@ mod tests {
         CommitObject::parse(raw.into_bytes()).expect("a commit object")
     }
 
-    /// The claim (C15, the checks of the replay, built once): `reword_refusals` gives nothing for
-    /// a chain over the base with messages for its commits, and otherwise each refusal: an empty
-    /// range; a first commit whose one parent is not the base, the stricter rule the plan of the
-    /// history crate made; a commit whose one parent is not the commit before it; a merge; a
-    /// message holding a NUL byte; a message for a commit outside the range. Mutations checked, in
-    /// `reword_refusals`: `let mut previous = base;` made
-    /// `let mut previous = commits.first().map_or(base, |(c, _)| c);`,
-    /// which no longer reads the first parent against the base; `if commits.is_empty() {` made
-    /// `if false {`; `if !commits.iter().any(|(c, _)| c == commit) {` made `if false {`; and
-    /// `if let Err(error) = check_message(message) {` made `if let Err(error) =
-    /// check_message(b"") {`; each caught.
+    /// The first commit has to follow the base, just as each later one has to follow the one before
+    /// it.
     #[test]
     fn the_refusals_of_a_reword_are_read_from_the_objects_alone() {
         let id = |n: u8| ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id");
@@ -1006,13 +958,12 @@ mod tests {
         );
     }
 
-    /// Write `text` into `file` of `repo` and commit every change with `message`.
     fn change(repo: &Path, file: &str, text: &str, message: &str) -> ObjectId {
         write(repo, file, text);
         commit_all(repo, message)
     }
 
-    /// Run `replay` to its end, writing each step's merged tree as it is: the steps, and the result.
+    /// Take every step and write its merged tree as it is.
     fn drive(mut replay: Replay) -> (Vec<Step>, Rewritten) {
         let mut steps = Vec::new();
         while let Some(step) = replay.step() {
@@ -1027,8 +978,8 @@ mod tests {
         read_commit_object(repo, id).expect("a commit")
     }
 
-    /// The claim (C2, the answer): a clean merge is its tree, and a conflict is its tree with each
-    /// conflicted path.
+    /// A conflict that concerns no listed path must not be lost, or the caller would take the merge
+    /// for settled once the paths are.
     #[test]
     fn the_output_of_merge_tree_is_a_tree_or_the_conflicted_paths() {
         let tree = "1234567890123456789012345678901234567890";
@@ -1058,8 +1009,6 @@ mod tests {
         assert!(parse_merge_tree(0, b"no tree\0").is_err());
     }
 
-    /// The claim (C2, the merge): `merge_tree` applies a commit's change onto another commit, and
-    /// names the path where both changed the same lines.
     #[test]
     fn a_merge_is_clean_or_names_its_conflicted_paths() {
         let scratch = isolated_repository("merge-tree");
@@ -1091,11 +1040,7 @@ mod tests {
         );
     }
 
-    /// The claim: replayed onto another base, each commit is written again onto the commit written
-    /// before it, with its change, its message and its author and committer headers; a commit whose
-    /// parent is the tip already is kept with no step. Mutation checked: in `Replay::write`, the
-    /// parent `self.tip.clone()` of a commit replayed alone made `change.parent.clone()`, which
-    /// writes it onto its old parent; caught.
+    /// On its own base a range is kept as it is, without a step.
     #[test]
     fn a_replay_onto_another_base_carries_every_change() {
         let scratch = isolated_repository("replay-onto");
@@ -1144,11 +1089,6 @@ mod tests {
         assert!(rewritten.signatures_dropped.is_empty());
     }
 
-    /// The claim: a replay in another order moves commits, and a change that clashes with the tip
-    /// is a step naming its conflicted path, with the tree of the commit it would close onto.
-    /// Mutations checked, in `Replay::step`, each caught: `let onto_tip = change.parent == self.tip;`
-    /// made `let onto_tip = true;`; the `None => self.tip_tree.clone(),` arm of `parent_tree` made
-    /// `None => change.object.tree(),`.
     #[test]
     fn a_replay_in_another_order_moves_commits_and_names_a_conflict() {
         let scratch = isolated_repository("replay-order");
@@ -1174,11 +1114,8 @@ mod tests {
         );
     }
 
-    /// The claim: a fold writes its target with the merged change of each fixup and the fold's
-    /// message, in the target's place, its steps before the last provisional; the commits after it
-    /// are replayed, so the head keeps its tree with one commit fewer per fixup. Mutation checked: in
-    /// `Replay::write`, the fold's parent `self.fold_parent` made the tip, which writes the target
-    /// onto its own provisional commit; caught.
+    /// The target is written on the commit before the fold, and not on the commit that its first
+    /// step wrote.
     #[test]
     fn a_fold_writes_its_target_once_with_each_fixup_and_its_message() {
         let scratch = isolated_repository("fold");
@@ -1209,10 +1146,8 @@ mod tests {
         );
     }
 
-    /// The claim: a fold whose target is newer than its fixup merges their changes in range
-    /// order at the target's place, so a target that changes what the older fixup added merges
-    /// cleanly there. Mutation checked, in `fold`: `group.sort_by_key(|(c, _, _)| at(c));`
-    /// removed, which merges the target's change first, onto a tip that lacks the file; caught.
+    /// The newer target changes a file that the older fixup added. Merged first, its change would
+    /// find no such file.
     #[test]
     fn a_fold_onto_a_newer_target_merges_its_changes_in_range_order() {
         let scratch = isolated_repository("fold-newest");
@@ -1238,12 +1173,6 @@ mod tests {
         assert_eq!(object_of(repo, &head.parents()[0]).message(), b"between\n");
     }
 
-    /// The claim: a fold naming a commit out of the range, a commit named twice, or a message
-    /// holding a NUL byte, and a replay over a merge, are refused before any write. Mutations
-    /// checked, in `fold`, each caught: `if !in_range.contains(commit) {` made `if false {`;
-    /// `if !named.insert(commit) {` made `if false && !named.insert(commit) {`; the
-    /// `check_message(..)?` of each fold made `let _ = check_message(&f.message);`; and the
-    /// `[parent] => {` arm of `read` made `[parent, ..] => {`.
     #[test]
     fn a_replay_refuses_a_bad_fold_and_a_merge_before_any_write() {
         let scratch = isolated_repository("replay-refusals");
@@ -1291,12 +1220,8 @@ mod tests {
         assert_eq!(object_counts(repo), before_merge);
     }
 
-    /// The claim: a signed commit written again is named among the signatures dropped, oldest
-    /// first; a signed commit kept as it is, folded as a fixup, written as a provisional commit, or
-    /// written back byte for byte as a fold's target whose fixup changes nothing and whose message
-    /// stays, is not. Mutations checked, in `Replay::write`: `!provisional &&` removed from the test
-    /// of a dropped signature, which names the target twice; `new != *object && ` removed, which
-    /// names the target written back; each caught.
+    /// Only a signature that the history loses is worth telling the user about. One on a fixup, on
+    /// a commit in the middle of a fold, or on a commit that comes out unchanged is not.
     #[test]
     fn a_replay_names_each_signed_commit_it_writes_again() {
         let scratch = isolated_repository("replay-signed");
@@ -1331,7 +1256,7 @@ mod tests {
         let (_, written_back) =
             drive(fold(repo, &base, &[one.clone(), unchanged], &back).expect("a fold"));
         assert!(written_back.signatures_dropped.is_empty());
-        // Onto another base, so the fold's provisional commit differs from the target too.
+        // Onto another base, so that the first commit of the fold differs from the target too.
         let elsewhere = change(repo, "y.md", "y\n", "elsewhere");
         let folds = [Fold {
             target: one.clone(),

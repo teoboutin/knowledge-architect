@@ -1,13 +1,14 @@
 //! The names a take accepts for its agents.
 
-/// Read one agent's name, which names its scratch directory: one or more ASCII letters, digits,
-/// `-` and `_`, so that it is a directory name on every system and never `..`.
-/// A binary's declaration of the argument calls it while parsing, and [`crate::take`] checks each
-/// name again, since its arguments can be built without the declaration.
+/// Check an agent's name and return it. It becomes the name of the agent's scratch directory, so it
+/// is one or more ASCII letters, digits, `-` and `_`, which rules out `..` and every path
+/// separator.
+///
+/// A program can call it while it parses its arguments. [`crate::take`] checks each name again.
 ///
 /// # Errors
 ///
-/// An `Err` naming the agent where the name is empty or holds another character.
+/// The name is empty or holds another character. The message names it.
 pub fn parse_agent(text: &str) -> Result<String, String> {
     let plain = !text.is_empty()
         && text
@@ -26,7 +27,6 @@ pub fn parse_agent(text: &str) -> Result<String, String> {
 mod tests {
     use super::*;
 
-    /// A name becomes a directory name, so `..` and separators are refused.
     #[test]
     fn an_agent_is_a_plain_word() {
         assert_eq!(parse_agent("code_claims-1").as_deref(), Ok("code_claims-1"));

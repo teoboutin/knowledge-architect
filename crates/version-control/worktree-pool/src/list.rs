@@ -1,5 +1,4 @@
-//! `list`: each slot with its lease, its last take and use, and the size of its `target/`;
-//! each take directory with its age. It writes nothing.
+//! `list` shows each slot and each take. It writes nothing.
 
 use crate::lease::Lease;
 use crate::output::outln;
@@ -9,48 +8,50 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-/// What `worktree list` lists.
+/// The arguments of [`list`].
 #[derive(Clone, Debug, Default)]
 pub struct ListArgs {
-    /// Print one JSON object, with a `slots` array and a `takes` array, rather than lines.
+    /// Print one JSON object in place of lines.
     pub json: bool,
 }
 
-/// One slot as `list` shows it.
+/// A slot as `list` shows it. [`listing_lines`] and [`listing_json`] name the fields by hand, so
+/// add a new one there too. The same holds for [`TakeRow`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SlotRow {
     pub(crate) slot: u32,
     pub(crate) path: PathBuf,
-    /// The lease's holder as it reads, and its age in seconds where the pool wrote it.
+    /// The holder, and the age of the lease in seconds if a take wrote it. If the lease of an
+    /// unusable slot cannot be read, the reason stands in place of the holder.
     pub(crate) lease: Option<(String, Option<u64>)>,
     pub(crate) last_take: Option<String>,
     pub(crate) last_use: Option<u64>,
     pub(crate) target_bytes: u64,
-    /// Why no take can use the slot, where something is wrong with it.
+    /// Why no take can use the slot.
     pub(crate) unusable: Option<String>,
 }
 
-/// One take directory as `list` shows it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct TakeRow {
     pub(crate) take: String,
     pub(crate) scratch: PathBuf,
-    /// Seconds since its last use, where its record says.
+    /// Seconds since its last lease ended, or since the take while it still holds one. `None`
+    /// without a record.
     pub(crate) age: Option<u64>,
     pub(crate) leased: bool,
 }
 
-/// Print the pool's directory, then each slot, its lease's holder and age, its last take and
-/// use, and the size of its `target/`, then each take directory with its age and whether its take
-/// holds a lease; with `json`, one object, `{"pool", "slots": [...], "takes": [...]}`. Every path is
-/// absolute, as the system writes it.
+/// Print the directory of the pool. Then print for each slot its holder and the age of the lease,
+/// its last take and use, and the size of its build, and for each take its scratch directory, its
+/// age and whether it holds a lease. With `json`, print one object, `{"pool", "slots": [...],
+/// "takes": [...]}`. Every path is absolute.
 ///
-/// Exit 0, a pool with no slot included.
+/// Returns exit 0, also for an empty pool.
 ///
 /// # Errors
 ///
-/// An `Err`, the command could not run, where `root` lies in no repository, `GIT_INDEX_FILE` is
-/// set, or a directory of the pool or a lease cannot be read.
+/// `root` lies in no repository, `GIT_INDEX_FILE` is set, a directory of the pool is a link, or a
+/// directory or a lease cannot be read.
 pub fn list(root: &Path, args: &ListArgs) -> Result<ExitCode, String> {
     let now = now();
     let (pool, slots, takes) = listing(root, now)?;
@@ -64,8 +65,6 @@ pub fn list(root: &Path, args: &ListArgs) -> Result<ExitCode, String> {
     Ok(ExitCode::SUCCESS)
 }
 
-/// The lines `list` prints without `json`: the pool's directory with the counts, then one line per
-/// slot and one per take.
 fn listing_lines(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Vec<String> {
     let mut lines = vec![format!(
         "{} slots and {} takes, under {}",
@@ -107,8 +106,7 @@ fn listing_lines(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Vec<Strin
     lines
 }
 
-/// The rows of the pool at `now`: the directory that holds the slots and scratch directories, then
-/// its slots and its takes.
+/// The pool's directory, its slots and its takes, at the time `now`.
 pub(crate) fn listing(
     root: &Path,
     now: u64,
@@ -118,7 +116,7 @@ pub(crate) fn listing(
     let mut active = std::collections::BTreeSet::new();
     let mut slots = Vec::new();
     let known = pool.slots()?;
-    // The project's build lies under its own directory where the project is in a subdirectory.
+    // The project can lie in a subdirectory of its repository, with its `target/` there.
     let prefix = knowledge_architect_git::worktree_prefix(root)
         .map_err(|e| format!("cannot ask git where {} lies: {e}", root.display()))?;
     for n in known.numbers() {
@@ -137,11 +135,11 @@ pub(crate) fn listing(
                 }
                 Lease::Other(text) => (format!("another tool: {}", text.trim()), None),
             }),
-            // A slot in an unexpected state can have no lease to read. The row says what is wrong.
+            // There may be no lease to read, and `unusable` says why.
             Err(why) if unusable.is_some() => Some((why, None)),
             Err(why) => return Err(why),
         };
-        // What a take or a prune would refuse of a free slot.
+        // A take asks this of a free slot too, and would skip it.
         let unusable = match (&unusable, &lease) {
             (None, None) => crate::unrecorded::verify_slot(&pool, n).err(),
             _ => unusable,
@@ -201,7 +199,8 @@ fn listing_json(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Value {
     json!({"pool": pool.to_string_lossy(), "slots": slots, "takes": takes})
 }
 
-/// The bytes of the files under `dir`, links not followed; what cannot be read counts nothing.
+/// The size of the files under `dir`. Links are not followed, and what cannot be read counts
+/// nothing.
 pub(crate) fn size_of(dir: &Path) -> u64 {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return 0;
@@ -221,8 +220,8 @@ mod tests {
     use super::*;
     use crate::test_support::*;
 
-    /// Two slots, one leased by a take of the pool and one free with no state, another leased by
-    /// another tool, and two takes, one with a record and a lease and one with neither.
+    /// A slot held by a take, a free one without a state, and one locked by another tool. A take
+    /// that holds a slot, and one without a record.
     fn rows() -> (Vec<SlotRow>, Vec<TakeRow>) {
         let slots = vec![
             SlotRow {
@@ -270,13 +269,6 @@ mod tests {
         (slots, takes)
     }
 
-    /// The claim: the lines of `list` give the counts and the pool, then per slot its lease with
-    /// its age, or "free", or another tool's lock without an age, its last take and use or
-    /// "no slot state", and its target in MB, then per take its age or "no record" and whether it
-    /// holds a lease. Mutations checked, in `listing_lines`: `Some((holder, Some(secs))) =>
-    /// format!("leased by {holder}, {} ago", age(*secs)),` made `Some((holder, Some(_secs))) =>
-    /// format!("leased by {holder}"),`; caught. `if t.leased { "  holds a lease" } else { "" }`
-    /// made `if t.leased { "" } else { "" }`; caught.
     #[test]
     fn the_lines_of_list_show_each_slot_and_each_take() {
         let (slots, takes) = rows();
@@ -303,11 +295,7 @@ mod tests {
         );
     }
 
-    /// The claim: `list --json` is one object holding the pool, each slot with its holder, the
-    /// lease's age, its last take and use and its target's bytes, and each take with its
-    /// scratch, its age and whether it holds a lease, a missing value as `null`. Mutation checked,
-    /// in `listing_json`: `"lease_age_seconds": s.lease.as_ref().and_then(|(_, a)| *a),` made
-    /// `"lease_age_seconds": None::<u64>,`; caught.
+    /// A missing value is `null`, so that a script can tell it from a zero.
     #[test]
     fn the_json_of_list_holds_each_field() {
         let (slots, takes) = rows();
@@ -333,12 +321,8 @@ mod tests {
         assert!(value["takes"][1]["age_seconds"].is_null());
     }
 
-    /// Mutation caught by setting the `leased` field to false.
-    /// The claim: `list` shows each slot with its lease's holder and age, its last take
-    /// and the size of its `target/`, and each take with whether it holds a lease, and, once
-    /// released, its age from the end of its last lease. Mutation checked, in `listing`:
-    /// `.map(|r| now.saturating_sub(r.last_use()))` made `.map(|r| now.saturating_sub(r.time))`;
-    /// caught.
+    /// The age has to be the one that `prune` compares, which counts from the end of the last lease
+    /// and not from the take.
     #[test]
     fn list_shows_each_slot_and_each_take() {
         let repo = Repo::new("list");
@@ -367,8 +351,8 @@ mod tests {
         assert!(!takes[0].leased);
     }
 
-    /// A free slot that a take would refuse says so, and a project in a subdirectory shows the size
-    /// of its own build.
+    /// A free slot that a take would skip says so, or its owner would wonder why new ones are made.
+    /// The project lies in a subdirectory, and the size is that of its own build.
     #[test]
     fn list_shows_a_slot_no_take_can_use_and_the_build_of_a_nested_project() {
         let repo = Repo::with_files("list-nested", &[("sub/.gitignore", "/target/\n")]);

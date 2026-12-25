@@ -1,5 +1,7 @@
-//! The registry of a clone. History can skip a prunable HEAD when checking reachability.
-//! Its path still occupies a name when the pool allocates worktrees.
+//! The worktrees that git has on record for a repository. A record can outlive its worktree, and
+//! something else can stand at its path since, so call [`Registration::verify`] before you act on
+//! one. Missing worktrees are listed too, because git refuses to add another at such a path without
+//! `--force`, per `grounding@version-control@worktree-records`.
 
 use super::{common_dir, refuse_index_file};
 use crate::invocation::{as_path, git};
@@ -7,36 +9,38 @@ use crate::{top_level, ObjectId};
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Git's principal checkout and all linked registrations, including missing worktrees.
+/// The main worktree of a repository and all linked ones on record, missing ones included.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Worktrees {
-    /// An existing worktree root in the same repository.
+    /// The top of the main worktree, which exists and belongs to this repository.
     pub principal: PathBuf,
-    /// Registrations in Git's order. A caller must check a path before acting on it.
+    /// The linked ones in git's order. Check each before you act on it.
     pub linked: Vec<Registration>,
 }
 
-/// One registered checkout. A lock seen here is a snapshot, never a lease acquisition.
+/// One worktree on record. Its lock can come or go right after the listing. To be sure of having
+/// it, take it with [`crate::lock_worktree`].
 #[derive(Debug, PartialEq, Eq)]
 pub struct Registration {
-    /// The absolute path from the registry.
+    /// The absolute path on record.
     pub path: PathBuf,
-    /// The full branch ref as bytes, or None for a detached HEAD.
+    /// The full name of its branch as bytes, or `None` for a detached HEAD.
     pub branch: Option<Vec<u8>>,
-    /// Git reported a lock, with or without a reason.
+    /// It is locked, with or without a reason.
     pub locked: bool,
-    /// Git reported the registration as prunable.
+    /// Git would drop the record in a prune, because the worktree is missing.
     pub prunable: bool,
 }
 
 impl Registration {
-    /// Verify the live link in both directions. A stale record can name a directory
-    /// that now contains another worktree's `.git` file.
+    /// Check that the worktree is still the one on record, in the repository whose common directory
+    /// is `common`. The `.git` file has to lead to git's record, and the record back to it. The
+    /// first alone does not settle it, since a directory on record can hold the `.git` file of
+    /// another worktree.
     ///
     /// # Errors
     ///
-    /// The path is not a linked worktree of the given common directory, its
-    /// administrative link points elsewhere or Git cannot answer.
+    /// The check fails, the worktree is missing, or git fails.
     pub fn verify(&self, common: &Path) -> io::Result<()> {
         let marker = self.path.join(".git");
         if !marker.symlink_metadata()?.is_file()
@@ -66,12 +70,13 @@ fn registry_path(bytes: &[u8]) -> io::Result<PathBuf> {
     Ok(as_path(bytes))
 }
 
-/// The same registry from the principal checkout or any linked worktree.
+/// The worktrees on record. The answer is the same from every worktree of the repository.
 ///
 /// # Errors
 ///
-/// Refuses a caller's index, a failed or incomplete listing, a bare repository,
-/// or a first path that cannot be verified as the checkout of this repository.
+/// - `GIT_INDEX_FILE` is set. Nothing has run then.
+/// - Git fails, with its reason, or its answer is incomplete.
+/// - The repository is bare, or the first path is not its main worktree.
 pub fn registered_worktrees(dir: &Path) -> io::Result<Worktrees> {
     refuse_index_file("listing registered worktrees")?;
     let out = git(dir)
@@ -82,7 +87,8 @@ pub fn registered_worktrees(dir: &Path) -> io::Result<Worktrees> {
     Ok(registry)
 }
 
-// Git may report a separate metadata directory in the principal position.
+// After `git init --separate-git-dir`, git lists that directory in place of the main worktree
+// (2.53.0).
 fn verify_principal(dir: &Path, principal: &Path) -> io::Result<()> {
     let top = top_level(principal)?.ok_or_else(|| invalid("no principal working tree"))?;
     if top.canonicalize()? != principal.canonicalize()?
@@ -168,9 +174,11 @@ fn registration<'a>(
             (b"HEAD" | b"branch" | b"detached", _) => {
                 return Err(invalid("invalid or repeated identity field"))
             }
+            // Nothing we need. A later git may add fields.
             _ => {}
         }
     }
+    // A worktree is on a branch or detached, never both or neither.
     if !head || detached == row.branch.is_some() {
         return Err(invalid("missing or ambiguous checkout identity"));
     }
@@ -183,9 +191,7 @@ mod tests {
     use crate::invocation::tests::{commit_all, isolated_repository};
     use crate::{add_branch_worktree, add_detached_worktree, lock_worktree};
 
-    /// A linked caller sees the same principal, full branch, locked detached slot
-    /// and missing registration as the main caller.
-    /// Mutation caught in `registration` by setting `row.prunable` to false.
+    /// Every worktree sees the same list, and one that is locked or missing stays in it.
     #[test]
     fn registry_is_shared_and_keeps_unavailable_slots() {
         let repo = isolated_repository("registry");
@@ -221,8 +227,8 @@ mod tests {
         assert!(find("missing").prunable);
     }
 
-    /// Mutation caught in `verify` by removing the administrative backlink comparison.
-    /// Two linked checkouts of the same repository cannot exchange registrations.
+    /// Both directories are worktrees of this repository, so only the record that leads back tells
+    /// them apart.
     #[test]
     fn redirected_link_is_refused() {
         let repo = isolated_repository("redirected");
@@ -245,8 +251,7 @@ mod tests {
         assert!(link.verify(&common).is_err());
     }
 
-    /// Metadata and a different clone both fail the principal checkout check.
-    /// Mutation caught in `verify_principal` by dropping the common directory comparison.
+    /// Git itself can print a git directory in this place.
     #[test]
     fn principal_is_a_worktree_of_this_repository() {
         let repo = isolated_repository("principal");
@@ -255,8 +260,7 @@ mod tests {
         assert!(verify_principal(repo.path(), other.path()).is_err());
     }
 
-    /// Unix paths keep even bytes that UTF-8 cannot express.
-    /// Mutation caught before extracting `registry_path` by decoding the path with `String::from_utf8_lossy`.
+    /// A name can hold a line break and bytes that are not UTF-8.
     #[cfg(unix)]
     #[test]
     fn registry_preserves_path_bytes() {
@@ -269,8 +273,8 @@ mod tests {
         );
     }
 
-    /// A bare or truncated response cannot promote a linked checkout to principal.
-    /// Mutation caught in `parse` by accepting duplicate paths.
+    /// If the part about the main worktree were missing or cut, the first linked one would be taken
+    /// for it.
     #[test]
     fn refuse_incomplete_registry() {
         let path = if cfg!(windows) { "C:/repo" } else { "/repo" };

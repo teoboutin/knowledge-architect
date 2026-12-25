@@ -1,16 +1,14 @@
-//! The UTC times the pool prints, and the take id made of one, `YYYYMMDD-HHMMSS`: the clock, the
-//! proleptic Gregorian calendar that turns a count of seconds into a date, and the shape of a take
-//! id, read back by [`parse_take_id`].
+//! The clock, the times that the pool prints, and the take id, which is made of one.
 
-/// Read a take id, as [`crate::take`] makes it: the UTC time of the take, `YYYYMMDD-HHMMSS`,
-/// followed by `-<n>` for the second take of one second and later, `<n>` a number from 2. A
-/// binary's declaration of the argument calls it while parsing, and [`crate::release`] checks the
-/// id again, since its arguments can be built without the declaration.
+/// Check a take id and return it. [`crate::take`] makes it from the UTC time, as `YYYYMMDD-HHMMSS`.
+/// The second take in the same second gets `-2` at the end, the third `-3` and so on.
+///
+/// A program can call it while it parses its arguments. [`crate::release`] checks the id again.
 ///
 /// # Errors
 ///
-/// An `Err` naming the text where it has another shape: an empty text, `..` and a path among them,
-/// which would otherwise name a directory of the pool that is no take's.
+/// The text has another shape. That includes an empty text, `..` and a path, which would otherwise
+/// name a directory that belongs to no take.
 pub fn parse_take_id(text: &str) -> Result<String, String> {
     let digits = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit());
     let mut parts = text.split('-');
@@ -37,15 +35,15 @@ pub fn parse_take_id(text: &str) -> Result<String, String> {
     }
 }
 
-/// The current time, in seconds since the Unix epoch; 0 for a clock set before it.
+/// The time in seconds since the Unix epoch, or 0 if the clock is set before it.
 pub(crate) fn now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
 }
 
-/// The year, month and day of a day counted from 1970-01-01, in the proleptic Gregorian calendar:
-/// Howard Hinnant's `civil_from_days`, over the 400-year era of 146097 days.
+/// The year, month and day of a day counted from 1970-01-01, by Howard Hinnant's `civil_from_days`.
+/// It works in eras of 400 years, which are 146097 days, and in years that begin on 1 March.
 fn civil_from_days(days: u64) -> (u64, u64, u64) {
     let z = days + 719_468;
     let era = z / 146_097;
@@ -59,27 +57,27 @@ fn civil_from_days(days: u64) -> (u64, u64, u64) {
     (year, month, day)
 }
 
-/// The UTC date and time of `secs`, as numbers: year, month, day, hour, minute, second.
+/// The year, month, day, hour, minute and second of `secs` in UTC.
 fn utc_parts(secs: u64) -> (u64, u64, u64, u64, u64, u64) {
     let (year, month, day) = civil_from_days(secs / 86_400);
     let rest = secs % 86_400;
     (year, month, day, rest / 3600, rest / 60 % 60, rest % 60)
 }
 
-/// The base of a take id: the UTC time of the take, `YYYYMMDD-HHMMSS`, which reads in order in a
-/// listing and by eye.
+/// The take id of the first take in this second. The ids sort by time. [`parse_take_id`] has to
+/// accept what this makes.
 pub(crate) fn take_id_base(secs: u64) -> String {
     let (y, mo, d, h, mi, s) = utc_parts(secs);
     format!("{y:04}{mo:02}{d:02}-{h:02}{mi:02}{s:02}")
 }
 
-/// A time as it is printed, `YYYY-MM-DD HH:MM:SS UTC`.
+/// The time as we print it, `YYYY-MM-DD HH:MM:SS UTC`.
 pub(crate) fn utc_time(secs: u64) -> String {
     let (y, mo, d, h, mi, s) = utc_parts(secs);
     format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02}:{s:02} UTC")
 }
 
-/// An age as it is printed: whole days, else whole hours, else whole minutes.
+/// An age as we print it, in whole days, or hours below a day, or minutes below an hour.
 pub(crate) fn age(seconds: u64) -> String {
     match seconds {
         s if s >= 86_400 => format!("{} d", s / 86_400),
@@ -92,11 +90,8 @@ pub(crate) fn age(seconds: u64) -> String {
 mod tests {
     use super::*;
 
-    /// The claim: a take id is the UTC time of the take, `YYYYMMDD-HHMMSS`, and a printed time
-    /// reads the same instant. 1796465730 is 2026-12-05 10:15:30 UTC, as `date -u -d
-    /// 2026-12-05T10:15:30 +%s` prints it; 951782400 is 2000-02-29, a leap day of a year divisible
-    /// by 400. Mutation checked, in `civil_from_days`: `u64::from(month <= 2)` made
-    /// `u64::from(month < 2)`, which puts February in the year before; caught.
+    /// The expected dates come from `date -u -d 2026-12-05T10:15:30 +%s` and the like. 951782400 is
+    /// 2000-02-29, a leap day in a year that ends a century and still has one.
     #[test]
     fn a_take_id_is_the_utc_time_of_the_take() {
         assert_eq!(take_id_base(1_796_465_730), "20261205-101530");
@@ -105,10 +100,8 @@ mod tests {
         assert_eq!(take_id_base(951_782_400), "20000229-000000");
     }
 
-    /// The claim: a take id is the shape `take` makes, `YYYYMMDD-HHMMSS` with an optional `-<n>`
-    /// from 2, and any other text is refused, an empty one, `..`, `.`, `/` and a path among them.
-    /// Mutation checked, in `parse_take_id`: `&& digits(time, 6)` made
-    /// `&& (digits(time, 6) || true)`, which accepts `20261205-..`; caught.
+    /// Take ids are joined to paths that `release` and `prune` act on, so `20261205-..` and the
+    /// like must be refused.
     #[test]
     fn a_take_id_is_the_shape_take_makes() {
         for id in ["20261205-101530", "20261205-101530-2", "19700101-000000-12"] {

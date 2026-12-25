@@ -1,12 +1,16 @@
-//! Feature rollback protects unexpected changes. A slot instead has a
-//! disposable checkout whose identity and private paths must be verified.
+//! What has to hold before we hand out a checkout, remove one that was just made, or reset a slot.
+//!
+//! A checkout whose creation failed may hold work of a hook, so [`rollback_worktree`] leaves it
+//! when it finds something unexpected. A released slot is disposable, and [`verify_slot`] asks only
+//! whether it is ours and whether a Git command may still run in it.
 
 use crate::pool::Pool;
 use knowledge_architect_git::{git_path, tracked_differs_from_head};
 use std::{io, path::Path};
 
-/// Status and ordinary worktree removal can both overlook a tracked edit. In a sparse checkout Git
-/// hides the entries of files it left out, and an absent file holds no edit.
+/// Refuse if a file is marked `assume-unchanged` or `skip-worktree`. `git status` does not report
+/// an edit in one, and `git worktree remove` would delete it. A marked file that is absent holds no
+/// edit. Sparse checkouts mark those they leave out.
 fn visible_index(path: &Path) -> io::Result<()> {
     if !knowledge_architect_git::hidden_files(path)?.is_empty() {
         return Err(io::Error::other(format!(
@@ -17,7 +21,8 @@ fn visible_index(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// Check tracked edits, once nothing hides one.
+/// Refuse if a tracked file differs from HEAD. Call [`visible_index`] first, since this cannot see
+/// an edit in a marked file.
 fn unchanged_files(path: &Path) -> io::Result<()> {
     if tracked_differs_from_head(path)? {
         return Err(io::Error::other(format!(
@@ -28,7 +33,8 @@ fn unchanged_files(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// A hook can move HEAD even when Git reports a clean working tree.
+/// Refuse unless HEAD is at `commit` and on `branch`, a full ref name, or detached for `None`. A
+/// `post-checkout` hook can move HEAD and leave the files clean.
 fn expected_head(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<()> {
     let head = knowledge_architect_git::commit_of(path, "HEAD")?;
     if head != commit {
@@ -47,8 +53,9 @@ fn expected_head(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<
     Ok(())
 }
 
-/// Verify the requested branch or detachment before relying on a checkout. A detached one is a
-/// slot, which holds every file of its commit, so a file that is absent and hidden is refused too.
+/// Refuse unless the checkout at `path` is what was asked for. With `None` for `branch` it is a
+/// slot, which holds every file of its commit, so there a marked file is refused even if it is
+/// absent.
 pub(crate) fn check_checkout(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<()> {
     expected_head(path, commit, branch)?;
     let hidden = knowledge_architect_git::hidden_index_entries;
@@ -63,7 +70,9 @@ pub(crate) fn check_checkout(path: &Path, commit: &str, branch: Option<&str>) ->
     unchanged_files(path)
 }
 
-/// A failed checkout hook can leave hidden work in a newly added worktree.
+/// Remove a worktree that was just made, unless a hook left an edit, an untracked file or a commit
+/// in it. Git itself refuses for the first two, and does not see the marked files and the commits
+/// checked here. An ignored file is deleted with the worktree.
 pub(crate) fn rollback_worktree(
     root: &Path,
     path: &Path,
@@ -75,8 +84,10 @@ pub(crate) fn rollback_worktree(
     knowledge_architect_git::remove_worktree(root, path)
 }
 
-/// Verify identity independently of the files left by the last experiment.
-/// Return the private mutation directory only after checking its parent.
+/// Make sure that slot `n` was made by the pool and that no Git command seems to run in it. What
+/// the last holder left does not matter.
+///
+/// Returns where a mutation run keeps its record for this slot, which the caller may then delete.
 pub(crate) fn verify_slot(pool: &Pool, n: u32) -> Result<std::path::PathBuf, String> {
     let path = pool.slot_path(n);
     let admin = knowledge_architect_git::slot_admin(&path).map_err(|e| e.to_string())?;

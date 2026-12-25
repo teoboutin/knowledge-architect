@@ -1,27 +1,27 @@
-//! Whether a message can be read under the `encoding` header of the commit it goes to, for the
-//! commands that write a new message: `reword` and `squash-scattered`.
+//! Can a new message be read under the `encoding` header of its commit? See
+//! `design@history@messages-in-another-encoding`.
 //!
-//! A rewrite keeps the target's `encoding` header, so a new message is read under it whatever its
-//! bytes. Two sources need two questions. A file states no encoding, so it is taken as UTF-8,
-//! [`file_refusal`]. A piece of another commit's message is in the encoding that commit declares,
-//! so the two declarations are compared, [`piece_refusal`].
+//! A rewrite keeps that header, and git stores whatever bytes it is given. So every command that
+//! writes a new message has to ask here first. A new one must too, since nothing else would notice.
+//! [`file_refusal`] is for text from a file, which is taken as UTF-8. [`piece_refusal`] is for text
+//! from another commit, which is in the encoding that commit declares.
 
 use knowledge_architect_git::{CommitObject, ObjectId};
 
-/// The names under which an `encoding` header says UTF-8, compared with ASCII case ignored.
+/// The spellings of UTF-8 in an `encoding` header, in any case.
 const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];
 
-/// The encoding a commit declares for its message.
+/// The encoding that a commit declares for its message.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Encoding {
-    /// UTF-8, by its header or by having none.
+    /// The header says UTF-8, or there is none.
     Utf8,
-    /// Another, by the name its header gives.
+    /// The name in the header, as it is spelled there.
     Other(Vec<u8>),
 }
 
 impl Encoding {
-    /// The encoding `object` declares.
+    /// What `object` declares.
     pub(crate) fn of(object: &CommitObject) -> Self {
         match object.header("encoding") {
             Some(name)
@@ -35,8 +35,7 @@ impl Encoding {
         }
     }
 
-    /// Whether both name one encoding, ASCII case ignored. Two names of one encoding, `latin1` and
-    /// `ISO-8859-1`, are not known to be one.
+    /// Whether both have the same name, in any case. `latin1` and `ISO-8859-1` count as different.
     fn is(&self, other: &Self) -> bool {
         match (self, other) {
             (Encoding::Utf8, Encoding::Utf8) => true,
@@ -45,7 +44,7 @@ impl Encoding {
         }
     }
 
-    /// The name, for a reader.
+    /// The name as a refusal prints it.
     fn name(&self) -> String {
         match self {
             Encoding::Utf8 => "UTF-8".to_string(),
@@ -54,10 +53,8 @@ impl Encoding {
     }
 }
 
-/// The refusal of `message`, read from a file, as the new message of `commit`, which declares
-/// `encoding`: a commit that declares another encoding than UTF-8, per
-/// `design@history@messages-in-another-encoding`, or bytes that are not
-/// valid UTF-8; `None` where the commit can hold it.
+/// Why `message`, read from a file, cannot become the message of `commit`, which declares
+/// `encoding`. `None` if it can.
 pub(crate) fn file_refusal(
     commit: &ObjectId,
     encoding: &Encoding,
@@ -70,9 +67,8 @@ pub(crate) fn file_refusal(
             String::from_utf8_lossy(name)
         ));
     }
-    // Refused, not warned about: git's own warning comes with a conversion of the bytes, which a
-    // rewrite never makes, so a warning here would leave a message no reader decodes. See
-    // `design@history@messages-in-another-encoding`.
+    // A refusal and not a warning. Nothing converts the bytes, so every reader would see a damaged
+    // message.
     std::str::from_utf8(message).err().map(|error| {
         format!(
             "commit {commit}: its new message is not valid UTF-8 at byte {}, and the commit \
@@ -82,15 +78,14 @@ pub(crate) fn file_refusal(
     })
 }
 
-/// The refusal of `piece`, bytes of the message of `source`, which declares `from`, as part of the
-/// new message of `target`, which declares `to`; `None` where they read alike under both, per
-/// `design@history@messages-in-another-encoding`.
+/// Why `piece`, taken from the message of `source`, cannot go into the new message of `target`.
+/// `None` if it reads the same under both headers. Each commit comes with what it declares.
 pub(crate) fn piece_refusal(
     (target, to): (&ObjectId, &Encoding),
     (source, from): (&ObjectId, &Encoding),
     piece: &[u8],
 ) -> Option<String> {
-    // An escape is ASCII, and opens the other character sets of ISO-2022-JP and its like.
+    // ISO-2022-JP and its like write other characters as ASCII bytes after an escape.
     let plain = piece.is_ascii() && !piece.contains(&0x1b);
     if plain || from.is(to) {
         return None;
@@ -107,12 +102,9 @@ pub(crate) fn piece_refusal(
 mod tests {
     use super::*;
 
-    /// The claim, `design@history@messages-in-another-encoding`: text beyond ASCII
-    /// passes between two commits that declare one encoding, whatever the case of its name, and is
-    /// refused between two that declare different ones, in both directions, naming both commits
-    /// and both encodings; plain ASCII passes between any two, and ASCII holding an escape, as
-    /// ISO-2022-JP writes, does not. Mutations checked, each caught: `if plain || from.is(to) {`
-    /// made `if from.is(to) {` and made `if plain {`; ` && !piece.contains(&0x1b)` removed.
+    /// Text beyond ASCII goes only between commits that declare the same encoding. A refusal names
+    /// both commits and both encodings. The Japanese piece is all ASCII bytes, and still reads
+    /// differently.
     #[test]
     fn a_piece_passes_where_it_reads_alike_under_both_headers() {
         let id = |n: &str| ObjectId::from_hex(&n.repeat(40)).expect("an id");

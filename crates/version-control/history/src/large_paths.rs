@@ -1,6 +1,5 @@
-//! `list-large-paths`: the blobs a range adds at or above a size, each with every path a commit of
-//! the range writes it at and the commits that do, each path alive or dead at HEAD. It writes
-//! nothing: no object, no ref, no file.
+//! `list-large-paths` lists the large blobs that a branch adds, with every path and commit that
+//! did, and whether HEAD still has a file there. It writes nothing.
 
 use crate::output::outln;
 use crate::range::{self, Range};
@@ -10,31 +9,27 @@ use std::io;
 use std::path::Path;
 use std::process::ExitCode;
 
-/// The size `list-large-paths` reports at or above where no `--min-bytes` is given: 512 KiB,
-/// tcfd's value.
+/// The size from which `list-large-paths` reports a blob if `--min-bytes` is not given, 512 KiB.
+/// It is the value of the tool this command was ported from.
 pub const DEFAULT_MIN_BYTES: u64 = 512 * 1024;
 
-// A size threshold alone: tcfd's line threshold and its section of Git LFS pointers wait in
+// A size from the manifest and the size of Git LFS objects are missing, per
 // `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`.
 /// The arguments of `list-large-paths`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListLargePathsArgs {
-    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
-    /// caller gave none.
+    /// The revision given as `--base`. It replaces the base that the project configures.
     pub base: Option<String>,
-    /// The size in bytes a blob is reported at or above, `--min-bytes`; [`DEFAULT_MIN_BYTES`] by
-    /// default.
+    /// The size in bytes from which a blob is reported.
     pub min_bytes: u64,
 }
 
-/// A size as `--min-bytes` takes it: a count of bytes, or a count with a `K`, `M` or `G` suffix,
-/// either case, for KiB, MiB or GiB, the binary units, so a threshold and a size printed in bytes
-/// never disagree on a unit. A parser calls it while it parses the command line.
+/// Read a size for `--min-bytes`, a number of bytes or a number with `K`, `M` or `G` in either
+/// case. These are binary units, so `1K` is 1024 bytes.
 ///
 /// # Errors
 ///
-/// A text that is not digits with at most one such suffix, and a size beyond `u64`, are refused,
-/// with the text and the shape a size takes.
+/// Any other text, or a size too large for `u64`. The message says how to write a size.
 pub fn parse_size(text: &str) -> Result<u64, String> {
     let (digits, unit) = match text.char_indices().last() {
         Some((i, 'k' | 'K')) => (&text[..i], 1u64 << 10),
@@ -55,8 +50,7 @@ pub fn parse_size(text: &str) -> Result<u64, String> {
         .ok_or_else(refused)
 }
 
-/// One path a large blob is added under, with the commits that write it there and whether HEAD's
-/// tree holds a file at that path.
+/// One path at which the range adds a large blob.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct ReportedPath {
     path: Vec<u8>,
@@ -64,7 +58,7 @@ struct ReportedPath {
     alive: bool,
 }
 
-/// One blob at or above the size, with each path it is added under.
+/// One large blob, with each path it is added at.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct ReportedBlob {
     id: ObjectId,
@@ -72,9 +66,8 @@ struct ReportedBlob {
     paths: Vec<ReportedPath>,
 }
 
-/// Run `list-large-paths` in the repository whose top level is `top`, `configured` the manifest's
-/// `[project] base`, or `None`: it prints the range, the size, and each blob at or above it, then
-/// returns exit 0 where it found at least one, 1 where it found none.
+/// Run `list-large-paths`. `configured` is the base from the manifest. The exit code is 1 where no
+/// blob is large enough, since this command is a search.
 pub(crate) fn list_large_paths(
     top: &Path,
     args: &ListLargePathsArgs,
@@ -124,15 +117,14 @@ pub(crate) fn list_large_paths(
     })
 }
 
-/// The blobs of `added` at or above `min_bytes`, in the order the range first writes them.
+/// The blobs of at least `min_bytes`, in the order they came.
 fn large(added: Vec<AddedBlob>, min_bytes: u64) -> Vec<AddedBlob> {
     added.into_iter().filter(|b| b.size >= min_bytes).collect()
 }
 
-/// Whether the tree `root` holds a file at `path`, `/` between its segments: an entry of a blob's
-/// kind, a regular file, an executable or a symbolic link, whatever its content, reached through
-/// one tree per segment before the last. A directory or a submodule at the path is no file, so the
-/// path is dead. `read` gives a tree's own entries.
+/// Whether the tree `root` holds a file at `path`, whatever is in it. So a path is alive even if
+/// the large blob was since replaced there. A symbolic link is a file. A directory or a submodule
+/// is not. `read` returns the entries of one tree, without those of its subtrees.
 fn holds_file(
     root: &ObjectId,
     path: &[u8],
@@ -154,13 +146,8 @@ fn holds_file(
     Ok(false)
 }
 
-/// The lines `list-large-paths` prints: the range and its base, the size and the count of blobs at
-/// or above it, then each blob, its id and its size, each path under it, `alive` or `dead` at HEAD,
-/// and under each path the commits that write the blob there, oldest first.
-///
-/// A path is printed as git names it, from the repository's top level with `/` between segments,
-/// decoded as UTF-8 where it holds no other bytes; its other bytes are replaced, so such a path is
-/// named for a reader and not for a command.
+/// The lines that `list-large-paths` prints. In a path that is not UTF-8 the other bytes are
+/// replaced, so such a path cannot be pasted into a command.
 fn report(range: &Range, min_bytes: u64, blobs: &[ReportedBlob]) -> Vec<String> {
     let mut lines = vec![
         format!(
@@ -190,12 +177,8 @@ mod tests {
         ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id")
     }
 
-    /// The claim: a size is bytes, or KiB, MiB or GiB with a suffix of either case, and anything
-    /// else is refused, a sign and an overflow included. Mutations checked, in `parse_size`:
-    /// `1u64 << 20` made `1u64 << 10` for `M`; `.and_then(|n| n.checked_mul(unit))` made
-    /// `.map(|n| n.wrapping_mul(unit))`; `'m' | 'M'` made `'M'`; `'g' | 'G'` made `'G'`; and
-    /// `if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {` made
-    /// `if digits.is_empty() {`, which `u64`'s parse then lets a leading `+` through; each caught.
+    /// `u64` would read `+1` as a number, so `+1` shows that the digits are checked. The last size
+    /// is too large only once its unit is applied.
     #[test]
     fn a_size_is_bytes_or_a_binary_unit() {
         assert_eq!(parse_size("0"), Ok(0));
@@ -223,8 +206,7 @@ mod tests {
         assert_eq!(DEFAULT_MIN_BYTES, 524288);
     }
 
-    /// The claim (C14, the size): a blob is kept at the size and above it, and left out below it.
-    /// Mutation checked, in `large`: `b.size >= min_bytes` made `b.size > min_bytes`; caught.
+    /// A blob of exactly the size counts as large.
     #[test]
     fn a_blob_at_the_size_is_reported_and_one_below_it_is_not() {
         let blob = |n, size| AddedBlob {
@@ -253,12 +235,8 @@ mod tests {
         }
     }
 
-    /// The claim (C14, alive): a path is alive where the tree holds a file there, whatever its
-    /// content, through every directory of the path, and dead where it holds nothing, a directory
-    /// or a submodule there, or where a segment before the last is a file. Mutations checked, in
-    /// `holds_file`: the arm `(false, kind) => return Ok(kind == ObjectKind::Blob)` made
-    /// `(false, _) => return Ok(true)`; the arm `(true, _) => return Ok(false)` made
-    /// `(true, _) => tree = entry.id.clone()`; each caught.
+    /// A directory or a submodule that took the place of a file must not count as the file, and
+    /// neither must a file where the path needs a directory.
     #[test]
     fn a_path_is_alive_where_the_tree_holds_a_file_there() {
         let trees: BTreeMap<ObjectId, Vec<TreeEntry>> = [
@@ -299,10 +277,7 @@ mod tests {
         assert!(!alive("dir/gone"));
     }
 
-    /// The claim: the report names the range and its base, the size and the count, then each blob
-    /// with each path, alive or dead, and the commits under each path. Mutation checked, in
-    /// `report`: `let state = if path.alive { "alive" } else { "dead" };` made
-    /// `let state = "alive";`; caught.
+    /// Each commit stands under the path it wrote, and each path says whether HEAD still has it.
     #[test]
     fn the_report_names_each_blob_s_paths_alive_or_dead_with_their_commits() {
         let range = Range {

@@ -1,20 +1,12 @@
-//! Every write to stdout goes through `outln!`, so a reader that closes the pipe early ends the run
-//! quietly instead of with a panic, per `design@cli@exit-code-ladder`.
+//! Write to stdout without a panic when the reader has gone, as with `| head`.
 //!
-//! A copy of the writer of `check`, the fifth, per
-//! `design@knowledge-architect@output-nobody-reads`: this crate depends on `git` alone
-//! among the workspace's crates, so it cannot use `check`'s.
-//!
-//! The runtime's `SIGPIPE` stays ignored,
-//! so a write to a closed pipe returns `ErrorKind::BrokenPipe`, and a message to stderr is written
-//! with `writeln!`, its error ignored. The standard `print!`
-//! macros turn that error into a panic. A closed stdout means the run could not deliver its output,
-//! which is the ladder's exit 2; it is never a verdict. Nothing is printed to stderr for it: the
-//! reader closed the pipe on purpose.
+//! Print through `outln!`. `println!` would panic there. The run ends with exit code 2 and no
+//! message, since nobody received the answer. If you repair something here, repair the copies in
+//! other crates too. `design@knowledge-architect@output-nobody-reads` lists them.
 
 use std::io::{ErrorKind, Write};
 
-/// Writes formatted output to stdout, ending the process with exit 2 on a broken pipe.
+/// Write to stdout. If that fails, end the process with exit code 2.
 pub(crate) fn write(args: std::fmt::Arguments<'_>) {
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();

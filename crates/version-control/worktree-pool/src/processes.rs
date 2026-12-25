@@ -1,27 +1,26 @@
-//! The programs that still work in a slot, found through `/proc`, for `release` and `prune`, per
-//! `design@worktree-pool@release-names-what-still-runs`.
+//! Find the programs that still work in a slot, through `/proc`. Why `release` only names them and
+//! what the search misses is in `design@worktree-pool@release-names-what-still-runs`.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 /// What the links in `/proc/self/ns/` read outside every sandbox and container. Linux gives its
-/// first namespaces these fixed numbers. In another process namespace the programs outside do not
-/// appear, and from another user namespace their directories cannot be read. Either way a search
-/// finds nothing and reports no error.
+/// first namespaces these fixed numbers, per `grounding@knowledge-architect@termination-evidence`.
+/// In another one the search finds nothing outside it and reports no error.
 const FIRST_NAMESPACES: [(&str, &str); 2] =
     [("pid", "pid:[4026531836]"), ("user", "user:[4026531837]")];
 
-/// The programs of this user and where each works, as one look at the system found them.
+/// The programs that ran when it was made, and where each worked.
 pub(crate) struct Search {
-    /// The number, the working directory and the command of each, by number.
+    /// The number, the working directory and the command of each.
     found: Vec<(u32, PathBuf, String)>,
-    /// Why the look could have missed programs, where it could not see them all.
+    /// Why programs may be missing from `found`. `None` if the search could see all of this user's.
     pub(crate) blind: Option<&'static str>,
 }
 
 impl Search {
     /// Look at every process under `proc`. `me` is the process that asks. It and those that started
-    /// it are left out, so a command typed inside the slot does not name its shell.
+    /// it are left out, so that a command typed inside the slot does not name its own shell.
     pub(crate) fn new(proc: &Path, me: u32) -> Search {
         let Ok(entries) = std::fs::read_dir(proc) else {
             return Search {
@@ -34,7 +33,7 @@ impl Search {
             .flatten()
             .filter_map(|e| e.file_name().to_str()?.parse::<u32>().ok())
             .filter(|pid| !ours.contains(pid))
-            // A process can end during the search, and those of other users cannot be read.
+            // A process can end while we look, and we cannot read those of other users.
             .filter_map(|pid| {
                 let cwd = std::fs::read_link(proc.join(pid.to_string()).join("cwd")).ok()?;
                 Some((pid, cwd, command(proc, pid)))
@@ -53,8 +52,8 @@ impl Search {
         }
     }
 
-    /// The programs whose working directory is `slot` or below it, one indented line each after a
-    /// line break. `None` is no proof that nothing uses the slot. A program can use it from another
+    /// The programs that work in `slot` or below it, one on each line, with a line break before
+    /// each. `None` does not prove that nothing uses the slot. A program can use it from another
     /// directory, and an agent of a harness is no process of its own.
     pub(crate) fn working_in(&self, slot: &Path) -> Option<String> {
         // The kernel gives the working directory with every link resolved.
@@ -69,7 +68,7 @@ impl Search {
     }
 }
 
-/// Look at the system this command runs on.
+/// The programs on this system.
 pub(crate) fn search() -> Search {
     Search::new(Path::new("/proc"), std::process::id())
 }
@@ -121,9 +120,9 @@ mod tests {
         assert!(said.contains("cannot see on this system"), "{said}");
     }
 
-    /// A stand-in for `/proc`, since a test cannot enter a sandbox on every machine: process 10
-    /// asks, 9 started it, and 20 is a leftover. All three work in the slot, and 30 in a slot
-    /// whose number starts with the same digit.
+    /// A directory stands in for `/proc`, since a test cannot enter a sandbox on every machine.
+    /// Process 10 asks, 9 started it, and 20 is a leftover. All three work in slot 1. 30 works in
+    /// slot 10, whose path begins the same.
     #[cfg(unix)]
     #[test]
     fn a_leftover_is_named_and_a_sandbox_is_said() {
@@ -155,7 +154,7 @@ mod tests {
         symlink("pid:[4026531836]", ns.join("pid")).unwrap();
         symlink("user:[4026531837]", ns.join("user")).unwrap();
 
-        // A pool can be reached through a link, and the kernel resolves it.
+        // The path of a pool can go through a link, and the kernel gives the resolved one.
         let link = root.join("link");
         symlink(&slot, &link).unwrap();
         let search = Search::new(&proc, 10);

@@ -1,9 +1,5 @@
-//! `prune`: the free slots and the take directories unused for a number of days removed.
-//!
-//! One force flag discards experiments while respecting a racing Git lock.
-//! Scratch can hold a report's only copy, so the take record, independent of
-//! the directory's modification time, gives its age, and a take that holds a lease keeps it, per
-//! `design@worktree-pool@slot-pruning`.
+//! `prune` removes free slots and scratch directories that nobody used for a number of days. What
+//! it may remove, and who may run it, is `design@worktree-pool@slot-pruning`.
 
 use crate::list::size_of;
 use crate::output::outln;
@@ -15,52 +11,55 @@ use knowledge_architect_git::remove_slot;
 use std::io::Write;
 use std::process::ExitCode;
 
-/// What `worktree prune` removes.
+/// The arguments of [`prune`].
 #[derive(Clone, Debug)]
 pub struct PruneArgs {
-    /// The days a free slot or a take directory has gone unused before it is removed; no default,
-    /// since a take directory can hold a report's only copy and nobody would have chosen its age.
+    /// Remove what has not been used for this many days. There is no default, since a scratch
+    /// directory can hold the only copy of a report.
     pub unused_for_days: u64,
-    /// Leave every take directory and take record, however old.
+    /// Leave every scratch directory, however old.
     pub slots_only: bool,
     /// Remove nothing, and print what would go with its size.
     pub dry_run: bool,
 }
 
-/// What a prune did.
+/// What a prune did. [`report`] prints the fields by hand, except `blind`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Pruned {
     pub(crate) slots: Vec<u32>,
     pub(crate) skipped: Vec<(u32, String)>,
     pub(crate) takes: Vec<String>,
-    /// What a dry run would remove, one line each. It leaves `slots` and `takes` empty.
+    /// What a dry run would remove, one line for each. `slots` and `takes` are then empty.
     pub(crate) planned: Vec<String>,
-    /// Why a program working in a slot could have been missed.
+    /// Why a program that works in a slot may have been missed.
     pub(crate) blind: Option<&'static str>,
 }
 
-/// Remove each free slot whose last use is older than `unused_for_days`, and each take directory and take record as old whose take holds no lease;
-/// print one line per removal and per slot skipped. A slot's last use is the later of its last take
-/// and its last release; a take directory's age counts from the end of its take's last lease.
+/// Remove each free slot and each scratch directory that was not used for `args.unused_for_days`,
+/// and print a line for each. Nothing brings them back, and a scratch directory can hold the only
+/// copy of a report. With `slots_only` all of those stay, so that an agent can free disk space
+/// without deciding about someone's report.
 ///
-/// It never removes a leased slot, nor a take directory whose take holds a lease. It skips
-/// unverifiable slots and those a program still works in, which it names, and keeps a take
-/// directory with no record. Where it cannot see every program, a warning on stderr says so. Deleting a take directory cannot be undone, and it can hold a report's
-/// only copy. `slots_only` leaves them all, so that an agent can free disk space without deciding
-/// about someone's report.
+/// A slot counts as used when it is taken and when it is released, and a scratch directory until
+/// the last lease of its take ends. Whatever is still leased stays. A scratch directory without a
+/// record of its take stays too.
 ///
-/// With `dry_run` it prints what it would remove and removes nothing. A removal can still fail, or
-/// a take can lease a slot in between.
+/// A free slot is skipped, with a line that says why, if a program still works in it, if something
+/// is wrong with it, if its last use is not known, or if Git cannot remove it. A warning on stderr
+/// says when some programs may not be visible.
 ///
-/// Exit 0 where nothing was skipped; exit 1 where a slot was skipped, past its age or holding no
-/// slot state, and needs a hand.
+/// With `dry_run`, print what would be removed. The removal itself can still fail, or a take can
+/// lease a slot before it.
+///
+/// Returns exit 0, or exit 1 if a slot was skipped.
 ///
 /// # Errors
 ///
-/// An `Err`, the command could not run, where `root` lies in no repository, `GIT_INDEX_FILE` is
-/// set, a directory of the pool or a lease cannot be read, a slot state, a take directory or a take
-/// record cannot be removed. Every one but the first two can come
-/// after slots or take directories were already removed, which stay removed.
+/// - `root` lies in no repository, or `GIT_INDEX_FILE` is set. Nothing was removed.
+/// - A directory of the pool is a link, or the principal checkout tracks a file in the pool.
+///   Nothing was removed.
+/// - A lease or a directory cannot be read, or a file or a scratch directory cannot be removed.
+///   What was removed before that is gone.
 pub fn prune(root: &std::path::Path, args: &PruneArgs) -> Result<ExitCode, String> {
     let pruned = prune_pool(root, args, now())?;
     if let Some(blind) = pruned.blind {
@@ -73,8 +72,7 @@ pub fn prune(root: &std::path::Path, args: &PruneArgs) -> Result<ExitCode, Strin
     Ok(ExitCode::from(code))
 }
 
-/// What `prune` prints of `pruned`, a prune with `args`, and its exit code: 1 where a slot was
-/// skipped, 0 otherwise.
+/// The lines that `prune` prints, and its exit code.
 fn report(pruned: &Pruned, args: &PruneArgs) -> (Vec<String>, u8) {
     let mut lines = pruned.planned.clone();
     lines.extend(pruned.slots.iter().map(|n| format!("removed slot {n}")));
@@ -102,7 +100,7 @@ fn report(pruned: &Pruned, args: &PruneArgs) -> (Vec<String>, u8) {
     (lines, u8::from(!pruned.skipped.is_empty()))
 }
 
-/// A size for a person to weigh: a report has kilobytes and a build gigabytes.
+/// The size in KB below one MB, since a report is that small, and in MB above.
 fn shown_size(bytes: u64) -> String {
     if bytes < 1_000_000 {
         format!("{} KB", bytes.div_ceil(1000))
@@ -111,7 +109,7 @@ fn shown_size(bytes: u64) -> String {
     }
 }
 
-/// The prune itself, at `now`.
+/// The work of [`prune`], which prints the result.
 pub(crate) fn prune_pool(
     root: &std::path::Path,
     args: &PruneArgs,
@@ -125,7 +123,7 @@ pub(crate) fn prune_pool(
     let mut search = None;
     let slots = pool.slots()?;
     for (n, why) in slots.unusable {
-        // One that someone still holds is theirs to repair.
+        // The holder of a leased one repairs it.
         if !matches!(pool.lease(n), Ok(Some(_))) {
             pruned.skipped.push((n, why));
         }
@@ -149,7 +147,8 @@ pub(crate) fn prune_pool(
             pruned.skipped.push((n, why));
             continue;
         }
-        // An agent may prune without asking, and a program can outlive the release of its slot.
+        // An agent can prune without asking anybody, and a program can outlive the release of its
+        // slot.
         let search = search.get_or_insert_with(processes::search);
         pruned.blind = search.blind;
         if let Some(programs) = search.working_in(&path) {
@@ -164,10 +163,12 @@ pub(crate) fn prune_pool(
                 .push(format!("would remove slot {n}, {size}"));
             continue;
         }
+        // `remove_slot` passes one `--force` to Git, which refuses a slot that a take has leased in
+        // the meantime. With two it would remove that as well.
         if let Err(e) = remove_slot(&pool.root, &path) {
-            // Git forgets a worktree before it deletes the files, so a file it cannot delete
-            // leaves a directory that no verb lists any more.
-            // Its `.git` can be among them, so only Git can tell.
+            // Git forgets a worktree before it deletes the files. If it cannot delete one, a
+            // directory is left that no command lists. Ask Git whether it has forgotten the slot,
+            // since the `.git` file can be left too.
             let forgotten = knowledge_architect_git::registered_worktrees(&pool.root)
                 .is_ok_and(|all| all.linked.iter().all(|row| row.path != path));
             let next = if forgotten {
@@ -191,6 +192,8 @@ pub(crate) fn prune_pool(
         let Some(record) = pool.take_record(&take) else {
             continue;
         };
+        // Ask for the leases after reading the record. A take writes its record last, so once there
+        // is one, all its leases can be seen.
         if record.last_use() > cutoff || pool.take_holds_a_lease(&take)? {
             continue;
         }
@@ -237,14 +240,9 @@ mod tests {
         .expect("released");
     }
 
-    /// The claim: `prune` removes a free slot past its age, and git's record of it, and keeps a
-    /// free slot used more recently, its last use its release, and a leased slot however old.
-    /// Its state is removed with it. Mutations checked, in `prune_pool`: `pool.remove_state(n)?;`
-    /// removed, which leaves the removed slot's state to a later slot of its number; caught. The
-    /// lease's test made `if false {`, so the leased slot
-    /// reaches `git worktree remove`, which refuses it as locked, and it is reported as skipped
-    /// rather than passed over; caught. `if state.last_use() > cutoff {` made
-    /// `if state.taken > cutoff {`, which ages a slot from its last take alone; caught.
+    /// A free slot that was not used for long goes, with its state, which a new slot of that number
+    /// would otherwise take over. One released recently and one still held stay, and the held one
+    /// is no reason for exit 1.
     #[test]
     fn prune_removes_a_free_slot_past_its_age_and_keeps_a_leased_one() {
         let repo = Repo::new("prune-slots");
@@ -252,7 +250,6 @@ mod tests {
         let leased = repo.take(&["b"], NOW).expect("a take");
         let recent = repo.take(&["c"], NOW).expect("a take");
         release(&repo, &old.take, NOW);
-        // Its release is its last use.
         release(&repo, &recent.take, NOW + 9 * DAY);
         let pruned = prune_pool(&repo.root(), &unused_for(7), NOW + 10 * DAY).expect("pruned");
         assert_eq!(pruned.slots, vec![old.slots[0].slot]);
@@ -276,9 +273,7 @@ mod tests {
         );
     }
 
-    /// The claim: `prune` removes a take directory past its age whose take holds no lease, its
-    /// reports with it, and never one whose take holds a lease, however old. Mutation checked, in
-    /// `prune_pool`: `|| pool.take_holds_a_lease(&take)?` removed; caught.
+    /// The agent of a long take is still at work, and its report is in the scratch directory.
     #[test]
     fn prune_never_removes_a_take_directory_whose_take_holds_a_lease() {
         let repo = Repo::new("prune-takes");
@@ -292,10 +287,8 @@ mod tests {
         assert!(live.slots[0].scratch.join("report.md").is_file());
     }
 
-    /// The claim: a take directory's age counts from the end of its take's last lease, not from the
-    /// take's start: a take released a day ago keeps its directory under a 7-day age, however long
-    /// ago it began. Mutation checked, in `prune_pool`: `if record.last_use() > cutoff` made
-    /// `if record.time > cutoff`; caught.
+    /// A take of 20 days ended yesterday. Counted from its start, its reports would go before
+    /// anyone could read them.
     #[test]
     fn a_take_directory_is_aged_from_the_end_of_its_last_lease() {
         let repo = Repo::new("prune-long-take");
@@ -306,10 +299,8 @@ mod tests {
         assert!(long.slots[0].scratch.is_dir());
     }
 
-    /// The claim: `prune` skips, and reports, a free slot that holds no slot state, whose last use
-    /// is unknown, such as one whose state was deleted by hand, and keeps it. Mutation checked, in
-    /// `prune_pool`: the `pruned.skipped.push(...)` of the slot with no state removed, which passes
-    /// over it in silence; caught.
+    /// We cannot tell how old the slot is. It has to be reported, or its disk space would never be
+    /// noticed.
     #[test]
     fn prune_skips_a_slot_with_no_state() {
         let repo = Repo::new("prune-stateless");
@@ -322,8 +313,8 @@ mod tests {
         assert!(taken.slots[0].path.join(".git").is_file());
     }
 
-    /// An agent runs `slots_only` without asking, so it must leave every report. A later prune still
-    /// knows the age of the take, whose record stays too.
+    /// Agents run this without asking, so every report has to stay. The record stays too, and a
+    /// later prune still knows the age of the take.
     #[test]
     fn slots_only_removes_the_slot_and_keeps_the_report() {
         let repo = Repo::new("prune-slots-only");
@@ -344,8 +335,8 @@ mod tests {
         assert!(!report.exists());
     }
 
-    /// Git forgets a slot and then fails to delete a read-only directory. Its `.git` file can be left
-    /// too, and no command lists the slot any more, so prune has to say where the rest is.
+    /// Git forgets the slot and then cannot delete a read-only directory. No command lists the slot
+    /// any more, so the message has to say where the rest is.
     #[cfg(unix)]
     #[test]
     fn a_slot_git_forgot_but_could_not_delete_is_named() {
@@ -357,7 +348,7 @@ mod tests {
         let kept = slot.join("kept");
         let mode = |m| std::fs::set_permissions(&kept, PermissionsExt::from_mode(m)).unwrap();
         mode(0o555);
-        // Root deletes it all the same, so there is nothing to observe.
+        // Root can delete it all the same, and there is then nothing to test.
         let root = std::fs::write(kept.join("probe"), "").is_ok();
         release(&repo, &taken.take, NOW);
         let pruned = prune_pool(&repo.root(), &unused_for(1), NOW + 10 * DAY);
@@ -373,8 +364,6 @@ mod tests {
         assert!(why.contains("Delete what is left in"), "{why}");
     }
 
-    /// A dry run names the slot and the scratch directory the same prune would remove, with their
-    /// sizes, and removes neither. With `slots_only` it names the slot alone.
     #[test]
     fn a_dry_run_names_what_would_go_and_removes_nothing() {
         let repo = Repo::new("prune-dry");
@@ -432,11 +421,6 @@ mod tests {
         assert!(slot.join("README.md").is_file());
     }
 
-    /// The claim: `prune` prints one line per slot removed, per slot skipped with why, and per
-    /// take removed, or one line saying nothing was unused, and exits 1 exactly where a slot was
-    /// skipped. Mutations checked, in `report`: `u8::from(!pruned.skipped.is_empty())` made
-    /// `u8::from(pruned.skipped.is_empty())`; caught. `if lines.is_empty() {` made `if true {`;
-    /// caught.
     #[test]
     fn the_report_of_prune_exits_1_where_a_slot_was_skipped() {
         let nothing = Pruned::default();

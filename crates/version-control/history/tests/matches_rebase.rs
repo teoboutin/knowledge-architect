@@ -1,13 +1,6 @@
-//! The merge replay against a scripted `git rebase -i` with the same todo, over the four histories
-//! of the reference's `squash-scattered` tests, rebuilt here from their description, and a fifth
-//! of its own, `chained`, a gather of a change that builds on an older one of the group: `scattered`,
-//! commits that do not interact; `contested`, commits that edit one file in turn; `reverted`, a
-//! commit undone by the next; `crossed`, a gather that moves content across a third commit.
-//!
-//! This is the acceptance criterion `loop-matches-rebase` of the history milestone: each move or
-//! gather either succeeds under both, with the same tree at every commit, or stops under both, the
-//! rebase on a conflict or on a commit it empties, the replay with a refusal, but one case that
-//! departs by design, which the test's own doc names.
+//! `move-commits` and `squash-scattered` beside `git rebase` with the same steps. The trees of
+//! every commit must agree, or both must stop. One case departs on purpose,
+//! [`Expect::HeadTreeChanged`].
 
 use knowledge_architect_git::{self as git, Fold, Merged, ObjectId};
 use knowledge_architect_history::{
@@ -17,8 +10,8 @@ use knowledge_architect_history::{
 use std::path::Path;
 use std::process::ExitCode;
 
-/// A repository on `feature`, cut from `base`, its identity, signing, hooks and line endings
-/// pinned, removed when dropped.
+/// A repository on `feature` that the settings of the machine cannot change. It is removed when
+/// dropped.
 fn repository(tag: &str) -> tempfile::TempDir {
     let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-rebase-{tag}-"))
         .expect("a scratch directory");
@@ -43,7 +36,7 @@ fn git_in(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out).trim().to_string()
 }
 
-/// Write each file, commit every change with `message`, and give the commit.
+/// Write the files, commit every change and return the id.
 fn commit(repo: &Path, files: &[(&str, &str)], message: &str) -> ObjectId {
     for (path, text) in files {
         let path = repo.join(path);
@@ -58,7 +51,7 @@ fn commit(repo: &Path, files: &[(&str, &str)], message: &str) -> ObjectId {
     ObjectId::from_hex(&git_in(repo, &["rev-parse", "HEAD"])).expect("an id")
 }
 
-/// A history: its base commit, tagged `base`, then its commits on `feature`, oldest first.
+/// Commit the files of `base` and tag them `base`, then add the commits, and return their ids.
 fn history(
     repo: &Path,
     base: &[(&str, &str)],
@@ -72,7 +65,7 @@ fn history(
         .collect()
 }
 
-/// The trees of `base..<tip>`, oldest first.
+/// The tree of each commit of `base..<tip>`, oldest first.
 fn trees(repo: &Path, tip: &str) -> Vec<String> {
     git_in(
         repo,
@@ -83,15 +76,15 @@ fn trees(repo: &Path, tip: &str) -> Vec<String> {
     .collect()
 }
 
-/// What one side gave: the trees of its new range, or that it stopped.
+/// What one side made of the range.
 #[derive(Debug, PartialEq, Eq)]
 enum Outcome {
     Trees(Vec<String>),
     Stopped,
 }
 
-/// The scripted rebase of `feature` onto `base` with `todo`, on a branch of its own, `scripted`,
-/// which stops on a conflict and on a commit it empties; `feature` is checked out again after.
+/// What an interactive rebase of `feature` with the steps of `todo` gives, on a branch `scripted`.
+/// It stops at a conflict and at a commit that would become empty, as we do.
 fn rebased(repo: &Path, todo: &str) -> Outcome {
     git_in(repo, &["checkout", "-q", "-B", "scripted", "feature"]);
     let file = repo.join(".git").join("klarch-todo");
@@ -99,8 +92,8 @@ fn rebased(repo: &Path, todo: &str) -> Outcome {
     let editor = format!("cp '{}'", file.display());
     let ran = git::git(repo)
         .args(["-c", &format!("sequence.editor={editor}")])
-        // `ask`, which git 2.43.0 accepts and 2.53.0 reads as `stop` with a deprecation warning on
-        // stderr; 2.43.0 refuses `stop`, measured on both.
+        // Git 2.43 refuses `stop`, per `grounding@version-control@rebase-behaviour`. Git 2.53
+        // reads `ask` as `stop` and prints a warning that it is deprecated.
         .args(["rebase", "-q", "-i", "--empty=ask", "base"])
         .output();
     let outcome = if ran.is_ok() {
@@ -116,7 +109,7 @@ fn rebased(repo: &Path, todo: &str) -> Outcome {
     outcome
 }
 
-/// The replay of `command`, with `--apply`, over `feature`.
+/// What `command` gives on `feature`.
 fn replayed(repo: &Path, command: &Command) -> Outcome {
     match run(repo, command, Some("base"), None).expect("the run answers") {
         code if code == ExitCode::SUCCESS => Outcome::Trees(trees(repo, "feature")),
@@ -148,7 +141,7 @@ fn moved(commits: &[&ObjectId], after: &str) -> Command {
     })
 }
 
-/// The todo of `lines`, each `pick` or `fixup` with a commit.
+/// The steps for the rebase, `pick` or `fixup` with a commit.
 fn todo(lines: &[(&str, &ObjectId)]) -> String {
     lines
         .iter()
@@ -156,20 +149,19 @@ fn todo(lines: &[(&str, &ObjectId)]) -> String {
         .collect()
 }
 
-/// What a case must give.
+/// What must come out of a case.
 enum Expect {
     /// Both give the same trees.
     Same,
     /// Both stop.
     Stops,
-    /// The rebase completes with another tree at HEAD, which the replay's verification refuses,
-    /// since a gather keeps the tree at HEAD: the plan run and `--apply` must each refuse, and the loop the gather runs, the fold of `git` with the target and the fixups given
-    /// by their indices in the history, must give the rebase's trees.
+    /// The rebase ends with other files at HEAD, and we refuse that. To show that the check at the
+    /// end is what refuses, the fold of `git` runs by itself and must give the trees of the rebase.
+    /// `target` and `fixups` are positions in the history.
     HeadTreeChanged { target: usize, fixups: Vec<usize> },
 }
 
-/// The trees of the fold of `git` over `commits` onto `base`, `fold` applied, or a stop at its
-/// first conflict.
+/// The trees that the fold of `git` gives, without the checks of a command.
 fn folded(repo: &Path, commits: &[ObjectId], fold: Fold) -> Outcome {
     let onto = ObjectId::from_hex(&git_in(repo, &["rev-parse", "base"])).expect("an id");
     let mut replay = git::fold(repo, &onto, commits, &[fold]).expect("a fold");
@@ -184,8 +176,8 @@ fn folded(repo: &Path, commits: &[ObjectId], fold: Fold) -> Outcome {
     Outcome::Trees(trees(repo, replay.finish().head.as_str()))
 }
 
-/// Run one case over a fresh copy of a history, built by `build`: the scripted rebase first, on
-/// its own branch, then the replay, which must give what `expect` says.
+/// Build a history, rebase a copy of it, run the command that `plan` returns beside the steps, and
+/// compare.
 fn case(
     tag: &str,
     build: impl Fn(&Path) -> Vec<ObjectId>,
@@ -300,8 +292,8 @@ fn crossed(repo: &Path) -> Vec<ObjectId> {
     )
 }
 
-/// A file created, an unrelated commit, then the file edited: a gather of the two edits at the
-/// newest applies the creation before the edit only in range order.
+/// The edit needs the commit that adds the file. Gathered at the newest, the two must still be
+/// applied in the order of the range.
 fn chained(repo: &Path) -> Vec<ObjectId> {
     history(
         repo,
@@ -314,24 +306,13 @@ fn chained(repo: &Path) -> Vec<ObjectId> {
     )
 }
 
-/// The claim (acceptance `loop-matches-rebase`): over the four histories, each gather at the
-/// oldest and at the newest commit named, and each move, gives under the replay what a scripted
-/// `git rebase -i` with the same todo gives: the same tree at every commit, or a stop under both.
-/// The cases that stop are `contested` and `crossed` at the newest, whose moved edit no longer
-/// applies over the commit it crosses, a conflict, and `reverted` at the newest, whose undoing
-/// commit the move empties. One case departs by design: `crossed` at the oldest, which the rebase
-/// completes with another tree at HEAD; the replay's loop gives the rebase's trees, and its
-/// verification refuses the run, since a gather keeps the tree at HEAD. The four histories are those
-/// of the reference; a fifth, `chained`, gathers at the newest a change that builds on an older one
-/// of the group. Mutation checked, in `fold` of `path@git@src/rewrite.rs`:
-/// `group.sort_by_key(|(c, _, _)| at(c));` removed, which merges the target's change first at the
-/// newest anchor, onto a tip that lacks the file; `chained-newest` then stops where the rebase does
-/// not; caught.
+/// Each case gives the same steps to both. The histories differ in how their commits depend on each
+/// other, from commits that never touch the same file to one that undoes another.
 #[test]
 fn the_replay_gives_what_a_scripted_rebase_with_the_same_todo_gives() {
     let p = "pick";
     let f = "fixup";
-    // scattered: the docs gathered at the oldest, then at the newest, and moved together.
+    // Gather the commits on docs at the oldest and at the newest, then move them together.
     case(
         "scattered-oldest",
         scattered,
@@ -365,7 +346,7 @@ fn the_replay_gives_what_a_scripted_rebase_with_the_same_todo_gives() {
         },
         Expect::Same,
     );
-    // contested: the third edit gathered into the first, or moved first, no longer applies.
+    // The third edit of the file does not apply without the second.
     case(
         "contested-oldest",
         contested,
@@ -388,8 +369,8 @@ fn the_replay_gives_what_a_scripted_rebase_with_the_same_todo_gives() {
         },
         Expect::Stops,
     );
-    // reverted: at the oldest the undoing commit lands on the change it undoes; at the newest it
-    // is replayed first, where it empties.
+    // At the oldest, the commit that undoes the first still follows it. At the newest it comes
+    // first and has nothing to undo, so it would be empty.
     case(
         "reverted-oldest",
         reverted,
@@ -412,9 +393,9 @@ fn the_replay_gives_what_a_scripted_rebase_with_the_same_todo_gives() {
         },
         Expect::Stops,
     );
-    // crossed: at the oldest, the last edit gathered into the first crosses the third cleanly, and
-    // the third's edit then leaves f.txt at c where HEAD had b; at the newest, the first edit moved
-    // after the third leaves the third's edit no base to apply to, a conflict.
+    // At the oldest, the last edit is gathered into the first, where it changes nothing. The third
+    // commit then leaves `c` in f.txt, where HEAD had `b`, and git reports no conflict. At the
+    // newest, the third commit no longer finds the text it edits.
     case(
         "crossed-oldest",
         crossed,
@@ -440,7 +421,7 @@ fn the_replay_gives_what_a_scripted_rebase_with_the_same_todo_gives() {
         },
         Expect::Stops,
     );
-    // chained: the creation and the edit gathered at the newest, past the unrelated commit.
+    // The file and its edit are gathered past an unrelated commit.
     case(
         "chained-newest",
         chained,
@@ -454,10 +435,9 @@ fn the_replay_gives_what_a_scripted_rebase_with_the_same_todo_gives() {
     );
 }
 
-/// A branch carried onto a base that renamed a file it edits, or that already holds a part of one
-/// of its changes, and an edit moved before the rename it followed. `git rebase` does all three. A
-/// check that compared each change with the one the old commit made refused them, since the paths or
-/// the lines differ although nothing is lost.
+/// The new base renamed a file that the branch edits, and already holds a part of one change. An
+/// edit also moves before the rename it followed. `git rebase` does all three. We once compared the
+/// change of each commit with the original, and refused these although nothing was lost.
 #[test]
 fn a_rename_and_a_change_partly_upstream_are_carried_as_a_rebase_carries_them() {
     let text = |lines: &[(usize, &str)]| -> String {

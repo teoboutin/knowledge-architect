@@ -1,18 +1,13 @@
-//! `reword`: the messages of named commits of the range replaced, every tree kept, by `git`'s
-//! `reword`, the same-tree replay.
+//! `reword` replaces the messages of commits and keeps every tree. See
+//! `design@history@reword-takes-each-message-from-a-file`.
 //!
-//! **It admits uncommitted changes in the working tree and the index**, per
-//! `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`: every new commit keeps
-//! its old tree and only the branch ref moves, so the index and the working tree are as valid after
-//! it as before. So it reads no `git status`, and writes neither the index nor a file of the working
-//! tree: its one write outside the object store is the backup ref and the move of the branch.
+//! It must not ask for a clean tree, nor write the index or a file. The trees stay the same, so
+//! uncommitted work stays valid, per
+//! `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`.
 //!
-//! Without `--apply` it prints its plan and whether `--apply` would succeed, and writes nothing, no
-//! object included. It makes every check `--apply` makes over the commits' raw objects, by `git`'s
-//! `reword_refusals`. One refusal is left to `--apply`: git writes no commit whose author line is
-//! malformed, which only an imported history holds, and then no ref has moved.
-//! With `--apply` it replays, keeps the old head in a backup ref, and moves the branch by
-//! compare-and-swap.
+//! The plan writes nothing, not even an object. It checks the commits it has read with git's
+//! `reword_refusals`, and so foresees every refusal but one, per
+//! `design@history@report-before-apply`.
 
 use crate::backup;
 use crate::encoding::{self, Encoding};
@@ -27,48 +22,33 @@ use std::process::ExitCode;
 /// The arguments of `reword`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RewordArgs {
-    /// Each commit named, as a revision, with the file its new message is read from, byte for
-    /// byte, with no normalisation of its end; a relative path is read from the working directory
-    /// of the process. At least one: an empty list is a refusal of the arguments, before any git
-    /// runs, exit 2, per `design@cli@arguments-parse-through-clap`.
+    /// Each commit, as a revision, with the file that holds its new message. The message is taken
+    /// byte for byte. A relative path starts at the working directory of the process. At least one
+    /// commit is needed.
     pub messages: Vec<(String, PathBuf)>,
-    /// The base, `--base`, a revision, over the manifest's `[project] base`; `None` where the
-    /// caller gave none.
+    /// The revision given as `--base`. It replaces the base that the project configures.
     pub base: Option<String>,
-    /// Whether to write, `--apply`; the plan alone otherwise.
+    /// Write the result. Without it the command only prints its plan.
     pub apply: bool,
 }
 
-/// What the plan found: the commits it rewrites, the messages it gives them, and every refusal.
+/// What a run would do.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct Plan {
-    /// Every refusal, each naming its commit where it has one; `--apply` would refuse where any
-    /// holds.
+    /// Every reason to refuse.
     refusals: Vec<String>,
-    /// The new message of each named commit, keyed by the commit.
+    /// The new message of each named commit that is in the range.
     messages: BTreeMap<ObjectId, Vec<u8>>,
-    /// The index in the range of the first commit whose id changes; the range's length where none
-    /// does.
+    /// The position in the range of the first commit that gets a new id. Without one, the length of
+    /// the range.
     first: usize,
 }
 
-/// The plan over `commits`, the range's commits oldest first with their raw objects, `parent` the
-/// range's merge base, `branch` the branch HEAD is on or `None` where HEAD is on no branch,
-/// `head_ref` then the ref outside `refs/heads/` HEAD points to, or `None` for a detached HEAD, and
-/// `named` each commit named with its new message, in the order given.
+/// Check the messages `named` against `commits`, the range from oldest to newest above `parent`.
+/// `branch` and `head_ref` are what [`rewrite::head`] returned.
 ///
-/// Every check the replay makes before it writes is `git`'s `reword_refusals`, made here over the
-/// same objects, so a plan run writes nothing and `--apply` makes no refusal of those checks that
-/// the plan did not make.
-/// The checks of `reword_refusals`: a range with no commit;
-/// each commit's own object naming exactly one parent, the commit before it, the merge base for
-/// the first, a merge refused whatever a replace ref or a grafts file shows; each named commit in
-/// the range; its new message holding no NUL byte. The plan adds what a reword of the history
-/// crate refuses beyond them: HEAD on no branch, such as on a tag or a remote-tracking ref, which a
-/// rewrite would move as it moves a branch; and a new message that is empty, which is no byte but
-/// ASCII whitespace, that is its commit's current message, that is for a commit carrying an
-/// `encoding` header but UTF-8's, which the replay keeps and under which the new bytes would be
-/// read, or that is not valid UTF-8 for any other commit, whose message is read as UTF-8.
+/// It runs no git, so the tests can give it any history. What git would refuse while it replays
+/// belongs into `reword_refusals`, so that the plan and `--apply` agree.
 fn plan(
     commits: &[(ObjectId, CommitObject)],
     parent: &ObjectId,
@@ -93,15 +73,12 @@ fn plan(
         };
         let object = &commits[at].1;
         if git::check_message(message).is_err() {
-            // Refused by `reword_refusals` above.
+            // `reword_refusals` has refused it above.
         } else if message.iter().all(u8::is_ascii_whitespace) {
             refusals.push(format!("commit {commit}: its new message is empty"));
         } else if message == object.message() {
-            // Refused, not written as the file gives it: a run naming only such commits would make
-            // a backup ref and replay commits that change nothing, the branch moved to the commit it
-            // is on, or past a signed commit to a copy that lost its signature, and one naming
-            // others beside them would hide that a message file was not the one meant, since the
-            // caller names a commit to change its message.
+            // `--apply` would replay all the same. It would leave a backup, and drop the signature
+            // of a signed commit, for a message that is no different.
             refusals.push(format!(
                 "commit {commit}: its new message is its current message, so naming it changes nothing"
             ));
@@ -122,7 +99,7 @@ fn plan(
     }
 }
 
-/// A refusal of `git`'s `reword_refusals` in the words of the plan.
+/// What the plan prints for a refusal of `reword_refusals`.
 fn worded(refusal: &RewordError) -> String {
     match refusal {
         RewordError::EmptyRange => {
@@ -141,8 +118,8 @@ fn worded(refusal: &RewordError) -> String {
     }
 }
 
-/// The lines of the plan: what it rewrites, the base and the range, each commit, the named ones
-/// with their new subjects, each signature the rewrite drops, and each note left on an old commit.
+/// The lines of the plan. They name each signature that is lost and each note that stays behind on
+/// an old commit, since the new commits show neither.
 fn plan_lines(
     range: &Range,
     base_line: &str,
@@ -191,8 +168,7 @@ fn plan_lines(
     lines
 }
 
-/// Run `reword` in the repository whose top level is `top`, `configured` the manifest's
-/// `[project] base`, or `None`.
+/// Run `reword`. `configured` is the base from the manifest.
 pub(crate) fn reword(
     top: &Path,
     args: &RewordArgs,
@@ -269,7 +245,7 @@ pub(crate) fn reword(
     apply(top, &range, &branch, &old, &plan)
 }
 
-/// Replay, keep the old head, and move the branch, the plan having found no refusal.
+/// Replay the range, keep the old head and move the branch. The plan must have no refusal.
 fn apply(
     top: &Path,
     range: &Range,
@@ -311,11 +287,8 @@ fn apply(
 mod tests {
     use super::*;
 
-    /// The claim (finding 4 of the code-claims axis of the review before the merge): a reword
-    /// naming no commit is refused before any git runs, as an `Err`, exit 2, where a plan run
-    /// would answer 0 and `--apply` create a backup ref and move the branch to its own commit.
-    /// The directory is no repository, so a run that reached git would refuse with git's reason.
-    /// Mutation checked, in `reword`, `if args.messages.is_empty() {` made `if false {`; caught.
+    /// Without the refusal, `--apply` would create a backup ref and move the branch to where it is.
+    /// The directory holds no repository, so a run that asked git first would give git's reason.
     #[test]
     fn a_reword_naming_no_commit_is_refused_before_git_runs() {
         let dir =
@@ -332,8 +305,7 @@ mod tests {
         }
     }
 
-    /// A commit object over the empty tree, `n` in its dates, with `parents`, `extra` headers and
-    /// `message`, built from its bytes with no git.
+    /// A commit over the empty tree, with `n` as its dates.
     fn built(parents: &[&ObjectId], n: u32, extra: &str, message: &str) -> CommitObject {
         let mut raw = "tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904\n".to_string();
         for p in parents {
@@ -349,21 +321,9 @@ mod tests {
         ObjectId::from_hex(&format!("{n:02x}").repeat(20)).expect("an id")
     }
 
-    /// The claim (finding 1 of the code-shape axis of the review before the merge, the plan tested
-    /// without git): over a chain on a branch the plan refuses nothing, keeps each named message
-    /// and counts from the first named commit; it refuses a detached HEAD and a HEAD on a tag,
-    /// naming the tag; a range with no commit, where the named commit is outside it too; a commit
-    /// whose parent is not the one before it and a merge, in `git`'s checks; a new message that
-    /// holds a NUL byte, that is empty, that is the current one, that is not valid UTF-8, naming
-    /// the byte, with no `encoding` header or with UTF-8's, and one for a commit carrying an
-    /// `encoding` header but UTF-8's, a header spelled `UTF-8` passing. Mutations checked, in
-    /// `plan`: the arm `(None, None) => refusals.push(` made `(None, None) => {}` with its message
-    /// removed; the `refusals.extend(` of `git::reword_refusals` removed; `} else if
-    /// message.iter().all(u8::is_ascii_whitespace) {` made `} else if false {`; `} else if
-    /// message == object.message() {` made `} else if false {`; `first = first.min(at);` made
-    /// `first = 0;`; in `Encoding::of` of `path@history@src/encoding.rs`, `if !UTF8_NAMES` made
-    /// `if UTF8_NAMES`; and in `worded`, the guard `if
-    /// parents.len() == 1` removed, which words a wrong parent as a merge; each caught.
+    /// Each case ends in the refusal that says what is wrong. A parent that is not the commit
+    /// before must not be reported as a merge, and an `encoding` header that says UTF-8 is no
+    /// reason to refuse.
     #[test]
     fn the_plan_refuses_each_case_from_the_objects_alone() {
         let base = id(1);

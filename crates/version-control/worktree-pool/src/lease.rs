@@ -1,22 +1,22 @@
-//! The text of a lease and the age at which a take reports its holder.
+//! What a lease says, and the age from which `take` warns about one.
 
 use crate::time::utc_time;
 
-/// The age past which [`crate::take`] reports a lease, with its holder: longer than any review or
-/// audit pass the pool was designed on, so a lease this old was most likely left by a session that
-/// ended without its `release`.
+/// [`crate::take`] warns about a lease older than this. Why 24 hours is
+/// `design@worktree-pool@no-timeout-frees-a-lease`. The warning itself and the documentation of
+/// `take` name the number too.
 pub(crate) const STALE_LEASE_SECONDS: u64 = 24 * 60 * 60;
 
-/// What a slot's lock file holds.
+/// What the lock file of a slot holds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Lease {
-    /// A lease a `take` wrote.
+    /// Written by a `take`.
     Pool(Holder),
-    /// A lock another tool wrote, such as `git worktree lock`, whose text this is.
+    /// Any other text, such as the reason that someone gave to `git worktree lock`.
     Other(String),
 }
 
-/// The holder of a lease a `take` wrote: its take id, the agent's name and the time of the take.
+/// The take and the agent that hold a slot, and when the take was made.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Holder {
     pub(crate) take: String,
@@ -26,8 +26,12 @@ pub(crate) struct Holder {
 }
 
 impl Holder {
-    /// The text of the lock file: three lines a person reads as they are, beside git's own
-    /// `git worktree list -v` and `--porcelain`, which print it as the lock's reason.
+    /// The text of the lock file. Git prints it as the reason in `git worktree list -v`, so a
+    /// person can read it.
+    ///
+    /// Change it only so that [`Holder::parse`] still reads what an earlier version wrote.
+    /// Otherwise a lease from before the update counts as another tool's, and only `release
+    /// --force` ends it.
     pub(crate) fn text(&self) -> String {
         format!(
             "klarch worktree take {}\nagent {}\ntime {}\n",
@@ -47,7 +51,7 @@ impl Holder {
         })
     }
 
-    /// How the holder reads in a message: its take, its agent and its time.
+    /// The holder as a message names it.
     pub(crate) fn shown(&self) -> String {
         format!(
             "take {}, agent {}, since {}",
@@ -62,10 +66,8 @@ impl Holder {
 mod tests {
     use super::*;
 
-    /// The claim: a lease's text reads back as the holder that wrote it, and a lock another tool
-    /// wrote reads as no holder of the pool. Mutation checked, in `Holder::parse`:
-    /// `strip_prefix("agent ")` made `strip_prefix("agent")`. Accepting the raw take
-    /// without `parse_take_id` also failed on a path outside the pool.
+    /// A take id read from the file becomes part of a path, so a text with another shape of id must
+    /// not count as a lease of the pool.
     #[test]
     fn a_holder_reads_back_from_its_text() {
         let holder = Holder {

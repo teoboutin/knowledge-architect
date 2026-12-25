@@ -1,5 +1,6 @@
-//! `backups`: every backup ref listed with its age, and, with `--apply`, those selected by age or by
-//! name dropped, per `design@history@old-head-kept`.
+//! `backups` lists the backup refs that rewrites left and, with `--apply`, drops those selected by
+//! age or by name. It does not ask whether anything else holds their commits. See
+//! `design@history@old-head-kept`.
 
 use crate::backup::{self, PREFIX};
 use crate::output::outln;
@@ -11,21 +12,19 @@ use std::process::ExitCode;
 /// The arguments of `backups`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct BackupsArgs {
-    /// `--older-than <n>d`: select the backup refs older than this many days; `None` where not
-    /// given.
+    /// Select every backup ref older than this many days, for `--older-than`.
     pub older_than_days: Option<u64>,
-    /// `--drop <ref>`: the backup refs named, each by its full name.
+    /// Select these backup refs, for `--drop`. Each is a full name, `refs/klarch-history/...`.
     pub drop: Vec<String>,
-    /// Whether to drop what is selected, `--apply`; the listing alone otherwise.
+    /// Drop what is selected. Without it the command only lists, and names what it would drop.
     pub apply: bool,
 }
 
-/// An age as `--older-than` takes it: a count of days followed by `d`, such as `30d`. A parser
-/// calls it while it parses the command line.
+/// Read an age such as `30d`, a number of days followed by `d`.
 ///
 /// # Errors
 ///
-/// Any other text, and a count beyond `u64`, are refused, with the text and the shape an age takes.
+/// Any other text, or a number too large for `u64`. The message says how to write an age.
 pub fn parse_days(text: &str) -> Result<u64, String> {
     text.strip_suffix('d')
         .filter(|n| n.bytes().all(|b| b.is_ascii_digit()))
@@ -35,17 +34,17 @@ pub fn parse_days(text: &str) -> Result<u64, String> {
         })
 }
 
-/// One backup ref, with what the selection reads of it.
+/// One backup ref.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Backup {
     name: String,
     id: ObjectId,
-    /// When it was created, from the stamp of its name; `None` for a name with none.
+    /// Seconds since the Unix epoch, or `None` where the name holds no time.
     created: Option<u64>,
 }
 
-/// Whether `b` is selected: by age, created more than `older_than` days before `now`, in seconds since
-/// the Unix epoch, a ref with no stamp never; or by name, whatever its age.
+/// Whether `b` is older than `older_than` days at `now`, or among `named`. A ref whose age nobody
+/// knows can be selected only by name.
 fn selected(b: &Backup, now: u64, older_than: Option<u64>, named: &[String]) -> bool {
     let old = match (older_than, b.created) {
         (Some(days), Some(created)) => now.saturating_sub(created) > days.saturating_mul(86_400),
@@ -54,7 +53,7 @@ fn selected(b: &Backup, now: u64, older_than: Option<u64>, named: &[String]) -> 
     old || named.contains(&b.name)
 }
 
-/// The listing's line for one backup ref: its name, its commit and its age.
+/// The line of the listing for `b`.
 fn listed(b: &Backup, now: u64) -> String {
     let age = match b.created {
         Some(created) => format!("{} day(s) old", now.saturating_sub(created) / 86_400),
@@ -63,7 +62,8 @@ fn listed(b: &Backup, now: u64) -> String {
     format!("  {} {} {age}", b.name, b.id)
 }
 
-/// Run `backups` in the repository whose top level is `top`.
+/// Run `backups`. `Err` promises that nothing was dropped, so a failure after the first drop
+/// returns exit code 1.
 pub(crate) fn backups(top: &Path, args: &BackupsArgs) -> Result<ExitCode, String> {
     let all: Vec<Backup> = git::list_refs(top, PREFIX)
         .map_err(|e| format!("cannot list the backup refs: {e}"))?
@@ -120,9 +120,7 @@ pub(crate) fn backups(top: &Path, args: &BackupsArgs) -> Result<ExitCode, String
 mod tests {
     use super::*;
 
-    /// The claim: an age is a count of days followed by `d`, and nothing else. Mutation checked,
-    /// in `parse_days`: `.filter(|n| n.bytes().all(|b| b.is_ascii_digit()))` removed, which
-    /// reads `+1d` as one day; caught.
+    /// `u64` would read `+1` as a number, so `+1d` shows that the digits are checked.
     #[test]
     fn an_age_is_days_followed_by_d() {
         assert_eq!(parse_days("30d"), Ok(30));
@@ -142,8 +140,8 @@ mod tests {
         }
     }
 
-    /// An age selects what is older, to the second, and never a ref whose name carries no time.
-    /// A name selects its ref whatever the age.
+    /// An age is compared to the second. A ref without a time in its name is never dropped by age,
+    /// and one that is named goes whatever its age.
     #[test]
     fn an_age_or_a_name_selects_a_backup() {
         let day = 86_400;

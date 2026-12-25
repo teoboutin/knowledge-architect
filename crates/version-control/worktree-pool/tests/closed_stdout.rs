@@ -1,26 +1,18 @@
-//! The claims: a command of this crate, which holds the fourth copy of the writer, ends with exit 2
-//! and reports nothing on stderr when its stdout is closed, per `design@cli@exit-code-ladder`; and
-//! a `take` whose stdout is closed ends the leases it made before it exits, since its caller never
-//! receives the take id it would release by; and a `feature` whose stdout is closed removes the
-//! worktree and the branch it made, whose path its caller never receives.
+//! Nobody reads the output of a command. It ends with exit 2 and says nothing on stderr, per
+//! `design@knowledge-architect@output-nobody-reads`. `take` ends its leases before that, and
+//! `feature` removes its worktree and branch, since their caller never learns the id or the path.
 //!
-//! The test runs `list`, then `take`, then `feature`, in a child process, this same executable, whose stdout is a
-//! pipe whose reader is closed. It owns its `main`, declared with `harness = false`, since the test
-//! harness would write its own lines to that stdout before the command did. Mutations checked, in
-//! `path@worktree-pool@src/output.rs`: `std::process::exit(2)` made `std::process::exit(0)`;
-//! caught. In `take` of `path@worktree-pool@src/take.rs`: the call
-//! `abandon(&pool, &taken.take, &taken.commit, &leased, now);` made
-//! `let _ = (&pool, &leased);`; caught. In `feature` of `path@worktree-pool@src/feature.rs`: the
-//! call `let _ = undo(root, &made, &args.branch);` made `let _ = (root, &made);`; caught.
+//! The test starts itself again as a child whose stdout is a closed pipe. It has a `main` of its
+//! own, because the test harness would write to that stdout first.
 
 use knowledge_architect_worktree_pool::{
     feature, list, parse_agent, take, FeatureArgs, ListArgs, TakeArgs,
 };
 use std::process::{Command, ExitCode};
 
-/// The variable that makes this executable the child, naming the repository it runs in.
+/// Names the repository. If it is set, this program is the child.
 const CHILD: &str = "KLARCH_WORKTREE_POOL_CLOSED_STDOUT_CHILD";
-/// The variable that names the verb the child runs, `list`, `take` or `feature`.
+/// The command that the child runs, `list`, `take` or `feature`.
 const VERB: &str = "KLARCH_WORKTREE_POOL_CLOSED_STDOUT_VERB";
 
 fn main() -> ExitCode {

@@ -1,23 +1,19 @@
-//! Times in UTC, printed and read back with no dependency: the stamp a backup ref's name carries,
-//! `YYYYMMDDTHHMMSSZ`, and the time a plan prints, `YYYY-MM-DDTHH:MM:SSZ`. Pure: the clock is read by
-//! the caller.
+//! Times in UTC, for the name of a backup ref, `20261205T143002Z`, and for a plan,
+//! `2026-12-05T14:30:02Z`. The standard library cannot print a date, so this computes it.
 //!
-//! The conversion between a count of days since 1970-01-01 and a civil date is the proleptic
-//! Gregorian calendar's, valid for every date from 1970, the Unix epoch, before which a time reads
-//! as no date, to year 9999, the last a four-digit year prints; a leap second is not counted, as
-//! Unix time counts none.
+//! It is right for the years 1970 to 9999.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// The seconds since the Unix epoch of `time`, 0 for a time before it.
+/// The seconds from the Unix epoch to `time`, or 0 for an earlier time.
 pub(crate) fn seconds(time: SystemTime) -> u64 {
     time.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
-/// The civil date `(year, month, day)` of `days` since 1970-01-01.
+/// Year, month and day of the date `days` after 1970-01-01.
 fn civil(days: u64) -> (u64, u64, u64) {
-    // Shifted to 0000-03-01, so a year's leap day is its last day: 719468 days separate it from
-    // 1970-01-01, and an era is 400 years of 146097 days.
+    // Counting years from 0000-03-01, 719468 days before 1970-01-01, makes a leap day the last day
+    // of its year. The calendar repeats every 400 years, which are 146097 days.
     let z = days + 719_468;
     let era = z / 146_097;
     let doe = z % 146_097;
@@ -30,7 +26,7 @@ fn civil(days: u64) -> (u64, u64, u64) {
     (year, month, day)
 }
 
-/// The days since 1970-01-01 of the civil date, or `None` before it or for no such date.
+/// The days from 1970-01-01 to a date, or `None` for an earlier one or one that does not exist.
 fn days(year: u64, month: u64, day: u64) -> Option<u64> {
     let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
     let length = match month {
@@ -56,14 +52,14 @@ fn days(year: u64, month: u64, day: u64) -> Option<u64> {
     (era * 146_097 + doe).checked_sub(719_468)
 }
 
-/// The parts of `secs`: year, month, day, hour, minute, second.
+/// Year, month, day, hour, minute and second of `secs`.
 fn parts(secs: u64) -> (u64, u64, u64, u64, u64, u64) {
     let (year, month, day) = civil(secs / 86_400);
     let rest = secs % 86_400;
     (year, month, day, rest / 3600, rest % 3600 / 60, rest % 60)
 }
 
-/// `secs` as a backup ref's stamp, `YYYYMMDDTHHMMSSZ`.
+/// `secs` as the name of a backup ref holds it, `YYYYMMDDTHHMMSSZ`.
 pub(crate) fn stamp(secs: u64) -> String {
     let (y, mo, d, h, mi, s) = parts(secs);
     format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}Z")
@@ -75,7 +71,8 @@ pub(crate) fn printed(secs: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-/// The seconds a stamp `YYYYMMDDTHHMMSSZ` names, or `None` for any other text or no such time.
+/// The seconds that a text of the form `YYYYMMDDTHHMMSSZ` stands for, or `None` if it is no such
+/// time.
 pub(crate) fn parse_stamp(text: &str) -> Option<u64> {
     let b = text.as_bytes();
     let digits = |r: std::ops::Range<usize>| -> Option<u64> {
@@ -99,12 +96,8 @@ pub(crate) fn parse_stamp(text: &str) -> Option<u64> {
 mod tests {
     use super::*;
 
-    /// The claim: a time prints as its UTC stamp and its printed form, a leap day and the turn of
-    /// a century included, and a stamp reads back to the same time, while a stamp of no time, a
-    /// 29 February of a year that has none among them, reads as none. Mutations checked, in
-    /// `civil`: `u64::from(month <= 2)` made `u64::from(month < 2)`; in `days`:
-    /// `2 if leap => 29,` made `2 => 29,`; and in `parse_stamp`: `if h > 23 ||` made
-    /// `if h > 24 ||`; each caught.
+    /// The dates are chosen where the arithmetic can slip, at a leap day, the end of a February and
+    /// a century that is no leap year.
     #[test]
     fn a_time_prints_as_its_utc_stamp_and_reads_back() {
         for (secs, stamped, shown) in [

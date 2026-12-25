@@ -1,9 +1,8 @@
-//! What git says of the repository a directory lies in: whether the directory is inside a work
-//! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top,
-//! the commit a revision names, alone or with the full name of the ref it names,
-//! whether the clone is shallow, the paths of its worktree that are not clean, the index entries
-//! git status does not report, and the version of
-//! the git that serves it.
+//! Questions about the repository that a directory lies in, and about what is not committed there.
+//!
+//! A function here that reads the index or compares files with it refuses to run while
+//! `GIT_INDEX_FILE` is set, per `design@git@index-file-variable-kept`. A new one has to call
+//! `refuse_index_file` itself.
 
 use crate::invocation::git;
 #[cfg(doc)]
@@ -13,20 +12,20 @@ use crate::worktree::refuse_index_file;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Whether `dir`, an existing directory, lies inside a git working tree.
+/// Whether `dir`, an existing directory, lies in a working tree. Inside a `.git` directory or a
+/// bare repository it does not.
 ///
-/// Inside a repository's own `.git` directory git prints `false`, which is not a working tree
-/// either. Outside every repository it exits 128 saying "not a git repository", which is the one
-/// failure that answers the question: git exits 128 on every fatal error, a repository it refuses
-/// as owned by another user included, and that one is `Err`, since the directory may well lie
-/// inside a working tree. The message is read in the C locale, which git does not translate.
+/// A repository that git refuses because another user owns it is an error, since `dir` may well lie
+/// in a working tree. A `.git` file that leads to a directory that is gone gives `false`, because
+/// git then says "not a git repository" as well (2.53.0).
 ///
 /// # Errors
 ///
-/// An `Err` where git cannot start, and where it fails for any reason but `dir` lying outside
-/// every repository, a repository it refuses as owned by another user included, as
-/// [`Invocation::output`] says.
+/// Git cannot start, or fails and does not say that there is no repository, as
+/// [`Invocation::output`] describes.
 pub fn inside_work_tree(dir: &Path) -> io::Result<bool> {
+    // Every fatal error of git exits 128, so its message has to tell "no" from a failure. `LC_ALL`
+    // keeps git from translating it.
     match git(dir)
         .args(["rev-parse", "--is-inside-work-tree"])
         .env("LC_ALL", "C")
@@ -38,39 +37,33 @@ pub fn inside_work_tree(dir: &Path) -> io::Result<bool> {
     }
 }
 
-/// The top of the work tree `dir`, an existing directory, lies in, as `git rev-parse
-/// --show-toplevel` prints it, `/` between segments on every system; `None` where `dir` lies in no
-/// work tree, inside a bare repository or a `.git` directory included.
-///
-/// [`inside_work_tree`] is asked first, since `--show-toplevel` exits 128 both outside every
-/// repository and in a bare one, as it does on every other fatal error.
+/// The top of the working tree that `dir`, an existing directory, lies in, with `/` between
+/// segments on every system. `None` where [`inside_work_tree`] says no.
 ///
 /// # Errors
 ///
-/// [`inside_work_tree`]'s `Err` is this function's; a failure of `git rev-parse --show-toplevel`
-/// is an `Err` carrying git's reason, as [`Invocation::output`] says.
+/// Git fails, with its reason.
 pub fn top_level(dir: &Path) -> io::Result<Option<PathBuf>> {
+    // Asked first, since `--show-toplevel` exits 128 for "no" as well as for a failure, per
+    // `grounding@version-control@exit-codes`.
     if !inside_work_tree(dir)? {
         return Ok(None);
     }
     let out = git(dir).args(["rev-parse", "--show-toplevel"]).output()?;
-    // The path is git's bytes, per `design@git@a-path-is-bytes`: decoded, a byte no UTF-8 decoding
-    // accepts names a directory that does not exist, in which a later question of git cannot start.
+    // Kept as bytes, per `design@git@a-path-is-bytes`. Decoding a name that is not UTF-8 gives a
+    // directory that does not exist, where no later git call can start.
     Ok(Some(crate::invocation::as_path(
         out.strip_suffix(b"\n").unwrap_or(&out),
     )))
 }
 
-/// Whether the repository `root` lies in is a shallow clone, whose history stops at the commits a
-/// `--depth` or a `--shallow-since` cut it at, as `git rev-parse --is-shallow-repository` answers.
-/// A caller that finds no merge base of two commits tells by it a clone cut above their common
-/// commit, which `git fetch --unshallow` repairs, from two histories that share none.
+/// Whether the clone that `root` lies in was cut by `--depth` or `--shallow-since`. Ask this when
+/// two commits have no merge base. In a shallow clone their common commit may be cut off, and
+/// `git fetch --unshallow` brings it back, per `grounding@version-control@shallow-clones`.
 ///
 /// # Errors
 ///
-/// `root` in no repository, or any other failure of `git rev-parse`, or an answer that is neither
-/// `true` nor `false`: an `Err` carrying git's reason or the answer, as [`Invocation::output`]
-/// says; never read as a clone that is not shallow.
+/// Git fails, with its reason, or answers neither `true` nor `false`.
 pub fn is_shallow(root: &Path) -> io::Result<bool> {
     let out = git(root)
         .args(["rev-parse", "--is-shallow-repository"])
@@ -84,28 +77,28 @@ pub fn is_shallow(root: &Path) -> io::Result<bool> {
     }
 }
 
-/// Each path of the worktree `root` lies in that is not clean, as git spells it from the worktree's
-/// top, in git's order; empty for a clean worktree. A path is not clean where its file differs from
-/// HEAD in the index or in the working tree, or where it is untracked and no ignore rule covers it:
-/// `git --no-optional-locks status --porcelain -z --untracked-files=all`. An untracked file is named
-/// itself, never its directory. The ignore rules are those every invocation reads, the per-user
-/// ignore file it pins among them, as the crate documentation says.
+/// The paths that are not clean in the worktree `root` lies in, spelled from its top, in git's
+/// order. Empty for a clean worktree.
 ///
-/// `--no-optional-locks`, since a plain `git status` rewrites the index when its cached stat data
-/// is stale, as `grounding@version-control@hidden-index-state` reads git's documentation, and a question writes
-/// nothing. `--ignore-submodules=untracked`, so a submodule counts
-/// where its commit or its tracked files differ, whatever the configuration says, and an untracked
-/// file inside it does not.
+/// A path is listed if its file differs from HEAD in the index or on disk, or if it is untracked
+/// and no ignore rule covers it, the user's own ignore file aside. An untracked file is listed
+/// itself and not by its directory. A submodule is listed if its commit or its tracked files
+/// differ, whatever the configuration says. An untracked file inside one is not reported.
+///
+/// **An edit can be missing here.** Git does not report one to a file marked `assume-unchanged` or
+/// `skip-worktree`. Ask [`hidden_index_entries`] or [`hidden_files`] too before you conclude that
+/// there is nothing to lose.
 ///
 /// # Errors
 ///
-/// - `GIT_INDEX_FILE` is set, before anything runs: the question belongs to no commit, and under
-///   the variable git would answer of another index, per `design@git@index-file-variable-kept`;
-/// - `git status` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
+/// - `GIT_INDEX_FILE` is set. Nothing has run then.
+/// - Git fails, with its reason.
 pub fn worktree_clean(root: &Path) -> io::Result<Vec<Vec<u8>>> {
     refuse_index_file("asking which paths of the worktree are not clean")?;
     let out = git(root)
         .args([
+            // A plain `git status` can write the index, per
+            // `grounding@version-control@hidden-index-state`.
             "--no-optional-locks",
             "status",
             "--porcelain",
@@ -117,25 +110,15 @@ pub fn worktree_clean(root: &Path) -> io::Result<Vec<Vec<u8>>> {
     status_paths(&out)
 }
 
-/// The paths of the index entries of the worktree `root` lies in that `git status` does not
-/// report, whatever their file holds: each entry marked assume-unchanged or skip-worktree, over the
-/// whole worktree, spelled from its top, whatever directory of it `root` is. `worktree_clean`
-/// answers none of them, so a question of whether the worktree holds only what HEAD holds asks
-/// both, each one part of it.
-///
-/// It reads `git ls-files -v -z` at the worktree's top, with no pathspec, so a pathspec variable
-/// of the caller empties nothing: an entry tagged in lower case, assume-unchanged, `s` where it
-/// carries both marks, or `S`, skip-worktree, is listed; `H` and an unmerged entry's `M` are not,
-/// measured with git 2.53.0, over a plain index and a split one.
+/// The index entries marked `assume-unchanged` or `skip-worktree`, in the whole worktree that
+/// `root` lies in, spelled from its top. `git status` and [`worktree_clean`] do not report an edit
+/// to them. An entry is listed whether or not its file differs or exists.
 ///
 /// # Errors
 ///
-/// - `GIT_INDEX_FILE` is set, before anything runs: the marks are read from the index, and the
-///   question belongs to no commit, per `design@git@index-file-variable-kept`;
-/// - `root` lies in no work tree: an `Err` saying so;
-/// - `git rev-parse` or `git ls-files` fails: an `Err` carrying git's reason, as
-///   [`Invocation::output`] says;
-/// - `git ls-files` prints an entry with no tag: an `Err` of the library naming the entry.
+/// - `GIT_INDEX_FILE` is set. Nothing has run then.
+/// - `root` lies in no working tree.
+/// - Git fails, with its reason, or prints an entry that cannot be read.
 pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
     refuse_index_file("asking which index entries git status does not report")?;
     let top = top_level(root)?.ok_or_else(|| {
@@ -144,12 +127,13 @@ pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
             root.display()
         ))
     })?;
+    // Asked at the top, since `ls-files` lists only what is below its directory.
     let out = git(&top).args(["ls-files", "-v", "-z"]).output()?;
     hidden_paths(&out)
 }
 
-/// Those of [`hidden_index_entries`] that exist on disk, so that can hold an edit Git does not
-/// report. A sparse checkout hides the entries of the files it leaves out, which hold none.
+/// The files of [`hidden_index_entries`] that exist, and so can hold an edit that git does not
+/// report. A sparse checkout marks the files it leaves out, and those do not exist.
 ///
 /// # Errors
 ///
@@ -164,8 +148,7 @@ pub fn hidden_files(root: &Path) -> io::Result<Vec<PathBuf>> {
         .collect())
 }
 
-/// The paths of the entries of `git ls-files -v -z` whose tag marks them assume-unchanged, a tag
-/// in lower case, or skip-worktree, `S`.
+/// The marked paths in the output of `git ls-files -v -z`. `tagged_entries` explains the letters.
 fn hidden_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
     Ok(crate::snapshot::tagged_entries(out)?
         .into_iter()
@@ -174,17 +157,14 @@ fn hidden_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
         .collect())
 }
 
-/// Each untracked entry under `root`, ignored or not, as git spells it from `root`, in git's order,
-/// so the whole worktree's entries, spelled from its top, where `root` is that top: a file by its path, and a directory that holds no tracked file by
-/// its path and a closing `/`, whose files are not listed: `git ls-files -z --others --directory`,
-/// which reads no ignore rule. A directory of build output is one entry, so the question does not
-/// walk it.
+/// What is untracked below `root`, ignored or not, spelled from `root`, in git's order. A directory
+/// without tracked files is one entry that ends in `/`, even an empty one. Its files are not
+/// listed, which keeps a large build directory cheap.
 ///
 /// # Errors
 ///
-/// - `GIT_INDEX_FILE` is set, before anything runs: what is untracked is read against the index,
-///   and the question belongs to no commit, per `design@git@index-file-variable-kept`;
-/// - `git ls-files` fails: an `Err` carrying git's reason, as [`Invocation::output`] says.
+/// - `GIT_INDEX_FILE` is set. Nothing has run then.
+/// - Git fails, with its reason.
 pub fn untracked_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
     refuse_index_file("asking which entries of the worktree are untracked")?;
     let out = git(root)
@@ -196,14 +176,14 @@ pub fn untracked_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
         .collect())
 }
 
-/// The paths of the output of `git status --porcelain -z`: each entry is two status letters, a
-/// space and a path, and an entry whose index letter or worktree letter is `R` or `C` is followed by
-/// the path it was renamed or copied from, which is skipped, since the entry's own path names it: a
-/// rename in the worktree, of a path added with `git add -N`, sets the worktree letter.
+/// The paths in the output of `git status --porcelain -z`. An entry is two letters, a space and a
+/// path. After a rename or a copy the old path follows as a field of its own, which is skipped.
+/// Either letter can say so. A file renamed on disk and announced with `git add -N` sets the
+/// second.
 ///
 /// # Errors
 ///
-/// An entry shorter than its status, which git never prints.
+/// An entry of another shape.
 fn status_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
     let mut paths = Vec::new();
     let mut fields = out.split(|b| *b == 0).filter(|f| !f.is_empty());
@@ -222,7 +202,7 @@ fn status_paths(out: &[u8]) -> io::Result<Vec<Vec<u8>>> {
     Ok(paths)
 }
 
-/// A version of git, its first three numbers, compared in that order.
+/// The first three numbers of a git version. The order of the fields decides how two compare.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct GitVersion {
     /// The major version.
@@ -239,9 +219,8 @@ impl std::fmt::Display for GitVersion {
     }
 }
 
-/// The version of the line `git --version` prints, `git version 2.53.0` and its packagers' forms,
-/// such as `git version 2.39.5 (Apple Git-154)` and `git version 2.45.1.windows.1`: the first two
-/// numbers after `git version `, and the third where the next part is one. `None` for a line of
+/// The version in the line that `git --version` prints. Packagers add to it, as in
+/// `git version 2.39.5 (Apple Git-154)` and `git version 2.45.1.windows.1`. `None` for a line of
 /// another shape.
 pub(crate) fn parse_version(line: &str) -> Option<GitVersion> {
     let word = line
@@ -252,7 +231,7 @@ pub(crate) fn parse_version(line: &str) -> Option<GitVersion> {
     let mut parts = word.split('.');
     let major = parts.next()?.parse().ok()?;
     let minor = parts.next()?.parse().ok()?;
-    // A packager's suffix sits where the third number is absent: `2.45.windows.1` has none.
+    // In `2.45.windows.1` the third part is no number.
     let patch = parts.next().and_then(|p| p.parse().ok()).unwrap_or(0);
     Some(GitVersion {
         major,
@@ -261,12 +240,11 @@ pub(crate) fn parse_version(line: &str) -> Option<GitVersion> {
     })
 }
 
-/// The version of the git that serves the repository `root` lies in, as `git --version` prints it.
+/// The version of git.
 ///
 /// # Errors
 ///
-/// git cannot start or fails, as [`Invocation::output`] says, or it prints a line
-/// [`GitVersion`] cannot be read from: an `Err` naming the line.
+/// Git fails, with its reason, or prints no version that can be read.
 pub(crate) fn version(root: &Path) -> io::Result<GitVersion> {
     let out = git(root).args(["--version"]).output()?;
     let line = String::from_utf8_lossy(&out);
@@ -278,12 +256,11 @@ pub(crate) fn version(root: &Path) -> io::Result<GitVersion> {
     })
 }
 
-/// Create a repository on the unborn branch `main` in the existing directory `dir`.
+/// Make a repository in the existing directory `dir`, without a commit and with HEAD on `main`.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git init` cannot start or fails, as
-/// [`Invocation::output`] says.
+/// Git fails, with its reason.
 pub fn init_repository(dir: &Path) -> io::Result<()> {
     git(dir)
         .args(["init", "-q", "--initial-branch=main"])
@@ -291,19 +268,17 @@ pub fn init_repository(dir: &Path) -> io::Result<()> {
         .map(|_| ())
 }
 
-/// The full object name of the one commit `revision` names, any revision git reads as one object,
-/// `:/<text>` and a tag included. A revision that starts with `-` is read as a revision, never as
-/// an option.
+/// The full id of the commit that `revision` names. A tag gives its commit, and `:/<text>` works
+/// too. A revision that begins with `-` is not read as an option.
 ///
 /// # Errors
 ///
-/// A range, a revision naming no object, and one whose object is no commit, such as a tree, are
-/// an `Err` carrying git's reason, per `design@git@failed-git-is-an-error`; so is any other failure
-/// of `git rev-parse`, as [`Invocation::output`] says.
+/// `revision` names nothing, a range, or something without a commit such as a tree, or git fails
+/// for another reason. The error carries what git says.
 pub fn commit_of(root: &Path, revision: &str) -> io::Result<String> {
-    // Resolved bare first, then peeled: a peel written after the caller's revision would join a
-    // `:/<text>` search, whose pattern runs to the end of the revision. `--verify` refuses a range
-    // and a name of nothing; the peel of the full object name refuses an object that is no commit.
+    // The commit is asked for in a second step. `:/<text>` takes everything to the end of the
+    // revision as the text to find, so a `^{commit}` written after it would become part of the
+    // text.
     let ask = |revision: &str| -> io::Result<String> {
         let out = git(root)
             .args(["rev-parse", "--verify", "--end-of-options", revision])
@@ -314,35 +289,29 @@ pub fn commit_of(root: &Path, revision: &str) -> io::Result<String> {
     ask(&format!("{object}^{{commit}}"))
 }
 
-/// A revision resolved once, by [`resolve_revision`]: the commit it names and the full name of the
-/// ref it names, read from one run of git.
+/// What [`resolve_revision`] gives.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Resolved {
-    /// The commit the revision names, a tag peeled to it.
+    /// The commit. A tag gives the commit it points to.
     pub commit: ObjectId,
-    /// The full name of the ref the revision names, such as `refs/remotes/origin/main` for
-    /// `origin/main` and the branch HEAD is on for `HEAD`, a symbolic ref followed to the end of
-    /// its chain; `None` where it names an object and no ref, such as a hex object name, `HEAD~1`
-    /// or a detached HEAD, where it names a pseudo-ref outside `refs/`, such as `ORIG_HEAD`, and
-    /// where it names more than one ref, which git reports on stderr.
+    /// The full name of the ref, such as `refs/remotes/origin/main` for `origin/main`. For `HEAD`
+    /// it is the branch, and a symbolic ref is followed to its end. `None` for everything that is
+    /// not one ref below `refs/`, such as an id, `HEAD~1`, a detached HEAD, `ORIG_HEAD` or a name
+    /// that several refs share.
     pub ref_name: Option<String>,
 }
 
-/// Resolve `revision` once, to the commit it names and the full name of the ref it names, so a
-/// caller that needs both never hands git the revision a second time, and a ref moved between two
-/// readings cannot give it the commit of one state and the name of another.
+/// The commit that `revision` names and the full name of its ref, both from one run of git. With
+/// two runs, a ref that moves in between would give the commit of one state and the name of
+/// another.
 ///
-/// One run of `git rev-parse <revision> --symbolic-full-name <revision> --` gives the object and
-/// the name, then the object, a full object name, is peeled to its commit. A revision that starts
-/// with `-` is refused before git runs, since the first mention stands before any option and would
-/// be read as one: a ref whose short name starts with `-` is named by its full name.
+/// A ref whose short name begins with `-` has to be given by its full name.
 ///
 /// # Errors
 ///
-/// A revision that starts with `-` or is empty, before git runs; a revision naming no object, a
-/// range, and one whose object is no commit, such as a tree, each an `Err` carrying git's reason
-/// where git gives one, per `design@git@failed-git-is-an-error`; and any other failure of
-/// `git rev-parse`, as [`Invocation::output`] says.
+/// - `revision` is empty or begins with `-`. Nothing has run then.
+/// - It names nothing, a range, several commits, or something without a commit such as a tree.
+/// - Git fails, with its reason.
 pub fn resolve_revision(root: &Path, revision: &str) -> io::Result<Resolved> {
     if revision.is_empty() || revision.starts_with('-') {
         return Err(io::Error::other(format!(
@@ -350,8 +319,9 @@ pub fn resolve_revision(root: &Path, revision: &str) -> io::Result<Resolved> {
              not empty; name a ref whose short name starts with `-` by its full name"
         )));
     }
-    // `--` after the revisions makes git refuse a word that names no revision rather than read it
-    // as a path; git echoes it as the last line.
+    // The first `revision` stands before any option, so git would read one with a `-` as an option.
+    // The `--` makes git refuse a word that names no revision, which it would otherwise take for a
+    // path. Git prints it as the last line.
     let out = git(root)
         .args([
             "rev-parse",
@@ -381,12 +351,10 @@ pub fn resolve_revision(root: &Path, revision: &str) -> io::Result<Resolved> {
     })
 }
 
-/// The object and the full ref name `git rev-parse <revision> --symbolic-full-name <revision> --`
-/// printed in `printed`: one full object name, then at most one name, then `--`. The name is kept
-/// where it opens with `refs/`; a pseudo-ref's own name, such as `HEAD` for a detached HEAD, is no
-/// ref. `None` for any other shape: a range, which prints a second object opening with `^`, and a
-/// revision naming two objects, such as `<merge>^@`, which prints a second full object name,
-/// measured with git 2.53.0.
+/// The id and the ref name in what `git rev-parse <revision> --symbolic-full-name <revision> --`
+/// printed, which is the id, at most one name, and `--`. A name counts only if it begins with
+/// `refs/`, since a detached HEAD prints `HEAD`. `None` for a range, whose second id begins with
+/// `^`, and for several commits such as `<merge>^@`, whose second line is an id too (git 2.53.0).
 fn resolved_lines(printed: &str) -> Option<(ObjectId, Option<String>)> {
     let mut lines: Vec<&str> = printed.lines().collect();
     if lines.last() != Some(&"--") {
@@ -405,26 +373,27 @@ fn resolved_lines(printed: &str) -> Option<(ObjectId, Option<String>)> {
     }
 }
 
-/// Where `dir` sits in the worktree it lies in: its path from the worktree's top, as git spells it,
-/// with `/` between components and after the last, `git rev-parse --show-prefix`; empty at the
-/// top. The same path names the same directory in every worktree of the repository.
+/// The path of `dir` from the top of its worktree, with `/` between its parts and at its end. The
+/// same path names the same directory in every worktree of the repository.
+///
+/// It is empty at the top, and also in a bare repository or a `.git` directory, which have no
+/// worktree.
 ///
 /// # Errors
 ///
-/// A non-UTF-8 prefix, `dir` in no worktree, or any other failure of `git rev-parse`: an `Err` carrying git's reason,
-/// as [`Invocation::output`] says.
+/// `dir` lies in no repository, git fails for another reason, or the path is not UTF-8, per
+/// `issue@git@the-worktree-prefix-is-decoded`.
 pub fn worktree_prefix(dir: &Path) -> io::Result<String> {
     let out = git(dir).args(["rev-parse", "--show-prefix"]).output()?;
     let bytes = out.strip_suffix(b"\n").unwrap_or(&out);
     String::from_utf8(bytes.to_vec()).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
 }
 
-/// What one revision expression resolves to, or `None` when it names nothing.
+/// What `expression` names, or `None` if it names nothing, such as the parent of a root commit.
 ///
-/// A missing revision is an answer rather than a failure here: the caller asks whether HEAD is
-/// in a range and whether a commit has a first parent, and a root commit having none is
-/// ordinary. Every other git failure answers `None` too, which its contract does not intend, per
-/// `issue@git@rev-parse-answers-none-for-every-git-failure`.
+/// **It also answers `None` when git fails**, which it should not, per
+/// `issue@git@rev-parse-answers-none-for-every-git-failure`. [`commit_of`] and [`resolve_revision`]
+/// give an error instead.
 pub fn rev_parse(root: &Path, expression: &str) -> Option<String> {
     let out = git(root)
         .args(["rev-parse", "--verify", "--quiet", expression])
@@ -440,10 +409,8 @@ mod tests {
     use super::*;
     use crate::invocation::tests::{commit_all, isolated_repository, scratch_repository, write};
 
-    /// The claim: each entry gives its path, a rename's original path is skipped, whether the
-    /// index or the worktree renamed it, an untracked path is given, and an entry with no status is
-    /// an error. Mutations checked: the skip of the original path removed; caught; the worktree
-    /// letter's test, `|| matches!(y, b'R' | b'C')`, removed; caught.
+    /// Either letter can announce a rename, and the field after it is the old path and not an
+    /// entry.
     #[test]
     fn the_status_paths_skip_a_rename_s_original() {
         let out = b"R  new.md\0old.md\0 R moved.md\0kept.md\0 M a.md\0?? dir/u.md\0";
@@ -460,9 +427,6 @@ mod tests {
         assert!(status_paths(b"M\0").is_err());
     }
 
-    /// The claim (C12, the question): a clean worktree answers no path; a modified file, a staged
-    /// one and an untracked file each answer their own path, an untracked file inside a new
-    /// directory itself; an ignored file answers nothing.
     #[test]
     fn the_paths_not_clean_are_the_modified_the_staged_and_the_untracked() {
         let scratch = isolated_repository("unclean");
@@ -483,12 +447,8 @@ mod tests {
         );
     }
 
-    /// The claim: an entry tagged in lower case, `s` for both marks among them, or `S` is hidden,
-    /// `H` and `M` are not, and an entry with no tag is an error. Mutations checked: `|| *tag ==
-    /// b'S'` removed, in `hidden_paths`; and, in `tagged_entries` of `snapshot`, the space after
-    /// the tag no longer required, which reads `H` alone as an entry; and the space after the tag
-    /// matched as any byte, `[tag, b' ', path @ ..]` made `[tag, _, path @ ..]`, which reads an
-    /// entry with no space after its tag; each caught.
+    /// Both marks together give `s`, and an entry in conflict gives `M`. An entry that cannot be
+    /// read is an error, since leaving it out could hide somebody's edit.
     #[test]
     fn the_hidden_paths_are_the_assume_unchanged_and_the_skip_worktree() {
         let out = b"H plain\0h assumed\0S skipped\0s both\0M unmerged\0";
@@ -501,11 +461,8 @@ mod tests {
         assert!(hidden_paths(b"hx\0").is_err());
     }
 
-    /// The claim: in a repository, an entry marked assume-unchanged and one marked skip-worktree
-    /// are hidden, each with an edit `worktree_clean` does not report, and a plain entry is not.
-    /// The second half is a measurement of git's `status`, with git 2.53.0, which no mutation of
-    /// this crate reaches; the first half is caught by the mutations of
-    /// `the_hidden_paths_are_the_assume_unchanged_and_the_skip_worktree`.
+    /// `git status` misses both edits, which is why [`hidden_index_entries`] exists. A caller that
+    /// asks only [`worktree_clean`] would miss them.
     #[test]
     fn an_edit_behind_a_mark_is_hidden_and_status_misses_it() {
         let scratch = isolated_repository("hidden");
@@ -532,10 +489,8 @@ mod tests {
         );
     }
 
-    /// The claim: asked from a directory below the worktree's top, the hidden entries are those of
-    /// the whole worktree, spelled from its top, an entry carrying both marks among them.
-    /// Mutation checked, in `hidden_index_entries`: `git(&top)` replaced by `git(root)`, which
-    /// lists the directory's subtree alone, spelled from it; caught.
+    /// `ls-files` lists only what is below its directory. Asked in `sub`, it would miss the mark at
+    /// the top.
     #[test]
     fn the_hidden_entries_of_the_whole_worktree_are_listed_from_below_its_top() {
         let scratch = isolated_repository("hidden-below");
@@ -552,9 +507,8 @@ mod tests {
             .args(["update-index", "--assume-unchanged", "sub/inner.md"])
             .output()
             .expect("assume");
-        // Two commands, one per mark: with git 2.53.0, one `git update-index --assume-unchanged
-        // --skip-worktree both.md` sets one mark only, `git ls-files -v` then tagging it `h`, so
-        // the entry would not carry the two marks whose tag `s` this case reads.
+        // Two commands, since git 2.53.0 sets only one of the marks when both options are given at
+        // once, and the entry would then not read `s`.
         git(repo)
             .args(["update-index", "--assume-unchanged", "both.md"])
             .output()
@@ -573,10 +527,7 @@ mod tests {
         );
     }
 
-    /// The claim: the untracked entries are each untracked file, ignored or not, and each
-    /// untracked directory as one entry closed by `/`, its files unlisted; a tracked file is none.
-    /// Mutation checked, in `untracked_entries`: `"--directory"` removed, which lists each file of
-    /// the ignored directory; caught.
+    /// The files of a large build directory must not be listed one by one.
     #[test]
     fn the_untracked_entries_are_files_and_whole_directories_ignored_or_not() {
         let scratch = isolated_repository("untracked");
@@ -594,9 +545,7 @@ mod tests {
         );
     }
 
-    /// The claim (C2, the parse): the version is the first three numbers of the line, the third
-    /// 0 where a packager's suffix takes its place, compared number by number; a line of another
-    /// shape names none. Mutation checked: `.unwrap_or(0)` made `.unwrap_or(9)`; caught.
+    /// A packager's suffix can stand where the third number would be.
     #[test]
     fn a_version_is_read_from_the_line_git_prints() {
         let v = |major, minor, patch| GitVersion {
@@ -619,9 +568,6 @@ mod tests {
         assert!(v(2, 39, 9) < v(2, 40, 0) && v(2, 40, 0) < v(2, 40, 1) && v(3, 0, 0) > v(2, 99, 0));
     }
 
-    /// The claim: a directory's path from its worktree's top is empty at the top and ends with `/`
-    /// below it, as git spells it. Mutation checked, in `worktree_prefix`: `"--show-prefix"` made
-    /// `"--show-cdup"`, which answers the way up; caught.
     #[test]
     fn a_worktree_prefix_is_the_path_from_the_top() {
         let scratch = scratch_repository("worktree-prefix");
@@ -635,10 +581,9 @@ mod tests {
         let outside = tempfile::TempDir::with_prefix("klarch-git-prefix-nonrepo-")
             .expect("a scratch directory");
         assert!(worktree_prefix(outside.path()).is_err());
-        // The macOS runner refuses the name itself with EILSEQ, under
-        // `design@knowledge-architect@platform-skips`. On Linux the case
-        // catches lossy decoding. Byte support is still outstanding in
-        // `issue@git@the-worktree-prefix-is-decoded`.
+        // macOS refuses such a name, per `design@knowledge-architect@platform-skips`. The path
+        // should be answered one day, per `issue@git@the-worktree-prefix-is-decoded`, and never
+        // decoded with replacement characters.
         #[cfg(target_os = "linux")]
         {
             use std::os::unix::ffi::OsStrExt;
@@ -648,13 +593,8 @@ mod tests {
         }
     }
 
-    /// The claim: `commit_of` gives the commit a revision names, `:/<text>` included, and refuses
-    /// with git's reason a range, a name of nothing, a tree, and a revision that starts with `-`,
-    /// which it reads as a revision rather than as an option. Mutations checked, in `commit_of`:
-    /// `"--end-of-options"` removed, which reads `-q` as the option and refuses it with no reason
-    /// but its exit status; the peel `ask(&format!("{object}^{{commit}}"))` made `Ok(object)`,
-    /// which gives a tree; and the two asks made one, `ask(&format!("{revision}^{{commit}}"))`,
-    /// whose peel joins the `:/<text>` search; each caught.
+    /// `:/<text>` finds nothing if `^{commit}` is written behind it. Read as an option, `-q` would
+    /// be refused without a reason.
     #[test]
     fn a_revision_resolves_to_its_one_commit_or_is_refused_with_git_s_reason() {
         let scratch = scratch_repository("commit-of");
@@ -673,20 +613,9 @@ mod tests {
             assert!(e.contains("Needed a single revision"), "{refused}: {e}");
         }
     }
-    /// The claim: `resolve_revision` gives, from one run, the commit a revision names, a tag
-    /// peeled, and the full name of the ref it names, or none for an object that is no ref, a
-    /// detached HEAD and an expression; it refuses a range, a range of two object names, which
-    /// names no ref at its right end, a revision naming two commits, a name of nothing and a tree
-    /// with git's reason, and a revision that starts with `-` before git runs. Mutations checked,
-    /// in `resolved_lines`: `name.starts_with("refs/").then(|| (*name).to_string())` made
-    /// `Some((*name).to_string())`, which names `HEAD` as a ref; the arm `[] => Some((object,
-    /// None)),` removed, which refuses a revision that names no ref; the guard
-    /// `!name.starts_with('^') && ObjectId::from_hex(name).is_none()` made
-    /// `ObjectId::from_hex(name).is_none()`, which resolves `<hex>..<hex>` to its right end, and
-    /// made `!name.starts_with('^')`, which resolves `<merge>^@` to its first parent; in
-    /// `resolve_revision`, the peel made `Ok(Resolved { commit: object, ref_name: name })`, which
-    /// gives the tag's object; and `revision.is_empty() || revision.starts_with('-')` made
-    /// `revision.is_empty()`, which hands `-q` to git; each caught.
+    /// Two of these could pass for one revision. `<id>..<id>` names no ref at either end, and
+    /// `<merge>^@` names two commits. The tag is annotated, so its own id is not that of the
+    /// commit.
     #[test]
     fn a_revision_resolves_once_to_its_commit_and_the_ref_it_names() {
         let scratch = scratch_repository("resolve");
@@ -773,10 +702,8 @@ mod tests {
         }
     }
 
-    /// The claim: the top level of the work tree a directory lies in is answered from a
-    /// subdirectory, and `None` outside every repository and in a bare one, where
-    /// `--show-toplevel` fails. Mutation checked, in `top_level`: the `inside_work_tree` question
-    /// removed, which fails in a bare repository; caught.
+    /// In a bare repository `--show-toplevel` fails, and that must not be reported as a failure of
+    /// git.
     #[test]
     fn the_top_level_is_none_outside_a_work_tree_and_in_a_bare_repository() {
         let scratch = scratch_repository("top-level");
@@ -800,11 +727,8 @@ mod tests {
         assert_eq!(top_level(bare.path()).expect("asked"), None);
     }
 
-    /// The claim: the top of a work tree whose path holds a byte no UTF-8 decoding accepts is that
-    /// path, byte for byte, so git can start in it, per `design@git@a-path-is-bytes`. Windows and
-    /// macOS refuse the name, per `design@knowledge-architect@platform-skips`. Mutation checked, in
-    /// `top_level`: the path decoded first, `out.strip_suffix(b"\n").unwrap_or(&out),` made
-    /// `String::from_utf8_lossy(out.strip_suffix(b"\n").unwrap_or(&out)).as_bytes(),`; caught.
+    /// Git has to be able to start in the answer, so a name that is not UTF-8 must keep its bytes.
+    /// Windows and macOS refuse such a name, per `design@knowledge-architect@platform-skips`.
     #[cfg(target_os = "linux")]
     #[test]
     fn the_top_level_of_a_work_tree_is_its_path_as_bytes() {
@@ -827,9 +751,6 @@ mod tests {
         );
     }
 
-    /// The claim: a clone cut by `--depth` is shallow, and the repository it was cloned from is
-    /// not. Mutation checked, in `is_shallow`: `"true" => Ok(true)` made `"true" => Ok(false)`;
-    /// caught.
     #[test]
     fn a_clone_cut_by_a_depth_is_shallow() {
         let scratch = scratch_repository("shallow-source");

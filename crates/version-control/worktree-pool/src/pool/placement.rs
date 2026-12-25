@@ -1,4 +1,5 @@
-//! What may be at the pool's places, and what a checkout hook may leave.
+//! Checkouts, files and hooks that the pool did not expect, at the places it uses. The hooks change
+//! something while Git checks the files out.
 use crate::feature::{feature_worktree, FeatureArgs};
 use crate::test_support::{slot_numbers, Repo, NOW};
 use knowledge_architect_git::{add_branch_worktree, add_detached_worktree, git};
@@ -10,9 +11,8 @@ fn feature(branch: &str) -> FeatureArgs {
     }
 }
 
-/// Both commands check the principal checkout before their first write,
-/// even if the linked caller carries its own correct rule.
-/// Mutation caught by skipping the anchored rule test.
+/// The principal checkout does not ignore the pool, and the worktree that the command runs in does.
+/// Its own rule does not help, since the files go into the principal checkout.
 #[test]
 fn allocation_requires_the_principal_rule() {
     let repo = Repo::new("principal-rule");
@@ -28,9 +28,8 @@ fn allocation_requires_the_principal_rule() {
     assert!(!repo.working_dir().exists());
 }
 
-/// A tracked file can be hidden from ignore queries. Refuse allocation
-/// before Git can reset that file or a later prune can remove it.
-/// Mutation caught by omitting the index check at allocation.
+/// An ignore rule says nothing about a file that is already tracked, so the index is asked too.
+/// Otherwise a reset or a prune could delete a file of the project.
 #[test]
 fn tracked_pool_files_refuse_allocation() {
     let repo = Repo::new("tracked");
@@ -44,8 +43,8 @@ fn tracked_pool_files_refuse_allocation() {
     assert!(!repo.pool_dir().exists());
 }
 
-/// Registration alone cannot authorize resetting a manually created checkout.
-/// Mutation caught by omitting the check of the marker.
+/// Someone made this worktree with Git at the place of slot 1. Git lists it like a slot, and only
+/// our mark tells them apart. Neither a take nor a prune may delete its files.
 #[test]
 fn a_checkout_made_by_hand_is_never_cleaned() {
     let repo = Repo::new("manual");
@@ -63,8 +62,8 @@ fn a_checkout_made_by_hand_is_never_cleaned() {
     assert!(note.exists());
 }
 
-/// Even if the ignore rule goes away, a file in the principal index blocks cleanup.
-/// Mutation caught by skipping the index check before prune.
+/// `prune` checks the index too, since someone can remove the ignore rule and stage a scratch
+/// directory after the take.
 #[test]
 fn tracked_scratch_is_never_pruned() {
     let repo = Repo::new("tracked-prune");
@@ -83,9 +82,8 @@ fn tracked_scratch_is_never_pruned() {
     assert!(result.is_err());
 }
 
-/// Replacing a slot's checkout must not give the pool permission to clean files
-/// belonging to its replacement.
-/// Mutation caught by ignoring the error from `verify_owner`.
+/// Someone removed a slot and made a worktree of their own at its path. Our state file still
+/// describes the old one. The mark went away with it, so the new worktree is not reset.
 #[test]
 fn replacing_a_slot_does_not_transfer_ownership() {
     let repo = Repo::new("replaced");
@@ -101,7 +99,9 @@ fn replacing_a_slot_does_not_transfer_ownership() {
     assert_eq!(slot_numbers(&other), [2]);
 }
 
-/// Checkout alone can leave a hidden edit in place.
+/// `git checkout --force` leaves an edit in a file marked `skip-worktree`, and the next holder
+/// would read it as part of the commit. It restores a file marked `assume-unchanged` but leaves the
+/// mark (2.53.0), which would hide an edit of the next holder.
 #[test]
 fn reset_clears_hidden_edits_and_index_flags() {
     let repo = Repo::new("hidden");
@@ -136,6 +136,9 @@ fn reset_clears_hidden_edits_and_index_flags() {
     }
 }
 
+/// Install `body` as the `post-checkout` hook. Git calls it when it makes a worktree and again when
+/// a take resets the slot. Only in the second call are the old and the new HEAD, `$1` and `$2`, the
+/// same. A test uses that to change a slot after its creation was checked.
 #[cfg(unix)]
 fn checkout_hook(repo: &Repo, body: &str) {
     use std::os::unix::fs::PermissionsExt;
@@ -146,7 +149,8 @@ fn checkout_hook(repo: &Repo, body: &str) {
     std::fs::set_permissions(hook, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
-/// A checkout hook can change a new slot after Git writes the commit.
+/// The hook hides its change from `git status`, once by an edit and once by a deletion. The agent
+/// would review files that are not in the commit.
 #[cfg(unix)]
 #[test]
 fn hidden_after_checkout_blocks_delivery() {
@@ -168,7 +172,7 @@ fn hidden_after_checkout_blocks_delivery() {
     }
 }
 
-/// A hook commits and then fails. Removing the new checkout would drop that commit, so it stays.
+/// The hook commits and then fails. Removing the new worktree would lose the commit, so it stays.
 #[cfg(unix)]
 #[test]
 fn a_commit_of_a_failed_hook_blocks_rollback() {
@@ -183,7 +187,7 @@ fn a_commit_of_a_failed_hook_blocks_rollback() {
     }
 }
 
-/// A successful hook can change tracked material without hiding it.
+/// The hook changes a file in plain sight and succeeds, so Git reports no failure.
 #[cfg(unix)]
 #[test]
 fn dirty_after_checkout_blocks_delivery() {
@@ -198,15 +202,15 @@ fn dirty_after_checkout_blocks_delivery() {
         warnings.iter().any(|w| w.contains("tracked files differ")),
         "{warnings:?}"
     );
-    // The slot the refused take made can still be cleared by its age.
+    // The refused take leaves a slot behind, which has to have a state for `prune` to remove it.
     let pruned =
         crate::prune::prune_pool(&repo.root(), &crate::test_support::unused_for(0), NOW + 1)
             .unwrap();
     assert_eq!(pruned.slots, [1], "{:?}", pruned.skipped);
 }
 
-/// A failing hook can leave edits hidden from Git's removal check in
-/// either kind of new checkout. Rollback must name and preserve both.
+/// The hook hides an edit and fails. `git worktree remove` would delete the edit without a word, so
+/// the worktree stays and the message names it.
 #[cfg(unix)]
 #[test]
 fn hidden_after_failed_add_blocks_rollback() {
@@ -227,8 +231,7 @@ fn hidden_after_failed_add_blocks_rollback() {
     }
 }
 
-/// A clean checkout at another commit is not the promised review tree.
-/// Run the hook on detach alone so checking only the initial add cannot pass.
+/// The hook moves the slot to another commit. The files are clean, and are not the ones asked for.
 #[cfg(unix)]
 #[test]
 fn moved_head_blocks_delivery() {
@@ -247,8 +250,8 @@ fn moved_head_blocks_delivery() {
     );
 }
 
-/// Matching object ids cannot distinguish a detached slot from a branch.
-/// Mutation omits the symbolic target comparison after detach.
+/// The hook puts the slot on a branch at the same commit. An agent's commits would then move that
+/// branch, so comparing the commit is not enough.
 #[cfg(unix)]
 #[test]
 fn attached_slot_is_not_delivered() {
@@ -270,8 +273,7 @@ fn attached_slot_is_not_delivered() {
     );
 }
 
-/// A feature checkout needs the actual requested branch even if another
-/// branch points to the same commit. Mutation skips feature verification.
+/// The same for a feature worktree. The session would commit to another branch than it asked for.
 #[cfg(unix)]
 #[test]
 fn switched_feature_is_not_delivered() {
