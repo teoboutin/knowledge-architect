@@ -138,7 +138,9 @@ impl Pool {
             Ok(())
         } else {
             Err(format!(
-                "{} was not made by the pool, so its contents are left alone",
+                "{0} was not made by the pool, or its take was interrupted or still runs, so its \
+                 contents are left alone. Once you have made sure that nobody needs them, `git \
+                 worktree remove {0}` removes it",
                 path.display()
             ))
         }
