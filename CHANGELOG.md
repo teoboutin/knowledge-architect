@@ -1,5 +1,14 @@
 **Generated — do not edit.** `cargo klarch generate`
 
+## Next release
+
+### Workflow
+
+#### knowledge-architect-methodology
+
+- patch: Agents still record what you mention in passing when it can help with a later question. They do not turn it into a general rule, and leave out
+  what teaches nothing. The page on what agents tend to do has this habit too, making much of an unimportant detail.
+
 ## 0.14.0
 
 ### Migration

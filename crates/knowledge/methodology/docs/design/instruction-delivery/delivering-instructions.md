@@ -45,7 +45,7 @@ responsibilities to be listed once in short, each with a section on how to apply
 the details of one.
 
 The responsibilities come after the goals, the table of knowledge and the map, so that a reader knows what a goal, an issue and the record are when
-a responsibility names them. The cost is that they come late, after 19% of the page in a new project and 39% in ours on 25 December 2026. The goals differ in each project and a new one has none, so the
+a responsibility names them. The cost is that they come late, and later still in a project with many goals and components. The goals differ in each project and a new one has none, so the
 shared text may use the word goal and never rely on what the list says.
 
 Nearly every rule stayed, since many of them hold back a habit in `register@agents@habit`. What went is the second telling, most examples, and

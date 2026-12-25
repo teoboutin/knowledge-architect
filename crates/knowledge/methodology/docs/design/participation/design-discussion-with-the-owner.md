@@ -292,7 +292,8 @@ assumption, a principle or grounding. A choice for one case stays with its desig
 
 ### What could go wrong
 
-- **An answer gets stretched.** Agents generalise rules easily, per `design@knowledge@agents-stretch-rigid-rules`. A
+- **An answer gets stretched.** Agents generalise rules easily, per `design@knowledge@agents-stretch-rigid-rules`, and remarks too, per
+  `habit@agents@magnifies-the-incidental`. A
   recorded answer needs the question it answered and the conditions the owner attached.
 - **A reason is added.** The record once gave the owner a reason they had never stated. See
   `design@knowledge@rules-that-work-against-their-purpose`.
