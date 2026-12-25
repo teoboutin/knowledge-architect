@@ -157,6 +157,8 @@
   or the goals.
 - patch: if a file of a working document cites another file of it by its path from the project's root, the finding
   gives the relative link to write. Before, it gave the link only for a path that began at the document's own name.
+- minor: `check`, `generate` and the lookups report a symlink that replaced a tracked file as soon as it is
+  there. Before you staged it, they read the text behind it as if it were the project's, even from outside the project.
 
 ### Workflow
 

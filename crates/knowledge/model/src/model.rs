@@ -235,9 +235,7 @@ impl Model {
         let (entries, untracked) = crate::git::entries(root)?;
         let untracked: HashSet<PathBuf> = untracked.into_iter().collect();
         let mut listing: Vec<PathBuf> = entries.iter().map(|e| e.rel.clone()).collect();
-        // The walk reads neither a symlink nor a gitlink, and `tree` reports each. The kind comes
-        // from the index where Git tracks the file, so a link that replaced it unstaged is still
-        // followed, per `issue@model@unstaged-link`.
+        // The walk reads neither a symlink nor a gitlink, and `tree` reports each.
         let files: Vec<PathBuf> = entries
             .iter()
             .filter(|e| e.kind == crate::git::EntryKind::File)

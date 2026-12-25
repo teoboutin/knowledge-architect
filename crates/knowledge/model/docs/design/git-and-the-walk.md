@@ -235,10 +235,10 @@ commit have three different texts.
 ### Report the entry before opening it
 
 Git records what kind of entry each path is, in the index and in every commit.
-We classify an entry from that record, or from the entry itself when it is
-untracked, before reading any bytes. A link recorded in the index or commit is a finding.
-If a regular file in the index has become a link only on disk, the
-checkout walk can follow it. See `issue@model@unstaged-link`.
+We classify an entry from that record before reading any bytes. In the working
+tree we also look at the entry on disk. A new link may not be staged yet, and one
+that replaced a tracked file is still an ordinary file in the index. Either way
+the link is a finding and no document.
 
 A submodule raises another concern. Git lists one entry for the whole
 repository beneath it and never descends. Passing over it in silence would

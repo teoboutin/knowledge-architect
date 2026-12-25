@@ -193,8 +193,8 @@ fn a_definition_site_defect_stops_the_run_at_phase_three() {
 }
 
 /// A symbolic link at a walked name is a finding and is not read as a document, whether the index
-/// records it or only the working tree has it. A `skip-files` row keeps it. See
-/// `design@model@links-are-no-documents`.
+/// records it or only the working tree has it, also in place of a tracked file. A `skip-files` row
+/// keeps it. See `design@model@links-are-no-documents`.
 #[test]
 fn a_symlink_is_a_phase_two_finding_in_both_readers_and_a_skip_row_keeps_it() {
     let link = || {
@@ -215,6 +215,16 @@ fn a_symlink_is_a_phase_two_finding_in_both_readers_and_a_skip_row_keeps_it() {
     let untracked = Sandbox::new("symlink-untracked", "minimal");
     link_file("a.md", untracked.path("notes/link.md"));
     assert_eq!(judge(&untracked.dir, Working).report.findings, vec![link()]);
+    // The index still records an ordinary file here. Followed, the link would pass, since a.md is
+    // a sound document.
+    let replaced = Sandbox::seeded(
+        "symlink-replaced",
+        "minimal",
+        &[("notes/link.md", "A note.\n")],
+    );
+    std::fs::remove_file(replaced.path("notes/link.md")).expect("the tracked file");
+    link_file("a.md", replaced.path("notes/link.md"));
+    assert_eq!(judge(&replaced.dir, Working).report.findings, vec![link()]);
 
     sandbox.write(
         "knowledge-architect.toml",
@@ -323,15 +333,18 @@ fn a_tracked_document_an_ignore_line_covers_is_walked_and_reported() {
 
 /// A file outside the walk that cannot be read stops the run at phase 2.
 ///
-/// The file is replaced on disk by a link to itself, which nobody can open. Root would read through
-/// a mode of 000. The index still records a regular file, so the listing reports no link and the
-/// file reaches the read.
+/// Its directory is replaced on disk by a link to itself, through which nobody can open anything.
+/// Root would read through a mode of 000. A link in place of the file would be reported as a link,
+/// and the file never read. So the directory's link is a second finding here.
 #[test]
 fn an_unreadable_file_outside_the_walk_is_a_phase_two_finding_naming_it() {
-    let sandbox = Sandbox::seeded("unreadable-outside", "minimal", &[("notes/old.txt", "x\n")]);
-    let path = sandbox.path("notes/old.txt");
-    std::fs::remove_file(&path).expect("the file");
-    link_file("old.txt", &path);
+    let sandbox = Sandbox::seeded("unreadable-outside", "minimal", &[("old/a.txt", "x\n")]);
+    // Readable, it is an ordinary file outside the walk, and the run passes.
+    let judgement = judge(&sandbox.dir, Working);
+    assert!(!judgement.failed(), "{:#?}", judgement.report.findings);
+    let (dir, path) = (sandbox.path("old"), sandbox.path("old/a.txt"));
+    std::fs::rename(&dir, sandbox.outside("old")).expect("the directory");
+    link_dir("old", &dir);
     assert!(
         std::fs::read(&path).is_err(),
         "the loop must fail every read, or this test asserts nothing"
@@ -342,20 +355,20 @@ fn an_unreadable_file_outside_the_walk_is_a_phase_two_finding_naming_it() {
     assert!(
         matches!(
             &findings[..],
-            [Finding::Model(ModelFinding::Tree(Found {
-                kind: TreeFinding::OutsideUnreadable { .. },
-                source,
-                ..
-            }))] if *source == whole("notes/old.txt")
+            [
+                Finding::Model(ModelFinding::Tree(Found {
+                    kind: TreeFinding::Symlink { .. },
+                    ..
+                })),
+                Finding::Model(ModelFinding::Tree(Found {
+                    kind: TreeFinding::OutsideUnreadable { .. },
+                    source,
+                    ..
+                }))
+            ] if *source == whole("old/a.txt")
         ),
         "{findings:#?}"
     );
-
-    // Readable again, it is an ordinary file outside the walk, and the run passes.
-    std::fs::remove_file(&path).expect("the symlink");
-    std::fs::write(&path, "x\n").expect("the file");
-    let judgement = judge(&sandbox.dir, Working);
-    assert!(!judgement.failed(), "{:#?}", judgement.report.findings);
 }
 
 /// A listed file that is not on disk and an untracked nested repository each have a finding of

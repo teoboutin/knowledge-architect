@@ -219,29 +219,31 @@ pub struct Entry {
 /// The checks read what this lists. An ignore rule cannot take a tracked file out, per
 /// `design@model@git-supplies-the-walk`.
 ///
-/// The kind of a tracked entry comes from the index, which knows a symlink even where the checkout
-/// could not create one.
+/// A tracked entry is a symlink if the index says so, also where the checkout could not create one.
+/// It is one too if a symlink stands at its path on disk, since someone can replace a tracked file
+/// by a symlink without staging it.
 ///
 /// # Errors
 ///
 /// Git fails, as outside every repository. The error carries its reason.
 pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
+    let kind_on_disk = |rel: &Path| match std::fs::symlink_metadata(root.join(rel)) {
+        Ok(meta) if meta.file_type().is_symlink() => EntryKind::Symlink,
+        _ => EntryKind::File,
+    };
     let mut out = staged_entries(root)?;
+    for entry in out.iter_mut().filter(|e| e.kind == EntryKind::File) {
+        entry.kind = kind_on_disk(&entry.rel);
+    }
     // Do not add `core.ignorecase=false` here. On a disk that folds case, Git would then list a
     // tracked `README.md` whose file is named `Readme.md` as untracked too.
     let others = git(root)
         .args(["ls-files", "-z", "--others", "--exclude-standard"])
         .paths()?;
-    for rel in &others {
-        let kind = match std::fs::symlink_metadata(root.join(rel)) {
-            Ok(meta) if meta.file_type().is_symlink() => EntryKind::Symlink,
-            _ => EntryKind::File,
-        };
-        out.push(Entry {
-            rel: rel.clone(),
-            kind,
-        });
-    }
+    out.extend(others.iter().map(|rel| Entry {
+        rel: rel.clone(),
+        kind: kind_on_disk(rel),
+    }));
     out.sort_by(|a, b| a.rel.cmp(&b.rel));
     // The index holds up to three versions of a path in conflict. Listed for each, a file would be
     // read as several that define the same things.
