@@ -3,28 +3,15 @@ kind: defect
 ---
 # A project in a directory whose name is not UTF-8 cannot use some commands
 
-`worktree_prefix` of `path@git@src/repository.rs` rejects a non-UTF-8
-prefix. A checkout can hold a project under such a directory on Linux.
-The callers cannot use that prefix even when they compare paths as bytes.
+On Linux a project can lie below the top of its repository, in a directory such as `p\xff`. `worktree_prefix` of
+`path@git@src/repository.rs` then returns an error, though a path should stay as Git's bytes, per `design@git@a-path-is-bytes`. macOS refuses to create
+such a directory.
 
-## Context
+In a trial on 25 December 2026, `check` and `commits` worked there. `history move-commits` and `squash-scattered` with `--apply`, and
+`worktree take`, `list` and `feature`, exited 2 with "invalid utf-8 sequence". By the code, the gate `clean` and the migration of registers fail too.
 
-In the Linux test
-`a_worktree_prefix_is_the_path_from_the_top`, create a directory with
-bytes 0x70 and 0xff under the Git root and pass it to the helper. It
-returns an error. On the macOS runner the create itself returned EILSEQ,
-so only that filename case runs on Linux.
+## Leads
 
-The clean gate in `path@gates@src/clean.rs` propagates a failure to
-obtain the prefix. Look at the worktree pool and the generated
-files command as well when changing the return type. Full consumer behaviour for such projects remains untested.
-
-## Why it matters
-
-Every rewrite that changes files exits 2 in such a project. `design@git@a-path-is-bytes`
-says that a path is kept as Git's bytes.
-
-## Possible resolution
-
-`worktree_prefix` returns the prefix as bytes, its callers adapted, with a test of a directory whose
-name is `\xff` below a worktree's top, on Linux, per `design@knowledge-architect@platform-skips`.
+Return the prefix as bytes and adapt the callers. Some already turn it back into bytes. The test
+`a_worktree_prefix_is_the_path_from_the_top` expects the error today and makes such a directory on Linux alone, per
+`design@knowledge-architect@platform-skips`.

@@ -3,33 +3,19 @@ kind: defect
 ---
 # Two branch names share one feature worktree directory once the first one's worktree is removed
 
-`worktree feature` writes each `/` of a branch as `+` in its worktree's directory name, and git
-accepts `+` in a branch name, so `feat/x` and `feat+x` map to one directory. While the first
-worktree exists, the exclusive create refuses the second name. Once the first worktree is removed,
-`worktree feature feat+x` makes its worktree in the same directory. Every later reader of that path
-can then take one branch's work for the other's.
+`worktree feature` writes each `/` of a branch as `+` in the name of the directory, and Git accepts `+` in a branch name. So `feat/x` and
+`feat+x` both give `features/feat+x`. While the first worktree exists, the second name is refused. After `git worktree remove`,
+`worktree feature feat+x` succeeds in the same directory.
 
-## Context
+Whoever reads that path later can take the work of one branch for that of the other. `klarch transcript list --branch feat+x` also keeps the sessions
+that worked in the worktree of `feat/x`, per `design@transcript@branch-sessions-by-git-branch-or-worktree`, and a review before a
+merge finds a branch's sessions that way.
 
-- `dir_name` in `path@worktree-pool@src/feature.rs` replaces `/` with `+`.
-- Reproduced by the adversarial review of the branch that made a session move into its feature
-  worktree by `cd`, in a copy of the mock project `core`: `klarch worktree feature feat/x` made
-  `features/feat+x`; after `git worktree remove`, `klarch worktree feature feat+x` exited 0 and
-  made the same directory. `git check-ref-format --branch feat+x` prints `feat+x` and exits 0.
-- `design@worktree-pool@feature-worktree-verb` states the location, and says nothing of two
-  branches whose names map to one directory over time.
+A reviewer constructed the case.
 
-## Why it matters
+## Leads
 
-`klarch transcript list --branch` keeps a session whose `cwd` lies in the branch's feature worktree,
-per `design@transcript@branch-sessions-by-git-branch-or-worktree`. With a shared directory, `--branch feat+x` keeps
-the sessions that worked in the worktree of `feat/x`, as
-`issue@transcript@the-branch-filter-lists-and-misses-sessions` records. The
-transcript review finds a branch's sessions by that listing.
+Both change `design@worktree-pool@feature-worktree-verb`, and nobody has chosen.
 
-## Possible resolution
-
-A design discussion on
-`design@worktree-pool@feature-worktree-verb`: a directory name that no two valid branch names
-share, such as an escape of `+` itself, or a refusal of a branch name whose directory name another
-branch already had; then built, with a test that makes `feat/x`, removes it, and asks for `feat+x`.
+- Give every branch a directory name of its own, for example by escaping `+` itself.
+- Refuse a branch whose directory name another branch already had.
