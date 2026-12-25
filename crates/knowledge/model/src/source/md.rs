@@ -1,9 +1,9 @@
-//! Reads Markdown for its sections, its code and its HTML comments.
+//! Reads Markdown for its sections, its links, its code and its HTML comments.
 //!
 //! [`parse`] takes a Markdown file. [`analyse`] also runs over each region of prose in a Rust file,
 //! so a fence means the same in a comment.
 
-use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
+use pulldown_cmark::{Event, LinkType, Options, Parser, Tag, TagEnd};
 
 use super::{Frontmatter, Parsed, Prose, Scope, ScopeKind};
 
@@ -49,15 +49,15 @@ pub fn parse(text: &str) -> Parsed {
         lines: (1..=text.lines().count().max(1) as u32).collect(),
         structural: true,
         code: Vec::new(),
+        links: Vec::new(),
         line_starts: Default::default(),
     };
     let a = analyse(&analysed, &prose);
     prose.text = text.to_string();
     let (scopes, mut fenced, inert) = (a.scopes, a.fenced, a.inert);
-    // The block that `frontmatter` found counts as a fence, so no value can define a slug or be
-    // read as a link. References in it are still read, per `design@model@frontmatter-subset`. A
-    // block that only `initial_metadata` found, such as one between `+++`, is no fence, so a link
-    // in it is checked.
+    // The block that `frontmatter` found counts as a fence, so no value can define a slug.
+    // References in it are still read, per `design@model@frontmatter-subset`. A block that only
+    // `initial_metadata` found, such as one between `+++`, is no fence, so a slug in it is reported.
     if let Some((first, last)) = block_lines {
         fenced.extend(first..=last);
         fenced.sort_unstable();
@@ -67,6 +67,7 @@ pub fn parse(text: &str) -> Parsed {
         .unterminated
         .map(|line| super::Trouble::UnclosedComment { line });
     prose.code = a.code;
+    prose.links = a.links;
     Parsed {
         prose: vec![prose],
         list_items: a.list_items,
@@ -175,7 +176,7 @@ fn scalar(line: &str) -> Option<(String, String)> {
     Some((key.to_string(), value.to_string()))
 }
 
-/// Finds the sections, the code and the HTML comments in one prose region.
+/// Finds the sections, the links, the code and the HTML comments in one prose region.
 ///
 /// `prose` gives the file line of an offset in `text`, so the two must have their line breaks at
 /// the same places. In a Rust file the lines of a region need not follow one another. The results
@@ -197,8 +198,32 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     // pulldown-cmark 0.13.4 hands text events over out of order and a code span twice. The tests
     // hold such a heading.
     let options = Options::all().difference(Options::ENABLE_WIKILINKS | metadata_options());
-    for (event, range) in Parser::new_ext(text, options).into_offset_iter() {
+    let parser = Parser::new_ext(text, options);
+    // A definition is read even where no link uses it. If two have the same label, the parser keeps
+    // only the first, the one that links follow. The events of a link that uses a definition are
+    // passed over below, or its target would be reported twice.
+    let mut links: Vec<(u32, String)> = parser
+        .reference_definitions()
+        .iter()
+        .map(|(_, d)| (prose.file_line_at(d.span.start), d.dest.to_string()))
+        .collect();
+    for (event, range) in parser.into_offset_iter() {
         match event {
+            // An empty target is the page itself, as `#` is.
+            Event::Start(
+                Tag::Link {
+                    link_type: LinkType::Inline,
+                    dest_url,
+                    ..
+                }
+                | Tag::Image {
+                    link_type: LinkType::Inline,
+                    dest_url,
+                    ..
+                },
+            ) if !dest_url.is_empty() => {
+                links.push((prose.file_line_at(range.start), dest_url.to_string()))
+            }
             Event::Start(Tag::Item) => list_items.push(prose.file_line_at(range.start)),
             Event::Start(Tag::Heading { level: l, .. }) => {
                 level = Some(l as u8);
@@ -287,11 +312,15 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     inert.sort_unstable();
     inert.dedup();
     list_items.dedup();
+    // The parser keeps the definitions in a hash map. The sort is stable, so the links of a line
+    // stay in the order they are written.
+    links.sort_by_key(|(line, _)| *line);
     Analysis {
         list_items,
         scopes,
         fenced,
         code,
+        links,
         inert,
         unterminated,
     }
@@ -308,6 +337,8 @@ pub(crate) struct Analysis {
     pub fenced: Vec<u32>,
     /// Byte ranges in the region's text that are inline code spans.
     pub code: Vec<(usize, usize)>,
+    /// What [`Prose::links`] holds.
+    pub links: Vec<(u32, String)>,
     /// File lines inside an HTML comment.
     pub inert: Vec<u32>,
     /// Where an HTML comment opens and never closes, which hides the rest of the file.

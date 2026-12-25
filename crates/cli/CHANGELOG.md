@@ -81,6 +81,11 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: `check`, `generate` and the lookups read a file in conflict once. During a merge or a rebase it
   was read two or three times until you staged it. A file you had already repaired was then reported as defining its
   entries several times, and `generate` refused to run.
+- Migration, minor: `check` finds links as CommonMark defines them, so it now reads a link whose text or target goes on to the
+  next line, the page behind a badge such as `[![build](badge.svg)](ci.md)`, and a target that holds `<`. Expect new findings
+  if one of these leads to a missing file, or is a relative link in a document that may hold none. A backslash
+  before a parenthesis is no longer taken for part of the file name. Brackets that a renderer shows as text, such as
+  `[t](a(b)` or a definition written directly below a line of text, are no longer reported.
 - New features, patch: with `refuse-branch-shas`, `commits` no longer refuses the SHA of a commit that the base
   already has. It could do so after the base and the branch had each merged the other.
 - New features, patch: `history move-commits` refuses in its plan when the new base changes a file marked

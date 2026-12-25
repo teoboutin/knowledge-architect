@@ -114,6 +114,7 @@ pub fn parse(text: &str, literals: Literals) -> Parsed {
         let text = region.text.clone();
         let a = md::analyse(&text, region);
         region.code = a.code;
+        region.links = a.links;
         fenced.extend(a.fenced);
     }
     fenced.sort_unstable();
@@ -430,6 +431,7 @@ fn runs(comments: Vec<CommentLine>) -> Vec<Prose> {
                 // A heading in a source comment defines no entry.
                 structural: false,
                 code: Vec::new(),
+                links: Vec::new(),
                 line_starts: Default::default(),
             }),
         }

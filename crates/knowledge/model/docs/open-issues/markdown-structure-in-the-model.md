@@ -7,12 +7,12 @@ The model already runs pulldown-cmark over Markdown. It retains selected
 observations from events and source offsets in `path@model@src/source/md.rs`.
 Other code reconstructs parts of Markdown from lines. Two readings can
 disagree on whether the text even has the structure we give it. See
-`design@model@headings-open-with-hash-marks`
-and `issue@model@a-link-target-s-escapes-and-a-title-s-parentheses-are-read-unlike-commonmark`.
+`design@model@headings-open-with-hash-marks` for headings and
+`design@check@links-are-navigation-rows` for links, which both come from the parser.
 
 ## Lead
 
-Trace lists, links and code spans from source through checks
+Trace lists and code spans from source through checks
 and queries. Compare retaining more events with building a shared tree
 where callers need nesting and source ranges. A parser can identify
 a list item while project rules still restrict how to spell a reliance.

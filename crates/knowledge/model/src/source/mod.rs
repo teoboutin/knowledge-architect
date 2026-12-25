@@ -56,6 +56,10 @@ pub struct Prose {
     /// and for references that lack their backticks. An extension may read a number in a span as an
     /// example.
     pub code: Vec<(usize, usize)>,
+    /// The target of each inline link, inline image and link definition, with the file line where it
+    /// starts, in the order of the lines. Of two definitions with the same label, only the first is
+    /// here. The parser has removed the angle brackets, the title and the backslash escapes.
+    pub(crate) links: Vec<(u32, String)>,
     /// Byte offset of each line of `text`, built once on first use.
     pub(crate) line_starts: std::sync::OnceLock<Vec<usize>>,
 }
@@ -77,7 +81,7 @@ impl Prose {
         self.code.iter().any(|&(a, b)| a <= offset && offset < b)
     }
 
-    /// The same answer as [`Prose::is_code`], by binary search. The scan asks once per link and
+    /// The same answer as [`Prose::is_code`], by binary search. The scan asks once per
     /// token, which was quadratic with `is_code`.
     ///
     /// Valid only while `code` is sorted by start and disjoint. `md::analyse` makes it so. `code`

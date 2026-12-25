@@ -561,28 +561,49 @@ fn a_suffix_after_no_file_extension_is_no_path() {
     assert_eq!(unanchored("see `notes/a.md#12`"), Vec::<String>::new());
 }
 
-/// CommonMark reads balanced parentheses in a bare target. The pattern follows three levels, and
-/// cuts a deeper or unbalanced target at its first `)`, so that the link check reports it. If it
-/// matched nothing there, the link would go unchecked. A title in parentheses is no part of the
-/// target.
+/// The check of a link needs the file name that a renderer follows. Where a renderer shows the
+/// brackets as text there is no link to check.
 #[test]
-fn a_bare_link_target_holds_balanced_parentheses() {
-    assert_eq!(links("[t](a(b).rs)"), vec!["a(b).rs".to_string()]);
-    assert_eq!(links("[t](a(b(c)).rs)"), vec!["a(b(c)).rs".to_string()]);
+fn a_bare_link_target_is_read_as_commonmark_does() {
+    for (text, target) in [
+        ("[t](a(b(c(d(e)))).rs)", Some("a(b(c(d(e)))).rs")),
+        ("[t](a(b).rs (A title))", Some("a(b).rs")),
+        ("[t](a().md)", Some("a().md")),
+        (r"[t](a\).md)", Some("a).md")),
+        (r"[t](a\(b.md)", Some("a(b.md")),
+        ("[t](a<b.md)", Some("a<b.md")),
+        ("[t](a(b).md (x(y)))", None),
+        ("[t](a(b)", None),
+        ("[t](a(b c).md)", None),
+        ("[t]()", None),
+    ] {
+        let expected: Vec<String> = target.into_iter().map(String::from).collect();
+        assert_eq!(links(text), expected, "{text}");
+    }
+}
+
+/// A line of prose may break anywhere, so a link that spans two lines is common. Its finding names
+/// the line it starts on.
+#[test]
+fn a_link_across_lines_is_recorded_where_it_starts() {
+    let text = "see\n[a long\ntext](a.md) and [b](\nb.md)\n\n> [m]:\n> c.md\n";
+    let located: Vec<_> = scan(&crate::source::md::parse(text))
+        .into_iter()
+        .filter_map(|l| match l.what {
+            Observation::Link(t) => Some((l.line, t)),
+            _ => None,
+        })
+        .collect();
+    let expected = [(2, "a.md"), (3, "b.md"), (6, "c.md")];
+    assert_eq!(located, expected.map(|(n, t)| (n, t.to_string())));
+}
+
+#[test]
+fn a_badge_records_its_page_and_its_image() {
     assert_eq!(
-        links("[t](a(b(c(d))).rs)"),
-        vec!["a(b(c(d))).rs".to_string()]
+        links("[![b](badge.svg)](page.md)"),
+        ["page.md", "badge.svg"]
     );
-    assert_eq!(
-        links("[t](a(b(c(d(e)))).rs)"),
-        vec!["a(b(c(d(e".to_string()]
-    );
-    assert_eq!(links("[t](a(b).rs (A title))"), vec!["a(b).rs".to_string()]);
-    assert_eq!(links("[t](a.md (A title))"), vec!["a.md".to_string()]);
-    assert_eq!(links("[t](a(b)"), vec!["a(b".to_string()]);
-    assert_eq!(links("[t](a().md)"), vec!["a().md".to_string()]);
-    assert_eq!(links("[t](a(()).md)"), vec!["a(()).md".to_string()]);
-    assert_eq!(links("[t](a(b c).md)"), Vec::<String>::new());
 }
 
 #[test]
@@ -611,7 +632,6 @@ fn a_span_left_open_before_a_blank_line_does_not_shift_the_next_paragraph() {
 
 #[test]
 fn a_definition_shaped_line_inside_a_code_span_is_no_link() {
-    // The span opens on the line before, where the pattern for a definition does not look.
     assert_eq!(links("see `a\n[m]: notes/a.md` b\n"), Vec::<String>::new());
 }
 

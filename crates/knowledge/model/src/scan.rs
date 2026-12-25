@@ -74,7 +74,8 @@ pub enum Observation {
     /// A part of a file name, a path, a longer word, a URL or an HTML comment on the line is not
     /// recorded.
     PlainWord(String),
-    /// The target of a Markdown link or of a link definition, as written. The caller resolves it.
+    /// The target of an inline Markdown link or image, or of a link definition, as CommonMark reads
+    /// it. The caller resolves it.
     Link(String),
 }
 
@@ -165,26 +166,6 @@ static BLOCK_START: LazyLock<Regex> =
 static BACKTICKED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"`[^`]*`").unwrap());
 /// [`AT_SPAN`] over the whole of a joined text.
 static AT_WHOLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[^\s`<>@]*@[^\s`<>]*$").unwrap());
-/// An inline link, `[text](target)` or `[text](<target>)`, with or without a title. The target is
-/// in whichever of the three groups matched. Differences from CommonMark are recorded in
-/// `issue@model@a-link-target-s-escapes-and-a-title-s-parentheses-are-read-unlike-commonmark`.
-static MD_LINK: LazyLock<Regex> = LazyLock::new(|| {
-    // The `regex` crate has no recursion, so the pattern nests three levels of parentheses, the
-    // least that CommonMark asks for, per `grounding@model@bare-links`. The last branch reads a
-    // target nested deeper, or with an unbalanced `(`, up to its first `)`. The link check then
-    // reports it. Without that branch the link would be skipped in silence. In angle brackets such
-    // a target is read whole.
-    Regex::new(concat!(
-        r#"\[[^\]]*\]\((?:<([^>]*)>|((?:[^()\s<]|\((?:[^()\s<]|\((?:[^()\s<]|\([^()\s<]*\))*\))*\))+)|([^)\s<]+))"#,
-        r#"(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)"#
-    ))
-    .unwrap()
-});
-/// A link definition, `[label]: target`, through which `[text][label]` resolves. A label opening
-/// with `^` is a footnote, whose definition holds text.
-static LINK_DEF: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^ {0,3}\[[^\]^][^\]]*\]:\s*(?:<([^>]*)>|(\S+))").unwrap());
-
 /// Whether a captured path and its suffix make a pointer: two segments or more, and a suffix only
 /// after a file with an extension.
 ///
@@ -500,8 +481,6 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 paragraph.end(&mut tokens);
             }
             let mut push = |what| out.push(Located { line: n, what });
-            // A link in a code span shows the form of a link and points at nothing.
-            let data = |m: regex::Match| region.in_code_span(at + m.start());
 
             if let Some(c) = &heading {
                 push(Observation::Heading {
@@ -509,10 +488,9 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                     text: c[2].to_string(),
                 });
             }
-            // A fence holds illustrations, so a slug or a link in it counts for nothing. The
-            // references in it are read, per `design@model@grammars-not-prefixes`.
-            let illustration = fenced.contains(&n);
-            if !illustration {
+            // A fence holds illustrations, so a slug in it counts for nothing. The references in it
+            // are read, per `design@model@grammars-not-prefixes`.
+            if !fenced.contains(&n) {
                 // A slug in a Rust comment is recorded too, so that the entity table can report it.
                 let trimmed = line.trim_start();
                 // Markdown reads an indented line of four spaces, or one that opens with a tab, as
@@ -581,19 +559,6 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                     None => None,
                 };
             }
-            for c in MD_LINK.captures_iter(line) {
-                if illustration || data(c.get(0).unwrap()) {
-                    continue;
-                }
-                let target = c.get(1).or_else(|| c.get(2)).or_else(|| c.get(3)).unwrap();
-                push(Observation::Link(target.as_str().to_string()));
-            }
-            if let Some(c) = LINK_DEF.captures(line) {
-                if !illustration && !data(c.get(0).unwrap()) {
-                    let target = c.get(1).or_else(|| c.get(2)).unwrap();
-                    push(Observation::Link(target.as_str().to_string()));
-                }
-            }
             for c in AT_SPAN.captures_iter(line) {
                 push(Observation::Span(c[1].to_string()));
             }
@@ -606,6 +571,10 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
             }
         }
         paragraph.end(&mut tokens);
+        out.extend(region.links.iter().map(|(line, target)| Located {
+            line: *line,
+            what: Observation::Link(target.clone()),
+        }));
     }
     out.extend(wrapped);
     out.extend(tokens);
