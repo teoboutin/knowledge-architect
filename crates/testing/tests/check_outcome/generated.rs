@@ -821,6 +821,23 @@ fn index_staged_refuses_with_the_index_unchanged() {
     assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 }
 
+/// Git would accept an ignored file into the index, and `check --staged` would then stop because the
+/// file is both tracked and ignored. On the working tree, a project may keep the file out of Git.
+#[test]
+fn index_staged_refuses_a_changelog_that_git_ignores() {
+    let sandbox = changelog_project("index-staged-ignored");
+    sandbox.write(".gitignore", &format!("/{ASSEMBLED}\n"));
+    sandbox.git(&["rm", "-q", "--cached", ASSEMBLED]);
+    sandbox.git(&["add", ".gitignore"]);
+    runner::index(&sandbox.dir, IndexMode::Working).expect("no refusal on the working tree");
+    let refused = runner::index(&sandbox.dir, IndexMode::Staged).expect_err("a refusal");
+    assert!(
+        refused.starts_with("ALL-CHANGES.md: Git ignores this generated file"),
+        "{refused}"
+    );
+    assert!(refused.contains("Nothing was written."), "{refused}");
+}
+
 /// Staged and unstaged edits are no reason to refuse while both trees need the same generated
 /// files.
 #[test]
