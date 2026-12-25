@@ -391,6 +391,34 @@ fn note_cuts(e: &mut Entry, name: &str, session: Option<&str>) {
     }
 }
 
+/// Note which messages of the owner they accepted from a suggestion, and which they replaced.
+///
+/// An edited message and its replacement have the same parent. Do not look for messages off the
+/// chain of parents that leads to the last line instead. Most of those were never replaced, per
+/// `design@transcript@transcript-labels-in-code`.
+fn note_owner(entries: &mut [Entry], file: &File) {
+    let field = |e: &Entry, key| file.json(e.line - 1).and_then(|v| str_field(v, key));
+    let mut last: HashMap<&str, usize> = HashMap::new();
+    for e in entries.iter().filter(|e| e.label == Label::Owner) {
+        if let Some(parent) = field(e, "parentUuid") {
+            last.insert(parent, e.line);
+        }
+    }
+    for e in entries.iter_mut().filter(|e| e.label == Label::Owner) {
+        let mut notes = Vec::new();
+        if field(e, "promptSource") == Some("suggestion_accepted") {
+            notes.push("accepted suggestion".to_string());
+        }
+        let latest = field(e, "parentUuid").and_then(|p| last.get(p));
+        if let Some(line) = latest.filter(|line| **line > e.line) {
+            notes.push(format!("replaced by L{line}"));
+        }
+        if !notes.is_empty() {
+            e.owner_note = Some(notes.join(", "));
+        }
+    }
+}
+
 /// The text of a line that a command's tag can open.
 fn line_text(value: &Value) -> String {
     match str_field(value, "type") {
@@ -493,6 +521,7 @@ fn fork_context(agent: &File, parent: &File) -> Option<Entry> {
         event_id: None,
         cuts: Vec::new(),
         label: Label::Injected("fork-context".to_string()),
+        owner_note: None,
         timestamp,
         text: format!("a fork: it inherits its parent's context up to {up_to}{length}"),
         tool_use_id: None,
@@ -575,6 +604,7 @@ impl Labelling<'_> {
                 event_id: str_field(value, "uuid").map(str::to_owned),
                 cuts: Vec::new(),
                 label,
+                owner_note: None,
                 timestamp: timestamp.clone(),
                 text,
                 tool_use_id,
@@ -745,6 +775,7 @@ impl Labelling<'_> {
                 note_cuts(e, self.name, session);
             }
         }
+        note_owner(&mut entries, self.file);
         entries
     }
 

@@ -302,3 +302,68 @@ fn an_agent_opens_by_the_name_search_prints() {
     let (stdout, stderr, code) = transcript("labels", "agent-both", &both);
     assert_eq!((code, stdout.as_str()), (2, ""), "{stderr}");
 }
+
+/// Someone who quotes a ruling has to see that the owner accepted a suggestion or replaced the
+/// message. The label stays `owner`, so that `--role owner` still finds these lines. The compaction
+/// has no parent, so no line after it leads back to the first messages. That alone replaces none of
+/// them, and neither does another agent's message with the same parent.
+#[test]
+fn an_accepted_suggestion_and_a_replaced_message_are_marked() {
+    let id = "ababab12-0000-0000-0000-000000000071";
+    let line = |uuid: &str, parent: &str, rest: &str| {
+        format!(
+            r#"{{"type":"user","uuid":"{uuid}","parentUuid":"{parent}","sessionId":"{id}","timestamp":"2026-03-01T10:00:00.000Z","cwd":"{{{{root}}}}","version":"2.1.346",{rest}}}"#
+        ) + "\n"
+    };
+    let from = |kind: &str, text: &str| {
+        format!(r#""origin":{{"kind":"{kind}"}},"message":{{"role":"user","content":"{text}"}}"#)
+    };
+    let suggested = format!(
+        r#""promptSource":"suggestion_accepted",{}"#,
+        from("human", "said fifth")
+    );
+    let session = [
+        transcript_line("m1", id, "said first"),
+        line("m2", "m1", &from("human", "said second")),
+        line("m3", "m1", &from("human", "said third")),
+        line("m4", "m3", &from("human", "said fourth")),
+        line("m5", "m3", &from("peer", "said by a peer")),
+        line("m6", "m4", &suggested),
+        line("c1", "m6", r#""subtype":"compact_boundary""#)
+            .replace(r#""type":"user""#, r#""type":"system""#)
+            .replace(r#""parentUuid":"m6""#, r#""parentUuid":null"#),
+        line("m7", "c1", &from("human", "said last")),
+    ]
+    .concat();
+    let path = format!("projects/-p/{id}.jsonl");
+    let (sandbox, config) = transcript_config("owner-notes", &[(&path, &session)]);
+    let run = |args: &[&str]| {
+        let mut all = vec!["transcript"];
+        all.extend_from_slice(args);
+        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)]).0
+    };
+    let search = ["search", "said", "--role", "owner"];
+    let stdout = run(&search);
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(
+        rows,
+        [
+            "ababab12 L1 owner  said first",
+            "ababab12 L2 owner (replaced by L3)  said second",
+            "ababab12 L3 owner  said third",
+            "ababab12 L4 owner  said fourth",
+            "ababab12 L6 owner (accepted suggestion)  said fifth",
+            "ababab12 L8 owner  said last",
+        ]
+    );
+    let shown = run(&["show", "ababab12"]);
+    assert!(
+        shown.contains("[L2 owner (replaced by L3) 2026-03-01 10:00]\nsaid second"),
+        "{shown}"
+    );
+    let json = run(&["search", "said fifth", "--json"]);
+    let row = json.lines().last().expect("a row");
+    let row: serde_json::Value = serde_json::from_str(row).expect("JSON");
+    assert_eq!(row["label"], "owner");
+    assert_eq!(row["owner_note"], "accepted suggestion");
+}

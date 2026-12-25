@@ -131,10 +131,24 @@ pub(crate) struct Entry {
     pub(crate) event_id: Option<String>,
     pub(crate) cuts: Vec<crate::inventory::Cut>,
     pub(crate) label: Label,
+    /// Why an `owner` line may not hold the owner's own or final words. It stands beside the label,
+    /// since a label of its own would hide the line from `--role owner`.
+    pub(crate) owner_note: Option<String>,
     pub(crate) timestamp: String,
     pub(crate) text: String,
     /// For a tool call, its id; for a tool result, the id of the call it answers.
     pub(crate) tool_use_id: Option<String>,
+}
+
+impl Entry {
+    /// The label with its note, for a reader who may quote the line.
+    pub(crate) fn label_and_note(&self) -> String {
+        let label = self.label.display();
+        match &self.owner_note {
+            Some(note) => format!("{label} ({note})"),
+            None => label,
+        }
+    }
 }
 
 /// Keep the entries that `keep` accepts. The cuts of all of them move to `cuts`, since they are

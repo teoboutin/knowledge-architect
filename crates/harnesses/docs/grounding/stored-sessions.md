@@ -78,8 +78,12 @@ It can be a message, a tool's result, a text of the harness or a message from an
 ### A message of a person need not be in their words
 
 - **32 messages were suggestions that the user accepted**, marked `suggestion_accepted`.
-- **9 lines of 2.1.354 carry `textNotTyped` and `mayNotBeTyped`.** We could not find out what these mean.
-- **An edited message stays beside its replacement.** Seven did. Only the replacement is on the chain of `parentUuid` that leads to the later lines.
+- **32 messages of 2.1.354 carry `textNotTyped` and `mayNotBeTyped`**, counted on 25 December. We could not find out what these mean. All are in one session under
+  remote control, with `sdk` as the `promptSource`. Many other messages with these two properties lack the fields.
+- **An edited message stays beside its replacement.** Seven did. Both have the same `parentUuid`, and the later lines follow the replacement. No other two messages of a person shared a parent.
+
+The chain of `parentUuid` that leads to the end of a file does not tell which messages were replaced. On 25 December, 140 of 1,222 messages of a person were off it. We followed
+`logicalParentUuid` where a line had no parent, and the chain still broke at compactions and between the sessions copied into the file of a fork.
 
 ### The harness writes in the agent's place
 
