@@ -96,9 +96,7 @@ fn found<'a>(selection: &'a Selection<'a>) -> Vec<(&'a str, &'a str, Vec<&'a str
 fn matches_keep_authored_order_and_the_headings_around_them() {
     let entities = sound(LEAF);
     let read = |components: &[&'static str], tag| {
-        select(&entities, &registers(components.to_vec()), tag)
-            .unwrap()
-            .unwrap()
+        select(&entities, &registers(components.to_vec()), tag).unwrap()
     };
     let gaps = read(&["solver", "io"], DesignTag::ImplementationGap);
     assert_eq!(gaps.examined, 6);
@@ -144,7 +142,6 @@ fn an_area_includes_nested_areas_and_leaves_out_similar_names() {
             },
             DesignTag::ImplementationGap,
         )
-        .unwrap()
     };
     let ids = |path| -> Vec<String> {
         read(path)
@@ -162,16 +159,6 @@ fn an_area_includes_nested_areas_and_leaves_out_similar_names() {
 }
 
 #[test]
-fn a_register_needing_repair_withholds_the_inventory_of_a_wider_scope() {
-    let broken = LEAF.replace("`tag:warning`", "`tag:warning` `tag:implementation-gap`");
-    let entities = sound(&broken);
-    let read = |components| select(&entities, &registers(components), DesignTag::Warning);
-    let error = read(vec!["io", "solver"]).err().unwrap();
-    assert!(error.contains("docs/design/time/clock.md:9"), "{error}");
-    assert_eq!(read(vec!["io"]).unwrap().unwrap().subjects.len(), 1);
-}
-
-#[test]
 fn the_outline_identifies_component_subject_and_position() {
     let entities = sound(LEAF);
     let scope = Scope {
@@ -179,7 +166,7 @@ fn the_outline_identifies_component_subject_and_position() {
         ..registers(vec!["solver"])
     };
     let tag = DesignTag::ImplementationGap;
-    let selection = select(&entities, &scope, tag).unwrap().unwrap();
+    let selection = select(&entities, &scope, tag).unwrap();
     assert_eq!(
         render(&selection, "design", "REF", tag),
         "REF  headings marked `tag:implementation-gap`: 2, in 1 of 2 subjects

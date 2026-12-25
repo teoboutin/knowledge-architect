@@ -34,8 +34,8 @@ scope, since they reach no user of the crate.
 A project can add its own checks as an **extension**. The extension may
 read a table of its own in the manifest and generate documents. A command
 that starts from the plain manifest reads those documents as if someone had
-written them. `klarch id` would refuse the project altogether because
-nobody has claimed the table.
+written them. If the extension has a table, the lookups refuse the project
+altogether, because nobody has claimed it.
 
 ### The caller prepares the manifest
 
@@ -63,7 +63,9 @@ gain would be protection for our own callers.
 
 That protection has become more valuable. There was one caller to get
 right when we made the choice, and there are now three. Forgetting the step
-is also easy to miss, because most commands then answer normally. Weigh this
+shows at once in a project with an extension's table, since every lookup
+refuses. It is easy to miss where an extension only generates documents,
+because the lookups then answer normally. Weigh this
 again once the effect on `Manifest` is known. The measurements and the
 proposal are in
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.

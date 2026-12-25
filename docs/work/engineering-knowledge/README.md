@@ -49,8 +49,9 @@ took up the first item. The rest awaits discussion.
 7. **Retrospective**, then the closing pass before this plan retires.
 
 The generic path lookup and an obsolete step in the release instructions
-can be repaired without discussion. The single validity check before
-exploration is agreed and waits for someone to build it. See
+can be repaired without discussion. Of the single validity check before
+exploration, the part for unreadable and ambiguous records is built since
+25 December 2026. Citations and paths that lead nowhere remain. See
 `issue@knowledge@validate-record-for-exploration`.
 
 Four subjects had no issue of their own and have one since 24 December 2026.
@@ -86,9 +87,9 @@ work as pending.
   and the [independent readings](migration-report.md#what-the-independent-readings-changed)
   describe corrections and limits. Connections into root guidance,
   issues, source comments and generated collections were examined too.
-- **Current limitations.** A single Model verdict before exploration
-  is agreed and unimplemented. Current readers can still omit information
-  on broken records. See `issue@knowledge@validate-record-for-exploration`.
+- **Current limitations.** The Model verdict before exploration passes over
+  citations and paths that lead nowhere, so a lookup can still omit a caller
+  that cites an old name. See `issue@knowledge@validate-record-for-exploration`.
   Custom register improvements remain due before release. The archive
   below preserves the discussion of both.
 - **Checks.** The independent gap review did not finish its extra

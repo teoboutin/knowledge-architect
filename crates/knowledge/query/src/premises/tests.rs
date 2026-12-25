@@ -56,7 +56,7 @@ skip-files = []
 
 /// What the subject `id` of the component `io` brings.
 fn uses(entities: &Entities, id: &str) -> Vec<PremiseUse> {
-    let rows = crate::subjects::rows(entities, "io", "design").unwrap();
+    let rows = crate::subjects::rows(entities, "io", "design");
     let row = rows.iter().find(|r| r.id == id).unwrap();
     of_subject(entities, "io", "design", row)
 }
@@ -158,27 +158,22 @@ Implementation gaps in direct premises
     );
 }
 
-/// Left out, such a premise would read as one without known gaps. The second tag on one heading
-/// breaks the whole register.
+/// Left out, such a premise would read as one without known gaps.
 #[test]
-fn an_unreadable_premise_is_visible_as_such() {
+fn a_missing_premise_is_visible_as_such() {
     let user = "# A
 ## One `subject:first-one`
 ### Why
 - `relies-on` `principle@keep-original`
 - `relies-on` `design@solver@finished-one`
 - `relies-on` `design@io@missing-one`";
-    let limits = |premise| -> Vec<Limits> {
-        uses(&entities(user, premise), "first-one")
-            .into_iter()
-            .map(|u| u.limits)
-            .collect()
-    };
-    let sound = limits(PREMISE);
+    let entities = entities(user, PREMISE);
+    let limits: Vec<Limits> = uses(&entities, "first-one")
+        .into_iter()
+        .map(|u| u.limits)
+        .collect();
     assert!(matches!(
-        sound[..],
+        limits[..],
         [Limits::Gaps { .. }, Limits::Unavailable]
     ));
-    let broken = PREMISE.replace("### A risk", "### A risk `tag:implementation-gap`");
-    assert_eq!(limits(&broken), [const { Limits::Unavailable }; 3]);
 }

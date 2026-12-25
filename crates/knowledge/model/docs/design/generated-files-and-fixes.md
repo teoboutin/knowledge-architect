@@ -72,6 +72,6 @@ is the checker's question, and the two should agree on what they found.
 A list that includes broken entries helps someone repair them. It is a poor
 basis for exploring the project, since a reader cannot tell what else
 the damage hides. `principle@validate-before-exploration` asks for a sound
-record before that use, and `design@query@inventory-before-validation` says
-where `show` still differs. The model should keep supplying the complete
-observations to diagnostics when that changes.
+record before that use, so `show` lists no register while an identifier in the
+project is missing or claimed twice. The model still has to supply the
+complete observations, because diagnostics need the broken entries.

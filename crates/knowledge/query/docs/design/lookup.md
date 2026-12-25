@@ -11,9 +11,7 @@ the passages citing it, and left them to look through the directory.
 ### List each entry where it was written
 
 Give the title, the citation and the source location of every entry,
-with any metadata its register declares. The location matters when two
-entries claim one identifier. A list built from resolved identifiers would
-print a single row and hide the conflict. Say that a title or a value is
+with any metadata its register declares. Say that a title or a value is
 missing, because a blank could pass for the author's choice. The model
 supplies these observations, as described in
 `design@model@index-rows-from-walked-entries`.
@@ -66,25 +64,22 @@ The list of our 200 issues was 69 kB, more than half of it spaces that lined the
 Each row also gave the date of the last change until 0.13. The record names no use for it, and the owner proposed to remove it: "it serves nothing", and
 it takes room in the context of whoever reads the list. `git log` gives the date of one issue.
 
-### Damaged registers get different answers `tag:implementation-gap`
+### Leave the repair of a register to the checker
 
-These listings were also meant to help someone repair a register. We have
-since agreed to leave repair to the checker and to require a sound record
-before any exploration, under `principle@validate-before-exploration`.
-Today the answer depends on where the damage is.
+- `relies-on` `principle@validate-before-exploration`
 
-| What you open | What happens today |
-| --- | --- |
-| A design, grounding or custom subject register whose own map or identifiers are broken | The command refuses and names the repairs |
-| The same register across all components | The damaged one is marked incomplete and the others are counted. The command exits 0 |
-| A register of files, such as issues | It answers. An unreadable file appears with its title marked missing |
-| A heading register | A missing slug can appear in the inventory. An unreadable file can hide its headings and a lookup can say a goal does not exist. |
-| `klarch issues` by kind or title | An unreadable issue can disappear because its kind or title words are missing. |
-| Any register while the damage is elsewhere | Nothing is said about it |
+These listings were once meant to help someone repair a register, and
+each kind of register answered differently over damage. A broken
+component was marked in one, and an unreadable issue vanished from a
+search in another. Now no listing answers until the first three phases
+of the check pass, and the checker names every place to repair.
 
-Run `klarch check` before concluding that something is absent. The model
-should keep its observations for diagnostics when this changes. See
-`issue@knowledge@validate-record-for-exploration`.
+The refusal gives the first finding with its repair. A frequent cause
+is harmless, a file deleted or moved and not yet staged. A deleted file
+cites nothing, so lookups could ignore it, but they would then accept a
+tree that `check` stops at, to save one `git add`.
+
+A missing title or value is still marked, because those phases accept it.
 
 ## When may a lookup leave part of an entry out? `subject:show-prints-whole-unless-asked-without-supplement`
 
@@ -169,31 +164,28 @@ forgot to make it would have reported no dependants at all.
 The rest of `show` still prints as it works. See
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 
-### Lookups still answer over a broken record `tag:implementation-gap`
+### Refuse when a source could not be read
 
-We used to accept this because whatever a lookup prints does exist. That
+- `relies-on` `principle@validate-before-exploration`
+
+We used to answer because whatever a lookup prints does exist. That
 is true of each location and says nothing about the list. With one of two
-citing files unreadable, `show` lists the other and exits normally. With
-the only one unreadable it reports that nothing refers to the entry.
+citing files unreadable, `show` listed the other and exited normally. With
+the only one unreadable it reported that nothing referred to the entry.
 
-Other damage has other effects.
+Every command that answers from the record now calls the function of the
+model that runs the first three phases of the check. If they find
+something, wherever it is, the command prints no answer, exits with 2
+and sends the reader to the checker. A damaged file in an unrelated
+component stops it too, since that file could hold the missing citation.
 
-- If another register of subjects cannot be organised,
-  or two components declare the same principle, the
-  lookup of a subject says that declared uses cannot be distinguished and lists every
-  citation it found.
-- The lookup of a principle or an assumption fails in that case, because
-  its identity has to be established across the project. It still lists
-  the citations for someone investigating by hand.
-- If two issues of one component share an identifier, `show` opens the
-  first and does not mention the second.
-- A missing premise, one in a broken register or an ambiguous declaration
-  can appear as unavailable even when the lookup succeeds.
+#### A citation that names nothing does not stop a lookup `tag:implementation-gap`
 
-`principle@validate-before-exploration` asks a lookup to refuse in all
-these cases and send the reader to the checker, which names every one of
-them. Until it does, run `klarch check` first. The change is tracked in
-`issue@knowledge@validate-record-for-exploration`.
+The first three phases do not resolve citations. After a subject is
+renamed, a passage that still cites the old name is missing from the
+references of the new one, and the lookup does not say so. A premise
+that nothing defines is listed as unavailable. Run `klarch check` to
+find both. See `issue@knowledge@validate-record-for-exploration`.
 
 ## What does a path of every component show? `subject:show-a-path-of-every-component`
 
@@ -245,13 +237,12 @@ the first three phases of the check to succeed and exits with 2 otherwise.
 It looks in the same table of entries as the checker, so a name reported
 free is not one the checker already knows.
 
-### A name can still appear free in a broken record `tag:implementation-gap`
+#### A name that is cited before it is defined appears free `tag:implementation-gap`
 
-A contributor can choose a name on the strength of this answer.
-Apply `principle@validate-before-exploration` even when the caller
-is repairing the record. Today a missing reliance target or a broken
-ordinary citation can pass the first three phases. Under the common
-verdict a contributor writing a forward citation would have to complete
+Someone may have cited a subject that nobody has written yet, or kept
+citing one that was renamed. `id` calls that name free, because the first
+three phases do not resolve citations. Once they are part of the verdict,
+a contributor writing a forward citation will have to complete
 the definition or remove the citation before checking names again.
 See `issue@knowledge@validate-record-for-exploration`.
 
@@ -283,22 +274,14 @@ that a reader can move from one to the other.
 
 A component without open issues may have no issue directory, because Git
 keeps no empty ones. Reporting nothing would suggest that issues have no
-place there. The command prints the declared destination. When a home that
-must already exist is absent, such as a component's design, it prints
-`missing` and exits with 1.
+place there. The command prints the declared destination.
+
+When a home that must already exist is absent, such as a component's
+design, the command refuses like every lookup. The checker names
+the path where it expects the home.
 
 A plan has no line for its named items. They are spread over the plan's
 documents and have no home of their own to point to.
-
-### A listing can still include a broken home `tag:implementation-gap`
-
-The command asks whether the home is there. A design directory without the
-README that maps it counts as present, and the checker reports the README.
-Today use `check` to judge the result. The listing tells a contributor
-which names and destinations to use, so it too should require
-`principle@validate-before-exploration`. Preserve the missing home's
-expected path in checker diagnostics. See
-`issue@knowledge@validate-record-for-exploration`.
 
 The printed form may change between versions, as
 `design@knowledge-architect@printed-output-internal-unless-named` explains.

@@ -5,10 +5,11 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::model::declared::{Register, Shape};
+use crate::model::foundation::TreeInputs;
 use crate::model::slashed;
 use crate::model::table::{
-    spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, Foundations, Kind,
-    RegisterInventory, EVERY_ANCHOR,
+    spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, Kind, RegisterInventory,
+    EVERY_ANCHOR,
 };
 use crate::output::outln;
 use crate::partition::{collection, Item};
@@ -39,8 +40,7 @@ pub enum ShowView {
 /// have it. In place of a reference, `principles` or `assumptions` gives all of them without the
 /// citations.
 ///
-/// Run `check` first. Over a broken record an answer can be incomplete and not say so. See
-/// `design@query@reverse-lookup`.
+/// A citation in the record that names nothing does not stop this. Run `check` to find those.
 ///
 /// [`ShowView::WithoutSupplement`] stops an issue at its `## Supplement`. One line then gives the
 /// number of words left out, the references they hold and the command that prints everything. An
@@ -58,11 +58,9 @@ pub enum ShowView {
 ///
 /// `klarch` prints the message and exits 2.
 ///
-/// - The project cannot be read.
+/// - The project cannot be read, or one of the first three phases of the check found something,
+///   wherever it is.
 /// - `reference` is malformed or is no reference.
-/// - The entry's subject register, or one asked for by itself, needs repair. A selection by tag needs
-///   every register it covers to be sound. A principle or an assumption needs this of every subject
-///   register, and no two declarations with one name.
 /// - The headings of what was named cannot carry the tag.
 ///
 /// # Panics
@@ -76,7 +74,9 @@ pub fn show(
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let anchors = Anchors::of(manifest, model.listing());
+    let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (anchors, entities) = (checked.anchors(), checked.entities());
+    let index = crate::reverse::ReverseIndex::build(&model, anchors, entities)?;
     let reference = reference.trim_matches('`');
     if let Some(collection) = DeclarationKind::ALL
         .into_iter()
@@ -85,18 +85,17 @@ pub fn show(
         if let ShowView::Tagged { tag, .. } = view {
             return Err(unsupported_selection(reference, tag));
         }
-        let entities = Entities::build(&model, &anchors);
-        let readings = Foundations::read(&anchors, &entities)?;
         outln!(
             "{}",
-            readings
+            index
+                .foundations()
                 .render(collection, None)
                 .expect("a collection always has a reading")
                 .trim_end()
         );
         return Ok(ExitCode::SUCCESS);
     }
-    let (kind, anchor, id) = match crate::model::table::candidate(reference, &anchors) {
+    let (kind, anchor, id) = match crate::model::table::candidate(reference, anchors) {
         Candidate::Reference { kind, anchor, id } => (kind, anchor, id),
         // The owner stands where the anchor does, as in the keys of `Entities`.
         Candidate::Harness { kind, owner, id } => (kind, owner, id),
@@ -118,11 +117,10 @@ pub fn show(
         }
     };
 
-    let entities = Entities::build(&model, &anchors);
     if let ShowView::Tagged { tag, bodies } = view {
         return show_tagged(
-            &anchors,
-            &entities,
+            anchors,
+            entities,
             (&kind, anchor, id),
             reference,
             tag,
@@ -130,20 +128,12 @@ pub fn show(
         );
     }
     let key = (kind.clone(), anchor.to_owned(), id.to_owned());
-    let index = crate::reverse::ReverseIndex::build(&model, &anchors, &entities);
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
-        let readings = index.foundations().map_err(|_| {
-            let incoming = index.lookup(&key);
-            format!(
-                "Cannot read {reference}. {}",
-                crate::reverse::render(&incoming)
-            )
-        })?;
-        if let Some(mut reading) = readings.passage(declaration, id) {
+        if let Some(mut reading) = index.foundations().passage(declaration, id) {
             if let Some(site) = entities.sites(&kind, anchor, id).first() {
                 let owner = anchors.owning(&site.file);
-                let uses = crate::premises::of_declaration(&entities, &owner.name, kind.name(), id);
+                let uses = crate::premises::of_declaration(entities, &owner.name, kind.name(), id);
                 crate::premises::append(&mut reading, uses.iter());
             }
             outln!("{}", reading.trim_end());
@@ -173,14 +163,13 @@ pub fn show(
     } else if kind.takes_a_path() {
         // A directory and a file outside the walk exist too. They resolve, with no text to print.
         if anchor == EVERY_ANCHOR {
-            return show_every_copy(
-                manifest,
-                &model,
-                &anchors,
+            return Ok(show_every_copy(
+                &gathered.inputs(),
+                anchors,
                 (&kind, id),
                 reference,
                 &index.lookup(&key),
-            );
+            ));
         }
         let Some(a) = anchors.by_name(anchor) else {
             outln!(
@@ -190,19 +179,13 @@ pub fn show(
             return Ok(ExitCode::FAILURE);
         };
         let rel = a.path.join(id.trim_end_matches('/'));
-        let present = || -> Result<bool, String> {
-            Ok(model.documents().iter().any(|d| d.rel == rel)
-                || crate::model::listing::survey(manifest, &model)
-                    .map_err(|e| e.to_string())?
-                    .present
-                    .contains(&rel))
-        };
+        let present = gathered.inputs().present.contains(&rel);
         if kind.is_planned() {
             // A planned path resolves while it is absent. The passages that cite it are worth
             // listing, since they have to change once the file exists. The listing holds no ignored
             // file, so an ignored target also counts as absent. See
             // `design@model@planned-path-form`.
-            if let Err(cause) = crate::model::resolve::planned_target(anchor, id, &anchors) {
+            if let Err(cause) = crate::model::resolve::planned_target(anchor, id, anchors) {
                 let (what, action) = cause.texts(reference);
                 outln!("{reference} resolves to nothing: {what}");
                 outln!("  → {action}");
@@ -210,7 +193,7 @@ pub fn show(
             }
             outln!("{reference}  {}", slashed(&rel));
             outln!();
-            if present()? {
+            if present {
                 outln!("(the target now exists; each citation converts to the path form)");
             } else {
                 outln!("(planned; the tree's listing does not hold the target)");
@@ -221,19 +204,15 @@ pub fn show(
             outln!();
             outln!("{}", doc.text.trim_end());
             found = true;
-        } else {
-            let survey =
-                crate::model::listing::survey(manifest, &model).map_err(|e| e.to_string())?;
-            if survey.present.contains(&rel) {
-                outln!("{reference}  {}", slashed(&rel));
-                outln!();
-                outln!("(outside the walk; nothing to print)");
-                found = true;
-            }
+        } else if present {
+            outln!("{reference}  {}", slashed(&rel));
+            outln!();
+            outln!("(outside the walk; nothing to print)");
+            found = true;
         }
     } else if kind.is_register() {
         // Refuse what `check` refuses, with the same explanation.
-        if let Err(cause) = crate::model::resolve::register(anchor, id, &anchors) {
+        if let Err(cause) = crate::model::resolve::register(anchor, id, anchors) {
             let (what, action) = cause.texts(reference);
             outln!("{reference} resolves to nothing: {what}");
             outln!("  → {action}");
@@ -243,14 +222,11 @@ pub fn show(
             .registers()
             .by_name(id)
             .expect("the check resolved the register");
-        // The listing holds files only, so a directory exists if a file is listed under it.
-        let listed = |p: &Path| model.listing().iter().any(|l| l == p);
-        let holds_dir = |p: &Path| model.listing().iter().any(|l| l.starts_with(p) && l != p);
         let homes: Vec<&crate::model::table::Anchor> = anchors
             .all()
             .iter()
             .filter(|a| {
-                if anchor == crate::model::table::EVERY_ANCHOR {
+                if anchor == EVERY_ANCHOR {
                     a.is_component
                 } else {
                     a.name == anchor
@@ -259,46 +235,15 @@ pub fn show(
             .collect();
         outln!("{reference}  the {id} register, shape {:?}", register.shape);
         outln!();
-        let subjects =
-            (register.shape == crate::model::declared::Shape::Subject).then_some(&entities);
         for a in homes {
-            let home = a.home_of(register);
-            let file = home.file.clone();
-            // The compiler does not ask here for a new `Shape`. `anchors` decides the same thing
-            // and calls an absent design directory missing, where this prints its path. See
-            // `issue@query@show-answers-otherwise-than-the-check-on-some-references`.
-            let held = if register.shape == crate::model::declared::Shape::Heading && listed(&file)
-            {
-                slashed(&file)
-            } else if holds_dir(&home.dir)
-                || (matches!(
-                    register.shape,
-                    crate::model::declared::Shape::Subject
-                        | crate::model::declared::Shape::File
-                        | crate::model::declared::Shape::Document
-                ) && !listed(&home.dir))
-            {
-                format!("{}/", slashed(&home.dir))
-            } else {
-                "(the tree holds neither shape)".to_string()
-            };
-            let summary = |count: usize, unreadable: &[std::path::PathBuf]| {
+            let held = crate::anchors::home(&model, a, register);
+            let summary = |count: usize| {
                 let noun = if count == 1 { "entry" } else { "entries" };
                 outln!("{}: {held}  ({count} {noun})", a.name);
-                for file in unreadable {
-                    outln!("  Incomplete listing. Cannot read {}", slashed(file));
-                }
             };
-            if let Some(entities) = subjects {
-                let rows = match crate::subjects::rows(entities, &a.name, id) {
-                    Ok(rows) => rows,
-                    Err(problem) if anchor == EVERY_ANCHOR => {
-                        outln!("{}: {held}  (incomplete listing)\n{problem}", a.name);
-                        continue;
-                    }
-                    Err(problem) => return Err(problem),
-                };
-                summary(rows.iter().filter(|r| r.body.is_some()).count(), &[]);
+            if register.shape == Shape::Subject {
+                let rows = crate::subjects::rows(entities, &a.name, id);
+                summary(rows.iter().filter(|r| r.body.is_some()).count());
                 if anchor != EVERY_ANCHOR {
                     if let Some(opening) = entities
                         .subjects(&a.name, id)
@@ -316,14 +261,12 @@ pub fn show(
                 }
                 continue;
             }
-            let inventory = RegisterInventory::read(&model, &anchors, a, register);
-            summary(inventory.entries.len(), &inventory.unreadable);
+            let inventory = RegisterInventory::read(&model, anchors, a, register);
+            summary(inventory.entries.len());
             if anchor != EVERY_ANCHOR {
                 // With the introductions between them, the titles could pass for the register
                 // itself.
-                if !inventory.entries.is_empty()
-                    && register.shape == crate::model::declared::Shape::Heading
-                {
+                if !inventory.entries.is_empty() && register.shape == Shape::Heading {
                     outln!("Entries are listed by title. Read {held} for their text.");
                 }
                 print_entries(&inventory, id, &a.name);
@@ -337,8 +280,8 @@ pub fn show(
             .registers()
             .area_register(kind.name())
             .map_or(kind.name(), |r| r.name.as_str());
-        let rows = crate::subjects::rows(&entities, anchor, register)?;
-        if let Some(record) = crate::model::table::records(&model, &anchors, &entities, &kind)
+        let rows = crate::subjects::rows(entities, anchor, register);
+        if let Some(record) = crate::model::table::records(&model, anchors, entities, &kind)
             .into_iter()
             .find(|r| r.anchor == anchor && r.id == id)
         {
@@ -355,16 +298,16 @@ pub fn show(
                 let uses: Vec<_> = rows
                     .iter()
                     .filter(|r| r.site == row.site || (row.body.is_none() && r.area == row.id))
-                    .flat_map(|r| crate::premises::of_subject(&entities, anchor, register, r))
+                    .flat_map(|r| crate::premises::of_subject(entities, anchor, register, r))
                     .collect();
                 crate::premises::append(&mut text, uses.iter());
                 text
             } else if let Some(home) = anchors
                 .registers()
                 .by_name(register)
-                .filter(|r| r.shape == crate::model::declared::Shape::Heading)
+                .filter(|r| r.shape == Shape::Heading)
                 .zip(anchors.by_name(anchor))
-                .map(|(r, a)| RegisterInventory::read(&model, &anchors, a, r))
+                .map(|(r, a)| RegisterInventory::read(&model, anchors, a, r))
             {
                 let mut parts: Vec<_> = home
                     .context_of(&record.site)
@@ -393,34 +336,22 @@ pub fn show(
 /// List the components that have a path, each by the citation that opens its copy, and the passages
 /// that cite the path through `*`. See `design@query@show-a-path-of-every-component`.
 fn show_every_copy(
-    manifest: &Manifest,
-    model: &crate::Model,
+    tree: &TreeInputs<'_>,
     anchors: &Anchors,
     (kind, id): (&Kind, &str),
     reference: &str,
     incoming: &crate::reverse::ReverseLookup<'_>,
-) -> Result<ExitCode, String> {
-    let survey = crate::model::listing::survey(manifest, model).map_err(|e| e.to_string())?;
+) -> ExitCode {
     let resolved = if kind.is_planned() {
         crate::model::resolve::planned_target(EVERY_ANCHOR, id, anchors).map(|_| ())
     } else {
-        // The listing holds no ignored file, so none has to be passed over.
-        let tree = crate::model::foundation::TreeInputs {
-            present: &survey.present,
-            directories: &survey.directories,
-            outside: &survey.outside,
-            ignored: &std::collections::HashSet::new(),
-            tracked_and_ignored: &[],
-            refused: &survey.refused,
-            links: &survey.links,
-        };
-        crate::model::resolve::path(Path::new(""), EVERY_ANCHOR, id, anchors, &tree).map(|_| ())
+        crate::model::resolve::path(Path::new(""), EVERY_ANCHOR, id, anchors, tree).map(|_| ())
     };
     if let Err(cause) = resolved {
         let (what, action) = cause.texts(reference);
         outln!("{reference} resolves to nothing: {what}");
         outln!("  → {action}");
-        return Ok(ExitCode::FAILURE);
+        return ExitCode::FAILURE;
     }
     let copies: Vec<_> = anchors
         .all()
@@ -428,7 +359,7 @@ fn show_every_copy(
         .filter(|a| a.is_component && crate::reverse::is_own_copy(anchors, a, id))
         .map(|a| (a, a.path.join(id.trim_end_matches('/'))))
         .filter(|(_, rel)| {
-            survey.present.contains(rel) && survey.directories.contains(rel) == id.ends_with('/')
+            tree.present.contains(rel) && tree.directories.contains(rel) == id.ends_with('/')
         })
         .collect();
     let noun = if copies.len() == 1 {
@@ -446,7 +377,7 @@ fn show_every_copy(
         );
     }
     outln!("\n{}", crate::reverse::render(incoming));
-    Ok(ExitCode::SUCCESS)
+    ExitCode::SUCCESS
 }
 
 fn unsupported_selection(reference: &str, tag: DesignTag) -> String {
@@ -512,7 +443,7 @@ fn show_tagged(
             .collect(),
         area,
     };
-    let Some(selection) = tagged::select(entities, &scope, tag)? else {
+    let Some(selection) = tagged::select(entities, &scope, tag) else {
         outln!("{reference} resolves to nothing");
         return Ok(ExitCode::FAILURE);
     };
@@ -695,7 +626,7 @@ skip-files = []
         ]);
         let anchors = Anchors::of(&manifest, model.listing());
         let entities = Entities::build(&model, &anchors);
-        let rows = crate::subjects::rows(&entities, "sample", "design").unwrap();
+        let rows = crate::subjects::rows(&entities, "sample", "design");
         assert_eq!(
             outline(&rows, "design", "sample"),
             [
@@ -747,7 +678,7 @@ skip-files = []
             ]);
             let anchors = Anchors::of(&manifest, model.listing());
             let entities = Entities::build(&model, &anchors);
-            let rows = crate::subjects::rows(&entities, "sample", kind).unwrap();
+            let rows = crate::subjects::rows(&entities, "sample", kind);
             assert_eq!(
                 outline(&rows, kind, "sample")[2..],
                 [

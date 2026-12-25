@@ -103,16 +103,13 @@ For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
 
-#### Some operations still answer from a broken record `tag:implementation-gap`
+#### A broken citation still leaves the record open to exploration `tag:implementation-gap`
 
-Subject lookups, partitions and selections by tag can still answer
-with an unreadable source or a reliance on a missing subject.
-Even two individually readable registers can declare the same
-project-wide principle. A partition or tag selection can include both
-registers without reporting the conflict. A broken ordinary citation
-can still leave `id` and `anchors` answering and the principles
-collection available for regeneration. Run the checker first to
-detect what an operation can miss. The remaining work is in
+`show`, `issues`, `anchors`, `id` and `partition` refuse a record in which
+a source is unreadable, a part has no identity or two parts share one.
+They still answer when a citation, a declared reliance or a path
+leads nowhere, and the principles collection can still be regenerated.
+Run the checker to find those. The remaining work is in
 `issue@knowledge@validate-record-for-exploration`.
 
 #### What an empty result leaves open
@@ -152,8 +149,8 @@ its own model and verdict.
 
 ### Which questions can a model settle?
 
-These are the responsibilities we want across operations. Individual
-readers still differ in what they establish before answering.
+These are the responsibilities we want across operations. Today's
+readers establish the first before answering.
 
 | Validity | Question | Who can establish it? |
 | --- | --- | --- |

@@ -79,10 +79,18 @@ register nor the worker could tell. When we discussed whether to pass on
 such a subject with a warning, the owner observed that investigating it
 would not repair it. The person preparing the work can.
 
-The command now refuses if a selected subject register has a missing or
-repeated identifier, or areas that do not fit its map. It names the repairs
-for all the selected components together. Asking for a single area does not
-avoid this, since the damage may be what keeps a subject out of that area.
+The command now refuses while the first three phases of the check find
+anything in the project, and the checker names every repair. Asking for a
+single area or component does not avoid this. The damage may be what keeps
+a subject out of that area, or a principle may have a second definition
+elsewhere. See `design@query@reverse-lookup`.
+
+#### A premise that nothing defines does not stop it `tag:implementation-gap`
+
+The first three phases do not resolve citations. A portion with
+`--bodies` lists such a premise as unavailable, and the inventory alone says
+nothing. Run `klarch check` before dispatching. See
+`issue@knowledge@validate-record-for-exploration`.
 
 ### The text comes from the tree where the command runs
 
@@ -96,27 +104,6 @@ We once offered a form with a heading for each entry and a check that every
 heading was filled. Nobody used it in 46 runs. Such a check shows that each
 heading has text and never that the entry was read. See
 `grounding@methodology@unread-work-lists`.
-
-### A partition can silently omit work `tag:implementation-gap`
-
-Heading and file registers get a narrower check for repeated identifiers.
-A goal missing its slug disappears from the assignment. So do headings
-from an unreadable file. An unreadable issue can still contribute its
-filename as an identifier but have an empty body.
-
-A partition examines the registers it selects, one component at a time.
-It gives no sign of the following.
-
-- Damage outside the selection, unless a requested body exposes an unavailable premise.
-- A principle or an assumption defined in two components, even when both
-  are selected.
-- A premise with no target, unless the caller asks for the bodies. It is
-  then listed as unavailable.
-
-The portion alone cannot establish that the wider record is sound. Only when nothing at all
-could be selected does the command refuse and name the unreadable file or the entry without an identifier.
-Run `klarch check` before dispatching. See
-`issue@knowledge@validate-record-for-exploration`.
 
 ## Which limits on a premise should reach its reader? `subject:limits-of-direct-premises`
 
@@ -136,7 +123,7 @@ and what is known to limit them.
 | A finding | Its title and the headings marked as conditions on its use |
 | A design subject | The headings marked as implementation gaps anywhere in it |
 | A principle or an assumption | Only the gaps marked inside its own section |
-| A subject of a register the project declares | Nothing, unless it cannot be read |
+| A subject of a register the project declares | Nothing, unless it is missing |
 
 A principle or an assumption brings less because the rest of the enclosing subject may
 concern another part of the solution. A design premise without a marked gap
@@ -175,11 +162,8 @@ go to different readers, each reader gets it. A tag selection with
 
 ### What does an unavailable premise mean?
 
-Check the target register and competing declarations before editing
-the citation. A premise can exist and still be unavailable because the
-register is broken or the declaration is ambiguous.
-
-Leaving it out would look like a premise without known limits, so it is
+Nothing defines it. The subject may have been renamed or removed, so
+look for it in the history before editing the citation. Leaving it out would look like a premise without known limits, so it is
 listed under a heading of its own. It used to appear among the implementation
 gaps, although a missing target says nothing about what has been built.
 Gaps with the same title can still be hard to tell apart in this summary, see
@@ -224,15 +208,11 @@ unmarked, so the answer cannot show that nothing is missing.
 - `relies-on` `principle@validate-before-exploration`
 
 A heading with two markers has no single meaning. Leaving out its subject
-would give a shorter list that looks complete. The command names every
-selected register that needs repair and prints no list.
+would give a shorter list that looks complete. The command prints no list
+while the first three phases of the check find anything in the project.
 
-### A tag selection misses damage beyond each register `tag:implementation-gap`
+#### Only `--bodies` shows that a premise is missing `tag:implementation-gap`
 
-A broken register outside the requested scope goes unmentioned, and so does
-an unreadable source of another kind. A principle defined in two selected
-components is listed as if both definitions were sound. So is a subject
-that relies on an unavailable premise, and only `--bodies` shows that its premise
-is unavailable. If no heading matches, the ordinary empty answer gives no
-hint of any of this. Run `klarch check` before drawing a conclusion. See
-`issue@knowledge@validate-record-for-exploration`.
+The first three phases do not resolve citations. A listed subject can rely
+on something that nothing defines. Run `klarch check` before
+drawing a conclusion. See `issue@knowledge@validate-record-for-exploration`.

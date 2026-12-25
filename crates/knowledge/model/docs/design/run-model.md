@@ -56,16 +56,8 @@ extension's answer would otherwise cover less than it appears to.
 ### Stop before the answer is used
 
 An empty text is safe to hold only if whoever uses the model looks at the
-trouble first. The checker and the commands that write generated files do. The
-agreed direction is that every exploration of the record will rest on one
-verdict from the model, as argued in
-`design@knowledge@validity-for-exploration`.
-
-#### Lookups can still answer past an unread file `tag:implementation-gap`
-
-`show` can report that nothing refers to a subject when the only file that cites
-it could not be read. Shown directly, that file appears empty. Some requests do
-refuse, for example a register with an unreadable area, so a refusal in one
-place says little about another. Run the checker before drawing a conclusion
-from a lookup. The work is tracked in
-`issue@knowledge@validate-record-for-exploration`.
+trouble first. For a while only the checker and the commands that write
+generated files did. `show` then said that nothing referred to a subject when
+the only file that cited it could not be read. Shown directly, that file
+appeared empty. Every lookup now stops at such a file, wherever it is, as
+`design@query@reverse-lookup` explains.

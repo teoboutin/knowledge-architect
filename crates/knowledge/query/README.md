@@ -4,8 +4,9 @@ Find explanations and their uses, list issues and register locations,
 check whether a name is taken or divide a register among readers.
 For upgrades, follow the dependency graph into published changelogs.
 
-This crate uses Model without depending on Check. Commands currently
-differ in what they reject. Run `klarch check` before relying on an
+This crate uses Model without depending on Check. The commands that read
+the record refuse one that could not be read in full. A citation that leads
+nowhere does not stop them, so run `klarch check` before relying on an
 absence. See `design@knowledge@validity-for-exploration`.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers these

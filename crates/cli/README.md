@@ -129,8 +129,8 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 - A command that **searches** gives `0` if it found something and `1` if not, like `grep`.
 - A command that **lists a whole collection**, or has **nothing to do**, gives `0`.
-- `issues` and `partition` give `2` instead of an empty list when the register holds something and no entry of it could be
-  read. They name the file on stderr. `show` marks it in the listing and gives `0`.
+- `show`, `issues`, `anchors`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
+  something, such as a file that cannot be read. The message gives the first finding, and `check` all of them.
 
 | Command | Code |
 | --- | ---: |
@@ -163,9 +163,15 @@ Arguments are read before the project is located, so `--help` answers from anywh
 
 ## `show` and `issues`
 
-These commands explore the record. If the record may be broken, run `check` first
-and repair the reported problems. An unreadable source can silently disappear from
-a reference list. Even a passing check leaves the grounds of each claim to the reader.
+These commands explore the record. They refuse with exit 2 while the first three phases
+of `check` find something anywhere in the project, such as a file that cannot be read, a missing home,
+a definition without an identifier or two with the same one. An answer over such a record could lack an entry
+or a reference and look complete. A tracked file that you deleted or moved also stops them until you stage that with
+`git add`. So does a symlink or another repository that Git does not ignore, and a manifest table
+of an extension that the binary lacks. The refusal gives the first finding with its repair, and `check` gives all of them.
+Meanwhile, read the files directly.
+`check` can still find citations of something that was renamed or removed, which these commands do
+not report. Even a passing check leaves the grounds of each claim to the reader.
 
 **`show <kind>@<anchor>@<id>`** prints one entry and its incoming references
 with `file:line` locations. For subjects of design, of grounding and of a register your project declares, and for principles and assumptions,
@@ -191,10 +197,9 @@ Other references can still lead to dependencies.
 - `register@<anchor>@<register>` lists entries in that home, with their sources,
   groups and declared metadata where applicable. A heading register also shows its introductions,
   in reading order. For instance, try
-  `klarch show register@work` or `klarch show register@goal`. A missing title,
-  slug or metadata value is marked. A register of subjects shows the internal
-  headings under each title. Multiple rows can share an identifier during
-  editing. Use their source locations to distinguish them.
+  `klarch show register@work` or `klarch show register@goal`. A missing title
+  or metadata value is marked. A register of subjects shows the internal
+  headings under each title.
 - `klarch show 'register@*@design'` gives a path and count per component.
   Replace the wildcard with a component name to see its entries.
 
@@ -204,7 +209,7 @@ whole. An entry with no supplement, and an entry reached by its path, print whol
 
 A lookup of a subject, a leaf area, a principle or an assumption ends with
 the limits of its direct premises. These are the applicability headings of a finding and
-the implementation gaps of a design. A premise that cannot be read is listed too. Open the premise to judge whether they affect the argument.
+the implementation gaps of a design. A premise that nothing defines is listed too. Open the premise to judge whether they affect the argument.
 
 **`show <scope> --tag <tag>`** lists the headings carrying `warning` or
 `implementation-gap`, each under its subject's citation and with the headings around it.
@@ -218,7 +223,7 @@ the implementation gaps of a design. A premise that cannot be read is listed too
 
 Only `warning` applies to the last row, which needs a register of the subject shape. An area includes the areas nested in it. `--bodies` adds each matching subject whole, once, with
 its introductions. No match exits 1, and cannot establish that nothing is missing. Another kind
-of reference or a selected register that needs repair is refused with exit 2.
+of reference is refused with exit 2.
 
 **The two failures are different questions**: an argument that is not reference-shaped is exit 2
 with the grammar named, and a reference the grammar accepts that names nothing is exit 1.
@@ -523,7 +528,7 @@ The output is internal, per `design@knowledge-architect@printed-output-internal-
 the project defines under it, one per line, as the reference `show` takes, of every kind and every
 anchor; or `not an id` where it is outside the grammar `[a-z0-9]+(-[a-z0-9]+)+`. Which collision
 matters is the reader's rule: a new design entry's slug, for instance, collides only with a design
-subject of its Component. It refuses an incomplete model, as a writer does, since an entity an unread file defines would read as free.
+subject of its Component. Like `show`, it refuses a record that could not be read in full, since a name an unread file defines would read as free.
 
 ## `transcript`
 

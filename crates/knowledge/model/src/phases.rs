@@ -9,7 +9,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use crate::entity::{Anchors, Entities};
-use crate::finding::ModelFinding;
+use crate::finding::{Judged, ModelFinding, RenderContext};
 use crate::manifest::Manifest;
 use crate::model::Model;
 use crate::survey::Survey;
@@ -314,7 +314,8 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
 /// # Errors
 ///
 /// Returns the reason as text where a read failed, as [`Gathered::over`] says, or where one of the
-/// phases found something. The text then names the phase and the command that reports the findings.
+/// phases found something. The text then names the phase, the command that reports the findings and
+/// the first of them, with its repair.
 pub fn complete_working_tree<'a>(
     manifest: &'a Manifest,
     model: &'a Model,
@@ -322,14 +323,21 @@ pub fn complete_working_tree<'a>(
     let gathered = Gathered::over(manifest, model)?;
     match foundation(model, manifest, &gathered.inputs()) {
         Ok(checked) => Ok((gathered, checked)),
-        // `path@query@src/id.rs` searches this text for its last sentence and replaces it. Change
-        // both together.
-        Err(stop) => Err(format!(
-            "the model is incomplete: {}. `{} check` reports them. Nothing was \
-             written.",
-            stop.phase.stop_line(stop.findings.len()),
-            manifest.command()
-        )),
+        // Readers and writers both print this, so "answered or written" has to be true of either.
+        Err(stop) => {
+            let context = RenderContext {
+                command: manifest.command().to_string(),
+                judged: Judged::WorkingTree,
+            };
+            let first = stop.findings.first().map(|f| f.rendered(&context));
+            Err(format!(
+                "the model is incomplete: {}. Nothing was answered or written. `{} check` reports \
+                 them, starting with:\n{}",
+                stop.phase.stop_line(stop.findings.len()),
+                manifest.command(),
+                first.unwrap_or_default()
+            ))
+        }
     }
 }
 

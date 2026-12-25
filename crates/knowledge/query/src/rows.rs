@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::model::declared::ISSUE_REGISTER;
-use crate::model::table::{Anchors, Entities, Kind};
+use crate::model::table::{Anchors, Kind};
 use crate::output::outln;
 use crate::Manifest;
 
@@ -30,21 +30,20 @@ pub struct IssuesFilter {
 ///
 /// `klarch` prints the message and exits 2.
 ///
-/// - The project cannot be read.
+/// - The project cannot be read, or one of the first three phases of the check found something.
 /// - The project has no such kind of issue, or no issue is in the group.
-/// - Without a search, the anchor does not carry issues, or the list is empty although an issue
-///   file cannot be read or has no usable identifier.
+/// - Without a search, the anchor does not carry issues.
 pub fn issues(
     manifest: &Manifest,
     args: &IssuesFilter,
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let anchors = Anchors::of(manifest, model.listing());
+    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let anchors = checked.anchors();
     let kind = Kind::new(ISSUE_REGISTER);
-    let (anchor, needle) = split_terms(&args.terms, &anchors);
-    let mut rows =
-        crate::model::table::records(&model, &anchors, &Entities::build(&model, &anchors), &kind);
+    let (anchor, needle) = split_terms(&args.terms, anchors);
+    let mut rows = crate::model::table::records(&model, anchors, checked.entities(), &kind);
     if let Some(kind) = &args.kind {
         let register = anchors.registers().by_name(ISSUE_REGISTER);
         let kinds = register.map_or(&[][..], |r| &r.kinds);
@@ -81,7 +80,7 @@ pub fn issues(
     });
     let searched = args.kind.is_some() || args.group.is_some() || needle.is_some();
     if rows.is_empty() && !searched {
-        crate::unread::confirm_empty(&model, &anchors, ISSUE_REGISTER, anchor)?;
+        crate::partition::confirm_carried(anchors, ISSUE_REGISTER, anchor)?;
     }
     // By kind first, so that issues of one kind stand together whatever their component.
     rows.sort_by(|a, b| (&a.metadata, &a.id).cmp(&(&b.metadata, &b.id)));

@@ -7,8 +7,11 @@ use std::ops::Range;
 use std::path::Path;
 use std::rc::Rc;
 
+use crate::model::declared::Register;
 use crate::model::document::Observation;
-use crate::model::table::{records, spelled, Anchors, Entities, Kind, RegisterInventory, Site};
+use crate::model::table::{
+    records, spelled, Anchor, Anchors, Entities, Kind, RegisterInventory, Site,
+};
 use crate::model::{Document, Model};
 use crate::premises::PremiseUse;
 
@@ -39,8 +42,7 @@ impl Partition {
 /// Divide the entries of `register` into at most `workers` contiguous groups of roughly even size
 /// in bytes. No group is empty, and a register without entries gives none.
 ///
-/// Run `check` first. Outside the subject registers, an entry that cannot be read can go missing
-/// here, and nothing says so. Edits that are not committed are included.
+/// Edits that are not committed are included.
 ///
 /// `component` is the name of any anchor and keeps only its entries. In a subject register,
 /// `subject` is the full path of one leaf area. Elsewhere it is the exact text of the level-two
@@ -51,13 +53,10 @@ impl Partition {
 ///
 /// # Errors
 ///
-/// - The project cannot be read.
+/// - The project cannot be read, or one of the first three phases of the check found something.
 /// - No register is named `register`, no anchor is named `component`, or that anchor does not carry
 ///   the register.
-/// - Two selected entries have one identifier, or a selected subject register needs repair.
 /// - No entry matches `subject`.
-/// - Nothing could be selected although the register holds an unreadable file or an entry without
-///   an identifier.
 pub fn partitions(
     manifest: &crate::Manifest,
     checker: &[&Path],
@@ -67,8 +66,15 @@ pub fn partitions(
     workers: NonZeroU32,
 ) -> Result<Vec<Partition>, String> {
     let model = Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let anchors = Anchors::of(manifest, model.listing());
-    let items = select(&model, &anchors, register, component, subject)?;
+    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let items = select(
+        &model,
+        checked.anchors(),
+        checked.entities(),
+        register,
+        component,
+        subject,
+    )?;
     let weights: Vec<u64> = items.iter().map(|i| i.body.len() as u64).collect();
     let ranges = split(&weights, workers);
     let count = ranges.len();
@@ -123,6 +129,7 @@ impl Item {
 fn select(
     model: &Model,
     anchors: &Anchors,
+    entities: &Entities,
     register: &str,
     component: Option<&str>,
     subject: Option<&str>,
@@ -139,53 +146,27 @@ fn select(
         }
     }
     let kind = Kind::new(register);
-    let entities = Entities::build(model, anchors);
     let items = if anchors
         .registers()
         .by_name(register)
         .is_some_and(|r| r.shape == crate::model::declared::Shape::Subject)
     {
         let mut items = Vec::new();
-        let mut problems = Vec::new();
         for a in anchors
             .all()
             .iter()
             .filter(|a| component.is_none_or(|c| c == a.name))
         {
-            // Collect the problems of every component, so that whoever divides the register can
-            // repair them all at once.
-            let rows = match crate::subjects::rows(&entities, &a.name, register) {
-                Ok(rows) => rows,
-                Err(problem) => {
-                    problems.push(problem);
-                    continue;
-                }
-            };
-            for row in rows {
+            for row in crate::subjects::rows(entities, &a.name, register) {
                 if subject.is_none_or(|s| s == row.area) {
-                    items.extend(Item::subject(&entities, &a.name, register, row));
+                    items.extend(Item::subject(entities, &a.name, register, row));
                 }
             }
         }
-        if !problems.is_empty() {
-            return Err(problems.join("\n"));
-        }
         items
     } else {
-        let twice: Vec<String> = entities
-            .of_kind(&kind)
-            .into_iter()
-            .filter(|(anchor, _, sites)| sites.len() > 1 && component.is_none_or(|c| c == *anchor))
-            .map(|(anchor, id, sites)| {
-                let at: Vec<String> = sites.iter().map(Site::to_string).collect();
-                format!("{} at {}", spelled(register, anchor, id), at.join(", "))
-            })
-            .collect();
-        if !twice.is_empty() {
-            return Err(format!("defined more than once: {}", twice.join("; ")));
-        }
         let homes = shared_text(model, anchors, register, component);
-        let mut items: Vec<Item> = records(model, anchors, &entities, &kind)
+        let mut items: Vec<Item> = records(model, anchors, entities, &kind)
             .into_iter()
             .filter(|r| component.is_none_or(|c| r.anchor == c))
             .map(|r| {
@@ -221,10 +202,30 @@ fn select(
                 component.map_or(String::new(), |c| format!(" under {c}")),
             ));
         }
-        crate::unread::confirm_empty(model, anchors, register, component)?;
+        confirm_carried(anchors, register, component)?;
     }
 
     Ok(items)
+}
+
+/// Refuse to call `register` empty under an anchor that does not carry it.
+pub(crate) fn confirm_carried(
+    anchors: &Anchors,
+    register: &str,
+    under: Option<&str>,
+) -> Result<(), String> {
+    let Some(under) = under else {
+        return Ok(());
+    };
+    let carried =
+        |(anchor, r, _): &(&Anchor, &Register, _)| anchor.name == under && r.name == register;
+    if anchors.instances().iter().any(carried) {
+        return Ok(());
+    }
+    Err(format!(
+        "no entry of {register} under {under}, which has no such register. `anchors` lists what each \
+         holds."
+    ))
 }
 
 /// The place in reading order of each entry of a heading register, and the introductions that apply
@@ -451,7 +452,6 @@ mod tests {
             ("docs/surveys/part/README.md", "# Part\nUnits\n- `surveys-area@a-project@part/z`\n- `surveys-area@a-project@part/a`"),
             ("docs/surveys/part/a.md", "# A\n## Last `subject:last-one`\n### Conclusion"),
             ("docs/surveys/part/z.md", "# Z\n## First `subject:first-one`\n### Claim\nSee `surveys@a-project@unknown-one`"),
-            ("other/docs/surveys/malformed.md", "# No map"),
         ];
         let read = |component| select_over(&docs, "surveys", component, None);
         let items = read(Some("a-project")).unwrap();
@@ -465,9 +465,6 @@ mod tests {
             assert_eq!(text.matches("Units").count(), 1);
             assert!(!text.contains("surveys-area@"));
         }
-        assert!(read(None)
-            .unwrap_err()
-            .contains("other/docs/surveys/README.md"));
     }
 
     #[test]
@@ -526,7 +523,8 @@ mod tests {
         );
         let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
         let anchors = Anchors::of(&manifest, &paths);
-        select(&model, &anchors, register, component, subject)
+        let entities = Entities::build(&model, &anchors);
+        select(&model, &anchors, &entities, register, component, subject)
     }
 
     fn refs(items: &[Item]) -> Vec<&str> {
@@ -577,7 +575,7 @@ mod tests {
     }
 
     #[test]
-    fn unknown_names_duplicates_and_an_empty_selection_are_refused() {
+    fn unknown_names_and_an_empty_selection_are_refused() {
         let docs = [("docs/choices.md", CHOICES)];
         assert!(select_over(&docs, "no-such", None, None).is_err());
         assert!(select_over(&docs, "choice", Some("no-such"), None).is_err());
@@ -586,20 +584,6 @@ mod tests {
         assert!(select_over(&docs, "rule", None, None)
             .expect("a whole register")
             .is_empty());
-        let twice = "# Choices\n\n## Chain\n\n### One `##head-a`\n\nx\n\n### Two `##head-a`\n\ny\n";
-        let err = select_over(&[("docs/choices.md", twice)], "choice", None, None)
-            .expect_err("a duplicate");
-        assert!(err.contains("choice@a-project@head-a"), "{err}");
-    }
-
-    #[test]
-    fn a_second_area_title_cannot_silently_change_the_premises_of_an_assignment() {
-        let docs = [
-            ("docs/design/README.md", "# Map\n- `design-area@a-project@a`"),
-            ("docs/design/a.md", "# A\n## One `subject:some-choice`\n### Reason\n# Appendix\nLost premise.\n## Two `subject:other-choice`\n### Reason"),
-        ];
-        let error = select_over(&docs, "design", Some("a-project"), None).unwrap_err();
-        assert!(error.contains("docs/design/a.md:4"), "{error}");
     }
 
     #[test]
@@ -655,27 +639,6 @@ mod tests {
         assert!(!selection.collection.contains("Last premise."));
         assert!(!selection.collection.contains("New premise."));
         assert!(read(Some("team")).is_err(), "full area path");
-    }
-
-    #[test]
-    fn design_repairs_are_reported_together_for_the_selected_components() {
-        let docs = [
-            ("docs/design/README.md", "# Map\n- `design-area@a-project@a`"),
-            ("docs/design/a.md", "# A\n## Incomplete\n### Reason\n## Short `subject:short`\n### Reason\n## One `subject:same-name`\n### Reason\n## Two `subject:same-name`\n### Reason"),
-            ("other/docs/design/README.md", "# Map\n- `design-area@other@b`"),
-            ("other/docs/design/b.md", "# B\n## Missing\n### Reason"),
-        ];
-        let read = |component| select_over(&docs, "design", component, None).unwrap_err();
-        let all = read(None);
-        for site in [
-            "docs/design/a.md:2",
-            "docs/design/a.md:4",
-            "docs/design/a.md:8",
-            "other/docs/design/b.md:2",
-        ] {
-            assert!(all.contains(site), "{site} in {all}");
-        }
-        assert!(!read(Some("a-project")).contains("other/docs"));
     }
 
     #[test]

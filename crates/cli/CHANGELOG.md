@@ -41,6 +41,13 @@ Versions with no category and no class: 0.1.0.
   right. These findings, and the one on a missing changelog, now wait until the Cargo.toml is repaired.
 - New features, patch: the plans of `history reword` and `history squash-scattered` name each message of the
   branch and each file at HEAD that still quotes a subject they replace. Before, you had to search for them.
+- Migration, minor: `klarch show`, `issues`, `anchors` and `partition` refuse with exit 2 while the first three phases of `check` find
+  something anywhere in the project, as `id` already did. Examples are a file that cannot be read, an entry without an
+  identifier or two with the same one, a tracked file deleted without staging it, a symlink or another repository that
+  is not ignored, and a manifest table that belongs to an extension the binary lacks. They used to answer, and a list of
+  references could lack the file that nobody had read. The refusal gives the first finding with its repair, and `check`
+  gives all of them. A script that read the listing of a damaged register, or
+  the `missing` and exit 1 of `anchors`, has to run `check` instead.
 
 ## 0.13.0
 

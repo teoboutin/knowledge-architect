@@ -31,12 +31,12 @@ fn a_project_inside_a_linked_library_passes_the_pin_with_fixture() {
         .expect("git runs");
     assert!(init.success());
     let out = Command::new(env!("CARGO_BIN_EXE_klarch"))
-        .arg("issues")
+        .arg("model")
         .current_dir(scratch.path())
         .output()
         .expect("the binary runs");
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(!err.contains("checker-version"), "{err}");
-    // `issues` ran, and the project has none. A refusal is 2.
+    // `model` runs over a project without documents too. A refusal is 2.
     assert_eq!(out.status.code(), Some(0), "{err}");
 }
