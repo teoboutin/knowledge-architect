@@ -322,15 +322,7 @@ impl Corpus {
                     break handle;
                 }
             };
-            let mut ctx = Labelling {
-                file,
-                name: &name,
-                in_subagent: false,
-                inventory: &mut self.inventory,
-                shell_inputs: HashSet::new(),
-                commands: HashSet::new(),
-            };
-            let entries = ctx.label(&lines);
+            let entries = Labelling::new(file, &name, false, &mut self.inventory).label(&lines);
             let mut branches: Vec<String> = Vec::new();
             let mut cwds: Vec<String> = Vec::new();
             let mut compactions = 0;
@@ -445,15 +437,7 @@ impl Corpus {
                 .and_then(|v| str_field(v, "sessionId"))
                 .unwrap_or("")
                 .to_string();
-            let mut ctx = Labelling {
-                file: &file,
-                name: &name,
-                in_subagent: true,
-                inventory: &mut self.inventory,
-                shell_inputs: HashSet::new(),
-                commands: HashSet::new(),
-            };
-            let mut entries = ctx.label(&chain);
+            let mut entries = Labelling::new(&file, &name, true, &mut self.inventory).label(&chain);
             if let Some(entry) = fork_context(&file, &self.files[index]) {
                 // The file opens with a copy of the call that started the fork, and of its result.
                 // Shown here, they would look like something that the fork did.

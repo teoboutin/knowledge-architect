@@ -26,20 +26,19 @@ fn file(lines: &[&str]) -> File {
     }
 }
 
-/// The labels of these lines, in a main file or in an agent's.
-fn labels(lines: &[&str], in_subagent: bool) -> Vec<String> {
+/// The entries of these lines, in a main file or in an agent's, and what the labelling reports.
+fn entries_of_lines(lines: &[&str], in_subagent: bool) -> (Vec<Entry>, Inventory) {
     let file = file(lines);
     let mut inventory = Inventory::default();
-    let mut ctx = Labelling {
-        file: &file,
-        name: "t.jsonl",
-        in_subagent,
-        inventory: &mut inventory,
-        shell_inputs: HashSet::new(),
-        commands: HashSet::new(),
-    };
     let all: Vec<usize> = (0..file.lines.len()).collect();
-    ctx.label(&all).iter().map(|e| e.label.display()).collect()
+    let entries = Labelling::new(&file, "t.jsonl", in_subagent, &mut inventory).label(&all);
+    (entries, inventory)
+}
+
+/// The labels of these lines, in a main file or in an agent's.
+fn labels(lines: &[&str], in_subagent: bool) -> Vec<String> {
+    let (entries, _) = entries_of_lines(lines, in_subagent);
+    entries.iter().map(|e| e.label.display()).collect()
 }
 
 const INTERRUPT: &str = r#"{"type":"user","uuid":"a","message":{"content":[{"type":"text","text":"[Request interrupted by user]"}]}}"#;
@@ -166,18 +165,8 @@ fn the_cut_marker_is_read_on_its_own_line_only() {
 
 /// The label and the text of these lines, in a main file.
 fn labelled(lines: &[&str]) -> Vec<(String, String)> {
-    let file = file(lines);
-    let mut inventory = Inventory::default();
-    let mut ctx = Labelling {
-        file: &file,
-        name: "t.jsonl",
-        in_subagent: false,
-        inventory: &mut inventory,
-        shell_inputs: HashSet::new(),
-        commands: HashSet::new(),
-    };
-    let all: Vec<usize> = (0..file.lines.len()).collect();
-    ctx.label(&all)
+    entries_of_lines(lines, false)
+        .0
         .iter()
         .map(|e| (e.label.display(), e.text.clone()))
         .collect()
@@ -258,31 +247,23 @@ fn a_cut_is_read_only_in_a_line_its_fields_label_injected_or_tool() {
     let result = r#"{"type":"user","uuid":"n2","parentUuid":"n1","message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"r\n... (truncated 7 chars)"}]}}"#;
     let shell = r#"{"type":"user","uuid":"n3","parentUuid":"n2","message":{"content":"<bash-input>cat x</bash-input>"}}"#;
     let printed = r#"{"type":"user","uuid":"n4","parentUuid":"n3","message":{"content":"<bash-stdout>head\n... (truncated 9 chars)</bash-stdout>"}}"#;
-    let file = file(&[
-        notice,
-        result,
-        shell,
-        printed,
-        RESTART,
-        RESTARTED
-            .replace("Successfully updated", "x\\n... (truncated 4 chars)")
-            .as_str(),
-        COMPACT,
-        COMPACTED
-            .replace("Compacted ", "x\\n... (truncated 5 chars)")
-            .as_str(),
-    ]);
-    let mut inventory = Inventory::default();
-    let mut ctx = Labelling {
-        file: &file,
-        name: "t.jsonl",
-        in_subagent: false,
-        inventory: &mut inventory,
-        shell_inputs: HashSet::new(),
-        commands: HashSet::new(),
-    };
-    let all: Vec<usize> = (0..file.lines.len()).collect();
-    let entries = ctx.label(&all);
+    let (entries, _) = entries_of_lines(
+        &[
+            notice,
+            result,
+            shell,
+            printed,
+            RESTART,
+            RESTARTED
+                .replace("Successfully updated", "x\\n... (truncated 4 chars)")
+                .as_str(),
+            COMPACT,
+            COMPACTED
+                .replace("Compacted ", "x\\n... (truncated 5 chars)")
+                .as_str(),
+        ],
+        false,
+    );
     let cuts: Vec<_> = entries.iter().flat_map(|e| &e.cuts).collect();
     assert_eq!(cuts.len(), 2);
     assert_eq!(cuts[0].at, "t.jsonl:1");
@@ -319,18 +300,7 @@ fn two_session_ids_sharing_a_prefix_give_distinct_handles() {
 
 /// What the labelling of these lines reports, in a main file or in an agent's.
 fn reported(lines: &[&str], in_subagent: bool) -> Vec<(String, String)> {
-    let file = file(lines);
-    let mut inventory = Inventory::default();
-    let mut ctx = Labelling {
-        file: &file,
-        name: "t.jsonl",
-        in_subagent,
-        inventory: &mut inventory,
-        shell_inputs: HashSet::new(),
-        commands: HashSet::new(),
-    };
-    let all: Vec<usize> = (0..file.lines.len()).collect();
-    ctx.label(&all);
+    let (_, inventory) = entries_of_lines(lines, in_subagent);
     inventory.unknown.keys().cloned().collect()
 }
 
