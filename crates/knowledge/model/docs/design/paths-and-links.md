@@ -435,7 +435,8 @@ its files, a single query would miss part of the answer.
 
 From outside, cite the undertaking as `` `work@<id>` ``. This applies to
 its README and to any other file in its directory, and the finding gives this
-form even when the document has already disappeared.
+form even when the document has already disappeared. If the path was written in
+the same document, the finding also gives the relative link.
 
 A README.md outside may still link into the document, so that a visitor can click
 through to work in progress. `klarch show` on the document does not list such a

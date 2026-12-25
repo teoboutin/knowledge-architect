@@ -641,6 +641,7 @@ fn a_suffixed_planned_path_names_the_form_without_its_suffix() {
             "docs/work/p-one/a-slice/README.md:3",
             suffixed(Cause::DocumentByPath {
                 form: "work@p-one".to_string(),
+                link: None,
             }),
         ),
     ] {
@@ -665,6 +666,10 @@ fn a_suffixed_path_into_a_plan_is_cited_as_the_plan() {
         ),
         suffixed(Cause::DocumentByPath {
             form: "work@p-one".to_string(),
+            link: Some(DocumentLink {
+                target: PathBuf::from("docs/work/p-one/a-slice/README.md"),
+                claims_dir: false,
+            }),
         })
     );
 }
@@ -840,11 +845,15 @@ fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
         ("material/survey.md", nested, "../material/survey.md"),
         ("README.md", nested, "../README.md"),
     ] {
-        assert!(
-            repair("p-one", path, false, site).contains(&link(rel)),
-            "{path} {site:?}"
-        );
+        let from_the_root = format!("docs/work/p-one/{path}");
+        for (name, path) in [("p-one", path), ("a-project", &from_the_root)] {
+            assert!(
+                repair(name, path, false, site).contains(&link(rel)),
+                "{name} {path} {site:?}"
+            );
+        }
     }
+    assert!(repair("a-project", "docs/work/p-one/", false, nested).contains(&link("../")));
     // `Cause::Suffixed` has to pass the site on to the cause it wraps.
     let suffixed = Cause::Suffixed(Box::new(
         anchored_target("p-one", "notes.md", &anchors, false).expect_err("refused"),
@@ -884,6 +893,21 @@ fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
     ] {
         let got = repair(name, path, planned, site);
         assert_eq!(got, whole(name), "{name} {path} {planned} {site:?}");
+    }
+    for (path, planned, site) in [
+        ("notes.md", false, Some("docs/work/p-two/README.md")),
+        ("notes.md", false, Some("notes/README.md")),
+        ("notes.md", true, readme),
+        ("README.md", false, readme),
+        ("", false, readme),
+    ] {
+        let path = format!("docs/work/p-one/{path}");
+        assert_eq!(
+            repair("a-project", &path, planned, site),
+            "cite it as `work@p-one`; the document has one name, so `show` finds every citation \
+             of it",
+            "{path} {planned} {site:?}"
+        );
     }
 }
 

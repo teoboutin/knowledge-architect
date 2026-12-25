@@ -164,14 +164,14 @@ mod planted {
             .clone()
     }
 
-    /// The finding without the `link` of `Cause::AtDocument`, which no public function builds.
+    /// The finding without the `link` of its cause, which no public function builds.
     /// `a_document_named_as_the_anchor_of_a_path_carries_the_link_that_works_inside_it` looks for
     /// the link.
     fn comparable(mut f: Finding) -> Finding {
         if let Finding::References(Found {
             kind:
                 ReferencesFinding::Unresolved {
-                    cause: Cause::AtDocument { link, .. },
+                    cause: Cause::AtDocument { link, .. } | Cause::DocumentByPath { link, .. },
                     ..
                 },
             ..
@@ -576,6 +576,7 @@ mod planted {
                         "path@planted@docs/work/a-spec/README.md",
                         Cause::DocumentByPath {
                             form: s("work@a-spec"),
+                            link: None,
                         },
                         "notes/plans.md",
                         6,
@@ -585,6 +586,7 @@ mod planted {
                         "path@planted@docs/work/m-one/",
                         Cause::DocumentByPath {
                             form: s("work@m-one"),
+                            link: None,
                         },
                         "notes/plans.md",
                         7,
@@ -594,6 +596,7 @@ mod planted {
                         "path@planted@docs/work/m-one/a-step/README.md",
                         Cause::DocumentByPath {
                             form: s("work@m-one"),
+                            link: None,
                         },
                         "notes/plans.md",
                         8,
