@@ -79,8 +79,8 @@ difference between what the authoring skill and the audit would admit
 for the same prediction. Keep one standard accessible to everyone
 judging a proposal, including retrospective intake. Revisit inherited
 issue arguments about repeated lapses before using them to decide
-a repair. Examples include
-`issue@methodology@where-knowledge-goes-slips-recur-in-commit-messages-and-heads`
+a repair. Examples include the slips with citations in
+`issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
 and `grounding@methodology@assignment-mistakes`.
 The historical review sampled the transition and relied in part on
 earlier summaries. It identifies design risks without establishing

@@ -75,6 +75,11 @@ The rule against a commit or a push chained after a failing check may be missed 
 `design@knowledge-architect@rebase-merge-alone` says why no hook enforces it. A delivery at the commit
 may serve both.
 
+It may serve the forms of a citation too. Reports of 26 November to 7 December 2026 list about thirty
+slips with them, most of them ids or paths written bare in a commit message. `commits` finds those
+once the commit exists, and each costs an amend. No check finds a citation left out of
+an argument, which can hide what the argument depends on.
+
 ## Why it matters
 
 Each lapse costs an amend or a history edit, and a claim that survives misleads every later reader
