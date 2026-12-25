@@ -471,14 +471,20 @@ impl Cause {
                 kind,
                 id,
                 home,
-            } => (
-                format!("`{span}` is referenced and `{anchor}` defines no {kind} `{id}`"),
-                if crate::design::DeclarationKind::named(kind).is_some() {
-                    format!("end a level-three heading in a design subject with `{kind}:{id}`, or repair the reference")
+            } => {
+                let define = if crate::design::DeclarationKind::named(kind).is_some() {
+                    format!("end a level-three heading in a design subject with `{kind}:{id}`")
                 } else {
-                    format!("define it in the {home} of `{anchor}`, or repair the reference")
-                },
-            ),
+                    format!("define it in the {home} of `{anchor}`")
+                };
+                (
+                    format!("`{span}` is referenced and `{anchor}` defines no {kind} `{id}`"),
+                    format!(
+                        "{define}, or repair the reference; if the entry was removed, check what \
+                         it was cited for, then cite what replaced it or say it in words"
+                    ),
+                )
+            }
             NoOwner { kind, owner } => (
                 format!("`{span}` is referenced and no {kind} is named `{owner}`"),
                 missing_owner_repair(kind, owner),

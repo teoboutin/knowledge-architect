@@ -103,14 +103,16 @@ discussion topic that was still open. A contributor followed the repair and
 pointed fifteen sentences and a quotation at the topic. Every citation
 resolved, and reviewers had to discover that the sentences had become false.
 
-Read the sentence before accepting the suggestion. When it concerns a
-removed entry, say so in words and cite what replaced it, if anything did.
-Whether the finding itself should offer that repair is open in
-`issue@check@a-bare-id-repair-retargets-a-span-that-names-a-removed-entry`.
+Read the sentence before accepting the suggestion. When it concerns
+another entry that had this id and was removed, say so in words and cite
+what replaced it, if anything did. The finding says this too, for every bare
+id, since the checker cannot tell which sentences are concerned.
 
 A commit message has two relevant trees, since a commit can remove the entry
 it talks about. The candidates of both are considered, as explained in
-`design@check@message-references-resolve-in-either-tree`.
+`design@check@message-references-resolve-in-either-tree`. The entry offered
+can then be the one the commit removes, and its citation is right. That is why
+the finding speaks of another entry.
 
 ## Report an entry's id used as a plain word `subject:plain-word-lint`
 

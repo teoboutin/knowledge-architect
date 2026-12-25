@@ -291,7 +291,12 @@ fn a_goals_home_finding_keeps_a_repair_the_citation_check_admits() {
             .unwrap_or_else(|| panic!("{span}: {in_home:#?}"))
             .to_string()
     };
-    assert!(action("goal@no-such-goal").contains("define it in the"));
+    let undefined = action("goal@no-such-goal");
+    assert!(undefined.contains("define it in the"), "{undefined}");
+    assert!(
+        undefined.contains("if the entry was removed"),
+        "{undefined}"
+    );
     assert!(action("register@a-project@no-such-register").contains("name one of"));
     assert!(action("goal@a-project@root-goal").contains("with no anchor"));
     assert!(action("register@a-project@goal").contains("with no anchor"));

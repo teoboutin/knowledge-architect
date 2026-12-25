@@ -631,11 +631,18 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
     assert!(!issue.contains("its decision"), "{issue}");
     assert!(!issue.contains("goal-setting"), "{issue}");
     // A word in backticks is meant as a pointer, so the repair offers its citation and no renaming.
+    // The sentence may still be about another entry that had the same id and was removed.
     let bare = found
         .iter()
         .find(|f| f.contains("`a-plain-goal` is written in backticks without its kind"))
         .unwrap_or_else(|| panic!("{found:#?}"));
-    assert!(bare.ends_with("→ write `goal@a-plain-goal`"), "{bare}");
+    assert!(
+        bare.ends_with(
+            "→ write `goal@a-plain-goal`; if the sentence is about another entry that had \
+             this id and was removed, say so in words and cite what replaced it, if anything did"
+        ),
+        "{bare}"
+    );
     let goal = plain("a-plain-goal");
     assert!(
         goal.contains(

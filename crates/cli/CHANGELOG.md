@@ -31,6 +31,8 @@ Versions with no category and no class: 0.1.0.
   of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the
   untracked `Build/out.txt` passed there and is now reported. Write it as the rule does. A tracked file that a rule
   covers only in another case is no longer reported.
+- New features, patch: the finding on an entry's id alone in backticks, and the one on a citation of an entry that does
+  not exist, also say what to do if the text is about an entry that was removed.
 
 ## 0.13.0
 
