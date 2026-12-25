@@ -31,6 +31,12 @@ For each place where the result or a message says that the owner agreed or decid
 then. An approval covers nothing they did not know. A design may not rest on it at all. It needs
 [a reason of its own](handbook:methods/record.md#what-did-the-owner-contribute-to-this-choice).
 
+%% See `habit@agents@drops-the-owners-hedges` and `habit@agents@settles-a-goal-by-one-reading`.
+Compare how sure the owner was with how sure the record sounds. "I think",
+"likely" or "most of" have to survive. When a message or the result says that a goal requires
+something, read the goal. Do its words allow another reading, and was the
+owner told that one was chosen?
+
 Check the other direction too. Could someone following the record
 treat an explicit requirement as a preference, or miss a condition
 the owner attached to agreement? Show what the exchange establishes,

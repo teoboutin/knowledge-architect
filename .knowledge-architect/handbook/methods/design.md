@@ -249,6 +249,11 @@ Before you ask for a decision, check what your question rests on. An answer
 is only as good as the facts you gave. Say it when your proposal reverses
 something the owner chose earlier.
 
+Hold the proposal against the designs of the area once more, since it may have
+changed since you read them. If it contradicts one or brings back an alternative that
+was set aside, show the owner that. If it rests on a goal whose words allow another reading, say which
+reading you took and what the other would lead to.
+
 Recommend something whenever you can, and leave room for an answer outside
 the ways you showed. A small choice needs only a recommendation and its reason.
 Nothing here asks you to record the options that lost. See

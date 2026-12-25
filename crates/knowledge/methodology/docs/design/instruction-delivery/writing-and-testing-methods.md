@@ -427,3 +427,48 @@ departures on work of that size. Use such a session to find questions
 worth pursuing and to correct what we believed about delivery. A judgement
 about depth of participation or review needs work where those things are
 at stake.
+
+## Which safeguards did we lose by relaxing the instructions? `subject:observed-habits`
+
+0.12 was too rigid, and part of its strictness was form. Another part
+answered things agents had been seen to do. 0.13 replaced both at once.
+One of the lost safeguards mattered at once, per `design@methodology@designs-rest-on-argument`.
+On 25 December 2026 we searched for others. Eleven readers compared the two editions and the
+evidence, and a second agent tried to refute each reported loss. 70 of 87 survived, many of them
+the same, which left about fourteen habits.
+
+### Mostly the reviewers had lost a question
+
+Authors were still told nearly everything. Reviewers had gone from many narrow roles to a few broad ones, and some
+questions belonged to nobody any more. The owner still finds the new instructions much better and
+thinks that the current reviewers would catch most of these defects. What went is the guarantee. The author chooses
+the reviewers, so a problem that crosses several subjects can be missed by all of them.
+
+- The six habits that damage the record without a sign went back to the readers that nearly all work gets, the ones of the
+  record and of the exchange. They no longer depend on what the author saw.
+- Every reviewer now names a question that lies outside its assignment. It is the only correction to a poor choice of
+  reviewers that does not come from the person who made it.
+
+Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer
+turns out to skim these questions because it has too many, give them to a reader of their own.
+
+### Why does a habit get an entry of its own?
+
+The evidence was scattered over designs, issues and old measurements. Someone about to relax a rule had no way to see what it held back. So the owner
+proposed a register for such observations, `register@agents@habit`, to read each change of an instruction against it.
+
+A section of the grounding would have been cheaper. A finding there tells what was seen once, with its date and its conditions. A habit
+is drawn from many of them, changes with the models, and answers a question of its own, which is what an instruction has to cope with. An
+instruction cites the habit it answers in a maintenance comment, so the entry lists what depends on it.
+
+The entries stay in this repository. Projects that adopt our handbook get a short page of the main ones, `habits.md`, for whoever writes
+instructions or assigns a reviewer. We do not give the list to every agent, since a reminder does little against a habit
+the agent does not notice, per `habit@agents@states-false-things-with-confidence`.
+
+- `relies-on` `habit@agents@states-false-things-with-confidence`
+  If agents did check when told to, a sentence to the author would be enough.
+
+### The register could bring the old rules back `tag:warning`
+
+Each entry invites a rule. If instructions start to answer the habits one by one, or an entry is cited to justify a step nobody
+finds useful, we are rebuilding 0.12. An entry that no recent session shows any more should go or say so.

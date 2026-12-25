@@ -194,6 +194,10 @@
 - minor: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
   words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them. Lasting
   requirements become goals, and your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
+- minor: Reviewers look again for defects that agents do not notice in their own work, which 0.13.0 no longer asked them to do. They
+  are a contradiction with a recorded design, a case that an argument does not cover, a false statement, a condition lost in a rewrite, a doubt of yours that
+  became a certainty, and a goal read in only one way. Each reviewer also names questions that nobody was given.
+- minor: A new handbook page, `references/habits.md`, lists what agents tend to do without noticing. Use it when you write instructions for them.
 - patch: For a large branch, agents tell you which few places
   deserve your attention first, and why.
 
