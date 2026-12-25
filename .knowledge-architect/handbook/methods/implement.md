@@ -364,6 +364,10 @@ command asked.
 | Other work of your own | Commit it first |
 | Edits you did not make | Leave them where they are, and ask. Another session may be working there. |
 
+If edits are lost all the same, look in the transcript of the session before you write them again. `cargo klarch transcript show SESSION --tools --full` prints
+the edits an agent made and the scripts it ran, and `--subagents` adds those of the agents it launched. It has nothing that was done outside the session, and a harness deletes
+old transcripts.
+
 Leave `git stash` alone when several worktrees are in use. They share it, and another
 session can take your entry.
 
