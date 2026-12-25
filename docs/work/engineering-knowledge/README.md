@@ -25,7 +25,6 @@ has not discussed the order of the rest. The table keeps that order, without the
 | How knowledge reaches readers | Whether queries of the record should also be offered through MCP. The first server is gone. See `issue@query@record-queries-through-mcp`. | Anyone can measure whether it helps. |
 | Contribute | The method now teaches how to prepare a history, and most of the Git precautions the owner wanted gone are gone. We have not discussed the result with them. Ask whether anything is missing. `issue@methodology@when-should-a-refactor-share-one-branch` belongs to the same discussion. | The owner |
 | Setup as a method | That it becomes a method is agreed, with instructions for a particular host kept as references. What goes where is not designed. See `design@methodology@guidance-selection`. | The owner takes part in the design. |
-| Retrospective | The page was carried over without being rethought. See `issue@methodology@redesign-the-retrospective`. | The owner takes part in the design. |
 
 The shape of the goal register is for the long term, in `issue@knowledge@shape-of-the-goal-register`.
 The check before exploration is built. Lookups refuse a record that could not be read in full, and warn

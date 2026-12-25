@@ -4,7 +4,7 @@
 {"category":"origin.kind","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:9","header":"unrecognised","value":"robot"}
 {"count":2,"header":"unlabelled"}
 {"at":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:21","header":"not-json"}
-{"header":"gap","text":"each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command, which could hide a message: report it as a finding on the checker in the retrospective"}
+{"header":"gap","text":"each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command, which could hide a message: tell the owner, who can report it to knowledge-architect"}
 {"count":1,"header":"repeated-uuid"}
 {"header":"new-kinds","kinds":[{"category":"attachment.type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:15","value":"new_thing"},{"category":"system subtype","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:16","value":"new_sub"},{"category":"type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:18","value":"mystery"}]}
 {"actor":"Owner","event_id":"e1","label":"owner","line":1,"recorded_role":"user","session":"eeeeeeee","text":"<system-reminder>pasted by the owner</system-reminder> and my words","timestamp":"2026-01-03T10:00:00.000Z"}

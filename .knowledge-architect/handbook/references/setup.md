@@ -168,6 +168,14 @@ before a checker command, such as `klarch`. A project can
 configure the gates library independently. Keep checkout-sensitive builds
 separate or arrange for Cargo to rebuild when the checkout changes.
 
+### Do you want to follow how the work goes?
+
+After substantial work an agent can leave a
+[short report](../references/retrospective.md#leave-a-short-report) on how it went. The owner can browse
+them and notice trends over time. Agents write them once a directory is named. Ask the owner whether they want that, and where. A directory outside the repository
+keeps the reports private. Name it in the project introduction. If it exists only on one machine, name it in
+.knowledge-architect/local.md, or let the owner put it in their personal instructions. Those of one harness do not reach another.
+
 ## What does a project have to arrange?
 
 `klarch init` arranges most of this for a new project. Go through it when you

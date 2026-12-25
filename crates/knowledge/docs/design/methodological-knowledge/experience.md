@@ -190,6 +190,13 @@ sentence to it may leave the cause untouched. If an automated repair
 quietly hid the mistake, reports of successful work could conceal the
 same underlying problem.
 
+### Extracted findings lose what made each event different
+
+On 25 December 2026 agents extracted 243 findings from 77 reports, and others grouped them. We counted sessions from the groups. When
+someone opened the reports, one habit went from eight sessions to four. Another had been given the seven of a wider group, and was clear in one and partly there
+in two. Different events had the same summary. So
+use such a list to find reports, and count from the reports.
+
 ### Start with the question a change would answer
 
 Analysing each report as it arrived forced choices before we knew

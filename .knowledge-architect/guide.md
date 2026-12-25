@@ -143,8 +143,8 @@ exception for string literals.
 
 Follow `design@knowledge-architect@workflow-findings-stay-here`. This repository owns
 the methodology and checker. Route their defects as project findings even when met
-outside the task. An item already fixed or recorded here needs no second copy in
-either retrospective report. Use the same rule for audit findings.
+outside the task. A session report can mention an item that is already fixed or
+recorded here in a few words. It needs no second account of it, and neither does an audit.
 
 ## Git
 

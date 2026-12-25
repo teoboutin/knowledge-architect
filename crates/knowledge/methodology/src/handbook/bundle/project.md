@@ -176,6 +176,11 @@ issue. Whether to pursue it now is a separate decision.
 Tell the owner what you decided yourself, why and with what effect. Say what you could not
 check and what stays open.
 
+%% See `design@methodology@session-reports`.
+If the project or the owner names a directory for session reports, leave a
+[short report](handbook:references/retrospective.md#leave-a-short-report) there after substantial work and tell the owner
+what it says in a few lines. Elsewhere those lines are welcome, and nobody requires them.
+
 ## When a rule makes the work worse
 
 %% See `design@knowledge@rules-that-work-against-their-purpose` and `habit@agents@applies-a-rule-too-far`. Keep the last row. Without it an agent

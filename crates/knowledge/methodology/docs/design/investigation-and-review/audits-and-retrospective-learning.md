@@ -189,12 +189,11 @@ Someone reviewing a session can then receive a plausible account with
 something missing. The people best placed to notice are using another
 project, on a harness version we may never have run.
 
-The reader therefore names what it did not recognise. It asks for a report in the
-retrospective where the unknown part could hold a message or its author is unknown. Other new kinds
+The reader therefore names what it did not recognise. It asks the agent to tell the
+owner where the unknown part could hold a message or its author is unknown. Other new kinds
 are only counted. They arrive with most releases, and a request for
-each had become a burden without a use. The route can fail
-when no retrospective is planned. The observation can still reach the
-owner or be recorded as an issue. The request sits
+each had become a burden without a use. Until December 2026 it asked for a finding in the
+retrospective, which nobody has to answer any more. The request sits
 with the diagnostic because that is when somebody has the evidence in front
 of them. The reviewer accounts for what the gap could hide in the present
 review. The report serves the repair of the tool.
@@ -218,58 +217,85 @@ report from what the diagnostic says about the entry. A report to
 knowledge-architect needs no raw transcript, and sending anything outside
 the project remains the owner's decision.
 
-## Learn from selected experiences `subject:targeted-retrospectives`
+## How does the owner follow the way agents work? `subject:session-reports`
 
-### When every session reports
+The owner of this project already sees "a lot from normal use". That shows them less of what an agent met on its own, and gives no record to
+compare one month with another. We expect other owners to be in the same position, and have not asked any. An agent that follows a method faithfully seldom notices that the method is wrong. In two cases
+we traced, it was the owner who noticed.
 
-We used to offer a retrospective at every merge and ask a fixed set of
-questions, including those for which the session had nothing to report. The
-owner found that this produced too many reports and led to expensive audits
-to handle them. One intake covered 79 files and brought 19 questions to
-the owner. Each finding needed an outcome, so receiving a report created
-work whether or not anyone had a use for the answer.
+### What the reports were good for
 
-The fixed questions also shaped what we learnt. They looked mostly for
-failures of our own instructions. A technique that helped, or a way of
-testing that another project could use, had no obvious place.
+From October to December 2026 sessions were to propose a report at each merge. The owner used them "to keep track of what had happened in sessions". They
+opened the pending ones from time to time and read the summaries that agents gave them. That let them "notice trends sometimes, or points that truly were wrong".
+The reports give them "the pov of the agents doing the work, and also a way to keep track over time".
 
-### Start from something we want to know
+Trying a new method belongs here too. Agents work under our methods, so real sessions show how a method does.
 
-Ask for concrete episodes that bear on a live question. Trying a new
-method before a release is a good occasion. We might ask where reviewers
-could investigate on their own and where they were blocked. The question
-can stop when the experiment does. An owner can request a retrospective at
-any time, and an agent can suggest one after an unusually instructive
-session.
+### What went wrong was that they proposed local repairs
 
-Accept an observation without a remedy. An agent in another project can
-describe an inconvenience well and still be poorly placed to design a
-solution for every adopter.
+The owner gave the root cause on 25 December 2026. The reports "were proposing local repairs to larger issues, and often for very specific questions". That
+they came regularly "only contributed to increase the actual defects". 
+
+We explain it this way. A session sees the place where a trouble showed, and proposes a repair for that
+place. The larger issue stays. In the nine findings below, new tools and corrected ideas lasted, and rewordings of our own procedures mostly did not.
+
+So a report tells what happened and leaves the repair open. Whoever looks for a cause can compare several reports, and a proposal inside one is
+only an idea.
+
+### What made them too many and too costly
+
+On 19 December the owner thought of two causes, with a "rigid shape that could not adapt to volume and scope" behind them. A report was proposed at each merge, whatever had happened, and a "forced questionnaire" made every session answer.
+Reports became "excessively numerous and led to expensive audits to handle them". The questions looked mostly for failures of our own
+instructions, so a technique that helped had no obvious place. Each finding then needed an outcome. One
+intake covered 79 files and brought 19 questions to the owner.
+
+So we dropped the outcomes and also the regular reports, and asked for reports only on a live question. That also took away what the owner
+used them for, which nobody had asked about.
+
+### Write regularly, briefly, and owe nothing afterwards
+
+So where someone chose a directory, a substantial piece of work ends with a short file and a few lines to the owner. Nobody
+sorts or answers it. That keeps what the owner used and drops what cost so much. Without a chosen directory nothing is required, since a project whose
+owner never reads them would only collect them. We first wrote the few lines to the owner as a duty for every project. That would have
+made a method that suits this owner mandatory for everyone, which the owner had named on 18 December as a source of trouble.
+
+This brings a regular occasion back, which the owner had first named among the causes and later called a contribution only. Three things differ. Small tasks need no report, work that belongs together gets
+one however often it merges, and a report without findings is complete after saying what happened.
+`design@methodology@improvement-opportunities` warns that a duty to learn can "produce a
+report even when the work revealed nothing worth pursuing". We accept such reports, because the owner reads them to follow the work too, and each costs a few lines.
+
+The project's own instructions can fit badly too, so the reports serve a project that never sends us anything.
+
+### Why not read the transcripts instead?
+
+An agent can read past sessions when a question comes up, and writing nothing would be cheaper. The owner would then have nothing to browse, and
+would lose the trends they notice without having asked. Claude Code also deletes old transcripts. Reading them stays useful for a question that no
+report answers.
+
+### What changed something
+
+We traced nine findings that had an effect. Those that lasted came from one concrete episode that showed a missing tool or a wrong idea, and
+someone took it up alone and soon. The worktree pool began with reviewers who each built everything from nothing. Lapses that a review
+had already caught led to little. Nine cases are few, and we chose them because they had an effect.
+
+The owner had suspected another failure on 18 December. We start to require everywhere a method that worked in one case, and the findings then made us "twist the method slowly to make it apply, which can break it, or twist its application conditions". They
+said that they had not measured it. We think that local
+repairs are how the twisting happens. So the page asks whether a method fits at all before anyone adds to it.
 
 ### Why keep reports apart from their interpretation?
 
-Collecting an experience, searching a collection, investigating a cause and
-changing a method can happen months apart. Tying them together forces an
-interpretation before we know which question matters. Preserving selected
-reports as received lets a later investigation use the observation without
-inheriting the first explanation. It can draw on one passage of fifty
-reports and leave the rest alone. See
-`design@knowledge@interpreting-reports` for what a collection can support.
-
-A frozen report describes the methods of its day. Keep it apart from
-maintained knowledge so that nobody takes an old instruction for a current
-one. Reports about methods we have since replaced can still explain a
-difficulty after their advice has expired.
+Collecting an experience, searching a collection, investigating a cause and changing a method can happen months apart. Tying them
+together forces an interpretation before we know which question matters. A report left as it was written lets a later
+investigation use the observation without inheriting the first explanation. The redesign of December 2026 drew on old reports in this way.
+See `design@knowledge@interpreting-reports` for what a collection can support.
 
 ### What do we give up?
 
-Nobody now counts how often an instruction is missed, or opens an issue
-because two reports mention the same lapse. A small recurring problem can
-therefore stay invisible until somebody asks about it. We accept this
-because those counts compared sessions of very different size and nature,
-and a repeated lapse can have several causes. Selected reports also
-overrepresent whatever prompted us to ask for them.
+Nobody counts how often an instruction is missed, and reports leave out most lapses that were caught. A small recurring problem can stay
+invisible until somebody asks. We accept this because the old counts compared sessions of very different size and nature, and a repeated lapse can have
+several causes. Reconsider if we repeatedly discover, late, a problem that ordinary sessions had seen.
 
-Reconsider if we repeatedly discover, late, a problem that ordinary
-sessions had seen and had no occasion to mention. A specific question
-asked for a limited time may be enough to answer that.
+### The volume could come back `tag:warning`
+
+An agent may call every task substantial, or fill a report because it has to write one. If the owner stops opening them, ask whether to stop writing them. If
+someone starts to owe the reports an answer again, or they fill with repairs, we are back where we were.

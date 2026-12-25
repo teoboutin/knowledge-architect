@@ -341,8 +341,9 @@ The catalogue lists setup among the references today, and its page mixes
 the choices of adoption with technical instructions. Someone adopting the
 tools has to notice from its description that the page guides a whole
 activity. Assessment is now a method for the reasons in
-`design@methodology@assessing-existing-work`. Revisit the status
-of retrospectives when redesigning that activity.
+`design@methodology@assessing-existing-work`. The page on retrospectives stays a reference.
+AGENTS.md names the occasion, and writing a short report takes no method of its own. The owner once thought that it could become a method
+about finding ways to improve how we work. Reconsider if readers of the reports need more help than the page gives.
 
 ## Recognise when to investigate a design before judging its scope `subject:recognise-design-work`
 

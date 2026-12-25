@@ -413,7 +413,8 @@ A retrospective can explore why a method helped or hindered the work.
 The contributor can raise an opportunity without deciding its priority,
 building a tool or writing a retrospective. Otherwise a responsibility
 to learn from experience can expand every assignment or produce a
-report even when the work revealed nothing worth pursuing.
+report even when the work revealed nothing worth pursuing. A session report is there for an owner who
+wants to follow the work, per `design@methodology@session-reports`, and asks for no discovery.
 See `design@methodology@incidental-repairs` when a discovery also
 calls the current result into question.
 

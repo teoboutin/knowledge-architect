@@ -13,6 +13,8 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: The last reviewer, who compares the exchange with the result, also checks that every point of the earlier reports got an answer. Declining one is an answer.
 - Workflow, patch: The Implementation method says how to go back after a trial without losing other edits, and what to look at before a Git command that discards.
 - Workflow, patch: The setup page says what an upgrade leaves to you: your own instructions that still name retired commands, what to leave out of the review, and work that waits until after the merge.
+- Workflow, patch: If you name a directory for session reports, in the project introduction or in your
+  personal instructions, agents leave a short report there after a substantial piece of work and tell you in a few lines what it says. You can browse them and notice trends. Nobody owes a report an answer. The retrospective page is new, and also says how to ask a collection of reports a question.
 
 ## 0.14.0
 

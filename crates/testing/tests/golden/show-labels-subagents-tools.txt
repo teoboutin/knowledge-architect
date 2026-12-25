@@ -4,7 +4,7 @@
 # unrecognised origin.kind "robot": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:9
 # unlabelled lines: 2
 # not JSON: -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:21
-# each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command, which could hide a message: report it as a finding on the checker in the retrospective
+# each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command, which could hide a message: tell the owner, who can report it to knowledge-architect
 # lines skipped for a repeated uuid: 1
 # new kinds of line without a text, nothing to report: attachment.type new_thing 1, system subtype new_sub 1, type mystery 1
 # session eeeeeeee: -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl
