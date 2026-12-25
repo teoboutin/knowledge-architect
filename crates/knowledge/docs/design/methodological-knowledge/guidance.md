@@ -341,7 +341,9 @@ and klarch worktree as the command". The agent replied that the owner had chosen
 the pool from the worktree operations". The record then said "the owner ranked a crate's name that sets the
 pool apart" above one that shares a word with its command, "which no goal ranks". The owner had
 given no reason. We have not counted how many entries are like this.
-`work@record-migration` holds the investigators' suspicions.
+The investigators of our migration suspected many more. Their reports left the tree when the plan retired. To list them, use
+`git ls-tree -r --name-only 99dd06096 docs/work/record-migration/material/`, and read one with `git show 99dd06096:<path>`.
+Most of those ending in `-history.md` have a section that goes through the arguments of the old subjects.
 `design@methodology@choosing-verification` keeps the owner's observation on
 mutations and what else may explain it.
 

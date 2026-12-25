@@ -38,7 +38,4 @@ items below can show what to change in them.
   left concerns citations and paths that lead nowhere, which the checker
   reports, so it need not hold up a release. Reassess if a supported
   migration needs semantic exploration before the record can be repaired.
-- The pass over our own record for statements that teach nothing, the last
-  item under "What comes after?" in `work@record-migration`. The owner agreed
-  to it for after another project's migration, which is finished. The comments
-  of our code are done.
+- `issue@knowledge-architect@our-record-holds-statements-that-teach-nothing`
