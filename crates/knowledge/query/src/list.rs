@@ -1,13 +1,10 @@
 //! `list` with a register: its titles, to find what exists.
 
 use std::collections::BTreeSet;
-use std::io::Write;
 use std::path::Path;
-use std::process::ExitCode;
 
 use crate::model::declared::{Register, Shape};
 use crate::model::table::{spelled, Anchor, Anchors, Entities, RegisterInventory};
-use crate::output::outln;
 use crate::Manifest;
 
 #[derive(Clone, Debug, Default)]
@@ -24,13 +21,45 @@ pub struct ListFilter {
     pub words: Vec<String>,
 }
 
-/// Print the entries of the register `register`, one row each. A row begins with the citation that
-/// [`show`](crate::show()) takes. Entries with a `kind` stand under it. With a component, the first
-/// line says where it keeps the register.
-///
-/// The list of a project or of one component can be empty and exits 0. With a kind, a group or words
-/// this is a search, and exits 1 if it finds nothing. See `design@cli@exit-code-ladder`. If a word is
-/// the name of a component that carries the register, a note on stderr gives the option for it.
+/// The entries that [`list`] found.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listing {
+    /// Where the component keeps the register, if one was given. An empty register can lack its
+    /// directory, and somebody about to write its first entry has to know where that goes.
+    pub home: Option<String>,
+    /// Whether the entries of this register have a `kind`. They are then printed under it.
+    pub by_kind: bool,
+    /// Sorted by kind, and each kind in the order of the components.
+    pub entries: Vec<Listed>,
+    /// Whether a kind, a group or words were asked for.
+    pub searched: bool,
+    /// A word that is the name of a component with this register, if no component was given.
+    pub component_among_words: Option<String>,
+}
+
+/// One entry in a [`Listing`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listed {
+    /// What [`show`](crate::show()) takes.
+    pub citation: String,
+    /// The title, or a mark that it is missing.
+    pub title: String,
+    /// The headings inside a subject that a search needed.
+    pub headings: Vec<String>,
+    /// The metadata key `kind`.
+    pub kind: Option<String>,
+}
+
+impl Listing {
+    /// Whether this was a search that found nothing. A list that is empty without one is no failure.
+    /// See `design@cli@exit-code-ladder`.
+    pub fn found_nothing(&self) -> bool {
+        self.searched && self.entries.is_empty()
+    }
+}
+
+/// The entries of the register `register` that `filter` keeps. `klarch` exits 1 for
+/// [`Listing::found_nothing`].
 ///
 /// # Errors
 ///
@@ -44,7 +73,7 @@ pub fn list(
     register: &str,
     filter: &ListFilter,
     checker: &[&Path],
-) -> Result<ExitCode, String> {
+) -> Result<Listing, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let anchors = checked.anchors();
@@ -99,52 +128,30 @@ pub fn list(
     // A stable sort, so that one kind stays in the order of the components.
     rows.sort_by(|a, b| a.kind.cmp(&b.kind));
 
-    // An empty register can lack its directory, and somebody about to write its first entry has to know
-    // where that goes.
-    if let Some(component) = filter
+    let home = filter
         .component
         .as_deref()
         .and_then(|name| anchors.by_name(name))
-    {
-        outln!(
-            "in {}",
-            crate::components::home(&model, component, register)
-        );
-    }
-    let mut kind = None;
-    for row in &rows {
-        if kinds.is_some() && kind != Some(&row.kind) {
-            outln!("{}", row.kind.as_deref().unwrap_or("[missing kind]"));
-            kind = Some(&row.kind);
-        }
-        let indent = if kinds.is_some() { "  " } else { "" };
-        outln!("{indent}{}  {}", row.citation, row.title);
-        for heading in &row.headings {
-            outln!("{indent}    under it: {heading}");
-        }
-    }
-    // The last line shows a reader that the list was not cut short.
-    if rows.is_empty() {
-        outln!("(no entry)");
-    } else {
-        outln!("{} in all", rows.len());
-    }
-    if filter.component.is_none() {
-        let keeps = |a: &Anchor, name: &str| a.name == name && a.registers.contains(&register.name);
-        let mut words = filter.words.iter();
-        if let Some(name) = words.find(|w| anchors.all().iter().any(|a| keeps(a, w))) {
-            // `eprintln!` would panic if nobody reads stderr.
-            let _ = writeln!(
-                std::io::stderr(),
-                "note: {name} was looked for in the titles; `--in {name}` lists the entries it keeps"
-            );
-        }
-    }
-    let searched = filter.kind.is_some() || filter.group.is_some() || !words.is_empty();
-    Ok(if rows.is_empty() && searched {
-        ExitCode::FAILURE
-    } else {
-        ExitCode::SUCCESS
+        .map(|component| crate::components::home(&model, component, register));
+    let keeps = |a: &Anchor, name: &str| a.name == name && a.registers.contains(&register.name);
+    let mut asked = filter.words.iter();
+    let component_among_words = asked
+        .find(|w| filter.component.is_none() && anchors.all().iter().any(|a| keeps(a, w)))
+        .cloned();
+    Ok(Listing {
+        home,
+        by_kind: kinds.is_some(),
+        entries: rows
+            .into_iter()
+            .map(|r| Listed {
+                citation: r.citation,
+                title: r.title,
+                headings: r.headings,
+                kind: r.kind,
+            })
+            .collect(),
+        searched: filter.kind.is_some() || filter.group.is_some() || !words.is_empty(),
+        component_among_words,
     })
 }
 

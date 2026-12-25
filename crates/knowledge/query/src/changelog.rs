@@ -1,12 +1,11 @@
 //! `changelog`: what changed in a project's dependencies over a range of versions, read from the
 //! sources that Cargo fetched. See `design-area@query@upgrades`.
 //!
-//! [`changelog`] runs Cargo, reads the files and prints. The rest works on values, and is tested
+//! [`changelog`] runs Cargo and reads the files. The rest works on values, and is tested
 //! without a Cargo project.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
 
 use crate::cargo_reader::{run_metadata, MetadataPackage};
 use crate::model::changelog::{
@@ -14,10 +13,9 @@ use crate::model::changelog::{
     CHANGELOG_FILE,
 };
 use crate::model::declared::ChangelogTable;
-use crate::output::outln;
 use crate::Manifest;
 
-/// The versions to print: those above `from` and, if `to` is given, up to `to` included.
+/// The versions to collect: those above `from` and, if `to` is given, up to `to` included.
 ///
 /// `Next release` is in no range, since nobody can depend on it yet. One range applies to every
 /// package read, which assumes that they share their version numbers. See
@@ -62,18 +60,18 @@ impl VersionRange {
     }
 }
 
-/// What to read and print with [`changelog`].
+/// What to read with [`changelog`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChangelogRequest {
     /// The package whose entries come first under each heading.
     pub package: String,
-    /// The versions to print.
+    /// The versions to collect.
     pub range: VersionRange,
     /// Further packages to read. If empty, `package` brings every package with its `repository`.
     pub packages: Vec<String>,
 }
 
-/// Print what changed in the packages a project depends on, over a range of versions.
+/// Collect what changed in the packages a project depends on, over a range of versions.
 ///
 /// If you have just edited the required version, run `cargo fetch` first. `cargo metadata` runs
 /// here with `--locked` and `--offline`, so it changes nothing in the project, uses no network, and
@@ -96,16 +94,17 @@ pub struct ChangelogRequest {
 /// `design@query@changelog-reports-what-it-cannot-print`. The printed text may change in any
 /// release.
 ///
-/// Exits 0 if nothing is listed below, even if no entry is in the range, and 1 otherwise.
-///
 /// # Errors
 ///
-/// Nothing was printed. `klarch` prints the message and exits 2.
+/// `klarch` prints the message and exits 2.
 ///
 /// - The root holds no Cargo.toml, or its path is not UTF-8.
 /// - Cargo failed. The message holds Cargo's own and advises `cargo fetch`.
 /// - The graph does not hold a package that the request names.
-pub fn changelog(manifest: &Manifest, request: &ChangelogRequest) -> Result<ExitCode, String> {
+pub fn changelog(
+    manifest: &Manifest,
+    request: &ChangelogRequest,
+) -> Result<ChangesInRange, String> {
     let root = manifest.root();
     let cargo_toml = root.join("Cargo.toml");
     if !cargo_toml.is_file() {
@@ -143,36 +142,7 @@ pub fn changelog(manifest: &Manifest, request: &ChangelogRequest) -> Result<Exit
             }
         })
         .collect();
-    let (text, code) = output(&assemble(&request.range, &read));
-    outln!("{text}");
-    Ok(ExitCode::from(code))
-}
-
-/// The text to print, without a final line break, and the exit code.
-fn output(assembled: &Assembled) -> (String, u8) {
-    // The layout puts a blank line above each version, the first included.
-    let body = assembled.body.strip_prefix('\n').unwrap_or(&assembled.body);
-    let body = body.trim_end_matches('\n');
-    let nothing_listed = assembled.unheld.is_empty();
-    // Only an empty range with nothing listed means that the upgrade needs no work. So `assemble`
-    // must list each file and line it could not read, since these may hide entries.
-    let mut text = match (body.is_empty(), nothing_listed) {
-        (false, _) => body.to_string(),
-        (true, true) => "No entry of the selected changelogs is in the range.".to_string(),
-        (true, false) => {
-            "Nothing of the range is printed; what the layout cannot hold is listed below."
-                .to_string()
-        }
-    };
-    if nothing_listed {
-        return (text, 0);
-    }
-    text.push_str("\n\nNot printed, since the layout has no place for it:");
-    for line in &assembled.unheld {
-        text.push('\n');
-        text.push_str(line);
-    }
-    (text, 1)
+    Ok(assemble(&request.range, &read))
 }
 
 /// The packages to read, each once in its newest version. The named one comes first and the others
@@ -234,12 +204,14 @@ struct Read {
     text: Result<String, String>,
 }
 
-/// What [`assemble`] could arrange, and what it could not.
-struct Assembled {
+/// What [`changelog`] could arrange, and what it could not.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChangesInRange {
     /// An assembled changelog without its header.
-    body: String,
-    /// One line per file, line or entry, in the order of the crates and then of the file.
-    unheld: Vec<String>,
+    pub body: String,
+    /// One line per file, line or entry that could not be placed, in the order of the crates and
+    /// then of the file. Only an empty `body` with none of these means that the upgrade needs no work.
+    pub unheld: Vec<String>,
 }
 
 /// Arrange the entries of the range and list what has no place.
@@ -252,7 +224,7 @@ struct Assembled {
 /// Unread lines are listed even outside the range. One can be a damaged version heading, whose
 /// entries then seem to belong to the section above. See
 /// `design@query@changelog-reports-what-it-cannot-print`.
-fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
+fn assemble(range: &VersionRange, crates: &[Read]) -> ChangesInRange {
     // One list per crate keeps the lines in the order of the crates, although two loops add to
     // them.
     let mut unheld: Vec<Vec<String>> = vec![Vec::new(); crates.len()];
@@ -331,7 +303,7 @@ fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
     // restricts.
     let crates: Vec<(&str, &str, &ChangelogTable, &Changelog)> =
         ranged.iter().map(|(p, t, l)| (*p, *p, t, l)).collect();
-    Assembled {
+    ChangesInRange {
         body: assembled_body_by_table(&crates),
         unheld: unheld.concat(),
     }
@@ -478,7 +450,7 @@ mod tests {
             "## Next release\n\n## 0.3.0\n\n- Migration, patch: b three.\n",
         );
         let range = VersionRange::new(v("0.1.0"), Some(v("0.3.0"))).unwrap();
-        let Assembled { body, unheld, .. } = assemble(&range, &[a, b]);
+        let ChangesInRange { body, unheld } = assemble(&range, &[a, b]);
         assert_eq!(
             body,
             "\n## 0.3.0\n\n### Migration\n\n#### a\n\n- minor: a three.\n\n#### b\n\n- patch: b three.\n\
@@ -506,7 +478,7 @@ mod tests {
             text: Err("No such file or directory (os error 2)".to_string()),
         };
         let range = VersionRange::new(v("0.1.0"), None).unwrap();
-        let Assembled { body, unheld, .. } = assemble(&range, &[a, missing]);
+        let ChangesInRange { body, unheld } = assemble(&range, &[a, missing]);
         assert_eq!(
             body,
             "\n## 0.3.0\n\n### Migration\n\n#### a\n\n- minor: kept.\n"
@@ -534,7 +506,7 @@ mod tests {
              - Migration, major: a three.\n\n## 0.2.0\n\n- Migration, minor: a two.\n",
         );
         let range = VersionRange::new(v("0.2.0"), Some(v("0.3.0"))).unwrap();
-        let Assembled { body, unheld, .. } = assemble(&range, &[a]);
+        let ChangesInRange { body, unheld } = assemble(&range, &[a]);
         assert_eq!(body, "");
         assert_eq!(
             unheld,
@@ -562,7 +534,7 @@ mod tests {
                 .to_string()),
         };
         let range = VersionRange::new(v("0.1.0"), None).unwrap();
-        let Assembled { body, unheld, .. } = assemble(&range, &[b, a]);
+        let ChangesInRange { body, unheld } = assemble(&range, &[b, a]);
         assert_eq!(
             body,
             "\n## 0.2.0\n\n#### a\n\n- a unclassed\n\n### Breaking\n\n#### b\n\n- major: b breaks.\n"
@@ -571,56 +543,6 @@ mod tests {
             unheld,
             ["/r/b/CHANGELOG.md:8: an entry with no category its preamble lists, or with no tag in a \
               classed version"]
-        );
-    }
-
-    /// If nothing is printed, a reader has to know whether there is nothing to do or whether
-    /// something could not be read.
-    #[test]
-    fn the_output_is_the_layout_then_what_it_cannot_hold() {
-        let made = |body: &str, unheld: &[&str]| Assembled {
-            body: body.to_string(),
-            unheld: unheld.iter().map(|l| l.to_string()).collect(),
-        };
-        let body = "\n## 0.2.0\n\n#### a\n\n- one\n";
-        assert_eq!(
-            output(&made(body, &[])),
-            ("## 0.2.0\n\n#### a\n\n- one".to_string(), 0)
-        );
-        assert_eq!(
-            output(&made("", &[])),
-            (
-                "No entry of the selected changelogs is in the range.".to_string(),
-                0
-            )
-        );
-        assert_eq!(
-            output(&made("", &["/r/a:9: x"])),
-            (
-                "Nothing of the range is printed; what the layout cannot hold is listed below.\n\n\
-                 Not printed, since the layout has no place for it:\n/r/a:9: x"
-                    .to_string(),
-                1
-            )
-        );
-        // The file that was not read may hold entries of the range.
-        assert_eq!(
-            output(&made("", &["/r/a: not read"])),
-            (
-                "Nothing of the range is printed; what the layout cannot hold is listed below.\n\n\
-                 Not printed, since the layout has no place for it:\n/r/a: not read"
-                    .to_string(),
-                1
-            )
-        );
-        assert_eq!(
-            output(&made(body, &["/r/a:3: x", "/r/b: y"])),
-            (
-                "## 0.2.0\n\n#### a\n\n- one\n\nNot printed, since the layout has no place for \
-                 it:\n/r/a:3: x\n/r/b: y"
-                    .to_string(),
-                1
-            )
         );
     }
 

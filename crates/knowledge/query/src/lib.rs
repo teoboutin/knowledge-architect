@@ -21,19 +21,19 @@
 //!
 //! # What comes back
 //!
-//! Most functions print as they go and return an exit code. 0 means that the command ran and 1 that
-//! the answer is negative. An `Err` means that it could not run, and the caller prints the message
-//! and exits 2. See `design@cli@exit-code-ladder`. If stdout is closed, a function that prints ends
-//! the process with code 2. Returning the answer as data is proposed in
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+//! A command returns its answer and prints nothing, per
+//! `design@knowledge-architect@a-typed-command-returns-its-outcome`. [`render`] has a function for
+//! each command that prints this and gives the exit code. An `Err` means that the command could not
+//! run, and the caller prints the message and exits 2.
 //!
 //! ```no_run
 //! use knowledge_architect_query::{list, ListFilter};
 //! use knowledge_architect_model::Manifest;
 //!
 //! let manifest = Manifest::find(std::path::Path::new(".")).map_err(|e| e.to_string())?;
-//! let code = list(&manifest, "issue", &ListFilter::default(), &[])?;
-//! # let _ = code;
+//! for issue in list(&manifest, "issue", &ListFilter::default(), &[])?.entries {
+//!     println!("{}", issue.title);
+//! }
 //! # Ok::<(), String>(())
 //! ```
 
@@ -56,18 +56,19 @@ mod id;
 mod list;
 mod output;
 mod partition;
-pub use partition::{partitions, print_no_partition, Partition};
 mod premises;
+pub mod render;
 mod reverse;
 mod show;
 mod subjects;
 mod tagged;
 
-pub use changelog::{changelog, ChangelogRequest, VersionRange};
-pub use components::components;
-pub use id::id;
-pub use list::{list, ListFilter};
-pub use show::{show, ShowView};
+pub use changelog::{changelog, ChangelogRequest, ChangesInRange, VersionRange};
+pub use components::{components, Held, Mapped, ProjectMap};
+pub use id::{id, IdLookup, IdState};
+pub use list::{list, ListFilter, Listed, Listing};
+pub use partition::{partitions, Partition, Partitions};
+pub use show::{show, ShowView, Shown};
 /// The directory this crate was compiled from.
 ///
 /// A binary passes it to the commands with those of its other libraries, and the string literals in

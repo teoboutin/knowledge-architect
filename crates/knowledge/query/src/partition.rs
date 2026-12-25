@@ -24,15 +24,15 @@ pub struct Partition {
     pub collection: String,
 }
 
-impl Partition {
-    /// Print the inventory and, if `bodies` is set, the collection. If stdout is closed, this ends
-    /// the process with exit code 2.
-    pub fn print(&self, bodies: bool) {
-        crate::output::write(format_args!("{}\n", self.inventory));
-        if bodies {
-            crate::output::write(format_args!("{}\n", self.collection));
-        }
-    }
+/// The shares of a register that [`partitions`] made.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Partitions {
+    /// The register that was divided.
+    pub register: String,
+    /// The component or location whose entries were kept, if one was given.
+    pub component: Option<String>,
+    /// One for each reader, none of them empty. The list is empty if there is no entry.
+    pub parts: Vec<Partition>,
 }
 
 /// Divide the entries of `register` into at most `workers` contiguous groups of roughly even size
@@ -60,7 +60,7 @@ pub fn partitions(
     component: Option<&str>,
     subject: Option<&str>,
     workers: NonZeroU32,
-) -> Result<Vec<Partition>, String> {
+) -> Result<Partitions, String> {
     let model = Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let items = select(
@@ -74,17 +74,15 @@ pub fn partitions(
     let weights: Vec<u64> = items.iter().map(|i| i.body.len() as u64).collect();
     let ranges = split(&weights, workers);
     let count = ranges.len();
-    Ok(ranges
-        .into_iter()
-        .enumerate()
-        .map(|(n, r)| render(&items[r], n + 1, count))
-        .collect())
-}
-
-/// Print that the register has no entry, for when [`partitions`] returned no group.
-pub fn print_no_partition(register: &str, component: Option<&str>) {
-    let under = component.map_or(String::new(), |c| format!(" under {c}"));
-    crate::output::outln!("The register {register} has no entry{under} to divide.");
+    Ok(Partitions {
+        register: register.to_string(),
+        component: component.map(str::to_string),
+        parts: ranges
+            .into_iter()
+            .enumerate()
+            .map(|(n, r)| render(&items[r], n + 1, count))
+            .collect(),
+    })
 }
 
 /// One selected entry.
