@@ -787,7 +787,8 @@ A rewrite needs a branch checked out. The commands look at the commits it adds, 
 
 Without `--apply` a rewrite prints the commits it would replace, the signatures it would drop and
 the notes it would leave behind. It moves nothing. It exits with 0 if `--apply` would succeed or there is
-nothing to fold or to move, and with 1 if it would refuse and why. The plan of `reword` shows only the first line of each message.
+nothing to fold or to move, and with 1 if it would refuse and why. The plan of `reword` shows the first
+line of each message and counts the lines that change below it.
 
 With `--apply` it keeps the old head in a backup and moves the branch. It then prints two Git
 commands. One goes back to the old branch. The other drops the backup. Run that once you have checked the

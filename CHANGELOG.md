@@ -1,5 +1,15 @@
 **Generated — do not edit.** `cargo klarch generate`
 
+## Next release
+
+### New features
+
+#### knowledge-architect
+
+- patch: the plan of `history reword` counts the lines removed and added below the first line of a
+  message, and says when the number of blank lines at its end changes. Before, a body could lose a paragraph
+  without a sign of it.
+
 ## 0.13.0
 
 ### Migration

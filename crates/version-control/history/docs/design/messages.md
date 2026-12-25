@@ -13,8 +13,11 @@ clean-up would remove.
 It also keeps a mistake in the file. `git log --format=%B` adds a line feed, per
 `grounding@version-control@commit-messages`. If you save a message that way to edit it, it
 gains a blank line at its end. That happened to a whole series on 7 December, and only a
-diff made by hand showed it. Take the text from `git cat-file commit`, or
+diff made by hand showed it. The plan now counts such lines. Take the text from `git cat-file commit`, or
 remove the last line.
+
+The tool these commands come from trimmed the end of a message. We keep the file as given.
+Nobody is known to have weighed the two.
 
 ### Editing in place is not settled
 
