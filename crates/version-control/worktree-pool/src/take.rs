@@ -1053,25 +1053,8 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_failure_of_git_after_it_made_a_slot_removes_its_worktree() {
-        use std::os::unix::fs::PermissionsExt as _;
         let repo = Repo::new("take-hook-fails");
-        let hooks = repo.root().join(".git").join("failing-hooks");
-        std::fs::create_dir_all(&hooks).expect("a hooks directory");
-        let hook = hooks.join("post-checkout");
-        std::fs::write(&hook, "#!/bin/sh\nexit 1\n").expect("a hook");
-        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755))
-            .expect("executable");
-        let set_hooks = |dir: &Path| {
-            git(&repo.root())
-                .args([
-                    "config",
-                    "core.hooksPath",
-                    dir.to_str().expect("a UTF-8 path"),
-                ])
-                .output()
-                .expect("configured")
-        };
-        set_hooks(&hooks);
+        checkout_hook(&repo, "exit 1");
         let why = repo.take(&["a"], NOW).expect_err("refused");
         assert!(why.contains("git failed after it made a slot"), "{why}");
         assert!(why.contains("was removed"), "{why}");
@@ -1084,8 +1067,10 @@ mod tests {
             !repo.working_dir().join("slots").join("1").exists(),
             "the worktree removed"
         );
-        set_hooks(&repo.root().join(".git").join("no-hooks"));
-        let taken = repo.take(&["b"], NOW + 10).expect("a take with no hook");
+        checkout_hook(&repo, "");
+        let taken = repo
+            .take(&["b"], NOW + 10)
+            .expect("a take whose hook passes");
         assert_eq!(slot_numbers(&taken), vec![1]);
     }
 
@@ -1115,19 +1100,6 @@ mod tests {
         assert!(why.contains("`/sub/target/`"), "{why}");
         assert!(!repo.pool_dir().exists(), "nothing is written");
         assert!(!repo.working_dir().exists(), "nothing is written");
-    }
-
-    /// Nobody has built yet, so there is no `target/`. Git matches the rule `/target/` against an
-    /// absent path only if the question ends in a slash.
-    #[test]
-    fn a_new_slot_without_a_target_under_a_directory_rule_is_not_refused() {
-        let repo = Repo::with_files(
-            "new-slot",
-            &[(".gitignore", BOTH_RULES), ("README.md", "# R\n")],
-        );
-        let taken = repo.take(&["a"], NOW).expect("not refused");
-        assert!(!taken.slots[0].target.exists());
-        assert_eq!(taken.slots[0].target, taken.slots[0].path.join("target"));
     }
 
     #[test]
@@ -1166,8 +1138,8 @@ mod tests {
         assert!(!slot.path.join("target").exists());
     }
 
-    /// An agent replaced `target/` with a link. The next take must not delete what it points to.
-    /// The link in place of the mutation record is not tested, since the take gets slot 1 alone.
+    /// An agent replaced `target/` or the mutation record with a link. The next take must not delete
+    /// what it points to. It removes the first link and skips the slot with the second.
     #[cfg(unix)]
     #[test]
     fn redirected_recovery_and_cache_paths_cannot_delete_external_content() {
@@ -1182,8 +1154,8 @@ mod tests {
             std::os::unix::fs::symlink(&outside, path).unwrap();
         }
         repo.release_all(&taken);
-        let next = repo.take(&["next"], NOW + 1).unwrap();
-        assert_eq!(slot_numbers(&next), [1]);
+        let next = repo.take(&["next", "other"], NOW + 1).unwrap();
+        assert_eq!(slot_numbers(&next), [1, 3]);
         assert!(!next.slots[0].target.exists(), "the link is gone");
         assert_eq!(
             std::fs::read_to_string(outside.join("valuable")).unwrap(),

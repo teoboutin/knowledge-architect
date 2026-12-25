@@ -136,6 +136,19 @@ impl Repo {
     }
 }
 
+/// Install `body` as the `post-checkout` hook. Git calls it when it makes a worktree and again when
+/// a take resets the slot. Only in the second call are the old and the new HEAD, `$1` and `$2`, the
+/// same. A test uses that to change a slot after its creation was checked.
+#[cfg(unix)]
+pub(crate) fn checkout_hook(repo: &Repo, body: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let hooks = repo.root().join(".git/no-hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    let hook = hooks.join("post-checkout");
+    std::fs::write(&hook, format!("#!/bin/sh\nset -e\n{body}\n")).unwrap();
+    std::fs::set_permissions(hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
 /// A prune with an age and no option.
 pub(crate) fn unused_for(days: u64) -> PruneArgs {
     PruneArgs {
