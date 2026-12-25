@@ -13,8 +13,9 @@ serves different readers or moments. Author and the prose reference share a tabl
 `design@methodology@teaching-a-method` explains.
 
 The reader's report lists each passage, with a destination for those to move, under "What I would cut, merge
-or move". It is material/review/assessment-first-read.md of `work@record-migration`. Its line numbers are
-those of commit fd6543d22.
+or move". It left the tree with the plan it belonged to. Its line numbers are those of commit fd6543d22.
+
+    git show 99dd06096:docs/work/record-migration/material/review/assessment-first-read.md
 
 ## Other suggestions of the same reader
 
