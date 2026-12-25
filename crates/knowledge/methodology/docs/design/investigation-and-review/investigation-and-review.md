@@ -181,12 +181,29 @@ result needs evidence of that result. A claim of completeness needs
 an account of what the tool can miss. This lets the contributor choose
 a check that could actually expose the mistake.
 
-A cheap check can also stop one step too early. In the thaum account
-in `issue@methodology@verify-before-relying-lapses-recur-beyond-the-claim-check`,
-a search for a function name missed a check reached through a harness.
-Follow the property through intervening layers to where someone relies
-on it. A trial at that point can settle the question even when tracing
-each implementation step would be costly.
+A cheap check can also stop one step too early. Follow the property
+through intervening layers to where someone relies on it. A trial at
+that point can settle the question even when tracing each implementation
+step would be costly.
+
+### Four premises that looked settled
+
+Reports of 26 November to 7 December 2026 describe these, each caught
+before the merge.
+
+| What the session relied on | What it missed | Who noticed |
+| --- | --- | --- |
+| A search for the name of a check found nothing in a fuzz target. The session told the owner that the target runs no such check. | The target reached the check through a harness. | The agent that assembled the plan |
+| An implementer's statement about what can be paid in a game. A unit test then replaced the test through the game that the specification asked for. | The statement was wrong. | A reviewer told to refute it |
+| A partial reading of an earlier tool, as the ground for its replacement. | Three concepts that a goal needs. | An agent that compared the two |
+| The refusal in a tool ported from another project. The owner was asked to choose how to handle it. | Whether what the refusal assumes holds here. | The owner |
+
+These sessions had been told at the start to follow the whole path and to
+check what a transfer depends on. Investigate now asks about each case
+where the reader meets it, in what a selection could have hidden, which
+ideas transfer, how to replace an existing system and what to rely on in a
+report. We have not observed whether that helps. The reports cannot say
+how often such mistakes happen, per `design@knowledge@interpreting-reports`.
 
 ## When can a contributor reuse an earlier investigation? `subject:reuse-investigations`
 
@@ -201,8 +218,7 @@ without a new trial. Independent scrutiny or a costly remaining doubt
 can justify seeking another source even when the version is unchanged.
 
 The old primer asked readers to establish claims through implementation
-or observation. See
-`issue@methodology@verify-before-relying-lapses-recur-beyond-the-claim-check`
+or observation. See `design@methodology@testing-an-answer`
 for cases where a superficial check missed consequential behaviour.
 The owner also recalls agents examining checker internals to write
 documented syntax. Whether distrust, missing instructions or warranted
