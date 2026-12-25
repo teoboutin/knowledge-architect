@@ -1,45 +1,46 @@
-//! The match of a package's `include` and `exclude` patterns against a file of the package, as
-//! `cargo package` reads them.
+//! Decides whether the `include` and `exclude` patterns of a package keep a file, as
+//! `cargo package` does.
 //!
-//! The patterns are gitignore-style, as `grounding@cargo-reader@file-patterns`
-//! records them read in the Cargo book and measured with `cargo package --list`. Why the match is
-//! written here is `design@cargo-reader@package-patterns-matched-here`.
+//! What Cargo does is in `grounding@cargo-reader@file-patterns`. It also lists the patterns we are
+//! known to match differently. Read `design@cargo-reader@package-patterns-matched-here` before you
+//! extend the grammar.
 
 use std::fmt;
 
-/// Whether a package whose `include` holds `patterns` packages the file `rel`, a path relative to
-/// the package's root with `/` between its segments, such as `CHANGELOG.md`.
+/// Whether a package whose `include` holds `patterns` packages the file `rel`. The path starts at
+/// the package's root and has `/` between its segments.
 ///
-/// An empty list is no `include`, as Cargo reads it: the answer is then `true`, and whether the
-/// file is packaged is what `exclude` says, which [`exclude_matches`] answers. Otherwise the file
-/// is packaged where the patterns that match the file itself end with one that does not open with
-/// `!`; where none of them matches it, the directories holding it are asked the same way, the
-/// nearest first and the package's root last, as a directory whose name is empty. The grammar of
-/// one pattern, read as Cargo reads it:
+/// The answer is about the patterns alone. Cargo packages some files whatever they say, such as the
+/// `Cargo.toml` and the files that `readme` and `license-file` name.
 ///
-/// - a pattern opening with `#` is a comment; one opening with `!` negates what it matches, and
-///   `\!` or `\#` opens one with that character instead; trailing whitespace is taken off, unless
-///   a `\` escapes its last space;
-/// - a pattern ending with `/` matches a directory alone; one with no other `/` matches a name at
-///   any depth, and any other is anchored at the package's root, a leading `/` included;
-/// - `*` matches any run of characters but `/`, `?` one character but `/`, `[...]` one character
-///   of a set or a range, `[!...]` or `[^...]` one outside it, `/` included, an unclosed `[` being
-///   the character itself, `{a,b}` either alternative, `\` the character after it, and `**` any number of whole
-///   segments where it is a segment of its own, a trailing `/**` matching inside a directory
-///   alone;
-/// - the comparison is case-sensitive.
+/// An empty list means no `include`, as for Cargo. The answer is then `true`, and
+/// [`exclude_matches`] says the rest. A list of nothing but comments packages nothing.
 ///
-/// The files Cargo packages whatever the patterns say, such as the `Cargo.toml` itself and the
-/// files `readme` and `license-file` name, are not answered here: the answer is about the
-/// patterns alone.
+/// The last pattern that matches the file decides, and it leaves the file out if it opens with `!`.
+/// If none matches the file, the directory that holds it is asked in the same way, then the one
+/// above, up to the root, which counts as a directory with an empty name.
+///
+/// - `#` opens a comment. `!` negates a pattern. `\!` and `\#` stand for the character.
+/// - White space at the end is dropped, unless a `\` escapes the last space.
+/// - A pattern that ends with `/` matches only directories. One with no other `/` matches a name at
+///   any depth. Any other starts at the root, with or without a leading `/`.
+/// - `*` matches any run of characters but `/`, and `?` one character but `/`.
+/// - `[...]` matches one character of a set or a range, and `[!...]` or `[^...]` one outside it,
+///   which can be `/`. An unclosed `[` is the character itself.
+/// - `{a,b}` matches either alternative. Outside brackets `\` takes the next character literally.
+/// - `**` matches any number of whole segments if it is a segment of its own, and is a `*`
+///   otherwise. `/**` at the end matches what is inside a directory, and never the directory.
+/// - Upper and lower case differ.
+///
+/// A few odd patterns get another answer than from Cargo, such as one that opens with `**/**/` or
+/// holds an empty `{}`. `grounding@cargo-reader@file-patterns` lists those we know.
 ///
 /// # Errors
 ///
-/// Returns a [`PatternError`] naming the first pattern Cargo refuses, for which `cargo package`
-/// lists no file: an unclosed `{`, a `}` that closes none, a range whose end is below its start,
-/// and a `\` that ends the pattern. Cargo also refuses such a range in a bracket that is never closed,
-/// as in `[a-*`, which is read here. A few other odd patterns are matched differently, such as one that
-/// opens with `**/**/` or holds an empty `{}`. `grounding@cargo-reader@file-patterns` lists them.
+/// Returns a [`PatternError`] that names the first pattern Cargo refuses. `cargo package` then
+/// fails and lists no file. Refused are an unclosed `{`, a `}` that closes nothing, a range whose
+/// end is below its start and a `\` at the end. Cargo also refuses such a range in an unclosed
+/// bracket, as in `[a-*`, which is accepted here.
 pub fn include_matches(patterns: &[String], rel: &str) -> Result<bool, PatternError> {
     if patterns.is_empty() {
         return Ok(true);
@@ -48,16 +49,13 @@ pub fn include_matches(patterns: &[String], rel: &str) -> Result<bool, PatternEr
     Ok(set.decides(rel, false) == Some(Verdict::Matched))
 }
 
-/// Whether a package whose `exclude` holds `patterns`, and that sets no `include`, leaves out the
-/// file `rel`, a path relative to the package's root with `/` between its segments.
+/// Whether a package whose `exclude` holds `patterns` leaves out the file `rel`, a path as for
+/// [`include_matches`]. Ask only for a package whose `include` is unset or empty, since Cargo
+/// ignores `exclude` otherwise.
 ///
-/// Cargo reads `exclude` only where `include` is unset or empty. A file is left out where a
-/// directory holding it, below the package's root, is left out, read as [`include_matches`]
-/// reads a file, its own directories asked after it; and otherwise where the patterns read so
-/// leave out the file itself. So a `!` pattern brings back a file whose name a pattern matched,
-/// and none inside a directory a pattern left out, as `cargo package --list` was measured to
-/// list them. The grammar of a pattern is that of [`include_matches`], and its answer is about the
-/// patterns alone in the same way.
+/// The grammar is that of [`include_matches`], and the answer is about the patterns alone here too.
+/// A `!` pattern brings back a file that a pattern matched by its name. It cannot bring back a file
+/// inside a directory that is left out. The package's root is never left out as a directory.
 ///
 /// # Errors
 ///
@@ -97,7 +95,7 @@ enum Verdict {
     Negated,
 }
 
-/// The patterns of one list, in order, a comment and an empty one dropped.
+/// The patterns of one list in order, without comments and empty patterns.
 struct Set(Vec<Pattern>);
 
 impl Set {
@@ -114,9 +112,9 @@ impl Set {
         Ok(Set(out))
     }
 
-    /// What the patterns say of `path`, a file or, where `is_dir`, a directory: those that match
-    /// it decide, the last of them winning; where none does, those that match the nearest
-    /// directory holding it, up to the root, whose path is empty.
+    /// What the patterns say of `path`, a file or, with `is_dir`, a directory. A pattern that
+    /// matches the path itself always wins over one that matches a directory above it, wherever the
+    /// two stand in the list.
     fn decides(&self, path: &str, is_dir: bool) -> Option<Verdict> {
         let names: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
         if let Some(v) = self.last_match(&names.join("/"), is_dir) {
@@ -143,20 +141,19 @@ impl Set {
     }
 }
 
-/// One pattern, translated as Cargo's gitignore reading translates a line into a glob over the
-/// whole path.
+/// One pattern as a glob over the whole path, as Cargo's gitignore reader translates it.
 struct Pattern {
     /// Whether it opens with `!`.
     negated: bool,
     /// Whether it ends with `/`, so it matches a directory alone.
     directory: bool,
-    /// Each glob the pattern's alternatives expand to; the pattern matches where one does.
+    /// One glob for each way to choose among the `{a,b}` alternatives. The pattern matches if one
+    /// of them does.
     globs: Vec<Vec<Token>>,
 }
 
 impl Pattern {
-    /// The pattern, `None` for a comment or a pattern empty once its trailing whitespace is off,
-    /// or the reason Cargo refuses it.
+    /// `None` for a comment or an empty pattern. An `Err` is the reason Cargo refuses it.
     fn parse(line: &str) -> Result<Option<Pattern>, &'static str> {
         if line.starts_with('#') {
             return Ok(None);
@@ -171,8 +168,7 @@ impl Pattern {
         }
         let mut negated = false;
         let mut anchored = false;
-        // A `\!` or a `\#` that opens a pattern needs no rule of its own: the `\` escapes the
-        // character as it does anywhere, and the pattern does not open with `!` or `#`.
+        // `\!` and `\#` at the start need no rule here, since `tokens` reads any `\` as an escape.
         if let Some(rest) = line.strip_prefix('!') {
             negated = true;
             line = rest;
@@ -191,7 +187,7 @@ impl Pattern {
         if !anchored && !line.contains('/') && !(glob.starts_with("**/") || glob == "**") {
             glob = format!("**/{glob}");
         }
-        // A trailing `/**` matches what is inside the directory, never the directory itself.
+        // Without this the pattern would also match the directory itself.
         if glob.ends_with("/**") {
             glob.push_str("/*");
         }
@@ -209,16 +205,15 @@ impl Pattern {
 
     fn matches(&self, path: &[char]) -> bool {
         self.globs.iter().any(|glob| match glob.as_slice() {
-            // A glob that is `**` alone matches every path.
+            // `**` alone matches every path. Read as a prefix it would match only the root.
             [Token::RecursivePrefix] => true,
             tokens => glob_match(tokens, path),
         })
     }
 }
 
-/// The alternatives of `{a,b}` groups expanded into one glob each, an empty alternative dropped,
-/// as Cargo's glob reading drops it; a group inside a group is expanded as well. A `\` keeps the
-/// character after it, and a bracket expression keeps its braces.
+/// Expands the `{a,b}` groups, nested ones too, into one glob for each choice. An empty alternative
+/// is dropped, as Cargo does. Braces in brackets or after a `\` stay, for `tokens` to read.
 fn expand(p: &[char]) -> Result<Vec<Vec<char>>, &'static str> {
     let mut i = 0;
     let out = expand_seq(p, &mut i, false)?;
@@ -228,8 +223,8 @@ fn expand(p: &[char]) -> Result<Vec<Vec<char>>, &'static str> {
     Ok(out)
 }
 
-/// The expansions of `p` from `i` up to the end, or, `inside` a group, up to the `,` or the `}`
-/// that ends the alternative, which it leaves at `i`.
+/// Expands `p` from `i` to its end. `inside` a group it stops at the `,` or `}` that ends the
+/// alternative, and leaves `i` there.
 fn expand_seq(p: &[char], i: &mut usize, inside: bool) -> Result<Vec<Vec<char>>, &'static str> {
     let mut out: Vec<Vec<char>> = vec![Vec::new()];
     let push = |out: &mut Vec<Vec<char>>, c: &[char]| {
@@ -286,8 +281,7 @@ fn expand_seq(p: &[char], i: &mut usize, inside: bool) -> Result<Vec<Vec<char>>,
     Ok(out)
 }
 
-/// The index of the `]` that closes the bracket expression opening at `open`, or `None` where none
-/// closes it.
+/// The index of the `]` that closes the bracket opened at `open`.
 fn class_end(p: &[char], open: usize) -> Option<usize> {
     let mut i = open + 1;
     if matches!(p.get(i), Some('!') | Some('^')) {
@@ -295,7 +289,7 @@ fn class_end(p: &[char], open: usize) -> Option<usize> {
     }
     let start = i;
     while i < p.len() {
-        // A `]` right after the opening is a member, as in gitignore.
+        // A `]` right after the opening is a member of the set.
         if p[i] == ']' && i > start {
             return Some(i);
         }
@@ -318,7 +312,7 @@ enum Token {
     RecursiveSuffix,
     /// `/**/` inside the glob: `/`, or any run of characters between two `/`.
     RecursiveMiddle,
-    /// `[...]`: one character of the ranges, or outside them where negated. Unlike `*` and `?` it can
+    /// `[...]`: one character of the ranges, or outside them if negated. Unlike `*` and `?` it can
     /// match a `/`.
     Class {
         negated: bool,
@@ -326,7 +320,7 @@ enum Token {
     },
 }
 
-/// The tokens of one glob with no group left in it.
+/// Reads a glob after [`expand`], when no group is left in it.
 fn tokens(p: &[char]) -> Result<Vec<Token>, &'static str> {
     let mut out: Vec<Token> = Vec::new();
     let mut i = 0;
@@ -388,8 +382,7 @@ fn tokens(p: &[char]) -> Result<Vec<Token>, &'static str> {
     Ok(out)
 }
 
-/// The bracket expression between its `[` and its `]`: a `]` first is a member, a `-` between two
-/// members names a range, and a `-` first or last is a member.
+/// Reads what stands between `[` and `]`. A `-` first or last is a member, and so is a `]` first.
 fn class(body: &[char]) -> Result<Token, &'static str> {
     let (negated, body) = match body.first() {
         Some('!') | Some('^') => (true, &body[1..]),
@@ -452,15 +445,14 @@ mod tests {
         patterns.iter().map(|p| p.to_string()).collect()
     }
 
-    /// The verdicts for the file `CHANGELOG.md` at the package's root and for the one in its
-    /// directory `docs`, under `patterns` read as `include`.
+    /// Whether `include` packages the file `CHANGELOG.md` at the root, and the one in `docs`.
     fn included(patterns: &[&str]) -> (bool, bool) {
         let patterns = strings(patterns);
         let at = |rel| include_matches(&patterns, rel).expect("a pattern Cargo reads");
         (at("CHANGELOG.md"), at("docs/CHANGELOG.md"))
     }
 
-    /// The same, read as `exclude`, each `true` where the file is packaged.
+    /// Whether `exclude` keeps the same two files.
     fn kept(patterns: &[&str]) -> (bool, bool) {
         let patterns = strings(patterns);
         let at = |rel| !exclude_matches(&patterns, rel).expect("a pattern Cargo reads");
@@ -472,12 +464,9 @@ mod tests {
     const DOCS: (bool, bool) = (false, true);
     const NONE: (bool, bool) = (false, false);
 
-    /// The claim, the `include` patterns as `cargo package --list` lists the file `CHANGELOG.md` at
-    /// a package's root and the one in its directory `docs` under each, every verdict measured, as
-    /// `grounding@cargo-reader@file-patterns` records them: the grammar of a
-    /// segment, the anchoring, a pattern of a directory, the root read as a directory with an
-    /// empty name, a trailing `/**`, the escapes and the trailing whitespace, the comments, the
-    /// groups, the brackets and the empty list.
+    /// Each expected answer is what `cargo package --list` printed, see
+    /// `grounding@cargo-reader@file-patterns`. Measure one that you add in the same way, since
+    /// guesses about this grammar were often wrong.
     #[test]
     fn the_include_patterns_package_what_cargo_package_lists() {
         for (patterns, want) in [
@@ -564,9 +553,8 @@ mod tests {
         }
     }
 
-    /// The claim, among the patterns that match a file, the last decides, and only where none
-    /// matches it do those matching a directory that holds it, as measured: a `!` excludes what
-    /// it matches, `!` alone matches every path, and `!/` the root alone.
+    /// Each expected answer was measured with Cargo. The order in the list counts only among the
+    /// patterns that match the file itself.
     #[test]
     fn the_patterns_of_the_file_itself_decide_before_its_directories() {
         for (patterns, want) in [
@@ -592,7 +580,7 @@ mod tests {
         }
     }
 
-    /// The claim, an unclosed `[` is the character itself, as measured with a file named `[C`.
+    /// Measured with a file named `[C`.
     #[test]
     fn an_unclosed_bracket_is_the_character_itself() {
         assert_eq!(include_matches(&strings(&["[C"]), "[C"), Ok(true));
@@ -602,9 +590,7 @@ mod tests {
         );
     }
 
-    /// The claim, a pattern opening with `#` is a comment, and one opening with `\#` or `\!`
-    /// names a file whose name opens with that character, as measured with files named `#x` and
-    /// `!x`.
+    /// Measured with files named `#x` and `!x`.
     #[test]
     fn a_comment_and_an_escaped_opening_are_read_as_cargo_reads_them() {
         for (pattern, rel, want) in [
@@ -622,10 +608,8 @@ mod tests {
         }
     }
 
-    /// The claim, the `exclude` patterns leave out what `cargo package --list` does not list, as
-    /// measured: a file a pattern names, brought back by a later `!` pattern that names it, and
-    /// every file inside a directory a pattern leaves out, below the package's root, which no `!`
-    /// pattern brings back.
+    /// Measured with Cargo. A later `!` pattern brings back a file, and never one inside a
+    /// directory that is left out.
     #[test]
     fn the_exclude_patterns_leave_out_what_cargo_package_does_not_list() {
         for (patterns, want) in [
@@ -652,8 +636,8 @@ mod tests {
         }
     }
 
-    /// The claim, a pattern Cargo refuses, so that `cargo package` lists nothing, is an error
-    /// naming it, in either list and wherever it stands in the list, as measured.
+    /// The refused pattern comes first and a sound one follows, so skipping the bad one would pass
+    /// as an answer.
     #[test]
     fn a_pattern_cargo_refuses_is_an_error() {
         for pattern in [

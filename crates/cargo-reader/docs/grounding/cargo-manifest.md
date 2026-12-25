@@ -35,7 +35,9 @@ with the command and manifest given.
   override an exclude". The book's list of the files always included does not name the `readme`;
   Cargo packages it all the same, measured in `grounding@cargo-reader@file-patterns`.
 - **`readme`** "should be the path to a file in the package root (relative to this Cargo.toml)"; a
-  boolean is accepted too, measured: `readme = true` and `readme = false` are read.
+  boolean is accepted too, measured: `readme = true` and `readme = false` are read. Without the key, Cargo
+  takes a file named `README.md`, `README.txt` or `README`. `true` always means `README.md`. In a package that held only a
+  `README.txt`, Cargo 1.99.1 reported `README.txt` without the key, `README.md` for `true` and `null` for `false`.
 - **`license-file`** "contains the path to a file containing the text of the license (relative to
   this Cargo.toml)".
 - **`workspace`** "can be used to configure the workspace that this package will be a member of",

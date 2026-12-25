@@ -1,33 +1,19 @@
-//! A library that reads what the tools of knowledge-architect need of Cargo.
-//!
-//! Group facts by Cargo format. Manifest fields belong in manifest, package
-//! patterns in include, locked versions in lock and command output in metadata. Give a new format its
-//! own module and record the Cargo book passage or command measurement in
-//! `register@cargo-reader@grounding`.
+//! Reads what the tools of knowledge-architect need to know from Cargo.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
-//! outside knowledge-architect. Its API, except an item a crate in the consumer interface
-//! re-exports, may change in any release, with no entry in its changelog, per
+//! outside knowledge-architect. Its API may change in any release, with no entry in its changelog,
+//! except for an item that a crate in the consumer interface re-exports. See
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! - the text of a `Cargo.toml`, [`read_manifest`]: the package name, and its `version`,
-//!   `publish`, `repository`, `include`, `exclude`, `readme`, `license-file` and `workspace`, each
-//!   as the manifest states it, with [`Package::inherit`] resolving a field set to a table whose
-//!   `workspace` is `true` from the workspace's `[workspace.package]`; and a `[workspace]` table's
-//!   `members`, `exclude` and `[workspace.package]`;
-//! - the text of a `Cargo.lock`, [`read_lock`]: the name and the version of each package;
-//! - the output of `cargo metadata --format-version 1`, [`run_metadata`], which runs it in a
-//!   directory with the flags its caller passes, and [`read_metadata`], which reads its JSON: the
-//!   packages of the workspace and of its resolved dependencies, each with its name, version,
-//!   manifest path and `repository`;
-//! - the `include` and `exclude` patterns of a package, [`include_matches`] and
-//!   [`exclude_matches`], which say whether they package a file as `cargo package` reads them.
+//! - [`read_manifest`] reads the text of a `Cargo.toml` as written. [`Package::inherit`] fills in
+//!   what a package inherits from its workspace.
+//! - [`read_lock`] reads the text of a `Cargo.lock`.
+//! - [`run_metadata`] runs `cargo metadata`, and [`read_metadata`] reads what it prints.
+//! - [`include_matches`] and [`exclude_matches`] say whether a package's patterns keep a file.
 //!
-//! Reading a manifest or a lock file touches no file and runs nothing; the caller reads the text, and finds the
-//! workspace's manifest a package inherits from. Running `cargo metadata` needs Cargo, named by the
-//! variable `CARGO` or found on the path. Every failure is an error carrying the reason, never an
-//! empty answer: a manifest that is no TOML or holds a field of a type Cargo refuses, Cargo's own
-//! failure with its message, an output of another shape, a pattern Cargo refuses.
+//! Only [`run_metadata`] starts a program or touches the disk. For the others the caller reads the
+//! text, and finds the workspace's manifest. A failure is always an error with its reason, and
+//! never an empty answer.
 //!
 //! ```
 //! use knowledge_architect_cargo_reader::{read_manifest, Field};
@@ -39,17 +25,17 @@
 //! # Ok::<(), knowledge_architect_cargo_reader::ManifestError>(())
 //! ```
 
-// A `pub` item no consumer can reach is warned of, and refused by the clippy gate's `-D warnings`,
-// so an item is public only through the re-exports below.
+// An item is public only through the re-exports below. The clippy gate refuses any other `pub`
+// item.
 #![warn(unreachable_pub)]
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// Cargo rebuilds this crate when another checkout builds it, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. Outside this repository the
+// variable is unset, which is fine.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-// One module per external format, so a change of one format, or of the facts the tools read of
-// it, changes one module.
+// One module for each format of Cargo's. Record what you learn about a format in
+// `register@cargo-reader@grounding`.
 mod include;
 mod lock;
 mod manifest;
@@ -63,19 +49,17 @@ pub use manifest::{
 };
 pub use metadata::{read_metadata, run_metadata, Metadata, MetadataError, MetadataPackage};
 
-/// The directory of the Component this library belongs to: its own crate directory, evaluated at
-/// build time.
+/// The directory this crate was compiled from.
 ///
-/// A binary that links this library hands it to the walk beside the directories of its other
-/// libraries, so the string literals of this crate's source are read as data, as the checker's
-/// own source is. Once the library is consumed as a published crate, the directory is outside
-/// the tree being checked and exempts nothing.
+/// A binary that links this library passes it to the checker, which then reads the string literals
+/// of this source as data and not as citations. Used as a published crate, the directory lies
+/// outside the project and exempts nothing. See `design@check@checker-directories-are-compiled-in`.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)
 }
 
-/// This crate's directory at build time, which a binary's refusal of a build from another
-/// checkout compares with the tree it runs over.
+/// This crate's directory at build time. A binary compares it with the project to refuse a build
+/// from another checkout.
 pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 /// This crate's package name, as its `Cargo.toml` declares it.

@@ -1,23 +1,19 @@
-//! The run of `cargo metadata --format-version 1`, and the read of its output: each package of the
-//! workspace and of its resolved dependencies, with its name, version, manifest path and
-//! `repository`.
+//! Runs `cargo metadata --format-version 1` and reads its output, which
+//! `grounding@cargo-reader@metadata-output` describes.
 //!
-//! The output is read as `grounding@cargo-reader@metadata-output` records it. This
-//! module is the one place of the library code of the published crates that runs
-//! `cargo metadata` or reads its output, per
-//! `design@knowledge-architect@tools-read-cargo-through-the-crate`, which leaves out of that rule
-//! the runs of Cargo by `gates` and `mutate`.
+//! The library code of our published crates gets facts about packages from Cargo only here, per
+//! `design@knowledge-architect@tools-read-cargo-through-the-crate`.
 
 use serde::Deserialize;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-/// What `cargo metadata` reports, of what the reader reads.
+/// What `cargo metadata` reports, as far as we read it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Metadata {
-    /// The packages of the workspace and all its resolved dependencies, in the order of the output.
-    /// Under `--no-deps`, the workspace's members alone.
+    /// The packages of the workspace and all their resolved dependencies, in the order of the
+    /// output. With `--no-deps`, only the members of the workspace.
     pub packages: Vec<MetadataPackage>,
 }
 
@@ -28,8 +24,8 @@ pub struct MetadataPackage {
     pub name: String,
     /// `version`.
     pub version: String,
-    /// The absolute path of its `Cargo.toml`: in the workspace, at a path dependency, or in the
-    /// unpacked source of a package from a registry or a git repository.
+    /// The absolute path of its `Cargo.toml`. For a package from a registry or a git repository it
+    /// lies in the unpacked source.
     pub manifest_path: PathBuf,
     /// `repository`, `None` where its manifest sets none.
     pub repository: Option<String>,
@@ -40,22 +36,22 @@ pub struct MetadataPackage {
 pub enum MetadataError {
     /// Cargo could not be started.
     Spawn {
-        /// The command line, as it was run: the program, the path `CARGO` names or else `cargo`,
-        /// and its arguments.
+        /// The command line as it was run. It starts with the program that `CARGO` names, or else
+        /// with `cargo`.
         command: String,
         /// The error of the spawn.
         error: std::io::Error,
     },
     /// Cargo ran and failed.
     Failed {
-        /// The command line, as it was run, named as in [`MetadataError::Spawn`].
+        /// The command line, as in [`MetadataError::Spawn`].
         command: String,
         /// Its exit status.
         status: std::process::ExitStatus,
-        /// What it wrote on its standard error, which holds Cargo's reason.
+        /// Its standard error, which holds Cargo's reason.
         stderr: String,
     },
-    /// The output is not the JSON of format version 1 this reader reads.
+    /// The output is not the JSON of format version 1 that we read.
     Output(String),
 }
 
@@ -79,26 +75,25 @@ impl fmt::Display for MetadataError {
 
 impl std::error::Error for MetadataError {}
 
-/// Run `cargo metadata --format-version 1` in `dir`, with `flags` after it, and read its output.
+/// Runs `cargo metadata --format-version 1` in `dir` with `flags` after it, and reads its output.
 ///
-/// The Cargo that runs is the one named by the variable `CARGO`, which Cargo sets for the programs
-/// it runs, or else `cargo` on the path. The run inherits the caller's environment, so Cargo's own
-/// configuration and variables apply; whether it writes `Cargo.lock` or reaches the network is
-/// what the caller's `flags`, such as `--locked` and `--offline`, say.
+/// It runs the Cargo that the variable `CARGO` names, and otherwise the `cargo` on the path. The
+/// caller's environment is inherited. Without flags such as `--locked` and `--offline` the run can
+/// write `Cargo.lock` and use the network.
 ///
 /// # Errors
 ///
-/// Returns [`MetadataError::Spawn`] when Cargo cannot be started, [`MetadataError::Failed`] with
-/// Cargo's standard error when it exits with a failure, as in a directory that holds no Cargo
-/// project, and [`MetadataError::Output`] when what it prints cannot be read, per
-/// [`read_metadata`]. A failure is never an empty list.
+/// Returns [`MetadataError::Spawn`] if Cargo cannot be started, [`MetadataError::Failed`] if it
+/// exits with a failure, as outside a Cargo project, and [`MetadataError::Output`] if its output
+/// cannot be read. A failure is never an empty list.
 pub fn run_metadata(dir: &Path, flags: &[&str]) -> Result<Metadata, MetadataError> {
-    // `CARGO` names the Cargo that runs the caller, under `cargo run` and `cargo test`, so the
-    // metadata is that toolchain's; outside Cargo, the one on the path.
+    // Cargo sets `CARGO` for what it runs, under `cargo run` and `cargo test` too. The answer then
+    // comes from the same toolchain.
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let mut words = vec!["metadata", "--format-version", "1"];
     words.extend_from_slice(flags);
-    // The program as it is run, `$CARGO` where it is set, so a failure names the Cargo that failed.
+    // Name the program that runs. A message that said `cargo` would send the reader to the wrong
+    // one.
     let command = format!("{} {}", cargo.to_string_lossy(), words.join(" "));
     let output = Command::new(cargo)
         .args(&words)
@@ -121,21 +116,21 @@ pub fn run_metadata(dir: &Path, flags: &[&str]) -> Result<Metadata, MetadataErro
     read_metadata(json)
 }
 
-/// The fields of the output this reader reads; serde ignores the others, as the format adds
-/// fields within a version.
+/// The fields of the output that we read. Never refuse unknown ones, since Cargo adds fields
+/// without a new format version. Give a field that can be missing an `Option`.
 #[derive(Deserialize)]
 struct Output {
     version: u64,
     packages: Vec<MetadataPackage>,
 }
 
-/// Read the JSON that `cargo metadata --format-version 1` prints.
+/// Reads the JSON that `cargo metadata --format-version 1` prints.
 ///
 /// # Errors
 ///
-/// Returns [`MetadataError::Output`] when the text is no JSON, lacks a field read here other than
-/// a package's `repository`, holds one of another type, or states a format version other than 1. A
-/// missing `repository` reads as `None`, as a `null` does.
+/// Returns [`MetadataError::Output`] if the text is no JSON, if it states another format version,
+/// and if a field read here is missing or has another type. Only a package's `repository` may be
+/// missing or `null`.
 pub fn read_metadata(json: &str) -> Result<Metadata, MetadataError> {
     let output: Output =
         serde_json::from_str(json).map_err(|error| MetadataError::Output(error.to_string()))?;
@@ -154,9 +149,8 @@ pub fn read_metadata(json: &str) -> Result<Metadata, MetadataError> {
 mod tests {
     use super::*;
 
-    /// An output of the shape Cargo prints, trimmed to a workspace member and one dependency from a
-    /// registry, whose package sets no `repository`. The keys that nobody reads stay in, since Cargo
-    /// adds keys within a format version.
+    /// What Cargo prints, cut to a member and one dependency from a registry. Keep the keys that
+    /// nobody reads, since they show that an unknown key is accepted.
     const OUTPUT: &str = r#"{
         "packages": [
             {
@@ -215,7 +209,7 @@ mod tests {
         );
     }
 
-    /// The caller's flags reach Cargo, which lists a dependency unless `--no-deps` is among them.
+    /// Cargo lists the dependency unless it gets `--no-deps`.
     #[test]
     fn the_caller_s_flags_reach_cargo() {
         let dir = tempfile::TempDir::with_prefix("klarch-cargo-reader-flags-")
@@ -246,8 +240,6 @@ mod tests {
         assert_eq!(names(&["--offline"]), ["a-crate", "a-dependency"]);
     }
 
-    /// An output this reader cannot read is an error: no JSON, a missing field, another format
-    /// version, above or below 1.
     #[test]
     fn an_output_of_another_shape_is_an_error() {
         for json in [
@@ -261,7 +253,7 @@ mod tests {
         }
     }
 
-    /// A run where Cargo fails is an error carrying Cargo's message, never an empty list.
+    /// An empty list would make `klarch changelog` report that nothing changed.
     #[test]
     fn a_run_outside_a_cargo_project_is_cargo_s_error() {
         let dir = tempfile::TempDir::with_prefix("klarch-cargo-reader-no-project-")

@@ -1,44 +1,41 @@
-//! The read of a `Cargo.toml`'s text: the facts of `[package]` the tools of knowledge-architect
-//! use, and the keys of `[workspace.package]` a package inherits them from.
+//! Reads the text of a `Cargo.toml` and says what it holds, and not what Cargo makes of it. See
+//! `design@cargo-reader@a-manifest-is-read-as-written`.
 //!
-//! Cargo's manifest format is read as `grounding@cargo-reader@package-fields` records
-//! it. This module is the one reader of that format in the library code of the published crates,
-//! per `design@knowledge-architect@tools-read-cargo-through-the-crate`.
+//! The format is in `grounding@cargo-reader@package-fields`. The library code of our published
+//! crates reads manifests only here, per
+//! `design@knowledge-architect@tools-read-cargo-through-the-crate`.
 
 use std::fmt;
 
-/// What a manifest declares, of the tables the reader reads.
+/// What a manifest declares, as far as we read it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Manifest {
-    /// The `[package]` table, or the `[project]` table where the manifest holds no `[package]`, as
-    /// Cargo reads it; absent from a virtual workspace's manifest.
+    /// The `[package]` table, or `[project]` if there is no `[package]`, as Cargo reads it. A
+    /// virtual workspace has neither.
     pub package: Option<Package>,
-    /// The `[workspace]` table, `None` for a manifest that holds none.
+    /// The `[workspace]` table.
     pub workspace: Option<Workspace>,
 }
 
-/// What a `[workspace]` table declares, of the keys the reader reads.
+/// What a `[workspace]` table declares, as far as we read it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Workspace {
-    /// `members`, the paths and the glob patterns as written, `None` where the table does not set
-    /// it.
+    /// `members`, the paths and glob patterns as written.
     pub members: Option<Vec<String>>,
-    /// `exclude`, the paths as written, `None` where the table does not set it.
+    /// `exclude`, the paths as written.
     pub exclude: Option<Vec<String>>,
-    /// The `[workspace.package]` keys, each `None` where that table does not set it, or where the
-    /// workspace holds no such table.
+    /// The keys of `[workspace.package]`, all `None` if there is no such table.
     pub package: WorkspacePackage,
 }
 
-/// The facts of a `[package]` table, each as the manifest states it.
+/// The fields of a `[package]` table as written.
 ///
-/// A field set to a table whose `workspace` is `true`, such as `{ workspace = true }`, is
-/// [`Field::Workspace`] until [`Package::inherit`] replaces it with the workspace's value. No
-/// default of Cargo's is applied: an absent `version` is [`Field::Absent`], which Cargo reads as
-/// `0.0.0` and as a package it does not publish.
+/// No default is filled in. For example Cargo reads an absent `version` as `0.0.0` and does not
+/// publish the package. A field with `workspace = true` stays [`Field::Workspace`] until
+/// [`Package::inherit`] replaces it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Package {
-    /// `name`, which Cargo requires of every `[package]`.
+    /// `name`, the one field that Cargo requires.
     pub name: String,
     /// `version`.
     pub version: Field<String>,
@@ -54,16 +51,16 @@ pub struct Package {
     pub readme: Field<Readme>,
     /// `license-file`, the path as written.
     pub license_file: Field<String>,
-    /// `workspace`: the path of the workspace's root directory, relative to the package's, as
-    /// written, `None` where it is not set. It is no field `[workspace.package]` can supply.
+    /// `workspace`, the path from the package to the root of its workspace, as written. No package
+    /// can inherit it.
     pub workspace: Option<String>,
 }
 
-/// The value of `readme`, as the manifest writes it.
+/// The value of `readme` as written.
 ///
-/// A path names the file relative to the package's root, or, inherited from `[workspace.package]`,
-/// relative to the workspace's root, as Cargo reads it; `true` and an absent `readme` both have
-/// Cargo look for a file named `README.md`, `README.txt` or `README`, and `false` names none.
+/// A path starts at the package's root, or at the workspace's root if it is inherited. `true` means
+/// `README.md`. If `readme` is absent, Cargo takes the `README.md`, `README.txt` or `README` that
+/// it finds. `false` means no file.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Readme {
     /// `readme = true` or `readme = false`.
@@ -72,7 +69,7 @@ pub enum Readme {
     Path(String),
 }
 
-/// The keys of `[workspace.package]` that the fields of [`Package`] can inherit.
+/// The keys of `[workspace.package]` that a [`Package`] can inherit.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WorkspacePackage {
     /// `version`.
@@ -98,16 +95,15 @@ pub enum Field<T> {
     Absent,
     /// The manifest sets it to this value.
     Set(T),
-    /// The manifest sets it to a table whose `workspace` is `true`, such as `{ workspace = true }`,
-    /// so its value is the workspace's.
+    /// The manifest sets `workspace = true` for it, so the value is the workspace's.
     Workspace,
 }
 
-/// The value of `publish`, as the manifest writes it.
+/// The value of `publish` as written.
 ///
-/// Cargo reads `false` and an empty list alike, as a package published to no registry. It reads
-/// `true` as a package with no restriction, the same as an absent `publish` when `version` is set;
-/// with no `version`, an absent `publish` is a package it does not publish, and `true` is refused.
+/// For Cargo `false` and an empty list both mean a package that is never published. `true`
+/// restricts nothing, and Cargo refuses it without a `version`. An absent `publish` restricts
+/// nothing if there is a `version`. Without a `version` the package is never published.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Publish {
     /// `publish = true` or `publish = false`.
@@ -116,8 +112,7 @@ pub enum Publish {
     Registries(Vec<String>),
 }
 
-/// Why a manifest's text could not be read: no TOML, or a table or a field this reader reads that
-/// holds a value of a type Cargo refuses.
+/// Why a manifest's text could not be read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ManifestError {
     message: String,
@@ -139,30 +134,26 @@ impl fmt::Display for ManifestError {
 
 impl std::error::Error for ManifestError {}
 
-/// Read a `Cargo.toml`'s text.
+/// Reads the text of a `Cargo.toml`. A key that [`Manifest`] does not hold is ignored.
 ///
-/// Only the tables and the fields [`Manifest`] holds are read; every other key is ignored, whether
-/// Cargo knows it or not. Inheritance is not resolved here: [`Package::inherit`] does it, given the
-/// workspace's manifest, which the caller finds.
+/// An `Ok` does not mean that Cargo accepts the manifest. We check the type of each field and
+/// nothing else. For example Cargo refuses `publish = true` without a `version`, and a `[project]`
+/// table under the 2024 edition. Both are read here without error.
 ///
-/// An `Ok` does not mean that Cargo accepts the manifest. The read checks the type of each field
-/// on its own, and no combination of fields or of values: `publish = true` with no `version`, or a
-/// `[project]` table under the 2024 edition, both refused by Cargo, are read without error.
+/// What a package inherits stays [`Field::Workspace`]. The caller finds the workspace's manifest
+/// and passes it to [`Package::inherit`].
 ///
 /// # Errors
 ///
-/// Returns a [`ManifestError`] when the text is no TOML; when `[package]` or `[workspace]` is not
-/// a table, or `[workspace.package]` is not one; when `[package]` has no `name` that is a string;
-/// when `package.workspace` is no string, or `workspace.members` or `workspace.exclude` no list of
-/// strings;
-/// and when a field read here holds a value of a type Cargo refuses for it, a table whose
-/// `workspace` is `false` and a table with no `workspace` key included.
+/// Returns a [`ManifestError`] if the text is no TOML, if `[package]`, `[workspace]` or
+/// `[workspace.package]` is not a table, if the package has no `name`, and if a field read here
+/// holds a value of a type Cargo refuses. A table is such a value, except one with
+/// `workspace = true` for a field that can be inherited.
 pub fn read_manifest(text: &str) -> Result<Manifest, ManifestError> {
     let table: toml::Table = text
         .parse()
         .map_err(|error: toml::de::Error| ManifestError::new(error.message().to_string()))?;
-    // Cargo reads the `[project]` table, the older name of `[package]`, where the manifest holds no
-    // `[package]`, as `grounding@cargo-reader@package-fields` records measured.
+    // `[project]` is the older name of the table, and Cargo still reads it.
     let package = match table.get("package").or_else(|| table.get("project")) {
         None => None,
         Some(value) => Some(package(value)?),
@@ -207,7 +198,7 @@ fn workspace(value: &toml::Value) -> Result<Workspace, ManifestError> {
     })
 }
 
-/// A key no table can supply, as written, `None` where it is not set.
+/// A key that cannot be inherited where it stands.
 fn plain<T>(
     table: &toml::Table,
     name: &str,
@@ -227,9 +218,7 @@ fn workspace_package(workspace: &toml::Table) -> Result<WorkspacePackage, Manife
     let table = value
         .as_table()
         .ok_or_else(|| ManifestError::new("`workspace.package` is not a table"))?;
-    // Each key is read with the reader of the field that inherits it, so a value the field would
-    // refuse is refused here too; `{ workspace = true }` has no meaning in the workspace's own
-    // table, and is refused as a value of the wrong type.
+    // Use the reader that `package` uses for the same field, so that both refuse the same values.
     Ok(WorkspacePackage {
         version: plain(table, "workspace.package", "version", string)?,
         publish: plain(table, "workspace.package", "publish", publish)?,
@@ -241,8 +230,7 @@ fn workspace_package(workspace: &toml::Table) -> Result<WorkspacePackage, Manife
     })
 }
 
-/// A field of `[package]`: absent, a value `read` accepts, or a table whose `workspace` is `true`,
-/// the one table Cargo accepts for an inheritable field of `[package]`.
+/// A field that a package can inherit. Read one that it cannot with [`plain`].
 fn field<T>(
     table: &toml::Table,
     key: &str,
@@ -252,8 +240,8 @@ fn field<T>(
         return Ok(Field::Absent);
     };
     if let Some(inline) = value.as_table() {
-        // Cargo reads the table by its `workspace` key and ignores any other key beside it, as
-        // `grounding@cargo-reader@package-fields` records measured.
+        // Cargo ignores other keys beside `workspace`, with a warning. Refusing them would refuse a
+        // manifest that Cargo accepts.
         return match inline.get("workspace") {
             Some(toml::Value::Boolean(true)) => Ok(Field::Workspace),
             Some(toml::Value::Boolean(false)) => Err(ManifestError::new(format!(
@@ -300,20 +288,17 @@ fn publish(value: &toml::Value) -> Option<Publish> {
 }
 
 impl Package {
-    /// This package with every [`Field::Workspace`] replaced by the workspace's value, as Cargo
-    /// resolves `{ workspace = true }`; a field set or absent is left as it is.
+    /// This package with each [`Field::Workspace`] replaced by the workspace's value.
     ///
-    /// `workspace` is the `[workspace.package]` of the workspace's root manifest, which the caller
-    /// finds: Cargo takes the manifest named by `package.workspace`, or else the nearest manifest
-    /// with a `[workspace]` table in a parent directory that does not exclude the package, a
-    /// lookup this function does not make. Each value is taken as the workspace writes it: an
-    /// inherited `readme` or `license-file` stays relative to the workspace's root, where Cargo
-    /// reads it, and the caller rebases it where it needs the path from the package's root.
+    /// The caller finds the workspace's manifest. It is the one that `package.workspace` names, or
+    /// else the nearest above that has a `[workspace]` table and does not exclude the package. An
+    /// inherited `readme` or `license-file` stays relative to the workspace's root, so rebase it if
+    /// you need the path from the package.
     ///
     /// # Errors
     ///
-    /// Returns a [`ManifestError`] naming the key when a field inherits a key that `workspace`
-    /// does not set, as Cargo refuses such a manifest.
+    /// Returns a [`ManifestError`] that names the key if the package inherits one that the
+    /// workspace does not set. Cargo refuses such a manifest too.
     pub fn inherit(&self, workspace: &WorkspacePackage) -> Result<Package, ManifestError> {
         Ok(Package {
             name: self.name.clone(),
@@ -357,7 +342,6 @@ mod tests {
 
     const NAMED: &str = "[package]\nname = \"a-crate\"\n";
 
-    /// The claim, the facts of `[package]` a manifest states directly.
     #[test]
     fn a_package_s_facts_are_read_as_the_manifest_states_them() {
         let package = package_of(
@@ -377,7 +361,7 @@ mod tests {
         assert_eq!(package.publish, Field::Absent);
     }
 
-    /// The claim, an absent `version`, `repository` and `include`: no default of Cargo's applied.
+    /// The default that Cargo applies is not filled in, since callers have to tell the two apart.
     #[test]
     fn an_absent_field_is_absent() {
         let package = package_of(NAMED);
@@ -387,7 +371,6 @@ mod tests {
         assert_eq!(package.publish, Field::Absent);
     }
 
-    /// The claim, each shape of `publish`.
     #[test]
     fn each_shape_of_publish_is_read() {
         let publish = |value: &str| package_of(&format!("{NAMED}publish = {value}\n")).publish;
@@ -401,7 +384,6 @@ mod tests {
         assert_eq!(publish("{ workspace = true }"), Field::Workspace);
     }
 
-    /// The claim, a manifest with no `[package]`: a virtual workspace's.
     #[test]
     fn a_manifest_without_a_package_has_none() {
         let manifest =
@@ -424,8 +406,7 @@ mod tests {
         );
     }
 
-    /// The claim, `version.workspace = true` and `repository.workspace = true` beside a workspace
-    /// manifest: each takes the workspace's value, and a field the member sets keeps its own.
+    /// A field that the member sets itself keeps its value, even if the workspace sets it too.
     #[test]
     fn a_field_inherited_from_the_workspace_takes_its_value() {
         let workspace = read_manifest(
@@ -452,8 +433,7 @@ mod tests {
         assert_eq!(resolved.publish, Field::Absent);
     }
 
-    /// The claim, an inherited key the workspace does not set is an error naming it, as Cargo's
-    /// "error inheriting `publish` from workspace root manifest's `workspace.package.publish`".
+    /// Read as absent, such a `publish` would make the crate look published.
     #[test]
     fn a_field_inheriting_a_key_the_workspace_lacks_is_an_error() {
         let member = package_of(&format!("{NAMED}publish.workspace = true\n"));
@@ -466,9 +446,8 @@ mod tests {
         );
     }
 
-    /// The claim, a value of a type Cargo refuses is an error, never a fact read: no TOML, no name,
-    /// a name or a field of the wrong type, a table whose `workspace` is `false`, and a table with
-    /// no `workspace` key.
+    /// None of these may be read as an unset field. The last keys are those of the workspace, which
+    /// are read by another function.
     #[test]
     fn a_shape_cargo_refuses_is_an_error() {
         for text in [
@@ -491,9 +470,8 @@ mod tests {
         }
     }
 
-    /// The claim, a table whose `workspace` is `true` inherits whatever other key it holds beside
-    /// it, as Cargo 1.98 reads it, and one whose `workspace` is `false` is refused whatever it
-    /// holds.
+    /// Cargo 1.98 accepts such a table with a warning. We once refused it, and a manifest that
+    /// Cargo builds could then not be read.
     #[test]
     fn a_table_whose_workspace_is_true_inherits_whatever_else_it_holds() {
         let package = package_of(&format!(
@@ -505,8 +483,6 @@ publish.workspace = true
         assert_eq!(package.publish, Field::Workspace);
     }
 
-    /// The claim, `publish.workspace = true` and `include.workspace = true` take the workspace's
-    /// value, and `[workspace.package]` holds `publish` and `include` as written.
     #[test]
     fn publish_and_include_are_inherited_as_the_workspace_writes_them() {
         let workspace = read_manifest(
@@ -529,8 +505,7 @@ publish.workspace = true
         assert_eq!(resolved.include, Field::Set(patterns));
     }
 
-    /// The claim, a `[project]` table is read as the package where the manifest holds no
-    /// `[package]`, and a `[package]` beside it is the one read, as Cargo 1.98 reads them.
+    /// A `[package]` beside `[project]` is the one that counts, as with Cargo 1.98.
     #[test]
     fn a_project_table_is_the_package_where_no_package_table_is() {
         let package = package_of("[project]\nname = \"a-crate\"\nversion = \"1.0.0\"\n");
@@ -540,9 +515,6 @@ publish.workspace = true
         assert_eq!(package.name, "a");
     }
 
-    /// The claim: `exclude`, `readme`, `license-file` and `package.workspace` are read as written,
-    /// each of the first three inherited from `[workspace.package]` with its value as the workspace
-    /// writes it, and a `[workspace]` table's `members` and `exclude` as written.
     #[test]
     fn exclude_readme_license_file_and_the_workspace_are_read_as_written() {
         let package = package_of(&format!(
@@ -585,8 +557,6 @@ publish.workspace = true
         assert_eq!(resolved.license_file, Field::Set("LICENSE".to_string()));
     }
 
-    /// The claim: a value of a type Cargo refuses in a key read here for the first time is an
-    /// error, never a key read as unset.
     #[test]
     fn a_new_key_of_a_type_cargo_refuses_is_an_error() {
         for text in [
