@@ -45,6 +45,9 @@ Build the tests first, then run `strace -ff -e trace=execve -o <dir>/x <command>
 since a failed lookup in `PATH` has a line too. `-ff` writes a file for each process. With `-f` alone, `strace` cuts lines in two when programs run at once, and we
 missed more than half of the starts that way.
 
+`init` and `setup` also flushed each file of the handbook to disk. They now flush only what could hold the project's text, per `design@cli@setup-ownership`. That took
+`path@cli@tests/init.rs` from 4,908 flushes to 330 and `path@cli@tests/setup.rs` from 660 to 68. The gain on Windows has not been measured.
+
 The archive of a run's logs, `gh api repos/{owner}/{repo}/actions/runs/<run id>/logs`, holds a "finished in" line for each test program.
 
 ## Leads

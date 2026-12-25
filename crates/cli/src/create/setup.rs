@@ -5,7 +5,7 @@
 
 use super::output::outln;
 use knowledge_architect_git as git;
-use knowledge_architect_model::{foundation::PRIVATE_RULES, slashed, Manifest};
+use knowledge_architect_model::{foundation::PRIVATE_RULES, handbook::SOURCE, slashed, Manifest};
 use std::{
     fs,
     io::{self, Write},
@@ -177,7 +177,12 @@ pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
         .make_in(root, |path| fs::File::create_new(path))
         .map_err(message)?;
     tmp.write_all(edit.after.as_bytes()).map_err(message)?;
-    tmp.as_file().sync_all().map_err(message)?;
+    // A flush is slow, above all on Windows, and `init` writes about fifty files. Only text that could be
+    // lost needs one: the file replaced here, and the sources, which take the text of an old AGENTS.md
+    // before that file is replaced. See `design@cli@setup-ownership`.
+    if edit.before.is_some() || edit.path.starts_with(SOURCE) {
+        tmp.as_file().sync_all().map_err(message)?;
+    }
     if read(root, &edit.path)? != edit.before {
         return Err(format!("{} changed during setup", path.display()));
     }
