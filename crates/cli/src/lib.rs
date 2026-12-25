@@ -191,8 +191,8 @@
 // What is said of `cli::refuse_another_version` restates `design@check@checked-sentinel-values`.
 // Change both.
 
-// An item is public only through the re-exports below and the modules `cli`, `document` and
-// `extension`, per `design@knowledge-architect@api-facade`. The lint refuses a `pub` item that nobody
+// An item is public only through the re-exports below and the modules `cli`, `document`,
+// `extension` and `klarch`, per `design@knowledge-architect@api-facade`. The lint refuses a `pub` item that nobody
 // can reach.
 #![warn(unreachable_pub)]
 
@@ -204,6 +204,7 @@ use knowledge_architect_check as check;
 
 pub mod cli;
 mod create;
+pub mod klarch;
 
 pub use check::{document, extension};
 pub use check::{

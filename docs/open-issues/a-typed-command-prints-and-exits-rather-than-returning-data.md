@@ -3,16 +3,17 @@ kind: opportunity
 ---
 # Most commands print and choose an exit code where they could return a result
 
-The owner wants to run a command in a test without starting the program. That takes two changes. The arguments have to
-be parsed by a function that tests can call, and running a command has to return what it did and print nothing. The
+The owner wants to run a command in a test without starting the program. That took two changes. The arguments had to
+be parsed by a function that tests can call, which `path@cli@src/klarch.rs` now has. Running a command also has to return
+what it did and print nothing. The
 owner called the present state "a significant architectural issue" and said of the work, "This is more work though, not for this
 session." See `design@knowledge-architect@a-typed-command-returns-its-outcome`.
 
 ## What exists
 
 The commands of `check` return an outcome, and one renderer prints it. `query`, `transcript`, `worktree-pool`,
-`history` and project creation print as they go and return an exit code. `klarch` parses in `main`. Clap can parse a given list
-of words, and the tests in `path@cli@src/main.rs` use that to try declarations.
+`history` and project creation print as they go and return an exit code. A refusal
+is an `Err` with its text, so a test can already compare that.
 
 ## What is in the way
 

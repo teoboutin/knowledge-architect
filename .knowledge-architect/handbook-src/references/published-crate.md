@@ -15,7 +15,7 @@ the sibling's purpose. Several inventories describe a crate without naming its p
    files, package README, repository README, changelog and explicit package file list.
    Inspect `cargo package --list -p <package> --allow-dirty` and the lockfile. Run
    `cargo test -p knowledge-architect-testing --test package_include`.
-3. If linked into the binary, trace `linked` in `path@cli@src/main.rs`, including how
+3. If linked into the binary, trace `linked` in `path@cli@src/klarch.rs`, including how
    each crate identifies its checkout. Find `cargo clean`, the checker directories,
    counts and foreign builds under `path@testing@tests/` and run the affected tests.
    Trace re-exports to consumer paths and back. Update the defining README's interface

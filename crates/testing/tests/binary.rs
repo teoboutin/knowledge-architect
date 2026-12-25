@@ -17,8 +17,8 @@ use std::path::Path;
 use std::process::Command;
 use support::fixtures::*;
 use support::{
-    a_tool_citing, core_with_a_part, klarch, project, refused_with_an_untouched_tree, run_in,
-    run_with_env, worklist_issue, worklist_project, Sandbox,
+    a_tool_citing, core_with_a_part, klarch, project, refusal_in, refused_with_an_untouched_tree,
+    run_in, run_with_env, worklist_issue, worklist_project, Sandbox,
 };
 
 /// Stdout, stderr and the exit code of one run in a fresh copy of the mock `name`.
@@ -77,7 +77,7 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
             .filter(|l| l.starts_with(dir) && l.ends_with(".rs") && !l.contains("/tests/projects/"))
             .count()
     };
-    // The crates that `main` lists in `linked`, in its order. When you add one, add it here, to the
+    // The crates that `klarch::run` lists in `linked`, in its order. When you add one, add it here, to the
     // `cargo clean` line below and to a test of a tree that holds a linked crate.
     let dirs = [
         "crates/cli",
@@ -1210,8 +1210,8 @@ fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused(
     }
 }
 
-/// The same for the other linked libraries. A row of `linked` in `main` pairs a crate directory
-/// with a package by hand, and these tests notice a wrong pair.
+/// The same for the other linked libraries. A row of `linked` in `klarch::run` pairs a crate
+/// directory with a package by hand, and these tests notice a wrong pair.
 #[test]
 fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused() {
     for (directory, name) in [
@@ -1850,8 +1850,7 @@ fn a_manifest_without_the_key_refuses_every_command() {
         &["show", "design@minimal@nothing"],
         &["model"],
     ] {
-        let (out, err, code) = sandbox.run(args);
-        assert_eq!(code, 2, "{args:?}: {out}{err}");
+        let err = sandbox.refusal(args);
         assert!(
             err.contains("[project] checker-version is absent"),
             "{args:?}: {err}"
@@ -1887,10 +1886,9 @@ fn a_foreign_build_is_refused_before_its_pin_is_read() {
         )],
     );
     pin_copy_to(&sandbox, "0.0.1");
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(stderr.contains("built from another checkout"), "{stderr}");
-    assert!(!stderr.contains("the manifest pins"), "{stderr}");
+    let why = sandbox.refusal(&["check"]);
+    assert!(why.contains("built from another checkout"), "{why}");
+    assert!(!why.contains("the manifest pins"), "{why}");
 }
 
 /// A manifest written for a later version can hold a key this one does not know. The reader has to
@@ -1904,11 +1902,35 @@ fn a_manifest_of_a_later_version_is_refused_by_its_version_first() {
         &manifest.replacen("[project]\n", "[project]\nfrom-the-future = true\n", 1),
     );
     pin_copy_to(&sandbox, "99.0.0");
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 2, "{out}{err}");
+    let err = sandbox.refusal(&["check"]);
     let version = err.find("older than the 99.0.0 the manifest pins");
     let field = err.find("unknown field `from-the-future`");
     assert!(version.is_some() && version < field, "{err}");
+}
+
+/// These commands can write, and a test that runs one in its own process would otherwise change this
+/// checkout. If one of them went back to the working directory, its refusal would name another
+/// place. The files called Cargo.toml make `init` refuse in both.
+#[test]
+fn a_command_that_writes_starts_from_the_given_directory() {
+    let outside = tempfile::TempDir::with_prefix("klarch-given-").unwrap();
+    let dir = outside.path();
+    std::fs::write(dir.join("Cargo.toml"), "").unwrap();
+    for args in [
+        &["history", "backups"][..],
+        &["mutate", "restore"],
+        &["init", "Cargo.toml", "--name", "demo"],
+    ] {
+        let why = refusal_in(dir, args);
+        assert!(why.contains(dir.to_str().unwrap()), "{args:?}: {why}");
+    }
+    let sandbox = Sandbox::new("given", "core");
+    let why = sandbox.refusal(&["new-component", ".git/part", "--description", "A part"]);
+    assert!(why.contains("`.git/part` lies in a git directory"), "{why}");
+    // Outside a project `history` runs without a manifest, and would not look at the pin.
+    pin_copy_to(&sandbox, "0.0.1");
+    let why = sandbox.refusal(&["history", "backups"]);
+    assert!(why.contains("0.0.1"), "{why}");
 }
 
 /// Someone makes a trial repository inside a project, and the search for a manifest finds the
