@@ -23,7 +23,7 @@ The macOS job was cancelled after it failed to acquire a runner.
 The owner brought [Foundations and Audit](foundations.md) forward to
 recover how we worked through the earlier redesign together. Both
 methods of inquiry have now had independent readings. See the
-[Assessment discussion](audit.md) for repairs and remaining questions. The [smoke study](smoke-test.md), comment cleanup, Setup
+[Assessment discussion](audit.md) for repairs and remaining questions. The [smoke study](smoke-test.md), Setup
 and smaller methods can wait. Earlier sequences below describe how the
 work developed.
 
@@ -44,8 +44,8 @@ took up the first item. The rest awaits discussion.
 4. **Contribute.** Preparing branches, editing history and which Git
    precautions to remove. The owner favours substantial removal.
 5. **Setup** as a method. It has to teach what the earlier items settle.
-6. **Comment cleanup** and the rest of the smoke study. Independent of
-   the others.
+6. **Comment cleanup.** Done on 25 December 2026. The rest of the smoke study is
+   independent of the others.
 7. **Retrospective**, then the closing pass before this plan retires.
 
 The generic path lookup and an obsolete step in the release instructions
@@ -55,7 +55,7 @@ exploration is agreed and waits for someone to build it. See
 
 Four subjects had no issue of their own and have one since 24 December 2026.
 
-- `issue@methodology@comments-that-record-old-verification`
+- Comments that record old checks. Done on 25 December 2026 for all our code.
 - `issue@methodology@redesign-the-retrospective`
 - Whether Implement and Plan need essential responsibilities. Closed. They say that their techniques are guidance and that the responsibilities elsewhere still apply.
 - `issue@knowledge@shape-of-the-goal-register`
