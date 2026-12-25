@@ -10,7 +10,11 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-/// What is replaced, in the order it is looked for, each named as the closing line counts it.
+/// What is replaced, named as the closing line counts it.
+///
+/// Keep the order in which [`Redaction::text`] looks for them. [`Redaction::new`] takes the first
+/// row that would rewrite a term, and `text` looks for the term just before that row. So a new row
+/// ahead of `terms` needs a call of `terms_ahead_of` in `text`, or such a term is never found.
 const ROWS: [&str; 8] = [
     "project",
     "outside the project",
@@ -89,8 +93,8 @@ fn set(value: Option<OsString>) -> Option<OsString> {
     value.filter(|v| !v.is_empty())
 }
 
-/// What [`Redaction::from_env`] reads of the machine, raw, for the pure functions below to choose
-/// from: each variable as the environment holds it, `None` where it is absent.
+/// What [`Redaction::from_env`] reads, as the environment holds it. The functions below choose from
+/// it, so that a test can try each system.
 struct Machine {
     windows: bool,
     home: Option<OsString>,
@@ -101,9 +105,7 @@ struct Machine {
     appdata: Option<OsString>,
 }
 
-/// The home directory: `HOME`, or on Windows `USERPROFILE` where `HOME` is unset or empty.
-///
-/// `Err` naming the variable where none is set and not empty.
+/// The home directory. On Windows `USERPROFILE` stands in where `HOME` is unset or empty.
 fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
     if let Some(home) = set(machine.home.clone()) {
         return Ok(PathBuf::from(home));
@@ -121,15 +123,9 @@ fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
     }
 }
 
-/// Where `redact.toml` sits: under `%APPDATA%\knowledge-architect` on Windows, and on Linux and
-/// macOS under `$XDG_CONFIG_HOME/knowledge-architect`, or `~/.config/knowledge-architect` where
-/// that is unset, empty or relative, as the XDG Base Directory specification resolves the base of
-/// user configuration.
-///
-/// `Err` naming `APPDATA` where, on Windows, it is unset or empty.
-// A relative `XDG_CONFIG_HOME` reads as unset, as the XDG Base Directory specification asks, per
-// `grounding@transcript@configuration-root`. Read against the working directory,
-// which is the project, such a value would also let a project's tree supply the file.
+/// Where `redact.toml` is. A relative `XDG_CONFIG_HOME` is ignored, as
+/// `grounding@transcript@configuration-root` asks. Read from the working directory, it would let a
+/// project supply the file.
 fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
     let base = if machine.windows {
         set(machine.appdata.clone())
@@ -146,8 +142,7 @@ fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
     Ok(base.join("knowledge-architect").join("redact.toml"))
 }
 
-/// The local user name: `USER`, or on Windows `USERNAME`, each where set and not empty, or else
-/// the last component of the home directory.
+/// The local user name, or the last part of the home directory where no variable gives one.
 fn user_name(machine: &Machine, home: &Path) -> Option<String> {
     set(machine.user.clone())
         .or_else(|| {
@@ -161,16 +156,16 @@ fn user_name(machine: &Machine, home: &Path) -> Option<String> {
         .or_else(|| home.file_name().map(|n| n.to_string_lossy().into_owned()))
 }
 
-/// A path as the transcript writes it: its display, with no verbatim prefix `\\?\`, which a
-/// canonical path holds on Windows and the harness never writes, and no trailing separator.
+/// A path as the transcript writes it, without a separator at the end and without the `\\?\` that a
+/// resolved path has on Windows.
 fn spelled(path: &Path) -> String {
     let text = path.display().to_string();
     let text = text.strip_prefix(r"\\?\").unwrap_or(&text);
     text.trim_end_matches(['/', '\\']).to_string()
 }
 
-/// A path as written and as its canonical form, symbolic links resolved, each once: a path with
-/// no component, such as `/`, is left out, since it would match every separator.
+/// A path as written and with its links resolved, each once. One without a component, such as `/`,
+/// would match every separator and is left out.
 fn spellings(written: &Path, canonical: Option<&Path>) -> Vec<String> {
     let mut out = Vec::new();
     for candidate in std::iter::once(written).chain(canonical) {
@@ -185,13 +180,13 @@ fn spellings(written: &Path, canonical: Option<&Path>) -> Vec<String> {
     out
 }
 
-/// Git can report a checkout under the resolved temporary directory,
-/// while a client uses the original prefix. Only reverse known directory
-/// mappings. Never follow a path supplied by the transcript for redaction.
+/// The names by which a transcript can know a checkout. Git can report it under the resolved
+/// temporary directory while the harness used the other name. Derive names from known directories
+/// alone. Recorded text must not decide which path we follow.
 fn checkout_spellings(roots: &[PathBuf]) -> Vec<String> {
     let prefixes = std::env::var_os("TMPDIR").map(PathBuf::from).into_iter();
-    // Windows uses its own temporary directory selection. Its spelling
-    // can differ from both Git's and the final path returned by Windows.
+    // Windows chooses its temporary directory itself. The spelling can differ from Git's and from
+    // the resolved one.
     #[cfg(windows)]
     #[expect(
         clippy::disallowed_methods,
@@ -222,16 +217,16 @@ fn checkout_spellings(roots: &[PathBuf]) -> Vec<String> {
     names
 }
 
-/// The harness's encoded form of a path, the name it gives a project's directory: each character
-/// that is no ASCII letter or digit written `-`.
+/// The name that Claude Code gives to the directory of a project. Each character but an ASCII
+/// letter or digit becomes `-`.
 fn encoded(path: &str) -> String {
     path.chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
         .collect()
 }
 
-/// One piece of a text being redacted: text nothing has replaced yet, or what replaced it, which is
-/// not read again.
+/// A piece of the text, still to be searched or already a replacement. A replacement is not
+/// searched again.
 enum Piece {
     Raw(String),
     Placed(String),
@@ -252,10 +247,9 @@ impl Piece {
     }
 }
 
-/// A character that can continue a path segment: past a home or a project root, it makes the match
-/// another directory's name, as `/home/alicex` is not under `/home/alice`; before one, it makes the
-/// match the end of a longer path or name, as `/mnt/backup/home/alice` or `--root` for an encoded
-/// home `-root`.
+/// A character that can belong to a name. After a match it makes the name another one, as in
+/// `/home/alicex`. Before it, the match is only the end of something longer, as in
+/// `/mnt/backup/home/alice` or `--root`.
 fn continues_segment(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
 }
@@ -317,9 +311,8 @@ pub(crate) struct Redaction {
 }
 
 impl Redaction {
-    /// The redaction of the project roots and the home directory, each given by its
-    /// [`spellings`], the user name, the hostname and the file's terms and opt-in. It reads
-    /// nothing of the machine.
+    /// Build it from values alone, where `roots` and `homes` hold every spelling. It reads nothing
+    /// of the machine.
     fn new(
         roots: &[String],
         homes: &[String],
@@ -391,18 +384,15 @@ impl Redaction {
         }
         redaction.counts = [0; 8];
         redaction.terms = terms;
+        // Not before the loop. A term that is a path would then wait for `OUTSIDE`, which `text`
+        // calls no `terms_ahead_of` for.
         redaction.paths_outside_project = config.paths_outside_project;
         redaction
     }
 
-    /// The redaction of this machine: the home directory, the user name, the hostname, and
-    /// `redact.toml`, read before anything is printed. It reads the raw values alone, the
-    /// variables, the hostname, the canonical form of each root and of the home, and the file's
-    /// text; the functions it hands them to choose from them.
-    ///
-    /// `Err`, a refusal with exit 2, where the home directory is unset or empty, `APPDATA` is unset
-    /// or empty on Windows, or the file cannot be read or is refused by [`parse_config`]. A
-    /// missing file holds no terms and leaves the opt-in off.
+    /// Read the home directory, the user name, the hostname and `redact.toml`. `Err` where the home
+    /// or the file cannot be known, since the run would print what the user meant to hide. A
+    /// missing file is no error.
     pub(crate) fn from_env(roots: &[PathBuf]) -> Result<Redaction, String> {
         let var = std::env::var_os;
         let machine = Machine {
@@ -425,13 +415,12 @@ impl Redaction {
             {
                 Config::default()
             }
-            // No redaction rules are available to protect a path or OS diagnostic yet.
+            // Nothing can be redacted yet, so name neither the path nor the reason.
             Err(_) => return Err("--redact: cannot read redact.toml".into()),
         };
         let user = user_name(&machine, &home);
-        // The hostname as the system reports it, through the crate `gethostname`: the standard
-        // library reads none, and a call to the system needs `unsafe` code, which every crate of
-        // the workspace forbids, per `design@methodology@no-security-axis`.
+        // The standard library cannot read the hostname, and our crates hold no `unsafe` code to
+        // ask the system.
         let hostname = gethostname::gethostname().to_string_lossy().into_owned();
         let root_spellings = checkout_spellings(roots);
         let home_spellings = spellings(&home, home.canonicalize().ok().as_deref());
@@ -444,8 +433,8 @@ impl Redaction {
         ))
     }
 
-    /// The last two lines `show --redact` prints, what was replaced and what was not looked for, as
-    /// the JSON object `--json` prints and as text.
+    /// The last two lines of `show --redact`, as JSON and as text. They say what was replaced and
+    /// what was not looked for.
     pub(crate) fn closing(&self) -> (Value, [String; 2]) {
         let mut map = serde_json::Map::new();
         for (row, count) in ROWS.iter().zip(self.counts) {
@@ -473,8 +462,8 @@ impl Redaction {
         )
     }
 
-    /// Every string of `value` redacted, its keys and its other values kept; its caller,
-    /// `emit_value` in `crate::command`, serialises the result after, and says why.
+    /// Redact every string of a value. Its keys stay. Serialise only afterwards, since the escapes
+    /// would hide a path.
     pub(crate) fn value(&mut self, value: Value) -> Value {
         match value {
             Value::String(s) => Value::String(self.text(&s)),
@@ -598,11 +587,9 @@ impl Redaction {
         });
     }
 
-    /// A home directory or a project root, matched where a path can begin, as [`begins`] tells, so
-    /// that it does not end a longer name, and where the character after it ends a path segment: for a plain form, a
-    /// separator, the end of the text or a character that cannot continue a segment; for an
-    /// encoded form, the end of the text or no ASCII letter or digit, so the encoded home before
-    /// `-dev-other` is written `~` with the `-` kept.
+    /// Replace a home directory or a project root where a path can begin, if its last part ends
+    /// there. An encoded form can go on with a `-`, so `-home-alice-dev-other` becomes
+    /// `~-dev-other`.
     fn prefix(
         &mut self,
         pieces: &mut Vec<Piece>,
@@ -647,8 +634,9 @@ impl Redaction {
         });
     }
 
-    /// Replace in each raw piece the ranges `find` returns, given the characters before and after
-    /// the piece, with `placeholder`, counted under `row`.
+    /// Replace the ranges that `find` returns and count them under `row`. It gets each raw piece
+    /// with the characters before and after it. Its ranges have to be in order and must not
+    /// overlap.
     fn apply(
         &mut self,
         pieces: &mut Vec<Piece>,
@@ -685,8 +673,8 @@ impl Redaction {
     }
 }
 
-/// Each occurrence of `word` in `s` whose neighbours, the characters before and after it inside
-/// `s` or the pieces around it, pass `bound`.
+/// Each place of `word` in `s` where `bound` accepts the characters before and after it. The pieces
+/// around `s` give them at its ends.
 fn bounded(
     s: &str,
     word: &str,
@@ -711,10 +699,9 @@ fn bounded(
     found
 }
 
-/// Another user's home, `/home/<x>`, `/Users/<x>` or `C:\Users\<x>`, where a path can begin, so
-/// `PATH=/home/bob/` and `file:///home/bob/` are matched and `/mnt/home/bob/` is not. A name ends
-/// where a list of paths goes on, as in `/home/bob:/home/carol/bin`. Without a separator behind it, `<x>` is letters, digits, `_`, `-` and
-/// `.`, and ends before a full stop.
+/// Another user's home, such as `/home/bob`, where a path can begin. The name ends where a list
+/// goes on, so both are found in `/home/bob:/home/carol/bin`. A full stop at its end belongs to the
+/// sentence.
 fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     static OTHER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(
@@ -730,9 +717,8 @@ fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usiz
         .collect()
 }
 
-/// A character after which a path can open: whitespace, a quote, an opening bracket, or what
-/// separates paths in a list or a value from its name, as in `PATH=/opt/a:/opt/b`. A `>` is none,
-/// since it ends each placeholder.
+/// A character after which a path can open, as in `PATH=/opt/a:/opt/b`. A `>` is none, since it
+/// ends our placeholders.
 fn opens_a_path(c: char) -> bool {
     c.is_whitespace()
         || matches!(
@@ -741,7 +727,6 @@ fn opens_a_path(c: char) -> bool {
         )
 }
 
-/// A character that ends a path: whitespace, a quote, a backtick or a bracket.
 fn ends_a_path(c: char) -> bool {
     c.is_whitespace()
         || matches!(
@@ -750,10 +735,8 @@ fn ends_a_path(c: char) -> bool {
         )
 }
 
-/// Every path of the opt-in: one that opens at `/`, `~/` or a drive `<letter>:\`, at the start of
-/// the text or where [`opens_a_path`] allows, runs to whitespace, a quote, a
-/// backtick or a bracket, and holds at least two path components, `~` counting as one and a drive
-/// as none, so a slash command such as `/clear` and a lone `/` are no paths.
+/// Every path for the opt-in. It opens with `/`, `~/` or a drive and has two components or more, so
+/// that `/clear` stays. `~` counts as one and a drive as none.
 fn outside_paths(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     let mut found = Vec::new();
     let mut prev = before;
@@ -794,11 +777,11 @@ fn drive(s: &str) -> bool {
     b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\'
 }
 
-/// Every e-mail address, `<local>@<domain>.<tld>`. The end of a citation of our own record, such as
-/// `path@<anchor>@<file>`, has that shape too and is left alone.
+/// Every e-mail address. The end of a citation, such as `path@<anchor>@<file>`, looks like one and
+/// stays.
 fn addresses(s: &str, _before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
-    // Unicode letters and digits, so an internationalised address, `renée@example.fr` or
-    // `user@münchen.de`, is replaced whole.
+    // Letters and digits of every script, so that `renée@example.fr` and `user@münchen.de` are
+    // replaced whole.
     static ADDRESS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r"[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}")
             .expect("the pattern parses")

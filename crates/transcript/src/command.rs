@@ -1,9 +1,9 @@
-//! `transcript`: Claude Code and Codex sessions, listed, shown and searched.
+//! The commands `list`, `show` and `search`. `history` reads the files, `query` chooses from them,
+//! and this module prints. `design@transcript@transcript-query-verbs` says what an answer has to
+//! tell.
 //!
-//! The reader is `crate::reader`; this module picks the files a
-//! verb reads, and prints. Its output, the JSON of `--json` included, is internal, per
-//! `design@knowledge-architect@printed-output-internal-unless-named` and
-//! `design@transcript@transcript-query-verbs`.
+//! The output can change at any time, its JSON included, per
+//! `design@knowledge-architect@printed-output-internal-unless-named`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ mod history;
 use crate::redact::Redaction;
 use history::{History, Keep};
 
-/// The roles a kept line can carry, which `SearchOptions::roles` takes.
+/// Every role that a line can have, for [`SearchOptions::roles`].
 pub const ROLES: [&str; 12] = [
     "owner",
     "owner-answer",
@@ -40,112 +40,109 @@ pub const ROLES: [&str; 12] = [
 pub enum TranscriptVerb {
     /// The sessions of the project, one row each, the most recently active first.
     List(ListOptions),
-    /// One session's kept lines, in file order, each with its line number and its label.
+    /// The kept lines of one session or agent, in file order, each with its number and its label.
     Show(ShowOptions),
-    /// Every kept line whose text matches a regular expression, one line each.
+    /// The kept lines that match a regular expression, in every session or in one.
     Search(SearchOptions),
 }
 
 /// What `transcript list` lists.
 #[derive(Clone, Debug, Default)]
 pub struct ListOptions {
-    /// Keep a session one of whose lines carries this git branch.
+    /// Keep the sessions with a line that names this git branch.
     pub branch: Option<String>,
-    /// With `branch`, every current or historical feature path supplied by the caller.
-    /// A session with a `cwd` inside any of them is kept too. A session that moved there by
-    /// `cd` may carry another branch, per `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+    /// With `branch`, the paths that its feature worktree has or had. A session that worked below
+    /// one of them is kept too, since its lines can name another branch, per
+    /// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
     pub branch_worktrees: Vec<PathBuf>,
-    /// Keep a session holding a line the owner typed whose text contains this.
+    /// Keep the sessions in which the owner typed this, in the same upper and lower case. A space
+    /// also matches a non-breaking space.
     pub containing: Option<String>,
-    /// Keep a session whose last line is on or after this date, `YYYY-MM-DD`, in UTC; a value that
-    /// is no day of the calendar is refused, per [`check_since`].
+    /// Keep the sessions whose last line is on or after this date, `YYYY-MM-DD` in UTC.
+    /// [`check_since`] says which are refused.
     pub since: Option<String>,
-    /// Keep a session whose last line is before this date, as `since` reads one.
+    /// Keep the sessions whose last line is before this date, in the same form.
     pub before: Option<String>,
-    /// Print at most this many of the sessions kept, and say how many there are; every one where
-    /// `None`.
+    /// Print at most this many of the sessions kept, and say how many there are. `None` prints all.
     pub limit: Option<usize>,
-    /// Print the sessions without a message from the owner too, such as runs an agent started. They
-    /// are counted otherwise. A session holding a line of unknown author is never left out.
+    /// Also print the sessions without a message from the owner, such as those that a program
+    /// started. They are only counted otherwise. One with a line of unknown author is always
+    /// printed.
     pub agent_runs: bool,
-    /// Read the sessions of every project, not only this one's.
+    /// Read the sessions of every project.
     pub all_projects: bool,
-    /// One JSON object per line, the header first, a form that is internal, per
-    /// `design@knowledge-architect@printed-output-internal-unless-named`.
+    /// Print one JSON object per line, the header first. Its form can change in any release.
     pub json: bool,
 }
 
 /// What `transcript show` shows.
 #[derive(Clone, Debug, Default)]
 pub struct ShowOptions {
-    /// A session's handle, as `list` prints it, or a prefix of a `sessionId` that names one session.
-    /// With `/` and an agent's id, as `search` prints them, the one agent of that session. The
-    /// bounds then count in the agent's own file.
+    /// The session, by its handle or by a prefix of its `sessionId` that fits no other. With `/`
+    /// and the id of an agent, as `search` prints them, that agent alone. `from` and `to` then
+    /// count in the agent's file.
     pub session: String,
-    /// Where the session starts printing; from its first line where `None`.
+    /// Where to start. `None` starts at the first line.
     pub from: Option<ShowFrom>,
-    /// Where the session's lines stop printing; at its last kept line where `None`. The attached
-    /// subagent files print after the session's end, whole.
+    /// Where to end. `None` ends at the last line. The agents that `subagents` adds come after
+    /// that, whole.
     pub to: Option<ShowTo>,
-    /// Print each attached subagent file after the session.
+    /// Print each agent of the session after it. Refused where `session` names one agent.
     pub subagents: bool,
-    /// Keep tool calls and tool results.
+    /// Print tool calls and their results too.
     pub tools: bool,
-    /// Leave out the texts the harness or another agent inserted. After the lines printed, count
-    /// them by label, and count the tool lines where `tools` is off. A line whose author the reader could not place stays.
+    /// Leave out what the harness or another agent inserted. Count it by label at the end, with the
+    /// tool lines if `tools` is off. A line of unknown author stays.
     pub conversation: bool,
-    /// Print injected and tool texts whole.
+    /// Print long injected and tool texts whole.
     pub full: bool,
-    /// Resolve the session among the sessions of every project.
+    /// Look for the session in every project.
     pub all_projects: bool,
-    /// One JSON object per line, the header first, a form that is internal, per
-    /// `design@knowledge-architect@printed-output-internal-unless-named`.
+    /// Print one JSON object per line, the header first. Its form can change in any release.
     pub json: bool,
-    /// Replace the machine's private data in every string printed, the header, the session's and
-    /// the subagents' lines and a refusal's message included: the project's roots,
-    /// including the main checkout and verified live linked worktrees, with `<project>`.
-    /// This covers aliases under an absolute `TMPDIR`, the Windows temporary directory
-    /// and Unix `/var` and `/tmp` when resolved to a known root, even with `--all-projects`.
-    /// Under the opt-in
-    /// `paths-outside-project` of `redact.toml`, every other path of two components or more with
-    /// `<outside the project>`; the home directory with `~`; another user's home with `<home>`;
-    /// the user name as a whole path segment with `<user>`; each e-mail address with `<email>`;
-    /// each term of `redact.toml` with `<redacted>`; and the hostname, as a whole word, with
-    /// `<host>`. Names of people, the user name elsewhere, tokens and keys stay. The counts of the replacements print last,
-    /// with a reminder of what was not looked for. `from` and `to` still match the text before the
-    /// redaction, since the caller took those words from it.
+    /// Replace private data of this machine in all that is printed, refusals and errors included.
     ///
-    /// The run then reads, before it prints anything, `HOME`, or on Windows `USERPROFILE`, for the
-    /// home directory; `USER`, or on Windows `USERNAME`, for the user name; the hostname; and the
-    /// file `redact.toml`, under `$XDG_CONFIG_HOME/knowledge-architect`, or
-    /// `~/.config/knowledge-architect` where that is unset, empty or relative, and on Windows
-    /// under `%APPDATA%\knowledge-architect`. It fails, as the `# Errors` of [`transcript`] list,
-    /// where the home directory or, on Windows, `APPDATA` is unset or empty, and where the file
-    /// cannot be read or is refused; a missing file holds no terms and leaves the opt-in off.
+    /// - `<project>` for a path of the project, in its main checkout or a worktree that Git
+    ///   confirms. Other names that `TMPDIR`, `/var`, `/tmp` or the temporary directory of Windows
+    ///   give to them count too.
+    /// - `<outside the project>` for any other path of two components or more, if `redact.toml`
+    ///   sets `paths-outside-project`
+    /// - `~` for the home directory, `<home>` for that of another user, and `<user>` for the user
+    ///   name as a part of a path
+    /// - `<email>` for an e-mail address, `<host>` for the hostname as a whole word, and
+    ///   `<redacted>` for a term of `redact.toml`
+    ///
+    /// Names of people, the user name elsewhere, tokens and keys stay. The output ends with the
+    /// number of replacements and a reminder of what was not looked for. `from` and `to` match the
+    /// original text.
+    ///
+    /// The run first reads `HOME`, `USER`, the hostname and `redact.toml`. On Windows `USERPROFILE`
+    /// and `USERNAME` stand in where the first two are unset or empty. The file is in
+    /// `$XDG_CONFIG_HOME/knowledge-architect`, or in `~/.config/knowledge-architect` where that is
+    /// unset, empty or relative, and in `%APPDATA%\knowledge-architect` on Windows. Without a file
+    /// there are no terms. [`transcript`] says what makes the run fail.
     pub redact: bool,
 }
 
-/// Where `transcript show` starts: one value, so a start by text and a start by line number cannot
-/// both be asked for.
+/// Where `show` starts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ShowFrom {
-    /// The first line the owner typed whose text contains this.
+    /// At the first line the owner typed that contains this, in the same upper and lower case. A
+    /// space also matches a non-breaking space.
     Text(String),
-    /// The first kept line of the session's file whose number, as `show` and `search` print it, is
-    /// this or above: a start at a line the owner did not type, such as the agent's.
+    /// At the first kept line with this number or a higher one. `show` and `search` print the
+    /// numbers.
     Line(usize),
 }
 
-/// Where `transcript show` ends: one value, so an end by text and an end by line number cannot both
-/// be asked for. It bounds the session's own lines, from the first line printed: a subagent's lines
-/// are numbered in their own file.
+/// Where `show` ends. The agents printed after the session are not bounded, since the numbers of
+/// their lines count in other files.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ShowTo {
-    /// After the first line the owner typed whose text contains this, the first line printed
-    /// excluded, so a start and an end by the same words end at the next line that holds them.
+    /// After the first line the owner typed that contains this. The first line printed does not
+    /// count, so the same words can start and end a range.
     Text(String),
-    /// After the last kept line of the session's file whose number, as `show` and `search` print
-    /// it, is this or below.
+    /// After the last kept line with this number or a lower one.
     Line(usize),
 }
 
@@ -154,62 +151,57 @@ pub enum ShowTo {
 pub struct SearchOptions {
     /// A regular expression, in the syntax of the `regex` crate.
     pub pattern: String,
-    /// Keep lines of these roles, each one of [`ROLES`]; another is refused, since it would keep
-    /// nothing and read as an answer about the project. The role `tool` keeps the tool lines, as
-    /// `tools` does.
+    /// Search the lines of these roles alone, each one of [`ROLES`]. Any other is refused, since an
+    /// empty answer would look as if nobody had said it. The role `tool` includes the tool lines
+    /// without `tools`.
     pub roles: Vec<String>,
-    /// Keep the calls of this tool and their results.
+    /// Search the calls of this tool and their results alone.
     pub tool: Option<String>,
-    /// Search tool calls and tool results too.
+    /// Search tool calls and their results too.
     pub tools: bool,
-    /// Search only the sessions one of whose lines carries this git branch.
+    /// Search only the sessions with a line that names this git branch.
     pub branch: Option<String>,
-    /// With `branch`, the branch's current and historical feature paths, as in [`ListOptions`].
+    /// With `branch`, as in [`ListOptions::branch_worktrees`].
     pub branch_worktrees: Vec<PathBuf>,
-    /// Search only the sessions whose last line is on or after this date, `YYYY-MM-DD`, in UTC; a
-    /// value that is no day of the calendar is refused, per [`check_since`].
+    /// Search only the sessions whose last line is on or after this date, as in
+    /// [`ListOptions::since`].
     pub since: Option<String>,
-    /// Search the sessions of every project, not only this one's.
+    /// Search the sessions of every project.
     pub all_projects: bool,
-    /// Search the attached subagent files too.
+    /// Search the agents that a session started too. Refused where `session` names one agent.
     pub subagents: bool,
-    /// Search only this session or agent, named as [`ShowOptions::session`] takes it. Refused with
+    /// Search this session or agent alone, named as in [`ShowOptions::session`]. Refused with
     /// `branch` and `since`, which choose sessions too.
     pub session: Option<String>,
-    /// One JSON object per line, the header first, a form that is internal, per
-    /// `design@knowledge-architect@printed-output-internal-unless-named`.
+    /// Print one JSON object per line, the header first. Its form can change in any release.
     pub json: bool,
 }
 
-/// An injected or tool text above this many lines prints its first [`HEAD_LINES`] unless `--full`:
-/// a choice of display, not a measurement.
+/// Without `--full`, an injected or tool text with more lines than this prints its first
+/// [`HEAD_LINES`]. Nobody measured which numbers suit a reader.
 const CUT_ABOVE: usize = 40;
 const HEAD_LINES: usize = 5;
-/// The characters `list` keeps of the first owner message, and `search` of a matching line.
+/// How many characters `list` keeps of the owner's first message, and `search` of a line that
+/// matches.
 const LIST_EXCERPT: usize = 80;
 const SEARCH_EXCERPT: usize = 200;
 
-/// Run one verb. A negative query returns exit 1. An incomplete
-/// inventory reports gaps alongside the available results.
+/// Run one command and print its answer.
+///
+/// Exit 1 means that no session or line was printed. Where no single session or line fits
+/// `session`, `from` or `to`, the output says why. If a part of the history cannot be read, the
+/// header names it and the answer comes from the rest.
 ///
 /// # Errors
 ///
-/// The command returns an error when
-///
-/// - no history store can be read or the project scope cannot be verified,
-/// - under [`TranscriptVerb::Search`], a role is not one of [`ROLES`], or the pattern is refused,
-///   as [`check_pattern`] refuses it;
-/// - under [`TranscriptVerb::List`] or [`TranscriptVerb::Search`], `since` is refused, as
-///   [`check_since`] refuses it;
-/// - under [`TranscriptVerb::Show`] with `redact`, before anything is printed: the home directory
-///   is unset, `HOME` and on Windows `USERPROFILE` unset or empty; on Windows, `APPDATA` is unset
-///   or empty; or `redact.toml` cannot be read, is no valid TOML, holds `terms` that is no list of
-///   strings or a term empty or of whitespace alone, `paths-outside-project` that is no boolean, or
-///   a key other than these two.
-///
-/// Under [`TranscriptVerb::Show`], a `session` that resolves to no one session, a `from` that no
-/// kept line meets, and a `to` that reaches no line from the first line printed, are no `Err`: the
-/// run prints why and returns exit 1.
+/// - No history can be read, or Git cannot confirm the worktrees of the project.
+/// - A role is not one of [`ROLES`], [`check_pattern`] refuses the pattern, or [`check_since`]
+///   refuses a date.
+/// - `session` names one agent while `subagents` asks for all of them, or stands beside `branch` or
+///   `since` in a search.
+/// - With `redact`, the home directory is not known, or `APPDATA` is not set on Windows.
+/// - With `redact`, `redact.toml` cannot be read or holds anything but a list of non-empty strings
+///   under `terms` and a boolean under `paths-outside-project`. Nothing has been printed then.
 pub fn transcript(root: &Path, verb: &TranscriptVerb) -> Result<ExitCode, String> {
     match verb {
         TranscriptVerb::List(a) => list(root, a),
@@ -221,16 +213,15 @@ pub fn transcript(root: &Path, verb: &TranscriptVerb) -> Result<ExitCode, String
 mod query;
 use query::*;
 
-/// Refuse a value of `since` that is no day of the calendar written `YYYY-MM-DD`, as
-/// [`ListOptions`] and [`SearchOptions`] take it; `Err` names the value. A binary's declaration of
-/// `--since` calls it while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`, and
-/// [`transcript`] calls it again, since an options value can be built without the declaration.
+/// Check a date for [`ListOptions::since`], [`ListOptions::before`] or [`SearchOptions::since`]. A
+/// program can call it while it parses its arguments, per
+/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. [`transcript`] checks
+/// again, since options can be built without that.
 ///
 /// # Errors
 ///
-/// An `Err` naming the value where `date` is not ten characters, four digits, `-`, two digits,
-/// `-` and two digits, or names no day of the Gregorian calendar, as a month 13 or a February 29
-/// of a year that is not a leap year.
+/// The date does not have the form `YYYY-MM-DD`, or the calendar has no such day. The message
+/// quotes it.
 pub fn check_since(date: &str) -> Result<(), String> {
     let bytes = date.as_bytes();
     let shaped = bytes.len() == 10
@@ -238,7 +229,7 @@ pub fn check_since(date: &str) -> Result<(), String> {
             4 | 7 => *b == b'-',
             _ => b.is_ascii_digit(),
         });
-    // The shape holds digits alone at these positions, so each parse succeeds.
+    // Only digits are left at these positions, so no parse fails.
     let number = |range: std::ops::Range<usize>| date[range].parse::<u32>().unwrap_or(0);
     let on_the_calendar = shaped && {
         let (year, month, day) = (number(0..4), number(5..7), number(8..10));
@@ -261,15 +252,12 @@ pub fn check_since(date: &str) -> Result<(), String> {
     }
 }
 
-/// Refuse a value of [`SearchOptions::pattern`] that is no regular expression in the syntax of the
-/// `regex` crate; `Err` gives the parser's reason. A binary's declaration of the pattern calls it
-/// while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`, and [`transcript`]
-/// parses the pattern again, since an options value can be built without the declaration.
+/// Check a pattern for [`SearchOptions::pattern`], as [`check_since`] checks a date.
 ///
 /// # Errors
 ///
-/// An `Err` carrying the `regex` crate's reason where `regex::Regex::new` refuses `pattern`:
-/// it does not parse, or it compiles past the crate's size limit.
+/// The `regex` crate refuses the pattern, because it does not parse or compiles to more than the
+/// crate's size limit. The message gives its reason.
 pub fn check_pattern(pattern: &str) -> Result<(), String> {
     parse_pattern(pattern).map(|_| ())
 }
@@ -285,9 +273,9 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
     }
 }
 
-/// Whether the owner took part by this line, or may have: an answer in a dialog, a command or an
-/// interrupt counts beside what they typed, and a format the reader does not know yet must not hide
-/// their sessions. The words `--containing` reads are [`Label::owner_typed`]'s alone.
+/// Whether the owner took part by this line, or may have. An answer in a dialog, a command and an
+/// interrupt count beside what they typed. So does an unknown author, since a new format must not
+/// hide their sessions.
 fn may_be_owner(e: &Entry) -> bool {
     match &e.label {
         Label::Unlabelled => true,
@@ -427,8 +415,8 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
 }
 
 fn show(root: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
-    // Read before anything is printed, so that a refusal of `--redact` follows no output. The
-    // project's checkouts count whatever `--all-projects` says.
+    // Read this first, so that a refusal follows no output. The project's paths are replaced with
+    // `--all-projects` too.
     let mut redaction = if args.redact {
         let roots = project_roots(root)?;
         Some(Redaction::from_env(&roots)?)
@@ -576,7 +564,8 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
     let mut printed = 0;
     let mut left_out: BTreeMap<String, usize> = BTreeMap::new();
     if args.conversation && !args.tools {
-        // A plan put to the owner or their refusal can be among these.
+        // A plan put to the owner or their refusal can be among these, see
+        // `issue@transcript@owner-words-in-a-refused-tool-call`.
         let first = args
             .from
             .as_ref()
@@ -672,18 +661,18 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
     let pattern = parse_pattern(&args.pattern)?;
     let asked = |e: &Entry| {
         let kind = match (&e.label, &args.tool) {
-            // A tool result carries the name of the call it answers, per `crate::reader`'s
-            // labelling, so one test keeps both.
+            // A result has the name of its call, so this keeps both. A result whose call was not
+            // found has no name and is missed.
             (Label::Tool(name, _), Some(tool)) => name == tool,
-            // `--role tool` names exactly these lines, so it keeps them, rather than keep nothing
-            // and read as an answer about the project.
+            // Someone who asks for this role wants these lines. Without them the answer would be
+            // empty.
             (Label::Tool(..), None) => args.tools || args.roles.iter().any(|r| r == "tool"),
             (_, tool) => tool.is_none(),
         };
         kind && (args.roles.is_empty() || args.roles.iter().any(|r| r == e.label.role()))
     };
     let keep = |e: &Entry| asked(e) && pattern.is_match(&e.text);
-    // The hint of an empty answer about the one session searched.
+    // What an empty answer says about the one session searched.
     let mut only_one = None;
     let mut one_agent = false;
     let (all, inventory) = if let Some(name) = &args.session {
@@ -739,8 +728,8 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
         }
         for (tag, entries) in units {
             for e in entries {
-                // The pattern reads the line's whole text, so it may span a line break; what prints
-                // is the text's line where the match starts.
+                // The pattern sees the whole text, so it can span lines. Print the line where the
+                // match starts.
                 let found = pattern.find(&e.text).expect("only matches are kept");
                 let start = e.text[..found.start()].rfind('\n').map_or(0, |i| i + 1);
                 let end = e.text[found.start()..]
@@ -789,11 +778,9 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
     })
 }
 
-/// The refusal of a start or an end that reaches no line: the header, as every run prints it,
-/// so what the reading did not know is reported beside it, then the message. A message quotes the
-/// text it looked for between plain quotes, never with `{:?}`, which writes each backslash of a
-/// Windows path `\\` before the redaction of the print site reads it, so that no row would match
-/// it, per `design@transcript@what-makes-a-replacement-miss`.
+/// Refuse a start or an end that reaches no line. In the message, put a quoted text between plain
+/// quotes. `{:?}` doubles the backslashes of a Windows path, and the redaction then misses it, per
+/// `design@transcript@what-makes-a-replacement-miss`.
 fn no_line(
     inventory: &Inventory,
     by_text: bool,
@@ -815,7 +802,8 @@ fn no_line(
     counts(r, json);
 }
 
-/// One line of text, redacted under `--redact`.
+/// Print a line of `show`, redacted if that was asked. A bare `outln!` there would print private
+/// data.
 fn emit(r: &mut Option<Redaction>, line: &str) {
     match r {
         Some(r) => outln!("{}", r.text(line)),
@@ -823,8 +811,8 @@ fn emit(r: &mut Option<Redaction>, line: &str) {
     }
 }
 
-/// One JSON object, each of its strings redacted under `--redact` before it is serialised, since
-/// the escapes of JSON hide a path. See `design@transcript@what-makes-a-replacement-miss`.
+/// Print a JSON object of `show`. Its strings are redacted before they are serialised, since the
+/// escapes of JSON hide a path.
 fn emit_value(r: &mut Option<Redaction>, value: Value) {
     let value = match r {
         Some(r) => r.value(value),
@@ -833,8 +821,8 @@ fn emit_value(r: &mut Option<Redaction>, value: Value) {
     outln!("{value}");
 }
 
-/// What `show --redact` replaced and what it did not look for, after every entry and every refusal
-/// message. Nothing without `--redact`.
+/// What `show --redact` replaced and did not look for. Call it at each end of `show` that has
+/// printed something.
 fn counts(r: &mut Option<Redaction>, json: bool) {
     if let Some(r) = r {
         let (object, text) = r.closing();
@@ -869,8 +857,8 @@ fn narrowed(branch: &Option<String>, since: &Option<String>) -> Vec<String> {
     branch.into_iter().chain(since).collect()
 }
 
-/// What `--role` and `--tool` left out of an empty answer. Someone who asks for `owner` can take it
-/// for all the owner said, so name the other labels their words can carry.
+/// What `--role` and `--tool` left out of an empty answer. Someone who asks for `owner` can take
+/// that for all the owner said, so name the other labels of their words.
 fn only_searched(args: &SearchOptions) -> Vec<String> {
     let mut hints = Vec::new();
     if let Some(tool) = &args.tool {
@@ -906,8 +894,7 @@ fn only_searched(args: &SearchOptions) -> Vec<String> {
     hints
 }
 
-/// Say what an empty answer leaves open. Readers took one to mean that nobody had said it, per
-/// `design@transcript@transcript-query-verbs`.
+/// Say what an empty answer leaves open. Readers took one to mean that nobody had said it.
 fn nothing_found(what: &str, hints: &[&str], json: bool, r: &mut Option<Redaction>) {
     if json {
         emit_value(
@@ -922,8 +909,8 @@ fn nothing_found(what: &str, hints: &[&str], json: bool, r: &mut Option<Redactio
     }
 }
 
-/// The header of a verb over many sessions. In text it counts the cuts of the sessions kept, since
-/// naming each would bury the rows, per `design@transcript@conversation-view`.
+/// The header for many sessions. In text it counts their cuts, since a line for each would bury the
+/// rows.
 fn survey_header(inventory: &Inventory, scope: &str, sessions: &[&Session], json: bool) {
     header(inventory, scope, json, &mut None);
     if json {
@@ -946,8 +933,8 @@ fn survey_header(inventory: &Inventory, scope: &str, sessions: &[&Session], json
     }
 }
 
-/// How many texts the harness cut. Each one printed carries its own note, so that a short range is
-/// not buried under notices about the rest of the session.
+/// How many texts the harness cut. Each one printed has a note of its own. Naming the others here
+/// would bury a short range.
 fn show_cuts(below: &[&Cut], elsewhere: usize, json: bool, r: &mut Option<Redaction>) {
     if json {
         for cut in below {
@@ -1011,7 +998,7 @@ fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Reda
         emit_value(r, event_json(tag, e, &e.text));
         return;
     }
-    // A subagent's line carries its agent's id, so a quotation of it is told from the session's own.
+    // The line of an agent carries its id, so that a quotation is not taken for the session's own.
     let agent = tag
         .split_once('/')
         .map(|(_, id)| format!("{id} "))
@@ -1028,7 +1015,7 @@ fn print_entry(tag: &str, e: &Entry, full: bool, json: bool, r: &mut Option<Reda
     }
     let lines: Vec<&str> = e.text.lines().collect();
     if !full && !e.label.never_cut() && lines.len() > CUT_ABOVE {
-        // Each line printed is redacted alone, so a replacement in a line left out is not counted.
+        // One by one, so that the closing count leaves out what was not printed.
         for line in &lines[..HEAD_LINES] {
             emit(r, line);
         }
@@ -1055,10 +1042,8 @@ fn short(id: &str) -> String {
     id.chars().take(8).collect()
 }
 
-/// The text with the harness's pasted-content tags removed, `<pasted_content id="…">` and its
-/// closing tag, which carries the id too: the owner's words of a pasted message are inside them.
-/// A tag with no `id`, as the owner may type when writing about the tag, is the owner's text and
-/// stays.
+/// The text without the harness's tags around a pasted passage. Both tags have an `id`. A tag
+/// without one was typed by the owner and stays.
 fn without_paste_tags(text: &str) -> String {
     static TAG: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(r#"</?pasted_content\s+id="[^"]*">"#).expect("the pattern parses")
@@ -1084,8 +1069,8 @@ fn cut(text: &str, max: usize) -> String {
     }
 }
 
-/// Only the result may report failure. Missing outcome evidence stays unknown and a call without a
-/// result has no outcome at all.
+/// A call without a result must not look successful. Neither must a result that does not say
+/// whether it failed.
 #[test]
 fn action_evidence() {
     let dir = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
@@ -1113,7 +1098,7 @@ fn action_evidence() {
 
 #[cfg(test)]
 mod tests {
-    /// A role no line can carry is refused, not read as no line matching.
+    /// Otherwise a typing mistake looks like words that nobody said.
     #[test]
     fn search_refuses_a_role_no_line_carries() {
         let options = super::SearchOptions {
@@ -1126,9 +1111,8 @@ mod tests {
 
     use super::*;
 
-    /// A `cwd` is inside a worktree when it is the worktree or a path below it, compared by
-    /// component, so a sibling whose name extends the worktree's is outside. The paths name no
-    /// directory, so they are compared as written.
+    /// The name of `feat+xy` begins like that of `feat+x`. None of these paths exists, so
+    /// they are compared as written.
     #[test]
     fn a_cwd_is_inside_a_worktree_at_it_or_below_it_by_component() {
         let worktree = Path::new("/nowhere/.git/klarch/features/feat+x");
@@ -1144,8 +1128,7 @@ mod tests {
         assert!(!cwd_inside("/nowhere", worktree));
     }
 
-    /// A `cwd` is inside a worktree whose spelling differs from it, when their canonical forms
-    /// are; here the worktree is spelled through `..`, so no comparison as written settles it.
+    /// Git and the harness can spell one directory in two ways. Here a `..` makes the two differ.
     #[test]
     fn a_cwd_is_inside_a_worktree_spelled_otherwise_by_their_canonical_forms() {
         let dir = tempfile::Builder::new()
@@ -1163,8 +1146,8 @@ mod tests {
         assert!(!cwd_inside(sibling.to_str().expect("UTF-8"), &worktree));
     }
 
-    /// A `cwd` written through a symbolic link to the clone is inside the worktree git spells
-    /// resolved, after the worktree is removed, by their longest existing ancestors.
+    /// The worktree is usually removed after its merge. Git still spells it with links resolved,
+    /// and a `cwd` need not.
     #[cfg(unix)]
     #[test]
     fn a_cwd_through_a_link_is_inside_a_removed_worktree_by_its_existing_ancestors() {
@@ -1185,9 +1168,7 @@ mod tests {
         assert!(!cwd_inside(sibling.to_str().expect("UTF-8"), &worktree));
     }
 
-    /// The claim: `list` and `search` refuse a `since` that is no date before reading anything,
-    /// since an options value can be built without the declaration that refuses it while
-    /// parsing.
+    /// Options can be built without the parser that refuses such a date.
     #[test]
     fn list_and_search_refuse_a_since_that_is_no_date() {
         let nowhere = std::path::Path::new("/nowhere");
@@ -1213,8 +1194,8 @@ mod tests {
         assert!(err.starts_with("--since: "), "{err}");
     }
 
-    /// A date is refused unless it is a day of the calendar written `YYYY-MM-DD`: its shape,
-    /// its month, its day within the month, and February's 29th in a leap year alone.
+    /// A year of a full century is a leap year only if 400 divides it, and `+1` would parse as a
+    /// number.
     #[test]
     fn since_takes_a_day_of_the_calendar() {
         let last = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -1242,8 +1223,8 @@ mod tests {
         }
     }
 
-    /// The conversation view leaves out exactly the inserted kinds named here. Written apart
-    /// from `Label::in_conversation`, so a kind moved there by mistake fails.
+    /// This list is written apart from `Label::in_conversation`, so that a kind moved there by
+    /// mistake fails. Nothing asks for a new kind here.
     #[test]
     fn the_conversation_leaves_out_these_kinds_alone() {
         let inserted = |kind: &str| Label::Injected(kind.to_string());
@@ -1285,10 +1266,9 @@ mod tests {
         }
     }
 
-    /// The claim: [`ROLES`] holds exactly the roles [`Label::role`] gives, so `--role` refuses
-    /// no role a line carries and takes none that no line carries. The `match` names every
-    /// variant, so a label added to the reader fails to compile here until the `match` names
-    /// it, beside the list `every` it must join: nothing checks that `every` holds it.
+    /// `--role` must refuse no role that a line has and take none that no line has. The `match`
+    /// stops compiling when a label is added. Put the label into `every` as well, which nothing
+    /// checks.
     #[test]
     fn the_roles_are_those_the_labels_carry() {
         let every = [
@@ -1341,8 +1321,7 @@ mod tests {
         }
     }
 
-    /// A start by text takes the first line the owner typed holding it, never the agent's; a
-    /// start by line number takes the first kept line at that number or after it.
+    /// The agent can repeat the owner's words. A start by text has to find the owner's line.
     #[test]
     fn show_starts_at_the_owner_s_words_or_at_a_line_number() {
         let lines = [
@@ -1361,10 +1340,7 @@ mod tests {
         );
     }
 
-    /// An end by text takes the first line the owner typed holding it after the first line
-    /// printed, never the agent's nor the first line itself; an end by line number takes the
-    /// last kept line at that number or below it, and none where the first line printed is
-    /// above it.
+    /// The same words can start and end a range, so the first line printed does not end it.
     #[test]
     fn show_ends_after_the_owner_s_words_or_at_a_line_number() {
         let lines = [

@@ -1,6 +1,14 @@
-//! What a run read and did not recognise, for the header. The sets hold the values of the format
-//! that the reader knows, each used or ignored on purpose. The survey counts every value outside
-//! them, per `design@transcript@transcript-format-tolerated-and-reported`.
+//! What the reader met and did not know, for the header, per
+//! `design@transcript@transcript-format-tolerated-and-reported`.
+//!
+//! A value in one of the `KNOWN_` sets is no longer reported as new. Before you add one, measure
+//! its lines with `cargo x transcript-kinds` and find out whether they hold a message. If they do
+//! and no other line has it, the reader has to print it, which `Labelling::label` does for the
+//! types in `CHAIN_TYPES` alone. Otherwise the message is lost, and nothing says so.
+//!
+//! The notes on single values come from one machine in November and December 2026, with harness
+//! 2.1.306 to 2.1.354, unless they say otherwise. They tell what the lines held, since a release
+//! can put more into them.
 
 use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,8 +19,9 @@ use crate::reader::claude::{
     is_copied_message, origin_kind, parent_last_uuid, str_field, File, Raw, FORK_CONTEXT_TYPE,
 };
 
-/// The metadata types the harness writes beside the chain, ignored on purpose: none carries a
-/// message.
+/// The types of the lines beside the chain. None is printed. `last-prompt`, `queue-operation` and
+/// `api-request-blob` hold copies of messages. In 60 sessions of December 2026, everything that a
+/// person had typed in the first two was in the chain too.
 const KNOWN_METADATA_TYPES: &[&str] = &[
     "api-request",
     "api-request-blob",
@@ -23,8 +32,8 @@ const KNOWN_METADATA_TYPES: &[&str] = &[
     "permission-mode",
     "ai-title",
     "queue-operation",
-    // In five December 2026 review sessions all 47 call-started rows repeated
-    // the id, name and input of an assistant tool_use. They add no result.
+    // It repeats the id, name and input of an agent's `tool_use` and adds no result, as all 47
+    // lines of five sessions did.
     "call-started",
     "pr-link",
     "file-history-delta",
@@ -35,47 +44,28 @@ const KNOWN_METADATA_TYPES: &[&str] = &[
     "frame-link",
     "bridge-session",
     "tools-used",
-    // Measured over the 930 lines of this type in the transcripts of one machine, 2026-11-11: each
-    // holds `type`, `accountUuid`, `organizationUuid` and `sessionId` alone, the account that owns
-    // the session and no message.
+    // The account and the organization that own the session.
     "session-owner",
-    // The four below, measured with `cargo x transcript-kinds` over every project's files of one
-    // machine, 2026-11-30, harness 2.1.314 to 2.1.332; none carries a `version`, which the
-    // inventory prints as "versions none". `agent-name`, 867 lines, holds `agentName` and
-    // `sessionId`, the name the session's agent was given.
+    // The name given to the agent of the session.
     "agent-name",
-    // `custom-title`, 867 lines, holds `customTitle` and `sessionId`, the session's title.
+    // The title of the session.
     "custom-title",
-    // `data-flow-records`, 17072 lines, 621 of them in subagent files, holds `v`, `sessionId`, a
-    // `snapshot` on 10, and `records`, a list of objects each with an `event_id` and a `tool_name`:
-    // no message text.
+    // `records` lists ids of events and names of tools.
     "data-flow-records",
-    // `derived-from` holds `v`, `sessionId` and `sessions`, a list naming the session this one came
-    // from, with `type`, `id` and `via`: `clear`, `compact`, `fork`, `resume`, `subprocess` or
-    // `launch`. A fork is read by `fork_boundaries`.
+    // Names the session this one came from, with `via` such as `fork`. `fork_boundaries` reads it.
     "derived-from",
-    // The two below, measured with `cargo x transcript-kinds` over every project's files of one
-    // machine, 2026-12-05, 4964 files read, harness 2.1.316 to 2.1.337; neither carries a
-    // `version`. `api-request-route`, 1052 lines in 20 files, none a subagent file, holds
-    // `provider` and `credential` beside `type` and `sessionId`, on every line `provider`
-    // "anthropic" and `credential` "login": the route of the session's API requests, no message.
+    // The `provider` of the API requests and the kind of `credential`.
     "api-request-route",
-    // `data-flow-incomplete`, 2 lines in one file, holds `v`, `sessionId` and `codes`, on both
-    // lines `codes` [9]: no message text.
+    // `codes`, a list of numbers. Two lines seen.
     "data-flow-incomplete",
-    // The two below, written where a session enters a worktree, measured with
-    // `cargo x transcript-kinds` over every project's files of one machine, 2026-12-07, 5546 files
-    // read, harness 2.1.316 to 2.1.337; neither carries a `version`. `relocated`, 124 lines, holds
-    // `relocatedCwd`, on every line a path, and `sessionId`: no message text.
+    // `relocatedCwd`, a path, written when a session enters a worktree.
     "relocated",
-    // `worktree-state`, 125 lines, holds `worktreeSession` and `sessionId`; `worktreeSession` is
-    // null on 100 lines, and on the others an object of paths, the worktree's name and branch, the
-    // session's id and flags: no message text.
+    // The paths, name and branch of the worktree that a session entered, or null.
     "worktree-state",
 ];
 
-/// The `system` subtypes: `local_command`, `compact_boundary` and the two of a model's refusal are
-/// used, the others ignored.
+/// The subtypes of `system` lines. `Labelling::label` prints `local_command`, `compact_boundary`
+/// and the two of a model's refusal.
 const KNOWN_SYSTEM_SUBTYPES: &[&str] = &[
     "turn_duration",
     "compact_boundary",
@@ -84,22 +74,18 @@ const KNOWN_SYSTEM_SUBTYPES: &[&str] = &[
     "local_command",
     "model_refusal_no_fallback",
     "bridge_status",
-    // Classed on the one line its issue quoted, of the 3 it counted in a cloud session of harness
-    // 2.1.312, which shows `hookCount`, `hookInfos` (a hook's command and its duration) and
-    // `hookErrors`, and elides the rest: a hook's report, with no message of the owner or of the
-    // session, which is an assumption over that line alone. On 2026-11-14, no transcript of the
-    // owner's machine, harness 2.1.306 to 2.1.322, held one: the only such line under its
-    // `~/.claude/projects` is a copy of the quoted line, in a tool result an earlier session saved.
+    // Known from a part of one line alone, which an issue quoted from a cloud session of harness
+    // 2.1.312. It held the commands of hooks with their duration, and errors.
     "stop_hook_summary",
-    // Classed on the 6 lines of this type in the transcripts of one machine, 2026-11-14, harness
-    // 2.1.321: each a report of an API call the harness retried, `level` `error`, with `error`,
-    // `retryAttempt`, `maxRetries` and `retryInMs`, and no message of the owner or of the session.
+    // A call of the API that the harness tried again, with the error. Six lines seen, of harness
+    // 2.1.321.
     "api_error",
-    // One line, harness 2.1.347: the harness gave the turn to another model after a refusal.
+    // The harness gave the turn to another model after a refusal. One line seen, of harness
+    // 2.1.347.
     "model_refusal_fallback",
 ];
 
-/// The `attachment.type` values: `queued_command` is used, the others ignored on purpose.
+/// The types of attachments. `Labelling::label` prints `queued_command` alone.
 const KNOWN_ATTACHMENT_TYPES: &[&str] = &[
     "total_tokens_reminder",
     "deferred_tools_record",
@@ -131,77 +117,56 @@ const KNOWN_ATTACHMENT_TYPES: &[&str] = &[
     "invoked_skills",
     "hook_system_message",
     "thinking_drop",
-    // Classed on the one line its issue quoted, of a cloud session of harness 2.1.312, with no file
-    // of the machine the reader was measured on holding one: a reminder the harness injects, with
-    // no message of the owner or of the session, which is an assumption over that line alone.
+    // A reminder of the harness. Known from one line alone, which an issue quoted from a cloud
+    // session of harness 2.1.312.
     "task_reminder",
-    // The two below, measured with `cargo x transcript-kinds` over every project's files of one
-    // machine, 2026-11-30, one line each, `renderedRole` `system`: a system reminder the harness
-    // adds, with no message of the owner, whose words sit on the owner's own line. `plan_mode_exit`,
-    // harness 2.1.332, holds `planExists` and `planFilePath`, rendered as the reminder that plan
-    // mode was left.
+    // The harness says that plan mode was left, and names the plan's file. One line seen.
     "plan_mode_exit",
-    // `pdf_reference`, harness 2.1.328, holds `filename`, `displayPath`, `fileSize` and
-    // `pageCount`, naming a PDF the owner attached.
+    // The name, size and number of pages of a PDF that the owner attached. One line seen.
     "pdf_reference",
-    // The three below, measured with `cargo x transcript-kinds` over every project's files of one
-    // machine, 2026-12-07, 5546 files read, harness 2.1.337 alone. `dynamic_skill`, 6 lines, each
-    // in a subagent's file, holds `skillDir`, `displayPath` and `skillNames`, a skills directory
-    // under a worktree of the project and its skills, `renderedRole` `system`: the system reminder
-    // that names those skills as discovered, with no message of the owner or of the session.
+    // The harness names the skills it found in a directory.
     "dynamic_skill",
-    // `workflow_size_guideline_change`, 8 lines, none in a subagent's file, holds `size`, on every
-    // line "large", `renderedRole` `system`: the system reminder that the session's workflow size
-    // guideline changed, with no message of the owner or of the session.
+    // The harness says that the guideline for the size of workflows changed.
     "workflow_size_guideline_change",
-    // `session_cron_carry` holds `tasks`, an empty list, and `wakeup`, the `prompt`,
-    // `scheduledFor` and `reason` of a wakeup an earlier session scheduled, with no `rendered`:
-    // the prompt is a copy of the input of that session's call of `ScheduleWakeup`, which its own
-    // file holds, so the line delivers no message. `tasks` was empty on all 10 lines of the machine
-    // on 2026-12-24. What a non-empty one holds is not known.
+    // The prompt of a wakeup that an earlier session scheduled, which that session's file holds in
+    // its call of `ScheduleWakeup`. `tasks` was empty on all 10 lines seen, so we do not know what
+    // it can hold.
     "session_cron_carry",
-    // `routine_fire`, one line, 2026-12-24, harness 2.1.354, holds `firedAt` and `triggerId`: the
-    // notice that a scheduled task fired. The text it sends is on the next line, which is labelled.
+    // The harness says that a scheduled task fired. The text of the task is on the next line, which
+    // is labelled.
     "routine_fire",
-    // The two below, measured with `cargo x transcript-kinds` over every project's files of one
-    // machine, 2026-12-14, 5312 files read, harness 2.1.337, each read whole with a `python3 -I`
-    // script. `agent_ask_notice`, 2 lines, none in a subagent's file, holds `lines`, a list of
-    // texts, the harness's notice that a subagent waits for a permission or that none waits, and
-    // `open`, a list of tool-use ids: a notice the harness adds, with no message of the owner or of
-    // an agent.
+    // The harness says which agents wait for a permission. Two lines seen.
     "agent_ask_notice",
-    // `critical_system_reminder` holds `content` and `onlyAsSystemMessage`: a notice the harness
-    // adds, such as the time a tool took or that a background event is no word of the user.
+    // A notice of the harness, such as the time that a tool took.
     "critical_system_reminder",
-    // The three below, seen on 2026-12-24. `budget_usd`, 137 lines, harness 2.1.354, holds the
-    // numbers `used`, `total` and `remaining`.
+    // Three numbers, `used`, `total` and `remaining`.
     "budget_usd",
-    // `auto_mode_exit`, harness 2.1.346, holds three flags, and `auto_mode_rules` the `text` of a
-    // notice of the harness about its automatic check of tool calls.
+    // This one holds three flags, and `auto_mode_rules` the text of a notice about the automatic
+    // check of tool calls.
     "auto_mode_exit",
     "auto_mode_rules",
 ];
 
-/// The `origin.kind` values: `human` is the owner, the others are injected.
+/// The values of `origin.kind`. `human` is the owner, and the labels call every other one injected.
+/// A new one that can hold the owner's words needs a branch in `Labelling`. For any other, see
+/// `Label::Injected`.
 pub(crate) const KNOWN_ORIGIN_KINDS: &[&str] =
     &["human", "peer", "task-notification", "coordinator"];
 
-/// The content item types of an `assistant` line.
+/// The types of the items in an `assistant` line. `thinking` is not printed.
 const KNOWN_ASSISTANT_ITEMS: &[&str] = &["text", "tool_use", "thinking"];
 
-/// The content item types of a `user` line. `image`, measured with `cargo x transcript-kinds` on
-/// 2026-12-14, 1 line, harness 2.1.337, an image the owner pasted, its `source` the base64 of a
-/// PNG, beside a `text` item that names it `[Image #1]`: ignored on purpose, its bytes being no
-/// text a session reads.
+/// The types of the items in a `user` line. An `image` is not printed. On the one line seen, a
+/// `text` beside it named it `[Image #1]`.
 const KNOWN_USER_ITEMS: &[&str] = &["text", "tool_result", "image"];
 
-/// What the header does with something the reader met, per
-/// `design@transcript@transcript-format-tolerated-and-reported`.
+/// What the header does with something that the reader met. The order counts. If one kind is met
+/// with two weights, the greater one stays.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Weight {
     /// Counted in one line with the others: a new kind that holds no text.
     Counted,
-    /// Named with its place: the file has a hole or an end the reader expects now and then.
+    /// Named with its place: a hole that a file has now and then, such as a call without a result.
     Named,
     /// Named, with the request to report it: it could hide a message or its author.
     Reported,
@@ -215,7 +180,7 @@ pub(crate) struct Met {
     pub(crate) weight: Weight,
 }
 
-/// What a run read and did not recognise, for the header.
+/// What a run read, and what it did not recognise.
 #[derive(Default)]
 pub(crate) struct Inventory {
     pub(crate) files: usize,
@@ -224,7 +189,7 @@ pub(crate) struct Inventory {
     pub(crate) unknown: BTreeMap<(String, String), Met>,
     pub(crate) unlabelled: usize,
     pub(crate) malformed: Vec<String>,
-    /// Each file or store that could not be read, with the reason.
+    /// Each file, directory or store that could not be read, with the reason.
     pub(crate) unreadable: Vec<(String, String)>,
     pub(crate) repeated_uuids: usize,
 }
@@ -251,7 +216,8 @@ pub(crate) fn could_hold_a_message(value: &Value) -> bool {
     }
 }
 
-/// Evidence retained on the entry so a session filter also selects notices.
+/// A text that the harness cut. It stays with its entry, so that choosing sessions chooses the
+/// notices too.
 #[derive(Clone, Debug)]
 pub(crate) struct Cut {
     pub(crate) at: String,
@@ -272,7 +238,7 @@ pub(crate) enum CutEvidence {
 }
 
 impl Cut {
-    /// The object `--json` prints in the header.
+    /// The object that `--json` prints in the header.
     pub(crate) fn object(&self) -> Value {
         let at = &self.at;
         match &self.evidence {
@@ -309,8 +275,8 @@ impl Cut {
 }
 
 impl Inventory {
-    /// Count a top-level file that a run over one project leaves out, since its first chain line,
-    /// at `line`, holds no `cwd`: a value the reader does not know, so a gap.
+    /// Note a main file whose first chain line, at `line`, has no `cwd`. A run over one project
+    /// leaves it out.
     pub(crate) fn note_no_cwd(&mut self, name: &str, line: usize) {
         self.note_unknown("first chain line", "no cwd", format!("{name}:{line}"));
     }
@@ -320,7 +286,8 @@ impl Inventory {
         self.note(category, value, at, Weight::Reported);
     }
 
-    /// Note a kind of line the reader does not know, by what its `content` could hold.
+    /// Note a kind of line that the reader does not know. It is reported if `content` could hold a
+    /// message.
     pub(crate) fn note_kind(&mut self, category: &str, value: &str, at: String, content: &Value) {
         let weight = if could_hold_a_message(content) {
             Weight::Reported
@@ -376,8 +343,8 @@ impl Inventory {
         self.note("unfinished last line", value, at, Weight::Named);
     }
 
-    /// Count an `origin` the labels cannot read: a `kind` outside the known set, an object with no
-    /// `kind`, or a value that is no object, named by its JSON so the value a release wrote shows.
+    /// Note an `origin` that the labels cannot read. One that is no object is named by its JSON, so
+    /// that the report shows what a release wrote.
     fn note_origin(&mut self, field: &str, origin: Option<&Value>, at: &str) {
         match origin {
             None => {}
@@ -393,8 +360,8 @@ impl Inventory {
         }
     }
 
-    /// The header's lines, each as the JSON object `--json` prints and the text otherwise: what was
-    /// read, what was not recognised with the request to report it, then what else the reader met.
+    /// The lines of the header, each as the object for `--json` and as text. The request to report
+    /// speaks of what stands above it, so it has to follow all that it covers.
     pub(crate) fn header_lines(&self, scope: &str) -> Vec<(Value, String)> {
         let versions: Vec<&str> = self.versions.iter().map(String::as_str).collect();
         let shown = if versions.is_empty() {
@@ -475,15 +442,16 @@ impl Inventory {
         lines
     }
 
-    /// Whether the header asks for a gap to be reported.
+    /// Whether the header asks for a report. Keep it in step with what [`Inventory::header_lines`]
+    /// puts above the request.
     fn has_gap(&self) -> bool {
         self.unknown.values().any(|m| m.weight == Weight::Reported)
             || self.unlabelled > 0
             || !self.malformed.is_empty()
     }
 
-    /// Count one file's lines against the known sets. Every line is counted, chain or not, so a
-    /// value outside a set is reported whatever session it sits in.
+    /// Count the lines of a file and note each value outside the known sets, in whichever session
+    /// it is.
     pub(crate) fn survey(&mut self, file: &File, name: &str, in_subagent: bool) {
         self.files += 1;
         let mut forks_seen = 0;
@@ -515,9 +483,7 @@ impl Inventory {
                     } else {
                         KNOWN_ASSISTANT_ITEMS
                     };
-                    // The shapes the labels read: a `user` line's content a string or a list, an
-                    // `assistant` line's a list, each `text` item with its `text`. Another shape
-                    // would print as nothing, so it is counted.
+                    // The labels read these shapes alone. Nothing would be printed of another one.
                     match value.get("message").and_then(|m| m.get("content")) {
                         Some(Value::Array(items)) => {
                             for item in items {
@@ -581,9 +547,7 @@ impl Inventory {
                     }
                 }
                 FORK_CONTEXT_TYPE => {
-                    // Only a subagent file's first such line is shown, by `fork_context`; one
-                    // elsewhere would be read by nothing, so it is reported, and so is a shape the
-                    // entry cannot print.
+                    // `fork_context` reads the first such line of an agent's file and no other.
                     if !in_subagent {
                         self.note_unknown("fork-context-ref place", "outside a subagent file", at);
                     } else if forks_seen > 0 {

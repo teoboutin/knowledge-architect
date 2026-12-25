@@ -1,5 +1,5 @@
-//! Stored Codex sessions. Keep storage discovery common to the inventory
-//! and the query reader so both survey the same files.
+//! Finds and reads the session files of Codex. The maintenance tool uses it too, so that both see
+//! the same files.
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -11,8 +11,8 @@ pub(crate) fn home() -> Option<PathBuf> {
         .or_else(|| std::env::home_dir().map(|p| p.join(".codex")))
 }
 
-/// Skip links and unrelated files. A missing store is distinct from a
-/// failed walk. Report errors without echoing paths or file contents.
+/// The session files, sorted. `None` if there is no store, which is no failure. Links are not
+/// followed. The errors name no path.
 pub(crate) fn files(home: &Path) -> Result<Option<Vec<PathBuf>>, String> {
     let mut paths = Vec::new();
     let mut present = false;
@@ -46,7 +46,7 @@ pub(crate) fn files(home: &Path) -> Result<Option<Vec<PathBuf>>, String> {
     Ok(present.then_some(paths))
 }
 
-/// Whether the file ends with a complete line. The harness may still be writing the last one.
+/// Whether the file ends with a line break. Without one, Codex may still be writing the last line.
 pub(crate) fn ends_with_a_line_break(path: &Path) -> bool {
     let last = || {
         let mut file = std::fs::File::open(path)?;
@@ -58,8 +58,8 @@ pub(crate) fn ends_with_a_line_break(path: &Path) -> bool {
     last().is_ok_and(|byte| byte == b'\n')
 }
 
-/// A malformed record retains its physical coordinate. Never include a
-/// parser diagnostic containing session data in a reader error.
+/// The records of a file. A line that is no JSON object gives `None`, so that the others keep their
+/// numbers. An error must quote nothing, since the file holds a conversation.
 pub(crate) fn records(
     path: &Path,
 ) -> Result<impl Iterator<Item = Result<Option<Value>, String>>, String> {

@@ -1,27 +1,25 @@
-//! Local Claude Code and Codex history for `klarch transcript`.
-//! The query entry point takes typed arguments.
+//! Reads the sessions that Claude Code and Codex store on this machine, for `klarch transcript`.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! [`transcript`] lists a project's sessions, shows one, or searches them, and prints as it works, which
-//! diverges from `design@knowledge-architect@a-typed-command-returns-its-outcome`, per
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a
-//! closed stdout ends the process with exit 2. It reads under `CLAUDE_CONFIG_DIR`, or under `.claude` of `HOME` where that is
-//! unset or empty. Codex storage uses `CODEX_HOME` or `~/.codex`. Under `show --redact`, it also reads the environment, the hostname and the
-//! user-level file `redact.toml`, under `$XDG_CONFIG_HOME/knowledge-architect`, or
-//! `~/.config/knowledge-architect` where that is unset, empty or relative, and
-//! `%APPDATA%\knowledge-architect` on Windows, per `design@transcript@user-level-redaction-file`;
-//! [`ShowOptions::redact`] says what it reads and replaces.
-//! Queries include verified checkouts of the caller's repository.
-//! Each reader reports incomplete evidence and preserves source locations.
-//! [`check_since`] and [`check_pattern`] are the rules [`transcript`] applies to a date and to a
-//! pattern, for a binary's declaration of those arguments to call while parsing.
+//! [`transcript`] lists the sessions of a project, shows one or searches them. It prints as it
+//! works instead of returning its result, see
+//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`. If the
+//! reader of stdout has gone, it ends the process with exit 2.
 //!
-//! **A project does not name this package**: it pins `knowledge-architect`, whose binary offers the
-//! command, and `knowledge-architect`'s library depends on this one, as the example below calls it.
+//! The sessions of Claude Code are read under `CLAUDE_CONFIG_DIR`, or under `.claude` of `HOME`
+//! where that is unset or empty, and those of Codex under `CODEX_HOME` or `~/.codex`.
+//! [`ShowOptions::redact`] says what `show --redact` reads besides. The project includes every
+//! worktree that Git confirms.
+//!
+//! A program that declares these arguments can call [`check_since`] and [`check_pattern`] while it
+//! parses them.
+//!
+//! A project depends on `knowledge-architect` and never names this package. That crate's binary
+//! offers the command, and its library depends on this one, as the example calls it.
 //!
 //! ```no_run
 //! use knowledge_architect_transcript::{transcript, ListOptions, TranscriptVerb};
@@ -32,19 +30,20 @@
 //! # Ok::<(), String>(())
 //! ```
 
-// A `pub` item no consumer can reach is refused, so an item is public only through the re-exports
-// below, per `design@knowledge-architect@api-facade`.
+// This lint refuses a `pub` item that is not re-exported below, per
+// `design@knowledge-architect@api-facade`.
 #![warn(unreachable_pub)]
 
-// Read so that cargo rebuilds this crate when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
-// cargo configuration, such as one from crates.io, sees it unset, and nothing changes.
+// Reading it makes cargo rebuild this crate when another checkout builds it, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. It is unset outside this
+// repository, and nothing changes there.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod command;
 mod inventory;
-// Declared for its own tests alone: the maintenance tool includes it, per
-// `design@knowledge-architect@internals-included-not-exported`.
+// The maintenance tool compiles `inventory`, `kinds` and `reader` as well, so each dependency and
+// each `crate::` path that they use has to exist there too. The library declares `kinds` for its
+// tests alone. See `design@knowledge-architect@internals-included-not-exported`.
 #[cfg(test)]
 mod kinds;
 mod output;
@@ -56,20 +55,18 @@ pub use command::{
     ShowTo, TranscriptVerb, ROLES,
 };
 
-/// The directory of the Component this library belongs to: its own crate directory, evaluated at
-/// build time.
+/// The directory this crate was built from.
 ///
-/// A binary that links this library hands it to the walk beside the directories of its other
-/// libraries, so the string literals of this crate's source are read as data, per
-/// `design@check@checker-directories-are-compiled-in`. Once the library is consumed as a published
-/// crate, the directory is outside the tree being checked and exempts nothing.
+/// A binary hands it to the checker, which then reads the string literals of this crate as data,
+/// per `design@check@checker-directories-are-compiled-in`. For a published crate the directory is
+/// outside the tree being checked and changes nothing.
 pub fn component_dir() -> std::path::PathBuf {
     std::path::PathBuf::from(CRATE_DIR)
 }
 
-/// This crate's directory at build time, which a binary's refusal of a build from another checkout
-/// compares with the tree it runs over, per `design@check@a-foreign-build-is-refused`.
+/// The directory this crate was built from. A binary compares it with the tree it runs over and
+/// refuses a build from another checkout, per `design@check@a-foreign-build-is-refused`.
 pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
-/// This crate's package name, as its `Cargo.toml` declares it.
+/// The name of this package.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");

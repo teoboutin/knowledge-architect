@@ -263,7 +263,8 @@ We used to leave out both Codex files when they named the same thread, since we 
 header had a short note, and a search for the owner's words in them found nothing. A reviewer showed this with files written by hand. No real session is known to have either.
 
 Now both files are read, the second under a name that ends in `#2`, and every line is read. A message with an image keeps its words. What stays out is an item
-of Codex that repeats an earlier one with the same id and the same content.
+of Codex that repeats an earlier one with the same id and the same content. The reader of Claude Code still leaves out a line whose `uuid` the session already had, whatever
+the line holds, and the header counts it. On 25 December 2026 none of the 728 sessions on our machine had one.
 
 ### Measure a new kind before calling it known
 

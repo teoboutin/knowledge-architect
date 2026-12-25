@@ -1,5 +1,6 @@
-//! Codex history. Completed user items and local action records supply
-//! different evidence. See `design@transcript@codex-history-source`.
+//! Reads the session files of Codex. Completed items give the conversation and the outcome of
+//! commands. `response_item` records give the calls with their results, and what other agents sent.
+//! See `design@transcript@codex-history-source`.
 #[path = "codex/store.rs"]
 pub(crate) mod store;
 
@@ -19,8 +20,8 @@ fn field<'a>(v: &'a Value, k: &str) -> Option<&'a str> {
     v[k].as_str().filter(|s| !s.is_empty())
 }
 
-/// The text of a message or a result, or, where a piece holds none, such as an image, an `Err`
-/// with the text of the other pieces.
+/// The text of a message or a result. Where a piece holds none, such as an image, an `Err` with the
+/// text of the others. An encrypted piece is passed over.
 fn content(value: &Value) -> Result<String, String> {
     if let Some(text) = value.as_str() {
         return Ok(text.to_owned());
@@ -43,7 +44,8 @@ fn content(value: &Value) -> Result<String, String> {
     }
 }
 
-/// Keep string values raw until the shared redaction step.
+/// Some fields of an item, one to a line. A string is written as it is, since the escapes of JSON
+/// would hide a path from the redaction.
 fn fields(item: &Value, keys: &[&str]) -> String {
     keys.iter()
         .filter_map(|k| {
@@ -68,8 +70,10 @@ struct Decoder {
     thread: Thread,
     interactive: bool,
     child: bool,
+    /// Whether the agent's own work has begun.
     started: bool,
     completed: HashSet<String>,
+    /// The calls that have no result yet, by id, with the tool's name and the line.
     pending: BTreeMap<String, (String, usize)>,
     previous: Option<u64>,
 }
@@ -79,13 +83,13 @@ impl Decoder {
         format!("{}:{line}", self.thread.session.file)
     }
 
-    /// Something that could hide a message or its author.
+    /// Note something that could hide a message or its author.
     fn gap(&mut self, line: usize, reason: &str) {
         let at = self.at(line);
         self.thread.inventory.note_unknown("Codex", reason, at);
     }
 
-    /// A hole in the record, such as a call still running.
+    /// Note a hole in the record, such as a call still running.
     fn hole(&mut self, line: usize, reason: &str) {
         let at = self.at(line);
         let inventory = &mut self.thread.inventory;
@@ -128,8 +132,7 @@ impl Decoder {
             self.started = true;
             return;
         }
-        // A fork can contain the parent's entire input, including
-        // earlier actions. It is not evidence that the child ran them.
+        // The file of an agent can open with what its parent did before. The agent did none of it.
         if !self.started && self.child {
             return;
         }
@@ -157,6 +160,7 @@ impl Decoder {
                 }
                 None
             }
+            // These are passed over without a word.
             "world_state"
             | "token_usage_record"
             | "inter_agent_communication_metadata"
@@ -217,8 +221,7 @@ impl Decoder {
                     None,
                 ));
             }
-            // The outer tool may execute multiple commands. Preserve
-            // each recorded command outcome with its own native id.
+            // One tool call can run several commands. Each has its own id and outcome.
             "CommandExecution" => {
                 let error = item["exit_code"].as_i64().map(|n| n != 0);
                 let body = fields(
@@ -352,8 +355,8 @@ impl Decoder {
                 });
                 Some((label, text, None))
             }
-            // Completed items supply the conversation. The same role
-            // also carries environment context and inherited messages.
+            // Completed items give the conversation. These also hold the environment and what an
+            // agent inherited.
             "message" | "reasoning" | "configuration_update" | "additional_tools" => None,
             _ => {
                 self.new_kind(line, "Codex response", kind, p);
@@ -363,6 +366,7 @@ impl Decoder {
     }
 }
 
+/// Read the thread in a file. `None` if `keep` refuses the directory where it started.
 pub(crate) fn read(
     path: &Path,
     home: &Path,
@@ -384,6 +388,7 @@ pub(crate) fn read(
     }
     let id = field(meta, "id").ok_or("missing Codex id")?;
     let parent = field(meta, "parent_thread_id").map(str::to_string);
+    // With any other source a program may have written the prompts.
     let interactive = parent.is_none() && matches!(field(meta, "source"), Some("cli" | "vscode"));
     let first_timestamp = field(meta, "timestamp")
         .or_else(|| field(&first, "timestamp"))
