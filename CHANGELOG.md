@@ -24,6 +24,10 @@
   references could lack the file that nobody had read. The refusal gives the first finding with its repair, and `check`
   gives all of them. A script that read the listing of a damaged register, or
   the `missing` and exit 1 of `anchors`, has to run `check` instead.
+- patch: `klarch show` puts the citation of the subject, issue or other entry in front of each reference it lists,
+  so you can see which explanations cite an entry before opening a file. Several places in one entry share a line, as
+  `design@parser@empty-field  docs/design/input.md:12, :30`. A script that takes the path from the start of a line, or
+  expects one place on each, has to change.
 - patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
   The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
   under it only their line. A script that reads a path on every line has to remember the last one.

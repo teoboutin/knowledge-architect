@@ -110,7 +110,8 @@ coverage requirements. Consider the loss of mechanical selection in
 
 Changing meaning under a stable slug can leave every reference valid.
 An editor needs to find affected explanations. An incoming file and line
-can leave a contributor rebuilding the enclosing subject by hand. See
+left a contributor rebuilding the enclosing subject by hand, until `show` began to name it.
+Finding the entries that a branch changed is still open, in
 `issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`.
 Preserve enough source information to distinguish an area introduction,
 a group introduction, an internal section and an implementation comment.
