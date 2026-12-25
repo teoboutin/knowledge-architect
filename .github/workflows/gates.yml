@@ -70,6 +70,12 @@ jobs:
         with:
           shared-key: gates
 
+      - name: Git without a flush for each object
+        # Git for Windows writes each object to the disk at once, by a default of its own. Our tests
+        # make tens of thousands of them, and this machine is thrown away. Elsewhere it changes nothing.
+        # `core.fsync=none` does not switch that default off, so this uses the older setting.
+        run: git config --global core.fsyncObjectFiles false
+
       - name: gates
         # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
         # without cargo's own flag it rewrites a drifted Cargo.lock before any gate sees it, per
