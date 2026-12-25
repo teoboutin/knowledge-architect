@@ -2,47 +2,13 @@
 //! rule. It shows what the installed git does, so run it when git changes. Keep a single test in
 //! this file, since it sets variables for the whole process.
 
+mod support;
+
 use knowledge_architect_git::{self as git, ObjectId};
 use knowledge_architect_history::{run, Command, Selection, SquashScatteredArgs};
 use std::path::Path;
 use std::process::ExitCode;
-
-/// A repository on `feature` that the settings of the machine cannot change. It is removed when
-/// dropped.
-fn repository(tag: &str) -> tempfile::TempDir {
-    let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-autosquash-{tag}-"))
-        .expect("a scratch directory");
-    let repo = scratch.path();
-    let hooks = repo.join(".git").join("no-hooks");
-    let hooks = hooks.to_str().expect("a UTF-8 path").to_string();
-    for args in [
-        vec!["init", "-q", "-b", "feature"],
-        vec!["config", "user.name", "fixture"],
-        vec!["config", "user.email", "fixture@example.invalid"],
-        vec!["config", "commit.gpgsign", "false"],
-        vec!["config", "core.hooksPath", &hooks],
-        vec!["config", "core.autocrlf", "false"],
-    ] {
-        git::git(repo).args(args).output().expect("a repository");
-    }
-    scratch
-}
-
-fn git_in(repo: &Path, args: &[&str]) -> String {
-    let out = git::git(repo).args(args).output().expect("git runs");
-    String::from_utf8_lossy(&out).trim().to_string()
-}
-
-/// Commit a new file with `message` unchanged, and return the id.
-fn commit(repo: &Path, file: &str, message: &str) -> ObjectId {
-    std::fs::write(repo.join(file), format!("{file}\n")).expect("a file");
-    git::git(repo).args(["add", "-A"]).output().expect("staged");
-    git::git(repo)
-        .args(["commit", "-q", "--cleanup=verbatim", "-m", message])
-        .output()
-        .expect("a commit");
-    ObjectId::from_hex(&git_in(repo, &["rev-parse", "HEAD"])).expect("an id")
-}
+use support::{commit, git_in, repository};
 
 /// The tree and the stored message of each commit of `base..<tip>`, oldest first.
 fn commits(repo: &Path, tip: &str) -> Vec<(String, String)> {
@@ -72,9 +38,9 @@ enum Outcome {
 /// `--fixups` on `feature`. Returns the range before, git's result and ours. In a message, `{0}`
 /// stands for the first seven digits of the id of commit 0, and `[0]` for the first three.
 fn row(tag: &str, messages: &[&str]) -> (Vec<(String, String)>, Outcome, Outcome) {
-    let scratch = repository(tag);
+    let scratch = repository("feature");
     let repo = scratch.path();
-    commit(repo, "base.txt", "base\n");
+    commit(repo, &[("base.txt", "base\n")], "base\n");
     git_in(repo, &["tag", "base"]);
     let mut ids: Vec<ObjectId> = Vec::new();
     for (i, message) in messages.iter().enumerate() {
@@ -83,7 +49,11 @@ fn row(tag: &str, messages: &[&str]) -> (Vec<(String, String)>, Outcome, Outcome
             message = message.replace(&format!("{{{j}}}"), &id.as_str()[..7]);
             message = message.replace(&format!("[{j}]"), &id.as_str()[..3]);
         }
-        ids.push(commit(repo, &format!("f{i}.txt"), &message));
+        ids.push(commit(
+            repo,
+            &[(&*format!("f{i}.txt"), &*format!("{i}\n"))],
+            &message,
+        ));
     }
     let original = commits(repo, "feature");
 

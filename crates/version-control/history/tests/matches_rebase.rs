@@ -2,6 +2,8 @@
 //! every commit must agree, or both must stop. One case departs on purpose,
 //! [`Expect::HeadTreeChanged`].
 
+mod support;
+
 use knowledge_architect_git::{self as git, Fold, Merged, ObjectId};
 use knowledge_architect_history::{
     run, Anchor, Command, Destination, GatherMessage, MoveCommitsArgs, Selection,
@@ -9,47 +11,7 @@ use knowledge_architect_history::{
 };
 use std::path::Path;
 use std::process::ExitCode;
-
-/// A repository on `feature` that the settings of the machine cannot change. It is removed when
-/// dropped.
-fn repository(tag: &str) -> tempfile::TempDir {
-    let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-rebase-{tag}-"))
-        .expect("a scratch directory");
-    let repo = scratch.path();
-    let hooks = repo.join(".git").join("no-hooks");
-    let hooks = hooks.to_str().expect("a UTF-8 path").to_string();
-    for args in [
-        vec!["init", "-q", "-b", "feature"],
-        vec!["config", "user.name", "fixture"],
-        vec!["config", "user.email", "fixture@example.invalid"],
-        vec!["config", "commit.gpgsign", "false"],
-        vec!["config", "core.hooksPath", &hooks],
-        vec!["config", "core.autocrlf", "false"],
-    ] {
-        git::git(repo).args(args).output().expect("a repository");
-    }
-    scratch
-}
-
-fn git_in(repo: &Path, args: &[&str]) -> String {
-    let out = git::git(repo).args(args).output().expect("git runs");
-    String::from_utf8_lossy(&out).trim().to_string()
-}
-
-/// Write the files, commit every change and return the id.
-fn commit(repo: &Path, files: &[(&str, &str)], message: &str) -> ObjectId {
-    for (path, text) in files {
-        let path = repo.join(path);
-        std::fs::create_dir_all(path.parent().expect("a parent")).expect("a directory");
-        std::fs::write(path, text).expect("a file");
-    }
-    git::git(repo).args(["add", "-A"]).output().expect("staged");
-    git::git(repo)
-        .args(["commit", "-q", "-m", message])
-        .output()
-        .expect("a commit");
-    ObjectId::from_hex(&git_in(repo, &["rev-parse", "HEAD"])).expect("an id")
-}
+use support::{commit, git_in, repository};
 
 /// Commit the files of `base` and tag them `base`, then add the commits, and return their ids.
 fn history(
@@ -184,7 +146,7 @@ fn case(
     plan: impl Fn(&[ObjectId]) -> (String, Command),
     expect: Expect,
 ) {
-    let scratch = repository(tag);
+    let scratch = repository("feature");
     let repo = scratch.path();
     let commits = build(repo);
     let (todo, command) = plan(&commits);
@@ -448,7 +410,7 @@ fn a_rename_and_a_change_partly_upstream_are_carried_as_a_rebase_carries_them() 
             })
             .collect()
     };
-    let scratch = repository("onto-rename");
+    let scratch = repository("feature");
     let repo = scratch.path();
     history(
         repo,
@@ -485,7 +447,7 @@ fn a_rename_and_a_change_partly_upstream_are_carried_as_a_rebase_carries_them() 
     );
     assert!(repo.join("new.md").exists() && !repo.join("old.md").exists());
 
-    let scratch = repository("reorder-rename");
+    let scratch = repository("feature");
     let repo = scratch.path();
     commit(repo, &[("old.md", &text(&[]))], "base");
     git_in(repo, &["tag", "base"]);

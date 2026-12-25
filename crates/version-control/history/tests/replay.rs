@@ -2,6 +2,8 @@
 //! pass a hook that generates `index.md`. They cannot see what is printed.
 //! `path@testing@tests/history_replay.rs` and `path@testing@tests/history.rs` read that.
 
+mod support;
+
 use knowledge_architect_git::{self as git, ObjectId, TreeChange};
 use knowledge_architect_history::{
     run, Anchor, Command, Destination, FixError, GatherMessage, MoveCommitsArgs, Regenerated,
@@ -9,51 +11,7 @@ use knowledge_architect_history::{
 };
 use std::path::Path;
 use std::process::ExitCode;
-
-/// A repository on `main` that the settings of the machine cannot change. It is removed when
-/// dropped.
-fn repository(tag: &str) -> tempfile::TempDir {
-    let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-replay-{tag}-"))
-        .expect("a scratch directory");
-    let repo = scratch.path();
-    let hooks = repo.join(".git").join("no-hooks");
-    let hooks = hooks.to_str().expect("a UTF-8 path").to_string();
-    for args in [
-        vec!["init", "-q", "-b", "main"],
-        vec!["config", "user.name", "fixture"],
-        vec!["config", "user.email", "fixture@example.invalid"],
-        vec!["config", "commit.gpgsign", "false"],
-        vec!["config", "core.hooksPath", &hooks],
-        vec!["config", "core.autocrlf", "false"],
-    ] {
-        git::git(repo).args(args).output().expect("a repository");
-    }
-    scratch
-}
-
-fn git_in(repo: &Path, args: &[&str]) -> String {
-    let out = git::git(repo).args(args).output().expect("git runs");
-    String::from_utf8_lossy(&out).trim().to_string()
-}
-
-/// Write the files, commit every change and return the id. A commit without a change is allowed.
-fn commit(repo: &Path, files: &[(&str, &str)], message: &str) -> ObjectId {
-    for (path, text) in files {
-        let path = repo.join(path);
-        std::fs::create_dir_all(path.parent().expect("a parent")).expect("a directory");
-        std::fs::write(path, text).expect("a file");
-    }
-    git::git(repo).args(["add", "-A"]).output().expect("staged");
-    git::git(repo)
-        .args(["commit", "-q", "--allow-empty", "-m", message])
-        .output()
-        .expect("a commit");
-    head(repo)
-}
-
-fn head(repo: &Path) -> ObjectId {
-    ObjectId::from_hex(&git_in(repo, &["rev-parse", "HEAD"])).expect("an id")
-}
+use support::{commit, git_in, head, repository};
 
 /// Every ref with its commit. If it is the same afterwards, no ref was moved or created.
 fn refs(repo: &Path) -> String {
@@ -149,7 +107,7 @@ fn fixups(base: &ObjectId, apply: bool) -> Command {
 /// changes no file, so the next test shows that the files follow.
 #[test]
 fn a_move_plans_with_no_ref_moved_and_applies_with_the_working_tree_brought_along() {
-    let scratch = repository("move");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     let one = commit(repo, &[("b.md", "b\n")], "one");
@@ -177,7 +135,7 @@ fn a_move_plans_with_no_ref_moved_and_applies_with_the_working_tree_brought_alon
 /// Every commit makes the same change on the new base, and the files of that base appear.
 #[test]
 fn a_move_onto_a_new_base_carries_every_commit_and_brings_the_working_tree() {
-    let scratch = repository("onto");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     git_in(repo, &["branch", "upstream"]);
@@ -219,7 +177,7 @@ fn a_move_onto_a_new_base_carries_every_commit_and_brings_the_working_tree() {
 /// once moved the branch and then failed to update that file.
 #[test]
 fn a_file_written_again_with_the_same_bytes_does_not_stop_the_update() {
-    let scratch = repository("same-bytes");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     git_in(repo, &["branch", "upstream"]);
@@ -255,7 +213,7 @@ fn a_file_written_again_with_the_same_bytes_does_not_stop_the_update() {
 /// output tell the two apart.
 #[test]
 fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
-    let scratch = repository("conflict");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     let one = commit(repo, &[("a.md", "one\n")], "one");
@@ -272,7 +230,7 @@ fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
     }
     let _ = one;
 
-    let scratch = repository("conflict-index");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("index.md", "\n")], "base");
     commit(repo, &[("b.md", "b\n"), ("index.md", "b.md\n")], "one");
@@ -291,7 +249,7 @@ fn a_conflict_no_regeneration_resolves_stops_the_run_with_nothing_moved() {
 /// must hold the `index.md` that fits its own files.
 #[test]
 fn a_conflict_confined_to_generated_files_is_resolved_by_the_regeneration() {
-    let scratch = repository("regenerated");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("index.md", "\n")], "base");
     commit(repo, &[("b.md", "b\n"), ("index.md", "b.md\n")], "one");
@@ -320,7 +278,7 @@ fn a_conflict_confined_to_generated_files_is_resolved_by_the_regeneration() {
 #[test]
 fn a_file_added_to_a_directory_that_main_split_stops_the_run() {
     for index in ["\n", "a\nb\n"] {
-        let scratch = repository("split");
+        let scratch = repository("main");
         let repo = scratch.path();
         let files: Vec<(String, String)> = (0..4)
             .map(|i| (format!("d/f{i}"), format!("{i}\n").repeat(40)))
@@ -356,7 +314,7 @@ fn a_file_added_to_a_directory_that_main_split_stops_the_run() {
 /// in the generated file alone, so the hook has to run inside the fold as well.
 #[test]
 fn a_fold_settles_a_generated_file_at_a_step_inside_it() {
-    let scratch = repository("inside");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("index.md", "\n")], "base");
     let mut index = String::new();
@@ -383,7 +341,7 @@ fn a_fold_settles_a_generated_file_at_a_step_inside_it() {
 /// repair comes next or the fold has further steps after it.
 #[test]
 fn a_fixup_repairs_a_commit_the_hook_cannot_read() {
-    let scratch = repository("repair");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("index.md", "\n")], "base");
     commit(repo, &[("refuse.md", "x\n"), ("b.md", "b\n")], "one");
@@ -404,7 +362,7 @@ fn a_fixup_repairs_a_commit_the_hook_cannot_read() {
 /// this. With `--apply` alone the check of the files at HEAD could hide that the hook was ignored.
 #[test]
 fn a_tree_the_hook_refuses_stops_the_run() {
-    let scratch = repository("hook-refuses");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("index.md", "\n")], "base");
     let one = commit(
@@ -436,7 +394,7 @@ fn a_tree_the_hook_refuses_stops_the_run() {
 /// stops the run.
 #[test]
 fn a_dirty_tree_untracked_files_included_is_refused() {
-    let scratch = repository("dirty");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     let one = commit(repo, &[("b.md", "b\n")], "one");
@@ -464,7 +422,7 @@ fn an_ignored_file_the_new_tip_would_overwrite_is_refused() {
         ("local", "local/a.md", 1),
         ("local/b.md", "local/a.md", 0),
     ] {
-        let scratch = repository("ignored");
+        let scratch = repository("main");
         let repo = scratch.path();
         let base = commit(repo, &[("a.md", "a\n")], "base");
         git_in(repo, &["branch", "upstream"]);
@@ -506,7 +464,7 @@ fn an_edited_file_hidden_from_status_stops_only_a_move_that_changes_it() {
         for (marked, sparse, expected) in
             [("a.md", false, 1), ("k.md", false, 0), ("a.md", true, 0)]
         {
-            let scratch = repository("hidden");
+            let scratch = repository("main");
             let repo = scratch.path();
             let base = commit(repo, &[("a.md", "a\n"), ("k.md", "k\n")], "base");
             git_in(repo, &["branch", "upstream"]);
@@ -548,7 +506,7 @@ fn an_edited_file_hidden_from_status_stops_only_a_move_that_changes_it() {
 /// their messages, and a line with `#` survives.
 #[test]
 fn the_fixups_fold_into_their_targets_with_the_tree_at_head_unchanged() {
-    let scratch = repository("fixups");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     commit(repo, &[("b.md", "b\n")], "Add b");
@@ -576,7 +534,7 @@ fn the_fixups_fold_into_their_targets_with_the_tree_at_head_unchanged() {
 /// so the script does not take it for a clean branch.
 #[test]
 fn fixups_with_nothing_to_fold_succeed_and_move_nothing() {
-    let scratch = repository("no-fixups");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     commit(repo, &[("b.md", "b\n")], "Add b");
@@ -600,7 +558,7 @@ fn fixups_with_nothing_to_fold_succeed_and_move_nothing() {
 /// A commit becomes empty if a fixup undoes its change, or if the new base already holds it.
 #[test]
 fn a_commit_the_rewrite_would_empty_is_refused() {
-    let scratch = repository("empties");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     commit(repo, &[("b.md", "b\n")], "Add b");
@@ -612,7 +570,7 @@ fn a_commit_the_rewrite_would_empty_is_refused() {
     assert_eq!(code, ExitCode::from(1));
     assert_eq!(refs(repo), before);
 
-    let scratch = repository("empties-onto");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     git_in(repo, &["branch", "upstream"]);
@@ -640,7 +598,7 @@ fn the_commits_named_gather_at_the_anchor_with_their_messages_joined() {
         (Anchor::Oldest, ["one\n\nthree", "two"]),
         (Anchor::Newest, ["two", "one\n\nthree"]),
     ] {
-        let scratch = repository("gather");
+        let scratch = repository("main");
         let repo = scratch.path();
         let base = commit(repo, &[("a.md", "a\n")], "base");
         let one = commit(repo, &[("x.md", "1\n")], "one");
@@ -659,20 +617,7 @@ fn the_commits_named_gather_at_the_anchor_with_their_messages_joined() {
         let code = run(repo, &command, None, None).expect("ran");
         assert_eq!(code, ExitCode::SUCCESS);
         assert_eq!(git_in(repo, &["rev-parse", "HEAD^{tree}"]), tree);
-        let messages: Vec<String> = git_in(
-            repo,
-            &[
-                "log",
-                "--reverse",
-                "--format=%B%x00",
-                &format!("{base}..HEAD"),
-            ],
-        )
-        .split('\0')
-        .map(|m| m.trim().to_string())
-        .filter(|m| !m.is_empty())
-        .collect();
-        assert_eq!(messages, expected);
+        assert_eq!(messages(repo, &base), expected);
     }
 }
 
@@ -710,7 +655,7 @@ fn gather(base: &ObjectId, named: &[&ObjectId], anchor: Anchor, message: GatherM
 /// one of its commits changed something, even when the anchor is an empty commit.
 #[test]
 fn an_empty_commit_stays_and_a_gather_that_changes_nothing_is_refused() {
-    let scratch = repository("empty-stays");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     let added = commit(repo, &[("x.md", "x\n")], "Add x");
@@ -745,7 +690,7 @@ fn an_empty_commit_stays_and_a_gather_that_changes_nothing_is_refused() {
 /// fold counts.
 #[test]
 fn a_fixup_that_undoes_its_target_before_another_changes_it_is_folded() {
-    let scratch = repository("undo-then-change");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     commit(repo, &[("t.md", "1\n")], "T");
@@ -807,7 +752,7 @@ fn a_gather_takes_the_anchor_named_and_the_message_asked() {
 /// `design@history@messages-in-another-encoding`.
 #[test]
 fn no_fold_writes_text_its_header_misreads() {
-    let scratch = repository("encodings");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     // Commit a new file with a message in ISO-8859-1, which git records in the header.
@@ -862,7 +807,7 @@ fn no_fold_writes_text_its_header_misreads() {
 /// body is refused, since it would leave its target without a message.
 #[test]
 fn a_move_in_place_does_nothing_and_an_empty_amend_is_refused() {
-    let scratch = repository("onto-own-base");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     let added = commit(repo, &[("b.md", "b\n")], "Add b");
@@ -920,7 +865,7 @@ fn a_move_in_place_does_nothing_and_an_empty_amend_is_refused() {
     refused(vec![added.as_str()], after(&side));
     refused(vec![side.as_str()], after(&added));
 
-    let scratch = repository("empty-amend");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     commit(repo, &[("t.md", "t\n")], "T");
@@ -938,7 +883,7 @@ fn a_move_in_place_does_nothing_and_an_empty_amend_is_refused() {
 /// looks empty.
 #[test]
 fn a_commit_that_undoes_another_is_no_commit_the_rewrite_empties() {
-    let scratch = repository("revert-moved");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     let added = commit(repo, &[("x.md", "x\n")], "Add x");
@@ -958,7 +903,7 @@ fn a_commit_that_undoes_another_is_no_commit_the_rewrite_empties() {
         ["Add x", "Revert x", "Add y"]
     );
 
-    let scratch = repository("revert-onto");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     git_in(repo, &["branch", "upstream"]);
@@ -984,7 +929,7 @@ fn a_commit_that_undoes_another_is_no_commit_the_rewrite_empties() {
 /// returns an `Err`.
 #[test]
 fn a_gather_naming_a_commit_twice_or_an_anchor_outside_is_refused() {
-    let scratch = repository("gather-refused");
+    let scratch = repository("main");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
     let one = commit(repo, &[("b.md", "b\n")], "one");
