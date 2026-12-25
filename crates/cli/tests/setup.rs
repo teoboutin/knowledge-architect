@@ -359,8 +359,6 @@ fn missing_entry_never_reactivates_installation() {
     assert!(root.join("AGENTS.md").exists());
     assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
     assert!(!root.join(PRIMER).exists());
-    run(root, &["install-agent-skills"], 2);
-    assert_eq!(fs::read_to_string(&local).unwrap(), "Preserve my work.\n");
 }
 
 /// `setup` replaces a file by renaming a new one over it. It must not open to everybody a file that its

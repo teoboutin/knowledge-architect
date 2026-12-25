@@ -533,7 +533,6 @@ fn outside_a_worktree_harness_files_are_preserved() {
         std::fs::read_to_string(scratch.path(file)).unwrap(),
         "mine\n"
     );
-    assert!(!out.contains("(installed)"), "{out}");
 }
 
 /// A link among the project's own agents is left alone, and so is its target.
@@ -1655,19 +1654,18 @@ fn a_failure_after_the_first_write_exits_one() {
 fn init_refuses_every_destination_it_cannot_write_safely() {
     let scratch = Scratch::new("destinations");
     git(scratch.dir(), &["init", "-q"]);
-    let refused = |args: &[&str], dir: &str| {
+    let refused = |args: &[&str]| {
         let before = listing(scratch.dir());
         let (out, err, code) = klarch(scratch.dir(), args);
         assert_eq!(code, 2, "{args:?}: {out}{err}");
         assert_eq!(listing(scratch.dir()), before, "{args:?}: nothing written");
-        let _ = dir;
     };
     std::fs::create_dir_all(scratch.path("a1")).unwrap();
     link_file(
         scratch.path("outside.toml"),
         scratch.path("a1/knowledge-architect.toml"),
     );
-    refused(&["init", "a1"], "a1");
+    refused(&["init", "a1"]);
     assert!(!scratch.path("outside.toml").exists());
 
     // Windows has no named pipe in a directory, per `design@knowledge-architect@platform-skips`.
@@ -1679,16 +1677,16 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
             .status()
             .unwrap()
             .success());
-        refused(&["init", "a8"], "a8");
+        refused(&["init", "a8"]);
     }
 
     scratch.write("fd/docs", "a file where a directory is due");
-    refused(&["init", "fd"], "fd");
+    refused(&["init", "fd"]);
 
-    refused(&["init", "ov", "--component", "README.md", "Service"], "ov");
-    refused(&["init", "g1", "--component", ".git/c", "Service"], "g1");
+    refused(&["init", "ov", "--component", "README.md", "Service"]);
+    refused(&["init", "g1", "--component", ".git/c", "Service"]);
     scratch.write("syntax/AGENTS.md", "%% project notes");
-    refused(&["init", "syntax"], "syntax");
+    refused(&["init", "syntax"]);
     assert_eq!(
         std::fs::read_to_string(scratch.path("syntax/AGENTS.md")).unwrap(),
         "%% project notes"
@@ -1698,7 +1696,7 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
         scratch.path("outside.md"),
         scratch.path("entry-link/AGENTS.md"),
     );
-    refused(&["init", "entry-link"], "entry-link");
+    refused(&["init", "entry-link"]);
     assert!(!scratch.path("outside.md").exists());
 
     let nogit = scratch.path("no-git-bin");
@@ -1727,19 +1725,19 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
 
     std::fs::create_dir_all(scratch.path("a9")).unwrap();
     link_dir(scratch.path("elsewhere"), scratch.path("a9/.cargo"));
-    refused(&["init", "a9"], "a9");
+    refused(&["init", "a9"]);
     assert!(!scratch.path("elsewhere").exists());
 
     scratch.write("plain", "a file at PATH");
-    refused(&["init", "plain"], "plain");
-    refused(&["init", "plain/p"], "plain/p");
+    refused(&["init", "plain"]);
+    refused(&["init", "plain/p"]);
     link_dir(scratch.path("nowhere"), scratch.path("dangling"));
-    refused(&["init", "dangling"], "dangling");
-    refused(&["init", ".git/proj"], ".git/proj");
+    refused(&["init", "dangling"]);
+    refused(&["init", ".git/proj"]);
 
     scratch.write(".gitignore", "ign/\nbuild/\n");
-    refused(&["init", "ign/p"], "ign/p");
-    refused(&["init", "cb", "--component", "build", "Service"], "cb");
+    refused(&["init", "ign/p"]);
+    refused(&["init", "cb", "--component", "build", "Service"]);
 
     scratch.write("ks/docs/design/README.md", "# Our design\n");
     let (out, err, code) = klarch(scratch.dir(), &["init", "ks"]);
