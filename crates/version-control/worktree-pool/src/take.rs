@@ -989,7 +989,6 @@ mod tests {
 
     /// A `post-checkout` hook fails after Git made the slot. The error has to be the one that Git
     /// gave then. A second try at the same path would replace it with `already exists`.
-    #[cfg(unix)]
     #[test]
     fn a_failure_of_git_after_it_made_a_slot_removes_its_worktree() {
         let repo = Repo::new("take-hook-fails");
@@ -1078,7 +1077,6 @@ mod tests {
 
     /// An agent replaced `target/` or the mutation record with a link. The next take must not delete
     /// what it points to. It removes the first link and skips the slot with the second.
-    #[cfg(unix)]
     #[test]
     fn redirected_recovery_and_cache_paths_cannot_delete_external_content() {
         let repo = Repo::new("redirected");
@@ -1089,7 +1087,7 @@ mod tests {
             taken.slots[0].target.clone(),
             knowledge_architect_git::git_path(&taken.slots[1].path, crate::MUTATE_RECORD).unwrap(),
         ] {
-            std::os::unix::fs::symlink(&outside, path).unwrap();
+            link_dir(&outside, path);
         }
         repo.release_all(&taken);
         let next = repo.take(&["next", "other"], NOW + 1).unwrap();

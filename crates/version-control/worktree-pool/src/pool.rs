@@ -324,8 +324,7 @@ pub(crate) fn plain_directory(path: &Path) -> Result<bool, String> {
 }
 
 /// What is at `path`, or `None` for nothing. A link is refused, and on Windows every other reparse
-/// point. No test runs the code for Windows, per
-/// `issue@worktree-pool@the-guard-on-redirected-directories-was-never-run-on-windows`.
+/// point. The tests try links alone, and no junction.
 fn unredirected(path: &Path) -> Result<Option<std::fs::Metadata>, String> {
     let metadata = match path.symlink_metadata() {
         Ok(metadata) => metadata,
@@ -694,16 +693,15 @@ mod tests {
 
     /// The scratch directory is a link. A take that followed it would write into a stranger's
     /// directory.
-    #[cfg(unix)]
     #[test]
     fn redirected_scratch_is_not_used() {
-        use crate::test_support::{dir_names, Repo, NOW};
+        use crate::test_support::{dir_names, link_dir, Repo, NOW};
         let repo = Repo::new("redirected-scratch");
         let pool = Pool::open(&repo.root()).unwrap();
         let outside = tempfile::TempDir::with_prefix("klarch-unrelated-").unwrap();
         let scratch = pool.scratch_root();
         std::fs::create_dir_all(scratch.parent().unwrap()).unwrap();
-        std::os::unix::fs::symlink(outside.path(), &scratch).unwrap();
+        link_dir(outside.path(), &scratch);
         let error = repo.take(&["a"], NOW).unwrap_err();
         assert!(error.contains("symlink"), "{error}");
         assert!(dir_names(outside.path()).is_empty());
@@ -711,18 +709,17 @@ mod tests {
 
     /// The state file of a slot is a link. A release that followed it would overwrite a file
     /// outside the pool. The refusal comes before the lease ends.
-    #[cfg(unix)]
     #[test]
     fn redirected_slot_state_blocks_release_before_unlocking() {
         use crate::release::{release_leases, ReleaseArgs};
-        use crate::test_support::{holder, Repo, NOW};
+        use crate::test_support::{holder, link_file, Repo, NOW};
         let repo = Repo::new("redirected-state");
         let taken = repo.take(&["a"], NOW).unwrap();
         let state = repo.pool_dir().join("slots/1");
         let other = repo.root().join("unrelated");
         std::fs::rename(&state, &other).unwrap();
         let before = std::fs::read(&other).unwrap();
-        std::os::unix::fs::symlink(&other, &state).unwrap();
+        link_file(&other, &state);
         let args = ReleaseArgs::Take {
             take: taken.take,
             slots: Vec::new(),

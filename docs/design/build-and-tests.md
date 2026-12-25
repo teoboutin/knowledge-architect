@@ -49,27 +49,30 @@ The aim serves `goal@accessible-adoption`.
 
 | Why the test cannot run there | What to do |
 | --- | --- |
-| It covers development under our workflow, such as the transcript reader or a Git hook, and the system is Windows | Leave it out, and open an issue for what does not work. The owner allowed it because such work "would not happen there (yet, but I want to aim for it later)". |
+| It covers development under our workflow, such as the transcript reader or `mutate`, fails there for a known reason, and the system is Windows | Leave it out, and open an issue for what does not work. The owner allowed it because such work "would not happen there (yet, but I want to aim for it later)". |
 | The system has no such thing, such as Unix mode bits, a named pipe, /dev/full, a file name it refuses or the removal of the current directory | Leave it out with `cfg`. No issue, since running it there "brings nothing", as the owner agreed. |
 | It fails there and nobody knows why | Repair the test or the tool. A project would meet the failure there. |
 
-Write the reason beside the mark. In December 2026, 31 tests were left out somewhere, and 23 of the marks gave no
-reference to this page. A review does not notice, see `issue@testing@nothing-lists-the-tests-left-out-on-a-system`. One such test, about an ordinary check, had passed every gate and a review and reached main. For
-development on Windows prefer `#[cfg_attr(windows, ignore = "...")]`, under which the test still compiles.
+Write the reason beside the mark. The mark is one line, which a reader takes for setup, so a review does not notice a missing one. In December
+2026, 23 of 31 marks gave no reference to this page. When we read them all, 20 tests had no reason, and they now run everywhere.
+A test that asks for a reason would only see that some text is there, so we have none. For development on
+Windows prefer `#[cfg_attr(windows, ignore = "...")]`, under which the test still compiles.
+
+### A Git hook or a script for `sh` is no reason
+
+Git for Windows brings a shell, runs a hook with it and asks for no permission to execute the file. So a test that installs a hook sets
+the mode bits under `#[cfg(unix)]` and runs everywhere. A script cannot stand for a program such as `git` or `cargo` there, since Windows starts
+no script by its name.
 
 ### A test that makes a symbolic link runs everywhere
 
 On Windows a link is made either to a file or to a directory, and it leads nowhere if its target is written with `/`. So we have
-`link_file` and `link_dir`, two short functions in the `links` module of the package that needs them. When you edit one, edit the others too.
+`link_file` and `link_dir`, two short functions that each package which needs them has in its tests. When you edit one, edit the others too.
+`git grep -E 'symlink_(file|dir)'` finds every copy.
 A crate for them would cost more than the copies, and `design@knowledge-architect@testing-crate` says why it cannot be `testing`.
 
 Windows lets an ordinary user make links only in developer mode. Without it these tests fail and do not skip. GitHub's machines allow it, and we have
 met no other.
-
-### One guard that has never run on Windows
-
-The worktree pool refuses to follow a directory that was redirected elsewhere, and has code of its own for that on Windows. Its tests use Unix links. See
-`issue@worktree-pool@the-guard-on-redirected-directories-was-never-run-on-windows`.
 
 - `relies-on` `design@knowledge-architect@platforms-served`
 

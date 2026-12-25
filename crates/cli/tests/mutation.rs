@@ -1,7 +1,9 @@
 //! `klarch mutate` in a repository without a project, and with one below or around it.
-#![cfg(unix)]
 use std::{fs, process::Command};
 
+/// The command kills the run by a signal, which Windows does not have, per
+/// `design@knowledge-architect@platform-skips`.
+#[cfg(unix)]
 #[test]
 fn standalone_run_and_recovery() {
     let dir = tempfile::TempDir::with_prefix("klarch-mutate-").unwrap();
@@ -74,9 +76,9 @@ fn standalone_run_and_recovery() {
 #[test]
 fn paths_start_at_the_project_as_in_a_maintenance_binary() {
     let dir = tempfile::TempDir::with_prefix("klarch-mutate-").unwrap();
-    let top = dir.path().canonicalize().unwrap();
+    let top = dir.path();
     assert!(Command::new("git")
-        .current_dir(&top)
+        .current_dir(top)
         .args(["init", "-q"])
         .status()
         .unwrap()
@@ -105,7 +107,7 @@ fn paths_start_at_the_project_as_in_a_maintenance_binary() {
                 "sh",
                 "-c",
             ])
-            .arg("pwd; grep -H changed README.md src/lib.rs")
+            .arg("grep -H changed README.md src/lib.rs")
             .output()
             .unwrap();
         let text = [out.stdout, out.stderr].concat();
@@ -117,15 +119,18 @@ fn paths_start_at_the_project_as_in_a_maintenance_binary() {
 
     let (code, text) = run(&src, "README.md");
     assert_eq!(code, Some(0), "{text}");
-    assert!(text.contains(&format!("{}\n", project.display())), "{text}");
+    // Only the project has a README.md here that the mutation changed.
     assert!(text.contains("README.md:changed"), "{text}");
-    let other = format!("{} is another file", top.join("README.md").display());
+    let other = top.join("README.md").canonicalize().unwrap();
+    let other = format!("{} is another file", other.display());
     assert!(text.contains(&other), "{text}");
 
     // A path completed by the shell starts at the working directory.
     let (code, text) = run(&src, "lib.rs");
     assert_eq!(code, Some(2), "{text}");
-    assert!(text.contains("pass --file src/lib.rs"), "{text}");
+    let inside = std::path::Path::new("src").join("lib.rs");
+    let inside = format!("pass --file {}", inside.display());
+    assert!(text.contains(&inside), "{text}");
     let (code, text) = run(&src, "src/lib.rs");
     assert_eq!(code, Some(0), "{text}");
     assert!(!text.contains("note:"), "{text}");
@@ -136,11 +141,11 @@ fn paths_start_at_the_project_as_in_a_maintenance_binary() {
 #[test]
 fn a_project_around_the_repository_is_left_alone() {
     let dir = tempfile::TempDir::with_prefix("klarch-mutate-").unwrap();
-    let outer = dir.path().canonicalize().unwrap();
+    let outer = dir.path();
     let inner = outer.join("trial");
     fs::create_dir(&inner).unwrap();
     fs::write(outer.join("knowledge-architect.toml"), "").unwrap();
-    for repository in [&outer, &inner] {
+    for repository in [outer, &inner] {
         fs::write(repository.join("sample"), "original\n").unwrap();
         assert!(Command::new("git")
             .current_dir(repository)

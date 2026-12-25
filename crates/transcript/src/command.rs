@@ -1173,7 +1173,6 @@ mod tests {
 
     /// The worktree is usually removed after its merge. Git still spells it with links resolved,
     /// and a `cwd` need not.
-    #[cfg(unix)]
     #[test]
     fn a_cwd_through_a_link_is_inside_a_removed_worktree_by_its_existing_ancestors() {
         let dir = tempfile::Builder::new()
@@ -1182,7 +1181,7 @@ mod tests {
             .expect("a scratch directory");
         let real = dir.path().join("real");
         std::fs::create_dir_all(&real).expect("the clone");
-        std::os::unix::fs::symlink(&real, dir.path().join("link")).expect("a link");
+        crate::reader::claude::tests::link_dir(&real, dir.path().join("link"));
         let worktree = real
             .canonicalize()
             .expect("canonical")

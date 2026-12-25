@@ -1021,4 +1021,4 @@ pub(crate) fn sdk_channel(value: &Value) -> bool {
 
 #[cfg(test)]
 #[path = "tests.rs"]
-mod tests;
+pub(crate) mod tests;

@@ -122,7 +122,8 @@ mod tests {
 
     /// A directory stands in for `/proc`, since a test cannot enter a sandbox on every machine.
     /// Process 10 asks, 9 started it, and 20 is a leftover. All three work in slot 1. 30 works in
-    /// slot 10, whose path begins the same.
+    /// slot 10, whose path begins the same. Windows refuses the names that the kernel gives the links
+    /// here, and has no `/proc`, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     #[test]
     fn a_leftover_is_named_and_a_sandbox_is_said() {

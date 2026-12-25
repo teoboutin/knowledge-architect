@@ -1730,7 +1730,44 @@ fn restore_repairs_a_file_that_a_failed_write_cut_short() {
     }
 }
 
-/// Signals, and a shell script that stands for a program. Windows has neither.
+// The end of the output says that a test failed, and nobody has read that far.
+#[test]
+fn a_verdict_says_that_the_output_was_cut_short() {
+    use std::io::Read as _;
+    let s = Sandbox::new("cut-output");
+    s.write(FILE, BODY);
+    let script = "head -c 100000 /dev/zero | tr '\\0' '\\n'; \
+                  echo 'test result: FAILED. 1 passed; 1 failed;'";
+    let mut run = child(
+        s.root(),
+        &args(&["--no-baseline", "--", "sh", "-c", script]),
+    )
+    .stdout(std::process::Stdio::piped())
+    .stderr(std::process::Stdio::null())
+    .spawn()
+    .expect("starting the run");
+    let start = std::time::Instant::now();
+    while !s.root().join(".git/knowledge-architect-mutate").exists() {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    // The record goes once the file is back, without anybody reading.
+    while s.record().exists() {
+        assert!(start.elapsed().as_secs() < 40, "the file never came back");
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let mut out = String::new();
+    let mut stdout = run.stdout.take().expect("the output");
+    stdout.read_to_string(&mut out).expect("reading it");
+    assert!(run.wait().expect("the run ends").success());
+    let verdict = out.lines().find(|line| line.starts_with("src/f.rs: "));
+    assert!(
+        verdict.is_some_and(|line| line.contains("cut short")),
+        "{verdict:?}"
+    );
+}
+
+/// Signals, and a shell script that stands for a program. Windows has neither, per
+/// `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 mod unix {
     use super::*;
@@ -1800,6 +1837,7 @@ mod unix {
     }
 
     /// Fails the restoring write as a full disk would, with a limit on the size of a file.
+    /// Linux alone has `prlimit`, which sets it from outside.
     #[test]
     #[cfg(target_os = "linux")]
     fn a_failed_restore_is_repaired_by_a_later_one() {
@@ -1828,6 +1866,8 @@ mod unix {
         assert!(s.read(FILE) == body, "{text}");
     }
 
+    // On Windows the background process inherits the pipe that this test reads, per
+    // `issue@mutate@the-hand-mutation-fails-in-several-ways-on-windows`.
     #[test]
     fn a_background_process_that_goes_on_printing_does_not_hold_the_run() {
         let s = Sandbox::new("chatty");
@@ -1910,42 +1950,6 @@ mod unix {
             let status = run.wait().expect("the run ends");
             assert_eq!(status.signal(), Some(15), "{probe:?}");
         }
-    }
-
-    // The end of the output says that a test failed, and nobody has read that far.
-    #[test]
-    fn a_verdict_says_that_the_output_was_cut_short() {
-        use std::io::Read as _;
-        let s = Sandbox::new("cut-output");
-        s.write(FILE, BODY);
-        let script = "head -c 100000 /dev/zero | tr '\\0' '\\n'; \
-                      echo 'test result: FAILED. 1 passed; 1 failed;'";
-        let mut run = child(
-            s.root(),
-            &args(&["--no-baseline", "--", "sh", "-c", script]),
-        )
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .expect("starting the run");
-        let start = std::time::Instant::now();
-        while !s.root().join(".git/knowledge-architect-mutate").exists() {
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
-        // The record goes once the file is back, without anybody reading.
-        while s.record().exists() {
-            assert!(start.elapsed().as_secs() < 40, "the file never came back");
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
-        let mut out = String::new();
-        let mut stdout = run.stdout.take().expect("the output");
-        stdout.read_to_string(&mut out).expect("reading it");
-        assert!(run.wait().expect("the run ends").success());
-        let verdict = out.lines().find(|line| line.starts_with("src/f.rs: "));
-        assert!(
-            verdict.is_some_and(|line| line.contains("cut short")),
-            "{verdict:?}"
-        );
     }
 
     // A script stands for cargo, since a real one would build inside the test.

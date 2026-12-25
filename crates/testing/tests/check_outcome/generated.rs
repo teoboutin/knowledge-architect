@@ -1271,7 +1271,9 @@ fn each_home_of_a_subject_register_lists_its_own_subjects() {
 
 /// Keeps a directory read-only while it lives, so that no generated file can be written there. A
 /// read-only file alone would not do, because the run replaces files instead of writing into them.
-/// Dropping it restores the permissions, or the sandbox could not be removed.
+/// Dropping it restores the permissions, or the sandbox could not be removed. Windows has no such
+/// permissions, per `design@knowledge-architect@platform-skips`, so the tests that need them are left
+/// out there.
 #[cfg(unix)]
 struct ReadOnlyDir(PathBuf);
 
@@ -1316,7 +1318,7 @@ fn make_stale(sandbox: &Sandbox, rel: &Path) {
 }
 
 /// `generate` stops at the first file it cannot write. It lists none after it, since it never
-/// reached them.
+/// reached them. It needs a [`ReadOnlyDir`].
 #[cfg(unix)]
 #[test]
 fn index_lists_no_file_after_the_one_it_failed_to_write() {
@@ -1341,7 +1343,8 @@ fn index_lists_no_file_after_the_one_it_failed_to_write() {
 
 /// A full disk must not cut a generated file short. Without its first line, the next run would take
 /// a reading copy for handwritten and refuse to replace it. A limit on the size of files stands in
-/// for the full disk, since the file can then be opened and only the write fails.
+/// for the full disk, since the file can then be opened and only the write fails. Windows has no such
+/// limit, per `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 #[test]
 fn a_write_that_fails_leaves_the_old_file_and_the_next_fix_succeeds() {
@@ -1382,7 +1385,8 @@ fn a_write_that_fails_leaves_the_old_file_and_the_next_fix_succeeds() {
 }
 
 /// The new file replaces the old one, so its permissions have to be copied. Git would otherwise show
-/// an executable file as changed after each `generate`.
+/// an executable file as changed after each `generate`. Windows has no Unix mode bits, per
+/// `design@knowledge-architect@platform-skips`.
 #[cfg(unix)]
 #[test]
 fn a_rewritten_file_keeps_its_permissions() {
@@ -1399,7 +1403,8 @@ fn a_rewritten_file_keeps_its_permissions() {
 }
 
 /// The first file is written and the second fails. The exit code has to be 1, because 2 would
-/// promise that nothing changed. See `design@check@fix-exit-code-after-a-write`.
+/// promise that nothing changed. See `design@check@fix-exit-code-after-a-write`. It needs a
+/// [`ReadOnlyDir`].
 #[cfg(unix)]
 #[test]
 fn check_fix_exits_one_when_a_write_fails_after_a_write() {

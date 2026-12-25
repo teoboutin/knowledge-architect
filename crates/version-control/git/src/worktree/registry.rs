@@ -282,7 +282,7 @@ mod tests {
     }
 
     /// `git rev-parse` ends each path with a line break, and a directory's name can hold one too.
-    /// Windows refuses such a name.
+    /// Windows refuses such a name, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     #[test]
     fn a_repository_whose_path_holds_a_line_break_is_listed() {
@@ -297,7 +297,8 @@ mod tests {
         );
     }
 
-    /// A name can hold a line break and bytes that are not UTF-8.
+    /// A name can hold a line break and bytes that are not UTF-8. A name on Windows is not made of
+    /// bytes, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     #[test]
     fn registry_preserves_path_bytes() {

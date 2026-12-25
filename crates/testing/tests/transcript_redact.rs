@@ -5,7 +5,7 @@ mod links;
 mod support;
 mod transcript_fixtures;
 
-use links::link_dir;
+use links::{link_dir, link_file};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use support::{klarch, run_with_env, Sandbox};
@@ -639,13 +639,12 @@ fn transcript_redact_setup_keeps_terms_and_paths_private() {
     check("cannot read redact.toml");
     // A link that leads nowhere is a file that the owner meant to use. Taken for a missing one, it
     // would let their terms be printed.
-    #[cfg(unix)]
-    {
-        let path = r.xdg.join("knowledge-architect/redact.toml");
+    for base in [&r.xdg, &r.appdata] {
+        let path = base.join("knowledge-architect/redact.toml");
         std::fs::remove_dir(&path).unwrap();
-        std::os::unix::fs::symlink("missing", path).unwrap();
-        check("cannot read redact.toml");
+        link_file("missing", path);
     }
+    check("cannot read redact.toml");
 }
 
 /// An error about the transcript directory is redacted too. The first run shows that the message

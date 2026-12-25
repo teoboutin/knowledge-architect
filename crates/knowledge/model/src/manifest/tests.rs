@@ -489,6 +489,7 @@ fn the_typed_walk_tells_no_manifest_from_one_that_cannot_be_read() {
         Manifest::find(&broken).expect_err("unreadable")
     );
 
+    // Windows has no Unix mode bits, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -540,20 +541,22 @@ fn the_walk_goes_past_what_holds_no_manifest_to_the_one_above() {
     std::fs::write(proj.join("README.md"), "# proj\n").expect("a file");
     std::fs::create_dir_all(proj.join("named").join(MANIFEST_NAME))
         .expect("a directory named like it");
-    // Only Unix adds the links below.
-    #[cfg_attr(not(unix), allow(unused_mut))]
     let mut starts = vec![
         proj.join("named"),
         proj.join("README.md"),
         proj.join("README.md").join("below"),
     ];
-    #[cfg(unix)]
-    {
-        for (dir, target) in [("loop", MANIFEST_NAME), ("dangling", "nowhere")] {
-            std::fs::create_dir_all(proj.join(dir).join("deeper")).expect("a directory");
-            std::os::unix::fs::symlink(target, proj.join(dir).join(MANIFEST_NAME)).expect("a link");
-            starts.push(proj.join(dir).join("deeper"));
-        }
+    for (dir, target) in [("loop", MANIFEST_NAME), ("dangling", "nowhere")] {
+        std::fs::create_dir_all(proj.join(dir).join("deeper")).expect("a directory");
+        let link = proj.join(dir).join(MANIFEST_NAME);
+        // The other packages have this in a helper, `link_file`, per
+        // `design@knowledge-architect@platform-skips`.
+        #[cfg(unix)]
+        let made = std::os::unix::fs::symlink(target, link);
+        #[cfg(windows)]
+        let made = std::os::windows::fs::symlink_file(target, link);
+        made.expect("a link");
+        starts.push(proj.join(dir).join("deeper"));
     }
     for start in starts {
         match Manifest::find_typed(&start) {

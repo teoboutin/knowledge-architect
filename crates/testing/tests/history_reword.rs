@@ -132,15 +132,18 @@ impl Repo {
 
     /// Installs the git hook `name`, a shell script holding `body`, and points `core.hooksPath` at
     /// it.
-    #[cfg(unix)]
     fn hook(&self, name: &str, body: &str) {
-        use std::os::unix::fs::PermissionsExt;
         let hooks = self.dir.join(".git").join("test-hooks");
         std::fs::create_dir_all(&hooks).expect("a hooks directory");
         let file = hooks.join(name);
         std::fs::write(&file, format!("#!/bin/sh\n{body}")).expect("a hook");
-        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755))
-            .expect("executable");
+        // Git for Windows runs it without asking for a permission.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755))
+                .expect("executable");
+        }
         self.git(&["config", "core.hooksPath", hooks.to_str().expect("UTF-8")]);
     }
 }
@@ -640,7 +643,6 @@ fn backup_refs(repo: &Repo) -> Vec<String> {
 
 /// Someone pastes the printed undo and clean-up commands into a shell. With `;` and `$(` in the
 /// name of the branch they still have to act on that branch and run nothing else.
-#[cfg(unix)]
 #[test]
 fn the_printed_commands_run_as_printed_whatever_the_branch_s_name() {
     let (repo, [_, two, _]) = three_commits("reword-hostile-branch");
@@ -759,7 +761,6 @@ fn a_rewrite_drops_no_backup_ref() {
 /// Exit 2 says that nothing was dropped, so it is right only if git refuses the first drop. After
 /// another drop the exit code is 1 and the output names the ref that stayed. A
 /// `reference-transaction` hook makes git refuse one ref.
-#[cfg(unix)]
 #[test]
 fn a_failed_drop_exits_2_where_it_is_the_first_and_1_after_another() {
     let refuse = |name: &str| {
@@ -840,7 +841,6 @@ fn a_head_on_a_tag_or_a_remote_tracking_ref_is_refused() {
 /// Someone else moves the branch after the backup ref is made and before the rewrite moves it.
 /// Their move stays. `reword --apply` exits 1 and names the backup, which holds the old head. The
 /// other writer here is a hook that runs once the backup ref is committed.
-#[cfg(unix)]
 #[test]
 fn a_lost_compare_and_swap_leaves_the_backup_ref_and_exits_1() {
     let (repo, [one, two, three]) = three_commits("reword-lost-swap");

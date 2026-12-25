@@ -50,6 +50,8 @@ impl Repo {
             // GitHub's Windows machines have `core.autocrlf` set to `true`, which would change the
             // files.
             vec!["config", "core.autocrlf", "false"],
+            // Git for Windows often sets this to `false`, and then checks out a link as a plain file.
+            vec!["config", "core.symlinks", "true"],
         ] {
             git(&root).args(args).output().expect("a repository");
         }
@@ -144,15 +146,44 @@ impl Repo {
 
 /// Install `body` as the `post-checkout` hook. Git calls it when it makes a worktree and again when
 /// a take resets the slot. Only in the second call are the old and the new HEAD, `$1` and `$2`, the
-/// same. A test uses that to change a slot after its creation was checked.
-#[cfg(unix)]
+/// same. A test uses that to change a slot after its creation was checked. Git for Windows runs the
+/// script too, with a shell of its own.
 pub(crate) fn checkout_hook(repo: &Repo, body: &str) {
-    use std::os::unix::fs::PermissionsExt;
     let hooks = repo.root().join(".git/no-hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     let hook = hooks.join("post-checkout");
     std::fs::write(&hook, format!("#!/bin/sh\nset -e\n{body}\n")).unwrap();
-    std::fs::set_permissions(hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // Git for Windows asks for no permission to run it.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+}
+
+// Two copies of the helpers that each package whose tests make a link holds, per
+// `design@knowledge-architect@platform-skips`. Windows tells a link to a file from one to a
+// directory, and follows no relative one whose target holds `/`.
+/// Make `link` a symbolic link to the file `target`.
+#[track_caller]
+pub(crate) fn link_file(target: impl AsRef<Path>, link: impl AsRef<Path>) {
+    let target: PathBuf = target.as_ref().components().collect();
+    #[cfg(unix)]
+    let made = std::os::unix::fs::symlink(target, link);
+    #[cfg(windows)]
+    let made = std::os::windows::fs::symlink_file(target, link);
+    made.expect("a symbolic link");
+}
+
+/// Make `link` a symbolic link to the directory `target`.
+#[track_caller]
+pub(crate) fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
+    let target: PathBuf = target.as_ref().components().collect();
+    #[cfg(unix)]
+    let made = std::os::unix::fs::symlink(target, link);
+    #[cfg(windows)]
+    let made = std::os::windows::fs::symlink_dir(target, link);
+    made.expect("a symbolic link");
 }
 
 /// A prune with an age and no option.
@@ -215,7 +246,9 @@ pub(crate) fn mutation_record(path: &Path) -> PathBuf {
     record
 }
 
-/// A program that somebody left at work in a directory. It is stopped when dropped.
+/// A program that somebody left at work in a directory. It is stopped when dropped. The pool finds
+/// such programs in `/proc`, which Linux alone has, per
+/// `design@knowledge-architect@platform-skips`.
 #[cfg(target_os = "linux")]
 pub(crate) struct Left(std::process::Child);
 
