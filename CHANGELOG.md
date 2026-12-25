@@ -9,6 +9,9 @@
 - patch: the plan of `history reword` counts the lines removed and added below the first line of a
   message, and says when the number of blank lines at its end changes. Before, a body could lose a paragraph
   without a sign of it.
+- minor: `history reword <commit>… --replace <old> <new>` changes a text in the messages of
+  the commits you name, and refuses unless each contains it exactly once. `--filter <command>` passes each message
+  through a command instead. Before, every new message had to come from a file.
 
 ## 0.13.0
 

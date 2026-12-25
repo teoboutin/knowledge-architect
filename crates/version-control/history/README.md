@@ -6,7 +6,7 @@ internal, per `design@knowledge-architect@this-repository-s-consumer-interface`.
 
 | Command | What it does | Start in |
 | --- | --- | --- |
-| `reword` | Replaces the messages of commits | `path@history@src/reword.rs` |
+| `reword` | Replaces or edits the messages of commits | `path@history@src/reword.rs` |
 | `move-commits` | Reorders commits, or moves the branch onto a new base | `path@history@src/move_commits.rs` |
 | `squash-scattered` | Folds fixups, or gathers commits into one | `path@history@src/squash_scattered.rs` |
 | `backups` | Lists the backups that rewrites leave, and drops them | `path@history@src/backups.rs` |

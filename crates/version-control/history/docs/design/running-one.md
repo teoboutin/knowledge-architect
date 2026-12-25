@@ -13,7 +13,7 @@ succeed. The exit code is 0 if it would and 1 if it would refuse. It is also 0 w
 command could not tell, and that no ref has moved.
 
 Agents act on that answer. Many run the plan and `--apply` in one command. So the plan
-makes the checks that `--apply` makes. For a change of files it has to write
+makes the checks that `--apply` makes, and runs a `--filter` too. For a change of files it has to write
 commits to do that, which no ref reaches and Git deletes later.
 
 ### One case it does not foresee
@@ -74,7 +74,7 @@ It keeps the old commits. If a branch was started from one of them, move it with
 `move-commits --onto <new branch> --base <old commit>`, or the old commits
 come back with it. The tool these commands were ported from refused here. The owner ruled that out, since
 slots of the pool usually sit on commits of the branch. The plan does not mention
-such a ref, per `issue@history@the-dropped-options-of-reword-wait-for-triage`.
+such a ref, per `issue@history@the-plan-names-no-other-ref-in-the-range`.
 
 - `relies-on` `design@knowledge-architect@the-branch-base-is-one-project-key`
 - `relies-on` `grounding@version-control@shallow-clones`

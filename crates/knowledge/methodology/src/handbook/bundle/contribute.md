@@ -46,7 +46,7 @@ sense together.
 
 %% These commands were written because `git rebase -i` needs an editor. See `design@history@changing-past-commits`.
 `git rebase -i` is hard to use without an editor. `{{command}} history`
-does the usual steps in one call each. `reword` replaces messages,
+does the usual steps in one call each. `reword` replaces or edits messages,
 `squash-scattered` gathers commits or folds fixups, and `move-commits`
 changes their order. Each prints its plan first and changes something
 only with `--apply`. Before you push, `list-large-paths` shows large files the

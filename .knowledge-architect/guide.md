@@ -196,7 +196,7 @@ committed, and note `git rev-parse HEAD`, so that you can compare the result wit
 | You want to | Use |
 | --- | --- |
 | Repair the newest commit | `git commit --amend`, with nothing open except what you staged for it |
-| Change a message further back | Write it to a file. Run `cargo klarch history reword --message-for <commit> <file>`, read its plan, then add `--apply`. It touches no file, so other edits can stay open. |
+| Change a message further back | Write it to a file. Run `cargo klarch history reword --message-for <commit> <file>`, read its plan, then add `--apply`. It touches no file, so other edits can stay open. For one word in several messages, name the commits and give `--replace '<old>' '<new>'`. |
 | Repair an older commit | Commit the repair with `git commit --fixup <commit>`, then fold it with `cargo klarch history squash-scattered --fixups`. If that is refused because a later commit touched the same lines, give the repair an ordinary message and leave it as a commit of its own. |
 | Move onto a newer main | `cargo klarch history move-commits --onto origin/main`, see below |
 

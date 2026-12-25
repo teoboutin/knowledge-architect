@@ -43,7 +43,7 @@ rules permit a rewrite, consider regrouping changes that only make
 sense together.
 
 `git rebase -i` is hard to use without an editor. `cargo klarch history`
-does the usual steps in one call each. `reword` replaces messages,
+does the usual steps in one call each. `reword` replaces or edits messages,
 `squash-scattered` gathers commits or folds fixups, and `move-commits`
 changes their order. Each prints its plan first and changes something
 only with `--apply`. Before you push, `list-large-paths` shows large files the

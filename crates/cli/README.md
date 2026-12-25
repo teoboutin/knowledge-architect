@@ -94,7 +94,8 @@ klarch history list-large-paths [--min-bytes <size>] [--base <rev>]
                                        the blobs the branch adds at or above a size, each path alive or dead at HEAD
 klarch history reword --message-for <commit> <file>… [--base <rev>] [--apply]
 klarch history reword <commit> --message-file <file> [--base <rev>] [--apply]
-                                       replace the messages of commits of the branch, every tree kept
+klarch history reword <commit>… (--replace <old> <new>… | --filter <command>) [--base <rev>] [--apply]
+                                       replace or edit the messages of commits of the branch, every tree kept
 klarch history backups [--older-than <n>d] [--drop <ref>…] [--apply]
                                        the backup refs a rewrite left; drop them by age or by name
 klarch history move-commits <commit>… --after <rev> [--base <rev>] [--apply]
@@ -777,7 +778,7 @@ A rewrite needs a branch checked out. The commands look at the commits it adds, 
 
 | Command | What it does |
 | --- | --- |
-| `reword` | Replaces the messages of commits. The files stay the same. |
+| `reword` | Replaces the messages of commits, or edits them. The files stay the same. |
 | `move-commits` | Moves commits after another one with `--after`, or the whole branch onto a new base with `--onto` |
 | `squash-scattered` | Gathers the named commits into one, or folds each `fixup!`, `amend!` and `squash!` commit into its target with `--fixups` |
 | `backups` | Lists the backups that the first three leave, and drops them |
@@ -794,12 +795,29 @@ With `--apply` it keeps the old head in a backup and moves the branch. It then p
 commands. One goes back to the old branch. The other drops the backup. Run that once you have checked the
 result. `backups --older-than <n>d --apply` clears those that were forgotten.
 
-### New messages come from files
+### New messages come from files, or from the old ones
 
 `reword` takes `--message-for <commit> <file>` as often as needed, or one commit with
 `--message-file <file>`. The file is used as it is, so the shell cannot change it. It must be UTF-8. A commit
 that declares another encoding is refused, and so is text that a gathered commit would
 misread.
+
+To change the messages that are there, name the commits and say how.
+
+```sh
+klarch history reword <commit> <commit> --replace 'importer' 'reader'
+klarch history reword <commit> <commit> --filter 'sed "s/importers*/reader/g"'
+```
+
+`--replace` looks for the text as you typed it, and refuses unless each message contains it exactly once. You
+can repeat it. `--filter` runs a command with `sh -c` for each commit. It reads the message from its input, and
+what it prints is the new message, byte for byte. `GIT_COMMIT` holds the commit. The command runs for the plan and again
+with `--apply`. If it fails for one commit, nothing changes.
+
+The shell runs what stands between backticks, except in single quotes. Those are enough for `--replace`. The command of
+`--filter` then goes through a second shell, which does the same again: in the example above it would run a word in
+backticks, since `sed` has its script in double quotes. Put such a script in a file, as in `--filter 'sed -f edit.sed'`,
+or the whole message in one and use `--message-for`.
 
 `reword` leaves uncommitted work alone. It refuses a branch that contains a merge.
 

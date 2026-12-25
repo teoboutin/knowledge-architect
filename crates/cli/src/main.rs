@@ -238,6 +238,12 @@ mod tests {
         assert!(reword(&["--message-file", "f"]).is_err());
         assert!(reword(&["a", "--message-file", "f", "--message-for", "b", "g"]).is_err());
         assert!(reword(&["--message-for", "a"]).is_err());
+        assert!(reword(&["--replace", "-x", "--apply", "a", "b"]).is_ok());
+        assert!(reword(&["a", "--replace", "x", "y", "--replace", "p", ""]).is_ok());
+        assert!(reword(&["a", "b", "--filter", "cat", "--apply"]).is_ok());
+        assert!(reword(&["a", "--replace", "x"]).is_err());
+        assert!(reword(&["--replace", "x", "y"]).is_err());
+        assert!(reword(&["--filter", "cat"]).is_err());
         let backups =
             |args: &[&str]| Cli::try_parse_from([&["klarch", "history", "backups"], args].concat());
         assert!(backups(&[]).is_ok());
@@ -307,6 +313,11 @@ mod tests {
             "transcript show s --from a --from-line 1",
             "transcript show s --to b --to-line 2",
             "history reword a --message-for b f",
+            "history reword a --replace x y --filter cat",
+            "history reword a --replace x y --message-file f",
+            "history reword a --filter cat --message-file f",
+            "history reword --replace x y --message-for a f",
+            "history reword --filter cat --message-for a f",
             "history move-commits a",
             "history move-commits --after b",
             "history move-commits --after b --onto c",
