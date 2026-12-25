@@ -406,6 +406,10 @@ fn handbook_adoption() {
         );
         assert!(!root.join(".knowledge-architect").exists());
         handbook(root, true, 0);
+        assert_eq!(
+            fs::read_to_string(root.join(".gitignore")).unwrap(),
+            "/CLAUDE.local.md\n/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\n"
+        );
         let intro = fs::read_to_string(root.join(INTRO)).unwrap();
         assert!(
             intro.ends_with(prose) && intro.len() > prose.len(),

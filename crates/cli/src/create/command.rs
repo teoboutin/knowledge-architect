@@ -828,10 +828,8 @@ const TARGET_RULE: IgnoreRule = IgnoreRule {
     },
 };
 
-// `RULES` in setup.rs and `check_private_paths` in the checker hold the lines of this rule and the
-// next too. Change all of them together.
 const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
-    line: "/.knowledge-architect/local.md",
+    line: knowledge_architect_model::foundation::LOCAL_DOCUMENT_RULE,
     coverage: Coverage::Anchored,
 };
 

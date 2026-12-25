@@ -198,7 +198,8 @@ pub mod generated {
 pub mod foundation {
     pub use crate::phases::{
         complete_working_tree, foundation, local_document_ignored, worktrees_ignored,
-        CheckedStructure, Gathered, Phase, Stop, TreeInputs, WORKTREES_RULE,
+        CheckedStructure, Gathered, Phase, Stop, TreeInputs, LOCAL_DOCUMENT_RULE, PRIVATE_RULES,
+        WORKTREES_RULE,
     };
 }
 
