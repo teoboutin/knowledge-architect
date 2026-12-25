@@ -477,19 +477,10 @@ pub fn commits(
 /// The rank of a finding's family. Keep it in the order in which `check::run` collects the
 /// families, with the findings of `commits` after them.
 ///
-/// A new family has to raise `EXTENSIONS`, or it shares a rank with the first extension. Extensions
-/// rank in the order of `checks`, by the check that raised the finding.
-fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> usize {
+/// Extensions come last, in the order of `checks`, by the check that raised the finding.
+fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> (usize, usize) {
     use crate::model::ModelFinding;
-    const EXTENSIONS: usize = 11;
-    let extension = |check: &str| {
-        EXTENSIONS
-            + checks
-                .iter()
-                .position(|names| names.contains(&check))
-                .unwrap_or(checks.len())
-    };
-    match finding {
+    let built_in = match finding {
         Finding::Model(ModelFinding::Manifest(_) | ModelFinding::Custom(_)) => 0,
         Finding::Model(ModelFinding::Tree(_)) => 1,
         Finding::Model(ModelFinding::Entities(_)) => 2,
@@ -501,8 +492,14 @@ fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> usize {
         Finding::Changelog(_) => 8,
         Finding::Versions(_) => 9,
         Finding::Commits(_) => 10,
-        Finding::Custom(custom) => extension(custom.check),
-    }
+        Finding::Custom(custom) => {
+            let position = checks
+                .iter()
+                .position(|names| names.contains(&custom.check));
+            return (1, position.unwrap_or(checks.len()));
+        }
+    };
+    (0, built_in)
 }
 
 /// Orders the findings of a range by family, then those without a source first, then by commit from
