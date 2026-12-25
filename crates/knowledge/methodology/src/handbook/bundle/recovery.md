@@ -84,6 +84,12 @@ saved exchanges. Look inside earlier plans as well, including their
 supplementary material and the revision before retirement. The project
 may have used a different convention or saved no conversation at all.
 
+A harness stores sessions by directory. If the project was once in another
+directory, add `--all-projects` to `{{command}} transcript search`. Look
+also for what the owner asked someone to record. In one of our own
+searches we looked for incidents and choices, and missed the sentence "these
+arguments should be recorded here".
+
 Read the question with the answer. Was the owner choosing between two
 solutions, endorsing the reason offered or agreeing to a trial? Look
 for later qualifications. A summary written by the implementer may be
@@ -178,6 +184,7 @@ plan of the migration.
 | --- | --- |
 | The record, the plan and the commit message agree | Did one agent write all three? Then they are one source. |
 | "The owner approved" | What was the question? A batch of defaults approved together gives no reason for any of them. Look for remarks that limited the approval, too. |
+| A short quotation of the owner | What did the rest of the message say? We once cut the words "under adversarial conditions" from a sentence. Without them it excused a loss in ordinary use. |
 | "Measured" or "reproduced" | Did somebody have the problem, or was it built to show that it is possible? Keep the behaviour as grounding either way. A problem nobody has met yet can still be a good reason, if you can say who would meet it and what it would cost. |
 | A rejected alternative | Could somebody propose it again, and would this account help them? That matters more than whether anyone proposed it then. |
 | A long argument about a loss | Who lost something, and when? What has the protection itself stopped people from doing? |
@@ -206,6 +213,13 @@ Two entries from our own record looked equally empty. One refused an option with
 saying who wanted it. A saved discussion showed that the owner had suggested it, for a
 reason that still holds. The other refused an option because of a doubt. The history
 showed nobody who had asked for it or met the problem. Only the search told them apart.
+
+### Read each place that cites what you replaced
+
+A script can point old citations at the text that replaces an entry, and
+every one will then resolve. In knowledge-architect a script did this in 27
+files. A reviewer found six citations that supported something the new
+text did not say.
 
 ### Judge the tests in the same way
 

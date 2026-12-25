@@ -84,6 +84,7 @@ another caller gains access to an operation it should never use.
 | --- | --- |
 | Behaviour | Try the same successful and failing operations. Compare results and effects, including state left after failure. |
 | Reach | Which callers can now invoke a helper or bypass a check? Examine the enclosing modules and re-exports as well as visibility markers. |
+| Tests | Which tests list a directory, or skip a check when a file is absent? After the move one can pass with nothing left to check. |
 | Interface | Try the supported paths and contracts from a caller's side. Would an existing client have to change? |
 
 Strongly prefer preserving reach during a move. If a new caller needs
