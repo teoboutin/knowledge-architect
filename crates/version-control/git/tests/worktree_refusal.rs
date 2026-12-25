@@ -1,14 +1,15 @@
 //! One test alone in its program, since it sets `GIT_INDEX_FILE` for the whole process.
 
 use knowledge_architect_git::{
-    add_branch_worktree, add_detached_worktree, commit_of, common_dir, git, git_path,
-    hidden_index_entries, init_repository, lock_worktree, remove_worktree,
-    tracked_differs_from_head, unlock_worktree, worktree_clean, worktree_lock_holder,
+    add_branch_worktree, add_detached_worktree, clean_slot, commit_of, common_dir, git, git_path,
+    hidden_files, hidden_index_entries, init_repository, lock_worktree, registered_worktrees,
+    remove_slot, remove_worktree, reset_detached_slot, slot_admin, tracked_differs_from_head,
+    unlock_worktree, untracked_entries, worktree_clean, worktree_lock_holder,
 };
 
 /// In a commit's hook, each of these would act on the index of that commit. Add a new operation on
-/// worktrees by hand, since nothing finds one that is missing here. `untracked_entries`,
-/// `hidden_files` and the functions of `path@git@src/worktree/slot.rs` refuse too and are missing.
+/// worktrees by hand, since nothing finds one that is missing here. `update_worktree` has a test of
+/// its own in `path@git@tests/update_worktree_refusal.rs`.
 #[test]
 fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing() {
     let scratch =
@@ -37,53 +38,45 @@ fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing
 
     std::env::set_var("GIT_INDEX_FILE", repo.join(".git").join("index"));
 
-    let refused = |what: &str, e: std::io::Error| {
-        let e = e.to_string();
+    for (what, result) in [
+        ("common_dir", common_dir(repo).map(drop)),
+        ("registered_worktrees", registered_worktrees(repo).map(drop)),
+        (
+            "add_detached_worktree",
+            add_detached_worktree(repo, &other, &commit),
+        ),
+        (
+            "add_branch_worktree",
+            add_branch_worktree(repo, &other, "feat", &commit),
+        ),
+        (
+            "tracked_differs_from_head",
+            tracked_differs_from_head(&slot).map(drop),
+        ),
+        ("git_path", git_path(&slot, "locked").map(drop)),
+        ("lock_worktree", lock_worktree(&slot, "holder").map(drop)),
+        (
+            "worktree_lock_holder",
+            worktree_lock_holder(&slot).map(drop),
+        ),
+        ("unlock_worktree", unlock_worktree(&slot).map(drop)),
+        ("remove_worktree", remove_worktree(repo, &slot)),
+        ("worktree_clean", worktree_clean(&slot).map(drop)),
+        (
+            "hidden_index_entries",
+            hidden_index_entries(&slot).map(drop),
+        ),
+        ("hidden_files", hidden_files(&slot).map(drop)),
+        ("untracked_entries", untracked_entries(&slot).map(drop)),
+        ("slot_admin", slot_admin(&slot).map(drop)),
+        ("reset_detached_slot", reset_detached_slot(&slot, &commit)),
+        ("clean_slot", clean_slot(&slot, "target")),
+        ("remove_slot", remove_slot(repo, &slot)),
+    ] {
+        let e = result.expect_err(what).to_string();
         assert!(e.contains("GIT_INDEX_FILE"), "{what}: {e}");
         assert!(e.contains("Nothing was run"), "{what}: {e}");
-    };
-    refused("common_dir", common_dir(repo).expect_err("common_dir"));
-    refused(
-        "registered_worktrees",
-        knowledge_architect_git::registered_worktrees(repo).expect_err("registry"),
-    );
-    refused(
-        "add_detached_worktree",
-        add_detached_worktree(repo, &other, &commit).expect_err("add"),
-    );
-    refused(
-        "add_branch_worktree",
-        add_branch_worktree(repo, &other, "feat", &commit).expect_err("add on a branch"),
-    );
-    refused(
-        "tracked_differs_from_head",
-        tracked_differs_from_head(&slot).expect_err("differs"),
-    );
-    refused("git_path", git_path(&slot, "locked").expect_err("git_path"));
-    refused(
-        "lock_worktree",
-        lock_worktree(&slot, "holder").expect_err("lock"),
-    );
-    refused(
-        "worktree_lock_holder",
-        worktree_lock_holder(&slot).expect_err("holder"),
-    );
-    refused(
-        "unlock_worktree",
-        unlock_worktree(&slot).expect_err("unlock"),
-    );
-    refused(
-        "remove_worktree",
-        remove_worktree(repo, &slot).expect_err("remove"),
-    );
-    refused(
-        "worktree_clean",
-        worktree_clean(&slot).expect_err("worktree_clean"),
-    );
-    refused(
-        "hidden_index_entries",
-        hidden_index_entries(&slot).expect_err("hidden_index_entries"),
-    );
+    }
 
     std::env::remove_var("GIT_INDEX_FILE");
     assert!(!other.exists(), "no worktree was added");
