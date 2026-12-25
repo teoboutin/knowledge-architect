@@ -123,6 +123,8 @@
 - patch: `check` and `commits` no longer report the name of a scoped package such as `@types/node`, or an
   import line such as `@docs/a.md`, as a citation with an empty kind. They still report one whose kind was forgotten,
   such as `@parser@src/input.rs`.
+- patch: `check` and `commits` no longer report a slug in the form of a definition, `##<slug>`, in a quotation,
+  between double quotation marks or in a blockquote. The finding asked to move or delete it, which would have changed someone else's words.
 
 ### Workflow
 

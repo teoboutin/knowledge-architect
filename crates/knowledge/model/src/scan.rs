@@ -27,7 +27,7 @@ pub enum Observation {
     /// A slug written as `` `##<id>` ``, with where it sits.
     ///
     /// The entity table decides whether it defines an entry, from the document's register and the
-    /// level of the heading.
+    /// level of the heading. One in a quotation is recorded only if it is the first of a heading.
     SlugDef {
         /// The slug's id, without the `##`.
         id: String,
@@ -419,11 +419,17 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 let indent = &line[..line.len() - trimmed.len()];
                 let at_head = indent.len() <= 3 && indent.bytes().all(|b| b == b' ');
                 let in_row = trimmed.starts_with('|');
+                let quoted = |j: usize| quotes.iter().any(|&(a, b)| a <= j && j < b);
                 for (i, c) in SLUG_ANY.captures_iter(trimmed).enumerate() {
+                    let start = c.get(0).unwrap().start();
                     let site = match &heading {
                         // A second slug of the heading is a mention.
                         Some(h) if i == 0 => SlugSite::Heading(h[1].len() as u8),
-                        None if at_head && c.get(0).unwrap().start() == 0 => SlugSite::LineHead,
+                        // Someone else's words, which the writer may not change. The slug that
+                        // defines a heading stays above, because a quotation mark left open earlier
+                        // in the title must not hide it.
+                        _ if quoted(indent.len() + start) => continue,
+                        None if at_head && start == 0 => SlugSite::LineHead,
                         _ if in_row => SlugSite::Cell,
                         // A pointer written in the form of a definition, which the entity table
                         // reports.

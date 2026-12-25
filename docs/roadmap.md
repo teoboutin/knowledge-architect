@@ -30,7 +30,6 @@ items below can show what to change in them.
 - `issue@gates@rework-how-the-gates-are-started`. The owner intends this for the
   version after 0.13 and has other ideas to describe first.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
-- `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@knowledge@validate-record-for-exploration`, on a branch of its own.
