@@ -329,11 +329,9 @@ a useful local reason with the decision it explains.
 ## What should another contributor inherit?
 
 While the problem is still being understood, look back at the
-[discoveries made during investigation](handbook:methods/investigate.md).
-When the owner corrects your reading, try explaining how you reached it. What
+[discoveries made during investigation](handbook:methods/investigate.md#notice-discoveries-while-the-question-is-open),
+above all where the owner corrected your reading. What
 would lead another competent contributor to make the same mistake?
-Sometimes the missing piece is something the owner knows about users
-or operating conditions that the project gives you no way to infer.
 
 For a discovery that may matter again, imagine someone revisiting
 the problem after everyone involved has forgotten this discussion.
@@ -376,8 +374,8 @@ plausible alternative and check the premise that favours one over
 the other. If both would serve, a preference or a tie can be part
 of the explanation. If nobody weighed the alternatives, say so.
 
-Check an attribution against the question and reply together. Keep
-the owner's qualifications. Accepting your proposed default for a
+Take care with [what you attribute to the owner](handbook:methods/record.md#what-did-the-owner-contribute-to-this-choice).
+Accepting your proposed default for a
 trial leaves open whether the owner shares your reasoning or wants
 the same default after the trial.
 
@@ -389,9 +387,9 @@ Once you agree, [record](handbook:methods/record.md) the design while the
 reasons are fresh, even before anyone implements it, and
 [mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software).
 
-When the solution changes, recover the difficulty each part addressed.
-Which difficulties still arise? Which disappeared with the old approach?
-Trace a case through the replacement before retiring the explanation.
+When the solution changes, trace a case through the replacement before
+retiring the explanation, and ask
+[what should survive](handbook:methods/record.md#what-should-survive-a-replacement).
 Even when the answer is to leave things alone, preserve discoveries
 that would save the next person from repeating the investigation.
 

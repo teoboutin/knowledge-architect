@@ -86,8 +86,20 @@ costs less than a question nobody examined closely.
 
 ### When should you ask?
 
-Ask while the answer can still change what follows. A review left until
-just before a merge finds the expensive mistakes too late.
+Ask while the answer can still change what follows, once a reader has
+enough to challenge. A review left until just before a merge finds the
+expensive mistakes too late.
+
+For example, before building several importers on one representation,
+ask a reader to try describing the measurements users need to preserve.
+After the first importer works, another reader can test whether that
+representation actually makes verification easier. Both examinations
+can happen on the same branch. Neither requires a separately mergeable
+contribution.
+
+For implementation review, run the applicable checks first. If asking
+about an unfinished design or experiment, explain what can already be
+judged and which conclusions must wait.
 
 **Reviewing a plan before you carry it out is your decision.** We strongly
 recommend it when the plan asks for substantial changes.
@@ -105,37 +117,30 @@ carry out, is itself the work and gets its review.
 ## What deserves a closer look?
 
 The tables say which questions to ask. These help you decide where a
-reader should dig. Use the same judgement as work begins, evolves and
-approaches integration. Draw on the work, discussions and reports you already
+reader should dig, and later whether the work has received enough
+scrutiny. Draw on the work, discussions and reports you already
 have. These questions require no written answers or coverage ledger.
 
 | Question | Where to look |
 | --- | --- |
 | What matters enough to challenge? | Find a choice others will rely on, a failure costly to discover late or a connection between parts developed separately. |
-| What has an independent reader already examined? | Look at the material they actually saw and the challenges they tried. Which conclusions did that support? |
+| What has an independent reader already examined, and how well? | Look at the material they actually saw and the challenges they tried. Which conclusions did that support? A reader who accepted the author's account without inspecting the material it describes leaves the question open. |
 | What has changed since? | Follow a changed premise, a repair or a new caller to the conclusions it could invalidate. |
-| What consequential uncertainty remains? | Identify the question that still needs attention and what kind of examination could settle it. |
+| How were concerns addressed? | Look for a dismissal that rests on an uncertain claim, or a repair that introduces a consequential choice. |
+| What did the findings reveal together? | Several apparently independent failures can suggest a common mistaken assumption. |
+| What consequential uncertainty remains? | Identify the question that still needs attention and [what kind of examination could settle it](#what-would-resolve-the-remaining-uncertainty). |
 
-### When could an independent reading change the work?
+Before integration, look back at all the tables with the finished work in
+front of you. Has anything been added that only its author examined? Did
+anyone look at how the pieces work together? You need no prediction of what
+another reader would find.
 
-Ask which choice would be expensive to reconsider later. Seek scrutiny
-when a reader has enough to challenge it and the answer can still
-shape what follows.
-
-For example, before building several importers on one representation,
-ask a reader to try describing the measurements users need to preserve.
-After the first importer works, another reader can test whether that
-representation actually makes verification easier. Both examinations
-can happen on the same branch. Neither requires a separately mergeable
-contribution.
-
-For implementation review, run the applicable checks first. If asking
-about an unfinished design or experiment, explain what can already be
-judged and which conclusions must wait.
-
-Before integration, look back at the tables with the finished work in
-front of you. Has anything been added that nobody examined? Did anyone
-look at how the pieces work together? See [Contribute](../methods/contribute.md).
+Aim for independent examination proportionate to the importance of
+each consequential aspect of the result. A reasoned rejection, an accepted
+limitation or later work can be an appropriate answer to a finding within
+your authority. When the scrutiny still covers the result, rely on it.
+Follow [Contribute](../methods/contribute.md) and any project
+requirements for integration.
 
 ## Choose useful perspectives
 
@@ -148,21 +153,10 @@ Consider several readers for the same question when another route could
 challenge a shared assumption. Independent work can need expertise that
 none of the roles teaches.
 
-### How could you divide the questions?
-
-These examples show how responsibilities can be shared. Start with
-the questions your work raises.
-
-- For a substantial plan, let a [cold reader](../roles/cold.md)
-  try to act on it without the discussion while a transcript reader
-  checks what the plan preserved. Ask a [fitness reader](../roles/fitness.md) to compare
-  the proposed work with the goals, operating assumptions and designs
-  it depends on. A plan can faithfully convey a choice that conflicts
-  with an existing commitment.
-- For a large refactor, split difficult technical questions, examine
-  interactions across boundaries and give the knowledge and the owner
-  conversation independent attention. For accumulated problems beyond
-  the change, see [Assessment](../methods/assessment.md).
+For a substantial plan, give different readers the different
+[ways it could fail](../methods/plan.md#examine-the-plan-while-it-can-change).
+For problems that accumulated beyond the change, see
+[Assessment](../methods/assessment.md).
 
 Reviewers look for relevant methods and references in their own
 subjects. For a broader question, such as which established techniques
@@ -438,8 +432,16 @@ Preserve important discoveries through [recording](../methods/record.md).
 Check your repairs yourself. Nothing obliges you to have them reviewed.
 Consider it when a repair makes a new consequential choice or touches
 what the reviewer had tested. The original reviewer often judges a
-subtle repair best. If each round finds faults in the last repair, stop
+subtle repair best, and can explain why they considered something a
+defect. If each round finds faults in the last repair, stop
 and reconsider the design or the standard being applied.
+
+For example, correcting a broken link can be as simple as opening it
+from the published page. Changing the generator to rewrite every link
+raises a wider question. Can readers still reach the right destination
+from pages at different depths? Someone who understands the original
+failure can check the repair while a fresh reader looks for other
+paths the change affects.
 
 To go back to a reviewer, continue the same agent, with `SendMessage` in
 Claude Code or `followup_task` in Codex. It keeps what it learnt. Take a
@@ -457,40 +459,8 @@ can help at different points in the same investigation.
 | Remaining question | A useful approach |
 | --- | --- |
 | Could we have overlooked a consequence of this design? | Seek an independent reading. A fresh reader can challenge an assumption the author and an earlier reviewer share. |
-| Why did the reviewer consider this a defect? | Ask the original reader to clarify. Their understanding can also help them reassess a subtle repair. See [going back to a reviewer](#what-should-happen-after-the-findings). |
-| Did a correction implement an already examined solution? | Verify that directly. Consider another reading if the repair introduces consequential new behaviour. |
 | Do readers disagree on the standard? | Try both readings on a concrete case. Establish what governs before changing the work again. Seek a fresh perspective if the interpretation remains in doubt. |
 | What does an external tool do under these conditions? | [Investigate](../methods/investigate.md) or try an experiment. |
 | Will the implementation handle the anticipated workload? | Measure it under representative conditions. |
 | Which competing outcome matters more to the project? | Take a consequential choice of priorities to the owner. |
 | Will agents reliably discover these instructions? | Observe real use. One successful reading tells you what was possible on that occasion. |
-
-For example, correcting a broken link can be as simple as opening it
-from the published page. Changing the generator to rewrite every link
-raises a wider question. Can readers still reach the right destination
-from pages at different depths? Someone who understands the original
-failure can check the repair while a fresh reader looks for other
-paths the change affects.
-
-## Has the work received enough scrutiny?
-
-Aim for independent examination proportionate to the importance of
-each consequential aspect of the result. Check that the findings
-have been considered and addressed, and that the examination still
-applies to the work as it stands. A reasoned rejection, an accepted
-limitation or later work can be appropriate within your authority.
-
-Use the following questions to recognise gaps. You need no prediction
-of what another reader would find.
-
-| Look back at the examination | What might warrant more attention? |
-| --- | --- |
-| Which important aspects received independent examination? | Only the author examined a consequential choice, or nobody examined how two parts interact. |
-| How well did the reader challenge the result? | They accepted the author's account without inspecting the material it describes. |
-| Which conclusions still hold? | Later work changed a premise, behaviour or interaction on which the earlier judgement depended. |
-| How were concerns addressed? | A dismissal rests on an uncertain claim, or a repair introduces a consequential choice. |
-| What did the findings reveal together? | Several apparently independent failures suggest a common mistaken assumption. |
-
-When the scrutiny still covers the result, rely on it.
-Follow [Contribute](../methods/contribute.md) and any project
-requirements for integration.

@@ -99,8 +99,8 @@ now. You may keep it, say what matters instead, or remove it.
 
 That a reader could work something out from the code is no reason to leave it
 out or to remove it. They may draw another conclusion from the same lines, or
-never think to ask. You have just done the work, so everything in it looks
-obvious to you.
+never think to ask, and working it out again costs effort. You have just done
+the work, so everything in it looks obvious to you.
 
 For a sentence or a comment, the commit that wrote it usually shows what it was
 for. That is enough of a search. If you still cannot tell, keep what could help someone
@@ -122,9 +122,7 @@ reported or inferred. A design explains a subject and the choices behind
 it. See [foundations](../references/foundations.md) for how to
 challenge each and when to seek an owner ruling.
 
-You know where to look because you just did the work. Even a reader
-who can reliably reconstruct the explanation may benefit from being
-spared the effort. Ask what the existing material already explains
+Ask what the existing material already explains
 and what would lead a newcomer to it.
 
 A test may explain the behaviour it protects while leaving the reason obscure.
@@ -560,10 +558,9 @@ agent will look before making that kind of choice.
 
 ### What did the owner contribute to this choice?
 
-Preserve the reasons for the choice so a future contributor can
-judge whether they still hold. Keep any conditions the owner attached
-to agreement with the choice. A condition can still matter when a
-different solution would also satisfy it.
+Check what you attribute to them against the question and the reply
+together. Keep any conditions they attached to their agreement. A condition
+can still matter when a different solution would also satisfy it.
 
 If the owner approved the agent's recommendation, ordinary agreement
 can stay in the discussion history.

@@ -34,8 +34,6 @@ reproduction or a clear explanation is the whole task.
 | Exploration | What alternatives might remove the limitation? |
 
 These purposes often overlap. Let the evidence change the question.
-A surprise, a contradiction or an expensive finding can be worth
-preserving even when the request was just for an explanation.
 
 ## Find the knowledge behind the answer
 
@@ -512,6 +510,7 @@ uses or a small check could settle a costly question.
 If a result surprises you, contradicts the record or took real effort
 to establish, consult [recording](handbook:methods/record.md) while
 the evidence is available, even if the request was just for an explanation.
+A lead can stay tentative.
 
 %% See `design@methodology@delegating-investigations`.
 ### When should the main session delegate?
@@ -604,14 +603,9 @@ distinct. A report can be useful before anyone has validated its claims.
 
 ### What can you rely on?
 
-When using a report, compare its actual scope with the conclusion
-you need. Ask what could make a consequential finding misleading.
-If the report only covers live exports, check the archive format
-before relying on the finding for both. If a disagreement turns on
-one test input, examine that case. Use the report directly where
-its evidence and limits already settle the question.
-
-[Record](handbook:methods/record.md) useful discoveries while the reasons
-are available, including costly findings beyond the original question.
-A lead can stay tentative. For unresolved choices, take the evidence and
+Compare the scope of a report with the conclusion you need, as for
+[any earlier investigation](#can-you-use-an-earlier-investigation).
+If a disagreement turns on one test input, examine that case. Use the
+report directly where its evidence and limits already settle the question.
+For unresolved choices, take the evidence and
 its limits into [design](handbook:methods/design.md).
