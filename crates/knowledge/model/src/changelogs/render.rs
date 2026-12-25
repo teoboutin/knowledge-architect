@@ -1,10 +1,8 @@
-//! The texts the manifest determines: a crate's preamble, and the assembled file of the whole
-//! project, rendered from the parsed changelogs, with the rule of what the assembled file omits.
-//! Nothing here writes, as nothing in `crate::index` does.
+//! The texts the manifest determines: a crate's preamble and the assembled file of the whole
+//! project. Nothing here writes a file.
 //!
-//! The rule of what the assembled file omits is here, beside the layout that applies it, since every
-//! change to one is read with the other; the writers' refusal, which reads that rule beside the
-//! heads on what a writer may lose, is `super::refusal`'s.
+//! What the assembled file leaves out is decided here too, beside the layout. `super::refusal`
+//! reads it, so that a writer stops before it drops anything.
 
 use std::path::{Path, PathBuf};
 
@@ -13,18 +11,15 @@ use crate::finding::slashed;
 use crate::manifest::Manifest;
 use crate::model::Model;
 
-/// The prefix that distinguishes the assembled changelog from a hand-written file.
+/// The prefix that distinguishes the assembled changelog from a hand-written file. If you change
+/// it, every file generated before counts as hand-written, and the writers refuse to replace it.
 pub const GENERATED_HEADER: &str = "**Generated — do not edit.**";
 
-/// The preamble a crate's changelog opens with, as the manifest determines it: the package's
-/// name, that the file holds that crate's entries only, the assembled file named in words where
-/// one is assembled, with its link where `assembled-url` sets one, the categories in their
-/// order, and the `unclassed` versions where any, per `design@check@category-order-in-preamble`;
-/// the link as `design@check@category-order-in-preamble` says.
+/// The preamble that the changelog of `package` should open with. `assembled` is the path of the
+/// assembled changelog, where there is one. See `design@check@category-order-in-preamble`.
 ///
-/// Each crate's file is thereby self-contained: a reader with no manifest of the publisher, such
-/// as a consumer's command over the registry sources, reads the categories and the unclassed
-/// versions here.
+/// [`read_preamble`] reads these sentences back, also from crates already published. If you change
+/// one, change it there too and keep reading the old one.
 pub fn expected_preamble(
     table: &ChangelogTable,
     package: &str,
@@ -56,29 +51,18 @@ pub fn expected_preamble(
     out
 }
 
-/// The assembled file's text over the changelogs of `crates`, each `(component, package, log)`:
-/// the Component's name, which `[changelog.category-components]` is read against, the package
-/// name, which the crate's heading writes, and the crate's parse, in the manifest's order of the
-/// Components. `command` is the command the generated header names, as in `<command> index`.
+/// The text of the assembled changelog. `crates` holds the Component name, the package name and the
+/// parsed file of each crate, in the order the manifest declares them. `command` is what the header
+/// tells the reader to run, as in `<command> generate`.
 ///
-/// The layout, per `design@model@assembled-changelog-layout`, the crates in the manifest's order,
-/// per `design@model@assembled-changelog-layout`, and named by package: the
-/// generated header; then each version, `Next release` first and the released ones in
-/// descending order, as `## <version>`; under it each category in its declared order, as
-/// `### <category>`; under it each crate, as `#### <package>`; under it the crate's entries of
-/// that category, `- <class>: <text>`, in the order of its file. A version `unclassed` lists has
-/// no category level: `#### <package>`, then `- <text>`. An empty level is omitted.
-///
-/// It omits every crate's preamble, a line the parse could not read, an entry with no tag in a
-/// classed version, and an entry whose category the manifest does not admit for its crate: a caller that must lose
-/// nothing, as a writer must, asks [`refusal`](fn@super::refusal) first, which refuses over each.
+/// An entry or a line without a place is left out in silence. Ask [`refusal`](fn@super::refusal)
+/// before you write the result.
 pub fn assembled_text(
     table: &ChangelogTable,
     crates: &[(&str, &str, &Changelog)],
     command: &str,
 ) -> String {
-    // One layout for the assembled file and a consumer's command, `assembled_body_by_table`, here
-    // with the manifest's one table for every crate, so the two keep one rule of the layout.
+    // `klarch changelog` prints the same layout, with a table for each crate.
     let tabled: Vec<(&str, &str, &ChangelogTable, &Changelog)> = crates
         .iter()
         .map(|(component, package, log)| (*component, *package, table, *log))
@@ -89,21 +73,20 @@ pub fn assembled_text(
     )
 }
 
-/// The layout of [`assembled_text`] with no generated header, over crates each placed by a table
-/// of its own, each
-/// `(component, package, table, log)`: an entry is placed under its own crate's table by the rule
-/// [`unplaced`] reads, and the categories are `categories`, in their order, each written where a
-/// crate has an entry of it. In a version a crate's table lists as `unclassed`, that crate has no category
-/// level, `#### <package>` then `- <text>`, and its blocks come first under the version, before
-/// the categories the other crates' entries take. Each version is `## <version>` preceded by a
-/// blank line, and the text is empty where no crate holds an entry the layout has a place for.
-/// With one table for every crate, as [`assembled_text`] passes, the text is the assembled
-/// file's below its header.
+/// Arrange the entries of several crates under versions, categories and package names, without the
+/// generated header. Each crate has a table of its own, which places its entries. See
+/// `design@model@assembled-changelog-layout`.
 ///
-/// For a text that is no file, such as a consumer's command over crates whose preambles it read
-/// one by one: the caller keeps in each [`Changelog`] the sections it prints, and passes as
-/// `categories` every category of the tables, and [`unplaced`] under each crate's table and the
-/// parse's `unread` lines say what this text omits of them.
+/// `crates` holds the Component name, the package name, the table and the parsed file of each.
+/// `categories` gives their order. An entry of a category missing from it is dropped, and
+/// [`unplaced`] does not name it. So pass every category of the tables.
+///
+/// `Next release` comes first and then the versions from the highest. Under a version, the crates
+/// whose table lists it as `unclassed` come before the categories. An empty level is left out, and
+/// so the text is empty where no entry has a place.
+///
+/// The text also leaves out the entries that [`unplaced`] names, the lines of
+/// [`Changelog::unread`] and the preambles.
 pub fn assembled_body_by_table(
     categories: &[String],
     crates: &[(&str, &str, &ChangelogTable, &Changelog)],
@@ -152,8 +135,8 @@ pub fn assembled_body_by_table(
         }
         for category in categories {
             let mut under = String::new();
-            // A crate whose table lists the version as unclassed places no entry under a
-            // category, by `place`, so its block here is empty.
+            // A crate whose table lists the version as unclassed has no entry under a category, so
+            // its block is empty.
             for (component, package, table, log) in crates {
                 under.push_str(&block(
                     package,
@@ -189,16 +172,11 @@ fn is_unclassed(table: &ChangelogTable, heading: Heading) -> bool {
 }
 
 /// Where the assembled file writes `entry` of `component`'s changelog, in the section `heading`
-/// names, or why it has no place for it: in a version `unclassed` lists, every entry, as
-/// written; in any other, an entry whose tag names a category the manifest admits for
-/// `component`, and no entry with no tag.
+/// names, or why it has no place for it.
 ///
-/// **The one rule of what the assembled file keeps, and of why it omits an entry**, which
-/// [`assembled_body_by_table`], and through it [`assembled_text`], writes by, and [`unplaced`],
-/// [`no_place`] and [`omitted`] read, so a writer never drops a line its refusal let through, per
-/// `design@model@assembled-file-not-overwritten`, a consumer's command reports every entry it
-/// leaves out, and the writers' refusal and the `changelog` check state one cause of an omission,
-/// per `design@model@cause-words-in-the-resolver`.
+/// The layout, the writers' refusal, the `changelog` check and `klarch changelog` all decide
+/// through this function. With a second version of the rule, a writer could drop an entry that its
+/// refusal let through. See `design@model@assembled-file-not-overwritten`.
 fn place<'e>(
     table: &ChangelogTable,
     component: &str,
@@ -230,12 +208,10 @@ fn place<'e>(
     Ok(Place::Under(tag))
 }
 
-/// Why the assembled file has no place for an entry of a crate's changelog, as the rule of what
-/// it keeps decides it, holding what its two texts need, [`NoPlace::texts`].
+/// Why the assembled file has no place for an entry, with what [`NoPlace::texts`] needs to say so.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum NoPlace {
-    /// The entry carries no category and no class, in the section `section` names, which
-    /// `[changelog] unclassed` does not list.
+    /// The entry has no tag, in a version `[changelog] unclassed` does not list.
     Untagged {
         /// What the section's heading names.
         section: Heading,
@@ -261,10 +237,9 @@ pub enum NoPlace {
 }
 
 impl NoPlace {
-    /// What is wrong with the entry, and what repairs it: the two texts of the `changelog`
-    /// check's finding on it, and of the writers' refusal over it, per
-    /// `design@check@finding-names-the-repair`. Neither text names the file or the line, which
-    /// each caller states where it places the text.
+    /// What is wrong with the entry and how to repair it, as the `changelog` check and the writers
+    /// print them. The caller adds the file and the line. See
+    /// `design@model@cause-words-in-the-resolver`.
     pub fn texts(&self) -> (String, String) {
         match self {
             NoPlace::Untagged { section } => (
@@ -284,9 +259,8 @@ impl NoPlace {
                     declared.join(", ")
                 ),
             ),
-            // A row with no Component admits the category nowhere: the statement says so in
-            // words, since an empty list shows the reader nothing, and the one repair that can be
-            // done is to widen the row, since no changelog admits the entry.
+            // An empty list of Components would show the reader nothing. No changelog admits the
+            // entry, so moving it is no repair.
             NoPlace::Restricted {
                 category,
                 admitted,
@@ -321,7 +295,7 @@ impl NoPlace {
 }
 
 /// Why the assembled file has no place for `entry` of `component`'s changelog, in the section
-/// `heading` names, or `None` where it writes it: the rule [`unplaced`] reads, with its cause.
+/// `heading` names, or `None` where it writes it.
 pub fn no_place(
     table: &ChangelogTable,
     component: &str,
@@ -331,10 +305,8 @@ pub fn no_place(
     place(table, component, heading, entry).err()
 }
 
-/// The first line of each entry of `section`, in `component`'s changelog, that the assembled
-/// layout has no place for, in the order of the file: in a version the table lists as
-/// `unclassed`, none; in any other, an entry with no tag, and one whose tag names a category the
-/// table does not admit for `component`. [`assembled_body_by_table`] leaves each of them out.
+/// The first line of each entry of `section`, in `component`'s changelog, that the layout has no
+/// place for, in the order of the file. [`assembled_body_by_table`] leaves these out.
 pub fn unplaced(table: &ChangelogTable, component: &str, section: &Section) -> Vec<u32> {
     section
         .entries
@@ -344,60 +316,49 @@ pub fn unplaced(table: &ChangelogTable, component: &str, section: &Section) -> V
         .collect()
 }
 
-/// What a crate's preamble states, read with no manifest of its publisher, as
-/// [`read_preamble`] reads it.
+/// What [`read_preamble`] found in a crate's preamble.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReadPreamble {
-    /// The categories, in their order, and the unclassed versions, each category admitted for
-    /// every crate: a preamble states no `[changelog.category-components]`, and the publisher's
-    /// check enforces its own.
+    /// The categories in their order, and the unclassed versions. Every category is admitted for
+    /// every crate, since a preamble says nothing of `[changelog.category-components]`.
     pub table: ChangelogTable,
-    /// The one-based line of each line of the preamble of no shape [`expected_preamble`] writes,
-    /// in the order of the file.
+    /// The one-based lines that were not read, in the order of the file.
     pub unread: Vec<u32>,
 }
 
-/// The prefix and the end of the line that lists the categories.
+/// The start and the end of the line that lists the categories. [`expected_preamble`] spells this
+/// sentence again, and the others that [`read_preamble`] looks for.
 const CATEGORIES: (&str, &str) = ("Categories, in order: ", ".");
-/// The prefix and the end of the line that lists the unclassed versions.
+/// The start and the end of the line that lists the unclassed versions.
 const UNCLASSED: (&str, &str) = ("Versions with no category and no class: ", ".");
 /// The sentence that opens the line saying whose entries the file holds.
 const OWN_ENTRIES: &str = "This file holds the entries of this crate only.";
 
-/// Read back what `preamble`, a parsed changelog's [`Changelog::preamble`], states: the inverse of
-/// [`expected_preamble`], for a reader with no manifest of the crate's publisher, such as a
-/// consumer's command over the sources cargo fetched, per `design@check@category-order-in-preamble`.
+/// Read what a preamble states, for a reader without the manifest of the crate's publisher. This is
+/// the inverse of [`expected_preamble`]. See `design@check@category-order-in-preamble`.
 ///
-/// Each line is read by its shape, compared without the white space that ends it, so a blank
-/// line is read as nothing; a line opening with white space is of no kind. A line opening as one of these is of that kind: `# Changelog of
-/// <package>`; the sentence that the file holds the crate's entries only, alone or followed by
-/// ` The changelog of the whole project is <named> in its repository.`; `Categories, in order:
-/// <c>, <c>.`; and `Versions with no category and no class: <v>, <v>.`. The first line of each
-/// kind is read where it has that shape whole, and any other line is in
-/// [`ReadPreamble::unread`]: a line of no kind, a second line of a kind, whether the first was
-/// read or not, a package that is empty or opens with white space, which no Cargo package name
-/// does, an empty name of the whole project's changelog, a list of categories holding an empty,
-/// a padded or a repeated item, and a version that is no version. A package's name and the
-/// manifest's table refuse each of these shapes, and a line break in every value the preamble
-/// writes, so [`expected_preamble`] writes none of them. The name of
-/// the whole project's changelog is whatever lies between the sentence's opening and its end, if
-/// not empty, as the table admits an assembled path that opens with white space or is white space
-/// alone; a version repeated in the list of unclassed versions is read, as the table admits it. A
-/// category holds no `,`, `:` or line break, so the list reads back as it was written. A preamble
-/// that lacks the line of the categories gives a table with none, so every entry of a classed
-/// version has no place in the layout.
+/// Only the first line of each kind is read, and only if it has the whole shape
+/// [`expected_preamble`] writes. Any other line goes to [`ReadPreamble::unread`], even a sound one
+/// whose kind was met before in a broken line. White space at the end of a line is ignored, so a
+/// blank line is fine. White space at its start is not.
+///
+/// Everything the manifest admits has to read back. That is why a repeated unclassed version and an
+/// assembled path that starts with white space are accepted.
+///
+/// A preamble without the line of the categories gives a table with none. No entry of a classed
+/// version has a place then.
 pub fn read_preamble(preamble: &str) -> ReadPreamble {
     const TITLE: &str = "# Changelog of ";
     const WHOLE: (&str, &str) = (
         " The changelog of the whole project is ",
         " in its repository.",
     );
-    // A package's name, read where it is not empty and opens with no white space, as no Cargo
-    // package name holds white space: the line's end is trimmed already.
+    // No Cargo package name holds white space. The end of the line is already trimmed.
     let named = |name: &str| !name.is_empty() && name.trim_start() == name;
     let mut categories: Option<Vec<String>> = None;
     let mut unclassed: Option<Vec<Version>> = None;
-    // Whether a line of each kind was met: title, own entries, categories, unclassed.
+    // Whether a line of each kind was met, in the order of the openings below. The last arm of the
+    // `match` takes every kind from the fourth on.
     let mut seen = [false; 4];
     let mut unread = Vec::new();
     for (i, line) in preamble.split('\n').enumerate() {
@@ -407,7 +368,7 @@ pub fn read_preamble(preamble: &str) -> ReadPreamble {
             .position(|opening| line.starts_with(opening));
         let read = match kind {
             None => line.is_empty(),
-            // The guard marks the kind met, so every later line of it is unread.
+            // This marks the kind as met, so every later line of it is unread.
             Some(k) if std::mem::replace(&mut seen[k], true) => false,
             Some(0) => named(&line[TITLE.len()..]),
             Some(1) => {
@@ -443,10 +404,9 @@ pub fn read_preamble(preamble: &str) -> ReadPreamble {
     }
 }
 
-/// The items of `line`, a list opening with `shape.0` and ending with `shape.1`, its items
-/// joined by `, `: empty where nothing is between the two; `None` where it is no such list, or an
-/// item is empty, padded, holds a `,` or a `:`, which no category the manifest's table admits
-/// holds, or, unless `repeats`, is repeated.
+/// The items of a list that starts with `shape.0`, ends with `shape.1` and joins them with `, `.
+/// `None` where `line` is no such list, or an item is one the manifest refuses as a category:
+/// empty, padded, or holding a `,` or a `:`. A repeated item is refused too unless `repeats`.
 fn listed<'l>(line: &'l str, shape: (&str, &str), repeats: bool) -> Option<Vec<&'l str>> {
     let list = line.strip_prefix(shape.0)?.strip_suffix(shape.1)?;
     // A table that declares no category is written `Categories, in order: .`.
@@ -466,8 +426,7 @@ fn listed<'l>(line: &'l str, shape: (&str, &str), repeats: bool) -> Option<Vec<&
 /// A line of a crate's changelog the assembled file omits.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Omitted {
-    /// A line of the preamble that the preamble the manifest determines lacks, at this one-based
-    /// line.
+    /// A line of the preamble that the expected one lacks, at this one-based line.
     Preamble(u32),
     /// A line the parse could not read, at this one-based line.
     Unread(u32),
@@ -475,17 +434,12 @@ pub(crate) enum Omitted {
     Entry(u32, NoPlace),
 }
 
-/// The first line of `component`'s changelog `log` that the assembled file omits, or `None`
-/// where it omits nothing: a line of its preamble that `expected`, the preamble the manifest
-/// determines for the crate, lacks, first, then an unread line, then each entry [`place`] has no
-/// place for.
+/// The first line of `component`'s changelog that the assembled file would leave out, or `None`.
+/// The preamble is searched first, then the unread lines, then the entries.
 ///
-/// The assembled file writes no preamble, since each crate's is the manifest's own text, which
-/// [`expected_preamble`] gives again. A line the expected text lacks is the project's, such as
-/// an entry under a misspelled version heading, which leaves every line below it in the preamble.
-/// A line is compared without the white space that ends it, so a blank line, and a line that
-/// differs from one of `expected` by trailing spaces alone, hold nothing to omit. A preamble that
-/// lacks a line of `expected` omits nothing: the changelog check's finding on it stands alone.
+/// A preamble line that `expected` lacks belongs to the project. It may be an entry below a
+/// misspelt version heading. White space that ends a line is ignored. A preamble that lacks a line
+/// of `expected` loses nothing, and the `changelog` check reports it.
 pub(crate) fn omitted(
     table: &ChangelogTable,
     component: &str,
@@ -518,15 +472,13 @@ fn block(package: &str, entries: &[String]) -> String {
     if entries.is_empty() {
         return String::new();
     }
-    // The heading is the package name, the name a consumer meets the crate by, in its own
-    // `Cargo.toml`, on its registry and in its documentation, and the name the crate's own
-    // preamble gives, per `design@check@category-order-in-preamble`. The rival, the Component's
-    // name, is a name of the project's own tree, which a consumer needs nowhere else.
+    // Use the package name. A reader outside the project may never have seen the Component's.
     format!("\n#### {package}\n\n{}\n", entries.join("\n"))
 }
 
-/// The changelog of each changelog crate, parsed from the walked document at its path, with its
-/// Component and its package; a crate whose file the walk does not hold has an empty one.
+/// The changelog of each changelog crate, after its Component and its package. A crate whose file
+/// the walk does not hold gets an empty one, with no sign that something is missing.
+/// `super::refusal` stops a writer where a `[walk]` row is the reason.
 pub(super) fn parsed(model: &Model) -> Vec<(String, String, Changelog)> {
     model
         .changelog_crates()
@@ -545,9 +497,8 @@ pub(super) fn parsed(model: &Model) -> Vec<(String, String, Changelog)> {
         .collect()
 }
 
-/// The assembled file, its path and the text it should hold, where one is assembled: the
-/// manifest declares `[changelog]`, and the model reads two changelog crates or more, per
-/// `design@model@assembled-changelog-from-two-crates`.
+/// The path and the text of the assembled changelog, or `None` where none is assembled. Ask
+/// [`refusal`](fn@super::refusal) before you write it.
 pub fn assembled_file(manifest: &Manifest, model: &Model) -> Option<(PathBuf, String)> {
     let table = manifest.changelog()?;
     let path = model.changelog_crates().assembled(manifest)?;
@@ -584,11 +535,8 @@ mod tests {
     const B: &str = "# Changelog of pb\n\n## Next release\n\n- Migration, minor: b moves\n- Workflow, patch: b's workflow\n\n\
         ## 0.3.0\n\n- New features, minor: b adds\n";
 
-    /// The claim, the layout: version, then category in its declared order, then crate in
-    /// the given order, an empty level omitted, and an unclassed version with no category level.
-    /// Mutations checked, each caught: in `assembled_text`, the sort's `=> y.cmp(x),` made
-    /// `=> x.cmp(y),`; and an unclassed version's entries, `(None, Place::Unclassed) => Some(format!("- {}", e.raw)),`,
-    /// made `(None, Place::Unclassed) => None,`.
+    /// Versions run from the highest down, and a category comes before the crates. An unclassed
+    /// version has no categories.
     #[test]
     fn the_assembled_layout_is_version_then_category_then_crate() {
         let t = table("");
@@ -605,8 +553,8 @@ mod tests {
         assert_eq!(text, want);
     }
 
-    /// The assembled text read back: each crate's entries, by version and category, each with its
-    /// class and text. A reader of the layout `assembled_text` writes, for the round trip alone.
+    /// Read the assembled text back, as the package, the version, the category and the text of each
+    /// entry.
     fn read_back(text: &str) -> Vec<(String, String, Option<String>, String)> {
         let mut out = Vec::new();
         let (mut version, mut category, mut package) = (String::new(), None, String::new());
@@ -636,10 +584,7 @@ mod tests {
         out
     }
 
-    /// The claim: the assembled text, read back per crate, yields every entry of every
-    /// crate with its category, class and text unchanged. Mutation checked: in `assembled_text`,
-    /// `Some(format!("- {}: {}", tag.class, tag.text))` made to write `tag.text` with each blank
-    /// line of its continuation taken out, `tag.text.replace("\n\n", "\n")`; caught.
+    /// No part of an entry is lost or changed on the way, a blank line inside it included.
     #[test]
     fn the_rendering_round_trips() {
         let t = table("");
@@ -674,11 +619,8 @@ mod tests {
         assert_eq!(back, want);
     }
 
-    /// The claim: a line of a crate's preamble that the expected preamble lacks is omitted, at
-    /// its line, before any unread line, and so are the lines below a misspelled version
-    /// heading, which the parse leaves in the preamble; a preamble that lacks a line of the
-    /// expected one, or ends a line with spaces, omits nothing. Mutation checked: in `omitted`,
-    /// `.position(|line| !known.contains(&line.trim_end()))` made `.position(|_| false)`; caught.
+    /// A misspelt version heading leaves its entries in the preamble, where a writer would lose
+    /// them. Trailing white space or a missing expected line loses nothing.
     #[test]
     fn a_preamble_line_the_manifest_s_lacks_is_omitted() {
         let t = table("");
@@ -699,10 +641,8 @@ mod tests {
         assert_eq!(omits(&misspelled), Some(Omitted::Preamble(9)));
     }
 
-    /// The claim, the expected preamble: the package, the assembled path named in words, its
-    /// link where set, the categories in their order, the unclassed versions; and no sentence on
-    /// an assembled file where none is. Mutation checked: in `expected_preamble`, the
-    /// `assembled_url` arm made to name the path alone; caught.
+    /// The preamble mentions the assembled changelog only where there is one, and links it only
+    /// where the manifest gives an address.
     #[test]
     fn the_preamble_is_the_manifest_s() {
         let t = table("");
@@ -720,16 +660,9 @@ mod tests {
         assert!(!expected_preamble(&t, "pa", None).contains("whole project"));
     }
 
-    /// The claim, the preamble reads back: the categories in their order and the unclassed
-    /// versions that `expected_preamble` writes are what `read_preamble` gives, with every line
-    /// read, an assembled file named or not, its path opening with white space or not, linked or
-    /// not, unclassed versions listed or not, a version repeated among them, and no category
-    /// declared; and each line of no shape it writes is reported by its one-based line, a second
-    /// list of the categories, a padded or a repeated item and a version that is no version among
-    /// them. Mutations checked, each caught: in `read_preamble`, `unread.push(i as u32 + 1);` made
-    /// `unread.push(i as u32);`, and `.is_some_and(|name| !name.is_empty())` made
-    /// `.is_some_and(|name| !name.trim().is_empty())`; and in `listed`, `&& (repeats || !items[..i].contains(item))` made
-    /// `&& !items[..i].contains(item)`.
+    /// Whatever the manifest admits reads back. Otherwise a dependent project would be told of a
+    /// broken preamble that its publisher's check had passed. A line that `expected_preamble` never
+    /// writes is reported by its number in the file.
     #[test]
     fn the_preamble_reads_back() {
         let declared = table("");
@@ -737,11 +670,10 @@ mod tests {
         let bare = ChangelogTable::with_no_manifest(vec!["Only".to_string()], Vec::new());
         let none = ChangelogTable::with_no_manifest(Vec::new(), Vec::new());
         let v = |t: &str| Version::parse(t).expect("a version");
-        // A version repeated in `unclassed`, which the manifest's table admits.
+        // The manifest admits a repeated version.
         let repeated = ChangelogTable::with_no_manifest(Vec::new(), vec![v("0.1.0"), v("0.1.0")]);
         for t in [&declared, &linked, &bare, &none, &repeated] {
-            // An assembled path opening with white space, and one of white space alone, which the
-            // manifest's table admits and the publisher's check passes.
+            // The manifest admits a path that starts with white space, or holds nothing else.
             for assembled in [
                 None,
                 Some(Path::new("docs/CHANGES.md")),
@@ -781,21 +713,9 @@ mod tests {
         }
     }
 
-    /// The claim: the first line of each kind is read where it has that shape whole, and every
-    /// other line is unread: a second line of a kind, read or not the first, a package that is
-    /// empty or opens with white space, an empty name of the whole project's changelog, the
-    /// sentence naming it without its end, a category holding a `:`, and a line opening with white
-    /// space; a line ending with white
-    /// space is read, as the publisher's check admits on the preamble's last line; a version
-    /// repeated among the unclassed is read. Mutations checked, each caught: in `read_preamble`,
-    /// the guard `Some(k) if std::mem::replace(&mut seen[k], true) => false,` made
-    /// `Some(_) if false => false,`; `.is_some_and(|name| !name.is_empty())` made `.is_some()`;
-    /// `.and_then(|r| r.strip_suffix(WHOLE.1))` made
-    /// `.map(|r| r.strip_suffix(WHOLE.1).unwrap_or(r))`; `.strip_prefix(WHOLE.0)` made
-    /// `.split_once(" is ").map(|(_, n)| n)`; `Some(0) => named(&line[TITLE.len()..]),`
-    /// made `Some(0) => true,`; `let line = line.trim_end();` removed, and made
-    /// `let line = line.trim();`; and in `listed`, `&& !item.contains([',', ':'])` made
-    /// `&& !item.contains([','])`.
+    /// Each kind of line is read once, and only in its whole shape. A second list could otherwise
+    /// replace the one the publisher wrote. In the fourth case the broken first line still counts,
+    /// so the sound one after it is unread.
     #[test]
     fn each_kind_of_line_is_read_once_in_its_whole_shape() {
         let v = |t: &str| Version::parse(t).expect("a version");
@@ -838,7 +758,6 @@ mod tests {
                 vec![],
             ),
             (format!("{versions} 0.1.0.   \t"), vec![], vec![v("0.1.0")]),
-            // A line opening with white space, which `expected_preamble` never writes.
             ("  Categories, in order: A.".to_string(), vec![1], vec![]),
             (" # Changelog of pa".to_string(), vec![1], vec![]),
             ("Categories, in order: A: B.".to_string(), vec![1], vec![]),
@@ -851,11 +770,8 @@ mod tests {
         }
     }
 
-    /// The claim: over crates each placed by its own table, an entry its own table does not admit
-    /// is left out, and a version one crate's table lists as unclassed has no category level for
-    /// that crate alone, its block before the categories; the categories are those given, in
-    /// their order. Mutation checked: in `assembled_body_by_table`, the unclassed blocks,
-    /// `if is_unclassed(table, version) {`, made `if false {`; caught.
+    /// Crates from different projects can use the same words differently. An entry is placed by the
+    /// table of its own crate, and a version is unclassed only for a crate that lists it.
     #[test]
     fn each_crate_is_placed_by_its_own_table() {
         let v = |t: &str| Version::parse(t).expect("a version");
@@ -880,10 +796,7 @@ mod tests {
         assert_eq!(unplaced(&a_table, "a", &a.sections[0]), [6]);
     }
 
-    /// The claim: `omitted` names the first entry the assembled file has no place for, in the order
-    /// of the file, with the cause `place` gives. Mutation checked: in `omitted`,
-    /// `section.entries.iter().find_map(|e| {` made `section.entries.iter().rev().find_map(|e| {`;
-    /// caught.
+    /// The first entry without a place is named, in the order of the file.
     #[test]
     fn the_first_entry_with_no_place_is_omitted() {
         let t = table("");

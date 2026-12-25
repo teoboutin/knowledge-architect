@@ -1,8 +1,8 @@
-//! The findings of the entity table, phase 3: one variant per kind, its bricks as fields, and the
-//! texts each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of the entity table, phase 3, and the text of each. See
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`ModelFinding`](crate::ModelFinding)'s methods, and an extension builds only its `Custom`.
+//! Internal. A consumer reads a finding through [`ModelFinding`](crate::ModelFinding)'s methods,
+//! and an extension builds only `Custom`.
 
 use std::path::PathBuf;
 
@@ -28,7 +28,8 @@ pub enum EntityFinding {
         at: Misplacement,
         /// The heading register homes the anchor carries.
         homes: Vec<HeadingHome>,
-        /// The reference form of each entity its id names, which `name_pointer_forms` sets.
+        /// The reference form of each entity its id names. Left empty by the producer, and filled
+        /// in by `name_pointer_forms`.
         forms: Vec<String>,
     },
     /// A slug in a working document, written outside a heading.
@@ -39,7 +40,7 @@ pub enum EntityFinding {
         at: SlugSite,
         /// The working document's id.
         document: String,
-        /// The reference form of each entity its id names.
+        /// The reference form of each entity its id names, filled in like those of `MisplacedSlug`.
         forms: Vec<String>,
     },
     /// A slug below docs/work/ in a directory whose name is refused.
@@ -88,7 +89,7 @@ pub enum EntityFinding {
         id: String,
         /// The section home.
         file: SectionFile,
-        /// The reference form of each entity its id names.
+        /// The reference form of each entity its id names, filled in like those of `MisplacedSlug`.
         forms: Vec<String>,
     },
     /// A heading at a heading register's level, in its home, that carries no slug.
@@ -322,9 +323,9 @@ impl EntityFinding {
                     .to_string(),
             ),
             EntityFinding::NameMismatch { kind, set, name } => {
-                // The harness invokes a skill by its directory's name as well as by its `name`,
-                // and identifies an agent by its `name` alone, so the cause a mismatch leaves
-                // differs by kind.
+                // Claude invoked a skill by its directory or by its `name`, and identified an agent
+                // by its `name` alone, so a mismatch has another effect for each. See
+                // `design@model@installed-entities-from-the-tree`.
                 let harness_reads = match kind {
                     HarnessKind::Skill => "the harness answers to both, and a reference cites one",
                     HarnessKind::Agent => {
@@ -394,8 +395,8 @@ impl EntityFinding {
                 let others: Vec<String> = others.iter().map(Site::to_string).collect();
                 (
                     format!("`{named}` is also defined at {}", others.join(", ")),
-                    // Two copies of one entry and two entries that share an id leave the same
-                    // finding, and only the second needs its references sorted out.
+                    // Two copies of one entry and two entries that share an id give the same
+                    // finding. Only in the second case do references need sorting out.
                     "where both define one entry, keep one definition; where they are two \
                      entries, give one a new id, and the references meant for it too; a \
                      reference resolves to exactly one entity"
@@ -411,8 +412,9 @@ impl EntityFinding {
         }
     }
 
-    /// The reference forms of a misplaced slug, which `name_pointer_forms` sets once the table is
-    /// whole; `None` for a kind that offers none.
+    /// The forms that `name_pointer_forms` fills in once the table is whole, or `None` for a kind
+    /// that offers none. Add a new kind of misplaced slug here and record it in
+    /// `Entities::misplaced`, or its finding silently offers no form.
     pub(crate) fn forms_mut(&mut self) -> Option<&mut Vec<String>> {
         match self {
             EntityFinding::MisplacedSlug { forms, .. }
@@ -423,8 +425,8 @@ impl EntityFinding {
     }
 }
 
-/// The repair of a misplaced slug, with the reference form of every entity its id names, since its
-/// writer may have meant a pointer, per `design@check@finding-names-the-repair`.
+/// Add to the repair the form of every entity that the slug's id names, since its writer may have
+/// meant a pointer.
 fn with_forms(mut action: String, forms: &[String]) -> String {
     let quoted: Vec<String> = forms.iter().map(|f| format!("`{f}`")).collect();
     match quoted.as_slice() {
@@ -438,7 +440,7 @@ fn with_forms(mut action: String, forms: &[String]) -> String {
     action
 }
 
-/// The heading register homes one anchor carries, each with its entry level.
+/// The homes one anchor has for headings with a slug, each with its entry level.
 fn listed_homes(homes: &[HeadingHome]) -> String {
     if homes.is_empty() {
         return "none".to_string();

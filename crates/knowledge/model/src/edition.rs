@@ -1,10 +1,11 @@
-//! Ownership follows the declaration even if all generated files are gone.
-//! The model can classify and read earlier editions without an assembler.
+//! Which files belong to the handbook, and what the generator owns among them. The manifest and the
+//! path decide, so a page stays ours when nothing generates it any more, and reading an edition
+//! takes no assembler.
 use crate::Manifest;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-/// Directory of local inputs.
+/// Directory of the sources a project edits.
 pub const SOURCE: &str = ".knowledge-architect/handbook-src";
 /// Directory owned by the generator in addition to the root entry point.
 pub const OUTPUT: &str = ".knowledge-architect/handbook";
@@ -12,10 +13,12 @@ pub const OUTPUT: &str = ".knowledge-architect/handbook";
 /// The root entry point, published beside [`OUTPUT`].
 const ENTRY: &str = "AGENTS.md";
 
-/// Directories of agent definitions, one for each harness we generate for.
-/// A project's own agents live beside them and stay the project's. We own
-/// both whichever harnesses a project selects, so that dropping one removes
-/// its definitions. See `design@check@agents-table`.
+/// Directories of agent definitions, one for each harness we generate for. We own each whichever
+/// harnesses a project selects, so that dropping one removes its definitions. A project's own
+/// agents live beside them. See `design@check@agents-table`.
+///
+/// The generator spells these paths again in `path@methodology@src/handbook/definition.rs`. A test
+/// of the checker compares the two.
 pub const DEFINITIONS: [&str; 2] = [
     ".claude/agents/knowledge-architect",
     ".codex/agents/knowledge-architect",
@@ -32,8 +35,8 @@ pub fn published(rel: &Path) -> bool {
     rel == Path::new(ENTRY) || rel.starts_with(OUTPUT) || definition(rel)
 }
 
-/// Whether a path could reach a published location on a file system that
-/// ignores case, or lies below the entry point.
+/// Whether a path could reach a published location on a file system that ignores case, or lies
+/// below the entry point, which is a file.
 pub fn shadows_published(rel: &Path) -> bool {
     let folded = rel.as_os_str().to_ascii_lowercase();
     [ENTRY, OUTPUT]
@@ -53,7 +56,8 @@ pub enum Kind {
     Generated,
 }
 
-/// Identify a project-relative path by its location alone.
+/// How a project-relative path is treated, by its location alone. `None` for a file outside the
+/// handbook, and for every file of a project that has not adopted it.
 pub fn classify(manifest: &Manifest, rel: &Path) -> Option<Kind> {
     if !manifest.handbook() {
         return None;
@@ -71,21 +75,21 @@ pub fn classify(manifest: &Manifest, rel: &Path) -> Option<Kind> {
     }
 }
 
-/// Files in one selected tree. A read failure must survive collection so
-/// that a partial inventory cannot be mistaken for complete sources.
+/// The handbook's files in one tree. The other two fields are incomplete while
+/// [`Files::unreadable`] holds a path.
 #[derive(Default, Debug)]
 pub struct Files {
-    /// Paths relative to the editable directory.
+    /// Text of each source, by its path relative to [`SOURCE`], with `/` between the segments.
     pub sources: BTreeMap<String, String>,
-    /// Project-relative committed or working outputs.
+    /// Text of each file at a generated location, by its project-relative path.
     pub generated: BTreeMap<PathBuf, String>,
     /// Project-relative paths whose contents could not be read.
     pub unreadable: Vec<PathBuf>,
 }
 
 impl Files {
-    /// Collect from a working, staged, historical or in-memory listing.
-    /// Only invoked for files, with no attempt to follow symlinks.
+    /// Collect them from the listing of a working, staged, historical or in-memory tree. Give
+    /// `None` for a file that could not be read. Pass files only, and no symlinks.
     pub fn collect<'a>(
         manifest: &Manifest,
         files: impl IntoIterator<Item = (&'a Path, Option<&'a str>)>,
@@ -117,8 +121,7 @@ impl Files {
     }
 }
 
-/// Build a small model from explicit files under a chosen declaration.
-/// No filesystem probing decides whether a root document is maintained.
+/// Build a small model from the given files, sorted by [`classify`]. Nothing is read from the disk.
 pub fn from_documents(
     manifest: &Manifest,
     documents: Vec<(PathBuf, String)>,
@@ -138,15 +141,16 @@ pub fn from_documents(
     (model, files)
 }
 
-/// Check navigation where the reader follows it. A fragment included
-/// twice can have two different base directories. Only actual Markdown
-/// links participate, so fenced examples remain examples.
+/// Check that each relative link of the generated `pages` arrives where the reader follows it. One
+/// source can be included in two pages with different directories, so checking the sources would
+/// not do. `present` says whether the project holds a file or a directory. An example in a fenced
+/// block is no link.
 ///
-/// An agent never learns which file its definition came from. Links there
-/// start at the root of the project.
+/// An agent never learns which file its definition came from. Links there start at the root of the
+/// project.
 ///
 /// # Errors
-/// A relative link escapes the project or misses its published destination.
+/// The first link that leaves the project or misses its destination.
 pub fn navigation(
     pages: &BTreeMap<PathBuf, String>,
     present: impl Fn(&Path) -> bool,
@@ -182,6 +186,8 @@ pub fn navigation(
                         true
                     }
                 });
+            // A page of an earlier edition may still be on disk, so under `OUTPUT` only this
+            // edition counts.
             let in_edition = pages.contains_key(&path)
                 || pages.keys().any(|p| p.starts_with(&path) && p != &path);
             if !valid || !(in_edition || !path.starts_with(OUTPUT) && present(&path)) {

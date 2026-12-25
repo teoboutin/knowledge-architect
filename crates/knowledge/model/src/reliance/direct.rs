@@ -29,8 +29,9 @@ pub struct DirectReliances {
 }
 
 impl DirectReliances {
-    /// Each source has one definition in a single document. Other sites
-    /// defining the same identity are a separate structural problem.
+    /// Read the declarations of one document, whose lines are all in `lines`. A premise named twice
+    /// is noticed within that document alone. A source defined in a second one is reported as a
+    /// duplicate definition instead.
     pub(crate) fn observe(
         &mut self,
         doc: &crate::Document,

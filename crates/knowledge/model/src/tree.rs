@@ -1,12 +1,10 @@
-//! Phase 2: what the tree holds against what the manifest declares, and what the walk
+//! Phase 2 compares what the tree holds with what the manifest declares, and reports what the walk
 //! could not read.
 //!
-//! Every finding here says that the model is incomplete: a file the walk could not read or
-//! refused, an anchor or a register home that is not there, a home a walk row keeps out,
-//! a declared path nothing answers to. A finding computed from the model afterwards — a
-//! reference to a slug the unread file defined, an entry the missing home would have held —
-//! is then unreliable in both directions, so `foundation` reports this phase and
-//! judges nothing later. What this phase leaves standing, `check::registers` reads for shape.
+//! After most of these findings the model is incomplete. Whatever is computed from it could then be
+//! wrong in either direction, so `foundation` stops here, per
+//! `design@check@phases-gate-the-report`. The shape of what lies in a register home is for
+//! `check::registers` in the check crate.
 
 use std::path::{Path, PathBuf};
 
@@ -25,15 +23,13 @@ pub use finding::{TreeFinding, WalkList};
 pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> Vec<ModelFinding> {
     let mut out = Vec::new();
 
-    // A root CLAUDE.md a walk row or an extension's generated list keeps out cannot be read, so the
-    // model lacks what it defines and no check can read its import of the primer; neither may waive
-    // that, only declaring no harness does. A missing one is the required-documents finding below.
-    // This stands until
-    // `issue@model@the-walk-may-exclude-a-file-the-model-requires` replaces it.
-    // Each of the two causes names its own repair: a walk row is the project's to remove, and an
-    // extension's generated list is the extension's, computed from the table the project gives
-    // it, so the project acts on that table. Declaring no harness is the repair of a project
-    // that runs no agent under `claude` and keeps the default, whichever cause holds.
+    // Where the files that an older version installed are in use, a CLAUDE.md kept out of the walk
+    // takes its definitions with it. Each cause has its own repair. A `[walk]` row is the
+    // project's, and an extension computes its list from the table the project gives it. A project
+    // that runs no agent under `claude` can declare no harness instead.
+    //
+    // `issue@model@the-walk-may-exclude-a-file-the-model-requires` proposes a rule for every
+    // required file.
     let root_document = std::path::Path::new(crate::manifest::AGENT_DOCUMENT);
     let by_row = crate::walk::kept_out(root_document, manifest.walk());
     let by_extension = manifest
@@ -53,14 +49,12 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         )));
     }
 
-    // A parse that could not be trusted must be LOUD. Silently it removes every citation in
-    // the file from the walk while the run reports success — indistinguishable from a clean
-    // file, and the guard the premortem named for a grammar that changes under an upgrade.
+    // A file nobody could read would otherwise look like a clean one, per
+    // `design@model@a-failed-parse-is-loud`.
     for doc in model.documents() {
         if let Some(trouble) = &doc.parsed.trouble {
-            // A comment that never closes parks every line from its opening to the file's end,
-            // so its finding covers them, per `design@model@finding-source-is-data`; any other
-            // trouble is about the file as the parser met it, at its first line.
+            // A comment that never closes hides every line to the end of the file. A new trouble
+            // about particular lines needs an arm here too, or it points at line 1.
             let region = match trouble {
                 Trouble::UnclosedComment { line } => {
                     let last = u32::try_from(doc.text.lines().count()).unwrap_or(u32::MAX);
@@ -76,9 +70,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                 region,
             )));
         }
-        // A heading markdown shows and the scanner does not read opens a section no check
-        // sees: a slug on it defines nothing. So the model is incomplete, which is this phase's,
-        // per `design@model@headings-open-with-hash-marks`.
+        // See `design@model@headings-open-with-hash-marks`.
         for line in crate::scan::unread_headings(&doc.parsed) {
             out.push(ModelFinding::from(Found::at(
                 TreeFinding::UnreadHeading,
@@ -92,12 +84,11 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
 
     let anchors = Anchors::of(manifest, inputs.present);
     for anchor in anchors.all() {
-        // An anchor directory that is not there is ONE finding. One per document it does not
-        // carry would bury the single fact that explains all of them.
+        // One finding for a missing directory. Naming each document it lacks would bury it.
         if !anchor.is_root() && !inputs.present.contains(&anchor.path) {
-            // Git drops the location itself when its last entry disappears.
-            // A location declared only to carry optional directories still
-            // identifies the destination where the next entry belongs.
+            // Git drops a directory with its last file. A location that carries nothing but
+            // registers whose directories may be absent is therefore complete without its own, and
+            // its row still says where the next entry goes.
             if !anchor.is_component
                 && !anchor.is_working_document
                 && !anchor.registers.is_empty()
@@ -118,8 +109,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             )));
             continue;
         }
-        // A location whose path is a file is `declarations`' finding, above; asserting its
-        // homes as well would ask for a directory inside a file.
+        // `declarations` reports a location that is a file.
         if !anchor.is_root() && !inputs.directories.contains(&anchor.path) {
             continue;
         }
@@ -136,9 +126,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                         &path,
                     )));
                 } else if inputs.directories.contains(&path) {
-                    // A directory wearing the document's name satisfies a presence test and is
-                    // read by nothing: the walk never reads a directory as a document, so every
-                    // claim that should live in it is outside every check.
+                    // A directory passes a test of presence, and the walk reads no directory as a
+                    // document.
                     out.push(ModelFinding::from(Found::in_file(
                         TreeFinding::DocumentIsDirectory { path: path.clone() },
                         &path,
@@ -154,8 +143,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                 continue;
             };
             let home = anchor.home_of(register);
-            // A working document's headings have its own directory as their home, so a walk row
-            // that takes one document out is one finding, against that document.
+            // The headings of a working document have its directory as their home, so a row over
+            // that directory gives one finding against it.
             outside_the_walk(&mut out, manifest, anchor, register, &home);
             match register.shape {
                 Shape::Heading => heading_home(&mut out, anchor, register, &home, inputs),
@@ -163,7 +152,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                     file_home(&mut out, anchor, register, &home, inputs)
                 }
                 Shape::Document => work_layout(&mut out, &home, inputs),
-                // The headings live in the document's own files, which exist when it does.
+                // The headings live in the document's own files.
                 Shape::Section => {}
             }
         }
@@ -172,13 +161,11 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
     out
 }
 
-/// Working documents still at docs/plans/, where version 0.12.0 kept them.
+/// Report working documents still at docs/plans/, where version 0.12.0 kept them.
 ///
-/// Nothing reads that directory any more, so its documents would be missing from every listing
-/// while the citations in them failed one by one. One finding names the move, and this phase stops
-/// the run before those. The sign is a subdirectory holding a README.md, or one of
-/// the two that version filled, specs/ and milestones/. A project may use the name for something
-/// else, so a directory it declares or keeps out of the walk is left alone.
+/// Nothing looks for working documents there now. Without this they would be missing from every
+/// list and each citation of them would fail on its own. What counts as a sign, and which uses of
+/// the name are left alone, is explained in `design@model@plans-dir-fixed`.
 fn former_work_directory(
     out: &mut Vec<ModelFinding>,
     manifest: &Manifest,
@@ -200,8 +187,8 @@ fn former_work_directory(
     {
         return;
     }
-    // What else is wrong below it waits for the move. Its material is read as ordinary records
-    // meanwhile, which it never was.
+    // Other findings below it wait for the move. Its material is read as ordinary records until
+    // then, which it never was.
     out.retain(|f| !f.path().is_some_and(|path| path.starts_with(former)));
     out.push(ModelFinding::from(Found::in_file(
         TreeFinding::FormerWorkDirectory,
@@ -209,13 +196,8 @@ fn former_work_directory(
     )));
 }
 
-/// What a working document's directory holds: authored markdown at any depth, its `README.md` among
-/// it, and under its `material/` any file at all, which `crate::model::work_material` says. Every
-/// other file is refused: it is read by no check and is no material either, so nothing
-/// says what it is for. A directory is judged by the files under it, so nested documents keep
-/// whatever grouping the author gives them.
-///
-/// Phase 2, as the document's own anchor is read off the tree.
+/// Report each file of a working document that is neither Markdown nor under `material/`, since
+/// nothing says what it is for. See `design@model@plan-document-directory`.
 fn document_directory(out: &mut Vec<ModelFinding>, document: &Path, inputs: &TreeInputs) {
     let mut held: Vec<&PathBuf> = inputs
         .present
@@ -253,7 +235,7 @@ fn work_layout(out: &mut Vec<ModelFinding>, home: &Home, inputs: &TreeInputs) {
         return;
     }
     if inputs.directories.contains(&home.readme) {
-        // The file cannot be created while the directory holds its name.
+        // No file can be created while a directory holds its name.
         out.push(ModelFinding::from(Found::in_file(
             TreeFinding::WorkReadmeIsDirectory,
             &home.readme,
@@ -269,7 +251,7 @@ fn work_layout(out: &mut Vec<ModelFinding>, home: &Home, inputs: &TreeInputs) {
     children.sort();
     let placed = |name: &str| entries.iter().find(|e| e.path == home.dir.join(name));
     for path in children {
-        // A directory standing in for the README is diagnosed above.
+        // Reported above.
         if path == &home.readme {
             continue;
         }
@@ -309,7 +291,7 @@ fn work_layout(out: &mut Vec<ModelFinding>, home: &Home, inputs: &TreeInputs) {
     }
 }
 
-/// A heading register has exactly one home shape, and the directory shape has a head.
+/// A heading register is kept in one file or in a directory with a README.md, never both.
 fn heading_home(
     out: &mut Vec<ModelFinding>,
     anchor: &Anchor,
@@ -317,9 +299,7 @@ fn heading_home(
     home: &Home,
     inputs: &TreeInputs,
 ) {
-    // The survey records each path's kind, so both impostor shapes land in the no-home arm by
-    // fact rather than by inference: a directory wearing the file home's name is not the file
-    // home, and a plain file named like the directory is not the directory home.
+    // A directory named like the file, or a file named like the directory, is no home.
     let file_home = inputs.present.contains(&home.file) && !inputs.directories.contains(&home.file);
     let dir_home = inputs.directories.contains(&home.dir);
     match (file_home, dir_home) {
@@ -342,9 +322,8 @@ fn heading_home(
             &home.dir,
         ))),
         (false, true) => {
-            // Without a head nothing can list the subdocuments, so the per-subdocument
-            // findings would bury the one repair that fixes them all. A directory wearing
-            // the README's name is no head either: the walk never reads a directory.
+            // Without a README.md nothing lists the documents beside it, and this one repair
+            // settles them all.
             if !inputs.present.contains(&home.readme) {
                 out.push(ModelFinding::from(Found::in_file(
                     TreeFinding::NoHeadingReadme {
@@ -354,7 +333,7 @@ fn heading_home(
                     &home.readme,
                 )));
             } else if inputs.directories.contains(&home.readme) {
-                // The file cannot be created while the directory holds its name.
+                // No file can be created while a directory holds its name.
                 out.push(ModelFinding::from(Found::in_file(
                     TreeFinding::HeadingReadmeIsDirectory {
                         register: register.name.clone(),
@@ -368,7 +347,7 @@ fn heading_home(
     }
 }
 
-/// A file register has its directory, and not the retired single file.
+/// A file register or a subject register lives in a directory, which may be absent while empty.
 fn file_home(
     out: &mut Vec<ModelFinding>,
     anchor: &Anchor,
@@ -376,9 +355,8 @@ fn file_home(
     home: &Home,
     inputs: &TreeInputs,
 ) {
-    // The single-file shape a heading register accepts is not a shape here, and a project
-    // migrating from one is exactly where the mistake is made, so it is named. A register at its
-    // carrier's own path has none, and its home's directory stands in for it.
+    // A project that moves from the single file is the likeliest to leave it behind. A register at
+    // its carrier's own path has no such file, and `Home` then repeats the directory.
     if home.file != home.dir && inputs.present.contains(&home.file) {
         out.push(ModelFinding::from(Found::in_file(
             TreeFinding::RetiredFileHome {
@@ -400,12 +378,9 @@ fn file_home(
     }
 }
 
-/// A register home the walk does not read is a register the regime does not reach.
-///
-/// The home exists, so the declared-path check passes; its entries exist, so the directory
-/// listing passes; but no document under it is in the model, so every entry-shape assertion
-/// judges nothing and the run is green. One `[walk] skip-dirs` row would take a whole
-/// register out of the regime, which `design@check@the-regime-has-no-opt-out` refuses.
+/// Report a `[walk]` row that keeps a register home out. The home exists and no document in it
+/// reaches the model, so every check of the register would pass having judged nothing. See
+/// `design@check@the-regime-has-no-opt-out`.
 fn outside_the_walk(
     out: &mut Vec<ModelFinding>,
     manifest: &Manifest,
@@ -436,15 +411,10 @@ fn outside_the_walk(
     }
 }
 
-/// Match each level against its eligible files. An unused glob can silently cover an
-/// unrelated file added later. See `design@model@citation-free-globs`.
+/// Match each glob against the files its level reads, per `design@model@citation-free-globs`.
 ///
-/// Count installed Markdown copies by the paths Git lists. A missing or unreadable copy
-/// can still be the intended target. Reporting its glob as unused would suggest removing
-/// the declaration and stop the run before the installed bytes could be compared.
-///
-/// A walked file matched at both levels earns a finding. Readers continuing past the
-/// conflict get the stricter level so they can still report everything either forbids.
+/// Installed Markdown copies count by the paths Git lists. A copy that is missing or cannot be
+/// read can still be what the glob means, and calling the glob unused would suggest deleting it.
 fn citation_free(
     out: &mut Vec<ModelFinding>,
     model: &Model,
@@ -507,7 +477,8 @@ fn citation_free(
     }
 }
 
-/// What the manifest declares about anchors, judged before anything is looked for on disk.
+/// Report what is wrong with the paths the manifest declares, with the kinds of entry Git lists,
+/// and with the files outside the walk that nobody could read.
 fn declarations(
     out: &mut Vec<ModelFinding>,
     model: &Model,
@@ -516,8 +487,8 @@ fn declarations(
 ) {
     for (name, decl) in manifest.locations() {
         if inputs.present.contains(&decl.path) && !inputs.directories.contains(&decl.path) {
-            // Presence alone is satisfied by a file, and every home under it then reads as
-            // absent, with a repair that says to create a directory inside a file.
+            // Every home under a file reads as absent, and the repair would ask for a directory
+            // inside a file.
             out.push(ModelFinding::from(Found::in_file(
                 TreeFinding::LocationIsFile {
                     name: name.clone(),
@@ -528,24 +499,19 @@ fn declarations(
         }
     }
 
-    // **Every path the manifest declares is checked to exist.** A row naming a deleted file is
-    // silent in both directions: nobody is told it is dead, and a file later created at that
-    // path inherits what the row grants: an extension's exemption list, for one, exempts a
-    // document from whatever that extension checks without anyone deciding to.
+    // See `design@model@every-declared-path-is-checkable`. Only presence is asked, since
+    // `skip-dirs` names directories and `exclude` names either kind. A location's own path is left
+    // to the loop over the anchors, which would report it a second time.
     //
-    // Existence, never file-ness: `skip-dirs` names directories, `exclude` names either, and
-    // an archive directory is a declared skip that is legitimately empty in a fresh checkout.
-    //
-    // A location's own path is not in this list: it is an anchor, and the anchor loop below
-    // reports a directory that is not there. Both would be one fact reported twice.
+    // A new list of `[walk]` has to be added here, in `outside_the_walk`, in `walk` and in
+    // `survey`.
     let walk = manifest.walk();
     let mut declared: Vec<(&str, &Vec<PathBuf>)> = vec![
         ("[walk] skip-dirs", &walk.skip_dirs),
         ("[walk] skip-files", &walk.skip_files),
         ("[walk] exclude", &walk.exclude),
     ];
-    // Each extension's declared paths, per
-    // `design@check@an-extension-plugs-in-through-phased-hooks`.
+    // See `design@check@an-extension-plugs-in-through-phased-hooks`.
     declared.extend(
         manifest
             .extension_paths()
@@ -569,12 +535,8 @@ fn declarations(
 
     citation_free(out, model, manifest, inputs);
 
-    // **A file git both tracks and ignores is a finding naming the file.** The two states
-    // contradict each other and the contradiction is silent: the walk reads the file, because
-    // the tracked listing is unaffected by the ignore rules; and every path reference to it is
-    // asserted, because `git check-ignore` skips what the index holds. So the ignore rule says
-    // the file is out of the project and every check reads it in, and untracking it would flip
-    // both answers at once. `design@model@tracked-and-ignored-is-a-finding` is the head.
+    // The walk reads such a file, against what the ignore rule tells a reader. See
+    // `design@model@tracked-and-ignored-is-a-finding`.
     for path in inputs.tracked_and_ignored {
         out.push(ModelFinding::from(Found::in_file(
             TreeFinding::TrackedAndIgnored,
@@ -582,25 +544,18 @@ fn declarations(
         )));
     }
 
-    // **A symlink and a gitlink are findings naming the entry.** The walk reads through
-    // neither: a symlink read off the filesystem yields its target's bytes and read off a
-    // commit's tree yields the target's path as text, and a checkout without symlinks holds
-    // that text as a plain file, so two readers of one tree would judge two documents; a
-    // gitlink names a commit of another repository the listing never descends into. A walk
-    // row is the declared way to keep either.
+    // The walk reads through neither a symlink nor a gitlink, per
+    // `design@model@links-are-no-documents`.
     //
-    // **A symlink at a generated path has its own repair**: the file is written by the
-    // generator, so the link is removed and the file generated in its place, never replaced by
-    // the target or kept by a walk row. Which command writes it depends on the tree the run
-    // judges, which this phase is not told, so the repair names both trees' commands.
+    // A symlink at a generated path has its own repair. The link is removed and the file written
+    // in its place. Which command writes it depends on whether the working tree or the index is
+    // judged. This phase is not told, so the repair names both.
     let generated =
         crate::index::generated_paths(manifest, model.changelog_crates(), inputs.present);
 
-    // Keep the assembled changelog away from other generators and reserved legacy
-    // listings. Migration can remove an old listing even though nothing writes it
-    // today. See `design@model@assembled-changelog-location`. The listing
-    // determines the reserved paths, so this is
-    // judged here rather than where the table is parsed.
+    // Two writers must not share a path, and migration can delete a file at a reserved one. See
+    // `design@model@assembled-changelog-location`. The reserved paths follow from the listing, so
+    // this cannot be judged where the table is parsed.
     if let Some(assembled) = model.changelog_crates().assembled(manifest) {
         let index = crate::index::register_index_paths(manifest, inputs.present);
         let taken = index.contains(assembled)
@@ -627,15 +582,14 @@ fn declarations(
             EntryKind::Gitlink => TreeFinding::Gitlink { path },
             EntryKind::File => continue,
         };
-        // Named as git lists it: a link's name can be one the walk refuses.
+        // Named as Git lists it, since a link's name can be one the walk refuses.
         out.push(ModelFinding::from(Found::of_a_listed_name(
             kind, &entry.rel,
         )));
     }
 
-    // **A file outside the walk that could not be read is a finding naming it.** An extension
-    // may assert that no unwalked file says something, and a file it cannot read is one it
-    // cannot judge; the run stops here rather than pass it over.
+    // An extension may assert that no unwalked file says something. It cannot judge a file that
+    // nobody could read, so the run stops here.
     for (path, read) in inputs.outside {
         use crate::survey::Outside;
         let kind = match read {
@@ -649,9 +603,7 @@ fn declarations(
         out.push(ModelFinding::from(Found::in_file(kind, path)));
     }
 
-    // **A name the walk refuses is a finding naming the file**, per `walk::refused`. The file
-    // was read by no check, so a rule quote in it is verified by nothing, and a reference is
-    // one backticked span, so nothing can point at it either.
+    // No check read the file, per `design@model@unportable-names-refused`.
     for path in inputs.refused {
         out.push(ModelFinding::from(Found::of_a_listed_name(
             TreeFinding::RefusedName {
@@ -662,18 +614,12 @@ fn declarations(
     }
 }
 
-/// A home, in a Component other than the root, of a register the root alone carries: one finding
-/// per home the tree holds, in either shape, per
-/// `design@model@goal-register-carried-by-the-root-alone`.
+/// Report each home, in a component other than the root, of a register that the root alone
+/// carries, in either shape.
 ///
-/// It is this phase's, since such a file is no register home, so a slugged heading in it would
-/// otherwise be reported only as a misplaced definition, a finding that hides the repair. The
-/// repair has two cases, per `design@check@finding-names-the-repair`. Preserve useful
-/// prose before removing an empty home. Where a heading carries a slug, ask the
-/// contributor to examine each entry. A project goal belongs at the root and a
-/// local design choice may belong in the component's design. See
-/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
-/// Use the selected tree's listing so each commit supplies its own evidence.
+/// The repair depends on whether a heading there has an identifier. See
+/// `design@model@goal-register-carried-by-the-root-alone`. The listing has to be the one of the
+/// tree being judged, so that each commit supplies its own evidence.
 fn foreign_root_homes(
     out: &mut Vec<ModelFinding>,
     model: &Model,
@@ -694,11 +640,8 @@ fn foreign_root_homes(
             if !inputs.present.contains(&home) {
                 continue;
             }
-            // A slugged heading at any level counts as an entry the project wrote: one at another
-            // level than the register's is an entry written at the wrong level, which deleting the
-            // home would lose, so it takes the repair that moves each entry. A heading with no
-            // slug defines nothing, so a home holding only such headings is deleted like an empty
-            // one.
+            // An identifier at the wrong level is still an entry somebody wrote, and the other
+            // repair could lose it.
             let holds_entries = model
                 .documents()
                 .iter()
@@ -727,8 +670,5 @@ fn foreign_root_homes(
     }
 }
 
-// The tests are a file of their own, a child module, which keeps every item's reach, so that
-// this module and its tests each read whole in one pass, per
-// `design@methodology@module-split-guidelines`.
 #[cfg(test)]
 mod tests;

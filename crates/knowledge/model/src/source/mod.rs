@@ -1,81 +1,60 @@
-//! Turning a file into the two things every check reads: **prose regions** and **scopes**.
+//! What every check reads of a file: its **prose regions** and its **scopes**.
 //!
-//! **One markdown engine, two sources.** A Rust doc comment's content is markdown, so the
-//! markdown analysis is written once and run over a markdown file and over each Rust comment
-//! alike. What the Rust grammar contributes is not a second set of conventions — it is the
-//! answer to *which byte ranges are prose at all*, which no line-oriented scanner can give.
+//! The Markdown analysis in `md` runs over a whole Markdown file and over each comment of a Rust
+//! file. In a Rust file the grammar decides which bytes are prose, for the reasons in
+//! `design@model@grammars-not-prefixes`.
 //!
-//! **Nothing is stripped.** The implementation this replaces removed one comment leader per
-//! line and scanned the result, which meant code and prose were told apart by a prefix. Three
-//! recorded defects came from that single choice: a formatted return type opening a line with
-//! an angle bracket read as a blockquote, a float literal read as a rule number, and a test
-//! fixture's string literal read as live content. Here the grammar says which is which, so
-//! none of them can arise.
-//!
-//! A scope is where a citation's quote must live. It is the innermost enclosing section in a
-//! document and the innermost enclosing item in Rust, and it never searches outward: a quote a
-//! thousand lines above the claim is one the reader never sees.
+//! A scope is the innermost section of a document, or the innermost item of a Rust file, around a
+//! line. An extension that asks for a rule to be quoted beside a claim looks for the quote in the
+//! claim's scope and nowhere further out.
 
 pub(crate) mod md;
 pub(crate) mod rs;
 
 use std::path::Path;
 
-/// A markdown file's opening frontmatter block: its keys in declaration order, or why the
+/// A Markdown file's opening frontmatter block: its keys in the order they are written, or why the
 /// block was refused.
 ///
-/// The accepted subset is a block opened and closed by a line holding only `---`, at the very
-/// top of the file, holding `key: value` lines with scalar values and nothing else. No
-/// nesting, no lists, no quoting rules, and no key written twice.
-///
-/// **The block is prose, entire.** Its lines are marked as a fence so that a value cannot be
-/// read as document structure — a heading, a slug definition, a navigation link — and that is
-/// the whole of what the marking buys. A reference in a value is a reference, and a `CR:`
-/// marker in one claims its rule with nowhere in the block to put the quote, so a marker does
-/// not belong in metadata and is reported where it stands.
+/// What a block may hold is explained in `design@model@frontmatter-subset`. Its lines count as
+/// fenced, so that no value is read as a heading, a definition or a link. A reference in a value
+/// is still a reference.
 pub type Frontmatter = Result<Vec<(String, String)>, String>;
 
 /// How a Rust file's string literals are read.
 ///
-/// Decided by the caller from where the file sits. The checker's own source is the one place
-/// whose every literal is a fixture, per `design@check@checker-source-literals-are-data`;
-/// everywhere else the grammar decides per literal, and `rs::BINDINGS` says how.
+/// The caller decides from where the file sits. In the checker's own source every literal is an
+/// example, per `design@check@checker-source-literals-are-data`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Literals {
-    /// A string literal bound to a name is data; every other one is prose.
+    /// A string literal bound to a name is data and every other one is prose. `rs::BINDINGS` lists
+    /// what binds.
     #[default]
     Prose,
     /// No string literal is prose. Comments are read as in every other file.
     Data,
 }
 
-/// A run of prose pulled out of a file, with the line it came from kept for every line of it.
+/// A run of prose from consecutive lines of a file.
 ///
-/// For a markdown file there is exactly one, covering the whole text. For a Rust file there is
-/// one per contiguous comment run, carrying the comment's content with its markers already
-/// removed by the grammar.
+/// A Markdown file has exactly one, holding the whole text. A Rust file has one per run of comment
+/// lines and one per run of lines of string literals read as prose, without the markers. Two
+/// literals on neighbouring lines share a region.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Prose {
     /// Markdown. In a Rust file this is a comment's content, not its source line.
     pub text: String,
     /// For each line of `text`, the one-based file line it came from.
-    ///
-    /// A comment run is not contiguous in the file once a blank line or an attribute sits
-    /// inside it, and a block comment's content does not start at its own line, so the map is
-    /// stored rather than derived from a starting offset.
     pub lines: Vec<u32>,
-    /// Whether this run may carry a decision's anchor and a document's structure.
-    ///
-    /// Markdown only. A slug definition inside a doc comment would move a decision's home into
-    /// a source file, which `design@model@an-entity-belongs-to-its-anchor` places in a component's design
-    /// document.
+    /// Whether this run can hold headings, and so define an entry. Only a Markdown file's can,
+    /// since an entry belongs to a document of the record, per
+    /// `design@model@an-entity-belongs-to-its-anchor`.
     pub structural: bool,
     /// Byte ranges in `text` that are inline code spans.
     ///
-    /// A rule number, a slug or a path inside one is **data being displayed** — a sort key, a
-    /// parser input, a citation being reported as wrong — rather than a claim. It is the same
-    /// judgement a fenced block and a Rust string literal get, and it is what leaves the
-    /// quote-free class needing no marker of its own.
+    /// The built-in checks recognise a reference inside a span. Outside spans they look for links,
+    /// and for references that lack their backticks. An extension may read a number in a span as an
+    /// example.
     pub code: Vec<(usize, usize)>,
     /// Byte offset of each line of `text`, built once on first use.
     pub(crate) line_starts: std::sync::OnceLock<Vec<usize>>,
@@ -84,9 +63,8 @@ pub struct Prose {
 impl Prose {
     /// The file line a zero-based line of `text` came from.
     ///
-    /// Out of range answers with the last known line rather than panicking: a caller derives
-    /// the index from a byte offset into `text`, and an offset at the very end of the text is
-    /// one line past the last.
+    /// An index past the end gives the last line and does not panic, since an offset at the very
+    /// end of a text that ends in a newline is one line past it.
     pub fn file_line(&self, line0: usize) -> u32 {
         match self.lines.get(line0) {
             Some(n) => *n,
@@ -99,13 +77,11 @@ impl Prose {
         self.code.iter().any(|&(a, b)| a <= offset && offset < b)
     }
 
-    /// The same answer as [`Prose::is_code`], by binary search.
+    /// The same answer as [`Prose::is_code`], by binary search. The scan asks once per link and
+    /// token, which was quadratic with `is_code`.
     ///
-    /// Valid only while `code` is sorted by start and disjoint, which `md::analyse` makes it
-    /// for every region the parsers build. `is_code` keeps the scan because `code` is public
-    /// and a consumer may hold it in any order. The scanner asks once per markdown link and
-    /// link definition, and a scan per ask made it quadratic in a text holding many spans and
-    /// many links.
+    /// Valid only while `code` is sorted by start and disjoint. `md::analyse` makes it so. `code`
+    /// is public and another caller may hold it in any order, so `is_code` tries every range.
     pub(crate) fn in_code_span(&self, offset: usize) -> bool {
         let i = self.code.partition_point(|&(a, _)| a <= offset);
         i > 0 && offset < self.code[i - 1].1
@@ -113,11 +89,8 @@ impl Prose {
 
     /// The file line a byte offset into `text` falls on.
     ///
-    /// **Binary search over the line starts, not a count from the beginning.** Counting made
-    /// the analysis quadratic in file size, because it runs once per heading and twice per
-    /// fenced block: measured at 21 ms over 61 kB, 284 ms over 244 kB and 1.1 s over 488 kB,
-    /// a clean fourfold per doubling. The largest live document is 100 kB today, so it was a
-    /// scaling hazard rather than present pain, and one generated table would have found it.
+    /// It searches the line starts. Counting newlines from the beginning made the analysis of a
+    /// large file quadratic.
     pub fn file_line_at(&self, offset: usize) -> u32 {
         self.file_line(self.line_index(offset))
     }
@@ -140,20 +113,19 @@ impl Prose {
     }
 }
 
-/// What a scope is, which decides where a discharging quote may sit inside it.
+/// What a scope is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ScopeKind {
-    /// A markdown section, at its heading level. A quote anywhere inside it discharges.
+    /// A Markdown section, at its heading level.
     Section(u8),
-    /// A Rust item. A quote anywhere inside it discharges, doc comment or body: the point of
-    /// the scope is proximity to the claim, and a claim made in a function's body is as
-    /// entitled to its quote there as one made in the doc comment above it.
+    /// A Rust item, with its body and the comments and attributes above it.
     Item,
-    /// Everything before the first heading, or outside every item.
+    /// The lines of a document before its first heading, or a whole Rust file, whose items are
+    /// then narrower.
     Preamble,
 }
 
-/// A region of a file in which a rule quote discharges the claims made in it.
+/// A region of a file that a line belongs to.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Scope {
     /// What the scope is: a section, an item or a preamble.
@@ -172,10 +144,9 @@ impl Scope {
         self.first <= line && line <= self.last
     }
 
-    /// How deeply nested this scope is, so the innermost one containing a line can be picked.
-    ///
-    /// A deeper heading level is a narrower scope; an item is narrower than any preamble it
-    /// sits in. Two scopes at the same depth never overlap.
+    /// How narrow this scope is, for picking the innermost one around a line. A deeper section is
+    /// narrower and an item is narrower than the preamble. Every item has the same depth, so for
+    /// nested items the order of [`Parsed::scopes`] decides.
     pub fn depth(&self) -> u8 {
         match self.kind {
             ScopeKind::Preamble => 0,
@@ -185,62 +156,48 @@ impl Scope {
     }
 }
 
-/// A parsed file: its prose, and the scopes a citation in it can be judged against.
+/// A parsed file: its prose, its scopes and what else the grammar gave.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Parsed {
-    /// The file's prose regions: the whole of a markdown document; in a Rust file, each run of
-    /// comment lines and each string literal read as prose.
+    /// The file's prose regions. See [`Prose`].
     pub prose: Vec<Prose>,
-    /// The regions a citation in the file is judged against: its sections, or its items.
+    /// The file's sections or items, and its preamble where it has one. A nested item comes after
+    /// the one that holds it unless both start on the same line, and [`Parsed::scope_at`] depends
+    /// on that.
     pub scopes: Vec<Scope>,
-    /// File lines that are code rather than prose in a markdown sense: a fenced block, and in
-    /// Rust everything the grammar did not hand over as a comment.
+    /// The file lines inside a Markdown code block, fence lines included. In a Rust file these are
+    /// blocks inside comments and string literals. The lines of a frontmatter block count too.
     ///
-    /// A rule number here is **data being displayed** rather than a citation, which is the
-    /// same judgement a string literal and an inline code span get.
+    /// A definition or a link there is an illustration. A reference there is still read, per
+    /// `design@model@grammars-not-prefixes`.
     pub fenced: Vec<u32>,
-    /// Source lines opening Markdown list items in a document, in order.
-    /// Rust comments do not host design declarations.
+    /// Source lines opening Markdown list items in a document, in order. Empty for a Rust file,
+    /// whose comments declare nothing.
     pub list_items: Vec<u32>,
-    /// Identifiers written in code, with the line each sits on.
+    /// Names declared in Rust code, with the line of each: functions, constants, statics, modules,
+    /// macros, `let` bindings and parameters. The declaration of a type or a field gives none.
+    /// Every identifier of a `let` pattern or of a closure's parameters is taken, so `Some` and the
+    /// type of a parameter can be among them. Empty for Markdown.
     ///
-    /// **The one thing prose cannot reach.** The identifier form of a rule marker exists
-    /// because a name cannot hold punctuation, so it lives in a name and nowhere else — and a
-    /// scanner that reads only prose is blind to exactly the shape the convention was written
-    /// for. Empty for markdown, which has no names.
+    /// No built-in check reads them. They are for extensions, per
+    /// `design@model@names-collected-where-declared`.
     pub names: Vec<(u32, String)>,
-    /// Lines the author commented OUT, in markdown's own way: an HTML comment.
-    ///
-    /// Nothing in one is live. Parking a decision by commenting its section out is ordinary,
-    /// and it left the slug defined and the anchor pointing at a section no reader can see.
+    /// Lines inside an HTML comment of a Markdown document. No reader sees them, so nothing in
+    /// them is read.
     pub inert: Vec<u32>,
-    /// The frontmatter block at the very top of a markdown file, where there is one.
+    /// The frontmatter block at the very top of a Markdown file.
     ///
-    /// `None` where the file opens with no block at all — the common case, and a leading
-    /// thematic break is not one. `Some(Err)` where a block is opened and closed and holds a
-    /// line the accepted subset does not: a block opened and closed by a line holding only
-    /// `---`, holding `key: value` lines with scalar values and nothing else. **The subset is
-    /// refused loudly outside itself**, per `design@model@a-failed-parse-is-loud`, because a
-    /// frontmatter line nobody can parse is metadata nobody checks.
-    ///
-    /// The block's lines are prose. Marking them as a fence keeps a value out of the
-    /// document's structure and nothing more; see [`Frontmatter`].
+    /// `None` where the file opens with no block, which includes one that opens with a thematic
+    /// break. `Some(Err)` where the block holds something the accepted form does not. See
+    /// [`Frontmatter`].
     pub frontmatter: Option<Frontmatter>,
-    /// Why this parse cannot be trusted, where it cannot.
-    ///
-    /// **A parse that fails must be loud.** Silently, it removes every citation in the file
-    /// from the walk and the run still reports success — which is indistinguishable from a
-    /// clean file and is the failure this tool exists to prevent. It is also the guard the
-    /// premortem named for a grammar that changes under an upgrade.
+    /// Why this parse cannot be trusted, where it cannot. A caller that ignores it takes a file
+    /// nobody read for a clean one, per `design@model@a-failed-parse-is-loud`.
     pub trouble: Option<Trouble>,
 }
 
-/// Why a parse cannot be trusted: one variant per cause, each with the bricks its texts need.
-///
-/// The cause travels with the parse because only the code that met it knows which it is, and
-/// each needs its own repair, per `design@check@finding-names-the-repair`: the phase that reports
-/// it carries it as a brick of its finding, and [`Trouble::texts`] gives its two lines. The words
-/// are the parse's, so the reporting phase decides neither.
+/// Why a parse cannot be trusted. Each cause needs its own repair, so each is a variant, and
+/// [`Trouble::texts`] gives the words.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Trouble {
     /// A markdown HTML comment that opens and never closes, parking the rest of the file.
@@ -256,12 +213,12 @@ pub enum Trouble {
     Missing,
     /// A file git lists that the working tree holds as a directory.
     DirectoryInPlace,
-    /// A file the working tree gave whose bytes could not be read as text.
+    /// A file of the working tree whose bytes are not UTF-8.
     NotText {
         /// The reading error's text.
         error: String,
     },
-    /// A file whose bytes are not UTF-8, read from the working tree or from a git object.
+    /// A file of a commit or of the index whose bytes are not UTF-8.
     NotUtf8,
     /// A file the working tree refused for another reason, such as a permission.
     Unreadable {
@@ -277,8 +234,8 @@ const NOT_UTF8_REPAIR: &str =
     "re-encode it as UTF-8; where it is not text, name it in [walk] skip-files";
 
 impl Trouble {
-    /// What is wrong, naming no repair, and the repair, naming no cause. The texts are internal and
-    /// change in any release, per `design@knowledge-architect@printed-output-internal-unless-named`.
+    /// What is wrong, then how to repair it. The wording may change in any release, per
+    /// `design@knowledge-architect@printed-output-internal-unless-named`.
     pub fn texts(&self) -> (String, String) {
         let (what, action): (String, &str) = match self {
             Trouble::UnclosedComment { line } => (
@@ -302,9 +259,9 @@ impl Trouble {
                 "git lists this file and the working tree does not hold it".into(),
                 "stage the deletion, or restore the file",
             ),
-            // The directory is moved aside first in both repairs: restoring the file over it
-            // drops what it holds, and staging the deletion leaves an empty directory, which git
-            // does not list, holding the name of a file a later repair may have to create.
+            // Both repairs start by moving the directory aside. Restoring the file over it would
+            // lose what it holds. Staging the deletion alone would leave an empty directory, which
+            // Git does not list, in the way of a file created there later.
             Trouble::DirectoryInPlace => (
                 "git lists this file and the working tree holds a directory in its place".into(),
                 "move the directory aside, then restore the file or stage its deletion",
@@ -331,15 +288,13 @@ impl Trouble {
     }
 }
 
-/// The repair of [`Trouble::NoBlob`], which is git's, whatever the walk would make of the file. A
-/// file outside the walk whose blob is missing carries the statement alone, and `tree` names this
-/// repair beside the one of a file the working tree refuses.
+/// The repair of [`Trouble::NoBlob`]. `tree` also prints it for a file outside the walk.
 pub(crate) const NO_BLOB_REPAIR: &str = "restore the missing object, which `git fsck` names, \
      from a remote or another clone that holds it";
 
 impl Parsed {
-    /// Markdown sections appear in source order. Rust scopes follow item
-    /// ownership instead, and never describe document headings.
+    /// The section whose heading is on this line, and `None` in a Rust file. The search relies on
+    /// Markdown sections being in source order.
     pub(crate) fn section_starting_at(&self, line: u32) -> Option<&Scope> {
         let i = self
             .scopes
@@ -349,7 +304,8 @@ impl Parsed {
         matches!(scope.kind, ScopeKind::Section(_)).then_some(scope)
     }
 
-    /// The innermost scope holding a line.
+    /// The innermost scope holding a line. Of several items around it this takes the last, which
+    /// is the innermost one as long as a nested item is listed after the one holding it.
     pub fn scope_at(&self, line: u32) -> Option<&Scope> {
         self.scopes
             .iter()
@@ -359,13 +315,12 @@ impl Parsed {
 }
 
 /// Parse a file by its suffix.
-///
-/// A suffix outside `walk::LIVE_SUFFIXES` yields no parse. The survey of
-/// uncovered files looks separately for references the walk would miss.
 pub(crate) fn parse(path: &Path, text: &str, literals: Literals) -> Parsed {
     match path.extension().and_then(|e| e.to_str()) {
         Some("md") => md::parse(text),
         Some("rs") => rs::parse(text, literals),
+        // A suffix added to `walk::LIVE_SUFFIXES` needs an arm here. Without one its files are
+        // walked and read as empty, and no check says so.
         _ => Parsed::default(),
     }
 }

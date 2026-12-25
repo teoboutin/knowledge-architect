@@ -1,4 +1,4 @@
-//! Landmarks within a recursive design subject.
+//! The headings inside a design subject, and what each one declares.
 use crate::entity::Site;
 use crate::model::Document;
 use crate::scan::Observation;
@@ -46,7 +46,7 @@ pub enum DeclarationKind {
 }
 
 impl DeclarationKind {
-    /// Every embedded kind, in publication order.
+    /// Every embedded kind, in publication order. A kind missing here is never recognised.
     pub const ALL: [Self; 2] = [Self::Principle, Self::Assumption];
 
     /// Identify a project-wide declaration kind by its citation spelling.
@@ -100,7 +100,7 @@ pub enum DesignTag {
 }
 
 impl DesignTag {
-    /// Every tag, in the order they are taught.
+    /// Every tag, in the order they are taught. A tag missing here is never recognised.
     pub const ALL: [Self; 2] = [Self::Warning, Self::ImplementationGap];
 
     /// Identify a tag by the spelling after `tag:`.
@@ -152,6 +152,8 @@ pub(crate) fn sections(doc: &Document) -> Vec<Section<'_>> {
     .collect()
 }
 
+/// The title before the marker that ends `text`, and the marker without `prefix`. `None` where
+/// `text` ends in no span with that prefix, or no white space separates the span from the title.
 pub(crate) fn marker<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {
     let (title, span) = text.trim_end().strip_suffix('`')?.rsplit_once('`')?;
     if !title.is_empty() && !title.ends_with(char::is_whitespace) {
@@ -192,6 +194,8 @@ pub(crate) enum TrailingMarker<'a> {
 }
 
 impl<'a> TrailingMarkers<'a> {
+    /// Reads from the end and stops at the first span that is no marker. A marker written before
+    /// that span stays in the title.
     pub(crate) fn read(text: &'a str) -> Self {
         let mut title = text;
         let mut markers = vec![];

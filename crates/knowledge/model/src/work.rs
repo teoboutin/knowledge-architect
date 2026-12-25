@@ -1,11 +1,11 @@
-//! Classify paths below docs/work/ independently of whether a working document is complete.
-//! Even one without a README.md can hold material whose contents must stay outside the walk.
+//! Classify paths below docs/work/, whether or not the working document there has a README.md.
+//! Even without one its material must stay outside the walk.
 
 use crate::manifest::WORK_DIR;
 use std::path::Path;
 
-/// A path at or below one working document's directory. Files directly under docs/work/ that
-/// introduce or list the documents have no place.
+/// A path at or below one entry of docs/work/. The README.md and the retired index.md there belong
+/// to no document.
 pub(crate) struct Place<'a> {
     pub(crate) name: &'a str,
     pub(crate) material: bool,

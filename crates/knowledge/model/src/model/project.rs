@@ -1,5 +1,5 @@
-//! Small heading registers assembled as source observations. The same sources can go
-//! through the walk or the snapshot reader. Neither path accepts a hand-built index.
+//! Small projects written as sources. A test reads them through the walk, a snapshot or a model in
+//! memory, and never from an index built by hand.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -98,10 +98,7 @@ impl Project {
     }
 }
 
-/// A missing reference in a declared register retains its own line beside a valid
-/// forward edge.
-/// Mutation caught in `edges_with_missing` of `path@model@src/records.rs` by replacing
-/// `if !entities.defines(&cited.0, a, i)` with `if false`.
+/// A missing target is reported at its own line, and the sound edge beside it is kept.
 #[test]
 fn missing_target_beside_forward_edge() {
     let mut project = Project::new(
@@ -148,8 +145,8 @@ fn missing_target_beside_forward_edge() {
     );
 }
 
-/// Each site reported as a duplicate. The design hierarchy also reports the later definition
-/// of a pair as a problem of its own. No other finding may accompany them.
+/// The sites reported as duplicates. The design hierarchy also reports the later definition of a
+/// pair as a problem of its own. Any other finding fails the test.
 fn duplicate_sites(entities: &Entities) -> Vec<(&Path, u32)> {
     use crate::entity::EntityFinding;
     use crate::finding::ModelFinding;
@@ -173,10 +170,7 @@ fn duplicate_sites(entities: &Entities) -> Vec<(&Path, u32)> {
     duplicates
 }
 
-/// Two declarations survive collection. The listing uses the first body and the
-/// checker can point to both sites.
-/// Mutation caught in `report_duplicates` of `path@model@src/entity.rs` by adding
-/// `.take(1)` to the live sites.
+/// The listing uses the first body, while the checker can point to both sites.
 #[test]
 fn duplicate_keeps_both_sites() {
     let mut project = Project::new(Path::new("/nowhere"), "a-project", &["left"], "");
@@ -192,9 +186,7 @@ fn duplicate_keeps_both_sites() {
     assert!(!rows[0].body.contains("Second"));
 }
 
-/// Both citations are searchable. Only the marked premise is an explicit reliance.
-/// Mutation caught in `lists_in` of `path@model@src/records.rs` by accepting
-/// `**Examples:**` alongside the requested label.
+/// Both citations are edges. Only the `relies-on` bullet declares a premise.
 #[test]
 fn an_example_is_not_a_premise() {
     use crate::records::edges;

@@ -1,17 +1,11 @@
-//! What the recorded entries hold, for the commands that print them.
+//! What the recorded entries hold, for the commands that print them: where an entry is defined,
+//! what it says and what points at it.
 //!
-//! `show` and `issues` ask the same three questions of an entity: where it is
-//! defined, what it says, and what points at it. This module answers them over the entity table
-//! `path@model@src/entity.rs` builds, so a listing reads the same definition sites
-//! every check resolves against and no command holds a second notion of what an entry is.
+//! The definitions come from the entity table of `path@model@src/entity.rs`, so a listing and a
+//! check agree on what an entry is. An entry of a file register is the whole file, an entry of a
+//! heading or a subject register is its section, and a working document is its README.
 //!
-//! **A file register's entry is its file; a heading register's entry is its section.** That is
-//! the whole of the difference between the two shapes here: the body of the first is the file's
-//! text, and the body of the second is the heading line through to the next heading at or above
-//! its level. A working document is defined at its README.
-//!
-//! Nothing here reads the filesystem or spawns a process. Every function
-//! here is a pure function of the model, so a test states its project as text.
+//! Every function here is a pure function of the model.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -21,8 +15,8 @@ use crate::manifest::{Shape, ISSUE_REGISTER, WORK_DIR, WORK_HEADING, WORK_REGIST
 use crate::model::{Document, Model};
 use crate::scan::Observation;
 
-/// How an issue starts, independent of whether the project accepts older records.
-/// Preserve source lines so a caller can retrieve the introduction from the document.
+/// How an issue starts. The introduction is given by its lines, so that a caller can take it from
+/// the document's text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IssueBody {
     /// Inclusive lines containing the introduction before any further heading.
@@ -39,7 +33,7 @@ pub enum IssueBody {
 }
 
 impl IssueBody {
-    /// Inspect the same headings and prose boundaries used by the rest of the model.
+    /// Read the start of `doc`. A fence or an HTML comment is no introduction.
     pub fn read(doc: &Document) -> Self {
         let mut headings = doc.observations_of(|what| match what {
             Observation::Heading { level, text } => Some((*level, text.as_str())),
@@ -87,17 +81,15 @@ pub struct Record {
     pub group: Option<String>,
     /// The entry whole: a file's text, or a heading's section.
     pub body: String,
-    /// The value of the register's first declared metadata key, where the entry carries one.
-    ///
-    /// `None` covers both an entry that declares no value and one whose frontmatter was
-    /// refused, which are the same thing to a listing and each a `registers` finding.
+    /// The value of the register's first declared metadata key. `None` where the entry declares
+    /// none or its frontmatter was refused, which `registers` reports.
     pub metadata: Option<String>,
     /// An issue entry's `## Supplement`, where it carries one; `None` for every other entry.
     pub supplement: Option<Supplement>,
 }
 
-/// The title of the optional last level-two section of an issue entry, which holds what the
-/// record search needs to give none of its verdicts, per
+/// The title of the optional last level-two section of an issue entry, which someone judging
+/// whether the issue matters to them can skip, per
 /// `design@methodology@an-issue-supplement-holds-what-no-verdict-needs`.
 pub const SUPPLEMENT_SECTION: &str = "Supplement";
 
@@ -106,14 +98,13 @@ pub const SUPPLEMENT_SECTION: &str = "Supplement";
 pub struct Supplement {
     /// The one-based line of the heading, in the entry's file, which is its body.
     pub line: u32,
-    /// Every reference written from the heading to the end of the entry, as written, once each, in
-    /// the order they appear: a backticked span the reference grammar reads as one.
+    /// Every reference from the heading to the end of the entry, as written, once each, in the
+    /// order they appear.
     pub references: Vec<String>,
 }
 
-/// Every entry of one register kind, in `(anchor, id)` order.
-///
-/// Only entries with a definition in a walked document can supply a body.
+/// Every entry of one register kind, in `(anchor, id)` order. An entry defined in no walked
+/// document is left out, since it has no body to give.
 pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kind) -> Vec<Record> {
     let by_path: BTreeMap<&Path, &Document> = model
         .documents()
@@ -122,8 +113,8 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
         .collect();
     let mut out = Vec::new();
     for (anchor_name, id, sites) in entities.of_kind(kind) {
-        // The first site: a second definition of one id is a finding of its own, and a listing
-        // that printed two rows for one entity would hide it behind a duplicate.
+        // The first site alone. A second definition is a finding of its own, and a second row would
+        // make one entry look like two.
         let Some(site) = sites.first() else { continue };
         let Some(doc) = by_path.get(site.file.as_path()) else {
             continue;
@@ -132,6 +123,7 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
             .by_name(anchor_name)
             .and_then(|a| anchors.home(a, kind))
             .map(|home| home.shape);
+        // A new `Shape` falls through to a heading's section, here and in `edges_with_missing`.
         let record = match shape {
             _ if kind.name() == crate::entity::AREA
                 || anchors.registers().area_register(kind.name()).is_some() =>
@@ -201,11 +193,9 @@ fn file_record(
     }
 }
 
-/// The line of a document's first level-two heading `Supplement` outside a fence: where an issue
-/// entry's supplement opens, for the cut that `show --without-supplement` and the record search
-/// make and for the check that the section is the entry's last, which must find the same heading.
-///
-/// Read off the scanner's headings, so a line inside a fence is no heading here.
+/// The line of a document's first level-two heading `Supplement` outside a fence. The cut of
+/// `show --without-supplement` and the check that the section comes last must find the same
+/// heading, so both use this.
 pub fn supplement_heading(doc: &Document) -> Option<u32> {
     doc.observations.iter().find_map(|l| match &l.what {
         Observation::Heading { level: 2, text } if text == SUPPLEMENT_SECTION => Some(l.line),
@@ -213,13 +203,8 @@ pub fn supplement_heading(doc: &Document) -> Option<u32> {
     })
 }
 
-/// The first level-two heading `Supplement` of a document outside a fence, with the references
-/// written from it to the end.
-///
-/// Read off the scanner's headings and spans, so a line inside a fence is no heading here, as it
-/// is none to the check of an entry's sections. Every reference from the heading on is taken,
-/// whatever follows it: where a section follows, the check reports it, and the entry is still
-/// read whole up to the heading.
+/// An issue's supplement, with every reference from its heading to the end of the file. A section
+/// that follows it is included, and the check reports it.
 fn supplement(anchors: &Anchors, doc: &Document) -> Option<Supplement> {
     let line = supplement_heading(doc)?;
     let mut references: Vec<String> = Vec::new();
@@ -254,8 +239,8 @@ fn heading_record(anchor: &str, id: &str, site: &Site, doc: &Document) -> Record
 }
 
 impl Record {
-    /// The entry's body up to its supplement, without the heading and with no trailing blank
-    /// line; the body whole where it carries none.
+    /// The body up to the supplement's heading, or whole where there is none, with no trailing
+    /// blank line.
     pub fn before_supplement(&self) -> &str {
         let at = match &self.supplement {
             Some(s) => self
@@ -269,8 +254,7 @@ impl Record {
         self.body[..at].trim_end()
     }
 
-    /// The entry's supplement, from its heading to the end of the entry; empty where it carries
-    /// none.
+    /// The supplement from its heading to the end of the entry. Empty where there is none.
     pub fn supplement_text(&self) -> &str {
         match &self.supplement {
             Some(_) => self.body[self.before_supplement().len()..].trim(),
@@ -285,17 +269,13 @@ impl Record {
     }
 }
 
-/// Every site that references any entity, by the entity it names, built in one pass over the
-/// model's observations.
+/// Every site that references an entity, by the entity it names, built in one pass over the model.
 ///
-/// The reference grammar's own resolver decides what is a reference, so a span this reports is
-/// one the `references` family judged, and a span it passes over is one that family called
-/// silent.
+/// The same grammar decides here and in the check of references what is a reference.
 ///
-/// The key is what a span names: its kind, its anchor, or for a harness kind its owner, which the
-/// table keys where an anchor goes, and its id. A path's id is keyed without its trailing slash:
-/// `x` and `x/` name one target, and the slash is a kind claim the check judges. A planned
-/// citation is keyed under `planned`, and [`Inbound::of`] adds it to the path it will name.
+/// The key is a kind, an anchor and an id. A harness kind has its owner in place of the anchor. A
+/// path is keyed without its trailing slash, since `x` and `x/` name one target. A planned citation
+/// is keyed under `planned`, and [`Inbound::of`] adds it to the path it will name.
 pub struct Inbound(BTreeMap<(Kind, String, String), Vec<Site>>);
 
 impl Inbound {
@@ -331,11 +311,12 @@ impl Inbound {
         Inbound(by_entity)
     }
 
-    /// Every site that references the entity, in document and line order. A path's planned
-    /// citations are among them: a conversion edits them once the file exists, so `show` on the
-    /// path lists them, per `design@model@planned-path-form`. A working document's headings are
-    /// parts of it, so its sites include each citation of one from another document. Someone about
-    /// to retire it needs both.
+    /// Every site that references the entity, in document and line order.
+    ///
+    /// For a path this includes its planned citations, which someone has to convert once the file
+    /// exists, per `design@model@planned-path-form`. For a working document it includes the
+    /// citations of its headings from other documents, which someone about to retire it needs as
+    /// well.
     pub fn of(&self, kind: &Kind, anchor: &str, id: &str) -> Vec<Site> {
         let id = if kind.takes_a_path() {
             id.trim_end_matches('/')
@@ -370,12 +351,12 @@ impl Inbound {
     }
 }
 
-/// The former label of the scope of a principle or an assumption, recognized only to report
-/// migration errors.
+/// The former label of the scope of a principle or an assumption, recognized only to report what
+/// has to be migrated.
 pub const RETIRED_CONSTRAINS_LABEL: &str = "**Constrains:**";
 
-/// The label of the list of premises a decision stands on,
-/// alone on its line.
+/// The former label of a list of premises, recognized only to report what has to be migrated. A
+/// premise is declared by a `relies-on` bullet today, per `design@model@relies-on-list`.
 pub const RELIES_ON_LABEL: &str = "**Relies on:**";
 
 /// A labelled bullet list written in an entry's body: the label alone on its line, then a bullet
@@ -386,9 +367,8 @@ pub struct LabelledList {
     pub line: u32,
     /// Each item, in order; empty where no bullet follows the label.
     pub items: Vec<ListItem>,
-    /// The first line after the list, in the entry's section, that is not blank, whatever it
-    /// holds, a line of a fenced block or of an HTML comment included; `None` where the list is
-    /// the entry's last block.
+    /// The first line after the list, in the entry's section, that is not blank, even if it opens a
+    /// fence or an HTML comment. `None` where the list is the entry's last block.
     pub followed_by: Option<u32>,
 }
 
@@ -402,32 +382,25 @@ pub struct ListItem {
 }
 
 impl ListItem {
-    /// The text inside the item's backticks, where the item is one backticked span and nothing
-    /// else, as a Component's name or `*` is written in a `**Constrains:**` list.
+    /// The text inside the item's backticks, if the item is one code span and nothing else.
     pub fn backticked(&self) -> Option<&str> {
         let inner = self.text.strip_prefix('`')?.strip_suffix('`')?;
         (!inner.is_empty() && !inner.contains('`')).then_some(inner)
     }
 }
 
-/// Every list labelled `label` in the section of the heading entry defined at `site`: from the
-/// nearest heading at or above the site, the entry's own, through the line before the next heading
-/// at or above its level, as [`records`] reads its body, or the whole document where no heading is
-/// at or above the site. Empty where the site is in no document of the model.
+/// Every list labelled `label` in the section of the entry defined at `site`, which is the body
+/// [`records`] gives for a heading entry. Empty where the site is in no document of the model.
 ///
-/// The label is a line holding the label alone, trimmed, an HTML comment on the same line removed
-/// since a renderer shows nothing of it, outside a fenced block and outside an HTML comment, the
-/// lines the scan reads as no prose. Its items are the bullets that follow it, `-`, `*` or `+` at
-/// most three spaces in and followed by a space, blank lines allowed before the first and between
-/// two. A line that is no bullet continues the item above it where it opens with two spaces or
-/// more, and also, as markdown's lazy continuation, where it comes right after a line of the item
-/// with no blank line between and opens no block that interrupts a paragraph: a heading, a block
-/// quote or an ordered list item. The list ends at the first other line: a paragraph after a blank
-/// line, a heading, a block quote, an ordered list, a line of a fenced block or of an HTML comment,
-/// and a thematic break, such as `* * *` or `---`, which markdown reads as no item. A label with
-/// no bullet after it gives a list with no item, and an entry may hold several labels: a check
-/// reports both, since the parse decides no validity. Each list names the first line that follows
-/// it in the section and is not blank, so a check tells whether it is the entry's last block.
+/// The label stands alone on its line, except for HTML comments, and outside every fence and
+/// comment. The bullets after it are its items, and blank lines may stand between them. A bullet is
+/// `-`, `*` or `+` with a space after it, at most three spaces in. A line that is no bullet
+/// continues the item above if it is indented by two spaces or more. It also does if it comes right
+/// after a line of the item and opens no heading, quote or ordered list, as Markdown's lazy
+/// continuation has it. Any other line ends the list, and so do a thematic break, a fence and a
+/// comment.
+///
+/// A label with no bullet after it gives a list with no item.
 pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledList> {
     let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
         return Vec::new();
@@ -436,9 +409,8 @@ pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledLi
     lists_in(doc, from, to, label)
 }
 
-/// Every list labelled `label` in the document at `file`, read from its first line to its last,
-/// by the grammar of [`labelled_lists`], whatever entry holds it or none. Empty where no
-/// document of the model is at `file`.
+/// Every list labelled `label` in the document at `file`, whatever entry holds it, by the grammar
+/// of [`labelled_lists`]. Empty where no document of the model is at `file`.
 pub fn labelled_lists_in(model: &Model, file: &Path, label: &str) -> Vec<LabelledList> {
     let Some(doc) = model.documents().iter().find(|d| d.rel == file) else {
         return Vec::new();
@@ -446,12 +418,10 @@ pub fn labelled_lists_in(model: &Model, file: &Path, label: &str) -> Vec<Labelle
     lists_in(doc, 1, doc.text.lines().count() as u32, label)
 }
 
-/// The lines of the document at `file` that a reader takes for the label `label` and that
-/// [`labelled_lists`] reads as none: outside a fenced block and an HTML comment, a line whose
-/// text, its HTML comments, its block-quote markers and its bold markers removed, opens with the
-/// label's words in any case, then a colon, whether the colon was inside or outside the bold
-/// and whatever follows it on the line. The label alone, or followed by an HTML comment alone, is
-/// the label, and no line of this list. Empty where no document of the model is at `file`.
+/// The lines a reader could take for the label and that [`labelled_lists`] does not. Such a line
+/// opens with the label's words in any case and a colon, inside or outside the bold or without any
+/// bold. It may stand in a block quote and have text after the colon. Lines in a fence or an HTML
+/// comment are left out. Empty where no document of the model is at `file`.
 pub fn near_labels(model: &Model, file: &Path, label: &str) -> Vec<u32> {
     let Some(doc) = model.documents().iter().find(|d| d.rel == file) else {
         return Vec::new();
@@ -504,8 +474,8 @@ fn without_comments(text: &str) -> String {
 /// The lists labelled `label` between the lines `from` and `to` of `doc`, by the grammar of
 /// [`labelled_lists`].
 fn lists_in(doc: &Document, from: u32, to: u32, label: &str) -> Vec<LabelledList> {
-    // A line of a fenced block or of an HTML comment carries no label and no item, and it ends a
-    // list, as a renderer ends one there: read past, it would join two lists into one.
+    // A fence or an HTML comment ends a list, as it does for a renderer. Reading past one would
+    // join two lists into one.
     let raw: Vec<(u32, &str)> = doc
         .text
         .lines()
@@ -529,8 +499,8 @@ fn lists_in(doc: &Document, from: u32, to: u32, label: &str) -> Vec<LabelledList
             continue;
         }
         let mut items: Vec<ListItem> = Vec::new();
-        // Whether the line before is a line of the last item, so a paragraph line right after
-        // it continues the item, as markdown's lazy continuation reads it.
+        // Whether the line before belongs to the last item, so that this one can continue it
+        // lazily.
         let mut in_item = false;
         while at < lines.len() {
             let (n, Some(text)) = lines[at] else {
@@ -559,10 +529,7 @@ fn lists_in(doc: &Document, from: u32, to: u32, label: &str) -> Vec<LabelledList
             in_item = true;
             at += 1;
         }
-        // Read on the raw text: a fence or a comment after the list is a block after it, though
-        // the parse reads no label or item in it. The line that ends the list is not blank, since
-        // the loop above consumes every blank line it reads; the search skips a blank line only
-        // where the parse reads none, as a blank line inside a comment opened at the list's end.
+        // Search the raw text, since a fence or a comment after the list is a block after it too.
         let followed_by = raw[at..]
             .iter()
             .find(|(_, l)| !l.trim().is_empty())
@@ -576,10 +543,9 @@ fn lists_in(doc: &Document, from: u32, to: u32, label: &str) -> Vec<LabelledList
     out
 }
 
-/// Whether `text`, a line that is no bullet and no thematic break, opens a block that ends a
-/// paragraph in markdown, so it cannot continue an item lazily: a heading, a block quote or an
-/// ordered list item, each at most three spaces in. A fence and an HTML comment are lines the
-/// parse does not read, and end the list before this is asked.
+/// Whether `text` opens a block that ends a paragraph in Markdown and so cannot continue an item: a
+/// heading, a block quote or an ordered list item, at most three spaces in. The caller deals with
+/// bullets, thematic breaks, fences and HTML comments.
 fn interrupts_a_paragraph(text: &str) -> bool {
     let indent = text.len() - text.trim_start_matches(' ').len();
     if indent > 3 {
@@ -598,9 +564,9 @@ fn interrupts_a_paragraph(text: &str) -> bool {
     heading || rest.starts_with('>') || ordered
 }
 
-/// The text after a bullet marker, `-`, `*` or `+` at most three spaces in and followed by a
-/// space, or `None` where the line opens no bullet. The caller tells a thematic break apart first,
-/// since `* * *` opens with a marker and a space.
+/// The text after a bullet marker, at most three spaces in and followed by a space, or `None` where
+/// the line opens no bullet. Ask [`thematic_break`] first, since `* * *` opens with a marker and a
+/// space.
 fn bullet(text: &str) -> Option<&str> {
     let indent = text.len() - text.trim_start_matches(' ').len();
     if indent > 3 {
@@ -612,9 +578,7 @@ fn bullet(text: &str) -> Option<&str> {
         .find_map(|marker| rest.strip_prefix(marker))
 }
 
-/// Whether `text` is a thematic break as CommonMark reads one: at most three spaces in, then three
-/// or more of one of `*`, `-` and `_`, with spaces or tabs between them and nothing else. A line
-/// of bullet characters such as `* * *` or `- - -` is one, and opens no list item.
+/// Whether `text` is a thematic break as CommonMark reads one, such as `---` or `* * *`.
 fn thematic_break(text: &str) -> bool {
     let indent = text.len() - text.trim_start_matches(' ').len();
     if indent > 3 {
@@ -629,10 +593,10 @@ pub type EntryKey = (Kind, String, String);
 
 /// Every edge among the entries of `kinds`: an entry, and an entry of `kinds` it cites.
 ///
-/// A reference counts where the citing entry is written, as [`records`] reads its body: a
-/// heading entry's section, a file entry's file, a working document's README. Prose of a home
-/// outside every entry yields no edge, and neither does an entry's reference to itself. An entry
-/// defined twice is read at its first site, which is the one [`records`] prints.
+/// A reference counts for the entry whose body holds it, as [`records`] reads bodies. Prose outside
+/// every entry yields no edge, and neither does a reference to the entry itself or to one that is
+/// not defined. An entry defined twice is read at its first site, which is the one [`records`]
+/// prints.
 pub fn edges(
     model: &Model,
     anchors: &Anchors,
@@ -642,9 +606,8 @@ pub fn edges(
     edges_with_missing(model, anchors, entities, kinds, |_, _, _| {})
 }
 
-/// Keep every occurrence of an absent target available to callers that need diagnostics.
-/// The checker can distinguish a bad suffix from an undefined id through the resolver.
-/// Listings only need the distinct edges whose endpoints are present.
+/// The edges of [`edges`]. `missing` is called for each reference to an entry of `kinds` that is
+/// not defined, at every line that holds one, so that a check can report it.
 pub(crate) fn edges_with_missing(
     model: &Model,
     anchors: &Anchors,
@@ -710,14 +673,11 @@ pub(crate) fn edges_with_missing(
     out
 }
 
-/// The inclusive line range of the section holding `line`: the nearest heading at or above it,
-/// through to the next heading at the same level or shallower.
-///
-/// An entry is its heading and the body under it, so the section rather than the line is what
-/// a reader is shown.
+/// The inclusive line range of the section holding `line`: from the nearest heading at or above it
+/// to the line before the next heading at the same level or shallower.
 pub(crate) fn section(doc: &Document, line: u32) -> (u32, u32) {
-    // A file entry can start in frontmatter. Its preamble does not
-    // bound the record, which includes the sections following it.
+    // A file entry can start in frontmatter, which is no section. It then covers the whole
+    // document.
     match doc.parsed.scope_at(line) {
         Some(scope) if matches!(scope.kind, crate::source::ScopeKind::Section(_)) => {
             (scope.first, scope.last)
@@ -752,10 +712,8 @@ fn heading_at(doc: &Document, line: u32) -> Option<String> {
     })
 }
 
-/// A heading's text without the slug that ends it.
-///
-/// The statement comes first and the slug last, per `design@model@statement-precedes-the-slug`, so
-/// the title is everything before the last backticked span opening with `##`.
+/// A heading's text without the slug that ends it, per `design@model@statement-precedes-the-slug`.
+/// A last code span that does not open with `##` stays.
 pub(crate) fn strip_slug(text: &str) -> String {
     let trimmed = text.trim_end();
     let Some(inner) = trimmed.strip_suffix('`') else {
@@ -788,8 +746,9 @@ mod tests {
     use crate::manifest::Manifest;
     use std::path::PathBuf;
 
-    // Every fixture is inline: the checker reads no string literal of its own source, per
-    // `design@check@checker-source-literals-are-data`.
+    // The checker reads no string literal of its own source, per
+    // `design@check@checker-source-literals-are-data`, so the fixtures here spell their citations
+    // whole.
 
     /// A project whose root component is `a-project`, with one location carrying the issue
     /// register and a declared `reading` register.
@@ -825,9 +784,8 @@ mod tests {
         records(&model, anchors, &entities, &Kind::new(kind))
     }
 
-    /// The claim: a working document's record is its README whole, under no group, whatever headings
-    /// it holds. Mutation checked: the Directory arm of `records` removed, which reads the
-    /// README as a heading section and stops at its second level-one heading.
+    /// The text has two level-one headings, since a README read as a section would stop at the
+    /// second.
     #[test]
     fn a_working_document_s_record_is_its_readme_whole() {
         let text = "# A milestone\n\nIts plan.\n\n# A second top heading\n\nMore of it.\n";
@@ -870,19 +828,9 @@ mod tests {
         assert_eq!(found[0].body, text, "the file whole, frontmatter included");
     }
 
-    /// The claim: an issue entry's supplement opens at its first level-two heading `Supplement`
-    /// outside a fence, a `### Supplement` opening none, holds the references written from there
-    /// on, a harness reference among them, once each, and the text before it is the body cut at the
-    /// heading's line, a paragraph line right above it kept; an entry of another file register
-    /// carries none, and its supplement text is empty. Mutations checked with `cargo x mutate`, each
-    /// caught: in `file_record`, `(kind.name() == ISSUE_REGISTER)` made `(true)`; in
-    /// `supplement_heading`, `level: 2` made `level: _`; in `supplement`, the filter `l.line > line`
-    /// made `l.line >= 1`, `reads && !references.contains(span)` made `reads`, and
-    /// `Candidate::Reference { .. } | Candidate::Harness { .. }` made `Candidate::Reference { .. }`;
-    /// in `before_supplement`, `take(s.line.saturating_sub(1) as usize)` made
-    /// `take(s.line as usize)` and made `take(s.line.saturating_sub(2) as usize)`; in
-    /// `supplement_text`, `None => ""` made `None => self.body.as_str()`. The fence is the
-    /// scanner's, which reads no heading in one.
+    /// The text also holds the heading in a fence and at level three, neither of which opens a
+    /// supplement. A paragraph line stands right above the real one and must stay in the text
+    /// before it. A register other than the issues has no supplement, even with the same section.
     #[test]
     fn an_issue_s_supplement_opens_at_its_heading_outside_a_fence_and_cuts_the_body_there() {
         let text = "---\nkind: defect\n---\n# A broken thing\n\n## Summary\n\nSee `issue@notes@other-thing`.\n\n\
@@ -930,8 +878,7 @@ mod tests {
         );
         assert_eq!(found.len(), 1, "{found:#?}");
         assert_eq!(found[0].group.as_deref(), Some("a-group"));
-        // The block was refused, so there is no value to print. A listing showing the first of
-        // two would be choosing between them, which is what the refusal exists to avoid.
+        // The block names two kinds and was refused. Showing the first would choose between them.
         assert_eq!(found[0].metadata, None);
     }
 
@@ -947,8 +894,7 @@ mod tests {
             .expect("the first");
         assert_eq!(first.title, "The first one");
         assert_eq!(first.site.line, 3);
-        // The section stops at the next heading of the same level, so the second entry's body
-        // is not in the first's.
+        // The section stops at the next heading of the same level.
         assert!(first.body.contains("It fires"), "{}", first.body);
         assert!(!first.body.contains("Something else"), "{}", first.body);
         assert!(!first.body.contains("# Goals"), "{}", first.body);
@@ -969,9 +915,8 @@ mod tests {
             ),
             (
                 PathBuf::from("README.md"),
-                // Four references: the one asked for, and one differing in each segment of the
-                // key. Each of the last three is one part of the key, so a resolver dropping
-                // any comparison picks one of them up.
+                // One reference to the entry, and three that each differ from it in one part of the
+                // key.
                 "See `design@a-project@a-decision`, `design@a-project@another`, \
                  `design@notes@a-decision` and `tripwire@a-project@a-decision`.\n"
                     .to_string(),
@@ -983,7 +928,7 @@ mod tests {
             sites.iter().map(Site::to_string).collect::<Vec<_>>(),
             vec!["README.md:1", "docs/tripwires.md:5"]
         );
-        // One occurrence on that line and not four: the other three are other entities.
+        // The other three on that line name other entities.
         assert_eq!(
             sites
                 .iter()
@@ -1023,15 +968,8 @@ mod tests {
         );
     }
 
-    /// The claim: a labelled list is read from the entry's own section alone: its bullets after
-    /// the label, blank lines between them allowed, a further-indented line continuing the item
-    /// above, the list ending at the first other line; a label with no bullet after it is a list
-    /// with no item; a label inside a fenced block, or in the next entry's section, is none.
-    /// Mutations checked, each caught: in `lists_in`, `!doc.parsed.fenced.contains(&n) &&`
-    /// removed, which reads the fenced label; `if text.trim().is_empty() {` made
-    /// `if text.trim().is_empty() && false {`, which ends the list at its first blank line; and in
-    /// `bullet`, `if indent > 3 {` made `if indent > 1 {`, which ends the list at a bullet three
-    /// spaces in.
+    /// A bullet three spaces in still belongs to the list. The label in the fence and the list of
+    /// the next entry do not belong to this entry.
     #[test]
     fn a_labelled_list_is_read_from_its_entry_s_section_alone() {
         let text = "# Principles\n\n\
@@ -1097,13 +1035,8 @@ mod tests {
             .collect()
     }
 
-    /// The claim: a list ends where a renderer ends it, at a fenced block, at an HTML comment and
-    /// at a thematic break, which is no item; and a label inside a comment is no label. Mutations
-    /// checked, each caught: in `lists_in`, `let (n, Some(text)) = lines[at] else { break; };`
-    /// made to read the line's text past a fence, `let (n, text) = (lines[at].0,
-    /// lines[at].1.unwrap_or(""));`, which joins the bullet after the fence to the list;
-    /// `&& !doc.parsed.inert.contains(&n)` removed, which reads the commented-out list; and
-    /// `if thematic_break(text) {` made `if false {`, which reads `* * *` and `- - -` as items.
+    /// Read past the fence, the bullet after it would join the list. `* * *` and `- - -` look like
+    /// bullets.
     #[test]
     fn a_labelled_list_ends_at_a_fence_a_comment_and_a_thematic_break() {
         let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
@@ -1121,11 +1054,6 @@ mod tests {
         assert_eq!(lists_of(comment), Vec::new());
     }
 
-    /// The claim: a bullet opens with `-`, `*` or `+`, and a line that is no bullet and opens
-    /// with two spaces continues the item above it. Mutations checked, each caught: in `bullet`,
-    /// `["- ", "* ", "+ "]` made `["- "]`, which ends the list at the `*` bullet; and in
-    /// `lists_in`, `text.starts_with("  ")` made `text.starts_with("     ")`, which ends
-    /// the list at the two-space continuation.
     #[test]
     fn a_labelled_list_takes_each_bullet_marker_and_a_two_space_continuation() {
         let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
@@ -1136,10 +1064,7 @@ mod tests {
         );
     }
 
-    /// The claim: a label is a line holding the label alone: a label followed by items on its
-    /// own line, and one inside a sentence, are none. Mutation checked: in `is_label`,
-    /// `without_comments(text).trim() == label` made `without_comments(text).contains(label)`,
-    /// which reads both; caught.
+    /// A label with its items on the same line is none, and neither is one inside a sentence.
     #[test]
     fn a_label_is_a_line_holding_it_alone() {
         let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** `part`\n\n\
@@ -1147,12 +1072,8 @@ mod tests {
         assert_eq!(lists_of(text), Vec::new());
     }
 
-    /// The claim: a list names the first line after it in the entry's section that is not blank,
-    /// a paragraph, a fence or a comment alike, and none where only blank lines and the next
-    /// entry's heading follow it. Mutations checked: in `lists_in`, the search over the
-    /// lines the parse reads, `lines[at..]`, with `.find(|(_, l)| l.is_some_and(|l|
-    /// !l.trim().is_empty()))`, which misses the fence and the comment; and `raw[at..]` made
-    /// `raw[at + 1..]`, which skips the line that ends the list.
+    /// A fence or a comment after the list counts as a block. The heading of the next entry does
+    /// not.
     #[test]
     fn a_labelled_list_names_the_block_that_follows_it_in_its_entry() {
         let followed = |text: &str| -> Vec<Option<u32>> {
@@ -1174,10 +1095,7 @@ mod tests {
         assert_eq!(followed(empty), vec![None]);
     }
 
-    /// The claim: a bullet and a thematic break open at most three spaces in: a line four spaces
-    /// in is neither, and continues the item above it. Mutations checked: in `bullet`, `if indent
-    /// > 3 {` made `if indent > 4 {`, which reads the four-space bullet as a second item; and in
-    /// `thematic_break`, the same, which ends the list at the four-space break.
+    /// Four spaces in, either one continues the item above.
     #[test]
     fn a_bullet_and_a_thematic_break_open_at_most_three_spaces_in() {
         let bullet = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
@@ -1188,13 +1106,8 @@ mod tests {
         assert_eq!(texts(&lists_of(rule)), vec![vec!["`part` * * *"]]);
     }
 
-    /// The claim: a line right after a line of an item, with no blank line between, continues the
-    /// item, as markdown's lazy continuation reads it, unless it opens a heading, a block quote or
-    /// an ordered list item, which end the list; after a blank line, a paragraph ends the list.
-    /// Mutations checked: in `lists_in`, `let lazy = in_item && !interrupts_a_paragraph(text);`
-    /// made `let lazy = false;`, which ends the list at the lazy line; `in_item = false;` in the
-    /// branch of a blank line removed, which joins the paragraph after the blank; and in
-    /// `interrupts_a_paragraph`, `heading || rest.starts_with('>') || ordered` made `false`.
+    /// This is Markdown's lazy continuation. A line that opens a block ends the list, and so does a
+    /// paragraph after a blank line.
     #[test]
     fn a_line_right_after_an_item_continues_it_unless_it_opens_a_block() {
         let lists = |after: &str| {
@@ -1225,9 +1138,7 @@ mod tests {
         }
     }
 
-    /// The claim: a label followed on its line by an HTML comment alone is the label, since a
-    /// renderer shows the label alone. Mutation checked: in `is_label`,
-    /// `without_comments(text).trim() == label` made `text.trim() == label`; caught.
+    /// A renderer shows the label alone.
     #[test]
     fn a_label_followed_by_a_comment_alone_is_the_label() {
         let text =
@@ -1236,14 +1147,8 @@ mod tests {
         assert_eq!(texts(&lists_of(text)), vec![vec!["`part`"]]);
     }
 
-    /// The claim: a line a reader takes for the label and the parse reads as none is a near label:
-    /// the colon outside the bold, another case, a block quote, text after the label, or no bold;
-    /// the label alone, the label with a comment, a sentence that does not open with the label's
-    /// words, and a fenced line are none. Mutations checked, each caught: in `near_labels`, the
-    /// loop that strips the block-quote markers made to strip none,
-    /// `Some(rest) => text = rest.to_string(),` made `Some(_) => break,`; `.replace("**", "")`
-    /// removed; `.to_lowercase()` of the text removed; and `.filter(|(_, l)| !is_label(l, label))`
-    /// removed.
+    /// The label itself, a sentence with the words further on and a line in a fence are no near
+    /// labels.
     #[test]
     fn a_line_a_reader_takes_for_the_label_is_a_near_label() {
         let text = "# Design\n\n### A decision `##a-decision`\n\n\
@@ -1271,10 +1176,6 @@ mod tests {
         );
     }
 
-    /// The claim: `backticked` gives the text of an item that is one backticked span and nothing
-    /// else, and refuses an empty span and two spans. Mutation checked: in
-    /// `ListItem::backticked`, `(!inner.is_empty() && !inner.contains('`')).then_some(inner)` made
-    /// `Some(inner)`; caught.
     #[test]
     fn backticked_takes_one_span_alone() {
         let item = |text: &str| ListItem {

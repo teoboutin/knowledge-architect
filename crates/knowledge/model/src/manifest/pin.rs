@@ -11,12 +11,13 @@ pub fn another_version(program: &str, pinned: &str, command: &str) -> String {
         (Some(_), Some(_)) => "newer than",
         _ => "another version than",
     };
-    // Moving the pin to the program's version is a repair only where that version is three
-    // integers, which the manifest accepts, and later than the pin, which the changelog
-    // can be read up to. A pin no release carries, a typo among them, is told by no
-    // comparison, so its repair is named beside the one that runs the pin.
+    // Only a newer program may propose to move the pin to its own version. An older one has no
+    // changelog entries up to the pin, and the manifest refuses a version that is not three
+    // integers. A pin that no release carries, such as a typo, cannot be told from a real one, so
+    // the other branch names that repair too.
     let fix = if side == "newer than" {
-        // The order of the pin move, setup guidance. Why the fetch comes before the command is
+        // Keep these steps in this order, which is also that of the setup reference. The changelog
+        // runs Cargo offline, so the fetch comes first, per
         // `design@query@changelog-runs-cargo-locked-and-offline`.
         format!(
             "run knowledge-architect {pinned}, the version the manifest pins, or move the \
@@ -39,9 +40,10 @@ pub fn another_version(program: &str, pinned: &str, command: &str) -> String {
     )
 }
 
-/// The refusal of [`another_version`] for a manifest this version cannot read, where its text still
-/// says that it pins another one. A key added later is an unknown field here, and that message
-/// alone would send the reader to the manifest when the program is what is out of date.
+/// The refusal of [`another_version`] for a manifest this version cannot read, if its text still
+/// says that it pins another one. A later version may have added a key that is unknown here. An
+/// error about that key alone would send the reader to the manifest when the program is what is out
+/// of date.
 pub(super) fn unread_manifest_of_another_version(text: &str, program: &str) -> Option<String> {
     let table: toml::Table = text.parse().ok()?;
     let project = table.get("project")?;
@@ -56,8 +58,8 @@ pub(super) fn unread_manifest_of_another_version(text: &str, program: &str) -> O
     Some(another_version(program, pinned, command))
 }
 
-/// A version's three integers, or `None` for a version that is not three integers that fit in
-/// a `u64`, which only a program's own version can be: the manifest's is refused at parse.
+/// A version's three integers, or `None` where it is not three integers that each fit in a `u64`.
+/// Only the program's own version can give `None`, since the manifest refuses such a pin.
 fn triple(version: &str) -> Option<(u64, u64, u64)> {
     let mut parts = version.split('.').map(|p| p.parse::<u64>().ok());
     let triple = (parts.next()??, parts.next()??, parts.next()??);

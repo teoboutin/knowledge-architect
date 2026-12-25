@@ -1,17 +1,12 @@
-//! Which Components hold a changelog, read from each one's `Cargo.toml` through `cargo-reader`,
-//! per `design@model@changelog-crates-are-listed-or-published`.
+//! Which Components hold a changelog, read from each one's `Cargo.toml`. See
+//! `design@model@changelog-crates-are-listed-or-published`.
 //!
-//! **Read before the walk.** The assembled file is a generated path, outside the walk, only where
-//! two changelog crates or more are assembled, and which Components are changelog crates is what
-//! their `Cargo.toml` says where `[changelog] components` lists none. So the read happens where the
-//! model is built, from the listing and the reader of the tree the model is built from, the disk or
-//! a snapshot's blobs, so `check`, `check --staged` and `commits` read one set. The rival, reading
-//! each `Cargo.toml` from the files the survey hands over after the walk, would decide the walk
-//! from what the walk produces.
+//! Read them before the walk. They decide whether the file at the assembled path is generated, and
+//! so whether the walk reads it. The files come through a reader the caller gives, so that the
+//! disk, the index and a commit are all read by the same rules.
 //!
-//! **A `Cargo.toml` this read cannot use is a fact kept for the last phase, never a failure of
-//! the build**: the model is built whatever a manifest holds, so a parent tree of `commits`
-//! assembles over it.
+//! A `Cargo.toml` we cannot use never stops the build of the model. It is kept as [`CargoTrouble`]
+//! for the last phase.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -22,7 +17,6 @@ use super::CHANGELOG_FILE;
 use crate::manifest::Manifest;
 use crate::walk::WalkRow;
 
-/// A Cargo manifest's name, in a Component's directory.
 const CARGO_FILE: &str = "Cargo.toml";
 
 /// One changelog crate: a Component whose crate holds a changelog.
@@ -40,10 +34,10 @@ pub struct Crate {
     pub include: Option<Vec<String>>,
     /// Its `exclude` patterns, inherited ones resolved, or `None` where it sets none.
     pub exclude: Option<Vec<String>>,
-    /// The file its `readme` names, project-relative, an inherited one read from the workspace's
-    /// root; `None` where it names no path, or one outside the project.
+    /// The file its `readme` names, project-relative. An inherited one starts at the workspace's
+    /// root. `None` where it names no path, or one outside the project.
     pub readme: Option<PathBuf>,
-    /// The file its `license-file` names, read as `readme` is.
+    /// The file its `license-file` names, read like `readme`.
     pub license_file: Option<PathBuf>,
 }
 
@@ -69,7 +63,7 @@ pub enum CargoTrouble {
         /// Why.
         reason: CargoUnreadable,
     },
-    /// A `[walk]` row keeps it out, so it is read as it is in no tree.
+    /// A `[walk]` row keeps it out, so nobody read it.
     KeptOut {
         /// The `Cargo.toml`.
         file: PathBuf,
@@ -99,9 +93,8 @@ impl CargoTrouble {
         }
     }
 
-    /// The repair of this trouble, which the `changelog` check's finding on the `Cargo.toml` and
-    /// the writers' refusal over it both state, per `design@check@finding-names-the-repair`: a
-    /// refusal of `index` runs no check, so it names the repair itself.
+    /// How to repair it, as the `changelog` check and the writers print it. `generate` runs no
+    /// check it could refer to. See `design@model@cause-words-in-the-resolver`.
     pub fn repair(&self) -> &'static str {
         match self {
             CargoTrouble::Unreadable { .. } => "repair the `Cargo.toml` as the reason says",
@@ -119,8 +112,8 @@ impl CargoTrouble {
     }
 }
 
-/// Why the read could not use a `Cargo.toml`. Its `Display` is the reason as the `changelog`
-/// check's finding and the writers' refusal state it.
+/// Why a `Cargo.toml` could not be used. `Display` gives the reason as the `changelog` check and
+/// the writers print it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum CargoUnreadable {
     /// Its bytes are not UTF-8 text.
@@ -168,8 +161,8 @@ impl fmt::Display for CargoUnreadable {
     }
 }
 
-/// The repair of a crate's `CHANGELOG.md` that a `[walk]` row keeps out, which the `changelog`
-/// check's finding on it and the writers' refusal over it both state.
+/// How to repair a `CHANGELOG.md` that a `[walk]` row keeps out, as the `changelog` check and the
+/// writers print it.
 pub const KEPT_OUT_CHANGELOG_REPAIR: &str = "remove the row, or narrow it so it no longer covers \
      the file: a crate's changelog is read for its structure";
 
@@ -186,33 +179,33 @@ impl Crates {
         &self.crates
     }
 
-    /// What kept a Component's `Cargo.toml` from being read, each a finding of the last phase.
+    /// The `Cargo.toml` files we could not use. Their crates are missing from [`Crates::all`], and
+    /// the `changelog` check reports each.
     pub fn trouble(&self) -> &[CargoTrouble] {
         &self.trouble
     }
 
-    /// The path of the assembled file, where one is assembled: the manifest declares
-    /// `[changelog]` and two changelog crates or more are read. With one, nothing is assembled,
-    /// per `design@model@assembled-changelog-from-two-crates`.
+    /// The path of the assembled changelog, or `None` where none is assembled. That takes a
+    /// `[changelog]` table and at least two changelog crates. See
+    /// `design@model@assembled-changelog-from-two-crates`.
     pub fn assembled<'a>(&self, manifest: &'a Manifest) -> Option<&'a Path> {
         let table = manifest.changelog()?;
         (self.crates.len() >= 2).then(|| table.assembled())
     }
 }
 
-/// The changelog crates of the tree whose listing is `listing`, the files of that tree and no
-/// symlink or gitlink, each file's text given by `read`. Empty where the manifest declares no
+/// Read the changelog crates of one tree. `listing` holds its files without symlinks and gitlinks,
+/// and `read` gives the text of one. The result is empty where the manifest declares no
 /// `[changelog]`.
 ///
-/// `read` answers an error of the kind `NotFound` for a listed file the tree does not hold, such
-/// as one deleted in the working tree and not yet staged, which is read as a file the listing
-/// lacks; `InvalidData` for bytes that are not UTF-8 text; and any other error for a read that
-/// failed, which is trouble carrying the error.
+/// `read` has to answer `NotFound` for a listed file the tree does not hold, such as one deleted
+/// and not yet staged. The file then counts as unlisted. Answer `InvalidData` for bytes that are
+/// not UTF-8. Any other error is kept as trouble with its text.
 ///
-/// What [`Model::build`](crate::Model::build) reads from the disk, for a caller that builds a
-/// model from a snapshot's blobs: it hands the result to
-/// [`generated_paths`](crate::index::generated_paths) before the walk, and to
-/// [`Model::set_changelog_crates`](crate::Model::set_changelog_crates) after.
+/// [`Model::build`](crate::Model::build) calls this for a checkout. A caller that builds a model
+/// from a snapshot's blobs hands the result to [`generated_paths`](crate::index::generated_paths)
+/// before the walk and to [`Model::set_changelog_crates`](crate::Model::set_changelog_crates) after
+/// it.
 pub fn read(
     manifest: &Manifest,
     listing: &[PathBuf],
@@ -311,11 +304,9 @@ pub fn read(
     out
 }
 
-/// Whether Cargo would publish the package, per
-/// `design@model@changelog-crates-are-listed-or-published`, as
-/// `grounding@model@publication-eligibility` reads `version` and `publish`: a `version`
-/// set, and `publish` absent, `true`, or a list naming a registry. An empty list names none and is
-/// read as `false`, a reading that grounding file records.
+/// Whether Cargo would publish the package. An empty `publish` list counts as `false`, as
+/// `grounding@model@publication-eligibility` explains. Resolve inherited fields first, because one
+/// still marked as inherited counts as unpublished.
 fn published(package: &Package) -> bool {
     matches!(package.version, Field::Set(_))
         && match &package.publish {
@@ -325,17 +316,16 @@ fn published(package: &Package) -> bool {
         }
 }
 
-/// The package with every inherited field resolved from the workspace's `[workspace.package]`,
-/// the workspace Cargo uses, per `design@model@changelog-crates-are-listed-or-published` and
-/// `design@cargo-reader@a-manifest-is-read-as-written`, as
-/// `cargo metadata` was measured to find it, per
-/// `grounding@model@workspace-inheritance`: the directory `package.workspace` names
-/// where it is set; otherwise the nearest at or above the Component's directory, within the
-/// project, whose `Cargo.toml` holds a `[workspace]` table that does not exclude the package. An
-/// inherited `readme` or `license-file` is a path from that workspace's root, and is rebased to
-/// the Component's directory. A manifest on the way that a `[walk]` row keeps out, or that cannot
-/// be read, is passed over. Cargo refuses a workspace that does not list the package among its
-/// members; that is not judged here, and the values are read from the workspace Cargo finds.
+/// Resolve every inherited field from the workspace Cargo would use, as measured in
+/// `grounding@model@workspace-inheritance`. An inherited `readme` or `license-file` starts at the
+/// root of that workspace. It is returned relative to the Component's directory.
+///
+/// Add a further field that a workspace can provide to `inherits` below. A package that inherits
+/// that field alone would otherwise come back unresolved.
+///
+/// Without `package.workspace` the search goes upwards. It passes over a manifest that a `[walk]`
+/// row keeps out or that we cannot read. We do not check that the workspace lists the package,
+/// since Cargo refuses such a package by itself.
 fn inherited(
     package: &Package,
     dir: &Path,
@@ -388,8 +378,8 @@ fn inherited(
     let mut resolved = package
         .inherit(&workspace.package)
         .map_err(|e| CargoUnreadable::Refused(e.to_string()))?;
-    // The inherited path names a file from the workspace's root; the Component's own is read from
-    // its directory, so both become project-relative where `read` joins them.
+    // An inherited path starts at the workspace's root, and `read` joins it to the Component's
+    // directory. A further field that holds a path needs the same.
     let from_root = |path: &str| {
         relative(dir, &root)
             .join(path)
@@ -410,8 +400,9 @@ fn inherited(
 }
 
 /// Whether the workspace excludes the package at `member`, its directory relative to the
-/// workspace's: an `exclude` entry names that directory or one above it, and no `members` entry
-/// does, each entry read as a literal path, so a glob in `members` names nothing, as measured.
+/// workspace's. Each entry is a literal path that covers what lies below it, and `members`
+/// overrides `exclude`. A glob in either list decides nothing here, although Cargo expands one in
+/// `members` elsewhere. `grounding@model@workspace-inheritance` holds the measurements.
 fn excludes(workspace: &Workspace, member: &Path) -> bool {
     let covers = |entries: &Option<Vec<String>>| {
         entries
@@ -422,8 +413,8 @@ fn excludes(workspace: &Workspace, member: &Path) -> bool {
     covers(&workspace.exclude) && !covers(&workspace.members)
 }
 
-/// `path` with each `.` taken off and each `..` taking off the segment before it, or `None` where
-/// a `..` would leave the project, or where the path is absolute.
+/// `path` without its `.` segments and with each `..` applied. `None` where it is absolute or
+/// leaves the project.
 fn normalised(path: &Path) -> Option<PathBuf> {
     let mut out = PathBuf::new();
     for component in path.components() {
@@ -467,9 +458,7 @@ mod tests {
     const WORKSPACE: &str =
         "[workspace]\nmembers = [\"a\"]\n\n[workspace.package]\nversion = \"0.3.0\"\n";
 
-    /// The claim: each kind of trouble names the repair of that kind, which the `changelog` check
-    /// and the writers' refusal both state. Mutations checked, each caught: the text of each arm of
-    /// `CargoTrouble::repair` made empty, one at a time.
+    /// The repair of another kind would send a contributor to edit the wrong thing.
     #[test]
     fn each_trouble_names_the_repair_of_its_kind() {
         let file = PathBuf::from("a/Cargo.toml");
@@ -504,8 +493,8 @@ mod tests {
         }
     }
 
-    /// The changelog crates of a project whose manifest's `[changelog]` table is `table`, its
-    /// Components `a`, `b` and `c`, each holding the `Cargo.toml` `files` gives.
+    /// The changelog crates of a project with the Components `a`, `b` and `c`, given the rest of
+    /// its `[changelog]` table and its files. A `[walk]` row keeps out the `Cargo.toml` of `c`.
     fn crates_of(table: &str, files: &[(&str, &str)]) -> Crates {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
@@ -532,13 +521,8 @@ mod tests {
         crates.all().iter().map(|c| c.component.as_str()).collect()
     }
 
-    /// The claim: with `components` absent, a package is a changelog crate
-    /// where Cargo would publish it, its `version` its own or inherited, and an empty `publish`
-    /// list, a `publish = false` and a missing `version` make none. Mutations checked, each caught:
-    /// in `published`, `Field::Set(Publish::Registries(names)) => !names.is_empty(),` made
-    /// `Field::Set(Publish::Registries(_)) => true,`;
-    /// `Field::Absent | Field::Set(Publish::Flag(true)) => true,` made `Field::Set(Publish::Flag(true)) => true,`; and the test of the `version`,
-    /// `matches!(package.version, Field::Set(_))`, made `true`.
+    /// Without `components`, a package that Cargo would publish is a changelog crate. An empty
+    /// `publish` list means unpublished, although the key is set.
     #[test]
     fn a_component_is_a_changelog_crate_where_cargo_would_publish_it() {
         let crates = |b: &str| {
@@ -588,13 +572,9 @@ mod tests {
         assert_eq!(all.all()[0].package, "pa");
     }
 
-    /// The claim: a package that sets its own `version` and inherits `publish` alone takes the
-    /// workspace's `publish`: under a `[workspace.package]` with `publish = false` it is no
-    /// changelog crate, and with `publish = true` it is one. The second case is the one that
-    /// discriminates: an unresolved `publish` is read as unpublished, so the first case passes
-    /// whether the inheritance is resolved or not. Mutation checked: in `inherited`, in the array
-    /// `inherits`, `package.publish == Field::Workspace,` made `false,`; caught, and survived by
-    /// the first case alone.
+    /// A package can set its `version` and inherit `publish` alone. The case `true` shows that it
+    /// is resolved. The case `false` passes even without that, because an unresolved `publish`
+    /// counts as unpublished.
     #[test]
     fn a_package_inheriting_only_publish_takes_the_workspace_s() {
         let crates = |publish: &str| {
@@ -618,10 +598,7 @@ mod tests {
         assert_eq!(names(&crates("true")), ["b"]);
     }
 
-    /// The claim: with `components` listed, exactly those are read,
-    /// whatever `publish` says, and a listed one with no `Cargo.toml` or no package is trouble.
-    /// Mutation checked: `if !listed && !published(&resolved)` made `if !published(&resolved)`;
-    /// caught.
+    /// A project can ask for the changelog of a crate it does not publish.
     #[test]
     fn a_listed_component_is_read_whatever_cargo_would_publish() {
         let crates = crates_of(
@@ -640,11 +617,7 @@ mod tests {
         );
     }
 
-    /// The claim: a `Cargo.toml` that `cargo-reader` refuses, one that
-    /// inherits from no workspace, and one a `[walk]` row keeps out are each trouble carrying its
-    /// reason, and no crate. Mutation checked: in `read`,
-    /// `out.trouble.push(unreadable(CargoUnreadable::Refused(e.to_string())));` made `let _ = e;`;
-    /// caught.
+    /// The crate is missing from the set. Without the trouble and its reason, nothing would say so.
     #[test]
     fn a_cargo_toml_the_read_cannot_use_is_trouble_with_its_reason() {
         let crates = crates_of(
@@ -679,11 +652,8 @@ mod tests {
         );
     }
 
-    /// The claim: a listed `Cargo.toml` the tree does not hold, as one deleted and not staged, is
-    /// read as one the listing lacks: no crate, and trouble only where `[changelog] components`
-    /// lists its Component; one whose bytes are not text is trouble saying so. Mutation checked:
-    /// in `read`, the arm `Err(e) if e.kind() == std::io::ErrorKind::NotFound => {` made
-    /// `Err(e) if false => {`; caught.
+    /// A file deleted and not yet staged counts as unlisted, so it is trouble only where the
+    /// manifest lists its Component. Bytes that are not text are trouble in any case.
     #[test]
     fn a_cargo_toml_the_tree_does_not_hold_is_read_as_unlisted() {
         let manifest = |table: &str| {
@@ -727,7 +697,7 @@ mod tests {
         nested_with("", files)
     }
 
-    /// The same, `skip_files` the `[walk] skip-files` row.
+    /// The same, with `skip_files` as the `[walk] skip-files` list.
     fn nested_with(skip_files: &str, files: &[(&str, &str)]) -> Crates {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
@@ -764,14 +734,9 @@ mod tests {
         crates.all()[0].include.clone().unwrap_or_default()
     }
 
-    /// The claim: the workspace a package inherits from is the nearest at or above it that does
-    /// not exclude it, an `exclude` entry naming its directory or one above it, written with a
-    /// `./` or a trailing `/` or not, and a `members` entry naming it overriding the `exclude`,
-    /// a glob in `members` naming nothing, as `cargo metadata` was measured to find it. Mutations
-    /// checked, each caught: in `inherited`, `(d == dir || !excludes(&workspace, member))` made
-    /// `(d == dir || true)`; in `excludes`, `covers(&workspace.exclude) &&
-    /// !covers(&workspace.members)` made `covers(&workspace.exclude)`; and in `normalised`, the
-    /// `CurDir` arm made `std::path::Component::CurDir => out.push("."),`.
+    /// A package inherits from the nearest workspace that does not exclude it, as
+    /// `grounding@model@workspace-inheritance` measured. The odd spellings are paths Cargo accepts.
+    /// `members` overrides `exclude`, and a `*` has no effect on this question in either list.
     #[test]
     fn the_workspace_inherited_from_is_the_nearest_that_does_not_exclude_the_package() {
         let root = workspace("members = [\"x/a\"]", "root");
@@ -794,11 +759,7 @@ mod tests {
         }
     }
 
-    /// The claim: a package whose own `Cargo.toml` holds a `[workspace]` table inherits from it,
-    /// even where its `exclude` names the package's own directory, since a workspace's root
-    /// package is always its member. Mutation checked: in `inherited`,
-    /// `(d == dir || !excludes(&workspace, member))` made `(!excludes(&workspace, member))`;
-    /// caught.
+    /// The root package of a workspace always belongs to it, even if `exclude` names its directory.
     #[test]
     fn a_package_s_own_workspace_is_never_passed_over_for_its_exclude() {
         let own = format!("{MEMBER}\n{}", workspace("exclude = [\".\"]", "own"));
@@ -809,10 +770,7 @@ mod tests {
         assert_eq!(include_of(&crates), ["own"]);
     }
 
-    /// The claim: a workspace `Cargo.toml` that a `[walk]` row keeps out is passed over, and the
-    /// package inherits from the next one above it. Mutation checked: in `inherited`, closure
-    /// `workspace_at`, `if !listing.contains(&file) || crate::walk::kept_out(&file, walk) {` made
-    /// `if !listing.contains(&file) {`; caught.
+    /// A workspace manifest that a `[walk]` row keeps out is passed over for the next one above it.
     #[test]
     fn a_workspace_manifest_a_walk_row_keeps_out_is_passed_over() {
         let files = [
@@ -828,14 +786,8 @@ mod tests {
         );
     }
 
-    /// The claim: `package.workspace` names the workspace, the nearer one passed over, and one
-    /// that names a directory outside the project, or one whose `Cargo.toml` holds no
-    /// `[workspace]`, is trouble with the reason of its case, naming the directory as
-    /// `package.workspace` writes it. Mutations checked, each caught: in `inherited`,
-    /// `let (root, workspace) = match &package.workspace {` made
-    /// `let (root, workspace) = match &None::<String> {`; and
-    /// `normalised(&dir.join(path)).ok_or_else(|| CargoUnreadable::WorkspaceOutside {` made
-    /// `... CargoUnreadable::NamedWorkspaceHasNone {`.
+    /// `package.workspace` decides, even where a nearer workspace exists. Each way it can fail has
+    /// its own reason, which names the directory as the package writes it.
     #[test]
     fn package_workspace_names_the_workspace() {
         let member = |path: &str| format!("{MEMBER}workspace = \"{path}\"\n");
@@ -870,11 +822,8 @@ mod tests {
         }
     }
 
-    /// The claim: the file `readme` and `license-file` name is project-relative, read from the
-    /// Component's directory where the package sets it and from the workspace's root where it
-    /// inherits it, as Cargo reads an inherited one, measured with `cargo package`; one outside
-    /// the project names none. Mutation checked: in `inherited`, `relative(dir, &root)` made
-    /// `PathBuf::new()`, so an inherited path is read from the Component's directory; caught.
+    /// An inherited path starts at the workspace's root, and the package's own at its directory.
+    /// `cargo package` was measured to read them so. A path outside the project names no file.
     #[test]
     fn readme_and_license_file_name_a_file_from_where_cargo_reads_them() {
         let crates = nested(&[

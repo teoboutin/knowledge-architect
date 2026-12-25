@@ -1,8 +1,8 @@
-//! The findings of phase 2, the tree read against the manifest: one variant per kind, its bricks
-//! as fields, and the texts each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of phase 2, one variant per kind, with the texts each renders. See
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`ModelFinding`](crate::ModelFinding)'s methods, and an extension builds only its `Custom`.
+//! These variants are internal. A caller reads a finding through the methods of
+//! [`ModelFinding`](crate::ModelFinding), and an extension builds only `Custom`.
 
 use std::path::{Path, PathBuf};
 
@@ -13,9 +13,8 @@ use crate::slashed;
 use crate::source::Trouble;
 use crate::walk::NameRefusal;
 
-/// A finding of phase 2: a file the walk could not read or refused, an anchor or a register home
-/// that is not there or not in its shape, a home a walk row keeps out, a declared path nothing
-/// answers to.
+/// A finding of phase 2, about what the tree lacks, what the walk could not read or what a
+/// declaration names in vain.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum TreeFinding {
     /// The root CLAUDE.md is kept out of the walk, by a walk row, an extension's generated list,
@@ -254,8 +253,8 @@ impl WalkList {
     }
 }
 
-/// How to bring over the plans that version 0.12 kept in `from`. Their documents cite one another in
-/// forms that have retired, which material/ keeps as they were written.
+/// How to bring over the plans that version 0.12 kept in `from`. Their old citations no longer
+/// parse, and material/ is not read, so they can stay as written there.
 fn moving_plans(from: &str) -> String {
     format!(
         "for each undertaking in it that continues, create {WORK_DIR}/<id>/ with a README.md that \
@@ -266,7 +265,7 @@ fn moving_plans(from: &str) -> String {
 }
 
 impl TreeFinding {
-    /// What is wrong, and what to do about it. No context changes them.
+    /// What is wrong, then what to do about it.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         let s = |p: &Path| slashed(p);
         match self {
@@ -328,8 +327,7 @@ impl TreeFinding {
                 root,
             } => (
                 format!("the component `{component}` carries no {document}"),
-                // The root is no member of `[project] components`, so the repair that stops
-                // listing a Component cannot be carried out there.
+                // No row of the manifest lists the root, so there is none to remove.
                 if *root {
                     "create it; every component carries the same documents, the project's root \
                      included"
@@ -601,9 +599,8 @@ impl TreeFinding {
                     "this file is outside the walk and could not be read, so no check judged what \
                      it says: {reason}"
                 ),
-                // Two causes, two repairs, per `design@check@finding-names-the-repair`: the
-                // working tree refuses the file, as a permission does, or, in a snapshot, git's
-                // object store lacks its blob, which only git can restore. The reason says which.
+                // A permission is the user's to change, and only Git can restore a missing object.
+                // The reason says which of the two it is.
                 format!(
                     "where the working tree refuses the file, make it readable to the user running \
                      the check, or name it in [walk] skip-files to keep it unchecked; where git's \

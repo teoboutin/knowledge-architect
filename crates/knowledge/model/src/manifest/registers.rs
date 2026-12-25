@@ -1,9 +1,6 @@
-//! The register list: what a register is, the compiled-in registers, and the declarations of
-//! `[registers.<name>]` folded into them and resolved, each refusal a finding on the manifest.
-//!
-//! A module of the manifest's own, since the register list changes apart from the rest of the
-//! manifest, its walk, its anchors and its pin, and the file that held both was past one read in
-//! its code alone. [`super`] re-exports its public items, so their paths are unchanged.
+//! The register list: what a register is, the compiled-in registers, and how the declarations of
+//! `[registers.<name>]` are added to them. A wrong declaration becomes a finding on the manifest,
+//! per `design@model@a-wrong-declaration-is-a-finding`.
 
 use super::*;
 use crate::design::DeclarationKind;
@@ -32,10 +29,10 @@ pub enum Shape {
 pub enum Scope {
     /// Every component carries it.
     Component,
-    /// The project's root alone carries it, by a rule compiled into the tool that no declaration
-    /// changes, so a reference to it names no anchor. Only the built-in `goal` and `work` have it.
+    /// The project's root alone carries it, so a reference to it names no anchor. No declaration
+    /// can give this scope. Only the built-in `goal` and `work` have it.
     Root,
-    /// Only the locations that name it carry it.
+    /// The components it names carry it, and the locations that name it.
     OptIn,
 }
 
@@ -56,7 +53,8 @@ pub struct Register {
     pub sections: Vec<String>,
     /// File shape: each frontmatter key an entry carries, with its closed value set.
     pub metadata: Vec<(String, Vec<String>)>,
-    /// Issue kinds available to listing filters, including both formats during migration.
+    /// The kinds an issue may have, the tool's own or those the project declares. Empty for every
+    /// other register.
     pub kinds: Vec<String>,
     /// An `opt-in` register: the Components, by name, that carry it under their `docs/`, per
     /// `design@model@a-component-carries-what-a-project-attaches`.
@@ -94,13 +92,15 @@ impl Registers {
         self.entries.iter().find(|r| r.name == name)
     }
 
-    /// The subject register whose areas use this citation kind.
+    /// The subject register whose areas a citation of `kind` names, such as `design` for
+    /// `design-area`.
     pub fn area_register(&self, kind: &str) -> Option<&Register> {
         self.by_name(kind.strip_suffix("-area")?)
             .filter(|r| r.shape == Shape::Subject)
     }
 
-    /// Every register a location may name, as a finding lists them: none the root alone carries.
+    /// The registers a location may name, for the list a finding prints. Those the root alone
+    /// carries are left out, and so are the headings of working documents.
     pub(crate) fn listed(&self) -> Vec<String> {
         self.entries
             .iter()
@@ -134,13 +134,15 @@ impl Registers {
         self.by_name(name).is_some_and(|r| r.scope == Scope::Root)
     }
 
-    /// Whether `name` is the name of a register the project's root alone carries. The scope is
-    /// the tool's alone to give, to a built-in register, so the name answers with no manifest.
+    /// Whether `name` is a register the project's root alone carries, answered without a manifest,
+    /// since no declaration can give that scope.
     pub fn is_root_register_name(name: &str) -> bool {
+        // A new root-scoped register in `built_in` has to be added here by hand.
         matches!(name, GOAL_REGISTER | WORK_REGISTER)
     }
 
-    /// These names remain reserved so an old citation cannot silently change meaning.
+    /// Whether `name` was a register of an earlier version. It stays reserved, so that an old
+    /// citation cannot silently change meaning.
     pub fn is_retired(name: &str) -> bool {
         Self::RETIRED.iter().any(|(retired, _)| *retired == name)
     }
@@ -202,7 +204,8 @@ impl Registers {
     }
 }
 
-/// A register as the manifest declares it.
+/// A register as the manifest declares it. A new key also needs a row among those `build_registers`
+/// refuses for a built-in register, and a decision for each shape. The compiler asks for neither.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct RegisterDecl {
@@ -238,15 +241,12 @@ pub(crate) struct MetadataDecl {
     pub values: Vec<String>,
 }
 
-/// A declared register is one a reference can name, at a home inside its anchor.
+/// Leave out and report each declared register that no reference could name, whose home would lie
+/// outside its anchor, or that would share its home with another in every component.
 ///
-/// A register's name is what a reference spells in kind position, so a name outside the id
-/// grammar is a register nothing can point at, and `path` and `planned` are names the resolver
-/// answers before it ever reaches the register list. Its home is `<home base>/<dir>`, and a `dir`
-/// other than [`CARRIER_DIR`] takes the grammar a register's name takes, which holds no `/` and no
-/// `..` that would put the home somewhere the anchor does not reach; [`CARRIER_DIR`] on a component
-/// register puts the home at every component's `docs/`. Each is a complaint, and the register is not declared. The built-in ones are named and placed by
-/// this tool and are never refused here.
+/// The resolver answers the reserved names before it looks at the register list, so a register of
+/// such a name would never be reached. A `dir` takes the grammar of a name, which allows no `/` and
+/// no `..` and so keeps the home inside the anchor. [`CARRIER_DIR`] is the one exception.
 pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<ModelFinding>) {
     registers.entries.retain(|register| {
         if register.built_in {
@@ -268,8 +268,8 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
         } else if !crate::entity::is_entity_id(&register.name) {
             Some(ManifestFinding::UnspellableRegisterName { name })
         } else if register.dir == CARRIER_DIR && register.scope == Scope::Component {
-            // Every component would keep the home at its own `docs/`, the directory that holds
-            // its other homes, so one directory would answer for several registers.
+            // The home would be each component's `docs/`, which holds its other homes too, so one
+            // directory would answer for several registers.
             Some(ManifestFinding::ComponentRegisterAtCarrier { name })
         } else if register.dir != CARRIER_DIR && !crate::entity::is_entity_id(&register.dir) {
             Some(ManifestFinding::UnspellableRegisterDir {
@@ -287,12 +287,14 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
             None => true,
         }
     });
-    // Two component registers at one directory: the first one asked would answer for every
-    // entry in the shared home, and every reference of the other kind would dangle for ever
-    // with nothing said. The later-declared one is refused; the built-in ones come first. A
-    // root-scoped register keeps its home at the root's `docs/` beside them, so it counts too.
+    // If two component registers shared a directory, the first one asked would answer for every
+    // entry, and every reference to the other would dangle with nothing said. The later one by name
+    // is refused, and the built-in ones come first. A root-scoped register keeps its home at the
+    // root's `docs/` beside them, so it counts too.
     let mut taken: Vec<(String, String)> = Vec::new();
     registers.entries.retain(|register| {
+        // An opt-in register takes a directory only where something carries it. `resolve_components`
+        // and `resolve_anchors` judge that.
         if register.scope == Scope::OptIn {
             return true;
         }
@@ -310,10 +312,9 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
         taken.push((register.name.clone(), register.dir.clone()));
         true
     });
-    // Custom declarations follow built-ins in BTreeMap order, so a name
-    // always precedes its own extension regardless of source order.
-    // A real register can end in -area until another declaration
-    // needs that same name for its area citations.
+    // This relies on the declared registers being in name order, which puts `x` before `x-area`
+    // whatever the manifest's order. A register may end in `-area` until another one needs that
+    // name for the citations of its areas.
     let mut areas = std::collections::BTreeSet::new();
     registers.entries.retain(|register| {
         if areas.contains(&register.name) {
@@ -352,9 +353,9 @@ pub(super) fn build_registers(
         }
         let built_in = out.iter().position(|r| r.name == *name);
         if let Some(at) = built_in {
-            // A built-in register's storage is what the word component means, so a
-            // declaration may extend only what is extensible about it. `issue` extends its
-            // kind list; the heading registers extend nothing.
+            // How a built-in register is stored cannot be declared. Only `issue` accepts a key, its
+            // own list of kinds. Name every other key here, since one left out would be discarded
+            // without a word.
             let mut wrong: Vec<&str> = Vec::new();
             if decl.scope.is_some() {
                 wrong.push("scope");
@@ -451,8 +452,8 @@ pub(super) fn build_registers(
                 shape,
             });
         }
-        // A component-scoped register is carried by every Component already, so naming some of
-        // them would change nothing; which names are Components is `resolve_components`' question.
+        // Every component carries a component-scoped register already. `resolve_components` judges
+        // which names are components.
         let components = match (scope, &decl.components) {
             (Scope::Component, Some(_)) => {
                 complaints.push(ManifestFinding::ComponentsOnComponentScope {

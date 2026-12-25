@@ -1,9 +1,9 @@
-//! The tests of the manifest's anchors: the components, the locations, the paths they declare
-//! and the names they take.
+//! The tests of the components and locations a manifest declares: their paths and their names.
 
 use super::*;
 
-/// The anchor a row of `[project] components` declares, written as `row` and spelling `path`.
+/// The anchor of the `[project] components` row written as `row`, whose path is `path` once
+/// normalised.
 fn component_row(row: &str, path: &str) -> Anchor {
     let path = PathBuf::from(path);
     Anchor {
@@ -31,8 +31,8 @@ fn the_component_at_the_root_exists_whether_or_not_anything_is_declared() {
 
 #[test]
 fn a_dot_segment_is_dropped_from_every_declared_path() {
-    // A dot-spelled `docs` and a plain one are one declaration: git lists neither a `.`
-    // segment nor a trailing separator, and a row spelled with one matched nothing.
+    // Git lists neither a `.` segment nor a trailing separator, so a row that kept one would match
+    // nothing.
     let m = declaring_full(
         "\"./crates/./an-engine/\"",
         "[locations.papers]\npath = \"./docs/papers\"\nregisters = [\"issue\"]\n\n\
@@ -42,8 +42,7 @@ fn a_dot_segment_is_dropped_from_every_declared_path() {
         "[\"./vendor/\"]",
         "[\"./notes/x.md\"]",
     );
-    // `.` is the root, spelled the way the root component spells it, and the root is a
-    // component already: the one complaint, and the location is no anchor.
+    // `.` is the root, which is a component already, so the location is refused.
     assert_eq!(
         kinds(&m),
         [ManifestFinding::AnchorAtRoot {
@@ -62,9 +61,8 @@ fn a_dot_segment_is_dropped_from_every_declared_path() {
 
 #[test]
 fn the_refused_anchor_is_the_deeper_one_whatever_the_declaration_order() {
-    // `a` is declared first and sits inside `b`'s issue directory. Judged in declaration
-    // order `a` would be accepted and `b` refused for holding `a`'s home; judged
-    // shallowest first, `b` stands and `a` is the one refused.
+    // `a` is declared first and sits inside `b`'s issue directory. In declaration order `a` would
+    // be accepted and `b` refused for holding it. Judging the shallowest first keeps `b`.
     let m = declaring_full(
         "",
         "[locations.a]\npath = \"notes/open-issues/x\"\nregisters = [\"issue\"]\n\n\
@@ -87,10 +85,9 @@ fn the_refused_anchor_is_the_deeper_one_whatever_the_declaration_order() {
     assert!(!m.locations().contains_key("a"));
 }
 
-/// The claim: every kind name is refused as the name of a Component, a location or the
-/// project, and a harness kind's name as a register's, per
-/// `design@model@anchor-names-unique`. Mutation checked: deleting the anchor
-/// refusal accepts the component `parts/design`.
+/// A citation begins with a kind, so an anchor named like one could be read either way, per
+/// `design@model@anchor-names-unique`. `note` is a kind because this project declares a register of
+/// that name.
 #[test]
 fn a_kind_name_is_refused_for_every_anchor_and_a_harness_kind_for_a_register() {
     let m = declaring_full(
@@ -127,8 +124,8 @@ fn a_kind_name_is_refused_for_every_anchor_and_a_harness_kind_for_a_register() {
     assert!(m.registers().by_name("note").is_some());
 }
 
-/// The same refusals under `harness = []`: the kind names are the tool's words, whatever the
-/// harness. Mutation checked: refusing the harness kinds only under `claude` accepts them.
+/// The same without a harness, since the kind names are the tool's words whatever the project
+/// serves.
 #[test]
 fn a_kind_name_is_refused_under_no_harness_too() {
     let m = declaring_full(
@@ -156,8 +153,7 @@ fn a_kind_name_is_refused_under_no_harness_too() {
 
 #[test]
 fn a_location_named_register_is_refused_as_a_kind_name() {
-    // The claim, per `design@model@anchor-names-unique`: `register` is a kind's
-    // name, so an anchor of that name would be shadowed in a reference's head.
+    // `register` is a kind too, although no register has that name.
     let m = declaring_full(
         "",
         "[locations.register]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
@@ -213,13 +209,7 @@ fn two_anchors_sharing_a_name_keep_the_first_declared() {
     assert_eq!(paths, vec![Path::new(""), Path::new("a/widget")]);
 }
 
-/// The claim: an empty segment of a declared path is dropped with no complaint, as a `.` segment
-/// is, so `a//b` and `a/b` are one declaration, per
-/// `design@model@declared-path-spelled-as-git-lists-it`.
-/// Mutations checked, each caught: in `normalise_one`, `    *path = out;` made
-/// `    if !path.to_string_lossy().contains("//") { *path = out; }`, which keeps the segment; and
-/// made `    if path.to_string_lossy().contains("//") { return false; } *path = out;`, which
-/// refuses the row with no complaint.
+/// `a//b` and `a/b` are one declaration, per `design@model@declared-path-spelled-as-git-lists-it`.
 #[test]
 fn an_empty_segment_of_a_declared_path_is_dropped_with_no_complaint() {
     let mut complaints = Vec::new();
@@ -229,17 +219,16 @@ fn an_empty_segment_of_a_declared_path_is_dropped_with_no_complaint() {
         &mut path,
         &mut complaints
     ));
-    // Compared as text: `Path` equality compares components, which hold no empty segment, so
-    // `Path::new("a//b") == Path::new("a/b")` holds whether or not the segment was dropped. The
-    // text is spelled with `/`, since the path is built again with the system's separator.
+    // Compare the text. `Path` equality ignores an empty segment, so it would hold even if none was
+    // dropped. The path is built again with the system's separator, so spell it with `/`.
     assert_eq!(crate::finding::slashed(&path), "a/b");
     assert!(complaints.is_empty(), "{complaints:?}");
 }
 
 #[test]
 fn a_parent_segment_or_an_absolute_path_is_a_complaint_and_the_row_is_dropped() {
-    // What such a row names depends on where the manifest sits, not on the tree, and
-    // the nesting check would read `..` as one more segment of the path.
+    // What such a row names depends on where the project lies on the disk. The nesting check would
+    // also read `..` as one more segment.
     let m = declaring_full(
         "\"crates/../crates/an-engine\", \"tools/a-tool\"",
         "[locations.up]\npath = \"docs/../docs\"\nregisters = [\"issue\"]\n\n",
@@ -248,8 +237,7 @@ fn a_parent_segment_or_an_absolute_path_is_a_complaint_and_the_row_is_dropped() 
         "[\"/vendor\"]",
         "[\"../y.md\"]",
     );
-    // The `[ext] files` row belongs to an extension's table, which is the extension's to
-    // normalise; the manifest keeps the table as written.
+    // The `[ext] files` row gives no complaint here, since an extension normalises its own table.
     let refused = |list: &str, path: &str, why| ManifestFinding::PathRefused {
         list: list.to_string(),
         path: PathBuf::from(path),
@@ -299,15 +287,14 @@ fn a_declared_component_is_named_by_the_basename_of_its_path() {
 
 #[test]
 fn a_document_belongs_to_the_deepest_component_that_holds_it() {
-    // Nested on purpose: first-match would give the outer component the inner one's
-    // documents, and every slug defined inside the inner one would then answer to the
-    // wrong name.
+    // Nested on purpose. Taking the first match would give the outer component the inner one's
+    // documents, and every slug in them would answer to the wrong name.
     let m = declaring("\"crates\", \"crates/an-engine\"");
     let components = m.components();
     let owner = |p: &str| components.owning(Path::new(p)).name.clone();
     assert_eq!(owner("crates/an-engine/docs/design.md"), "an-engine");
     assert_eq!(owner("crates/other/docs/design.md"), "crates");
-    // Under no declared component: the root's, which is the fallback rather than a case.
+    // Under no declared component, so the root's.
     assert_eq!(owner("docs/design.md"), "a-project");
     assert_eq!(owner("README.md"), "a-project");
 }
@@ -336,14 +323,9 @@ fn a_location_declares_its_path_and_the_registers_it_carries() {
     assert_eq!(l.registers, vec!["issue"]);
 }
 
-/// The claim: an anchor name no reference can spell is repaired where the name comes from:
-/// the project's name, a component's directory, a location's table; and a component row that
-/// spells the root, `.` or an empty string, is deleted, since its name is empty and no rename
-/// of it is possible, the row shown as the manifest writes it, `""` for the empty string.
-/// Mutations checked, each caught: in the arm of `UnspellableAnchorName` of
-/// `ManifestFinding::texts`, `anchor.is_component() && anchor.name.is_empty()` made `false`, so
-/// the row `.` is told to rename its directory; the row shown by its normalised path, so it shows
-/// as an empty span.
+/// The repair depends on where the name comes from. A row that spells the root gives an empty name,
+/// which no rename of a directory could repair, so the author is told to delete the row. The empty
+/// row is shown as `""`, since an empty code span would show nothing.
 #[test]
 fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
     let parse = |name: &str, components: &str, extra: &str| {
@@ -404,12 +386,8 @@ fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
     );
 }
 
-/// The claim: a complaint that names a location's table prints its key as TOML writes it, quoted
-/// where the key is no bare key, so `"a b"` is not printed `[locations.a b]`, which TOML does not
-/// read, nor `"a.b"` printed `[locations.a.b]`, a nested table; a bare key stays bare. Mutations
-/// checked, each caught: in `toml_key`, `let bare = !key.is_empty()` made
-/// `let bare = true || !key.is_empty()`; and `.all(|c| c.is_ascii_alphanumeric() || c == '-'`
-/// made `.all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-'`.
+/// Printed as parsed, `a b` would give a header TOML does not read, and `a.b` would name a nested
+/// table.
 #[test]
 fn a_location_key_is_printed_as_toml_writes_it() {
     let m = declaring_full(
@@ -438,15 +416,8 @@ fn a_location_key_is_printed_as_toml_writes_it() {
     );
 }
 
-/// The claim: an empty anchor name is stated in words at each declaration site, with why that
-/// site gives none, and only a components row is told that it spells the project's root: the
-/// project's name `""` is empty, and a location's key `""`, shown as `[locations.""]`, is an empty
-/// key: a claim of the text the kind renders from its anchor. Mutations checked, each caught: in
-/// the arm of `UnspellableAnchorName` of `ManifestFinding::texts`, the empty name's
-/// `let why = if anchor.is_root() {` made `let why = if false {`, and its
-/// `} else if anchor.is_component() {` made `} else if true {`; and in `Anchor::declared_at`,
-/// `Declaration::Location => keyed_table("locations", &self.name),` made
-/// `Declaration::Location => format!("[locations.{}]", self.name),`.
+/// Only a components row can spell the project's root. An empty project name and an empty key are
+/// described as what they are.
 #[test]
 fn an_empty_anchor_name_is_stated_in_words_where_it_is_declared() {
     let spelled = |name: &str, extra: &str| -> Vec<String> {
@@ -481,15 +452,9 @@ fn an_empty_anchor_name_is_stated_in_words_where_it_is_declared() {
     );
 }
 
-/// The claim: every refused `[project] components` row is shown as the manifest writes it, a
-/// row normalising changed included, `./issue` and `goal/`, and a row refused before the row
-/// that spells the root leaves that row shown as written, since each row carries its own text.
-/// Mutation checked: in `Anchor::declared_at`,
-/// `format!("[project] components row `{shown}`")` made
-/// `format!("[project] components row `{}`", slashed(&self.path))`; caught. The row
-/// refused first, `../x`, is a regression guard of the shape: a list of written rows kept beside
-/// the directories, filled for the refused rows too, showed `../x` for `.`, a state
-/// `ComponentRow` leaves no list to reach.
+/// The author has to find the row, so it is shown as written although normalising changed `./issue`
+/// and `goal/`. A row refused earlier, such as `../x`, must not change which text `.` is shown
+/// with.
 #[test]
 fn every_refused_components_row_is_shown_as_written() {
     let whats = |components: &str| -> Vec<String> {
@@ -525,10 +490,8 @@ fn every_refused_components_row_is_shown_as_written() {
     );
 }
 
-/// The claim: an anchor refused for a reserved word, a kind's name or a name another anchor
-/// already wears is renamed where its name is declared, the project's name, a Component's
-/// directory and its row, or a location's table, and a shared name names the rename of each
-/// of the two anchors.
+/// Each repair names the place that declares the name. Where two anchors share one, it names both
+/// places.
 #[test]
 fn a_refused_anchor_name_is_renamed_where_it_is_declared() {
     let actions = |name: &str, components: &str, extra: &str| -> Vec<(String, String)> {

@@ -1,14 +1,12 @@
-//! The tests of the manifest's parse and resolve, the register list's included, each over a
-//! manifest stated as text.
+//! The tests of the manifest's parse and resolution, most of them over a manifest given as text.
 
 use super::finding::list_homes;
 use super::*;
 
-/// The manifest of the checkout these tests were compiled from.
+/// The root of the checkout these tests were compiled from.
 ///
-/// `CARGO_MANIFEST_DIR` is legitimate here and nowhere else: it is baked in at compile
-/// time, which is wrong for a binary and exactly right for a test that only ever runs
-/// against the tree it was built from.
+/// `CARGO_MANIFEST_DIR` is baked in at compile time. That suits a test, which runs against the tree
+/// it was built from. A binary would find the wrong project with it.
 pub(crate) fn this_project() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
@@ -17,10 +15,8 @@ pub(crate) fn this_project() -> PathBuf {
         .to_path_buf()
 }
 
-/// A declaration with the components named, parsed from text.
-///
-/// Written out rather than taken from a checkout: what is under test is what the file
-/// says, and the paths below need not exist for that.
+/// A declaration naming these components. The paths need not exist, since only the text is under
+/// test.
 fn declaring(components: &str) -> Manifest {
     declaring_full(components, "", "[]", "[]", "[]", "[]")
 }
@@ -34,8 +30,7 @@ fn location(name: &str, path: &str) -> Anchor {
     }
 }
 
-/// The two texts of a finding, as a run over the working tree prints them, for a test whose claim
-/// is the wording a kind's texts build from its bricks: a repair, or how a declaration is shown.
+/// The two texts of a finding, as a run over the working tree prints them.
 fn texts(f: &ModelFinding) -> (String, String) {
     f.texts(&crate::finding::RenderContext::default())
 }
@@ -45,7 +40,7 @@ fn kinds(m: &Manifest) -> Vec<ManifestFinding> {
     m.complaints().iter().map(kind).collect()
 }
 
-/// The kind of a finding of the family `manifest`, which every complaint the resolution holds is.
+/// The kind of a complaint of the resolution, which is always on the manifest as a whole.
 pub(crate) fn kind(f: &ModelFinding) -> ManifestFinding {
     match f {
         ModelFinding::Manifest(found) => {
@@ -73,8 +68,7 @@ fn the_homes_a_complaint_lists_read_as_prose_at_every_count() {
     );
 }
 
-/// The same, with every path list the manifest can declare spelled out, and `extra`
-/// holding whole tables.
+/// Like [`declaring`], with every path list the manifest can declare. `extra` holds whole tables.
 fn declaring_full(
     components: &str,
     extra: &str,
@@ -93,7 +87,8 @@ fn declaring_full(
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
-/// A declaration with one table added after the project and before the walk.
+/// A declaration with `extra` added as tables. It does not select the handbook, so the layout of
+/// version 0.12.0 applies.
 fn with_agents(extra: &str) -> Manifest {
     let text = format!(
         "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
@@ -102,10 +97,7 @@ fn with_agents(extra: &str) -> Manifest {
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
-/// The claim: an assembled changelog in the installer's namespace is a complaint where the
-/// project serves the harness, and none where it serves none, since nothing is installed.
-/// Mutation checked: in `Manifest::parse`, `assembled.filter(|p| manifest.owned(p))` made
-/// `assembled.filter(|_| false)`; caught.
+/// Without a harness nothing is installed, so the same path is allowed.
 #[test]
 fn an_assembled_changelog_in_the_installer_s_namespace_is_refused() {
     let table =
@@ -125,9 +117,6 @@ fn an_assembled_changelog_in_the_installer_s_namespace_is_refused() {
     );
 }
 
-/// The claim: `commits` refuses branch SHAs only where `[commits] refuse-branch-shas` is
-/// true, and an unknown key of the table is refused with the manifest. Mutation: defaulting
-/// the flag to true fails the absent case.
 #[test]
 fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
     assert!(!with_agents("").refuses_branch_shas());
@@ -143,11 +132,8 @@ fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
     assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
 }
 
-/// The claim: `[history]` is a built-in table, which
-/// holds no key and refuses every key; a manifest holding it passes phase 1
-/// with no extension claiming it; and an extension that registers a table of that name is told it
-/// is missing. Mutation checked, in `Declared`: `#[serde(skip)]` put before
-/// `history: Option<HistoryDecl>,`, which reads the table into `tables`; caught.
+/// An extension that claims a table of this name must be told that it is missing. The table is
+/// built in, so the extension would never receive it.
 #[test]
 fn the_history_table_is_built_in_and_holds_no_key() {
     use crate::contribution::{contribute, Contribution};
@@ -174,7 +160,8 @@ fn the_history_table_is_built_in_and_holds_no_key() {
     assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
 }
 
-// A project that has just moved its pin from 0.12 has to be able to print the changelog.
+// A project that has just moved its pin from 0.12 has to be able to print the changelog, so these
+// keys must not stop the manifest from being read.
 #[test]
 fn the_keys_that_0_12_read_are_complaints_and_the_manifest_is_read() {
     let declared = with_agents(
@@ -194,7 +181,7 @@ fn the_keys_that_0_12_read_are_complaints_and_the_manifest_is_read() {
     assert_eq!(declared.base(), None);
 }
 
-/// A manifest whose `[project]` table holds `extra` beside its required keys.
+/// A manifest whose `[project]` table holds `extra` beside its required keys, followed by `tables`.
 fn with_project(extra: &str, tables: &str) -> Manifest {
     let text = format!(
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n{extra}\n\
@@ -203,15 +190,9 @@ fn with_project(extra: &str, tables: &str) -> Manifest {
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
-/// The claim: `[project] base` is what `Manifest::base` answers, absent where the key is;
-/// `[commits] refuse-branch-shas = true` with no base is the complaint `BranchShasWithoutBase`,
-/// which a base, or the option off, removes, and which turns the option off in the configuration;
-/// and a base that is empty, opens with `-` or holds whitespace is the complaint `UnusableBase`,
-/// which removes it, per `design@check@branch-shas-are-refused` and
-/// `design@model@a-wrong-declaration-is-a-finding`. Mutations checked, in `resolve_base`:
-/// `if refuses && declared.project.base.is_none()` made `if refuses`; caught. The push of
-/// `BranchShasWithoutBase` removed; caught. `commits.refuse_branch_shas = false;` removed; caught.
-/// `|| base.starts_with('-')` removed; caught. `declared.project.base = None;` removed; caught.
+/// A refused base or option has to read as absent, so that no command acts on it, per
+/// `design@model@a-wrong-declaration-is-a-finding`. For why the option needs a base see
+/// `design@check@branch-shas-are-refused`.
 #[test]
 fn the_base_is_a_project_key_and_the_branch_sha_option_needs_it() {
     assert_eq!(with_project("", "").base(), None);
@@ -247,9 +228,8 @@ fn the_base_is_a_project_key_and_the_branch_sha_option_needs_it() {
     }
 }
 
-/// The claim: without an `[agents]` table the project serves `claude`, whose installed files are
-/// then ours; `harness = []` drops both. Mutation: ignoring the harness in `installed_suite` fails
-/// the empty case.
+/// The files installed for Claude belong to the installer only while the project serves `claude`,
+/// which it does by default.
 #[test]
 fn an_installation_is_read_only_under_the_claude_harness() {
     let default = with_agents("");
@@ -260,9 +240,7 @@ fn an_installation_is_read_only_under_the_claude_harness() {
     assert!(!none.owned(Path::new(".claude/agents/knowledge-architect-a.md")));
 }
 
-/// A worker is enabled by membership. Only Claude is implicit, and only
-/// its selection carries the installed namespace.
-/// Mutation probe makes an absent table enable Codex.
+/// Only Claude is served by default, and only Claude brings installed files.
 #[test]
 fn worker_selection_is_independent_of_claude_files() {
     assert!(!with_agents("").harnesses().contains(&"codex"));
@@ -288,8 +266,7 @@ fn worker_selection_is_independent_of_claude_files() {
     }
 }
 
-/// The claim: a harness the tool does not know is a phase-1 complaint naming it, and leaves
-/// the list. Mutation: keeping an unknown value loses the complaint.
+/// The unknown harness leaves the list, and the other one is still served.
 #[test]
 fn an_unknown_harness_is_refused_and_named() {
     let m = with_agents("[agents]\nharness = [\"claude\", \"gemini\"]\n");
@@ -302,8 +279,7 @@ fn an_unknown_harness_is_refused_and_named() {
     assert!(m.serves_claude());
 }
 
-/// The claim: the namespace is the prefixed skill directories, agent files and workflow files, and the
-/// installer's own directory; a project's own skill and anything else are outside it.
+/// The prefix has to open the name. A project's own `project-knowledge-architect-x` stays its own.
 #[test]
 fn the_owned_namespace_is_named_by_its_prefix() {
     for owned in [
@@ -330,9 +306,9 @@ fn the_owned_namespace_is_named_by_its_prefix() {
     ] {
         assert!(!owned_path(Path::new(other)), "{other}");
     }
-    // A name that is not UTF-8, which Windows refuses, per
-    // `design@knowledge-architect@platform-skips`; what the git library does of one that a listing
-    // gives there is `issue@git@paths-are-decoded-outside-the-listings`.
+    // Windows refuses such a name, per `design@knowledge-architect@platform-skips`. For what the
+    // Git library does with one in a listing see
+    // `issue@git@paths-are-decoded-outside-the-listings`.
     #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStrExt;
@@ -345,8 +321,8 @@ fn the_owned_namespace_is_named_by_its_prefix() {
     }
 }
 
-/// The claim: a command that cannot be printed on one line in a code span is refused in
-/// phase 1, and the default takes its place.
+/// Messages print the command on one line in a code span. The default replaces one that would break
+/// it.
 #[test]
 fn an_unprintable_command_is_refused() {
     for bad in ["\"\"", "\"a\\nb\"", "\"a`b\""] {
@@ -366,7 +342,6 @@ fn an_unprintable_command_is_refused() {
     }
 }
 
-/// The claim: the command is the declared one, and `klarch` when none is declared.
 #[test]
 fn the_command_is_declared_or_the_binary_name() {
     assert_eq!(with_agents("").command(), "klarch");
@@ -385,9 +360,8 @@ fn with_pin(line: &str) -> Result<Manifest, String> {
     Manifest::parse(Path::new("/nowhere"), &text)
 }
 
-/// The claim: `[project] checker-version` reads a version and the two sentinels, and refuses
-/// an absent key and a string of none of the three forms as a complaint on the key, which
-/// `pin_complaint` finds, per `design@check@installed-binary-version-check`.
+/// See `design@check@installed-binary-version-check`. A part too large for a `u64` is refused too,
+/// so that two pins can always be compared as numbers.
 #[test]
 fn the_checker_version_reads_three_forms_and_refuses_the_rest() {
     let read = |line: &str| with_pin(line).expect("a declaration");
@@ -440,8 +414,6 @@ fn the_checker_version_reads_three_forms_and_refuses_the_rest() {
     }
 }
 
-/// The claim: a value of the key that is not a string fails the parse, as any mistyped key
-/// does.
 #[test]
 fn a_checker_version_that_is_not_a_string_fails_the_parse() {
     for bad in [
@@ -459,7 +431,7 @@ fn this_repository_declares_a_readable_manifest() {
     assert!(m.registers().by_name("design").is_some());
 }
 
-/// A register declaration, folded into the built-in registers.
+/// A manifest holding the tables of `body`, usually registers or locations.
 fn with_registers(body: &str) -> Manifest {
     let text = format!(
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
@@ -483,18 +455,10 @@ fn a_directory_outside_any_project_is_an_error_and_says_what_is_missing() {
     assert!(e.contains(MANIFEST_NAME), "{e}");
 }
 
-/// The claim: the typed walk tells no manifest from a manifest that cannot be read. With no
-/// manifest at or above the start, a directory named like the manifest included, it answers
-/// `NotFound`, whose text is the text `find` gives; a manifest that does not parse, a directory
-/// whose entries cannot be read, and a link at the manifest's path whose target lies behind such a
-/// directory answer `Unreadable`, whose text names the path asked and the reason, and `find` gives
-/// the same text. Mutations checked, in `find_typed`: the arm
-/// `Err(e) if holds_no_manifest(&path, &e) => {}` made `Err(_) => {}`, which walks past
-/// the unreadable directory; `Ok(meta) if meta.is_file()` made `Ok(_)`, which loads the directory;
-/// `return Err(FindError::Unreadable(format!("{}: {e}", path.display())));` made
-/// `return Err(FindError::Unreadable(format!("{e}")));`, which drops the path; and in
-/// `holds_no_manifest`, its arm `std::io::ErrorKind::PermissionDenied => false,` removed, which
-/// walks past the link; each caught.
+/// A manifest that cannot be read must stop the walk and name its path. If the walk went past it,
+/// as it does past a directory without one, it could load the manifest of another project further
+/// up. That holds for a manifest that does not parse, one behind a shut directory and a link into
+/// such a directory.
 #[test]
 fn the_typed_walk_tells_no_manifest_from_one_that_cannot_be_read() {
     let scratch =
@@ -540,7 +504,7 @@ fn the_typed_walk_tells_no_manifest_from_one_that_cannot_be_read() {
             .expect("the directory shut");
         let found = Manifest::find_typed(&below);
         let through_link = Manifest::find_typed(&linked);
-        // A user that every permission admits, as root, reads through the shut directory.
+        // Root reads through the shut directory, so nothing is denied and nothing can be asserted.
         let denied = std::fs::metadata(shut.join(MANIFEST_NAME))
             .is_err_and(|e| e.kind() == std::io::ErrorKind::PermissionDenied);
         std::fs::set_permissions(&shut, std::fs::Permissions::from_mode(0o755))
@@ -559,16 +523,7 @@ fn the_typed_walk_tells_no_manifest_from_one_that_cannot_be_read() {
     }
 }
 
-/// The claim: the walk goes past every path that holds no manifest to the manifest above it: a
-/// directory named like the manifest, a start that is a file or lies under one, and, where the
-/// system has symbolic links, a link at the manifest's path that is dangling or loops on itself;
-/// and a relative start walks up from its absolute form, past its own first component. Mutations
-/// checked, in `find_typed`: `Ok(_) => {}` made
-/// `Ok(_) => return Err(FindError::NotFound { start: start.clone() }),`, which stops at the
-/// directory named like the manifest; the arm of `std::io::ErrorKind::NotADirectory` removed from
-/// `holds_no_manifest`, which stops at the file; its last arm made `_ => { let _ = path; false }`,
-/// which stops at the loop; and `std::path::absolute(start)` made `Ok::<_, std::io::Error>(start.to_path_buf())`,
-/// which stops at the relative start's first component; each caught.
+/// A relative start has to be made absolute first, or the walk would end at its first component.
 #[test]
 fn the_walk_goes_past_what_holds_no_manifest_to_the_one_above() {
     let scratch =
@@ -585,7 +540,7 @@ fn the_walk_goes_past_what_holds_no_manifest_to_the_one_above() {
     std::fs::write(proj.join("README.md"), "# proj\n").expect("a file");
     std::fs::create_dir_all(proj.join("named").join(MANIFEST_NAME))
         .expect("a directory named like it");
-    // Extended below where the system has symbolic links alone.
+    // Only Unix adds the links below.
     #[cfg_attr(not(unix), allow(unused_mut))]
     let mut starts = vec![
         proj.join("named"),
@@ -607,7 +562,7 @@ fn the_walk_goes_past_what_holds_no_manifest_to_the_one_above() {
         }
     }
 
-    // Unit tests run in the crate's directory, two levels below this project's root.
+    // Unit tests run in the crate's directory, which lies below this project's root.
     let canonical = |p: &Path| p.canonicalize().expect("a directory that exists");
     for relative in [".", "src"] {
         let found = Manifest::find_typed(Path::new(relative)).expect("this project");
@@ -621,8 +576,7 @@ fn the_walk_goes_past_what_holds_no_manifest_to_the_one_above() {
 
 #[test]
 fn an_unknown_key_is_rejected_rather_than_ignored() {
-    // A misspelled key that parsed and did nothing would be an exclusion silently not
-    // applied, which is the failure mode this whole file exists to make impossible.
+    // A misspelled key that was ignored would leave an exclusion silently unapplied.
     let scratch = tempfile::TempDir::with_prefix("klarch-manifest-unknown-key-")
         .expect("a scratch directory");
     let dir = scratch.path();
@@ -631,8 +585,5 @@ fn an_unknown_key_is_rejected_rather_than_ignored() {
     assert!(e.contains("suffix"), "{e}");
 }
 
-// The tests of the anchors and of the register list are child modules, each judged against its
-// own part of the manifest's code and each read whole in one pass, per
-// `design@methodology@module-split-guidelines`; a child keeps every item's reach.
 mod anchors;
 mod registers;

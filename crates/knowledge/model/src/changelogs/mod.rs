@@ -1,19 +1,10 @@
-//! A project's per-crate changelogs: the manifest's `[changelog]` table, the crates that hold one,
-//! read from each Component's `Cargo.toml`, the parse of a crate's changelog, and the rendering of
-//! its preamble and of the assembled file.
+//! The changelogs a project keeps for its crates: the manifest's `[changelog]` table, the crates
+//! that hold one, the parse of a file, its preamble and the assembled file.
+//! `design-area@model@changelogs` explains them.
 //!
-//! **Every parse and every rendering is here, and no finding is.** Nothing else in the model
-//! depends on a changelog's content, so the parse records what it could not read rather than
-//! raising a finding of phases 1 to 3, which say whether the model can be trusted, per
-//! `design@model@changelog-entry-categories`; every changelog finding is a check of `check`'s last
-//! phase, per `design@check@changelog-opt-in`, so a tool that asks for a complete model answers
-//! over a malformed entry. The manifest's
-//! own table is the exception, as any table is: a declaration it refuses is a complaint of
-//! phase 1.
-//!
-//! The grammar and the classes are compiled in, as the tool's convention for a kind of document;
-//! the categories are the project's, declared in the manifest, per
-//! `design@model@changelog-entry-categories`.
+//! Only a mistake in the manifest's own table is a finding here. The parse records what it could
+//! not read, and `check` judges that in its last phase, so a malformed entry never keeps a tool
+//! from a complete model. See `design@model@changelog-entry-categories`.
 
 mod crates;
 mod parse;
@@ -42,13 +33,8 @@ pub const CHANGELOG_FILE: &str = "CHANGELOG.md";
 /// The heading of the section of the entries not yet released.
 pub const NEXT_RELEASE: &str = "Next release";
 
-/// A released version, as a version heading writes it: three numbers joined by `.`, each with no
-/// leading zero, and no pre-release and no build part, per
-/// `design@model@changelog-version-is-a-release-version`, as
-/// `grounding@check@version-compatibility` reads Cargo's versions.
-///
-/// Each number is at most `u64::MAX`: [`Version::parse`] refuses a larger one, and
-/// [`Version::successors`] gives none where the number it would bump is already that.
+/// A released version: three numbers joined by `.`, with no leading zero, pre-release or build
+/// metadata. See `design@model@changelog-version-is-a-release-version`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Version {
     /// The first number.
@@ -60,10 +46,8 @@ pub struct Version {
 }
 
 impl Version {
-    /// The version `text` spells, or `None` where it is not three numbers joined by `.`: a part
-    /// that is empty, holds anything but ASCII digits, opens with `0` and has another digit after
-    /// it, as Cargo refuses `01.2.3`, or exceeds `u64::MAX`, gives `None`, and so does a
-    /// pre-release or a build part.
+    /// The version `text` spells, or `None` where it is anything but three numbers joined by `.`. A
+    /// leading zero, as in `01.2.3`, a sign and a number above `u64::MAX` are refused too.
     pub fn parse(text: &str) -> Option<Version> {
         let mut parts = text.split('.');
         let mut number = || -> Option<u64> {
@@ -84,20 +68,18 @@ impl Version {
         parts.next().is_none().then_some(version)
     }
 
-    /// The versions a release of the class `class` may take after this one, as Cargo's semver
-    /// reads the three numbers, per `design@check@changelog-bump-check` and
-    /// `grounding@check@version-compatibility`:
+    /// The versions a release of the class `class` may take after this one, as Cargo reads the
+    /// three numbers. See `design@check@changelog-bump-check`.
     ///
-    /// - at `1.0.0` and above, a major change bumps the first number, a minor one the second and a
-    ///   patch the third;
-    /// - under `0.y.z` with `y` at least 1, a major change bumps `y` or gives `1.0.0`, a minor one
-    ///   bumps `y` and a patch `z`;
-    /// - under `0.0.z`, every class bumps `z`, and a major change may also give `0.1.0` or
-    ///   `1.0.0`.
+    /// - At `1.0.0` and above, a major change bumps the first number, a minor one the second and a
+    ///   patch the third.
+    /// - Under `0.y.z` with `y` at least 1, a major change bumps `y` or gives `1.0.0`. A minor one
+    ///   bumps `y` and a patch `z`.
+    /// - Under `0.0.z`, every class bumps `z`. A major change may also give `0.1.0` or `1.0.0`.
     ///
-    /// Each bump resets the numbers after it. The first version is the bump of the class, and any
-    /// other follows it. A bump of a number that is `u64::MAX` has no result, so the list holds
-    /// the other versions alone, and is empty where the class admits no other.
+    /// Each bump resets the numbers after it. The bump comes first in the list and the alternatives
+    /// follow. A number at `u64::MAX` cannot be bumped, so its version is missing and the list can
+    /// be empty.
     pub fn successors(self, class: Class) -> Vec<Version> {
         let next = |n: u64| n.checked_add(1);
         let first = |major| Version {
@@ -139,7 +121,8 @@ impl fmt::Display for Version {
     }
 }
 
-/// The bump class of an entry: Cargo's semver, compiled in.
+/// The bump class of an entry, in the terms of Cargo's semver. The variants go from the smallest
+/// step to the largest, since the class of a release is the maximum of its entries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Class {
     /// A fix, compatible both ways.
@@ -183,10 +166,8 @@ mod tests {
         texts.iter().map(|t| v(t)).collect()
     }
 
-    /// The claim, the versions each class admits at and above `1.0.0`, under `0.y.z` and under
-    /// `0.0.z`, as Cargo's semver reads them. Mutations checked, each caught: in
-    /// `Version::successors`, the `.chain([stable])` of a major change under `0.y.z` removed, and
-    /// the `.chain([second(1), stable])` of one under `0.0.z` removed.
+    /// Before `1.0.0` a major change may take a larger step than its bump. Without that, a project
+    /// could not reach its first stable release.
     #[test]
     fn each_class_admits_the_versions_cargo_s_semver_reads() {
         assert_eq!(v("1.2.3").successors(Class::Major), vs(&["2.0.0"]));
@@ -203,10 +184,8 @@ mod tests {
         assert_eq!(v("0.0.3").successors(Class::Patch), vs(&["0.0.4"]));
     }
 
-    /// The claim, a bump of a number that is `u64::MAX` gives no version, never a panic or a
-    /// wrapped number, while the other versions the class admits remain. Mutation checked:
-    /// `let next = |n: u64| n.checked_add(1);` made `let next = |n: u64| Some(n.wrapping_add(1));`;
-    /// caught.
+    /// A bump at `u64::MAX` neither panics nor wraps, and the other versions the class admits
+    /// remain.
     #[test]
     fn a_bump_past_the_largest_number_gives_no_version() {
         let max = u64::MAX;
@@ -225,12 +204,8 @@ mod tests {
         assert_eq!(Version::parse("0.18446744073709551616.0"), None);
     }
 
-    /// The claim, a version heading is three numbers with no leading zero and nothing else.
-    /// Mutations checked, each caught: `parts.next().is_none().then_some(version)` made
-    /// `Some(version)`; the test of a leading zero,
-    /// `|| (part.len() > 1 && part.starts_with('0'))`, removed; and the test of the digits,
-    /// `|| !part.bytes().all(|b| b.is_ascii_digit())`, removed, so a part with a sign in front,
-    /// which `u64::from_str` reads, is a number.
+    /// Cargo refuses a leading zero. `u64::from_str` reads a sign, so `+1.2.3` shows that the
+    /// digits are tested.
     #[test]
     fn a_version_is_three_numbers() {
         assert_eq!(v("0.10.0").to_string(), "0.10.0");

@@ -1,5 +1,4 @@
-//! The goals by title, for a reader who has no reason yet to look for one.
-//! See `design@knowledge@goal-titles-on-arrival`.
+//! The list of goals in AGENTS.md. See `design@knowledge@goal-titles-on-arrival`.
 
 use crate::entity::Anchors;
 use crate::inventory::RegisterInventory;
@@ -9,14 +8,14 @@ use crate::{slashed, Manifest, Model};
 use std::collections::HashSet;
 use std::fmt::Write;
 
-/// A nested Markdown list of the goals with their citations, under the names of
-/// their groups. Empty while the project has no goal.
+/// A nested Markdown list of the goals with their citations, under the names of their groups. Empty
+/// while the project has no goal.
 ///
 /// # Errors
 ///
-/// Names the first goal that the list would lose or confuse with another: one
-/// without a title or an identifier, one that is not at heading level three, one
-/// whose identifier another goal has, or any in a file that cannot be read.
+/// A list that lacked a goal would look complete to its reader. So this names the first goal
+/// without a title or an identifier, not at heading level three, with the identifier of another
+/// goal, or in a file that cannot be read.
 pub fn goal_titles(manifest: &Manifest, model: &Model) -> Result<String, String> {
     let anchors = Anchors::of(manifest, model.listing());
     let Some((root, register, home)) = anchors
@@ -30,7 +29,8 @@ pub fn goal_titles(manifest: &Manifest, model: &Model) -> Result<String, String>
     if let Some(file) = inventory.unreadable.first() {
         return Err(format!("the goals in {} cannot be read", slashed(file)));
     }
-    // Version 0.12 wrote goals at level two, where they define nothing now.
+    // Version 0.12 wrote goals at level two. They define nothing here, and would vanish from the
+    // list.
     let misplaced = |p: &&Passage| p.heading.as_ref().is_some_and(|(_, t)| t.contains("`##"));
     if let Some(p) = inventory.passages.iter().find(misplaced) {
         let at = format!("{}:{}", slashed(&p.site.file), p.site.line);
@@ -76,8 +76,8 @@ pub fn goal_titles(manifest: &Manifest, model: &Model) -> Result<String, String>
     Ok(text)
 }
 
-/// A heading with each link reduced to its words. Its target starts at the
-/// goals file and would lead elsewhere from another document.
+/// A heading with each link reduced to its words. A link's target starts at the goals file and
+/// would lead elsewhere from AGENTS.md.
 fn without_links(title: &str) -> String {
     use pulldown_cmark::{Event, Parser, Tag, TagEnd};
     let mut out = String::new();
@@ -151,7 +151,7 @@ mod tests {
         assert_eq!(titles(&[]), "");
     }
 
-    /// A list that lacked a goal, or named two alike, would look complete to its reader.
+    /// Such a goal would otherwise be missing from a list that looks complete.
     #[test]
     fn a_goal_that_cannot_be_listed_is_named() {
         for (goals, at) in [

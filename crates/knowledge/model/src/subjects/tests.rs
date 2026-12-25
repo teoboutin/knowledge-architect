@@ -397,7 +397,7 @@ fn a_heading_takes_one_marker_and_a_refused_one_keeps_its_definitions() {
             &["repeated marker tag:implementation-gap"],
             false,
         ),
-        // Repeating a declaration is one mistake, with no competing definition.
+        // Repeating a declaration is one mistake and defines nothing twice.
         (
             "### C `principle:one-clock` `principle:one-clock`",
             &["repeated marker principle:one-clock"],

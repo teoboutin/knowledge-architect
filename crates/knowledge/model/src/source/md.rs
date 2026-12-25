@@ -1,10 +1,7 @@
-//! Markdown: the sections a document divides into, and the spans that are code rather than
-//! prose.
+//! Reads Markdown for its sections, its code and its HTML comments.
 //!
-//! Run over a markdown file, and over the content of every Rust comment, so a heading or a
-//! fence written in a doc comment is the same thing it is in a document. The implementation
-//! this replaces recognised a fence by three backticks at the start of a **raw** line, which
-//! a doc-comment fence never is, so every fenced example inside Rust prose was live text.
+//! [`parse`] takes a Markdown file. [`analyse`] also runs over each region of prose in a Rust file,
+//! so a fence means the same in a comment.
 
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
@@ -14,9 +11,9 @@ fn metadata_options() -> Options {
     Options::ENABLE_YAML_STYLE_METADATA_BLOCKS | Options::ENABLE_PLUSES_DELIMITED_METADATA_BLOCKS
 }
 
-// The extensions also accept delimiters between ordinary paragraphs.
-// Ask only about the first block, then parse the body without them.
-// See `design@model@headings-open-with-hash-marks`.
+// The extensions would also read a pair of delimiters farther down as metadata and swallow the
+// headings between them, per `design@model@headings-open-with-hash-marks`. So ask them about the
+// first block only, and parse the body without them.
 fn initial_metadata(text: &str) -> Option<(u32, u32)> {
     if !text.starts_with("---") && !text.starts_with("+++") {
         return None;
@@ -39,12 +36,9 @@ pub(crate) fn metadata_end(text: &str) -> u32 {
 /// A markdown file: one prose region covering all of it, and a scope per heading.
 pub fn parse(text: &str) -> Parsed {
     let (frontmatter, block_lines) = frontmatter(text);
-    // The structure is analysed over the text with the block blanked out. Left in place, the
-    // closing `---` is a setext underline for the `key: value` lines above it, so a
-    // frontmatter block would open the document with a level-two heading nobody wrote.
-    // **The blanking replaces each byte with a space rather than removing it**, so every
-    // byte offset the analysis returns is an offset into the file as written; the key lines
-    // stay in the prose region itself, so a reference in a value is still scanned.
+    // The block is blanked before the sections are read. Its closing `---` would otherwise turn the
+    // lines above it into a heading. The prose region gets the original text back afterwards, so
+    // that a reference in a value is read.
     let structure_mask = block_lines.or_else(|| initial_metadata(text));
     let analysed = match &structure_mask {
         Some((first, last)) => blank_lines(text, *first, *last),
@@ -60,12 +54,10 @@ pub fn parse(text: &str) -> Parsed {
     let a = analyse(&analysed, &prose);
     prose.text = text.to_string();
     let (scopes, mut fenced, inert) = (a.scopes, a.fenced, a.inert);
-    // The block's lines are marked as a fence, which is what keeps a metadata value from
-    // being read as document structure: a heading, a slug definition or a navigation link.
-    // It does NOT make a rule number data — a fence never has, per `design@model@grammars-not-prefixes`
-    // — and it does not touch references, which are live inside a fence for every kind. A
-    // `CR:` marker in a value therefore claims its rule with nowhere in the block to put the
-    // quote, and is reported exactly as one anywhere else is.
+    // The block that `frontmatter` found counts as a fence, so no value can define a slug or be
+    // read as a link. References in it are still read, per `design@model@frontmatter-subset`. A
+    // block that only `initial_metadata` found, such as one between `+++`, is no fence, so a link
+    // in it is checked.
     if let Some((first, last)) = block_lines {
         fenced.extend(first..=last);
         fenced.sort_unstable();
@@ -80,8 +72,7 @@ pub fn parse(text: &str) -> Parsed {
         list_items: a.list_items,
         scopes,
         fenced,
-        // Markdown has no names. The identifier form belongs in code, and prose that spells
-        // one is making a claim the prose form fits better.
+        // Names are read from code only.
         names: Vec::new(),
         inert,
         frontmatter,
@@ -89,10 +80,11 @@ pub fn parse(text: &str) -> Parsed {
     }
 }
 
-/// `text` with every byte of lines `first..=last` replaced by a space.
+/// `text` with every byte of lines `first..=last` replaced by a space, which the Markdown parser
+/// reads as blank lines.
 ///
-/// Byte-for-byte, so every offset into the result is the same offset into the original. A
-/// line of spaces is blank to the markdown parser, which is the whole of what is wanted.
+/// Line breaks stay, and a character of several bytes becomes as many spaces, so every offset and
+/// every line start stays the same.
 fn blank_lines(text: &str, first: u32, last: u32) -> String {
     let mut out = Vec::with_capacity(text.len());
     let mut line = 1u32;
@@ -111,14 +103,13 @@ fn blank_lines(text: &str, first: u32, last: u32) -> String {
     String::from_utf8(out).expect("only ASCII spaces were substituted")
 }
 
-/// The frontmatter block at the top of a markdown file, and the file lines it occupies.
+/// The metadata block at the top of a Markdown file, and the file lines it occupies, per
+/// `design@model@frontmatter-subset`.
 ///
-/// **A block is opened by a first line holding only `---` and closed by another**, with no
-/// blank line between them. The blank line is what tells a block from a document that opens
-/// on a thematic break: a `---` followed by prose and later another `---` is two thematic
-/// breaks around a paragraph, and paragraphs are separated by blank lines. Inside the block
-/// every line is `key: value` with a scalar value; anything else refuses the block by name
-/// rather than passing as an absent optional.
+/// A first line holding only `---` opens a block and another closes it. Where a blank line or the
+/// end of the file comes first, the opening line was a thematic break. A line outside the accepted
+/// form refuses the whole block and says why, so that a mistyped key cannot look like an omitted
+/// one.
 fn frontmatter(text: &str) -> (Option<Frontmatter>, Option<(u32, u32)>) {
     let mut lines = text.lines();
     if lines.next().map(str::trim_end) != Some("---") {
@@ -137,15 +128,13 @@ fn frontmatter(text: &str) -> (Option<Frontmatter>, Option<(u32, u32)>) {
             return (Some(parsed), Some((1, n)));
         }
         if line.trim().is_empty() {
-            // Not a block: the opening `---` was a thematic break.
             return (None, None);
         }
         if refusal.is_some() {
             continue;
         }
         match scalar(line) {
-            // A key written twice is two values for one thing, and whichever reader looks
-            // first decides. Refused rather than resolved, so nobody has to know which.
+            // Two readers could take different values, so neither is taken.
             Some((key, _)) if keys.iter().any(|(k, _): &(String, String)| *k == key) => {
                 refusal = Some(format!("line {n} declares `{key}` a second time"))
             }
@@ -158,14 +147,14 @@ fn frontmatter(text: &str) -> (Option<Frontmatter>, Option<(u32, u32)>) {
             }
         }
     }
-    // Opened and never closed: a thematic break with no paragraph break after it.
+    // Never closed, so the first line was a thematic break.
     (None, None)
 }
 
-/// `key: value` with a plain scalar value, which is the whole of the accepted subset.
+/// The key and the value of a `key: value` line, or `None` for any other line.
 ///
-/// No nesting, no lists, no quoting rules. A key is letters, digits, `-` and `_`; the value
-/// is the rest of the line, trimmed, and it may not be empty.
+/// A key is ASCII letters, digits, `-` and `_`. The value is the rest of the line, trimmed, and may
+/// not be empty.
 fn scalar(line: &str) -> Option<(String, String)> {
     if line.starts_with(char::is_whitespace) {
         return None;
@@ -179,20 +168,18 @@ fn scalar(line: &str) -> Option<(String, String)> {
         return None;
     }
     let value = value.trim();
-    // A flow collection is nesting written on one line, and a leading `-` opens a block
-    // sequence. The subset holds none of the three.
+    // A flow collection and a block sequence are nested values.
     if value.is_empty() || value.starts_with(['-', '{', '[']) {
         return None;
     }
     Some((key.to_string(), value.to_string()))
 }
 
-/// The headings, fences and inline code spans in one prose region.
+/// Finds the sections, the code and the HTML comments in one prose region.
 ///
-/// Separated from [`parse`] because a Rust file calls it once per comment run, against a
-/// region whose lines are not contiguous in the file. Scopes and fences come out in FILE
-/// lines; code spans come out as byte ranges in `text`, because a scanner tests them against
-/// the offset of the token it just matched.
+/// `prose` gives the file line of an offset in `text`, so the two must have their line breaks at
+/// the same places. In a Rust file the lines of a region need not follow one another. The results
+/// are in file lines, except the code spans, which are byte ranges in `text`.
 pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     let mut list_items = Vec::new();
     let mut heads: Vec<(u8, String, u32)> = Vec::new();
@@ -206,10 +193,9 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     let mut title = String::new();
     let mut start_line = 0u32;
 
-    // Metadata is handled at the document opening. On a wikilink it gives up on, such as `[[x|]] `a` ]`, the
-    // wikilink extension hands text events over out of order and a code span twice, so a
-    // heading holding one would be named out of order. The checker reads no wikilink, so the
-    // extension buys nothing.
+    // Metadata is read above. We read no wikilink. On one that it gives up on, the extension of
+    // pulldown-cmark 0.13.4 hands text events over out of order and a code span twice. The tests
+    // hold such a heading.
     let options = Options::all().difference(Options::ENABLE_WIKILINKS | metadata_options());
     for (event, range) in Parser::new_ext(text, options).into_offset_iter() {
         match event {
@@ -224,8 +210,7 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
                     heads.push((l, title.trim().to_string(), start_line));
                 }
             }
-            // A heading's own text arrives as several events when it holds a code span or
-            // emphasis, so it is accumulated rather than read from one of them.
+            // A heading's text comes in several events where it holds a code span or emphasis.
             Event::Text(t) if level.is_some() => title.push_str(&t),
             Event::Code(t) => {
                 code.push((range.start, range.end));
@@ -233,14 +218,10 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
                     title.push_str(&t);
                 }
             }
-            // Everything inside a fence is an illustration. Recorded by line, because that is
-            // what a scanner asks.
-            // An HTML COMMENT is markdown's way of parking text, and everything in one is
-            // parked. Nothing else that is HTML is: an inline tag — `Vec<Player>`, a
-            // `<component>` placeholder, a `<br>` — is ordinary prose, and treating its line
-            // as inert erased every citation, slug and path reference on it.
-            // The parser hands a comment over as one event per line, so the opener and the
-            // closer arrive separately and a per-event test sees only the first.
+            // Only an HTML comment hides its text from a reader. Other HTML, such as an inline tag,
+            // `Vec<Player>` or `<br>`, leaves its line readable, so the references there count. The
+            // parser hands a comment over line by line, so its opening and its end come in
+            // different events.
             Event::Html(h) if in_comment || h.trim_start().starts_with("<!--") => {
                 let first = prose.file_line_at(range.start);
                 let last = prose.file_line_at(range.end.saturating_sub(1));
@@ -249,9 +230,8 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
                     in_comment = false;
                     unterminated = None;
                 } else {
-                    // An unterminated comment parks the rest of the file. That is what
-                    // markdown says and almost never what the author meant, so it is
-                    // reported rather than obeyed in silence.
+                    // An unclosed comment hides the rest of the file. Its author hardly meant that,
+                    // so it is reported.
                     in_comment = true;
                     unterminated.get_or_insert(first);
                 }
@@ -259,19 +239,16 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
             Event::Start(Tag::CodeBlock(_)) => {
                 let first = prose.file_line_at(range.start);
                 let last = prose.file_line_at(range.end.saturating_sub(1));
-                // Both kinds are code: an indented block has no delimiters to exclude, and a
-                // fenced one's own fence lines are inside the range and are code as much as
-                // its body.
+                // An indented block is code too. The range of a fenced one includes its fence
+                // lines.
                 fenced.extend(first..=last);
             }
             _ => {}
         }
     }
 
-    // `Prose::in_code_span` needs the spans sorted by start and disjoint. The parser hands
-    // them over in document order, and spans never nest, but with wikilinks enabled it hands
-    // one span over twice: the order is the parser's habit, not its contract. Sorting and
-    // removing the copies makes the order hold by construction.
+    // `Prose::in_code_span` needs the spans sorted by start and disjoint. The parser gives them so
+    // today and promises nothing. With wikilinks enabled it handed one over twice.
     code.sort_unstable();
     code.dedup();
 
@@ -292,8 +269,7 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
         }
     }
     for (i, (level, name, line)) in heads.iter().enumerate() {
-        // A section runs to the next heading at the same level or shallower. Nesting is what
-        // makes the innermost scope narrower than the one holding it.
+        // A section runs to the next heading at its level or shallower.
         let end = heads[i + 1..]
             .iter()
             .find(|(l, _, _)| l <= level)
@@ -321,20 +297,20 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     }
 }
 
-/// What one prose region holds, in the terms every check downstream asks in.
+/// What [`analyse`] finds in one prose region.
 #[derive(Debug, Default)]
 pub(crate) struct Analysis {
     /// Opening lines of Markdown list items.
     pub list_items: Vec<u32>,
     /// Sections, in file lines.
     pub scopes: Vec<Scope>,
-    /// File lines inside a code block.
+    /// File lines inside a code block, its fence lines included.
     pub fenced: Vec<u32>,
     /// Byte ranges in the region's text that are inline code spans.
     pub code: Vec<(usize, usize)>,
     /// File lines inside an HTML comment.
     pub inert: Vec<u32>,
-    /// Where an HTML comment opens and never closes, parking the rest of the file.
+    /// Where an HTML comment opens and never closes, which hides the rest of the file.
     pub unterminated: Option<u32>,
 }
 
@@ -353,9 +329,7 @@ mod tests {
             .collect()
     }
 
-    /// The claim: an HTML comment that never closes is a trouble naming the line it opens at,
-    /// and its repair closes it; one that closes is none. Mutations checked: the closer's test
-    /// replaced by `false`, which reads every comment as unclosed; the repair's text replaced.
+    /// An unclosed comment hides the rest of the file, so the run has to say where it opens.
     #[test]
     fn an_html_comment_that_never_closes_is_told_to_close() {
         assert_eq!(parse("# T\n\n<!-- parked -->\n\ntext\n").trouble, None);
@@ -392,8 +366,7 @@ mod tests {
 
     #[test]
     fn a_heading_keeps_the_text_of_its_code_spans() {
-        // A decision head names a type, and the anchor pattern reads the heading, so the
-        // backticked half cannot be dropped.
+        // A title may name a type in backticks.
         let s = scopes("### `Question` has three shapes\n\nbody\n");
         assert_eq!(s[0].1, "Question has three shapes");
     }
@@ -422,22 +395,20 @@ mod tests {
                 ("status".to_string(), "open".to_string()),
             ]))
         );
-        // The closing `---` is a setext underline for the two key lines above it. Left in
-        // place it opens a level-two section called `kind: defect status: open`, and the
-        // document's own title then nests under metadata.
+        // Read as Markdown, the closing `---` turns the key lines above it into a heading nobody
+        // wrote.
         let s = scopes("---\nkind: defect\nstatus: open\n---\n# The title\n\nbody\n");
         assert_eq!(s.len(), 1, "{s:#?}");
         assert_eq!(s[0], (1, "The title".into(), 5, 7));
-        // A rule number in the block is data, so the block's lines are fenced; the key lines
-        // stay in the prose, so a reference in a value is still scanned.
+        // The block's lines count as a fence and stay in the prose, so that a reference in a value
+        // is read.
         assert_eq!(p.fenced, vec![1, 2, 3, 4]);
         assert!(p.prose[0].text.contains("kind: defect"));
     }
 
     #[test]
     fn a_line_outside_the_subset_refuses_the_block_by_name() {
-        // A typo in a key, a nested value, both flow collections, a key outside the charset
-        // and a key written twice each land here rather than passing as an absent optional.
+        // Each of these must not pass for a key the author left out.
         for (body, why) in [
             ("---\nkind:\n  nested: 1\n---\n", "line 2"),
             ("---\nkind:\n---\n", "line 2"),
@@ -462,9 +433,7 @@ mod tests {
 
     #[test]
     fn a_delimiter_carrying_trailing_whitespace_still_opens_and_closes_the_block() {
-        // A trailing space is invisible in an editor. Read strictly, the opening one makes
-        // the block vanish and the closing one leaves the key lines as a setext heading,
-        // which is the shape the blanking exists to prevent.
+        // An editor does not show a trailing space, so one must not lose the block.
         for body in [
             "--- \nkind: defect\n---\n# T\n",
             "---\nkind: defect\n--- \n# T\n",
@@ -481,11 +450,8 @@ mod tests {
 
     #[test]
     fn every_byte_offset_after_a_block_indexes_the_file_as_written() {
-        // The blanking replaces each byte with a space rather than removing it, so an offset
-        // the analysis returns is an offset into the original text. Removing the bytes
-        // instead leaves every code span after the block shifted by the block's length, and
-        // nothing else in the suite reads an offset past one. Non-ASCII inside the block is
-        // the case that makes "byte for byte" more than "character for character".
+        // Removing the block instead of blanking it would shift every code span after it. The
+        // accented letter takes two bytes, so blanking it by character would shift them too.
         let text = "---\nkind: défaut\n---\n\nsee `path@a-project@docs/goals.md` here\n";
         let p = parse(text);
         let (a, b) = p.prose[0].code[0];
@@ -493,9 +459,7 @@ mod tests {
         assert!(p.prose[0].is_code(a) && !p.prose[0].is_code(a - 1));
     }
 
-    /// The claim: the binary search answers as the scan does, at every offset of a text with
-    /// spans on several lines, in a table and in a heading. Mutations checked: the search's
-    /// `<=` made `<`, and its end test dropped.
+    /// `in_code_span` searches where `is_code` scans, and both have to give the same answer.
     #[test]
     fn the_search_for_a_code_span_answers_as_the_scan_does() {
         let text = "# A `head`\n\n`a` b `cc` d\n\n| `e` | f |\n| --- | --- |\n| g | `hh` |\n\n\
@@ -507,9 +471,8 @@ mod tests {
         }
     }
 
-    /// The claim: the spans come out sorted by start and disjoint, which the search relies on.
-    /// A regression guard: the inputs are those on which the parser handed one span over twice
-    /// while wikilinks were enabled.
+    /// The search relies on this. While wikilinks were enabled, the parser handed one span of each
+    /// of these texts over twice.
     #[test]
     fn the_code_spans_are_sorted_and_disjoint() {
         for text in ["[[x|]] `a` ]\n", "[[x\n|]] `a`]\n", "`a` [[x|]] `b` ]\n"] {
@@ -523,16 +486,14 @@ mod tests {
 
     #[test]
     fn a_leading_thematic_break_is_not_a_frontmatter_block() {
-        // The blank line is what tells them apart: a paragraph break cannot sit inside a
-        // block, and a document opening on a rule has one before the next `---`.
+        // Blank lines separate paragraphs, and a block holds none.
         assert_eq!(parse("---\n\nsome prose\n\n---\n").frontmatter, None);
-        // Opened and never closed is not a block either.
+        // A block nobody closed is none.
         assert_eq!(parse("---\nkind: defect\n").frontmatter, None);
         assert_eq!(parse("# A title\n\nbody\n").frontmatter, None);
     }
 
-    /// The claim: a heading holding `[[` is named as written, which the wikilink extension
-    /// does not do.
+    /// The wikilink extension would put this name's text out of order.
     #[test]
     fn a_heading_holding_double_brackets_is_named_as_written() {
         assert_eq!(

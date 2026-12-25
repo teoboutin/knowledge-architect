@@ -1,5 +1,4 @@
-//! The tests of the register list, `path@model@src/manifest/registers.rs`: the compiled-in
-//! registers and the declarations of `[registers.<name>]` resolved into them.
+//! The tests of the register list, `path@model@src/manifest/registers.rs`.
 
 use super::*;
 
@@ -41,8 +40,8 @@ fn a_refused_register_is_no_register_and_a_location_naming_it_says_so() {
 
 #[test]
 fn a_register_named_planned_is_refused_as_a_reserved_kind() {
-    // The claim, per `design@model@planned-path-form`: `planned` is a kind of the tree, so a
-    // register of that name would never be reached by a reference.
+    // `planned` is a kind of its own, so no reference would reach a register of that name, per
+    // `design@model@planned-path-form`.
     let m = declaring_full(
         "",
         "[registers.planned]\nscope = \"opt-in\"\nshape = \"file\"\n\n",
@@ -62,9 +61,8 @@ fn a_register_named_planned_is_refused_as_a_reserved_kind() {
 
 #[test]
 fn a_register_named_register_is_refused_as_a_reserved_kind() {
-    // The claim, per `design@model@registers-are-declared`: `register` is the kind naming a
-    // register's home, so a register of that name would never be reached by a reference.
-    // Mutation checked: `REGISTER_KIND` removed from the refusal, which declares it.
+    // `register` is the kind that names a register's home, so no reference would reach a register
+    // of that name, per `design@model@registers-are-declared`.
     let m = declaring_full(
         "",
         "[registers.register]\nscope = \"opt-in\"\nshape = \"file\"\n\n",
@@ -97,7 +95,7 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
         (heading.shape, heading.scope, heading.level),
         (Shape::Section, Scope::OptIn, None)
     );
-    // No declaration can take that name, which would hide a project's own register behind it.
+    // No declaration can take that name and be hidden behind it.
     assert!(!crate::entity::is_entity_id(WORK_HEADING));
     let work = m.registers().by_name("work").unwrap();
     assert_eq!((work.shape, work.scope), (Shape::Document, Scope::Root));
@@ -106,7 +104,8 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     let anchors = crate::entity::Anchors::of(&m, &[PathBuf::from("docs/work/a-plan/README.md")]);
     let placed = anchors.by_name("a-plan").expect("the document's anchor");
     assert_eq!(placed.registers, [WORK_HEADING]);
-    // Principles and assumptions are declared inside design subjects, whose areas nest.
+    // Principles and assumptions are declared inside design subjects and have no register of their
+    // own.
     for kind in ["principle", "assumption"] {
         assert!(m.registers().by_name(kind).is_none(), "{kind}");
     }
@@ -140,14 +139,9 @@ fn with_widget(body: &str) -> Manifest {
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
-/// The claim: the root alone carries `goal`, and its directory is taken in every Component: a
-/// location naming `goal` is refused that register; a register declared `scope = "component"`
-/// at `dir = "goals"` is refused; and an `opt-in` register at `dir = "goals"` is refused by
-/// each Component it names, the root and another alike. Mutations checked, each caught: in
-/// `resolve_anchors`, `if known.scope == Scope::Root {` made `if false {`; in
-/// `resolve_registers`, `if register.scope == Scope::OptIn {` made
-/// `if register.scope != Scope::Component {`; and in `resolve_components`, the root-scoped
-/// filter made `r.scope == Scope::Root && false`.
+/// The root alone carries `goal`, yet no component may put another register at `goals`. The tree
+/// check refuses a home of goals under any other component, so a project could attach a register
+/// there and then be told to remove its files.
 #[test]
 fn the_root_alone_carries_goal_and_its_directory_is_taken_in_every_component() {
     let m = with_widget("[locations.notes]\npath = \"notes\"\nregisters = [\"goal\"]\n");
@@ -191,10 +185,8 @@ fn the_root_alone_carries_goal_and_its_directory_is_taken_in_every_component() {
     }
 }
 
-/// The claim: `principle` and `assumption` name declarations inside design subjects, and
-/// `design-area` and `design-group` name parts of the design register, one of them retired. A
-/// project's register of any of these names would never be reached by a reference, so it is
-/// refused and declares nothing.
+/// A citation reads these names as parts of the design register, so none would reach a register so
+/// named. `design-group` is retired and still reserved.
 #[test]
 fn a_declared_register_named_like_part_of_a_design_is_refused_as_a_reserved_kind() {
     for name in ["principle", "assumption", "design-area", "design-group"] {
@@ -259,15 +251,14 @@ fn a_declared_register_with_no_scope_or_no_shape_is_a_complaint() {
 
 #[test]
 fn a_built_in_register_accepts_kinds_on_issue_and_nothing_anywhere_else() {
-    // The one extensible thing about a built-in, and the refusals beside it.
+    // The list of kinds is all that a declaration may change about a built-in register.
     let m = with_registers("[registers.issue]\nkinds = [\"defect\", \"todo\"]\n");
     assert!(kinds(&m).is_empty(), "{:?}", kinds(&m));
     assert_eq!(
         m.registers().by_name("issue").expect("issue").kinds,
         vec!["defect", "todo"]
     );
-    // Each of the five in turn: a declaration the tool then discards is configuration
-    // that looks applied and is not, so each owes its own complaint.
+    // A key the tool discarded without a word would look applied.
     for (row, key) in [
         ("scope = \"opt-in\"", "scope"),
         ("shape = \"heading\"", "shape"),
@@ -324,7 +315,7 @@ fn a_heading_register_declares_its_level_and_a_file_register_does_not() {
     let m = with_registers(&format!("{heading}level = 4\n"));
     assert!(kinds(&m).is_empty(), "{:?}", kinds(&m));
     assert_eq!(m.registers().by_name("note").expect("note").level, Some(4));
-    // Missing: the check could not tell an entry from section text.
+    // Without a level the check could not tell an entry from section text.
     let m = with_registers(heading);
     assert_eq!(kinds(&m), [ManifestFinding::NoLevel { register: note() }]);
     // Out of range. Level one is the document's title, and markdown has six levels.
@@ -343,7 +334,7 @@ fn a_heading_register_declares_its_level_and_a_file_register_does_not() {
         let m = with_registers(&format!("{heading}level = {good}\n"));
         assert!(kinds(&m).is_empty(), "{good}: {:?}", kinds(&m));
     }
-    // Not an integer: refused when the manifest is read, naming the key.
+    // A level that is no integer fails the parse, which names the key.
     let text = format!(
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          {heading}level = \"3\"\n\n\
@@ -352,7 +343,7 @@ fn a_heading_register_declares_its_level_and_a_file_register_does_not() {
     );
     let e = Manifest::parse(Path::new("/nowhere"), &text).expect_err("a string level");
     assert!(e.contains("level"), "{e}");
-    // On a file register: its entries are files, so a level would be read by nothing.
+    // The entries of a file register are files, so nothing would read a level.
     let m =
         with_registers("[registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\nlevel = 2\n");
     assert_eq!(
@@ -386,8 +377,8 @@ fn a_declared_register_defaults_its_directory_to_its_own_name() {
     );
 }
 
-/// The claim: `shape = "directory"` is no shape a register may declare, whether or not `carries`
-/// stands beside it, and its repair names the subject shape, which groups entries in directories.
+/// `directory` was a shape of earlier versions. The repair names `subject`, which groups entries in
+/// directories today.
 #[test]
 fn a_directory_shape_is_refused_and_told_of_the_subject_shape() {
     for carries in ["", "carries = [\"note\"]\n"] {
@@ -410,9 +401,7 @@ fn a_directory_shape_is_refused_and_told_of_the_subject_shape() {
     }
 }
 
-/// The claim: no declared register carries another, so `carries` is refused on each shape a
-/// declaration may give, and on a built-in register and a `work` register as any key that sets
-/// their storage is.
+/// No register carries another, whatever its shape.
 #[test]
 fn carries_is_refused_on_every_register() {
     for (body, shape) in [
@@ -442,9 +431,8 @@ fn carries_is_refused_on_every_register() {
     );
 }
 
-/// The claim: a register declared at its carrier's own path, `dir = "."`, is opt-in, and a
-/// location carrying one carries nothing else, so no other home sits inside it, per
-/// `design@model@home-at-the-carrier-path`.
+/// A location whose register has `dir = "."` is that register's home, so any other home would sit
+/// inside it, per `design@model@home-at-the-carrier-path`.
 #[test]
 fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
     let body = "[locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\", \"issue\"]\n\n\
@@ -479,8 +467,7 @@ fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
     );
     assert!(m.registers().by_name("subject").is_none());
 
-    // One repair fits every directory outside the grammar, a `/` or a `..` and an upper-case
-    // letter alike, so the action names no cause.
+    // One repair fits every directory outside the grammar, so the action names no cause.
     for bad in ["./x", "..", "a/b", "Notes"] {
         let m = with_registers(&format!(
             "[registers.subject]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"{bad}\"\n"
@@ -506,9 +493,7 @@ fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
     }
 }
 
-/// The claim: a declared register's complaint is the kind of its own cause, and names the repair
-/// that cause needs, never one shared by every complaint, per
-/// `design@check@finding-names-the-repair`.
+/// Each cause has a repair of its own, per `design@check@finding-names-the-repair`.
 #[test]
 fn each_register_complaint_names_its_own_repair() {
     let scope = "[registers.note]\nscope = \"opt-in\"\n";
@@ -603,9 +588,7 @@ fn each_register_complaint_names_its_own_repair() {
     }
 }
 
-/// The claim: an `opt-in` register names the Components that carry it, each at its own
-/// `docs/<dir>/`, and a name that is no Component, or a home that would give a directory of a
-/// Component two meanings, is a complaint that leaves that Component out, per
+/// A wrong name, or a directory that would have two meanings, leaves out that component alone, per
 /// `design@model@a-component-carries-what-a-project-attaches`.
 #[test]
 fn an_opt_in_register_is_carried_by_the_components_it_names() {
@@ -637,8 +620,7 @@ fn an_opt_in_register_is_carried_by_the_components_it_names() {
         "{carried:?}"
     );
 
-    // Each cause carries its own repair: an unknown name is fixed in the name, the other
-    // three in the register's directory, so no action names a repair its cause does not need.
+    // An unknown name is repaired in the name, and each other cause in the register's directory.
     for (body, complaint, repair, left) in [
         (
             "components = [\"game\", \"nowhere\"]\n",
@@ -790,7 +772,7 @@ fn a_subject_register_claims_its_area_kind_only_when_declared() {
     }
 }
 
-/// The files outlive the opt-in, and the message is all that says so at this point.
+/// The files are still there, and at this point only this message tells their author to keep them.
 #[test]
 fn a_location_naming_a_retired_register_is_told_to_keep_its_files() {
     let m = declaring_full(

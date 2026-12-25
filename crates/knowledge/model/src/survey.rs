@@ -1,14 +1,8 @@
 //! What the project holds, gathered once by the caller so that no check has to look.
 //!
-//! A check is a pure function from the model to findings. Two of them still need facts about
-//! the tree — whether a path a document names exists, and which files no checker reads — and
-//! those facts are derived here from git's live listing and handed in.
-//!
-//! **The listing is git's, not a tree walk.** What exists, for every question a check asks, is
-//! what git tracks plus what it neither tracks nor ignores. Build output and on-demand
-//! directories are therefore absent whether or not the checking machine has built anything, so
-//! the same commit surveys the same on a fresh clone and on a working tree — which is what
-//! `design@model@ignored-targets-are-not-asserted` rests on.
+//! What exists is what Git tracks and what it neither tracks nor ignores. Build output is absent
+//! from it whether or not this machine has built anything, so a commit gives the same answers in a
+//! fresh clone. `design@model@ignored-targets-are-not-asserted` rests on that.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -17,60 +11,54 @@ use crate::git::Entry;
 use crate::manifest::Manifest;
 use crate::model::Model;
 
-/// Every project-relative path git reports with its kind, and the files the walk does not
-/// cover.
+/// The paths of a tree with their kinds, and the files that the walk does not cover.
 pub struct Survey {
     /// Every project-relative path that exists, files and directories together.
     pub present: HashSet<PathBuf>,
-    /// The subset of `present` that is directories.
+    /// The subset of `present` that is directories. A reference claims a file or a directory, per
+    /// `design@model@trailing-slash-claims-directory`, and this tells which it is.
     ///
-    /// Directories are recorded in their own set beside the presence listing, so the kind a
-    /// reference claims, per `design@model@trailing-slash-claims-directory`, is asserted as a fact
-    /// in both directions rather than inferred from what happens to exist.
-    ///
-    /// Derived from the listing's own ancestors: git names files, and a directory exists
-    /// exactly where a listed file sits under it. A directory holding no file at all cannot be
-    /// committed, so nothing that git can report is missed.
+    /// These are the directories above a listed file. Git lists no empty directory, so an empty
+    /// one is missing here.
     pub directories: HashSet<PathBuf>,
-    /// The files the walk does not cover, each with what reading it gave.
+    /// The files that the walk does not cover and nothing else accounts for, each with what
+    /// reading it gave. A file that could not be read is listed too, so that nobody takes it for
+    /// one that says nothing.
     ///
-    /// Every such file is listed, so the assertion that an unwalked file names nothing has no
-    /// file it silently skips; the states are [`Outside`]'s, and the argument is
-    /// `design@model@a-failed-parse-is-loud`.
+    /// Left out are the files under a `[walk]` row, the generated ones, the paths of retired
+    /// listings and what `refused`, `links` and `installed` hold. Material is listed.
     pub outside: Vec<(PathBuf, Outside)>,
-    /// The files the walk refuses by name, per `walk::refused`. Read by nothing, in `outside`
-    /// no more than in the model, and reported once each by the caller's checks.
+    /// The files the walk refuses by name, per `walk::refused`. Nothing reads them, and the
+    /// caller's checks report each once.
     pub refused: Vec<PathBuf>,
-    /// The listing's symlink and gitlink entries a manifest row does not keep, each read by
-    /// nothing and reported once.
+    /// The listed symlinks and gitlinks that no `[walk]` row keeps. Nothing reads them, and each
+    /// is reported once.
     pub links: Vec<Entry>,
-    /// The files of the installer's namespace, each with what reading it gave. They are outside
-    /// the walk, and their bytes are judged by the checks of the last phase alone, per
-    /// `design@check@phases-gate-the-report`.
+    /// The files that an older version installed for Claude, each with what reading it gave. They
+    /// are outside the walk, per `design@check@installed-files-outside-the-walk`. No check in this
+    /// repository reads this list. The model holds the Markdown ones apart.
     pub installed: Vec<(PathBuf, Outside)>,
 }
 
 /// What reading a file outside the walk gave.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outside {
-    /// Its text, decoded lossily where its bytes are not UTF-8: the question asked of it is
-    /// whether an ASCII token appears, and a lossy decoding keeps every ASCII byte.
+    /// Its text, decoded lossily where its bytes are not UTF-8. The question asked of it is
+    /// whether an ASCII token appears, and every ASCII byte survives.
     Text(String),
-    /// A NUL byte in its first 8000 bytes, `BINARY_PROBE`, git's own test for a binary file. It is
-    /// handed to no check: its bytes are no prose anybody wrote a claim in, and a number in it,
-    /// such as a PDF's page size, is data.
+    /// A zero byte among its first 8000 bytes, which is Git's own test for a binary file. No check
+    /// gets its text, since a number in it is data, such as the page size in a PDF.
     Binary,
-    /// Git lists it and the working tree does not hold it: a tracked file deleted and not
-    /// staged.
+    /// Git lists it and the working tree lacks it.
     Missing,
-    /// A directory where git lists one entry: a repository nested in this one, listed untracked,
-    /// or a tracked file the working tree replaced by a directory.
+    /// A directory where Git lists one entry. It is an untracked repository nested in this one, or
+    /// it replaced a tracked file.
     Directory,
     /// Its bytes could not be had, with the reason.
     Unreadable(String),
 }
 
-/// How many leading bytes the binary test reads, as git's own does.
+/// How many leading bytes the binary test reads, the same number as Git's.
 pub(crate) const BINARY_PROBE: usize = 8000;
 
 impl Outside {
@@ -92,14 +80,13 @@ impl Outside {
     }
 }
 
-/// The survey of the working tree: [`from_listing`] over the model's own listing and links, each
-/// file outside the walk read from disk under the manifest's root.
+/// The survey of the working tree, with each file outside the walk read from disk under the
+/// manifest's root.
 ///
 /// # Errors
 ///
-/// None as written: it always returns `Ok`. A file that cannot be read is recorded in the
-/// survey as [`Outside::Unreadable`], with the reason, and a path the working tree no longer
-/// holds as [`Outside::Missing`].
+/// None. It always returns `Ok`. A file that cannot be read is recorded as [`Outside::Unreadable`]
+/// with the reason, and one that the working tree lacks as [`Outside::Missing`].
 pub fn survey(manifest: &Manifest, model: &Model) -> std::io::Result<Survey> {
     let root = manifest.root();
     Ok(from_listing(
@@ -128,13 +115,9 @@ pub fn survey(manifest: &Manifest, model: &Model) -> std::io::Result<Survey> {
     ))
 }
 
-/// The same, over a stated listing and a stated way of reading a file.
-///
-/// **A commit's tree is surveyed the same way a checkout is.** `commits` builds a model per
-/// commit out of git objects, per `design@check@a-commit-message-is-a-document`, so what exists
-/// and what sits outside the walk are answered from that tree's listing and its blobs rather
-/// than from the filesystem. `survey` is the case where the listing is the model's own and the
-/// bytes are on disk.
+/// The same over a listing and a way of reading a file that the caller gives. `links` are the
+/// symlinks and gitlinks among the paths of `listing`. A commit's tree is surveyed this way from
+/// Git's objects, per `design@check@a-commit-message-is-a-document`.
 pub fn from_listing(
     manifest: &Manifest,
     model: &Model,
@@ -145,8 +128,7 @@ pub fn from_listing(
     let walk = manifest.walk();
     let covered: HashSet<&std::path::Path> =
         model.documents().iter().map(|d| d.rel.as_path()).collect();
-    // Retired listings and current outputs are excluded from both the walk
-    // and the inverse assertion. Neither supplies authored claims.
+    // The path of a retired listing stays reserved, though nothing writes there.
     let mut generated = crate::index::generated_paths(manifest, model.changelog_crates(), listing);
     generated.extend(crate::index::register_index_paths(manifest, listing));
     let mut present = HashSet::new();
@@ -163,37 +145,30 @@ pub fn from_listing(
             present.insert(ancestor.to_path_buf());
             directories.insert(ancestor.to_path_buf());
         }
-        // A name the walk refuses is no document's. On Windows a listed `a\b.md` is the same path as
-        // the document `a/b.md`, so the set alone would take the one for the other.
+        // On Windows a listed `a\b.md` is the same path as the document `a/b.md`, so the name is
+        // asked about before the set of documents.
         let refused_name = crate::walk::refused(rel);
         if !refused_name && covered.contains(rel.as_path()) {
             continue;
         }
-        // An installed file is read for its bytes, which the installed-file check compares;
-        // its prose is the shipped text's, judged where that text is written.
         if manifest.owned(rel) {
             installed.push((rel.clone(), read(rel)));
             continue;
         }
-        // `outside` asks the opposite question to `present`: files of THIS project that no
-        // checker reads, and which may therefore not name a rule. A skipped directory, a
-        // skipped filename and an excluded path are all left out — the first two because they
-        // are deliberately unchecked and covered elsewhere, the third because it is another
-        // project entirely, whose fixtures are not this project's unverified claims.
+        // A file under a `[walk]` row is unchecked on purpose, and a generated one makes no claim
+        // of its own.
         let skipped = crate::walk::skipped(rel, walk)
             || walk.skip_files.contains(rel)
             || generated.contains(rel);
         if skipped {
             continue;
         }
-        // A symlink or a gitlink is no file to read: each is reported, or kept by a row, as a
-        // link below, and reading or refusing one would report it a second time.
+        // A link is reported below as a link. Reading or refusing it here would report it twice.
         if links.iter().any(|e| e.rel.as_os_str() == rel.as_os_str()) {
             continue;
         }
-        // A name the walk refuses is a file no check reads, and one finding names it. It
-        // stays in `present`: the refusal is about the file's contents, not its existence.
-        // After the skips, so that a `skip-files` row is the declared way to keep one.
+        // Asked after the skips, so that a `skip-files` row can keep such a file. It stays in
+        // `present`, since its name is refused and not its existence.
         if refused_name {
             refused.push(rel.clone());
             continue;
@@ -203,8 +178,6 @@ pub fn from_listing(
     outside.sort_by(|a, b| a.0.cmp(&b.0));
     installed.sort_by(|a, b| a.0.cmp(&b.0));
     refused.sort();
-    // A symlink or a gitlink a walk row covers is kept as declared, like any other file the
-    // rows keep out; the rest are reported.
     let links: Vec<Entry> = links
         .iter()
         .filter(|e| !crate::walk::skipped(&e.rel, walk) && !walk.skip_files.contains(&e.rel))
@@ -238,9 +211,9 @@ mod tests {
 
     #[test]
     fn a_refused_name_is_present_and_neither_outside_nor_silent() {
-        // Outside the walk it would be read by the survey of uncovered files, whose finding would print
-        // the name raw; in the model it would be a document. It is a third thing, listed for
-        // one finding, and it still exists for every question about what is there.
+        // Read as an uncovered file, its name would print raw in a finding. Read as a document, it
+        // would enter the record. It is listed for one finding instead, and still exists for
+        // whoever cites it.
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
             "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = []\n\
@@ -255,7 +228,7 @@ mod tests {
         let survey = from_listing(&manifest, &model, &listing, &[], |_| {
             Outside::Text("text".to_string())
         });
-        // In path order, whatever order git listed them in, as every listing here is.
+        // Git listed them in the other order.
         assert_eq!(
             survey.refused,
             vec![
@@ -275,9 +248,8 @@ mod tests {
         assert!(survey.directories.contains(&PathBuf::from("notes")));
     }
 
-    // The claim: a listed name the walk refuses is reported though a document stands at the same path,
-    // which on Windows `a\b.md` and `a/b.md` are, and a path elsewhere only in this test. Mutation: the
-    // set of documents asked first.
+    // On Windows `a\b.md` and `a/b.md` are one path. Asking the set of documents first would pass
+    // the refused name over.
     #[test]
     fn a_refused_name_is_refused_where_a_document_stands_at_the_same_path() {
         let manifest = Manifest::parse(
@@ -301,9 +273,7 @@ mod tests {
 
     #[test]
     fn a_refused_name_a_skip_files_row_declares_is_kept_and_reported_by_nothing() {
-        // The declared way to keep such a file: the row takes it out of the walk like any
-        // other, so it is neither refused nor outside. An ignore rule does the same by
-        // keeping it out of the listing altogether.
+        // The row is the declared way to keep such a file, so nothing reports it.
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
             "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = [\"old\"]\n\

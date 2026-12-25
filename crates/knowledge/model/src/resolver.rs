@@ -1,23 +1,13 @@
-//! What a reference resolves to, with no finding attached.
+//! Resolves a reference to what it names, or to the cause of its failure.
 //!
-//! One grammar, `` `<kind>@<anchor>@<id>` ``, the anchor left out only where the tool fixes it, a
-//! harness kind's or a register's the root alone carries, and one resolver. A reference to a table kind —
-//! `design`, `goal`, `tripwire` — is looked up in the table `entity::Entities` builds from the
-//! walk; a `path` reference is resolved against the survey under the same anchors, and a
-//! `register` reference against the anchors that carry the register, per
-//! `design@model@register-home-reference`. A table reference that resolves to nothing has a cause:
-//! the anchor is unknown, the anchor does not carry that register, a heading of a working document is
-//! cited from outside docs/work/, or the id is not defined there; the kinds resolved outside the table have refusals
-//! of their own. A reference of any kind whose id, or whose path, ends in a line suffix or a fragment,
-//! and that resolves to nothing as written, is judged again without it, and its cause says to drop
-//! it. A span whose kind position holds an
-//! anchor is no reference, and the caller reports it. The argument is
-//! `design@model@an-unresolved-reference-is-reported`.
+//! [`table`] looks an entry up, [`path`] and [`planned`] look at the listing of the tree,
+//! [`register`] asks which anchor carries a register and [`harness`] finds a skill, an agent or a
+//! section. Each returns an [`Outcome`] and writes no finding, per `design@model@resolver-outcome`.
+//! Which part of a broken reference its cause names, and what happens to a line number or a
+//! fragment after the id, is explained in `design@model@an-unresolved-reference-is-reported`.
 //!
-//! **The function of each kind returns an [`Outcome`]**, per `design@model@resolver-outcome`. The words
-//! of a cause live with the cause, since the lints and `show` print the same two texts and a renderer
-//! reads the cause and prints neither. This crate writes no finding from one: a consumer that reports
-//! does.
+//! [`path`] and [`planned`] read Git's answers about ignored paths from the tree they are given, so
+//! [`ignore_queries`] has to ask about every path that they look up there.
 
 use std::path::{Path, PathBuf};
 
@@ -34,10 +24,10 @@ use crate::phases::TreeInputs;
 pub enum Target {
     /// An entry the entity table holds, of a table kind or a harness kind.
     Entity,
-    /// A register's home under the anchor named, or every Component's under `*`, whatever shape
-    /// the home has. Whether it exists is `tree`'s question.
+    /// A register's home under the anchor named, or every Component's under `*`. It may be
+    /// missing. Whether it has to exist is for the check of the tree.
     Home,
-    /// A path under a named anchor. The ignore rules may cover it, so the listing need not hold it.
+    /// A path under a named anchor. Where the ignore rules cover it, the tree may not hold it.
     Path(PathBuf),
     /// The copies of a path under `*`, one per Component that carries it under the claimed kind.
     Carried(Vec<PathBuf>),
@@ -49,7 +39,9 @@ pub enum Target {
     Planned(PathBuf),
 }
 
-/// Historical references resolve against the committed definitions at that revision.
+/// The repair for a skill or an agent that no file defines. A reference in an old revision resolves
+/// against the definitions of that revision, so for one of ours the definition is the first thing
+/// to restore.
 fn missing_owner_repair(kind: impl std::fmt::Display, name: &str) -> String {
     if name.starts_with(crate::manifest::OWNED_PREFIX) {
         format!(
@@ -63,16 +55,18 @@ fn missing_owner_repair(kind: impl std::fmt::Display, name: &str) -> String {
 
 /// Why a reference resolves to nothing.
 ///
-/// Each variant holds what its two texts need beyond the span, so the words are the same wherever
-/// a consumer prints them, per `design@check@finding-names-the-repair`. A variant is named for the arm
-/// that refuses, and a `String` field such as `listed` or `carriers` holds text ready to print.
+/// Each variant holds what its two texts need beyond the span. A `String` such as `listed` or
+/// `carriers` is text ready to print.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Cause {
+    // A goals home prints its own repair for most causes. For a new one, see whether
+    // `names_an_admitted_form` of `path@check@src/check/references/goals.rs` should let its repair
+    // stand, since the compiler will not ask.
     /// A table reference names an anchor nothing declares.
     TableUnknownAnchor {
         /// The anchor as written.
         anchor: String,
-        /// Every anchor's name, comma-separated.
+        /// The name of every anchor but the working documents, comma-separated.
         listed: String,
     },
     /// A table reference names an anchor that carries no register of its kind.
@@ -84,7 +78,7 @@ pub enum Cause {
         /// The names of the anchors that carry a register of that kind.
         carriers: Vec<String>,
     },
-    /// A heading of a working document cited from outside docs/work/.
+    /// A heading of a working document cited from a file that belongs to none.
     OutsideWork {
         /// The document's id.
         document: String,
@@ -253,8 +247,8 @@ pub enum Cause {
     AtDocument {
         /// The document's id.
         name: String,
-        /// For a `path` reference, the file it names inside the document's directory, which another
-        /// authored file there reaches by a relative link.
+        /// For a `path` reference, the file it names, which other files of the document reach by a
+        /// relative link.
         link: Option<DocumentLink>,
     },
     /// A `path` or `planned` reference at a named anchor whose shape is refused.
@@ -278,11 +272,9 @@ pub enum Cause {
         anchor: String,
     },
     /// A `planned` reference written outside docs/work/.
-    ///
-    /// `form` is the form an existing target is cited by: the `register` form where it is a
-    /// register's home, the `path` form otherwise. `None` where nothing exists at the target.
     PlannedOutsideWork {
-        /// The form the existing target is cited by, or `None` where nothing exists there.
+        /// The form that cites an existing target, `register` for a register's home and `path`
+        /// otherwise, or `None` where nothing exists there.
         form: Option<String>,
     },
     /// A `planned` reference with a line suffix or a fragment, whose file exists without it.
@@ -296,8 +288,7 @@ pub enum Cause {
     NowExists {
         /// The target, project-relative.
         target: PathBuf,
-        /// The form the target is cited by now: the `register` form where it is a register's
-        /// home, the `path` form otherwise.
+        /// The form the target is cited by now: `register` for a register's home, `path` otherwise.
         form: String,
     },
     /// A `path` reference whose target the tree does not hold and the ignore rules do not cover.
@@ -305,39 +296,34 @@ pub enum Cause {
         /// The target, project-relative.
         target: PathBuf,
     },
-    /// The reference resolves once the line suffix or the fragment after its id is dropped, as
-    /// `form`.
+    /// The reference resolves without the line suffix or the fragment after its id, as `form`.
     Located {
         /// The reference without its suffix, which resolves.
         form: String,
     },
-    /// The reference carries a line suffix or a fragment after its id, and without it still
-    /// resolves to nothing, for the cause held.
+    /// The reference has a line suffix or a fragment after its id and fails without it too, for the
+    /// cause held.
     Suffixed(Box<Cause>),
 }
 
-/// The sentence a repair ends with where the reference also carries a line suffix or a fragment.
+/// Ends the repair of a reference that also carries a line suffix or a fragment.
 const DROP_THE_SUFFIX: &str = "A reference names its target whole: drop the line number or the \
                                fragment, and name the point inside it in prose";
 
-/// What a `path` reference at a working document names inside its directory: what another authored
-/// file there reaches by a relative Markdown link, per
-/// `design@model@plan-document-path-citation-refused`.
+/// The file that a `path` reference at a working document names. Other files of the document reach
+/// it by a relative link, per `design@model@plan-document-path-citation-refused`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DocumentLink {
     /// The working document's directory, project-relative.
     dir: PathBuf,
-    /// The path as written under the document's name, its line suffix and fragment dropped, its
-    /// trailing slash kept.
+    /// The path as written, without its line suffix or fragment. A trailing slash stays.
     written: String,
 }
 
 impl DocumentLink {
-    /// The link from `site`, the document the reference stands in, or `None` where no relative
-    /// link reaches the target from there. Any authored file of a working document links to another
-    /// file of the same one, its `material/` included, climbing with `..` as far as the document's own
-    /// directory and no further, as [`document_link`] reads it. A file of `material/` is outside the
-    /// ordinary checks, so it is offered nothing, and neither is a site of another document.
+    /// The link to write in `site`, the document the reference stands in, or `None` where there is
+    /// none to offer. A link stays within the working document, as [`document_link`] reads it. A
+    /// file of its `material/` is outside the ordinary checks, so it is offered none.
     fn from(&self, site: &Path) -> Option<String> {
         let place = crate::work::place(site)?;
         if place.material || !site.starts_with(&self.dir) {
@@ -358,8 +344,8 @@ impl DocumentLink {
     }
 }
 
-/// The relative path from the directory `here` to `target`, climbing with `..` where `target` is
-/// not under `here`, or `None` where it is `here` itself, which a link has no plain spelling for.
+/// The relative path from the directory `here` to `target`, or `None` where they are the same
+/// directory, which a link has no plain spelling for.
 fn relative(here: &Path, target: &Path) -> Option<String> {
     let common = here
         .components()
@@ -375,13 +361,11 @@ fn relative(here: &Path, target: &Path) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join("/"))
 }
 
-/// The clause a repair gains where the reference stands in an authored file of the working document
-/// whose directory holds the target: the sites where a relative link reaches it.
+/// Added to a repair where a relative link from `site` reaches the target. Empty elsewhere.
 fn link_clause(link: &Option<DocumentLink>, site: Option<&Path>) -> String {
     match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
-        // The link check reads a bare target's parentheses only where they are balanced, three
-        // levels deep at most, as `MD_LINK` of `path@model@src/scan.rs` says, so a path holding a
-        // parenthesis is given in angle brackets, which it reads whole whatever the path.
+        // The scanner reads a bare target only while its parentheses balance within three levels,
+        // per `MD_LINK` of `path@model@src/scan.rs`. In angle brackets it reads any number of them.
         Some(rel) if rel.contains(['(', ')']) => {
             format!("; from this document, reach the file by a relative link, `[{rel}](<{rel}>)`")
         }
@@ -392,15 +376,13 @@ fn link_clause(link: &Option<DocumentLink>, site: Option<&Path>) -> String {
     }
 }
 
-/// The file a relative Markdown link written in `rel` reaches inside the working document that holds
-/// `rel`, or `None` where `rel` is no authored file of one, or the link leaves it.
+/// The file that a relative Markdown link written in `rel` reaches inside the same working
+/// document, per `design@model@plan-document-path-citation-refused`. The file may not exist.
 ///
-/// The files of one working document link to one another, per
-/// `design@model@plan-document-path-citation-refused`: a `..` climbs within its directory, never
-/// past it, so a link breaks only when something inside moves. A target in
-/// `material/` resolves like any other. `file_part` is the link's target with its fragment
-/// dropped; a leading slash, an explicit-current segment or a climb out of the directory gives
-/// `None`, and the ordinary refusals of [`refused`] apply.
+/// `file_part` is the link's target without its fragment. A `..` may climb as far as the document's
+/// directory. The result is `None` where `rel` belongs to no working document or lies in its
+/// `material/`, where the link leaves the directory, even to come back, and where it opens with a
+/// slash or holds a `.` segment. The caller then asks [`refused`].
 pub fn document_link(rel: &Path, file_part: &str, anchors: &Anchors) -> Option<PathBuf> {
     let place = crate::work::place(rel)?;
     if place.material || file_part.starts_with('/') {
@@ -429,10 +411,11 @@ impl Cause {
         self.texts_at(span, None)
     }
 
-    /// The two texts of [`Cause::texts`], for a reference that stands in `site`, the document
-    /// the finding is reported at, relative to the project's root as an anchor's path is: a repair
-    /// that a form legal at that site alone completes names it there. A `site` given in another
-    /// form names no such form.
+    /// The two texts of [`Cause::texts`], for a reference written in `site`, a path relative to the
+    /// project's root.
+    ///
+    /// The repair can then offer a form that is legal in that document alone, such as a relative
+    /// link inside a working document. For a `site` spelled another way it offers none.
     pub fn texts_at(&self, span: &str, site: Option<&Path>) -> (String, String) {
         use Cause::*;
         match self {
@@ -734,13 +717,13 @@ impl Cause {
 /// What the resolver returns for a reference: its target, or the cause of its failure.
 pub type Outcome = Result<Target, Cause>;
 
-/// A reference candidate of an anchored kind, resolved by the function of its kind. A harness kind
-/// is [`harness`]'s, and reaching this function with one reads as a table kind.
+/// Resolves a reference of any kind but the harness kinds, which [`harness`] takes. One given here
+/// is read as a table kind.
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] the reference resolves to nothing for, as [`planned`], [`path`],
-/// [`register`] or [`table`] gives it for the reference's kind.
+/// Returns the [`Cause`] that [`planned`], [`path`], [`register`] or [`table`] gives for the
+/// reference's kind.
 pub fn reference(
     kind: &Kind,
     anchor: &str,
@@ -756,28 +739,24 @@ pub fn reference(
     if kind.is_path() {
         path(rel, anchor, id, anchors, tree)
     } else if kind.is_register() {
-        // Never through `table`: a register's home is no entity id of the table, and `*` resolves
-        // under this kind, which `table` refuses.
+        // `table` would refuse both: a register's home is no entry, and `*` is no anchor there.
         register(anchor, id, anchors)
     } else {
         table(kind, anchor, id, rel, anchors, entities)
     }
 }
 
-/// The outcome of a reference resolved as `written`, judged again with the line suffix or the
-/// fragment after its id dropped where it fails, per `design@model@an-unresolved-reference-is-reported`.
+/// Judges a reference that fails as `written` again, without the line suffix or the fragment after
+/// its id.
 ///
-/// An id holds neither `:` nor `#`, and a path's suffix is no part of the file, so the cause of
-/// a written form that fails names a repair nobody can carry out: defining an entry whose id holds
-/// the suffix, or repairing a path whose file exists. The reference is resolved again without the
-/// suffix. Where that resolves, the repair is to drop the suffix; where it does not, the cause is
-/// the one the form without the suffix meets, and its repair says to drop the suffix too.
+/// Nobody can define an entry whose id holds a line number, so the cause of the written form would
+/// ask for the impossible. Where the reference resolves without the suffix, the repair is to drop
+/// it. Where it still fails, the cause is the one met without the suffix, and its repair asks to
+/// drop it too.
 ///
-/// **A written form that resolves is kept**, suffix and all: a path the ignore rules cover, which
-/// is accepted with no existence assertion per `design@model@ignored-targets-are-not-asserted`, and
-/// a file whose name holds what reads as a suffix. An escaped path that names nothing here resolves
-/// as written, so it is never judged again; a suffix with nothing before it names no target, and
-/// keeps the written outcome.
+/// A written form that resolves is kept with its suffix, since a file's name may hold one and the
+/// ignore rules may cover the path as written. A suffix with nothing before it names no target, so
+/// the written outcome stands.
 fn located(
     written: Outcome,
     kind: &str,
@@ -797,15 +776,17 @@ fn located(
     }
 }
 
-/// A reference to a table kind, resolved through the entity table, an id with a line suffix or
-/// a fragment judged again without it.
+/// Resolves a reference to an entry of a register, such as a `design` or a `goal`.
+///
+/// `rel` is the document that writes the reference. A heading of a working document resolves only
+/// from a file of some working document.
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] when the reference names no entry of the table: the anchor is unknown or
-/// carries no register of the kind, a working document's heading is cited from outside docs/work/, or the id is
-/// undefined. Where the id carries a line suffix or a
-/// fragment, the cause is [`Cause::Located`] or [`Cause::Suffixed`], as the id without it gives.
+/// Returns the [`Cause`] for the first part that fails: an anchor nothing declares, an anchor
+/// without that register, a heading of a working document cited from elsewhere, or an undefined id.
+/// Where the id carries a line suffix or a fragment, the cause is [`Cause::Located`] or
+/// [`Cause::Suffixed`].
 pub fn table(
     kind: &Kind,
     anchor: &str,
@@ -818,7 +799,7 @@ pub fn table(
     located(resolve(id), kind.name(), anchor, id, resolve)
 }
 
-/// A reference to a table kind as written, its suffix taken as part of the id.
+/// A reference to a table kind, its suffix read as part of the id.
 fn table_written(
     kind: &Kind,
     anchor: &str,
@@ -873,23 +854,23 @@ fn table_written(
     }
 }
 
-/// A reference of a harness kind, against the entity table: the skill or the agent it names, and
-/// the section, or the section of the primer or of the root instructions.
+/// Resolves a reference to a skill, an agent, a section of either, or a section of the primer or of
+/// the root instructions.
 ///
-/// A section of a skill or an agent that does not exist is reported as the missing skill or
-/// agent, not as the missing section: its repair is the name, whatever the slug says.
+/// Where a skill or an agent is missing, the cause names it and not the section, since its name is
+/// what needs repair.
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] when the entity table defines nothing under the reference:
-/// [`Cause::NoOwner`], [`Cause::NoOwnerSection`], [`Cause::NoNamed`] or [`Cause::NoSection`], or,
-/// where the id carries a line suffix or a fragment, [`Cause::Located`] or [`Cause::Suffixed`].
+/// Returns [`Cause::NoOwner`], [`Cause::NoOwnerSection`], [`Cause::NoNamed`] or
+/// [`Cause::NoSection`] where nothing is defined under the reference. Where the id carries a line
+/// suffix or a fragment, the cause is [`Cause::Located`] or [`Cause::Suffixed`].
 pub fn harness(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> Outcome {
     let resolve = |id: &str| harness_written(kind, owner, id, entities);
     located(resolve(id), kind.name(), owner, id, resolve)
 }
 
-/// A reference of a harness kind as written, its suffix taken as part of the id.
+/// A reference of a harness kind, its suffix read as part of the id.
 fn harness_written(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> Outcome {
     if entities.defines(kind, owner, id) {
         return Ok(Target::Entity);
@@ -922,27 +903,25 @@ fn harness_written(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> O
     })
 }
 
-/// A `register` reference: the home an anchor keeps a register in, resolved against the anchors,
-/// whatever shape the home has, per `design@model@register-home-reference`.
+/// Resolves a `register` reference to the home where an anchor keeps a register, whatever shape it
+/// has, per `design@model@register-home-reference`.
 ///
-/// Whether the home exists is not asked here: a missing home is `tree`'s finding, and the
-/// reference names what the manifest declares. Every refusal names the form that resolves, so a
-/// repair lists the anchors that carry the register, not every anchor as `table` does: an anchor
-/// that does not carry it is one more refusal for a writer who follows the repair.
+/// `Ok` means that the manifest gives the register to that anchor. The home may be missing, and
+/// whether it has to exist is for the check of the tree. A repair lists the anchors that carry the
+/// register and not all of them, so that following it leads to no second refusal.
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] when the reference names no home the manifest declares: no such register,
-/// the escape anchor, `*` for a register not
-/// every Component carries, an unknown anchor, a working document, or an anchor that does
-/// not carry the register. Where the name carries a line suffix or a fragment, the cause is
-/// [`Cause::Located`] or [`Cause::Suffixed`], as the name without it gives.
+/// Returns the [`Cause`] when there is no such register, or when the anchor is the escape, `*` for
+/// a register that not every Component carries, unknown, a working document or one that does not
+/// carry the register. Where the name carries a line suffix or a fragment, the cause is
+/// [`Cause::Located`] or [`Cause::Suffixed`].
 pub fn register(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
     let resolve = |id: &str| register_written(anchor, id, anchors);
     located(resolve(id), entity::REGISTER_KIND, anchor, id, resolve)
 }
 
-/// A `register` reference as written, its suffix taken as part of the register's name.
+/// A `register` reference, its suffix read as part of the register's name.
 fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
     let registers = anchors.registers();
     // The headings of a working document have no home of their own to name.
@@ -1015,18 +994,15 @@ fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
     }
 }
 
-/// A path written with a suffix, a line number `:<n>` or a fragment `#<anchor>`, split into the
-/// path and whether a suffix was there. A reference is judged again without it by [`located`]
-/// and by [`planned`], and an escaped path is read without it by [`resolved_here`].
+/// Splits `path` from the line number, `:12` or `:3-9`, or the fragment, `#a-heading`, after it,
+/// and says whether there was one.
 ///
-/// The shapes are the unanchored lint's, a line number or a closed range and a heading fragment,
-/// with neither of its two conditions, an extension before the suffix and a letter opening the
-/// fragment: those tell another tool's notation from a pointer, and a span with an anchor is a
-/// pointer whatever follows its id.
+/// The lint on unanchored paths also asks for a file extension before the suffix and a letter after
+/// the `#`, to tell a pointer from another tool's notation. A reference with an anchor is a pointer
+/// whatever follows its id, so neither is asked here.
 pub(crate) fn without_suffix(path: &str) -> (&str, bool) {
-    // A fragment is a heading anchor, which may open on a digit, as `#1-intro`; a line suffix is a
-    // number or a closed range. Each is stripped once, the fragment first and again last, so a span
-    // that carries both, in either order, loses both. An empty or open suffix is no suffix.
+    // A fragment is tried first and again last, so that a path carrying both loses both, in either
+    // order. An empty suffix or an open range is none.
     fn fragment(p: &str) -> Option<usize> {
         let (head, frag) = p.rsplit_once('#')?;
         let ok = !frag.is_empty()
@@ -1053,11 +1029,11 @@ pub(crate) fn without_suffix(path: &str) -> (&str, bool) {
     (bare, bare.len() != path.len())
 }
 
-/// Why a path's shape is refused before any resolution, or `None` for a plain relative path.
+/// Why the shape of a path is refused before anything is looked up, or `None` for a plain relative
+/// path.
 ///
-/// An upward or explicit-current segment breaks when the referencing file moves, which is
-/// the failure the anchored grammar exists to remove, and a leading slash is outside the
-/// project's namespace.
+/// What a `..` or a `.` segment names depends on where the reference is written, so it breaks when
+/// that file moves.
 pub fn refused(path: &str) -> Option<&'static str> {
     if path.starts_with('/') {
         return Some("a leading slash is outside the project's namespace");
@@ -1071,20 +1047,20 @@ pub fn refused(path: &str) -> Option<&'static str> {
     None
 }
 
-/// Where `path`, the path of an escaped reference, its line suffix or fragment ignored, resolves in
-/// this tree: read from the root, from each anchor's directory, then from the directory of `rel`,
-/// the document that writes it, a `.` and a `..` followed as written; a path opening with `.` or
-/// `..` is read from the document first, and a leading `/` from the root alone. The first that the
-/// listing holds is the target, as a project-relative path.
+/// Where the path of an escaped reference resolves in this tree after all, as a project-relative
+/// path.
+///
+/// Its line suffix or fragment is ignored. It is read from the root, from each anchor's directory
+/// and from the directory of `rel`, the document that writes it. A path opening with `.` or `..` is
+/// read from that document first, and any other with a leading slash from the root alone. The first
+/// that the listing holds is the answer.
 fn resolved_here(path: &str, rel: &Path, anchors: &Anchors, tree: &TreeInputs) -> Option<PathBuf> {
     let (bare, _) = without_suffix(path);
     let segments: Vec<&str> = bare.split('/').filter(|s| !s.is_empty()).collect();
-    // **A path that names nothing resolves nowhere.** Counting each name the path writes, less
-    // each `..` that climbs back over one, a path left with none, as `:12`, `#x`, `/`, `//`, `.`
-    // or `d/..`, would stop on a base directory the writer did not name, and a repair naming it
-    // would write a pointer nobody meant. A path that climbs and then names, as `../x`, or names
-    // a directory through a climb, as `<dir>/x/..`, names something, and is judged as any
-    // other is, per `design@model@escape-anchor-elsewhere`.
+    // A path left with no name, such as `:12`, `/`, `.` or `d/..`, would stop on a base directory,
+    // and the repair would name a pointer nobody meant. A `..` takes back the name before it. A
+    // path that climbs and then names something is judged as any other, per
+    // `design@model@escape-anchor-elsewhere`.
     let mut named = 0usize;
     for segment in &segments {
         match *segment {
@@ -1096,9 +1072,8 @@ fn resolved_here(path: &str, rel: &Path, anchors: &Anchors, tree: &TreeInputs) -
     if named == 0 {
         return None;
     }
-    // A path opening with `.` or `..` is read from its document first, as a relative markdown
-    // path is, so the form names the file its writer meant, where another anchor's directory
-    // would reach another one.
+    // Like a relative Markdown path, so that the repair names the file its writer meant and not one
+    // of another anchor.
     let document = rel.parent().unwrap_or(Path::new(""));
     let dotted = matches!(segments.first(), Some(&".") | Some(&".."));
     let mut bases: Vec<&Path> = if dotted { vec![document] } else { Vec::new() };
@@ -1126,24 +1101,31 @@ fn resolved_here(path: &str, rel: &Path, anchors: &Anchors, tree: &TreeInputs) -
     })
 }
 
-/// A `path` reference, resolved against the survey under its anchor, a path with a line suffix or
-/// a fragment judged again without it.
+/// Resolves a `path` reference against the listing of the tree.
+///
+/// `rel` is the document that writes the reference. It matters at the escape anchor, where a path
+/// can be relative to it. A target that the ignore rules cover resolves without being looked for,
+/// so `tree.ignored` has to hold Git's answers to [`ignore_queries`].
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] when the reference names no target it may name: at the escape anchor, a
-/// target this tree holds; at `*`, a refused shape, a register's home, or a path no Component
-/// holds with the claimed kind; at a named anchor, an unknown anchor, a working document, a refused
-/// shape, a target in a working document, a register's home, a target
-/// inside a deeper anchor, and a target the ignore rules do not cover that is missing or of the
-/// other kind than claimed. Where the path carries a line suffix or a fragment,
-/// the cause is [`Cause::Located`] or [`Cause::Suffixed`], as the path without it gives.
+/// Returns the [`Cause`] where the reference is refused:
+///
+/// - At the escape anchor, when this tree holds the target.
+/// - At `*`, when the shape is refused, the path is a register's home or no Component holds it with
+///   the claimed kind.
+/// - At a named anchor, when the anchor is unknown or a working document, the shape is refused, the
+///   target belongs to a working document, is a register's home or lies inside a deeper anchor, or
+///   no ignore rule covers it and it is missing or of the other kind.
+///
+/// Where the path carries a line suffix or a fragment, the cause is [`Cause::Located`] or
+/// [`Cause::Suffixed`].
 pub fn path(rel: &Path, anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInputs) -> Outcome {
     let resolve = |path: &str| path_written(rel, anchor, path, anchors, tree);
     located(resolve(path), entity::PATH_KIND, anchor, path, resolve)
 }
 
-/// A `path` reference as written, its suffix taken as part of the path.
+/// A `path` reference, its suffix read as part of the path.
 fn path_written(
     rel: &Path,
     anchor: &str,
@@ -1156,20 +1138,16 @@ fn path_written(
     let trimmed = path.trim_end_matches('/');
     match anchor {
         ESCAPE_ANCHOR => {
-            // The escape is exempt from existence and kind assertions — there is nothing
-            // stable to assert — and from the shape refusals, because a foreign layout may
-            // spell anything. The one assertion is that it stays honest: a target that
-            // resolves here is a real reference wearing the escape, which would otherwise
-            // be the cheap way to silence the unanchored finding.
-            //
-            // The target is read from every place the unanchored lint reads a path from, the
-            // document's own directory included, or a file named relative to its document would
-            // be silenced here and reported bare.
+            // Nothing is asserted of a foreign path, not even its shape. A path that resolves here
+            // is a reference to this project, though, and the escape would silence its finding. It
+            // has to be read from every place that `names_this_tree` of
+            // `path@check@src/check/references/paths.rs` reads a bare path from, the document's
+            // own directory included. Otherwise a file could pass here and be reported when bare.
             let Some(target) = resolved_here(trimmed, rel, anchors, tree) else {
                 return Ok(Target::Elsewhere);
             };
-            // A home is named by its own kind, so the repair names that form rather than
-            // a `path` the next run would report.
+            // The next run would report a `path` to a home, so the repair names the `register`
+            // form.
             if let Some((keeper, r)) = anchors.home_target(&target) {
                 return Err(Cause::HomeByPath {
                     anchor: keeper.name.to_string(),
@@ -1180,9 +1158,9 @@ fn path_written(
             let form = match document_form(&target) {
                 Some(form) => form,
                 None => {
-                    // The deepest anchor that holds the target and carries the `path` kind,
-                    // per `design@check@deepest-anchor-wins` and `design@model@plan-document-path-citation-refused`: a working
-                    // document carries none, and an anchor's own directory is named from the anchor above it.
+                    // The deepest anchor above the target that can hold a path, per
+                    // `design@check@deepest-anchor-wins`. A working document cannot, and an
+                    // anchor's own directory is named from the anchor above it.
                     let mut owner = anchors.owning(&target);
                     while owner.is_working_document
                         || (owner.path == target && !target.as_os_str().is_empty())
@@ -1204,13 +1182,12 @@ fn path_written(
             if let Some(why) = refused(path) {
                 return Err(Cause::EveryRefused { why });
             }
-            // A register's home is named by its own kind, before any kind claim or presence is
-            // judged: either shape of a home names the same register, and the manifest, not the
-            // listing, says which paths are homes.
+            // Asked before the kind and the presence of the target. Either shape of a home names
+            // the same register, and the manifest says which paths are homes.
             if let Some(r) = anchors.generic_home_target(trimmed) {
-                // A register attached to some Components has no `register` form under `*`: each
-                // of its homes is named under the Component that keeps it. The root's register is
-                // named with no anchor, which `HomeByPath` spells.
+                // A register attached to some Components has no form under `*`, so each home is
+                // named at its own Component. For a register of the root alone, the repair's form
+                // comes without an anchor.
                 return Err(if r.scope == Scope::OptIn {
                     Cause::AttachedHomesByPath {
                         register: r.name.to_string(),
@@ -1223,9 +1200,8 @@ fn path_written(
                     }
                 });
             }
-            // The compiled-in required set is accepted whether or not any component carries
-            // the file yet. Every name in it is a file, since a register's home was answered
-            // above, so the trailing-slash claim is asserted here too.
+            // Accepted whether or not any Component carries the file yet. All these names are
+            // files, since a register's home was answered above, so a trailing slash is refused.
             if let Some(required_dir) = anchors.required_kind(trimmed) {
                 return if claims_dir != required_dir {
                     Err(Cause::RequiredKind)
@@ -1233,17 +1209,12 @@ fn path_written(
                     Ok(Target::Required)
                 };
             }
-            // Anything else must be real somewhere, with the claimed kind. A hit is an
-            // anchor's OWN copy: a path reaching a nested anchor from above is not this
-            // anchor's, or the generic form would evade the deepest-anchor rule. A
-            // gitignored copy is not a hit either — presence of generated content is build
-            // state, and a verdict may not depend on the checking machine's. Presence and
-            // kind are asked apart, so a path some component carries under the other kind
-            // gets the kind-claim repair rather than "repair the path".
-            // Components only, per `design@model@generic-anchor-names-every-component-copy`: the generic form claims
-            // every component's own copy, so a copy a declared location alone holds makes the
-            // claim false for every component. A working document is no component either, and is
-            // cited whole, per `design@model@plan-document-kinds`.
+            // Anything else has to be some Component's own copy. A path that reaches into a nested
+            // anchor would evade the rule of the deepest anchor. An ignored copy would make the
+            // verdict depend on what this machine has built. Locations and working documents are no
+            // Components, per `design@model@generic-anchor-names-every-component-copy`. Presence
+            // and kind are asked apart, so that a copy of the other kind gets the repair of the
+            // slash.
             let carried: Vec<PathBuf> = anchors
                 .all()
                 .iter()
@@ -1285,10 +1256,10 @@ fn path_written(
     }
 }
 
-/// The target of a `path` or `planned` reference at a named anchor, or the cause that refuses it:
-/// an unknown anchor, a working document, a refused shape, a working document cited by its path, or a
-/// target inside a deeper anchor. Both kinds share these rules, so a planned path converts to a
-/// `path` reference by its kind word alone.
+/// The target of a `path` or `planned` reference at a named anchor.
+///
+/// Both kinds follow these rules, except that a planned path to a register's home passes.
+/// [`converted`] names its `register` form once the home exists.
 fn anchored_target(
     name: &str,
     path: &str,
@@ -1297,9 +1268,7 @@ fn anchored_target(
 ) -> Result<PathBuf, Cause> {
     let trimmed = path.trim_end_matches('/');
     let Some(a) = anchors.by_name(name) else {
-        // A planned path sits at one anchor, never at a reserved word, so its repair names the
-        // declared anchors only.
-        // A working document carries no path kind, so it is no candidate for either kind.
+        // A planned path sits at a declared anchor, so its cause offers no reserved word.
         let names = anchors.listed();
         let name = name.to_string();
         return Err(if planned {
@@ -1308,11 +1277,8 @@ fn anchored_target(
             Cause::PathUnknownAnchor { name, names }
         });
     };
-    // A `path` reference names a file the tree is meant to hold, so a relative link to it is its
-    // form at another authored file of the document; where the file is absent, the link's own check reports it,
-    // which is the defect a reader repairs either way. A `planned` one names a file the work has
-    // still to create, so a link would dangle by the reference's meaning. A refused shape names
-    // no file.
+    // A link to a planned file would dangle, and a refused shape names no file. Whether the target
+    // of a `path` exists is left to the check of the link.
     let link = || {
         let (bare, _) = without_suffix(path);
         (!planned && refused(bare).is_none() && !bare.trim_end_matches('/').is_empty()).then(|| {
@@ -1328,13 +1294,12 @@ fn anchored_target(
             link: link(),
         });
     }
-    // Judged on the path as written: a lone `/` trims to nothing and would resolve
-    // to the anchor's own directory, which has no spelling under its own name.
+    // Judged as written, since a lone `/` trims to nothing and would resolve to the anchor's own
+    // directory.
     if let Some(why) = refused(path) {
         return Err(Cause::Refused { why });
     }
-    // A line suffix or a fragment with no path before it would resolve to the anchor's own
-    // directory in the same way, as a file whose name is the suffix.
+    // A suffix alone would be read as a file of that name, and a planned one would then resolve.
     let (bare, suffix) = without_suffix(path);
     if suffix && bare.trim_end_matches('/').is_empty() {
         return Err(Cause::Refused {
@@ -1342,14 +1307,11 @@ fn anchored_target(
         });
     }
     let target = a.path.join(trimmed);
-    // Before the deepest-anchor rule: a document cited by its path is refused from every anchor, and
-    // the repair names the one form that resolves.
+    // Before the rule of the deepest anchor, whose repair would lead to this refusal.
     if let Some(form) = document_form(&target) {
         return Err(Cause::DocumentByPath { form });
     }
-    // A register's home is named by its own kind, whichever anchor the path was written from:
-    // the finding names the anchor that keeps the home, so it replaces the deeper-anchor finding
-    // rather than following it. A `planned` path names no home: a home is a declared anchor's.
+    // Before that rule too, since this cause already names the anchor that keeps the home.
     if !planned {
         if let Some((keeper, r)) = anchors.home_target(&target) {
             return Err(Cause::HomeByPath {
@@ -1358,12 +1320,9 @@ fn anchored_target(
             });
         }
     }
-    // The deepest anchor wins: a reference reaching inside another anchor breaks
-    // when that anchor moves, and the anchor is what a move must not break. Inside
-    // means a PROPER descendant: an anchor's own directory has no spelling under
-    // its own name, so pointing at it from an ancestor is the one legal way to name
-    // where it lives — and that reference names a location, which is exactly what
-    // a move is expected to break.
+    // A reference reaching inside another anchor breaks when that anchor moves. The anchor's own
+    // directory is no target inside it: no path under its own name spells it, so an anchor above
+    // has to.
     let owner = anchors.owning(&target);
     if owner.path != a.path && target != owner.path {
         return Err(Cause::InsideDeeperAnchor {
@@ -1373,22 +1332,21 @@ fn anchored_target(
     Ok(target)
 }
 
-/// A `planned` reference: a path the work will create, per `design@model@planned-path-form`.
+/// Resolves a `planned` reference, a path that the work will create, per
+/// `design@model@planned-path-form`.
 ///
-/// It is legal in docs/work/ alone, takes a named anchor under the rules of a `path`
-/// reference, and asserts that its target does not exist. Once the target exists the cause
-/// names the `path` form and nothing else: the session that created the file converts the
-/// reference, and whether the document still holds is that session's report to make, not the
-/// check's. Outside docs/work/, a target that exists is named in the same form, since naming the
-/// document whose work creates it would send the writer after work already done.
+/// It is legal in docs/work/ alone, follows the rules of a `path` reference at a named anchor and
+/// fails once its target exists.
 ///
 /// # Errors
 ///
-/// Outside docs/work/, always [`Cause::PlannedOutsideWork`], carrying the form of a
-/// target that exists, and wrapped in [`Cause::Suffixed`] where the target exists once the suffix
-/// is dropped. Inside it, the refusals of [`planned_target`], [`Cause::NowExists`] for a target
-/// that exists and the ignore rules do not cover, [`Cause::PointsIntoExisting`] for a suffix after
-/// a file that exists, and [`Cause::Located`] or [`Cause::Suffixed`] for another suffix.
+/// Outside docs/work/, always [`Cause::PlannedOutsideWork`], whatever else is wrong. It carries the
+/// form of a target that exists, so that the writer is not sent to a working document whose work is
+/// done, and is wrapped in [`Cause::Suffixed`] where the target exists without its suffix.
+///
+/// Inside, the refusals of [`planned_target`], [`Cause::NowExists`] for a target that exists and
+/// that no ignore rule covers, [`Cause::PointsIntoExisting`] for a suffix after a file that exists,
+/// and [`Cause::Located`] or [`Cause::Suffixed`] for another suffix.
 pub fn planned(
     rel: &Path,
     anchor: &str,
@@ -1411,12 +1369,10 @@ pub fn planned(
 
 /// A `planned` reference judged as a working document writes it.
 ///
-/// A line suffix or a fragment is asked about first: a target that exists without it is pointed
-/// into, which the planned form cannot be, whatever the written form gives. Otherwise the written
-/// form decides, suffix and all, as [`located`] does for the other kinds: one that resolves, a
-/// path nothing exists at or one the ignore rules cover, is kept, per
-/// `design@model@planned-path-form`, and so is one whose file exists as written, whose repair
-/// names that file. Any other refusal is judged again without the suffix.
+/// The path is tried without its suffix first, since `a.rs:3` would pass as a file still to create
+/// although `a.rs` exists. Where nothing exists without the suffix, a written form that resolves is
+/// kept, and so is one whose file exists under the whole name. Any other refusal gives way to what
+/// the path without its suffix meets.
 fn planned_in_work(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInputs) -> Outcome {
     let (bare, suffix) = without_suffix(path);
     if suffix && !bare.trim_end_matches('/').is_empty() {
@@ -1440,7 +1396,7 @@ fn planned_in_work(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInput
     planned_written(anchor, path, anchors, tree)
 }
 
-/// A `planned` reference as a working document writes it, its suffix taken as part of the path.
+/// A `planned` reference in a working document, its suffix read as part of the path.
 fn planned_written(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInputs) -> Outcome {
     let claims_dir = path.ends_with('/');
     let target = planned_target(anchor, path, anchors)?;
@@ -1451,7 +1407,8 @@ fn planned_written(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInput
         return Ok(Target::Planned(target));
     }
     if tree.present.contains(&target) {
-        // The repair carries the kind the target has, so applying it raises no slash finding.
+        // The slash of the target's own kind, so that applying the repair raises no finding about
+        // it.
         let slash = if tree.directories.contains(&target) {
             "/"
         } else {
@@ -1464,9 +1421,8 @@ fn planned_written(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInput
     Ok(Target::Planned(target))
 }
 
-/// The form a planned path converts to once its target exists: the `register` form where the
-/// target is a register's home, per `design@model@path-to-a-home-is-reported`, else the `path`
-/// form at the planned anchor.
+/// The form a planned path takes once its target exists. A register's home cannot be cited by a
+/// path, per `design@model@path-to-a-home-is-reported`.
 fn converted(anchors: &Anchors, anchor: &str, target: &Path, path: &str) -> String {
     match anchors.home_target(Path::new(
         target.to_str().unwrap_or("").trim_end_matches('/'),
@@ -1478,15 +1434,14 @@ fn converted(anchors: &Anchors, anchor: &str, target: &Path, path: &str) -> Stri
     }
 }
 
-/// The target of a planned reference, or the cause that refuses it: the two reserved words, and
-/// every rule of a named anchor that `anchored_target` applies. `show` asks the same, so a planned
-/// reference this refuses resolves to nothing in either.
+/// The target of a planned reference, or the cause that refuses it, before asking whether it
+/// exists. `show` calls this too, so that both refuse the same references.
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] when the anchor is `*` or the escape anchor, unknown, or a working document; when
-/// the path's shape is refused, or it is a line suffix or a fragment alone; when the target is in a
-/// working document; or when it sits inside a deeper anchor.
+/// Returns the [`Cause`] when the anchor is `*`, the escape, unknown or a working document, when
+/// the shape of the path is refused or it is a suffix alone, and when the target belongs to a
+/// working document or lies inside a deeper anchor.
 pub fn planned_target(anchor: &str, path: &str, anchors: &Anchors) -> Result<PathBuf, Cause> {
     if anchor == ESCAPE_ANCHOR || anchor == entity::EVERY_ANCHOR {
         return Err(Cause::PlannedAtReserved {
@@ -1501,32 +1456,27 @@ pub fn in_work_directory(rel: &Path) -> bool {
     rel.starts_with(WORK_DIR)
 }
 
-/// The citation of the working document whose directory is, or holds, `target`, or `None` where no
-/// working document is there.
+/// The citation, `work@<id>`, of the working document whose directory is or holds `target`, or
+/// `None` where none is there.
 ///
-/// Every file inside such a directory, its `material/` included, is cited by the document's form,
-/// `work@<id>`, as `crate::work::place` places them. The `README.md` and the retired `index.md` of
-/// docs/work/ belong to no document and are cited by path. Judged by where the target sits, not by
-/// whether it exists: a path to a deleted file, or into a deleted document, gets the same repair as
-/// one to a present one.
+/// Only the position counts, so a path to a deleted document gets the same repair. Files of
+/// `material/` belong to their document. The `README.md` and the retired `index.md` of docs/work/
+/// belong to none and are cited by path.
 pub fn document_form(target: &Path) -> Option<String> {
     crate::work::place(target).map(|place| entity::spelled(WORK_REGISTER, "", place.name))
 }
 
-/// Assert one resolved target: it exists and has the claimed kind, unless the ignore rules
-/// cover it.
+/// Checks that one resolved target exists and has the claimed kind, unless the ignore rules cover
+/// it, per `design@model@ignored-targets-are-not-asserted`.
 ///
-/// The exemption runs on the ignore RULES, as `git check-ignore` states them, rather than on
-/// what happens to exist, so a reference to a generated path passes on a fresh clone exactly
-/// as it passes on a built tree — a verdict that depends on build state is a check nobody can
-/// trust twice. The batch was taken by the caller over `ignore_queries` below, so a target
-/// this function asks about that the collector did not gather reads as not ignored.
+/// `tree.ignored` holds Git's answers to [`ignore_queries`]. A target which that function did not
+/// gather reads as not ignored.
 ///
 /// # Errors
 ///
-/// Where the ignore rules do not cover the target: [`Cause::Missing`] when the tree does not hold
-/// it, [`Cause::ClaimsDirectory`] when it is a file claimed as a directory, and
-/// [`Cause::ClaimsFile`] when it is a directory claimed as a file.
+/// Where no ignore rule covers the target: [`Cause::Missing`] when the tree does not hold it,
+/// [`Cause::ClaimsDirectory`] when it is a file claimed as a directory, and [`Cause::ClaimsFile`]
+/// when it is a directory claimed as a file.
 pub fn assert_target(target: &Path, claims_dir: bool, tree: &TreeInputs) -> Result<(), Cause> {
     if tree
         .ignored
@@ -1549,23 +1499,19 @@ pub fn assert_target(target: &Path, claims_dir: bool, tree: &TreeInputs) -> Resu
     }
 }
 
-/// Whether relative markdown links are legal in this file.
+/// Whether relative Markdown links are legal in this file: a `README.md`, an `index.md`, or a file
+/// of a working document outside its `material/`.
 ///
-/// A README is directions about what a directory holds and an index is a generated or
-/// hand-written listing, so both are navigation homes. The authored files of one working document are
-/// read together, so each links to the others, as [`document_link`] resolves its links; a file of its
-/// `material/` is outside the ordinary checks. Everywhere else a pointer in prose is a
-/// backticked reference, and a link is reported.
+/// Elsewhere a link is reported, and prose uses a backticked reference.
 pub fn is_navigation(rel: &Path) -> bool {
     rel.file_name()
         .is_some_and(|n| n == "README.md" || n == "index.md")
         || crate::work::place(rel).is_some_and(|p| !p.material)
 }
 
-/// Whether a link target opens with a URI scheme — letters then a colon, before any slash.
+/// Whether a link target has a colon before any slash, which is read as the end of a URI scheme.
 ///
-/// A filename may hold a colon in principle; a relative path in this project never does, and
-/// reading such a target as a scheme passes it over rather than reporting a false dangling.
+/// A file whose name holds a colon is taken for one too, so nothing checks its link.
 pub fn has_scheme(target: &str) -> bool {
     target
         .split('/')
@@ -1573,19 +1519,16 @@ pub fn has_scheme(target: &str) -> bool {
         .is_some_and(|head| head.contains(':'))
 }
 
-/// Every spelling a path reference in this model could ask the ignore rules about.
+/// Every spelling that a path reference or a link of this model asks the ignore rules about.
 ///
-/// **One batch per run, taken by the caller.** The caller batches these through one
-/// `git check-ignore` and hands the answers back in `TreeInputs::ignored`, because a check may spawn
-/// nothing, per `design@check@model-then-checks`. **Every arm that reaches
-/// `assert_target` is here**, and there are three: an anchored reference resolves under the
-/// anchor it names, the generic form resolves under every anchor at once, and a relative
-/// markdown link resolves beside its own file. The escape anchor resolves under none, so it
-/// contributes nothing.
+/// This crate spawns nothing here, per `design@check@model-then-checks`. The caller passes the
+/// spellings to one `git check-ignore` and hands the answers back in `TreeInputs::ignored`.
 ///
-/// **A spelling this misses is a target the check reads as not ignored**, which is a finding
-/// rather than a silence: the reference is asserted to exist. `an_ignored_target_is_exempt_in_
-/// every_arm_the_collector_gathers` is what holds the two lists together.
+/// Code that looks a new path up in those answers has to have it gathered here. A spelling that is
+/// missing reads as not ignored. A generated file is then reported as missing, or, under `*`, a
+/// built copy counts as a Component's own and hides a finding.
+/// `an_ignored_target_is_exempt_in_every_arm_the_collector_gathers` compares this list with the
+/// check for a `path` at an anchor, a `path` under `*` and a link, but not for a `planned` path.
 pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
     let mut out = Vec::new();
     for doc in model.documents() {
@@ -1601,18 +1544,14 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                     if !kind.takes_a_path() {
                         continue;
                     }
-                    // A shape `refused` refuses is a finding of its own, which asks git nothing: a
-                    // leading slash, or an upward segment above the root, names a path outside the
-                    // repository, and `git check-ignore` fails the whole batch over it. An upward
-                    // segment that stays inside, and a `.` segment, are refused all the same, so
-                    // their answer would never be read.
+                    // A refused shape is reported without asking. It must not reach Git, which
+                    // fails the whole batch over one path outside the repository.
                     if refused(id).is_some() {
                         continue;
                     }
-                    // A reference with a line suffix or a fragment is judged again without it,
-                    // by `located` and `planned`, so both spellings ask; the spelling without it
-                    // passes the same test of `refused`, since `..#a` is no upward segment and
-                    // `..` is.
+                    // `located` and `planned` judge a suffixed path again without its suffix, so
+                    // both spellings ask. The second is tested too, since `..#a` is no upward
+                    // segment and `..` is.
                     let (bare, suffix) = without_suffix(id);
                     let spellings: &[&str] = if suffix
                         && !bare.trim_end_matches('/').is_empty()
@@ -1646,8 +1585,9 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                         }
                     }
                 }
-                // The arms `link` returns on before resolving are the arms that ask git
-                // nothing, in the order it takes them.
+                // Keep these conditions in step with `link` of
+                // `path@check@src/check/references/paths.rs` and its caller, which look at the
+                // ignore rules for the same links.
                 Observation::Link(target)
                     if doc.is_markdown() && nav && !anchors.handbook_source(&doc.rel) =>
                 {
@@ -1658,7 +1598,7 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                     if has_scheme(file_part) {
                         continue;
                     }
-                    // A link between the files of one working document may climb within it.
+                    // `refused` would stop a link that climbs within its working document.
                     if let Some(resolved) = document_link(&doc.rel, file_part, anchors) {
                         out.push(crate::git::ignore_query(
                             &resolved,
@@ -1751,8 +1691,7 @@ mod tests {
                 target: target.clone()
             })
         );
-        // The rules cover it, so the listing need not hold it: a verdict over build state would
-        // differ between a fresh clone and a built tree.
+        // The verdict must not differ between a fresh clone and a built tree.
         let query = crate::git::ignore_query(&target, false);
         assert_eq!(
             path_over("one", "src/a.rs", &[], &[], &[query]),
@@ -1778,12 +1717,9 @@ mod tests {
         );
     }
 
-    /// The claim: an escape path that names nothing resolves to nothing here, though its walk
-    /// stops on a directory the listing holds: a bare line suffix, a bare fragment, `/`, `//`, `.`
-    /// and `d/..`. A path naming a file the listing holds still resolves, and is refused, and so
-    /// does one naming a directory through a climb, as `<dir>/src/..`. Mutations checked: the
-    /// early return removed gives each spelling a repair naming a directory; a `.` or a `..`
-    /// counted as a name each makes a spelling resolve.
+    /// The walk of each of these ends on a directory the listing holds, so without the count of
+    /// names a repair would name a directory nobody wrote. A path naming a directory through a
+    /// climb is still refused.
     #[test]
     fn an_escape_path_naming_nothing_resolves_to_nothing_here() {
         let files = ["README.md", "crates/one/src/a.rs"];
@@ -1806,8 +1742,8 @@ mod tests {
         assert!(path_over("elsewhere", "crates/one/src/..", &files, &directories, &[]).is_err());
     }
 
-    /// The claim: an anchor that carries no such register resolves to the cause naming the anchors
-    /// that do, over an anchor list no manifest produces today: an anchor carrying tripwires alone.
+    /// An anchor may carry some registers only. A repair naming every anchor would lead to a second
+    /// refusal.
     #[test]
     fn an_anchor_carrying_no_such_register_is_reported_with_the_anchors_that_do() {
         let m = manifest();
@@ -1834,7 +1770,6 @@ mod tests {
         )
         .expect_err("the anchor carries no design register");
         let (what, action) = cause.texts("design@bare@a-decision");
-        // The cause's text names the anchor and the register it lacks.
         assert!(
             what.contains("names `bare`, which carries no design register"),
             "{what}"
@@ -1845,9 +1780,9 @@ mod tests {
         );
     }
 
-    /// The claim: a path into a working document's directory, at any depth and into its `material/`
-    /// too, is told to cite the document whole, whether or not the tree holds it; the `README.md` and
-    /// `index.md` of docs/work/ itself and a path beside that directory are cited by path.
+    /// A path to a file of a working document is answered with the document's citation, wherever
+    /// the file lies and even once it is deleted. The `README.md` and `index.md` of docs/work/
+    /// belong to no document.
     #[test]
     fn a_path_into_a_working_document_is_told_its_form() {
         for (target, form) in [
@@ -1860,7 +1795,6 @@ mod tests {
                 "docs/work/p-one/material/previous/raw.txt",
                 Some("work@p-one"),
             ),
-            // A deleted document is judged by its position like any other.
             ("docs/work/gone-plan/README.md", Some("work@gone-plan")),
             ("docs/work/README.md", None),
             ("docs/work/index.md", None),
@@ -1874,10 +1808,8 @@ mod tests {
         }
     }
 
-    /// The claim: a working document resolves as `work@<id>` and a heading in it as
-    /// `work@<id>@<slug>`, in any of its authored files, a nested one included; a slug in its
-    /// `material/` defines nothing, so a heading only material holds is undefined, and the repair
-    /// asks for one in the document's own files. An id that names no document is told so.
+    /// `material/` holds evidence, so a heading there defines nothing, and the repair asks for one
+    /// in the document's own files.
     #[test]
     fn a_working_document_and_its_headings_resolve_and_material_defines_nothing() {
         let m = manifest();
@@ -1935,8 +1867,7 @@ mod tests {
         );
     }
 
-    /// The claim: an entry of the table, a skill and a register's home are each said to be what they
-    /// are, so a consumer with no finding can tell them apart.
+    /// A consumer without findings tells these apart by the target alone.
     #[test]
     fn a_kind_outside_the_path_kinds_resolves_to_what_it_names() {
         let m = manifest();
@@ -1958,8 +1889,6 @@ mod tests {
         assert_eq!(register("*", "issue", &anchors), Ok(Target::Home));
     }
 
-    /// The claim: a planned path resolves to the path it will create, whether absent or covered by
-    /// the ignore rules.
     #[test]
     fn a_planned_path_resolves_to_the_path_it_will_create() {
         let m = manifest();
@@ -1992,7 +1921,7 @@ mod tests {
         }
     }
 
-    /// The claim: the generic form's target holds the copies of the claimed kind and no other.
+    /// One Component may hold a directory where another holds a file.
     #[test]
     fn the_generic_form_holds_only_the_copies_of_the_claimed_kind() {
         let two =
@@ -2028,8 +1957,7 @@ mod tests {
         );
     }
 
-    /// A tree of the one-component manifest: the files and the directories given, nothing ignored
-    /// but `ignored`.
+    /// The inputs of a tree with these files, directories and ignored spellings.
     fn tree_of<'a>(
         present: &'a HashSet<PathBuf>,
         directories: &'a HashSet<PathBuf>,
@@ -2056,12 +1984,8 @@ mod tests {
         Err(Cause::Suffixed(Box::new(cause)))
     }
 
-    /// The claim: a reference to a table kind, or to a register's home, whose id carries a line
-    /// suffix or a fragment is told to drop it, naming the form without it, where that form
-    /// resolves; where it does not, the cause is the one the form without the suffix meets, so the
-    /// statement names the id a writer can define. Mutations checked, each caught: `located`'s
-    /// call in `table` made `resolve(id)`, and its call in `register`; its suffix test made
-    /// `if true`.
+    /// Otherwise the repair would ask to define an entry whose id holds a line number. Where the
+    /// rest does not resolve either, the cause names an id that can be defined.
     #[test]
     fn a_suffixed_table_reference_is_told_to_drop_its_suffix() {
         let m = manifest();
@@ -2106,18 +2030,14 @@ mod tests {
             resolve("register", "issue#x"),
             located("register@a-project@issue")
         );
-        // An id with no suffix keeps the cause it meets as written.
         assert!(matches!(
             resolve("design", "no-decision"),
             Err(Cause::Undefined { .. })
         ));
     }
 
-    /// The claim: a reference of a harness kind whose id carries a line suffix or a fragment is
-    /// told to drop it where the rest resolves, for each of the three repairs of `harness`: a
-    /// section of a skill, a whole skill, a section of the root instructions. Where the rest does
-    /// not resolve, each keeps its own cause, judged without the suffix. Mutation checked, and
-    /// caught: `located`'s call in `harness` made `resolve(id)`.
+    /// The same for the three repairs of `harness`: a section of a skill, a whole skill and a
+    /// section of the root instructions.
     #[test]
     fn a_suffixed_harness_reference_is_told_to_drop_its_suffix() {
         let m = manifest();
@@ -2173,12 +2093,9 @@ mod tests {
         );
     }
 
-    /// The claim: a `path` reference whose path carries a line suffix or a fragment is told to
-    /// drop it where the file exists, under a named anchor and under `*`, a directory keeping its
-    /// slash and a required document resolving as one; where nothing is there, the cause names
-    /// the path without the suffix; a suffix alone is refused; and a file whose name holds what
-    /// reads as a suffix resolves as written. Mutations checked, each caught: the empty-path
-    /// refusal of `anchored_target` removed; `located`'s test of an empty path removed.
+    /// The form without the suffix keeps the slash of a directory. A suffix alone must be refused,
+    /// or it would be read as a file of that name. A file whose name really ends like a suffix
+    /// resolves as written.
     #[test]
     fn a_suffixed_path_is_told_to_drop_its_suffix() {
         let files = [
@@ -2223,12 +2140,9 @@ mod tests {
         }
     }
 
-    /// The claim: a suffixed path whose written spelling fails, and whose spelling without the
-    /// suffix the ignore rules cover, is told to drop the suffix, since the collector asks git
-    /// about the spelling without it too; one whose written spelling the rules cover, as an ignored
-    /// directory's do, resolves as written, per `design@model@ignored-targets-are-not-asserted`.
-    /// Mutations checked, each caught: `ignore_queries` asking about the written spelling alone;
-    /// `located`'s test of a written form that resolves removed.
+    /// `ignore_queries` has to ask about the spelling without the suffix too, or the ignored file
+    /// reads as missing. Where a rule also covers the written spelling, as below an ignored
+    /// directory, that one resolves.
     #[test]
     fn a_suffixed_path_to_an_ignored_file_is_judged_without_its_suffix_where_it_fails() {
         let m = manifest();
@@ -2256,10 +2170,8 @@ mod tests {
         );
     }
 
-    /// The claim: the home of a register the root alone carries, written with a line suffix or a
-    /// fragment, is a reference, told to drop the suffix and to write the form with no anchor;
-    /// written with no suffix it resolves. Mutation checked, and caught: in `entity::candidate`,
-    /// the root-register arm testing `rest` as written in place of `named`.
+    /// `entity::candidate` has to recognise the register before its suffix. Tested as written, the
+    /// span would be a malformed reference of two segments.
     #[test]
     fn a_suffixed_root_register_home_is_told_to_drop_its_suffix() {
         let m = manifest();
@@ -2278,10 +2190,8 @@ mod tests {
         }
     }
 
-    /// The claim: a suffixed path whose spelling without the suffix `refused` refuses asks git
-    /// about the written spelling alone, under a named anchor, under `*` and as a planned path, so
-    /// no query climbs out of the repository and fails the batch. Mutation checked, and caught: the
-    /// test of `refused` on the spelling without the suffix removed from `ignore_queries`.
+    /// `..#a` is no upward segment and `..` is. Asking about the second would leave the repository,
+    /// and Git would fail the whole batch.
     #[test]
     fn a_suffixed_upward_segment_asks_git_nothing_without_its_suffix() {
         let m = manifest();
@@ -2301,12 +2211,9 @@ mod tests {
         }
     }
 
-    /// The claim: a planned path with a line suffix or a fragment whose target exists without it
-    /// names the `path` form of what exists, a directory with its slash. One whose written form
-    /// resolves, as a path nothing exists at, is kept, per `design@model@planned-path-form`, and so
-    /// is one whose file exists as written. One whose written form fails names the form without
-    /// the suffix: the planned form where that resolves, and a working document by its kind, a
-    /// working document's `.md` read without the suffix. A suffix alone is refused.
+    /// A line of a file that exists is not planned, so the repair names the file, or the directory
+    /// with its slash. A path where nothing exists is kept with its suffix, which may be part of
+    /// its name.
     #[test]
     fn a_suffixed_planned_path_names_the_form_without_its_suffix() {
         let m = manifest();
@@ -2381,9 +2288,7 @@ mod tests {
         }
     }
 
-    /// The claim: a `path` reference to a working document's file with a line suffix is told to
-    /// cite the working document, with the sentence on the suffix: the path is judged again with
-    /// the suffix dropped.
+    /// The advice about the suffix must not hide that the file belongs to a working document.
     #[test]
     fn a_suffixed_path_into_a_plan_is_cited_as_the_plan() {
         assert_eq!(
@@ -2400,11 +2305,8 @@ mod tests {
         );
     }
 
-    /// The claim: a planned path outside the directory of working documents whose target exists is
-    /// told to write its `path` form, with the sentence on the suffix where it carries one; one
-    /// whose target does not exist is told to name the working document that creates it. Mutation
-    /// checked, and caught: the
-    /// `NowExists` arm of `planned` made to give no form.
+    /// Once the file exists, sending the writer to the document whose work creates it would be
+    /// wrong.
     #[test]
     fn a_planned_path_outside_the_plans_names_the_path_form_of_what_exists() {
         let m = manifest();
@@ -2433,14 +2335,10 @@ mod tests {
         assert!(action.starts_with("write `path@one@src/a.rs`"), "{action}");
     }
 
-    /// The claim: the repair of a missing target names the repair and no cause, and a suffixed
-    /// cause's repair ends with the sentence on the suffix. That the repair names no cause is a
-    /// claim that the text holds nothing of a kind, in any words, per
-    /// `design@check@finding-names-the-repair`, so the repair is compared whole, as
-    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence` says of such a claim: a fragment test passes on a
-    /// repair that keeps its fragment and adds a cause. The statement is told by the values it
-    /// carries, the span and the target. A suffixed cause keeps the statement of the cause it
-    /// wraps, and its repair is the wrapped repair followed by the sentence on the suffix.
+    /// The repair names no cause, per `design@check@finding-names-the-repair`. A test on a fragment
+    /// would still pass if one were added, so the repair is compared whole, per
+    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. A suffixed cause keeps
+    /// the statement of the cause it wraps.
     #[test]
     fn the_texts_of_a_missing_target_and_a_suffixed_cause() {
         let missing = Cause::Missing {
@@ -2455,9 +2353,7 @@ mod tests {
         assert_eq!(suffixed_action, format!("{action}. {DROP_THE_SUFFIX}"));
     }
 
-    /// The claim: a line suffix after a fragment, and a fragment after a line suffix, are both
-    /// stripped, so the path is left whole. Mutation checked: the second strip of a fragment
-    /// dropped from `without_suffix`.
+    /// Each order needs one of the two strips of a fragment in `without_suffix`.
     #[test]
     fn a_suffix_and_a_fragment_in_either_order_are_both_stripped() {
         for (written, bare) in [
@@ -2474,10 +2370,8 @@ mod tests {
         }
     }
 
-    /// The claim: a fragment is the shape of a heading anchor or of a Rust item, letters, digits,
-    /// hyphens and underscores, and is stripped whatever it opens on; a hash sign followed by any
-    /// other character is no fragment, and the path is left as written. Mutation checked: in
-    /// `without_suffix`, the inner `fragment`, `|| c == '_'` dropped from the accepted characters.
+    /// A fragment may open on a digit, as a heading's does, or hold the underscore of a Rust item.
+    /// Anything else after a `#` stays part of the path.
     #[test]
     fn a_fragment_of_letters_digits_hyphens_and_underscores_is_stripped() {
         for (written, bare) in [
@@ -2494,12 +2388,8 @@ mod tests {
         }
     }
 
-    /// The claim: an escaped path with a leading `/` is read from the root alone, so a path that
-    /// only an anchor's directory holds resolves to nothing here, and one the root holds is
-    /// refused; written with no slash, the path an anchor's directory holds is read from that
-    /// anchor and is refused. Mutations checked: in `resolved_here`, `if !bare.starts_with('/')`
-    /// made `if true`; and `bases.push(Path::new(""));` removed, which reads a leading `/` from no
-    /// base and accepts a path the root holds.
+    /// Read from an anchor's directory too, `/src/a.rs` would be taken for a file of that
+    /// Component. Read from nowhere, a path the root holds would pass as foreign.
     #[test]
     fn an_escaped_path_with_a_leading_slash_is_read_from_the_root_alone() {
         let files = ["crates/one/src/a.rs"];
@@ -2528,9 +2418,8 @@ mod tests {
         );
     }
 
-    /// The claim: an escaped path that resolves here once its line suffix is dropped is told the
-    /// form at its anchor and to drop the suffix too. Mutation checked: in `path`, the escape
-    /// anchor taken out of `located`, `resolve(path)` for it alone.
+    /// The escape anchor is judged again without the suffix too, so the advice to drop it comes
+    /// with the local form.
     #[test]
     fn a_suffixed_escaped_path_that_resolves_here_is_told_to_drop_its_suffix() {
         let files = ["crates/one/src/a.rs"];
@@ -2549,7 +2438,7 @@ mod tests {
         );
     }
 
-    /// Two working documents, `p-one` and `p-two`, placed by their `README.md`s.
+    /// Two working documents, `p-one` and `p-two`.
     fn two_documents(m: &Manifest) -> Anchors {
         Anchors::of(
             m,
@@ -2560,15 +2449,10 @@ mod tests {
         )
     }
 
-    /// The claim: the repair of a `path` reference at a working document names the relative link to
-    /// its target, written whole, where the finding stands in any authored document of the working
-    /// document whose directory holds the target, climbing with `..` from a nested document and
-    /// reaching into
-    /// `material/`; never in a file of `material/`, a document of another working document or
-    /// outside docs/work/, nor for a `planned` reference, a refused shape, the site itself, the
-    /// site's own directory, or with no site. A case with no link compares the repair whole, per
-    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`, since its claim is that
-    /// the repair offers no link where none is legal.
+    /// A relative link is legal between the authored files of one working document only. The second
+    /// list holds the places and targets for which none may be offered. There the repair is
+    /// compared whole, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`,
+    /// since its claim is that no link was added.
     #[test]
     fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
         let m = manifest();
@@ -2597,7 +2481,7 @@ mod tests {
                 "{path} {site:?}"
             );
         }
-        // A citation with a suffix is refused through `Cause::Suffixed`, whose texts keep the site.
+        // `Cause::Suffixed` has to pass the site on to the cause it wraps.
         let suffixed = Cause::Suffixed(Box::new(
             anchored_target("p-one", "notes.md", &anchors, false).expect_err("refused"),
         ));
@@ -2605,7 +2489,6 @@ mod tests {
             .texts_at("span", readme.map(Path::new))
             .1
             .contains(&link("notes.md")));
-        // A target whose path holds a parenthesis is given in angle brackets.
         let bracketed = format!("link, `[{r}](<{r}>)`", r = "material/a(b).rs");
         assert!(repair("p-one", "material/a(b).rs", false, readme).contains(&bracketed));
         let whole = |name: &str| {
@@ -2640,11 +2523,8 @@ mod tests {
         }
     }
 
-    /// The claim: a relative link between the documents of one working document resolves to its
-    /// target, climbing with `..` as far as the working document's own directory, into `material/`
-    /// too; a link that leaves the working document, one with a leading slash or an
-    /// explicit-current segment, one written in
-    /// `material/` and one written outside every working document resolve to nothing here.
+    /// A link that climbs out depends on where the document is kept, and `material/` is outside the
+    /// ordinary checks.
     #[test]
     fn a_link_between_documents_of_one_plan_climbs_within_it() {
         let m = manifest();
@@ -2683,8 +2563,8 @@ mod tests {
         assert!(!is_navigation(Path::new("docs/notes/a.md")));
     }
 
-    /// The claim: the ignore rules are asked about a link that climbs within its working document,
-    /// under the target it reaches, and nothing about one that leaves the working document.
+    /// The target is asked about as resolved. A link that leaves the document is refused, and
+    /// asking about it could leave the repository.
     #[test]
     fn a_link_climbing_within_a_plan_asks_the_ignore_rules_about_its_target() {
         let m = manifest();
@@ -2703,9 +2583,8 @@ mod tests {
         );
     }
 
-    /// The claim: the generic form asks the ignore rules about its path under every anchor, not
-    /// the first alone. Mutation checked: in `ignore_queries`, `anchors.all()` of the generic arm
-    /// made `anchors.all().iter().take(1)`.
+    /// Each Component may have built its own copy. Asking for the first anchor alone would count
+    /// the others as real.
     #[test]
     fn the_generic_form_asks_the_ignore_rules_under_every_anchor() {
         let m = manifest();
@@ -2721,9 +2600,7 @@ mod tests {
         }
     }
 
-    /// The claim: a navigation link whose target `refused` refuses asks git nothing, so no query
-    /// climbs out of the repository or opens at its root. Mutation checked: in `ignore_queries`,
-    /// the link arm's `refused` test dropped.
+    /// Git would fail the whole batch over a path outside the repository.
     #[test]
     fn a_refused_link_asks_the_ignore_rules_nothing() {
         let m = manifest();
