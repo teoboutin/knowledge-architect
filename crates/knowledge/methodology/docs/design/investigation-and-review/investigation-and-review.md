@@ -139,7 +139,7 @@ labelled them as faults the tests had missed. Teach readers to ask which
 operation a status belongs to and to inspect the outcome the decision
 needs. For a result that several layers pass along, that means looking
 below the last one. See
-`issue@methodology@a-command-chained-after-a-failing-check-recurs` for
+`design@knowledge-architect@rebase-merge-alone` for
 commits published after a check that had failed.
 
 ### Is the nearest example a convention?

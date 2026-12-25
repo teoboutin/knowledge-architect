@@ -71,9 +71,9 @@ head, as the milestone on review rounds decided on the false or unchecked claims
 on commit lines; it reaches neither a commit of an issue entry nor one of a plan document, a
 retrospective analysis or a fix of agent-facing text that writes no head.
 
-The same mechanism, for the rule against a commit or a push chained after a failing check, is
-`issue@methodology@a-command-chained-after-a-failing-check-recurs`, whose re-entry point is this
-discussion, since a delivery at the commit, a hook among them, may serve both.
+The rule against a commit or a push chained after a failing check may be missed by the same mechanism.
+`design@knowledge-architect@rebase-merge-alone` says why no hook enforces it. A delivery at the commit
+may serve both.
 
 ## Why it matters
 

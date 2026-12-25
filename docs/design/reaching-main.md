@@ -97,7 +97,17 @@ A message reaches main as it is and cannot be corrected there. Run
 Agents have pushed a failed commit several times by joining the two with `;` or by
 sending the check through `tail`. After `;` the shell runs the push whatever the
 check found. After a pipe it depends on a shell setting that not everyone has. Use `&&` on the plain command, or two commands.
-`issue@methodology@a-command-chained-after-a-failing-check-recurs` lists the cases.
+
+Reports from November and early December 2026 describe about twenty such commits and pushes in two
+projects. All were repaired before the merge, by an amend or a rewrite of the branch. A warning read at the
+start of a session does not prevent them all. This repository already had this rule in its root instructions
+when its own cases happened. It is now in `path@agent-config@guide.md`. The default Contribute method has
+carried a similar warning since 24 December, which a project that replaces that section, as we do, does not receive.
+
+A Git hook would stop them whatever the shell joined. It has to be installed in every clone, as
+`design@check@one-command-judges-messages-after-the-commit` explains, and would repeat a check that
+contributors already run. An agent judged that too much for a mistake that was always caught, and the owner has not
+ruled on it. Reconsider if one reaches main, or if one can no longer be repaired on its own branch.
 
 ### We would take a fast-forward
 
