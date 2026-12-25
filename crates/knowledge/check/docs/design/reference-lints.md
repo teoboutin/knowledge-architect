@@ -268,16 +268,45 @@ should preserve such shortcuts or show that it no longer needs them.
 ### When should the cost be reconsidered?
 
 The owner accepted 10% as the point at which to reopen the scan, comparing
-a check of this repository with and without the lints. Later measurements
-fell on both sides of that figure, and the difference between runs was as
-large as the distance to it. They establish neither that the limit is met
-nor that it is exceeded.
+a check of this repository with and without the lints. Beyond it, look
+again at `design@check@reference-shape-outside-span`,
+`design@check@backticked-bare-id` and `design@check@plain-word-lint`.
 
-`issue@check@the-lints-on-ids-may-cost-as-much-as-their-bound` keeps the
-method, the figures and a doubt about whether the comparison isolates the
-lints. Take a proportion as a prompt to investigate. Time that people
-notice while working would be stronger evidence than a small ratio of a
-fast command.
+On 25 December 2026 the lints added 5 to 6%. Eight takes gave medians of
+470 to 487 ms with them and 444 to 463 ms without. On 22 November, on the
+same machine, three takes had given 9 to 11%, at about 265 and 241 ms. The
+lints took between 21 and 28 ms each time. The rest had grown with our
+sources, from 3.3 to 5.3 MB of Rust, and half of a check is spent parsing
+those. So the proportion can also pass 10% because someone made the rest
+faster.
+
+Take a proportion as a prompt to investigate. Time that people notice while
+working would be stronger evidence than a small ratio of a fast command.
+
+### How to measure it again
+
+Build `klarch` twice in the same checkout, since a build is refused outside
+its own, and copy each binary aside under target/. For the one without the
+lints:
+
+- in `judge_part` of `path@check@src/check/references.rs`, remove the arm on
+  `Observation::BareName`, `Observation::PlainWord` and
+  `Observation::UnquotedReference`;
+- in `scan` of `path@model@src/scan.rs`, remove the call to
+  `outside_backticks` and use `Vec::new()` for its result. If the call stays
+  and only its result is dropped, the scan still runs and the lints seem to
+  cost nothing.
+
+Undo the edits, check that both binaries pass with no findings, and compare
+them with `hyperfine -N -i -w 2 -r 10 '<with> check' '<without> check'`.
+Swap the order between takes. The figures of December were taken like this
+on an AMD Ryzen 9 9950X with Linux. The standard deviation was mostly 2 to
+4 ms. We repeated one take in which something else on the machine had
+disturbed the runs, with a deviation of 126 ms.
+
+The commit that built the lints says that this baseline also lacks a scan of
+backticked bare names that an earlier lint already ran. If so, the figures
+overstate what the lints added. Nobody has measured by how much.
 
 ## Keep citations out of files whose readers cannot follow them `subject:citation-free-paths`
 
