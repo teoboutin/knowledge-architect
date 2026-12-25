@@ -9,7 +9,7 @@
 const LINE_LIMIT: usize = 64 * 1024;
 /// Characters shown of a line quoted in a verdict.
 const QUOTE_LIMIT: usize = 200;
-/// Failed tests named in a verdict.
+/// Failed tests, or changed files, named in a verdict.
 const NAMES_SHOWN: usize = 3;
 /// Names kept, a bound for output that only looks like a list of them.
 const NAMES_LIMIT: usize = 10_000;
@@ -204,12 +204,7 @@ impl Output {
         if self.failed_names.is_empty() {
             return ran;
         }
-        let shown = self.failed_names.len().min(NAMES_SHOWN);
-        let more = match self.failed_names.len() - shown {
-            0 => String::new(),
-            n => format!(" and {n} more"),
-        };
-        format!("{ran}: {}{more}", self.failed_names[..shown].join(", "))
+        format!("{ran}: {}", first_of(&self.failed_names))
     }
 
     /// The lines most likely to say what happened. The first error usually names the cause, and
@@ -236,6 +231,16 @@ fn nextest_failure(line: &str) -> Option<String> {
     let (state, rest) = line.split_once(" [")?;
     let failed = state.contains("FAIL") || state.contains("TIMEOUT") || state.starts_with("SIG");
     failed.then(|| rest.split_whitespace().last().map(String::from))?
+}
+
+/// The first of `names`, and how many more there are.
+pub(crate) fn first_of(names: &[String]) -> String {
+    let shown = names.len().min(NAMES_SHOWN);
+    let more = match names.len() - shown {
+        0 => String::new(),
+        n => format!(" and {n} more"),
+    };
+    format!("{}{more}", names[..shown].join(", "))
 }
 
 fn tests(n: usize) -> String {

@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: the line of a verdict ends with the names of other files that Git tracks and whose content
+  changed during the run, such as a `Cargo.lock` that the build rewrote after a mutation of `Cargo.toml`. They are
+  not put back.
+
 ## 0.13.0
 
 - Migration, major: the line of a verdict goes on with its evidence, as in
