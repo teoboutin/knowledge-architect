@@ -206,7 +206,8 @@ callers render the same value.
 ### Some wording depends on who is reading
 
 A repair can be valid only in the document that contains the citation. For
-example, a relative link serves inside a plan and nowhere else. Callers
+example, the finding on a path into a working document offers a relative link
+only to the other files of that document. Callers
 that know the document pass it along and may receive a more precise
 repair. A caller may also add what only it knows. The writers append an
 instruction to run the command again, which would make no sense in a

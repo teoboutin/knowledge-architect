@@ -84,11 +84,10 @@ pub(super) fn link(
     target: &str,
     nav: bool,
     in_goals_home: bool,
-    anchors: &Anchors,
     inputs: &Inputs,
 ) {
     // A link within the page, or one with a scheme, is not ours to judge. One with a leading slash
-    // is, and `refused` rejects it below.
+    // is, and `link_target` refuses it below.
     if target.starts_with('#') {
         return;
     }
@@ -110,42 +109,52 @@ pub(super) fn link(
         return;
     }
     let dir = doc.rel.parent().unwrap_or(Path::new(""));
-    let within_document = resolve::document_link(&doc.rel, file_part, anchors);
-    if let Some(why) = refused(file_part).filter(|_| within_document.is_none()) {
-        // A link may only reach what lies under the directory of its file. If this target does,
-        // only its spelling is wrong. Otherwise no link can name it.
-        let beside = followed(dir, file_part)
-            .and_then(|t| t.strip_prefix(dir).ok().map(Path::to_path_buf))
-            .filter(|t| !t.as_os_str().is_empty());
-        // A target that ends in `.` or `..` is a directory too. The new spelling has to say so with
-        // a slash, or it would be the next finding.
-        let names_a_directory =
-            file_part.ends_with('/') || matches!(file_part.rsplit('/').next(), Some("." | ".."));
-        let repair = match beside {
-            Some(plain) => LinkRepair::Beside {
-                plain,
-                directory: names_a_directory,
-            },
-            None if in_goals_home => LinkRepair::GoalsHome,
-            None => followed(dir, file_part)
-                .and_then(|t| resolve::document_form(&t))
-                .map_or(LinkRepair::Outside, LinkRepair::WorkingDocument),
-        };
-        out.push(at(
-            ReferencesFinding::LinkRefused {
-                target: target.to_string(),
-                why,
-                repair,
-                level: Default::default(),
-            },
-            &doc.rel,
-            line,
-        ));
-        return;
-    }
+    let judge = |file_part: &str| {
+        resolve::link_target(&doc.rel, file_part).and_then(|resolved| {
+            // A climb could lead to a design, which a goal may not cite.
+            if in_goals_home && !resolved.starts_with(dir) {
+                return Err("among the goals, a link reaches only what lies below its file");
+            }
+            Ok(resolved)
+        })
+    };
+    let resolved = match judge(file_part) {
+        Ok(resolved) => resolved,
+        Err(why) => {
+            let named = followed(dir, file_part);
+            let plain = named
+                .as_deref()
+                .map(|t| rel_from(dir, t))
+                .filter(|plain| !plain.as_os_str().is_empty() && judge(&slashed(plain)).is_ok());
+            let repair = match plain {
+                Some(plain) => LinkRepair::Relative {
+                    // A target that ends in `.` or `..` is a directory too. The new spelling has
+                    // to say so with a slash, or it would be the next finding.
+                    directory: file_part.ends_with('/')
+                        || matches!(file_part.rsplit('/').next(), Some("." | ".."))
+                        || plain.ends_with(".."),
+                    plain,
+                },
+                None if in_goals_home => LinkRepair::GoalsHome,
+                None => named
+                    .and_then(|t| resolve::document_form(&t))
+                    .map_or(LinkRepair::PathCitation, LinkRepair::WorkingDocument),
+            };
+            out.push(at(
+                ReferencesFinding::LinkRefused {
+                    target: target.to_string(),
+                    why,
+                    repair,
+                    level: Default::default(),
+                },
+                &doc.rel,
+                line,
+            ));
+            return;
+        }
+    };
     // The `material/` of a working document leaves the walk but stays in the tree, so a link into
     // it is judged like any other.
-    let resolved = within_document.unwrap_or_else(|| dir.join(file_part.trim_end_matches('/')));
     if let Err(cause) = assert_target(&resolved, file_part.ends_with('/'), &inputs.tree()) {
         out.push(reported(&cause, &doc.rel, line, target));
     }

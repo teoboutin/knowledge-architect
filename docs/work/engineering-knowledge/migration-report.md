@@ -249,9 +249,8 @@ meaning and the scan boundary before treating an empty result as
 evidence that a subject has no users.
 
 The agreed scope in [navigation](recording-navigation.md) lets a
-README point across the project. Today the checker can refuse that
-link while interpreting reference definitions beyond the intended
-scope. Before narrowing it, establish what split heading registers
+README point across the project, which the checker now accepts. It
+still interprets reference definitions beyond the intended scope. Before narrowing it, establish what split heading registers
 use for their maps. See `design@check@links-are-navigation-rows`.
 For scanner collisions I would first compare actual missed mistakes
 with valid examples such as package names. See

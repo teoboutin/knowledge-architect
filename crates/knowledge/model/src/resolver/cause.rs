@@ -182,7 +182,7 @@ pub enum Cause {
     },
     /// A path at `*` whose shape is refused.
     EveryRefused {
-        /// Why the shape is refused, as [`refused`](super::refused) says.
+        /// Why the shape is refused.
         why: &'static str,
     },
     /// A path at `*` names the homes of a register attached to some Components only.
@@ -295,7 +295,7 @@ pub struct DocumentLink {
 impl DocumentLink {
     /// The link to write in `site`, the document the reference stands in, or `None` where there is
     /// none to offer. A link stays within the working document, as
-    /// [`document_link`](super::document_link) reads it. A file of its `material/` is outside the
+    /// [`link_target`](super::link_target) reads it. A file of its `material/` is outside the
     /// ordinary checks, so it is offered none.
     fn from(&self, site: &Path) -> Option<String> {
         let place = crate::work::place(site)?;

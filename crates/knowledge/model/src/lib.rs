@@ -184,9 +184,9 @@ pub mod table {
 /// is that document.
 pub mod resolve {
     pub use crate::resolver::{
-        assert_target, document_form, document_link, harness, has_scheme, ignore_queries,
-        in_work_directory, is_navigation, path, planned, planned_target, reference, refused,
-        register, table, Cause, DocumentLink, Outcome, Target,
+        assert_target, document_form, harness, has_scheme, ignore_queries, in_work_directory,
+        is_navigation, link_target, path, planned, planned_target, reference, register, table,
+        Cause, DocumentLink, Outcome, Target,
     };
 }
 

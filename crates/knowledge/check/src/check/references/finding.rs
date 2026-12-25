@@ -166,22 +166,23 @@ pub enum IdForm {
     Plain,
 }
 
-/// What to write in place of a refused link, by where its target lies.
+/// What to write in place of a refused link.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum LinkRepair {
-    /// It lies under the directory of the file. The same target can be written relative to it.
-    Beside {
-        /// The target relative to the file's directory.
+    /// A link in this file may name the target, spelled like this.
+    Relative {
+        /// The target relative to the file's directory. It can climb.
         plain: PathBuf,
         /// Whether the target names a directory. The new spelling must keep that claim.
         directory: bool,
     },
-    /// It lies elsewhere, and the link stands in a goals home, which has its own repair.
+    /// No link here may name the target, and the file is in a goals home, which has its own repair.
     GoalsHome,
-    /// It lies in another working document, to be cited by this reference.
+    /// The target lies in another working document, to be cited by this reference.
     WorkingDocument(String),
-    /// It lies anywhere else, or above the root. No link can name it.
-    Outside,
+    /// No link can be offered, because the target lies above the root, outside the working document
+    /// or is the file's own directory. The repair is a `path` citation.
+    PathCitation,
 }
 
 /// The repair of every finding in a goals home whose own would propose a citation refused there.
@@ -388,7 +389,7 @@ impl ReferencesFinding {
             } => (
                 format!("the link `{target}` is refused: {why}"),
                 match repair {
-                    LinkRepair::Beside { plain, directory } => format!(
+                    LinkRepair::Relative { plain, directory } => format!(
                         "link as `{}{}{}`, the same target written relative to this file",
                         slashed(plain),
                         if *directory { "/" } else { "" },
@@ -398,10 +399,11 @@ impl ReferencesFinding {
                     LinkRepair::WorkingDocument(form) => {
                         format!("cite it as `{form}`, and name a file inside it in prose")
                     }
-                    LinkRepair::Outside => "a link reaches only a target under this file's \
-                                            directory: point to this one with a backticked \
-                                            `path@<anchor>@<path>` reference"
-                        .to_string(),
+                    LinkRepair::PathCitation => {
+                        "cite it as `path@<anchor>@<path>` in backticks, or as \
+                         `path@elsewhere@<project>/<path>` if it belongs to another project"
+                            .to_string()
+                    }
                 },
             ),
             RefusedByLevel { span, refusal } => refusal.texts(span),

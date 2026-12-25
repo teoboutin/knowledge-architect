@@ -151,6 +151,10 @@
   `commits` no longer fails a message that was right in its commit because a directory became a link later.
 - patch: under an ignore rule such as `build/`, a citation of that directory without its slash passes
   before the directory exists too. It was reported in a fresh clone and passed after a build.
+- patch: a relative link in a README.md or an index.md may climb to any file or directory of the project,
+  so the README.md of a component can lead to that of the project. `check` refused it and asked for a citation, which a
+  visitor on GitHub cannot click. It still refuses a link that climbs above the project's root, or out of a working document
+  or the goals.
 
 ### Workflow
 

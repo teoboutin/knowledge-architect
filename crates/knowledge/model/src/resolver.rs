@@ -43,32 +43,38 @@ pub enum Target {
     Planned(PathBuf),
 }
 
-/// The file that a relative Markdown link written in `rel` reaches inside the same working
-/// document, per `design@model@plan-document-path-citation-refused`. The file may not exist.
+/// The path that a relative Markdown link written in `rel` names, or why no link may name it. The
+/// path may not exist, and it is empty for the project's root.
 ///
-/// `file_part` is the link's target without its fragment. A `..` may climb as far as the document's
-/// directory. The result is `None` where `rel` belongs to no working document or lies in its
-/// `material/`, where the link leaves the directory, even to come back, and where it opens with a
-/// slash or holds a `.` segment. The caller then asks [`refused`].
-pub fn document_link(rel: &Path, file_part: &str, anchors: &Anchors) -> Option<PathBuf> {
-    let place = crate::work::place(rel)?;
-    if place.material || file_part.starts_with('/') {
-        return None;
+/// `file_part` is the link's target without its fragment. A `..` may climb as far as the root, per
+/// `design@check@links-are-navigation-rows`. In a working document it may climb as far as the
+/// document's directory, per `design@model@plan-document-path-citation-refused`, and a link that
+/// leaves it to come back is refused too.
+///
+/// # Errors
+///
+/// The link opens with a slash, holds a `.` segment or climbs too far.
+pub fn link_target(rel: &Path, file_part: &str) -> Result<PathBuf, &'static str> {
+    if file_part.starts_with('/') {
+        return Err(LEADING_SLASH);
     }
-    let document = anchors.working_document(place.name)?;
-    let mut at = rel.parent()?.to_path_buf();
+    let document = crate::work::place(rel).map(|place| Path::new(WORK_DIR).join(place.name));
+    let mut at = rel.parent().unwrap_or(Path::new("")).to_path_buf();
     for segment in file_part.split('/').filter(|s| !s.is_empty()) {
         match segment {
-            "." => return None,
+            "." => return Err(CURRENT_SEGMENT),
             ".." => {
-                if at == document.path || !at.pop() {
-                    return None;
+                if document.as_ref() == Some(&at) {
+                    return Err("it leaves the working document it is written in");
+                }
+                if !at.pop() {
+                    return Err("it climbs above the root of the project");
                 }
             }
             name => at.push(name),
         }
     }
-    at.starts_with(&document.path).then_some(at)
+    Ok(at)
 }
 
 /// What the resolver returns for a reference: its target, or the cause of its failure.
@@ -386,20 +392,23 @@ pub(crate) fn without_suffix(path: &str) -> (&str, bool) {
     (bare, bare.len() != path.len())
 }
 
+const LEADING_SLASH: &str = "a leading slash is outside the project's namespace";
+const CURRENT_SEGMENT: &str = "an explicit-current segment adds nothing and survives no move";
+
 /// Why the shape of a path is refused before anything is looked up, or `None` for a plain relative
 /// path.
 ///
 /// What a `..` or a `.` segment names depends on where the reference is written, so it breaks when
 /// that file moves.
-pub fn refused(path: &str) -> Option<&'static str> {
+fn refused(path: &str) -> Option<&'static str> {
     if path.starts_with('/') {
-        return Some("a leading slash is outside the project's namespace");
+        return Some(LEADING_SLASH);
     }
     if path.split('/').any(|s| s == "..") {
         return Some("an upward segment is anchored at the wrong place by definition");
     }
     if path.split('/').any(|s| s == ".") {
-        return Some("an explicit-current segment adds nothing and survives no move");
+        return Some(CURRENT_SEGMENT);
     }
     None
 }
@@ -833,12 +842,14 @@ pub fn assert_target(target: &Path, claims_dir: bool, tree: &TreeInputs) -> Resu
     if tree.ignores(target, claims_dir) {
         return Ok(());
     }
-    if !tree.present.contains(target) {
+    // The tree lists every directory but the root, which a link can name.
+    let is_root = target.as_os_str().is_empty();
+    if !is_root && !tree.present.contains(target) {
         return Err(Cause::Missing {
             target: target.to_path_buf(),
         });
     }
-    let is_dir = tree.directories.contains(target);
+    let is_dir = is_root || tree.directories.contains(target);
     if claims_dir && !is_dir {
         Err(Cause::ClaimsDirectory)
     } else if !claims_dir && is_dir {
@@ -881,6 +892,10 @@ pub fn has_scheme(target: &str) -> bool {
 pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
     let mut out = Vec::new();
     let mut ask = |target: &Path, claims_dir: bool| {
+        // A link can name the project's root, which no rule ignores. Its spelling would be `/`.
+        if target.as_os_str().is_empty() {
+            return;
+        }
         out.push(crate::git::ignore_query(target, claims_dir));
         // `TreeInputs::ignores` looks for the spelling with a slash too.
         if !claims_dir {
@@ -948,17 +963,9 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                     if has_scheme(file_part) {
                         continue;
                     }
-                    // `refused` would stop a link that climbs within its working document.
-                    if let Some(resolved) = document_link(&doc.rel, file_part, anchors) {
+                    if let Ok(resolved) = link_target(&doc.rel, file_part) {
                         ask(&resolved, file_part.ends_with('/'));
-                        continue;
                     }
-                    if refused(file_part).is_some() {
-                        continue;
-                    }
-                    let dir = doc.rel.parent().unwrap_or(Path::new(""));
-                    let resolved = dir.join(file_part.trim_end_matches('/'));
-                    ask(&resolved, file_part.ends_with('/'));
                 }
                 _ => {}
             }
