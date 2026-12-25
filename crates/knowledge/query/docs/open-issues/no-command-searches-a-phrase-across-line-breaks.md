@@ -3,53 +3,38 @@ kind: opportunity
 ---
 # No command searches a phrase across a line break and inline markup
 
-A contributor checking whether a phrase occurs elsewhere can miss
-a match split across lines or emphasis marks. See
+A contributor who checks that a phrase is gone can find nothing because it is
+split across two lines or by emphasis marks. The claim that it is gone is then false,
+and only a reviewer who searches again notices. See
 `design@methodology@weighing-investigation-results` for when a negative
-result needs another check. A reusable search could save contributors
-from devising their own treatment of wrapping and markup.
+result needs another check. A shared search would spare each session from
+devising its own. The owner accepted the task in November 2026.
 
-## Context
+## What went wrong
 
-Instances:
+- A session claimed that a rewritten rule left no "never an issue" behind,
+  after a plain `grep`. Three reviewers showed that both sentences were
+  wrapped, so `grep` could not find them. You can see one in
+  `git show bb93531b:crates/agent-skills/content/skills/planning/SKILL.md`.
+  `grep` finds nothing there, and `perl -0ne` with `\s+` between the words does.
+- In another project a branch narrowed or reversed four design subjects, and
+  the session wrote its own search for their former wording. Its first repair
+  searched for one wording and missed a stale restatement of another, in a
+  generated document and in another subject. A second review caught it.
 
-- C1 of the retrospective file `2026-11-16-knowledge-architect-doc-gate-and-lints-klarch-workflow`:
-  the spec's claim that a rewritten rule left no "never an issue" behind was first checked by a
-  plain `grep`, which three reviewers showed passed vacuously, both target sentences being wrapped;
-  the session then wrote a `perl -0ne` search with `\s+` between the words. At the commit the
-  session began from, `bb93531b`, planning guidance's source held the phrase as "never an" at the
-  end of one line and "issue." at the start of the next, which a `perl -0` search over
-  `git show bb93531b:crates/agent-skills/content/skills/planning/SKILL.md` finds and a `grep` does
-  not.
-- C2 of the workflow file 2026-12-04-ventus-backend-protocol-slice-4-klarch-workflow, from a
-  project that pins the checker at 0.11.0: a branch narrowed or reversed four design heads, and the
-  reversal check's search of each head's former wording, per
-  recording guidance, was written by hand; the first
-  repair searched for one head's wording and missed a stale restatement of another, in a generated
-  document and in another head, which a re-review caught. The file asks the command to search the
-  homes the checker reads, Markdown and the comments and string literals of Rust source, which is a
-  lead for the paths the command takes by default; it also asks it to read a range's commit
-  messages, which serves no act of the reversal check, since the texts it repairs are texts of the
-  tree and no commit message.
+## What the command would do
 
-The task follows from the tree with no judgement: a phrase, a set of paths or a revision, a match
-with any run of whitespace, a line break included, between two words, and emphasis marks and
-backticks ignored. Its output is each hit with its file and line.
+It takes a phrase and a set of paths or a revision, and prints each hit with
+its file and line. Any run of whitespace can stand between two words, a line
+break included. Emphasis marks and backticks are ignored. In a Rust comment the next line
+begins with `//`, which has to be ignored too.
 
-Which program holds the command is `design@knowledge-architect@one-program-for-the-tools`'s to say, a command of `klarch`; whether it is a
-command of its own or an option of an existing one is open. It reads files and judges nothing, so placed in `query` it names
-and runs no check, per `design@query@query-depends-on-no-check`. It is no member of
-`issue@query@no-command-searches-the-entries-or-lists-an-audit-s-work`, a ranked search of the
-record's entries by keywords: this one matches a given phrase exactly over given paths.
+The other project asked for the files the checker reads as the default, so
+Markdown and the comments and string literals of Rust. It also asked for the
+commit messages of a range. Those would not help with the second case, since
+the texts to repair are in the tree.
 
-## Why it matters
-
-A claim of absence written on a vacuous search is a false claim the primer's rule exists to
-prevent, and nothing but a reviewer who runs the search again finds it. A shared search can account for line wrapping consistently. The owner
-accepted the task at the intake of
-twenty files.
-
-## Possible resolution
-
-The command, or the option, built with a test over a fixture holding a phrase wrapped over two lines
-and one split by emphasis marks, and the primer's sentence naming it.
+It belongs in `klarch`, per `design@knowledge-architect@one-program-for-the-tools`.
+It reads files and judges nothing, so `query` can hold it, per
+`design@query@query-depends-on-no-check`. Whether it is a command of its own
+or an option of an existing one is open.
