@@ -14,7 +14,7 @@ use crate::model::table::{
 use crate::output::line;
 use crate::partition::{collection, Item};
 use crate::tagged::{self, Scope};
-use crate::Manifest;
+use crate::{Answer, Manifest};
 
 /// What to print for a reference.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,7 +53,8 @@ pub struct Shown {
 /// have it. In place of a reference, `principles` or `assumptions` gives all of them without the
 /// citations.
 ///
-/// A citation in the record that names nothing does not stop this. Run `check` to find those.
+/// A citation in the record that names nothing does not stop this. [`Answer::broken`] gives those, since
+/// each could be a reference to what was asked.
 ///
 /// [`ShowView::WithoutSupplement`] stops an issue at its `## Supplement`. One line then gives the
 /// number of words left out, the references they hold and the command that prints everything. An
@@ -85,7 +86,7 @@ pub fn show(
     references: &[String],
     view: ShowView,
     checker: &[&Path],
-) -> Result<Vec<Shown>, String> {
+) -> Result<Answer<Vec<Shown>>, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let project = Project {
@@ -108,7 +109,7 @@ pub fn show(
             Ok((reference, asked(project.anchors, reference, view)?))
         })
         .collect::<Result<Vec<_>, String>>()?;
-    Ok(asked
+    let found = asked
         .into_iter()
         .map(|(reference, asked)| {
             let mut text = String::new();
@@ -132,7 +133,8 @@ pub fn show(
                 text,
             }
         })
-        .collect())
+        .collect();
+    Ok(Answer::new(found, manifest, &checked, &gathered.inputs()))
 }
 
 /// What every answer of one call reads.

@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, patch: `show`, `list`, `id` and `partition` warn on stderr while citations in the record name
+  nothing, for example after a rename. Such a place is missing from a list of references, which looked complete. The
+  warning counts them and names the first three. The answer and the exit code stay the same.
 - New features, patch: the plan of `history reword` counts the lines removed and added below the first line of a
   message, and says when the number of blank lines at its end changes. Before, a body could lose a paragraph
   without a sign of it.

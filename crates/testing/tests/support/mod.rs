@@ -297,6 +297,7 @@ impl Sandbox {
         let answers = knowledge_architect_query::show(&self.manifest(), &references, view, &[]);
         answers
             .unwrap_or_else(|why| panic!("{reference}: {why}"))
+            .found
             .remove(0)
     }
 

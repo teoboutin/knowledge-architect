@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::model::declared::{Register, Shape};
 use crate::model::table::{spelled, Anchor, Anchors, Entities, RegisterInventory};
-use crate::Manifest;
+use crate::{Answer, Manifest};
 
 #[derive(Clone, Debug, Default)]
 /// Which entries of a register to list.
@@ -73,9 +73,9 @@ pub fn list(
     register: &str,
     filter: &ListFilter,
     checker: &[&Path],
-) -> Result<Listing, String> {
+) -> Result<Answer<Listing>, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let anchors = checked.anchors();
     let register = crate::partition::scope(anchors, register, filter.component.as_deref())?;
     let kinds = register.metadata.iter().find(|(key, _)| key == KIND);
@@ -138,7 +138,7 @@ pub fn list(
     let component_among_words = asked
         .find(|w| filter.component.is_none() && anchors.all().iter().any(|a| keeps(a, w)))
         .cloned();
-    Ok(Listing {
+    let found = Listing {
         home,
         by_kind: kinds.is_some(),
         entries: rows
@@ -152,7 +152,8 @@ pub fn list(
             .collect(),
         searched: filter.kind.is_some() || filter.group.is_some() || !words.is_empty(),
         component_among_words,
-    })
+    };
+    Ok(Answer::new(found, manifest, &checked, &gathered.inputs()))
 }
 
 /// The metadata key that sorts a listing.

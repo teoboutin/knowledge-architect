@@ -28,8 +28,8 @@ has not discussed the order of the rest. The table keeps that order, without the
 | Retrospective | The page was carried over without being rethought. See `issue@methodology@redesign-the-retrospective`. | The owner takes part in the design. |
 
 The shape of the goal register is for the long term, in `issue@knowledge@shape-of-the-goal-register`.
-What is left of the check before exploration is agreed and has its own task,
-`issue@knowledge@validate-record-for-exploration`.
+The check before exploration is built. Lookups refuse a record that could not be read in full, and warn
+of citations that name nothing. See `design@knowledge@validity-for-exploration`.
 
 ### Smaller questions that only this plan holds
 

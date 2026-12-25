@@ -19,6 +19,8 @@ a second rebase whose `--exec` regenerated, staged and amended, so that every co
 ## What remains open
 
 `design@history@generated-files-regenerated-through-a-hook` explains which outputs a replay handles by itself. Before weakening
-the refusal, try a current conflict and establish which inputs can be trusted. A partial model can omit intended rows or include
+the refusal, try a current conflict and establish which inputs can be trusted. One case is settled. If the
+replayed commit only cites a name that main has renamed, `generate` works, as
+`design@check@a-writer-refuses-over-an-incomplete-model` records. A partial model can omit intended rows or include
 conflicting ones. Handbooks need separate treatment, because a replay keeps the edition a contributor saw. See
 `design@check@check-publishes-the-generated-files-of-a-commit`.

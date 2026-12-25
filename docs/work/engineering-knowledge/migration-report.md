@@ -11,8 +11,9 @@ them provisionally and reconsider during planning work.
 Both `id` and `anchors` are exploration. Require the same verdict for
 generated interpretations such as collections of principles. Diagnosis
 remains available. Repairs and other forms of generation depend on
-what they read and write. The work to align the software is separate
-under `issue@knowledge@validate-record-for-exploration`.
+what they read and write. The software was aligned later. Over a broken citation
+a lookup warns and a collection is generated, where this asked for a refusal.
+See `design@knowledge@validity-for-exploration`.
 
 ## Transcript review · Q1387–1390
 
@@ -135,9 +136,8 @@ about mutation testing, cleanup and citations between plans.
 The [knowledge review](material/migration/finalrecord.md) identified two
 recovery risks for the future verdict. Regeneration can encounter a
 citation to an old name during a rebase or a link to the missing output
-itself. The implementation issue now includes both trials and the open
-boundary cases. Neither failure was observed with the proposed verdict,
-which is still to be implemented.
+itself. We tried both on 25 December 2026, and generation therefore does not wait for broken citations. See
+`design@check@a-writer-refuses-over-an-incomplete-model`.
 
 ## Verification
 
@@ -173,7 +173,7 @@ an independent Git merge calculation. The [code review](material/migration/gapco
 and [record review](material/migration/gaprecord.md) examined the gap
 branch before incorporation. The extra mutation runs did not complete.
 The reviews established cases where even damage inside a selection
-can pass unnoticed. See `issue@knowledge@validate-record-for-exploration`.
+can pass unnoticed. See `design@knowledge@validity-for-exploration` for what lookups do since.
 
 The [discussion recovery](material/migration/transcript.md) and
 [root investigation](material/migration/roots.md) exposed conflicting

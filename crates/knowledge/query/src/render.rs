@@ -9,16 +9,52 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 use crate::output::{line, write};
-use crate::{ChangesInRange, IdLookup, IdState, Listing, Partitions, ProjectMap, Shown};
+use crate::{Answer, ChangesInRange, IdLookup, IdState, Listing, Partitions, ProjectMap, Shown};
 
 /// 1 for a negative answer.
 fn exit(negative: bool) -> ExitCode {
     ExitCode::from(u8::from(negative))
 }
 
+/// Tell on stderr that the answer can lack something. It comes before the answer, so that it stands at
+/// the top where a caller joins the two streams and cuts the end off.
+fn warn_of_broken_citations<T>(answer: &Answer<T>) {
+    if !answer.broken.is_empty() {
+        // `eprint!` would panic if nobody reads stderr.
+        let _ = write!(std::io::stderr(), "{}", broken_text(answer));
+    }
+}
+
+fn broken_text<T>(answer: &Answer<T>) -> String {
+    let count = match answer.broken.len() {
+        1 => "1 citation in the record names".to_string(),
+        n => format!("{n} citations in the record name"),
+    };
+    let mut text = String::new();
+    line!(
+        text,
+        "warning: {count} nothing, so a list of references can be incomplete. `{} check` gives each \
+         with its repair:",
+        answer.command
+    );
+    for broken in answer.broken.iter().take(NAMED) {
+        line!(text, "  {}  `{}`", broken.site, broken.text);
+    }
+    if answer.broken.len() > NAMED {
+        line!(text, "  and {} more", answer.broken.len() - NAMED);
+    }
+    text
+}
+
+/// How many broken citations a warning names. It comes with every lookup, and after a rename there can
+/// be dozens.
+const NAMED: usize = 3;
+
 /// Print the answers of [`show`](crate::show()) with a blank line between two. Returns exit 1 unless
 /// everything was found.
-pub fn show(answers: &[Shown]) -> ExitCode {
+pub fn show(answer: &Answer<Vec<Shown>>) -> ExitCode {
+    warn_of_broken_citations(answer);
+    let answers = &answer.found;
     let texts: Vec<&str> = answers.iter().map(|a| a.text.as_str()).collect();
     write(&texts.join("\n"));
     exit(answers.iter().any(|a| !a.found))
@@ -26,7 +62,9 @@ pub fn show(answers: &[Shown]) -> ExitCode {
 
 /// Print a line for each entry, and those with a `kind` under it. A note goes to stderr if one of the
 /// words is the name of a component. Returns exit 1 for a search that found nothing.
-pub fn list(listing: &Listing) -> ExitCode {
+pub fn list(answer: &Answer<Listing>) -> ExitCode {
+    warn_of_broken_citations(answer);
+    let listing = &answer.found;
     write(&listing_text(listing));
     if let Some(name) = &listing.component_among_words {
         // `eprintln!` would panic if nobody reads stderr.
@@ -69,7 +107,9 @@ fn listing_text(listing: &Listing) -> String {
 }
 
 /// Print a line for each component and location, then where a component keeps its registers.
-pub fn components(map: &ProjectMap) -> ExitCode {
+pub fn components(answer: &Answer<ProjectMap>) -> ExitCode {
+    warn_of_broken_citations(answer);
+    let map = &answer.found;
     write(&map_text(map));
     ExitCode::SUCCESS
 }
@@ -115,7 +155,9 @@ fn map_text(map: &ProjectMap) -> String {
 
 /// Print for each id that it is free, the citations of the entries that have it, or why it is no id.
 /// Returns exit 1 unless all of them are free.
-pub fn id(lookup: &IdLookup) -> ExitCode {
+pub fn id(answer: &Answer<IdLookup>) -> ExitCode {
+    warn_of_broken_citations(answer);
+    let lookup = &answer.found;
     write(&ids_text(lookup));
     exit(!lookup.all_free())
 }
@@ -150,7 +192,9 @@ fn not_an_id(candidate: &str) -> String {
 
 /// Print the inventory of each share, with its entries if `bodies` is set, or that there is nothing to
 /// divide.
-pub fn partitions(partitions: &Partitions, bodies: bool) -> ExitCode {
+pub fn partitions(answer: &Answer<Partitions>, bodies: bool) -> ExitCode {
+    warn_of_broken_citations(answer);
+    let partitions = &answer.found;
     write(&partitions_text(partitions, bodies));
     ExitCode::SUCCESS
 }
@@ -209,7 +253,42 @@ fn changes_text(changes: &ChangesInRange) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::foundation::BrokenCitation;
     use crate::{Held, Listed, Mapped, Partition};
+
+    /// The answer over a record without a broken citation.
+    fn sound<T>(found: T) -> Answer<T> {
+        Answer {
+            found,
+            broken: Vec::new(),
+            command: "klarch".to_string(),
+        }
+    }
+
+    /// A rename can break dozens at once, and the warning comes with every lookup.
+    #[test]
+    fn a_warning_names_three_citations_and_counts_the_rest() {
+        let answer = |count: u32| Answer {
+            found: (),
+            broken: (1..=count)
+                .map(|line| BrokenCitation {
+                    site: crate::model::table::Site {
+                        file: "notes.md".into(),
+                        line,
+                    },
+                    text: "goal@old-name".to_string(),
+                })
+                .collect(),
+            command: "klarch".to_string(),
+        };
+        let ends = |count, end: &str| {
+            let text = broken_text(&answer(count));
+            assert!(text.ends_with(end), "{text}");
+        };
+        ends(1, "repair:\n  notes.md:1  `goal@old-name`\n");
+        ends(3, "\n  notes.md:3  `goal@old-name`\n");
+        ends(5, "\n  notes.md:3  `goal@old-name`\n  and 2 more\n");
+    }
 
     /// The advice about `@` would puzzle somebody who typed a plain word.
     #[test]
@@ -296,9 +375,9 @@ mod tests {
         );
         listing.entries.clear();
         assert_eq!(listing_text(&listing), "(no entry)\n");
-        assert_eq!(list(&listing), ExitCode::SUCCESS);
+        assert_eq!(list(&sound(listing.clone())), ExitCode::SUCCESS);
         listing.searched = true;
-        assert_eq!(list(&listing), ExitCode::FAILURE);
+        assert_eq!(list(&sound(listing)), ExitCode::FAILURE);
     }
 
     #[test]
@@ -357,7 +436,7 @@ mod tests {
              a-longer-name  free\n\
              two            not an id: an id matches [a-z0-9]+(-[a-z0-9]+)+\n"
         );
-        assert_eq!(id(&lookup), ExitCode::FAILURE);
+        assert_eq!(id(&sound(lookup)), ExitCode::FAILURE);
     }
 
     #[test]
@@ -392,7 +471,13 @@ mod tests {
             found,
             text: String::new(),
         };
-        assert_eq!(show(&[shown(true), shown(true)]), ExitCode::SUCCESS);
-        assert_eq!(show(&[shown(false), shown(true)]), ExitCode::FAILURE);
+        assert_eq!(
+            show(&sound(vec![shown(true), shown(true)])),
+            ExitCode::SUCCESS
+        );
+        assert_eq!(
+            show(&sound(vec![shown(false), shown(true)])),
+            ExitCode::FAILURE
+        );
     }
 }

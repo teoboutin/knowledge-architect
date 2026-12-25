@@ -42,7 +42,7 @@ a repair. It keeps the result understandable without reconstructing
 every hypothetical dependency.
 
 The phase boundary describes checking today. The first three phases
-alone cannot vouch for relationships. See
+alone cannot vouch for relationships, so a lookup also warns of broken citations. See
 `design@knowledge@validity-for-exploration` for the separate question
 of what a reader must establish before answering a query.
 
@@ -58,13 +58,22 @@ require the first three phases to succeed. The regeneration hook can
 refuse a rewrite without moving the branch. See
 `design@check@check-publishes-the-generated-files-of-a-commit`.
 
-### A generated collection can give a partial answer `tag:implementation-gap`
+### A broken citation does not stop generation
 
-The first three phases alone cannot establish that the applications
-listed beside a principle resolve correctly. Require the same verdict
-as exploration before deriving such a collection. Otherwise a contributor
-could read an answer from a generated file that a direct query would
-have to withhold. Today generation can proceed past a broken reference.
+If an application cites a principle by an old name, the page generated meanwhile lacks it.
+The rest of `check` reports that citation, and the page is generated again after the repair.
+We had agreed with the owner that generating a collection needs the same verdict as a lookup, which then meant a refusal.
+They agreed to depart from that because a refusal would get in the way of repairs. We tried two of them on 25 December 2026.
+
+- **A collection cited by its path.** We deleted docs/principles.md while a README
+  cited it. That citation does not resolve until `generate` has written the file.
+- **A rebase that stops.** Main had renamed a subject, and the replayed commit cited the old
+  name. docs/principles.md was in conflict. `generate` rebuilt it, and
+  the citation could wait for the end of the rebase.
+
+Judging the tree as it will be after the write would solve the first case and leave the second.
+The cost is that someone who reads the page before the next `check` can take it for complete. If that
+misleads anyone, `generate` could print the warning of the lookups.
 
 Assess each output by the information it represents. Publishing a page
 assembled solely from handbook sources raises different questions about
@@ -83,7 +92,7 @@ does not authorise adopting the handbook. See
 
 An identifier can appear free when its definition was unreadable.
 A list of references can omit that file even if every reported site
-is real. The lookups therefore require the same three phases. See
+is real. The lookups therefore require the same three phases, and warn of citations that name nothing. See
 `design@query@reverse-lookup`.
 
 When a commit's tree stops early, the command cannot judge message

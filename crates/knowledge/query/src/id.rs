@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use crate::model::table::{spelled, Kind};
-use crate::Manifest;
+use crate::{Answer, Manifest};
 
 /// The answer of [`id()`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -48,12 +48,16 @@ impl IdLookup {
 /// - The project cannot be read.
 /// - One of the first three phases of the check found something. An unread file could define an id,
 ///   which would then look free.
-pub fn id(manifest: &Manifest, ids: &[String], checker: &[&Path]) -> Result<IdLookup, String> {
+pub fn id(
+    manifest: &Manifest,
+    ids: &[String],
+    checker: &[&Path],
+) -> Result<Answer<IdLookup>, String> {
     if ids.is_empty() {
         return Err("no id to look up".to_string());
     }
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let by_id = checked.entities().by_id();
     let state = |id: &str| {
         if !crate::model::table::is_entry_id(id) {
@@ -66,9 +70,10 @@ pub fn id(manifest: &Manifest, ids: &[String], checker: &[&Path]) -> Result<IdLo
             IdState::Taken(citations)
         }
     };
-    Ok(IdLookup {
+    let found = IdLookup {
         ids: ids.iter().map(|id| (id.clone(), state(id))).collect(),
-    })
+    };
+    Ok(Answer::new(found, manifest, &checked, &gathered.inputs()))
 }
 
 /// The citation of every entry that has this id, sorted. `by_id` comes from
