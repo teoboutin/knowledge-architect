@@ -10,7 +10,7 @@
 //! | Command | What it does |
 //! | --- | --- |
 //! | [`Command::ListLargePaths`] | Lists the blobs of at least a given size that the branch adds, with every path and commit that did, and whether HEAD still has a file there |
-//! | [`Command::Reword`] | Replaces messages and keeps every tree. It works beside uncommitted changes. |
+//! | [`Command::Reword`] | Replaces or edits messages and keeps every tree. It works beside uncommitted changes. |
 //! | [`Command::MoveCommits`] | Moves commits after another one, or the whole range onto a new base |
 //! | [`Command::SquashScattered`] | Gathers commits into one, or folds each `fixup!`, `amend!` and `squash!` commit into its target |
 //! | [`Command::Backups`] | Lists the backup refs, and drops those selected by age or by name |
@@ -86,7 +86,7 @@ pub use backups::{parse_days, BackupsArgs};
 pub use large_paths::{parse_size, ListLargePathsArgs, DEFAULT_MIN_BYTES};
 pub use move_commits::{Destination, MoveCommitsArgs};
 pub use replay::{FixError, Regenerated, TreeFixer};
-pub use reword::RewordArgs;
+pub use reword::{NewMessage, RewordArgs};
 pub use squash_scattered::{Anchor, GatherMessage, Selection, SquashScatteredArgs};
 
 use std::path::Path;
@@ -97,7 +97,7 @@ use std::process::ExitCode;
 pub enum Command {
     /// List the large blobs that the range adds.
     ListLargePaths(ListLargePathsArgs),
-    /// Replace the messages of commits, and keep every tree.
+    /// Replace or edit the messages of commits, and keep every tree.
     Reword(RewordArgs),
     /// List the backup refs, and drop some of them.
     Backups(BackupsArgs),

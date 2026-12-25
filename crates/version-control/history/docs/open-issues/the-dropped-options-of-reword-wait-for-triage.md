@@ -1,38 +1,26 @@
 ---
 kind: question
 ---
-# Should `reword` be able to edit a message, not only replace it?
+# Do agents need the other options that `tcfd` had for editing messages?
 
-`reword` takes each new message whole, from a file. To change one word in ten
-messages, an agent writes ten files.
+The history commands were ported from `tcfd history`. The owner agreed to leave its editing
+options out "for this slice" and asked for a list of them. Of these, `reword` has since gained
+`--replace` and `--filter`, the two they called useful to agents, per
+`design@history@reword-takes-each-message-from-a-file`. Nobody has asked for the others.
 
-The tool these commands were ported from, `tcfd history`, could also edit in place.
-The owner agreed to leave that out "for this slice" and asked for this list. They added:
-"I do think at least filter and replace would actually be useful to agents. The tcfd shape
-of this command was designed specifically with agents in mind".
-
-## What use shows
-
-In December 2026, 157 of 275 `reword` calls also ran a script or a substitution in the
-same command, and 68 printed the old message there first. So agents do edit, and build
-the means each time. One such procedure added a blank line to every message, per
-`design@history@reword-takes-each-message-from-a-file`.
-
-## The options
-
-| Option | What it did |
-| --- | --- |
-| `--replace`, `--replace-re` | Replace a text or a pattern. Exactly one match is required, unless `--all` stands before it. |
-| `--filter` | Run each message through a command |
-| `--subject`, `--append` | Replace the first line, or add at the end |
-| `-m` | Give the whole message on the command line, where the shell can change it |
-| `--confined-to`, for `move-commits` and `squash-scattered` | Choose commits by the paths they touch |
+| Option | What it did | Today |
+| --- | --- | --- |
+| `--replace-re` | Replace a pattern | A filter, such as `sed` |
+| `--all`, after `--replace` | Replace every match | A filter |
+| `--subject` | Replace the first line | A filter |
+| `--append` | Add a paragraph, before the trailers if there are any | A filter, which has to find the trailers itself |
+| `-m` | Give the whole message on the command line, where the shell can change it | A file |
+| Ranges of commits, where `--replace` skips a message without the text | Edit without looking up the commits first | Name each commit |
+| `--confined-to`, for `move-commits` and `squash-scattered` | Choose commits by the paths they touch | Name each commit |
 
 They are in the directory tools/triocfd-cli/src/triocfd_cli/ of the triocfd repository.
 
-## A separate question
+## Leads
 
-A branch or a tag inside the range keeps the old commits. `tcfd` refused such a range without
-`--allow-other-refs`. The owner ruled that refusal out here, per
-`design@history@range-and-base`. The plan could still name such a ref, and it does not. A
-branch started from the old commits brings them back when it is rebased.
+- Look at which filters agents write. If many of them do the same thing, that option is worth
+  having. If none come up, close this.

@@ -72,7 +72,7 @@ pub(crate) fn file_refusal(
     std::str::from_utf8(message).err().map(|error| {
         format!(
             "commit {commit}: its new message is not valid UTF-8 at byte {}, and the commit \
-             would be read as UTF-8: write the message file in UTF-8",
+             would be read as UTF-8: write it in UTF-8",
             error.valid_up_to()
         )
     })

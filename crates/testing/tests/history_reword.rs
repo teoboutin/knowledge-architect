@@ -876,6 +876,84 @@ fn a_lost_compare_and_swap_leaves_the_backup_ref_and_exits_1() {
     assert_eq!(repo.id(backup), three, "the backup ref holds the old head");
 }
 
+/// One call changes a text in the messages of several commits. If one of them does not contain it
+/// exactly once, nothing moves, and the refusal names that commit alone.
+#[test]
+fn replace_edits_the_messages_that_contain_the_text_once() {
+    let (repo, [one, two, three]) = three_commits("reword-replace");
+    let before = repo.state();
+    let edit = |old: &str, new: &str, commits: &[&str]| {
+        let mut args = vec!["history", "reword", "--base", "base", "--apply"];
+        args.extend(commits);
+        args.extend(["--replace", old, new]);
+        repo.run(&args)
+    };
+    let (out, err, code) = edit("o", "0", &[&one, &two, &three]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert_eq!(out.matches("refused: ").count(), 1, "{out}");
+    assert!(
+        out.contains(&format!(
+            "refused: commit {three}: its message does not contain \"o\""
+        )),
+        "{out}"
+    );
+    let (out, err, code) = edit("e", "3", &[&one, &three]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert_eq!(out.matches("refused: ").count(), 1, "{out}");
+    assert!(
+        out.contains(&format!(
+            "refused: commit {three}: its message contains \"e\" 2 times"
+        )),
+        "{out}"
+    );
+    assert_eq!(repo.state(), before, "written");
+
+    let (out, err, code) = edit("o", "-o-", &[&one, &two]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(repo.message("HEAD~2"), b"-o-ne\n");
+    assert_eq!(repo.message("HEAD~1"), b"tw-o-\n");
+    assert_eq!(repo.message("HEAD"), b"three\n");
+}
+
+/// A filter gets the message and the commit's id, and what it prints is kept byte for byte. If it
+/// fails for one commit nothing moves, even if it printed a message first. A commit outside the
+/// range never reaches it.
+#[test]
+fn filter_edits_each_message_and_a_failure_moves_nothing() {
+    let (repo, [one, two, three]) = three_commits("reword-filter");
+    let base = repo.id("base");
+    let before = repo.state();
+    let filter = |command: &str, commits: &[&str]| {
+        let mut args = vec!["history", "reword", "--base", "base", "--apply"];
+        args.extend(commits);
+        args.extend(["--filter", command]);
+        repo.run(&args)
+    };
+    let failing = format!("echo new; test $GIT_COMMIT != {two}");
+    let (out, err, code) = filter(&failing, &[&one, &two]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains(&format!("refused: commit {two}: the filter failed")),
+        "{out}"
+    );
+    assert_eq!(out.matches("refused: ").count(), 1, "{out}");
+    let (out, err, code) = filter("touch ran; echo new", &[&base]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains(&format!("refused: commit {base} is not in the range")),
+        "{out}"
+    );
+    assert!(!repo.dir.join("ran").exists(), "the filter ran");
+    assert_eq!(repo.state(), before, "written");
+
+    let (out, err, code) = filter("cat; echo; echo \"was $GIT_COMMIT\"", &[&one, &three]);
+    assert_eq!(code, 0, "{out}{err}");
+    let with_id = |name: &str, id: &str| format!("{name}\n\nwas {id}\n").into_bytes();
+    assert_eq!(repo.message("HEAD~2"), with_id("one", &one));
+    assert_eq!(repo.message("HEAD~1"), b"two\n");
+    assert_eq!(repo.message("HEAD"), with_id("three", &three));
+}
+
 /// Two messages for one commit, named by two revisions, are refused with exit 2 and nothing is
 /// written.
 #[test]

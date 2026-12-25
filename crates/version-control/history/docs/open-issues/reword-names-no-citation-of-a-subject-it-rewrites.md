@@ -37,8 +37,8 @@ hand. The reword holds both subjects and reads the range, so its plan could name
 - Constraints on the shape: a subject of several lines, which `git log --format=%s` joins, per
   `issue@check@a-message-with-no-blank-line-after-its-subject-passes`; git asked through the
   library, per `principle@git-is-reached-through-the-shared-library`, a failure of git an
-  error, per `design@check@failed-git-or-cargo-is-an-error`; what the plan names beside it,
-  `issue@history@the-dropped-options-of-reword-wait-for-triage`.
+  error, per `design@check@failed-git-or-cargo-is-an-error`; what else the plan could name,
+  `issue@history@the-plan-names-no-other-ref-in-the-range`.
 
 ## Why it matters
 
