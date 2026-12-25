@@ -458,6 +458,109 @@ fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
+/// Stage the project and check it. The only finding is that `lib/Cargo.toml` cannot be used.
+fn only_lib_cargo_toml(sandbox: &Sandbox) {
+    sandbox.stage();
+    let (out, _, code) = sandbox.run(&["check"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains("lib/Cargo.toml  the changelog checks cannot read"),
+        "{out}"
+    );
+    assert!(out.contains("FAILED: 1 finding above"), "{out}");
+}
+
+/// With one `Cargo.toml` broken, two crates look like one. The findings of a project with one crate
+/// would then ask the user to delete the assembled file and to take it out of the root's preamble.
+/// The root's entries do not explain 0.2.0 either, because the class is in the library's changelog.
+/// The last case removes the crate from the project, so that the two findings are right.
+#[test]
+fn a_broken_cargo_toml_does_not_pass_for_a_project_of_fewer_crates() {
+    let sandbox = project("changelog-broken-cargo", TABLE);
+    for (rel, package, class) in [
+        ("CHANGELOG.md", "core-root", "patch"),
+        ("lib/CHANGELOG.md", "core-lib", "minor"),
+    ] {
+        sandbox.write(
+            rel,
+            &changelog(
+                package,
+                &format!(
+                    "## Next release\n\n## 0.2.0\n\n- Migration, {class}: a change.\n\n\
+                     ## 0.1.0\n\n- Migration, minor: the first.\n"
+                ),
+            ),
+        );
+    }
+    let (out, err, code) = sandbox.run(&["generate"]);
+    assert_eq!(code, 0, "{out}{err}");
+    sandbox.stage();
+    let (out, err, code) = sandbox.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+
+    let cargo = read(&sandbox, "lib/Cargo.toml");
+    let root = read(&sandbox, "CHANGELOG.md");
+    sandbox.write("lib/Cargo.toml", "[package]\nname = 3\n");
+    only_lib_cargo_toml(&sandbox);
+    // The finding on a missing changelog would give the preamble of a project with one crate.
+    std::fs::remove_file(sandbox.path("CHANGELOG.md")).expect("the changelog");
+    only_lib_cargo_toml(&sandbox);
+
+    sandbox.write("CHANGELOG.md", &root);
+    sandbox.write("lib/Cargo.toml", &format!("{cargo}publish = false\n"));
+    sandbox.stage();
+    let (out, _, code) = sandbox.run(&["check"]);
+    assert_eq!(code, 1, "{out}");
+    for finding in [
+        "CHANGELOG.md:1  the preamble",
+        "ALL-CHANGES.md  the file opens with the generated header, and no changelog is assembled",
+    ] {
+        assert!(out.contains(finding), "{finding}: {out}");
+    }
+}
+
+/// With three crates a file is still assembled from the other two. It lacks the entries of the
+/// broken one, so the committed file differs from it. The usual advice would be to run `generate`,
+/// which refuses.
+#[test]
+fn a_broken_cargo_toml_does_not_make_the_assembled_file_out_of_date() {
+    let sandbox = project("changelog-broken-cargo-of-three", TABLE);
+    let manifest = read(&sandbox, "knowledge-architect.toml");
+    let lib = "{ path = \"lib\", description = \"Test lib records\" }";
+    assert_eq!(manifest.matches(lib).count(), 1, "{manifest}");
+    sandbox.write(
+        "knowledge-architect.toml",
+        &manifest.replace(
+            lib,
+            &format!("{lib}, {{ path = \"extra\", description = \"Test extra records\" }}"),
+        ),
+    );
+    for rel in [
+        "README.md",
+        "docs/design/README.md",
+        "docs/open-issues/README.md",
+        "Cargo.toml",
+        "CHANGELOG.md",
+    ] {
+        let text = read(&sandbox, &format!("lib/{rel}"));
+        sandbox.write(
+            &format!("extra/{rel}"),
+            &text
+                .replace("core-lib", "core-extra")
+                .replace("# lib", "# extra")
+                .replace("— lib", "— extra"),
+        );
+    }
+    let (out, err, code) = sandbox.run(&["generate"]);
+    assert_eq!(code, 0, "{out}{err}");
+    sandbox.stage();
+    let (out, err, code) = sandbox.run(&["check"]);
+    assert_eq!(code, 0, "{out}{err}");
+
+    sandbox.write("lib/Cargo.toml", "[package]\nname = 3\n");
+    only_lib_cargo_toml(&sandbox);
+}
+
 /// The index holds a line that the assembled file would omit, and the working tree has repaired it.
 /// `check --fix` refuses only if it has a generated file to write, and then says that staging the
 /// repair is a way out.

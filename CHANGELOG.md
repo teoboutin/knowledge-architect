@@ -36,6 +36,10 @@
   texts in one `cuts` object. They printed one object for each, before the first row.
 - patch: the finding on an entry's id alone in backticks, and the one on a citation of an entry that does
   not exist, also say what to do if the text is about an entry that was removed.
+- patch: if the changelog checks cannot use a component's Cargo.toml, `check` no longer judges the
+  assembled changelog, the version numbers and the opening of each changelog without that crate. It could ask you to
+  delete the assembled changelog, to regenerate it when `generate` refused, or to correct a version number that was
+  right. These findings, and the one on a missing changelog, now wait until the Cargo.toml is repaired.
 
 ### Workflow
 

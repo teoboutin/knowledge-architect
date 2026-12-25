@@ -67,10 +67,23 @@ model, as `design@cargo-reader@a-manifest-is-read-as-written` explains.
 The set is needed before the project's documents are read, because it decides
 whether the file at the assembled path is generated or written by hand. An
 unusable Cargo.toml does not stop the model. The model remembers the trouble
-for the checker and leaves the crate out. The remaining set can then look
-like a project with fewer changelogs, which currently leads to misleading
-repairs in a project of two crates. See
-`issue@check@an-unread-changelog-cargo-toml-also-raises-findings-for-fewer-crates`.
+for the checker and leaves the crate out.
+
+The remaining set can then look like a smaller project. The checker once
+believed it. With one of two crates left out, it asked the user to delete the
+assembled changelog and to stop mentioning it in the other crate. With any number
+of crates, it said that a version was too high when the entry that explained it
+was in the crate left out. Someone who followed this advice had to undo it after
+repairing the Cargo.toml. With three crates, it called the assembled changelog out
+of date and asked for `generate`, which refuses to write the file without the
+missing entries.
+
+So the checker reports the Cargo.toml and the mistakes that each other changelog
+shows by itself. The findings on the opening of a changelog, on a missing one, on
+the version numbers and on the assembled file wait until every Cargo.toml can be
+used. With two crates known, the opening could be judged earlier, since it has to
+mention the assembled file whatever the others are. We let it wait too. The run
+fails anyway, and the finding comes as soon as the Cargo.toml is repaired.
 
 - `relies-on` `grounding@model@publication-eligibility`
 - `relies-on` `grounding@model@workspace-inheritance`

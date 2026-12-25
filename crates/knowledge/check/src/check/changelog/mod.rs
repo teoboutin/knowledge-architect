@@ -25,6 +25,11 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
     };
     let crates = model.changelog_crates();
     let assembled = crates.assembled(manifest);
+    // A crate whose `Cargo.toml` we cannot use is missing from `crates.all()`. A finding that rests
+    // on how many crates there are, or on the entries of all of them, has to wait for its repair.
+    // `check::generated` waits with the assembled file in the same way.
+    // See `design@model@changelog-crates-are-listed-or-published`.
+    let all_known = crates.trouble().is_empty();
     let mut out: Vec<Finding> = crates
         .trouble()
         .iter()
@@ -50,7 +55,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             Some(doc) => {
                 let log = parse(&doc.text);
                 grammar(table, crate_, &log, &mut out);
-                if log.preamble.trim_end() != expected.text() {
+                if all_known && log.preamble.trim_end() != expected.text() {
                     out.push(
                         Found::at(ChangelogFinding::PreambleDiffers { expected }, &rel, 1).into(),
                     );
@@ -82,6 +87,8 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
                     )
                     .into(),
                 ),
+                // The repair quotes the preamble, so this waits too.
+                None if !all_known => {}
                 None => out.push(
                     Found::in_file(
                         ChangelogFinding::NoChangelog {
@@ -95,10 +102,12 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             },
         }
     }
-    if assembled.is_none() {
-        out.extend(stale_assembled(table, crates.all(), model));
+    if all_known {
+        if assembled.is_none() {
+            out.extend(stale_assembled(table, crates.all(), model));
+        }
+        out.extend(bump::check(table, crates.all(), &read));
     }
-    out.extend(bump::check(table, crates.all(), &read));
     out.extend(include::check(crates.all()));
     out
 }

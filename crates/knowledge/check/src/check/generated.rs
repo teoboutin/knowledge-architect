@@ -112,7 +112,12 @@ pub(crate) fn check(
             .into(),
         ),
     }
-    if let Some((rel, expected)) = crate::model::changelog::assembled_file(manifest, model) {
+    // While a crate's `Cargo.toml` cannot be used, `assembled_file` leaves out that crate's entries
+    // and `generate` refuses. The changelog check reports the `Cargo.toml`. See
+    // `design@model@changelog-crates-are-listed-or-published`.
+    let assembled = crate::model::changelog::assembled_file(manifest, model)
+        .filter(|_| model.changelog_crates().trouble().is_empty());
+    if let Some((rel, expected)) = assembled {
         let hand_written = inputs.generated_unreadable.contains(&rel)
             || inputs
                 .committed
