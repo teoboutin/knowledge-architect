@@ -273,7 +273,7 @@ fn transcript_a_text_the_harness_cut_is_marked_where_it_is_printed() {
 }
 
 /// `list` and `search` give the number of cuts in one line, so that the rows stay near the top.
-/// `--json` names each cut.
+/// With `--json` too.
 #[test]
 fn a_survey_counts_the_cuts_and_names_none() {
     for (tag, args) in [
@@ -289,7 +289,8 @@ fn a_survey_counts_the_cuts_and_names_none() {
         );
         let json = [args, &["--json"]].concat();
         let (out, _, _) = transcript("gaps", &format!("{tag}-json"), &json);
-        assert!(out.matches(r#""header":"cut""#).count() > 1, "{out}");
+        assert_eq!(out.matches(r#""header":"cuts""#).count(), 1, "{out}");
+        assert!(!out.contains(r#""header":"cut""#), "{out}");
     }
 }
 

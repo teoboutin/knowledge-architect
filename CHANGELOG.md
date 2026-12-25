@@ -25,8 +25,10 @@
   full, the old file stays whole. Before, docs/principles.md, docs/assumptions.md, an assembled changelog or an
   output of an extension could be left empty or cut short, and the next run could then refuse to replace it.
 - patch: `transcript` counts the results that Codex shortened in the header of
-  `list`, `search` and `show`, as it did for Claude Code. With `--json`, each has a `cut` object
+  `list`, `search` and `show`, as it did for Claude Code. In `show --json`, each has a `cut` object
   with `original_tokens`.
+- patch: `transcript list --json` and `transcript search --json` give the number of cut
+  texts in one `cuts` object. They printed one object for each, before the first row.
 
 ## 0.13.0
 
