@@ -22,7 +22,8 @@ remote, and names the command as the one of the standard setup, so no project ha
 writes its own procedure, per `design@methodology@procedure-replacement`. The plan had two shapes, a local merge followed by a push and a pull request with CI,
 so the second one is missing.
 
-Making it a requirement would let the methods rely on it. A project would then also need the gate `clean` in its list. When this was written down the projects still differed. Thaum ran the same command from a runner of its own, which the owner planned to replace with our library, rootpoint ran bare `cargo x gates`
-and ventus `--require-rebased`, which the library replaced after 0.11. The same command serves a local merge and a CI run that the merge waits for.
+Making it a requirement would let the methods rely on it. A project would then also need the gate `clean` in its list. On 25 December 2026 three other
+projects of the owner used the library. Thaum ran this command at 0.13. rootpoint, at 0.8, ran bare `cargo x gates`, and ventus, at 0.11, `--require-rebased`, which
+`--merge-ready` has replaced since. The same command serves a local merge and a CI run that the merge waits for.
 
 See `goal@common-development-workflow` and `design@gates@merge-checks-behind-one-flag`.

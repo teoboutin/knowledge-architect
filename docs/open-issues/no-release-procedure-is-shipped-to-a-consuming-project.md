@@ -13,6 +13,7 @@ expected that some would within weeks or months.
 - The changelog of each crate and the assembled file, per `design@model@changelog-entry-categories` and
   `design@model@assembled-changelog-layout`.
 - A check that a version fits its entries, per `design@check@changelog-bump-check`.
+- `cargo x release-checks`, for the comparisons that need no judgement, per `design@xtask@release-comparisons`.
 - `cargo-reader`, for the facts about packages.
 - Our own procedure, from choosing the version to a publication that fails half way.
 
