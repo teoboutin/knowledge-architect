@@ -13,8 +13,8 @@ it addresses, challenge the reasoning and carry forward what still matters.
 Use this undertaking to try that approach on the methodology itself.
 
 Most of it is done. The record is migrated and the new handbook shipped with 0.13 on 24 December 2026.
-Two subjects still have to be discussed with the owner, and a few smaller questions are left.
-Contribute was discussed on 25 December, `design@methodology@one-commit-for-the-records`.
+One subject and a few smaller questions are left.
+Contribute and Setup were discussed on 25 December, `design@methodology@one-commit-for-the-records` and `design@methodology@setup-starts-from-the-project`.
 
 ## What is still open
 
@@ -24,7 +24,6 @@ has not discussed the order of the rest. The table keeps that order, without the
 | Subject | What is left | Who can go on |
 | --- | --- | --- |
 | How knowledge reaches readers | Whether queries of the record should also be offered through MCP. The first server is gone. See `issue@query@record-queries-through-mcp`. | Anyone can measure whether it helps. |
-| Setup as a method | That it becomes a method is agreed, with instructions for a particular host kept as references. What goes where is not designed. See `design@methodology@guidance-selection`. | The owner takes part in the design. |
 
 The shape of the goal register is for the long term, in `issue@knowledge@shape-of-the-goal-register`.
 The check before exploration is built. Lookups refuse a record that could not be read in full, and warn

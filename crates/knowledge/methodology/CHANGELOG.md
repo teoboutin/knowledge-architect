@@ -8,11 +8,17 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: the page references/setup.md is now the method methods/setup.md and the references setup/tools.md and setup/harnesses.md. If an addition of yours has the target
+  `references/setup`, `generate` refuses it. Choose one of `methods/setup`, `references/setup/tools` and `references/setup/harnesses`. Change links to the old page too. `generate` or `check` reports them, but not a page that your text names without a link.
+  Once `generate` has written the new edition, read methods/setup.md before you finish this upgrade. It asks to compare your own instructions with what changed in ours, which the edition you upgrade from does not mention.
+- Workflow, patch: when a project adopts the workflow, agents begin with a discussion of its goals and of what only you can tell, and do the installation mostly by themselves.
+- Workflow, patch: at adoption and at each upgrade, agents compare the project's own instructions with our methods. They bring you what contradicts, and what may
+  cause trouble that nobody has traced to an instruction.
 - Workflow, patch: Agents still record what you mention in passing when it can help with a later question. They do not turn it into a general rule, and leave out
   what teaches nothing. The page on what agents tend to do has this habit too, making much of an unimportant detail. So does settling alone what was yours to decide.
 - Workflow, patch: The last reviewer, who compares the exchange with the result, also checks that every point of the earlier reports got an answer. Declining one is an answer.
 - Workflow, patch: The Implementation method says how to go back after a trial without losing other edits, and what to look at before a Git command that discards.
-- Workflow, patch: The setup page says what an upgrade leaves to you: your own instructions that still name retired commands, what to leave out of the review, and work that waits until after the merge.
+- Workflow, patch: The method for setup says what an upgrade leaves to you: your own instructions that still name retired commands, what to leave out of the review, and work that waits until after the merge.
 - Workflow, patch: If you name a directory for session reports, in the project introduction or in your
   personal instructions, agents leave a short report there after a substantial piece of work and tell you in a few lines what it says. You can browse them and notice trends. Nobody owes a report an answer. The retrospective page is new, and also says how to ask a collection of reports a question.
 - Workflow, patch: after the last review, agents gather the commits that hold only records into one, with their final text, and keep focused commits for the code.

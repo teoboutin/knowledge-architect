@@ -19,7 +19,7 @@ problem appears. They suggested keeping the question in an issue for now.
 
 | Place | When a project meets it |
 | --- | --- |
-| The setup reference | At adoption, and maybe at an upgrade |
+| The page references/setup/tools.md | At adoption, or when someone whose command does not start or whose tests feel slow recognises it in the list |
 | The files `klarch init` writes, per `design@cli@rust-scaffold` | When a Rust project is created |
 | A changelog entry, per `design@knowledge-architect@changelog-entries` | When its pin moves |
 | A finding of `check` that names the repair, as for the ignore rules of `design@check@local-file-ignored` | When the problem is there, in any session that runs the check |
@@ -33,8 +33,8 @@ Two more examples show what is missing.
 - **Clippy for another system.** A project finds the gate `cross_clippy` in `path@gates@README.md` when it looks for a gate, and not
   when its code first fails to compile on Windows. We considered a sentence in the setup text and wrote none, since setup should hold only what is needed.
 - **How far to optimise a project's own crates.** The answer changes as the project grows. Version 0.12 asked for the
-  measurement at each move of the pin, which tied it to our releases. Now the setup reference suggests it when the tests feel
-  slow. Someone whose tests feel slow has no particular reason to open that page.
+  measurement at each move of the pin, which tied it to our releases. Now the page on the tools suggests it when the tests feel
+  slow. Since 25 December 2026 the list in AGENTS.md names slow tests as an occasion to open it. Nobody has seen yet whether that suffices.
 
 ## What to decide
 

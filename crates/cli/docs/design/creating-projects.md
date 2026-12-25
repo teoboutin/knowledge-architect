@@ -235,7 +235,7 @@ our setup text asked every project to do that for each library.
 With a Cargo.toml in PATH or above, `init` stops and names `--docs-only`. Adding a member to a
 workspace that someone else wrote needs a design of its own. An older .cargo/config stops it too, because Cargo would
 read that file and not our aliases, per `grounding@knowledge-architect@cargo-config-names`. Below another workspace Cargo could also find two
-roots. The setup reference has the steps by hand, and
+roots. The handbook page references/setup/tools.md has the steps by hand, and
 `issue@cli@init-rust-into-an-existing-cargo-workspace` waits for a first request.
 
 ### The gates compare with local `main`

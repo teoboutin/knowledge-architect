@@ -377,7 +377,7 @@ A tool we merely offer asks nothing, and a project can drop it. Before December 
 ask once we shipped it. For a tool that nothing relies on, that was a label. A project without it lost nothing of how our tools work.
 
 Explain an ask where the project meets it. A refusal that names the rule to add helps more than a page. Also add it to the
-table in `path@methodology@src/handbook/bundle/setup.md`, which is the one list an adopter sees. For instance `worktree`, the gate `clean` and the history
+table in `path@methodology@src/handbook/bundle/setup-tools.md`, which is the one list an adopter sees. For instance `worktree`, the gate `clean` and the history
 commands all need `target/` ignored. The first two name the rule when they refuse, and the reason is in
 `design@worktree-pool@build-output-is-ignored`.
 

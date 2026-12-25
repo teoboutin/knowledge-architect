@@ -58,7 +58,7 @@ the contributor a finding that locates the problem and explains the
 repair. Leave lesser editorial improvements for the next visit.
 
 Each project converts its records to a given form once. So this is no recurring task in the sense of
-`goal@automate-recurring-tasks`. What does recur at each upgrade is reading the changelog, which says how to migrate, and
+`goal@automate-recurring-tasks`. What does recur at each upgrade is comparing the instructions, which takes a reader, and reading the changelog, which says how to migrate, and
 `klarch changelog` serves that.
 
 Our records combine checked structure with prose. A converter can produce
