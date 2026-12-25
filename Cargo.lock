@@ -734,6 +734,7 @@ dependencies = [
  "clap",
  "knowledge-architect",
  "knowledge-architect-gates",
+ "knowledge-architect-git",
  "knowledge-architect-mutate",
  "regex",
  "serde",
