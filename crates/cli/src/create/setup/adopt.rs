@@ -34,7 +34,6 @@ fn files(
 ) -> Result<(Vec<Edit>, Edit), String> {
     let root = manifest.root();
     super::directory(&root.join(".knowledge-architect"))?;
-    let mut edits = Vec::new();
     let prefix = repository
         .map(|dir| root.strip_prefix(dir).map_err(message))
         .transpose()?
@@ -53,19 +52,7 @@ fn files(
             ));
         }
     }
-    let visible = |rel: &Path| -> Result<(), String> {
-        if let Some(base) = repository {
-            let name = slashed(&prefix.join(rel));
-            if git::ignores(base, &name).map_err(message)?
-                || git::gitignore_files_cover(base, &name).map_err(message)?
-            {
-                return Err(format!("make {name} visible to Git before setup. Git cannot look inside an ignored directory: for one such as `.claude/`, write `.claude/*` followed by `!.claude/agents/`"));
-            }
-        }
-        Ok(())
-    };
     let entry = Path::new("AGENTS.md");
-    visible(entry)?;
     let before = read(root, entry)?;
 
     let sources = upgrade(before.as_deref().unwrap_or_default())?;
@@ -98,17 +85,29 @@ fn files(
     let entry_text = edition
         .remove(entry)
         .ok_or("missing generated introduction")?;
-    for (path, after) in sources
+    let edits: Vec<Edit> = sources
         .into_iter()
         .map(|(key, text)| (Path::new(SOURCE).join(key), text))
         .chain(edition)
-    {
-        visible(&path)?;
-        edits.push(Edit {
+        .map(|(path, after)| Edit {
             path,
             before: None,
             after,
-        });
+        })
+        .collect();
+    if let Some(base) = repository {
+        let names: Vec<String> = std::iter::once(entry)
+            .chain(edits.iter().map(|edit| edit.path.as_path()))
+            .map(|rel| slashed(&prefix.join(rel)))
+            .collect();
+        let ignored = git::ignored(base, &names).map_err(message)?;
+        let covered = git::covered_by_gitignore_files(base, &names).map_err(message)?;
+        if let Some(name) = names
+            .iter()
+            .find(|name| ignored.contains(*name) || covered.contains(*name))
+        {
+            return Err(format!("make {name} visible to Git before setup. Git cannot look inside an ignored directory: for one such as `.claude/`, write `.claude/*` followed by `!.claude/agents/`"));
+        }
     }
     Ok((
         edits,

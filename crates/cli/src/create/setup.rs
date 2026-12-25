@@ -109,19 +109,19 @@ fn plan(manifest: &Manifest, handbook: bool) -> Result<Plan, String> {
         }
     }
     let entry = "AGENTS.md";
-    if git::ignores(root, entry).map_err(message)?
-        || git::gitignore_files_cover(root, entry).map_err(message)?
-    {
+    let private = PRIVATE_RULES.map(|rule| rule[1..].to_string());
+    let mut asked = private.to_vec();
+    asked.push(entry.to_string());
+    let covered = git::covered_by_gitignore_files(root, &asked).map_err(message)?;
+    if covered.contains(entry) || git::ignores(root, entry).map_err(message)? {
         return Err(format!("make {entry} visible to Git before setup"));
     }
     let path = PathBuf::from(".gitignore");
     let before = read(root, &path)?;
     let mut after = before.clone().unwrap_or_default();
     let newline = if after.contains("\r\n") { "\r\n" } else { "\n" };
-    for rule in PRIVATE_RULES {
-        if !after.lines().any(|l| l == rule)
-            || !git::gitignore_files_cover(root, &rule[1..]).map_err(message)?
-        {
+    for (rule, path) in PRIVATE_RULES.iter().zip(&private) {
+        if !after.lines().any(|l| l == *rule) || !covered.contains(path) {
             if !after.is_empty() && !after.ends_with('\n') {
                 after.push_str(newline);
             }
@@ -196,8 +196,10 @@ fn execute(root: &Path, plan: &Plan) -> Result<(), String> {
     for edit in &plan.edits {
         apply_edit(root, edit)?;
     }
-    for rule in PRIVATE_RULES {
-        if !git::gitignore_files_cover(root, &rule[1..]).map_err(message)? {
+    let private = PRIVATE_RULES.map(|rule| rule[1..].to_string());
+    let covered = git::covered_by_gitignore_files(root, &private).map_err(message)?;
+    for (rule, path) in PRIVATE_RULES.iter().zip(&private) {
+        if !covered.contains(path) {
             return Err(format!("inspect conflicting ignore rules for {rule}"));
         }
     }

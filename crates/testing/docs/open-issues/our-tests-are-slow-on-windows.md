@@ -26,23 +26,37 @@ with the range and not with one run. Between 25 November and 1 December the medi
 
 Compiling is about twice as slow there, and the four slow programs 10 to 30 times.
 
-On Linux, `strace` counted about 9,400 starts of `git` in the four slow programs, against 378 of `klarch`. 5,440 of them were `git check-ignore`. One `klarch init` starts
-94 gits, 84 of them `check-ignore` with a single path each. So those who use the command pay for it too. What a start costs on Windows, or the
-antivirus, has not been measured.
+On Linux, the four slow programs started `git` about 27,000 times, against 962 starts of `klarch`. About 16,500 of them were `git check-ignore`,
+often for a single path, so we now ask about all paths at once. What a start costs on Windows, or the antivirus, has not been measured.
+The starts of `git` on Linux, before and after that change, on 25 December 2026:
+
+| | Before | After |
+| --- | --- | --- |
+| `klarch init --docs-only` in an existing repository | 191 | 27 |
+| `klarch init --docs-only` that creates the repository | 85 | 17 |
+| `klarch check` of the new project | 12 | 7 |
+| `path@cli@tests/init.rs` | 13,314 | 2,881 |
+| `path@cli@tests/setup.rs`, with one more test after | 2,296 | 751 |
+| `path@testing@tests/check_outcome.rs` | 8,588 | 5,938 |
+| `path@testing@tests/binary.rs` | 2,879 | 2,284 |
+| `path@testing@tests/transcript.rs` | 2,213 | 2,213 |
+
+Build the tests first, then run `strace -ff -e trace=execve -o <dir>/x <command>`. Over all files in `<dir>`, count the lines `execve("…/git"` that end in `= 0`,
+since a failed lookup in `PATH` has a line too. `-ff` writes a file for each process. With `-f` alone, `strace` cuts lines in two when programs run at once, and we
+missed more than half of the starts that way.
 
 The archive of a run's logs, `gh api repos/{owner}/{repo}/actions/runs/<run id>/logs`, holds a "finished in" line for each test program.
 
 ## Leads
 
-1. Ask Git about all paths at once in place of one `check-ignore` for each. `git check-ignore --stdin` does it, and we use it elsewhere.
-2. Leave the directories of the tests out of the antivirus scan on GitHub's machine. It is cheap to try and shows how much of the time that explains.
-3. Start fewer programs, for the transcript reader as well as for `klarch`, as the owner asked. Running `klarch` inside the test process removes few starts by itself, since
-   `check_outcome.rs` does so already and is among the slowest. See `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
-4. The owner suggests to "consider generating all file fixtures at once that provide enough to cover the whole suite, or something like that". Tests that write, or
+1. Leave the directories of the tests out of the antivirus scan on GitHub's machine. It is cheap to try and shows how much of the time that explains.
+2. Start fewer programs, for the transcript reader as well as for `klarch`, as the owner asked. 1,597 of the 2,213 starts of `git` in `transcript.rs` are
+   `git rev-parse`. Running `klarch` inside the test process removes few starts by itself, since `check_outcome.rs` does so already and is among the slowest. See `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
+3. The owner suggests to "consider generating all file fixtures at once that provide enough to cover the whole suite, or something like that". Tests that write, or
    need an unusual environment, would keep their own copy.
-5. They believe the transcript tests can be simplified, and that this "can make use of a generalized driver with oracles over a corpus of inputs". Nobody has yet looked
+4. They believe the transcript tests can be simplified, and that this "can make use of a generalized driver with oracles over a corpus of inputs". Nobody has yet looked
    at how far these tests would fit.
-6. Split the Windows tests over several machines. That hides the cost and does not lower it.
+5. Split the Windows tests over several machines. That hides the cost and does not lower it.
 
 ## What we think such a driver has to keep
 
