@@ -230,9 +230,17 @@ still hold a direct edit found nowhere else, and that edit is replaced.
 ### The working copy still needs attention
 
 After the commit the working page can be out of date for the working
-sources. The command says so and leaves it. Whether a warning is enough
-is open in
-`issue@check@index-staged-leaves-the-working-tree-s-generated-file-stale`.
+sources. The command names each such page with the command that rewrites it,
+and leaves the page alone. The next `check` reports it too. The message does
+not always lead to a repair. Twice in November 2026, when the command already
+printed it, a page was left stale after a commit. A reviewer found one of them
+and the next `check` found the other. Each time one run of the generator
+repaired it.
+
+The command could also regenerate the working pages from the working
+sources. That would pass the check, but this command would then write files
+its user did not ask to change. We accept an occasional stale page at that
+price. Reconsider if one reaches main or costs more than a run to repair.
 
 ## Repair and verify with one command `subject:check-fix-flag`
 
