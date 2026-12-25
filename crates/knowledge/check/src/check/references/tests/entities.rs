@@ -493,11 +493,10 @@ fn the_old_forms_are_reported_as_an_anchor_in_kind_position_naming_the_kinds() {
 
 #[test]
 fn a_span_whose_head_is_neither_kind_nor_anchor_is_silent() {
-    // None of these cites this project. The misspelled kind is a gap we know, see
-    // `issue@model@a-span-whose-head-shortens-a-kind-passes-the-check-silent`.
+    // None of these cites this project.
     let (found, counts) = checked(
         &manifest(),
-        "`user@example.test`, `git@host:x/y.git`, `desing@a-project@x`, `@Test`, `@types/node`\n",
+        "`user@example.test`, `git@host:x/y.git`, `desing@another@x-y`, `@Test`, `@types/node`\n",
         &[],
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
@@ -512,6 +511,19 @@ fn a_span_whose_head_is_neither_kind_nor_anchor_is_silent() {
         found[0].contains("is malformed: the kind segment is empty"),
         "{found:#?}"
     );
+}
+
+/// The citation resolves to nothing and no list of uses holds it, so the check has to say it.
+#[test]
+fn a_misspelt_kind_before_an_anchor_and_an_id_is_reported_with_the_kinds() {
+    let (found, counts) = checked(&manifest(), "`desing@a-project@a-decision`\n", &[]);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].contains("opens with `desing`, which is no kind")
+            && found[0].contains("one of goal, design, "),
+        "{found:#?}"
+    );
+    assert_eq!(counts.references, 0);
 }
 
 /// Other tools give a word after a hash sign their own meaning, so none of these is read, even

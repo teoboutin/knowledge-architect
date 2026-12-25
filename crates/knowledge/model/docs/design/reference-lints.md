@@ -17,8 +17,9 @@ The word before the first at sign usually settles it. If it is a kind the
 project knows, the author has started a citation, and anything wrong with
 the rest deserves a finding. If it names an anchor, the author probably left
 out the kind, which is how paths were written before kinds were required.
-Otherwise the span is generally left alone, so a package version such as
-`serde@1.0` or an email address needs no special treatment.
+Otherwise the span is left alone unless the rest of it reads as a citation, so
+a package version such as `serde@1.0` or an email address needs no special
+treatment.
 
 The scanner records every span that contains an at sign and no space,
 backtick or angle bracket. It cannot judge them because it doesn't know the
@@ -49,24 +50,36 @@ recognising them so that the finding can ask what the citation was for.
 `design@model@harness-kinds` reserves the retired instruction kinds for the
 same purpose.
 
-### Which citations escape because their kind is misspelled? `tag:warning`
+### What if the kind is misspelled?
 
-A typo in the kind makes the whole citation invisible. A span such as
-`desing@<anchor>@<id>` with real names in it passes the check and is absent
-from the target's list of citations. Thirty citations in one plan were
-written with a shortened kind and were found only by a reviewer reading the
-text.
+A span such as `desing@<anchor>@<id>` with real names in it once passed the
+check in silence and was absent from the target's list of uses. Thirty
+citations in one plan were written with a shortened kind, and only a reviewer
+reading the text found them.
 
-An earlier explanation held that reporting every span with two at signs
-would catch email addresses with a plus tag. Such an address has only one,
-so that reason doesn't support the present boundary. Nobody has measured
-what a wider rule would wrongly report.
+An unknown first word is therefore reported if the second is an anchor or a
+working document and the third has the shape of an entry's id or of an area's
+path. The finding gives the kinds to choose from. The same rule reports the
+citations that remain after a project removes a register of its own.
 
-If you meet a span that was plainly meant as a citation and drew no finding,
-add the case to
-`issue@model@a-span-whose-head-shortens-a-kind-passes-the-check-silent`.
-Look for such spans deliberately after a change to the grammar, because no
-later run will point to them.
+An email address with a plus tag has one at sign, and a version such as
+`serde@1.0` has no anchor in it, so both stay silent. We looked for false
+findings in this repository and in Thaum in December 2026 and found none. We
+do not compare the word with the known kinds, because the names after it say
+enough, and a distance would leave the question of how many letters may differ.
+
+#### What still escapes? `tag:warning`
+
+A citation without an anchor has a single at sign, like an email address. A
+misspelled kind therefore still passes in silence before the id of a goal, a
+principle, an assumption or a working document, and so does a misspelled
+`register` in `register@goal`.
+
+A typo in the anchor as well as in the kind leaves nothing to recognise. So
+does a misspelled `path` before the name of a file, since a file name with an
+extension has not the shape of an id, and a misspelled kind before an id that
+a `#` follows. If you meet such a span, look for others like it, because no
+run will point to them.
 
 ### Where does the rule claim too much?
 

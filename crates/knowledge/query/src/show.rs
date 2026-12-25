@@ -192,7 +192,7 @@ fn asked<'a>(
                 anchors.kinds_listed()
             ));
         }
-        Candidate::NotOne => {
+        Candidate::UnknownKind { .. } | Candidate::NotOne => {
             return Err(format!(
                 "{reference} is not a reference: write <kind>@<anchor>@<id>, the kind one of {}",
                 anchors.kinds_listed()

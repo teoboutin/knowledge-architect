@@ -58,6 +58,19 @@ pub enum ReferencesFinding {
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
+    /// A span that reads as a citation except for its first word, which is no kind.
+    UnknownKind {
+        /// The span as written.
+        span: String,
+        /// Its first segment.
+        head: String,
+        /// The names of every kind, comma-separated.
+        kinds: String,
+        /// Whether it stands in a goals home, which has its own repair.
+        goals_home: bool,
+        /// The repair the file's level gives it.
+        level: LevelRepair,
+    },
     /// A span shaped like a path and without an anchor, whose first segment exists in this tree.
     UnanchoredPath {
         /// The span as written. If it has a line number or a fragment, the repair says to drop it.
@@ -195,6 +208,7 @@ impl ReferencesFinding {
             Unresolved { span, .. }
             | Malformed { span, .. }
             | AnchorInKindPosition { span, .. }
+            | UnknownKind { span, .. }
             | UnanchoredPath { span, .. }
             | WrappedSpan { span, .. }
             | GoalsHomeCitation { span, .. }
@@ -212,6 +226,7 @@ impl ReferencesFinding {
             Unresolved { level, .. }
             | Malformed { level, .. }
             | AnchorInKindPosition { level, .. }
+            | UnknownKind { level, .. }
             | UnanchoredPath { level, .. }
             | WrappedSpan { level, .. }
             | GoalsHomeCitation { level, .. }
@@ -231,6 +246,7 @@ impl ReferencesFinding {
             Unresolved { level, .. }
             | Malformed { level, .. }
             | AnchorInKindPosition { level, .. }
+            | UnknownKind { level, .. }
             | UnanchoredPath { level, .. }
             | WrappedSpan { level, .. }
             | GoalsHomeCitation { level, .. }
@@ -291,6 +307,23 @@ impl ReferencesFinding {
                     },
                 )
             }
+            UnknownKind {
+                span,
+                head,
+                kinds,
+                goals_home,
+                ..
+            } => (
+                format!("`{span}` opens with `{head}`, which is no kind"),
+                if *goals_home {
+                    GOALS_HOME_REPAIR.to_string()
+                } else {
+                    format!(
+                        "for a citation, write the kind, one of {kinds}; for anything else, put a \
+                         placeholder in angle brackets for one of its parts"
+                    )
+                },
+            ),
             UnanchoredPath {
                 span,
                 planned,

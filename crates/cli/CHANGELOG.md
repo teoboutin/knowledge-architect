@@ -116,6 +116,10 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: `check` and `commits` no longer report the name of a scoped package such as `@types/node`, or an
   import line such as `@docs/a.md`, as a citation with an empty kind. They still report one whose kind was forgotten,
   such as `@parser@src/input.rs`.
+- Migration, minor: `check` and `commits` report a citation whose kind is misspelt, such as `desing@parser@empty-field`,
+  if an anchor of the project and an entry's id or an area's path follow it. It used to pass, and `klarch show` left it out of the
+  list of uses. A citation of a register that you removed from the manifest is reported too. Write one of the kinds
+  that the finding lists.
 
 ## 0.13.0
 
