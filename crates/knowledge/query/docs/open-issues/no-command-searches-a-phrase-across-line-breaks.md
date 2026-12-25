@@ -8,7 +8,11 @@ split across two lines or by emphasis marks. The claim that it is gone is then f
 and only a reviewer who searches again notices. See
 `design@methodology@weighing-investigation-results` for when a negative
 result needs another check. A shared search would spare each session from
-devising its own. The owner accepted the task in November 2026.
+devising its own.
+
+The owner accepted the task in November 2026. On 25 December 2026 they deferred it, because they want to propose "a powerful and generic
+search feature which would handle that, among other useful features". Do not build this one alone before that discussion.
+Bring it the cases below, and `issue@query@no-command-searches-the-entries-or-lists-an-audit-s-work`.
 
 ## What went wrong
 

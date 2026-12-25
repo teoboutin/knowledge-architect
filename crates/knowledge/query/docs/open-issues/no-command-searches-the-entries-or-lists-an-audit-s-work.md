@@ -10,5 +10,6 @@ reported expecting it to reduce further the risk of relying on searches and revi
 For words in the text a session greps the project, which misses an entry whose words differ from the search's.
 
 Which keywords to use, how to measure closeness and whether to offer such a search at all remain open. Discuss the design before
-building a command. `path@knowledge-architect@docs/roadmap.md` asks to compare lighter exploration with the review of a whole register before
+building a command. The owner wants to propose a generic search, see
+`issue@query@no-command-searches-a-phrase-across-line-breaks`. They did not mention ranking there, so ask whether it belongs to it. `path@knowledge-architect@docs/roadmap.md` asks to compare lighter exploration with the review of a whole register before
 investing in ranking.
