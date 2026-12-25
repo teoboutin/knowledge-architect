@@ -6,6 +6,7 @@
 
 use crate::{output, MANIFEST_NAME};
 use knowledge_architect_gates::process::{complain, say};
+use knowledge_architect_git::git;
 use regex::bytes::Regex;
 use serde::Deserialize;
 use std::collections::BTreeSet;
@@ -161,8 +162,11 @@ fn package_files(package: &Package) -> Result<Vec<String>, String> {
         .manifest_path
         .parent()
         .expect("a manifest's directory");
-    let directory = directory.to_str().ok_or("a path that is not UTF-8")?;
-    let sources = output("git", &["-C", directory, "ls-files", "src"])?;
+    let sources = git(directory)
+        .args(["ls-files", "src"])
+        .output()
+        .map_err(|error| error.to_string())?;
+    let sources = String::from_utf8_lossy(&sources);
     let expected = sources.lines().chain(BESIDE_SOURCES).collect();
     // On Windows Cargo prints backslashes.
     let listed = listed.replace('\\', "/");

@@ -6,7 +6,9 @@
 
 use crate::output;
 use knowledge_architect_gates::process::{complain, say};
+use knowledge_architect_git::commit_of;
 use serde::Deserialize;
+use std::path::Path;
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -142,9 +144,9 @@ pub fn run(args: &CiWatchArgs) -> ExitCode {
     // Read once, so that a commit you make meanwhile does not change the question.
     let head = match number {
         Some(_) => None,
-        None => match output("git", &["rev-parse", "HEAD"]) {
-            Ok(head) => Some(head),
-            Err(why) => return end(4, &why),
+        None => match commit_of(Path::new("."), "HEAD") {
+            Ok(head) => Some(head.to_string()),
+            Err(why) => return end(4, &why.to_string()),
         },
     };
     let ask = || {
