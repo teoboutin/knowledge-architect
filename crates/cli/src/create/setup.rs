@@ -5,7 +5,7 @@
 
 use super::output::outln;
 use knowledge_architect_git as git;
-use knowledge_architect_model::{slashed, Manifest};
+use knowledge_architect_model::{foundation::PRIVATE_RULES, slashed, Manifest};
 use std::{
     fs,
     io::{self, Write},
@@ -16,12 +16,6 @@ use std::{
 mod adopt;
 pub(crate) use adopt::initial;
 const LOCAL: &str = ".knowledge-architect/local.md";
-// The two private paths. `init` writes the same rules from `LOCAL_DOCUMENT_RULE` and `WORKTREES_RULE`
-// in command.rs, and `check_private_paths` in the checker asks for them. Change all of them together.
-const RULES: [&str; 2] = [
-    "/.knowledge-architect/worktrees/",
-    "/.knowledge-architect/local.md",
-];
 
 /// One file to write. `before` is its text when the change was planned, and `None` where it must not
 /// exist yet.
@@ -100,7 +94,7 @@ fn plan(manifest: &Manifest, handbook: bool) -> Result<Plan, String> {
     if metadata(&root.join(LOCAL))?.is_some_and(|m| !m.is_file()) {
         return Err(format!("expected regular file {LOCAL}"));
     }
-    for rule in RULES {
+    for rule in PRIVATE_RULES {
         if git::nested_negation(root, &rule[1..], ".knowledge-architect/.gitignore")
             .map_err(message)?
         {
@@ -124,7 +118,7 @@ fn plan(manifest: &Manifest, handbook: bool) -> Result<Plan, String> {
     let before = read(root, &path)?;
     let mut after = before.clone().unwrap_or_default();
     let newline = if after.contains("\r\n") { "\r\n" } else { "\n" };
-    for rule in RULES {
+    for rule in PRIVATE_RULES {
         if !after.lines().any(|l| l == rule)
             || !git::gitignore_files_cover(root, &rule[1..]).map_err(message)?
         {
@@ -202,7 +196,7 @@ fn execute(root: &Path, plan: &Plan) -> Result<(), String> {
     for edit in &plan.edits {
         apply_edit(root, edit)?;
     }
-    for rule in RULES {
+    for rule in PRIVATE_RULES {
         if !git::gitignore_files_cover(root, &rule[1..]).map_err(message)? {
             return Err(format!("inspect conflicting ignore rules for {rule}"));
         }

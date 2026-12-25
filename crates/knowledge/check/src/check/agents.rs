@@ -11,6 +11,7 @@ use std::path::Path;
 use self::finding::AgentsFinding;
 use super::Inputs;
 use crate::model::declared::LOCAL_AGENT_DOCUMENT;
+use crate::model::foundation::PRIVATE_RULES;
 use crate::model::{Found, Manifest, MANIFEST_NAME};
 use crate::Finding;
 
@@ -20,9 +21,7 @@ fn on_file(kind: AgentsFinding, rel: &Path) -> Finding {
 
 /// The checks on private paths for a project with a handbook.
 ///
-/// The paths are written again here. Keep them in step with `foundation::WORKTREES_RULE` and
-/// `foundation::local_document_ignored`. The latter also answers `Some(false)` when a rule is so
-/// broad that it hides the handbook.
+/// `local_document_ignored` is also `Some(false)` when a rule is so broad that it hides the handbook.
 fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
     let rules = inputs
         .outside
@@ -32,12 +31,9 @@ fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
         .unwrap_or_default()
         .trim_start_matches('\u{feff}');
     if inputs.local_document_ignored == Some(false)
-        || [
-            "/.knowledge-architect/local.md",
-            "/.knowledge-architect/worktrees/",
-        ]
-        .iter()
-        .any(|rule| !rules.lines().any(|line| line == *rule))
+        || PRIVATE_RULES
+            .iter()
+            .any(|rule| !rules.lines().any(|line| line == *rule))
     {
         out.push(on_file(
             AgentsFinding::PrivateRules,
@@ -45,15 +41,10 @@ fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
         ));
     }
     for path in inputs.present {
-        if [
-            ".knowledge-architect/local.md",
-            ".knowledge-architect/worktrees",
-        ]
-        .iter()
-        .any(|private| {
+        if PRIVATE_RULES.iter().any(|rule| {
             path.components()
                 .map(|p| p.as_os_str().to_ascii_lowercase())
-                .eq(Path::new(private).iter())
+                .eq(Path::new(rule.trim_matches('/')).iter())
         }) {
             out.push(on_file(AgentsFinding::PrivatePath, path));
         }
@@ -108,6 +99,7 @@ mod tests {
     use super::*;
     use crate::model::RenderContext;
     use std::collections::{HashMap, HashSet};
+    use std::path::PathBuf;
 
     fn manifest(extra: &str) -> Manifest {
         let text = format!(
@@ -123,6 +115,22 @@ mod tests {
         local_document_committed: bool,
         worktrees_ignored: bool,
     ) -> Vec<Finding> {
+        run_with(
+            manifest,
+            &HashSet::new(),
+            local_document_ignored,
+            local_document_committed,
+            worktrees_ignored,
+        )
+    }
+
+    fn run_with(
+        manifest: &Manifest,
+        present: &HashSet<PathBuf>,
+        local_document_ignored: Option<bool>,
+        local_document_committed: bool,
+        worktrees_ignored: bool,
+    ) -> Vec<Finding> {
         let empty_set = HashSet::new();
         let empty_map = HashMap::new();
         let inputs = Inputs {
@@ -130,7 +138,7 @@ mod tests {
             configs: &empty_map,
             configs_not_text: &std::collections::HashSet::new(),
             generated_unreadable: &std::collections::HashSet::new(),
-            present: &empty_set,
+            present,
             directories: &empty_set,
             outside: &[],
             ignored: &HashSet::new(),
@@ -178,6 +186,24 @@ mod tests {
 
     fn texts(kind: &AgentsFinding) -> (String, String) {
         kind.texts(&RenderContext::default())
+    }
+
+    /// Where names ignore case, Git tracks `Local.md` despite the rule for `local.md`. A rule with a final
+    /// slash covers a directory only, so a file or link named `worktrees` can be tracked too.
+    #[test]
+    fn a_private_path_in_the_tree_is_a_finding() {
+        let m = manifest("handbook = 'v1'");
+        for private in [
+            ".knowledge-architect/Local.md",
+            ".knowledge-architect/worktrees",
+        ] {
+            let present = HashSet::from([PathBuf::from(private)]);
+            let found = run_with(&m, &present, Some(true), false, true);
+            assert!(
+                kinds(&found).contains(&(private, AgentsFinding::PrivatePath)),
+                "{found:?}"
+            );
+        }
     }
 
     /// `None` means that nobody asked Git, and must not be reported as a missing rule.

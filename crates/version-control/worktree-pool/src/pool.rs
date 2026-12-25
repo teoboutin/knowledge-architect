@@ -90,7 +90,8 @@ impl Pool {
     /// Refuse unless the principal checkout ignores the pool and tracks nothing in it. Call it
     /// before the first write of a command that puts files there.
     ///
-    /// `klarch init` writes the same rule, from `path@cli@src/create/setup.rs`. Change both.
+    /// `klarch init` and `klarch setup` write the same rule, from `WORKTREES_RULE` in
+    /// `path@model@src/phases.rs`. Change both.
     pub(crate) fn require_allocation(&self) -> Result<(), String> {
         const RULE: &str = "/.knowledge-architect/worktrees/";
         let root = &self.principal;

@@ -243,7 +243,19 @@ impl Gathered {
 }
 
 /// The project carries this line even when an ancestor already ignores the directory.
+///
+/// `require_allocation` in the worktree pool asks for the same line, and does not depend on this crate.
+/// Change both.
 pub const WORKTREES_RULE: &str = "/.knowledge-architect/worktrees/";
+
+/// The line that keeps the instructions for one machine out of commits.
+pub const LOCAL_DOCUMENT_RULE: &str = "/.knowledge-architect/local.md";
+
+/// The lines of `.gitignore` that keep what belongs to one machine out of a project with the handbook.
+///
+/// For a new one, also extend `command.rs` in `klarch`, where `init` picks its rules by name, and the
+/// paths that `apply.rs` in the checker protects.
+pub const PRIVATE_RULES: [&str; 2] = [WORKTREES_RULE, LOCAL_DOCUMENT_RULE];
 
 /// Check the project's own rule. The pool verifies its actual destination separately
 /// when the project is nested below the principal worktree root.
@@ -277,7 +289,7 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
         };
         // The files of the handbook that have to be committed are listed here by hand.
         return Ok(Some(
-            covered(".knowledge-architect/local.md")?
+            covered(&LOCAL_DOCUMENT_RULE[1..])?
                 && !covered(".knowledge-architect/handbook-src/methodology.toml")?
                 && !covered(".knowledge-architect/handbook-src/introduction.md")?
                 && !covered(".knowledge-architect/handbook-src/project.md")?
