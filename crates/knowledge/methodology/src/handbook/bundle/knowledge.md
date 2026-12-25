@@ -40,7 +40,7 @@ Choose where deeper investigation could affect the judgement.
 %% `habit@agents@states-false-things-with-confidence` and `habit@agents@loses-conditions-in-a-rewrite`.
 ## What would the author not notice?
 
-Agents make these four mistakes without noticing, and the text reads well
+Agents make these five mistakes without noticing, and the text reads well
 all the same. So look for each one, even when nothing seems wrong.
 
 - **Does the work contradict what the project already decided?** Start from the
@@ -49,7 +49,12 @@ all the same. So look for each one, even when nothing seems wrong.
   can be right. The defect is that nobody said there was one.
 - **Does the argument cover what was added to it?** When a rule, a case or an
   exception joins an existing explanation, reread the reasons with only the
-  addition in mind. If they do not lead to it, it needs reasons of its own.
+  addition in mind. If they do not lead to it, say so. Do not ask for a reason that nobody had.
+%% See `habit@agents@invents-a-ground`. Checking the project cannot expose it, since nothing there contradicts the fact.
+- **Where does each fact about people come from?** Look for what the work says about
+  users, how they work, what they expect or what could happen to them. Find its source,
+  such as a goal, an assumption, a finding, words of the owner or a use you can point to. "Users
+  will expect" without one is a guess, however plausible. Name the choice that rests on it.
 - **Are the statements true?** Go through what the work states about the code, the
   tools, a count or a search, in the record, comments, issues and commit
   messages. Open the source or run the search again. Include those that look

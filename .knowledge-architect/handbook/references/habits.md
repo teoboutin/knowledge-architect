@@ -9,6 +9,7 @@ what to compare, or someone else has to look.
 
 | Habit | How it shows | What helps |
 | --- | --- | --- |
+| Inventing a fact to justify a choice | "Users will expect this" or "someone may call it from a script", when nobody said so and the project holds nothing about it. | Ask where the fact comes from. Let "this is a guess" be a good answer, and ask the owner. |
 | Giving too much weight to what the owner says | "Looks right" becomes "the owner decided", and nobody questions the choice again. | Take the owner out of the sentence. Is a reason left? |
 | Losing the owner's doubt | "I think" and "likely" are gone from the record. | Compare with their own words. |
 | Stating false things with confidence | A count, "nothing else uses this" or "the tests pass", written from memory in the same tone as checked facts. | Run it again, open the source or have a fresh reader go through the statements. |
@@ -35,6 +36,8 @@ everywhere.
   read hours earlier, was still broken at least once in 103 of 126 sessions whose reports we read.
 - **Ask for something visible in the result**, such as a sentence that still holds without the
   owner in it. A judgement about what someone meant leaves room for the habit.
+- **When you ask for a reason, say what to do if there is none.** An agent that has to
+  give a reason will find one. Earlier instructions of ours did this, and records ended up with arguments nobody had held.
 - **Before you remove an instruction, ask which habit it held back.** It may
   look excessive because it worked. Say in a comment beside it what it protects.
 - **Do not write a rule for each habit.** Agents follow rules beyond their

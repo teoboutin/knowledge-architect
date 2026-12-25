@@ -446,6 +446,9 @@ the reviewers, so a problem that crosses several subjects can be missed by all o
 
 - The six habits that damage the record without a sign went back to the readers that nearly all work gets, the ones of the
   record and of the exchange. They no longer depend on what the author saw.
+- A seventh came from the owner afterwards, the invention of a fact to justify a choice. They consider it a source of the others.
+  The author was told never to make up a reason, and nobody was told to ask where a fact about users comes from.
+  Both are now. See `habit@agents@invents-a-ground`.
 - Every reviewer now names a question that lies outside its assignment. It is the only correction to a poor choice of
   reviewers that does not come from the person who made it.
 
@@ -466,6 +469,12 @@ instructions or assigns a reviewer. We do not give the list to every agent. It w
 warning does little. What works in the studies we found is a precise instruction close to the act, and that belongs in the method for the act.
 
 - `relies-on` `grounding@methodology@following-a-wrong-user`
+
+### A first draft fed one habit while it answered another
+
+The first text told a reader who finds a case outside its argument that the case needs reasons of its own. That asks
+for an invented one. We noticed when the owner named that habit. This is what reading a change against the register is
+for, and it only works if someone does it for each new instruction.
 
 ### The register could bring the old rules back `tag:warning`
 
