@@ -1,15 +1,15 @@
 use super::*;
 
-// --- the register kind ------------------------------------------------------------
+// The `register` kind.
 
-/// The manifest of the register tests: the root, one component, a location carrying
-/// `issue` and a register of its own, and two working documents.
+/// A project with one component, a location that carries `issue` and a register of its own, and two
+/// working documents.
 fn register_project() -> (Manifest, Anchors) {
     register_project_with(false, &[])
 }
 
-/// The same project with two heading registers of its own when `declaring`, its anchors read over
-/// the working documents and `homes`.
+/// The same project, with the heading registers `alarm` and `refusal` when `declaring`. Its anchors
+/// are read over the working documents and `homes`.
 fn register_project_with(declaring: bool, homes: &[&str]) -> (Manifest, Anchors) {
     let flag = if declaring {
         "[registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n\
@@ -45,10 +45,7 @@ fn declaring_register_checked(homes: &[&str], text: &str) -> Vec<String> {
     checked_under(vec![("prose/p.md", text)], &[], &anchors).0
 }
 
-/// The claim: a `register` reference resolves for every anchor that carries the register with a
-/// home of its own, the root, a component, a location and `*`, whether or not the home
-/// exists in either shape. Mutation checked, and caught: the `is_register` branch of `judge_part`
-/// disabled, so the kind reaches `table`. Under `*` it resolves by its scope, with no home observed.
+/// The citation names a register and no file, so it resolves although none of these homes exists.
 #[test]
 fn a_register_reference_resolves_at_every_anchor_that_carries_the_register() {
     let found = declaring_register_checked(
@@ -60,9 +57,7 @@ fn a_register_reference_resolves_at_every_anchor_that_carries_the_register() {
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
 }
 
-/// The claim: each way a `register` reference resolves to nothing is reported with the form
-/// that resolves. Mutations checked, each alone and each caught: the `scope` test under
-/// `*` disabled; the arm of a working document disabled.
+/// Each repair has to offer something that resolves.
 #[test]
 fn a_register_reference_that_resolves_to_nothing_names_the_form_that_does() {
     let one = |span: &str| {
@@ -88,8 +83,6 @@ fn a_register_reference_that_resolves_to_nothing_names_the_form_that_does() {
         homed.contains(&"design") && !homed.contains(&"work heading"),
         "{f}"
     );
-    // The anchor-lacking-the-register and the unknown-anchor findings, each told by the text
-    // its variant renders from its bricks, the anchor and the register it names.
     let f = one("register@a-part@reading");
     assert!(
         f.contains("names `a-part`, which carries no reading register"),
@@ -105,42 +98,37 @@ fn a_register_reference_that_resolves_to_nothing_names_the_form_that_does() {
     assert!(f.contains("not every component carries"), "{f}");
     let f = one("register@elsewhere@design");
     assert!(f.contains("serves the path kind alone"), "{f}");
-    // The working documents are the root's alone, so their register is named without an anchor.
+    // Only the root has working documents, so this citation takes no anchor.
     let f = one("register@a-part@work");
     assert!(f.contains("no anchor"), "{f}");
     let f = one("register@m-one@issue");
     assert!(f.contains("`work@m-one`"), "{f}");
     let f = one("register@a-plan@design");
     assert!(f.contains("`work@a-plan`"), "{f}");
-    // The anchors a repair offers are the ones that resolve: no working document, and `*` only
-    // for a register every component carries.
+    // The repair offers only anchors that resolve: no working document, and `*` only for a register
+    // that every component carries.
     let f = one("register@nowhere@reading");
     assert!(f.ends_with("anchor at one of notes"), "{f}");
     let f = one("register@elsewhere@reading");
     assert!(f.ends_with("anchor at one of notes"), "{f}");
     let f = one("register@nowhere@design");
     assert!(f.contains("or at `*`"), "{f}");
-    // An empty id names a register's name as the repair.
     let f = one("register@a-part@");
     assert!(f.contains("the register's name"), "{f}");
 }
 
-/// The claim: a register's name stays out of the entity table's ids, so a register name
-/// backticked alone is no finding of the bare-id lint. A regression guard: the kind resolves
-/// outside the table by construction.
+/// The names of registers are ordinary words, so one in backticks must not be reported as the id of
+/// an entry.
 #[test]
 fn a_register_name_is_no_entity_id() {
     let found = register_checked("See `design` and `issue`.\n");
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
 }
 
-// --- the finding on a home target -----------------------------------------------------
+// A path to a register's home.
 
-/// The claim: a `path` reference to a register's home is a finding whose repair is the
-/// `register` form at the anchor that keeps the home, for each home target: a heading
-/// register's file and README, a subject register's directory and map, a file register's directory, from the anchor written
-/// or from an anchor above it, existing or not, with any
-/// trailing slash.
+/// The writer gets the final form at once: the anchor that keeps the home, even if the path starts
+/// from one above it, and no finding about a missing file or a wrong slash first.
 #[test]
 fn a_path_to_a_register_home_names_the_register_form() {
     let cases = [
@@ -176,9 +164,8 @@ fn a_path_to_a_register_home_names_the_register_form() {
     }
 }
 
-/// The claim: under `*`, a component register's home is the same finding, before the
-/// required set or any kind claim is judged. Mutation checked, and caught: the
-/// `generic_home_target` test removed from the `*` arm.
+/// Recognised before the documents every component owes and before the slash is judged, so the
+/// writer gets the final form at once.
 #[test]
 fn a_generic_path_to_a_register_home_names_the_generic_register_form() {
     for (span, form) in [
@@ -201,11 +188,9 @@ fn a_generic_path_to_a_register_home_names_the_generic_register_form() {
     }
 }
 
-/// The claim, per `design@model@path-to-a-home-is-reported`: the README of a heading register's
-/// directory is its home's head, and the README and index of a file register's directory or of
-/// docs/work/ are files inside the home, which stay `path` references; so are a subdocument
-/// and an entry. Mutation checked, and caught: the `readme` comparison of `home_target` applied to
-/// every shape.
+/// The README.md of a split heading register or a subject register leads the reader through it and
+/// counts as its home. That of a file register or of docs/work/ is an ordinary file inside, which a
+/// `path` may cite. See `design@model@path-to-a-home-is-reported`.
 #[test]
 fn a_readme_is_a_home_target_by_its_register_shape() {
     let present: Vec<String> = [
@@ -237,9 +222,7 @@ fn a_readme_is_a_home_target_by_its_register_shape() {
     assert!(found[0].contains("`register@a-part@design`"), "{found:#?}");
 }
 
-/// The claim: a home target written with a line number or a fragment gets the same finding,
-/// whose repair also says to drop the suffix; a suffix on another path keeps its own finding.
-/// Mutation checked, and caught: `without_suffix` returning the path unchanged.
+/// A suffix must not hide that the path leads to a home.
 #[test]
 fn a_suffixed_home_target_is_named_and_told_to_drop_the_suffix() {
     for span in [
@@ -260,7 +243,7 @@ fn a_suffixed_home_target_is_named_and_told_to_drop_the_suffix() {
     let found = register_checked("See `path@a-part@notes/a.md:12`.\n");
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(!found[0].contains("register@"), "{found:#?}");
-    // An open range or an empty suffix is no suffix: the path keeps it, and names no home.
+    // An open range or an empty fragment is no suffix, so these name no home.
     for span in [
         "path@a-project@docs/goals.md:3-",
         "path@a-project@docs/goals.md#",
@@ -271,12 +254,8 @@ fn a_suffixed_home_target_is_named_and_told_to_drop_the_suffix() {
     }
 }
 
-/// The claim: a path to the root's goals home, under `*` or at the root's anchor, and a
-/// planned path that now exists as it, is a finding whose repair names the home with no anchor,
-/// `register@goal`. Mutations checked, each caught: in `generic_home_target` of
-/// `path@model@src/entity.rs`, `r.scope != Scope::OptIn ||` made `r.scope == Scope::Component ||`,
-/// which leaves the span under `*` with no finding; and in `converted` of
-/// `path@model@src/resolver.rs`, the `spelled` call made a `format!` with the anchor.
+/// The goals belong to the root alone, so the repair names them without an anchor. That includes a
+/// planned path that now exists.
 #[test]
 fn a_path_to_the_root_s_goals_home_names_it_with_no_anchor() {
     let (_, anchors) = register_project();
@@ -305,9 +284,8 @@ fn a_path_to_the_root_s_goals_home_names_it_with_no_anchor() {
     assert!(found[0].contains("write `register@goal`"), "{found:#?}");
 }
 
-/// The claim: a repair that converts a reference to an existing home names the `register`
-/// form, so following it raises no second finding: a planned path that now exists, one that
-/// points into an existing home, and the escape on a home this tree holds.
+/// Following a repair must not lead to the next refusal, so one that lands on a home names the
+/// `register` form.
 #[test]
 fn a_repair_that_lands_on_a_home_names_the_register_form() {
     let listed = ["parts/a-part/docs/refusals.md", "docs/goals.md"];
@@ -336,7 +314,6 @@ fn a_repair_that_lands_on_a_home_names_the_register_form() {
     }
 }
 
-/// The claim: the kind word is listed among the kinds a repair names.
 #[test]
 fn the_register_kind_is_listed_among_the_kinds() {
     let (_, anchors) = register_project();
@@ -344,9 +321,8 @@ fn the_register_kind_is_listed_among_the_kinds() {
     assert!(listed.split(", ").any(|k| k == "register"), "{listed}");
 }
 
-/// The claim: a `planned` path is not judged as a home target, and a working document cited by
-/// its path keeps its own finding, which runs first. Mutation checked, and caught: the
-/// `!planned` condition made always true.
+/// A planned path names a file that does not exist yet, so a home that the work will create is no
+/// finding. A path to a working document gets the `work` form.
 #[test]
 fn a_planned_path_and_a_working_document_keep_their_own_findings() {
     let (_, anchors) = register_project();

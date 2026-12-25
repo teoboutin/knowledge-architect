@@ -1,4 +1,4 @@
-//! What a run fetches before any check runs, gathered once for every caller.
+//! Gathers from the working tree what the checks read.
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -7,13 +7,11 @@ use crate::check::Inputs;
 use crate::model::table::Anchors;
 use crate::model::{foundation, Manifest, Model};
 
-/// Everything a check needs that it may not fetch for itself, read from the working tree.
+/// What the checks need besides the model, read from the working tree.
 ///
-/// A check is a pure function over the model, so the files and the git answers it reads are
-/// fetched here by the caller, per `design@check@model-then-checks`. `check` builds its
-/// [`Inputs`] from this, a writer asks [`complete_working_tree`](super::complete_working_tree)
-/// for one, and an extension's tests build theirs the same way, so no caller assembles
-/// [`Inputs`] field by field.
+/// A check opens no file and starts no process, per `design@check@model-then-checks`. `Assembly` in
+/// `commands::history::tree` gathers the same for a tree stored in Git, so a new input has to be
+/// read in both places.
 pub struct Gathered {
     committed: HashMap<PathBuf, String>,
     configs: HashMap<PathBuf, String>,
@@ -23,30 +21,25 @@ pub struct Gathered {
 }
 
 impl Gathered {
-    /// Read the working tree under the manifest's root: the committed generated files, every
-    /// `register.toml`, and what `model` gathers for phases 1
-    /// to 3 and the resolver.
+    /// Reads the working tree under the manifest's root.
     ///
     /// # Errors
     ///
-    /// Returns a could-not-run message: git or the filesystem refused a read the run cannot do without.
-    /// A generated file or a `register.toml` that is absent is not an error: the checks that
-    /// read them report the absence.
+    /// Git or the file system refused a read that the run cannot do without. A generated file or a
+    /// `register.toml` that is absent or unreadable is no error, since the checks judge it.
     pub fn over(manifest: &Manifest, model: &Model) -> Result<Gathered, String> {
         let tree = foundation::Gathered::over(manifest, model)?;
         Ok(Gathered::beside(tree, manifest, model))
     }
 
-    /// What phase 4 alone reads, beside what `model` gathered. These reads cannot fail.
+    /// Adds what phase 4 alone reads to what the model gathered. These reads cannot fail.
     pub(super) fn beside(
         tree: foundation::Gathered,
         manifest: &Manifest,
         model: &Model,
     ) -> Gathered {
-        // The generated files are outside the walk — an extension's by a declared row, every
-        // handbook page and the assembled changelog by construction — because a generated
-        // file is not a source of citations. The set includes the extensions' files once `extension::configure` has
-        // run over the manifest.
+        // The walk leaves generated files out, since they are no source of citations. Those of an
+        // extension are missing here unless `extension::configure` has run over the manifest.
         let mut committed = HashMap::new();
         let mut generated_unreadable = HashSet::new();
         for rel in crate::model::generated::generated_paths(
@@ -54,9 +47,8 @@ impl Gathered {
             model.changelog_crates(),
             model.listing(),
         ) {
-            // Git lists a file the working tree no longer holds until its deletion is staged, so
-            // the listing cannot tell an absent file from one that would not read: the read
-            // tells them apart, and an absent one is left out of both.
+            // Git goes on listing a deleted file until the deletion is staged, so only the read can
+            // tell an absent file from an unreadable one.
             match std::fs::read_to_string(manifest.root().join(&rel)) {
                 Ok(text) => {
                     committed.insert(rel, text);
@@ -67,14 +59,13 @@ impl Gathered {
                 }
             }
         }
-        // A register instance's options sit beside it and are not markdown, so the walk never
-        // reads them.
+        // The walk skips `register.toml`, which is not Markdown.
         let anchors = Anchors::of(manifest, model.listing());
         let mut configs = HashMap::new();
         let mut configs_not_text = HashSet::new();
         for (_, _, home) in anchors.instances() {
-            // A file that cannot be read at all is the tree's finding, in phase 2; one whose
-            // bytes are not UTF-8 reads there as text, so it is kept here as such.
+            // Phase 2 reports a file that cannot be read at all. It accepts bytes that are not
+            // UTF-8, so we record those here.
             if let Ok(bytes) = std::fs::read(manifest.root().join(&home.config)) {
                 match String::from_utf8(bytes) {
                     Ok(text) => {

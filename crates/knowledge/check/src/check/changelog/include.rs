@@ -1,11 +1,9 @@
-//! The `include` check: a changelog crate's package holds its own `CHANGELOG.md`, as Cargo lists
-//! the files of a package, per `design@check@changelog-include-check`, through `cargo-reader`'s
-//! match of the patterns, per `design@knowledge-architect@tools-read-cargo-through-the-crate`.
+//! Whether the package of each changelog crate would hold its `CHANGELOG.md`, per
+//! `design@check@changelog-include-check`.
 //!
-//! Cargo packages the file `readme` or `license-file` names whatever the patterns say, reads
-//! `exclude` only where `include` is unset or empty, and lists no file of a package one of whose
-//! patterns it refuses, in either list, as `grounding@cargo-reader@file-patterns`
-//! records measured; so each of these reads the same way here.
+//! We follow what Cargo does, per `grounding@cargo-reader@file-patterns`. It packages the files
+//! named by `readme` and `license-file` whatever the patterns say. It reads `exclude` only if
+//! `include` is unset or empty. If it refuses a pattern of either list, it packages nothing.
 
 use knowledge_architect_cargo_reader::{exclude_matches, include_matches};
 
@@ -14,8 +12,6 @@ use crate::model::changelog::{Crate, CHANGELOG_FILE};
 use crate::model::Found;
 use crate::Finding;
 
-/// A finding for each changelog crate whose package holds no `CHANGELOG.md` of its own, or whose
-/// patterns Cargo refuses.
 pub(super) fn check(crates: &[Crate]) -> Vec<Finding> {
     crates.iter().filter_map(finding).collect()
 }
@@ -32,6 +28,8 @@ fn finding(c: &Crate) -> Option<Finding> {
         .as_ref()
         .filter(|patterns| !patterns.is_empty())
         .map(|patterns| include_matches(patterns, CHANGELOG_FILE));
+    // Look for a refused pattern before anything else. Even a changelog named as `readme` is not
+    // packaged then.
     let refused = [&included, &excluded]
         .into_iter()
         .flatten()
@@ -62,7 +60,6 @@ fn finding(c: &Crate) -> Option<Finding> {
     }
 }
 
-/// The finding `kind` at the crate's `Cargo.toml`.
 fn finding_at(c: &Crate, kind: ChangelogFinding) -> Finding {
     Found::in_file(kind, c.manifest()).into()
 }
@@ -94,7 +91,6 @@ mod tests {
         check(crates)
     }
 
-    /// The finding `kind` at `a/Cargo.toml`, the `Cargo.toml` of every crate here.
     fn at_manifest(kind: ChangelogFinding) -> Finding {
         Found::in_file(kind, "a/Cargo.toml").into()
     }
@@ -118,10 +114,7 @@ mod tests {
         })
     }
 
-    /// The claim: an `include` that matches no `CHANGELOG.md` is a finding at the crate's
-    /// `Cargo.toml`, one that matches it is none, and no `include` is none, nor an empty one,
-    /// which Cargo reads as none. Mutation checked: the arm `(Some(Ok(false)), _) =>` made
-    /// `(Some(Ok(true)), _) =>`; caught.
+    /// An empty `include` counts as none for Cargo, and it then packages the changelog by default.
     #[test]
     fn an_include_that_packages_no_changelog_is_a_finding() {
         assert_eq!(
@@ -135,12 +128,7 @@ mod tests {
         );
     }
 
-    /// The claim: where `include` is unset or empty, an `exclude` that leaves out the
-    /// `CHANGELOG.md` is a finding, one that keeps it is none, and an `exclude` beside an
-    /// `include` that is not empty is not read. Mutations checked, each caught: the arm
-    /// `(None, Some(Ok(true))) =>` made `(_, Some(Ok(true))) =>`; and `.filter(|patterns|
-    /// !patterns.is_empty())` made `.filter(|_| true)`, so an empty `include` stops `exclude`
-    /// from being read.
+    /// An empty `include` does not stop Cargo from reading `exclude`. One with patterns does.
     #[test]
     fn an_exclude_that_leaves_out_the_changelog_is_a_finding() {
         assert_eq!(
@@ -154,9 +142,8 @@ mod tests {
         );
     }
 
-    /// The claim: the file `readme` or `license-file` names is packaged whatever the patterns
-    /// say, and one that names another file packages no changelog. Mutation checked:
-    /// `if named(&c.readme) || named(&c.license_file) {` made `if named(&c.readme) {`; caught.
+    /// The changelog of `elsewhere` is not packaged, because its `readme` names another
+    /// CHANGELOG.md.
     #[test]
     fn a_changelog_named_as_readme_or_license_file_is_packaged() {
         let readme = Crate {
@@ -174,11 +161,8 @@ mod tests {
         assert_eq!(found(&[readme, license, elsewhere]), [include_of("pa")]);
     }
 
-    /// The claim: a pattern Cargo refuses, in `include` or in `exclude`, an `exclude` beside an
-    /// `include` included, is a finding carrying the error `cargo-reader` gave, which names the
-    /// pattern, since Cargo then packages nothing. Mutations checked, each caught:
-    /// `[&included, &excluded]` made `[&included]`; and `error: error.to_string(),` made
-    /// `error: String::new(),`.
+    /// A refused `exclude` stops packaging even beside a good `include`, where Cargo would
+    /// otherwise not read it.
     #[test]
     fn a_pattern_cargo_refuses_is_a_finding() {
         assert_eq!(

@@ -1,8 +1,7 @@
-//! The parse of a document, as an extension reads it, per
-//! `design@check@an-extension-builds-its-own-model`.
+//! The parsed document, for an extension to read.
 //!
-//! `check`'s model holds nothing for an extension. An extension reads each [`Document`]'s
-//! parse through these types and scans it again for its own subject.
+//! An extension scans the parse of each [`Document`] for its own subject. The checker's model keeps
+//! nothing for it, per `design@check@an-extension-builds-its-own-model`.
 //!
 //! [`Document`]: crate::Document
 

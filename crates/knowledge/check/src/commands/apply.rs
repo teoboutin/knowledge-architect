@@ -1,5 +1,8 @@
-//! Write only generated files with the exact bytes computed for this tree.
-//! Validate the whole set before writing, including fixes from extensions.
+//! Writes generated files to the working tree or to Git's index.
+//!
+//! An extension can request a fix. We therefore admit one only if its path is listed as generated
+//! and its text is what the generator computed, and we validate the whole set before the first
+//! write. See `design@check@fix-scope`.
 
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
@@ -18,8 +21,7 @@ pub(crate) enum Destination {
 
 #[derive(Debug, Default)]
 pub(crate) struct Listed {
-    /// The generated files, each with the bytes its generator computed over the tree, which a fix
-    /// may write and no other.
+    /// Each generated file with the text its generator computed. A fix may write nothing else.
     pub generated: Vec<(PathBuf, String)>,
     pub retired: Vec<PathBuf>,
     handbook: bool,
@@ -46,31 +48,32 @@ impl Listed {
     }
 }
 
-/// What `apply` did: each file written, in the order it did, and the failure that
-/// stopped it part-way, which names the path and the system's or git's reason.
+/// What was written, in order, and the reason if a write failed part-way.
 #[derive(Debug, Default)]
 pub(crate) struct Applied {
     pub done: Vec<FixedFile>,
     pub failure: Option<String>,
 }
 
-/// Write generated files in the order the caller listed them.
+/// Writes or removes the files that `fixes` name, in the order of `listed`.
 ///
 /// # Errors
 ///
-/// Returns the refusal, with nothing written, of a fix whose path is absolute, holds a `..` or a
-/// `.` component, or is no listed file of the fix's kind, of two different fixes for one file, of a
-/// path one component of which is a symbolic link in the working tree, which a write would follow
-/// out of the project. A write that fails after
-/// the checks is no error: it is the [`Applied`]'s failure, beside what was done before it.
+/// Nothing was written when this returns an error. It does so in these cases:
+/// - a path is reserved for the project, is not listed for that kind of fix, or is not plain, being
+///   empty, absolute or holding a `..` or `.`;
+/// - a text differs from the one the generator computed;
+/// - in the working tree, the destination cannot be inspected, is a link, lies behind a link or below
+///   a file, has another hard link or is no regular file.
+///
+/// A write that fails later is in [`Applied::failure`]. So is a destination that the index refuses.
 pub(crate) fn apply(
     root: &Path,
     fixes: &[&Fix],
     listed: &Listed,
     destination: Destination,
 ) -> Result<Applied, String> {
-    // Every admitted fix for a path has the same generator bytes.
-    // Two contradictory requests therefore cannot both pass admission.
+    // Every admitted fix for a path asks for the same thing, so the map drops no contradictory one.
     let mut paths = BTreeMap::new();
     for fix in fixes {
         admitted(fix, listed)?;
@@ -123,8 +126,9 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
             slashed(path)
         ));
     }
-    // A generation declaration cannot confer ownership of the project's
-    // entry, configuration or private data. Check both destinations here.
+    // An extension could declare one of the project's own files as its output, so being listed as
+    // generated is not enough. Many disks ignore case, so we compare the path in lowercase. Write
+    // each name below in lowercase too, or it protects nothing.
     let folded = path.as_os_str().to_ascii_lowercase();
     let lower = Path::new(&folded);
     let handbook_page = listed.handbook && crate::model::handbook::published(path);
@@ -143,8 +147,7 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     {
         return Err(format!("{}: reserved project path. Inspect the generator declaration before retrying. Nothing was written.", slashed(path)));
     }
-    // Compared component by component, so a listed path matches the same path spelled with the
-    // system's other separator on Windows.
+    // Paths compare by component, so the separator does not matter on Windows.
     if matches!(fix, Fix::Remove { .. }) && listed.retired.iter().any(|rel| rel == path) {
         return Ok(());
     }
@@ -168,8 +171,11 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     ))
 }
 
-/// Check every destination before the first write. The checkout must remain
-/// exclusive throughout. A hard-linked output would truncate its other names.
+/// Refuses a destination where a write would change another file: a link on the way to it, or a
+/// file with a second name. Another process can still swap a file afterwards, so nobody else may
+/// use the checkout while we write.
+///
+/// On Windows, `0x400` is `FILE_ATTRIBUTE_REPARSE_POINT`, which symbolic links and junctions carry.
 fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
     let mut at = root.to_path_buf();
     for component in rel.components() {
@@ -203,8 +209,8 @@ fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
                 .and_then(winapi_util::file::information)
                 .map_err(|e| format!("cannot inspect {}: {e}", at.display()))?
                 .number_of_links();
-            // Another process that replaces the file at this instant can show zero links,
-            // which this refuses with a message about several names. Nobody has met it.
+            // Another process that replaces the file at this instant can show zero links. The
+            // message about several names is then wrong. Nobody has met it.
             #[cfg(any(unix, windows))]
             if links != 1 {
                 return Err(format!(
@@ -217,8 +223,8 @@ fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
     Ok(())
 }
 
-// Publish one complete page at a time. Never truncate a previously
-// readable entry point if the new content cannot be written in full.
+// Replaces a page in one step, so a write that fails leaves the old page whole. The temporary file
+// sits beside the page because a rename works only within one file system.
 fn replace_page(path: &Path, text: &str) -> std::io::Result<()> {
     use std::io::Write;
     let temporary = path.with_extension(format!("klarch-{}.tmp", std::process::id()));
@@ -232,7 +238,8 @@ fn replace_page(path: &Path, text: &str) -> std::io::Result<()> {
     result
 }
 
-/// Write in the working tree, in the order of `listed`, stopping at the first failure.
+/// Writes in the working tree, in the order of `listed`, and stops at the first failure. Files are
+/// removed last, so that a failed write leaves the retired ones in place.
 fn into_working_tree(root: &Path, paths: &BTreeMap<&Path, &Fix>, listed: &Listed) -> Applied {
     let mut applied = Applied::default();
     for (rel, _) in &listed.generated {

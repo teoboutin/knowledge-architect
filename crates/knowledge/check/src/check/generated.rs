@@ -1,11 +1,7 @@
-//! Check the handbook, extension outputs and assembled changelog for drift.
+//! Compare every generated file with what would be generated now. Someone reading a stale one would
+//! take it for current.
 //!
-//! A generated file that drifts is worse than no generated file: thaum's `bumping-rules` skill
-//! calls the rule index, which thaum's rules extension generates, *the work list* for a
-//! release, and a stale work list decides what a renumbering breaks.
-//!
-//! **The comparison is against a string.** Nothing here writes the file and restores it, so a
-//! run that dies half-way leaves the tree exactly as it found it. Line endings are left out of it, per
+//! The comparison happens in memory and writes nothing. It ignores line endings, per
 //! `design@check@generated-text-compared-without-line-endings`.
 
 pub(crate) mod finding;
@@ -24,7 +20,10 @@ use crate::Finding;
 
 use super::{Inputs, Judged};
 
-/// Use the same ownership check for generation, historical rewrites and fixes.
+/// The reading copies of the principles and assumptions, each with its path and text. An error
+/// tells of a problem in the sources, of another generator that claims a path, or of something
+/// there that we did not generate. `check` reports it, and the writers have to refuse then, so they
+/// call this function too.
 pub(crate) fn collections(
     model: &Model,
     manifest: &Manifest,
@@ -58,7 +57,6 @@ pub(crate) fn collections(
     Ok(files)
 }
 
-/// Compare the reading copies, handbook, extension outputs and assembled changelog.
 pub(crate) fn check(
     model: &Model,
     manifest: &Manifest,
@@ -67,7 +65,7 @@ pub(crate) fn check(
 ) -> Vec<Finding> {
     let mut findings = Vec::new();
 
-    // Historical trees keep the map they shipped and may predate descriptions.
+    // An old commit keeps the map it was made with, which may have no descriptions.
     if inputs.compare_entry {
         for (component, name) in manifest.missing_descriptions() {
             findings.push(
@@ -114,7 +112,6 @@ pub(crate) fn check(
             .into(),
         ),
     }
-    // A hand-written changelog must be moved aside before generation.
     if let Some((rel, expected)) = crate::model::changelog::assembled_file(manifest, model) {
         let hand_written = inputs.generated_unreadable.contains(&rel)
             || inputs
@@ -205,8 +202,8 @@ pub(crate) fn check(
     findings
 }
 
-/// Choose the writer for the tree judged. Under a staged check, repairing
-/// the working copy alone would leave the finding standing.
+/// The command that writes the generated files of the tree judged. For a staged check, writing the
+/// working copy alone would leave the finding standing.
 pub(crate) fn index_repair(context: &crate::model::RenderContext) -> String {
     let command = &context.command;
     match context.judged {
@@ -215,18 +212,18 @@ pub(crate) fn index_repair(context: &crate::model::RenderContext) -> String {
     }
 }
 
-/// The repair of a generated file whose path holds a directory: no writer of a generated file
-/// replaces a directory, so it is removed before `action`.
+/// The repair of a generated file when a directory stands at its path. No writer replaces a
+/// directory.
 ///
-/// Git lists no empty directory, so the directory always holds a file, and the run may judge it,
-/// as an entry where it is markdown under a register's home. Its removal alone would delete what
-/// the same run asks to repair, so the repair moves out what it holds first.
+/// Git lists no empty directory, so this one holds files, and the same run may ask to repair one of
+/// them. Tell the user to move them out before the directory goes.
 pub(crate) fn directory_action(action: &str) -> String {
     format!("move out what the directory holds, then remove it, then {action}")
 }
 
-/// Whether `finding` is one this family raised on a generated file: missing, unreadable, a
-/// directory in its place, or out of date.
+/// Whether `finding` is about one generated file. `commits` counts these, to tell a user that the
+/// same file fails in several commits. Add a new kind of that sort here, since the compiler does
+/// not ask for it.
 pub(crate) fn is_generated_finding(finding: &Finding) -> bool {
     matches!(
         finding,
@@ -241,14 +238,10 @@ pub(crate) fn is_generated_finding(finding: &Finding) -> bool {
     )
 }
 
-/// Compare one generated file with `expected`, the text it would be generated as.
+/// Compare one generated file with `expected`, what would be generated now.
 ///
-/// A file that differs by its line endings alone is current, as `current` says, and the line of one
-/// that differs otherwise is counted over the two texts with their line endings made one.
-///
-/// Where `writable`, a finding the writers repair carries their write as its fix: a file missing,
-/// unreadable or out of date. A directory in its place carries none, since no writer replaces a
-/// directory, and neither does a file the writers refuse to replace, which the caller says.
+/// Pass `writable` as false for a file that the writers refuse to replace. Its finding then carries
+/// no fix, or `check --fix` would overwrite it. Neither does the finding on a directory.
 fn compare(
     path: &Path,
     expected: &str,
@@ -269,9 +262,9 @@ fn compare(
         .into()
     };
     match committed {
-        // The caller reads the file as UTF-8 text and holds no copy where the read failed: a
-        // listed directory, a file the caller found and could not read, and otherwise a file
-        // that is absent, git listing it or not.
+        // `committed` has no text for a directory, for a file that could not be read and for an
+        // absent one. The listing cannot tell the last two apart, since Git still lists a file
+        // whose deletion is not staged.
         None if inputs.directories.contains(path) => {
             out.push(Found::in_file(GeneratedFinding::Directory { repair }, path).into())
         }
@@ -295,12 +288,8 @@ fn compare(
     }
 }
 
-/// The first line where the committed file and the regenerated one disagree.
-///
-/// A file-level *this is stale* sends a reader to diff the whole thing; a line sends them to
-/// the change. Both files are generated, so the first disagreement is where the content
-/// actually moved. The texts hold LF line endings, so a carriage return left in one is content:
-/// `str::lines` would drop it and count past the line.
+/// The first line where the two texts differ. Pass texts with LF line endings only. A carriage
+/// return that is left counts as content, which `str::lines` would drop.
 fn first_difference(a: &str, b: &str) -> u32 {
     let mut n = 1;
     for (x, y) in a.split('\n').zip(b.split('\n')) {
@@ -353,7 +342,7 @@ mod tests {
         assert_eq!(found, ["docs/principles.md", "docs/assumptions.md"]);
     }
 
-    /// Exercise the generated-file comparison independently of the generator.
+    /// The findings on docs/changes.md when the caller holds no text for it.
     fn on_the_index(present: &[&str], unreadable: &[&str]) -> Vec<Finding> {
         use std::collections::{HashMap, HashSet};
         use std::path::PathBuf;
@@ -392,16 +381,8 @@ mod tests {
         findings
     }
 
-    /// The claim: a generated file the caller holds no text for is told apart by the listing and
-    /// by the caller's read: a listed directory is named as one, with its removal before the
-    /// regeneration, since no writer replaces a directory; a file the caller found and could not
-    /// read is unreadable; and any other is missing, whether git lists it or not, as git lists a
-    /// file deleted from the working tree until the deletion is staged. Each statement counts as
-    /// this family's. Mutations: dropping the directory arm or the unreadable arm each fail one
-    /// case, and the unreadable arm keyed on `inputs.present` in place of
-    /// `inputs.generated_unreadable` fails the listed absent file's. A directory carries no fix,
-    /// since no writer replaces one, and the others the index's write: the directory's finding
-    /// built with the fix the others carry fails.
+    /// The second case is a file that Git still lists after somebody deleted it from the working
+    /// tree. It is missing, not unreadable. A directory gets no fix, since no writer replaces one.
     #[test]
     fn a_generated_file_not_read_is_named_by_what_the_listing_holds() {
         let index = "docs/changes.md";
@@ -471,12 +452,8 @@ mod tests {
         }
     }
 
-    /// The claim: the repair of a generated file is what its writer gives: an extension's action as
-    /// it gave it, `index` in the form the tree judged takes under the declared command, and, over
-    /// an assembled changelog the writers refuse to replace, the file moved away before `index`; a
-    /// directory in the file's place puts its removal first. Mutations: `GeneratedRepair::Index`
-    /// rendered as `run `klarch generate`` whatever the context, and the move made to follow `index`,
-    /// each fail.
+    /// A staged check has to name `generate --staged`, under the command the project declares. A
+    /// file or a directory in the way must be moved before the command runs.
     #[test]
     fn the_repair_is_the_writer_s_under_the_context() {
         let staged = crate::model::RenderContext {
@@ -518,20 +495,16 @@ mod tests {
         );
     }
 
-    /// The file [`compared`] compares.
     fn path_of_compared() -> std::path::PathBuf {
         std::path::PathBuf::from("docs/index.md")
     }
 
-    /// The findings on one generated file that holds `on_disk` and would be generated as
-    /// `expected`, which its writers may replace.
+    /// The findings on a file that holds `on_disk`, which the writers may replace.
     fn compared(on_disk: &str, expected: &str) -> Vec<Finding> {
         compared_as(on_disk, expected, true)
     }
 
-    /// The claim: a generated file out of date carries its writers' write as its fix where they
-    /// may replace it, and none where the caller says they refuse to, as over an assembled
-    /// changelog written by hand. Mutation: `writable.then(` in `compare` made `true.then(`, caught.
+    /// With a fix, `check --fix` would overwrite a changelog somebody wrote by hand.
     #[test]
     fn a_file_the_writers_refuse_to_replace_carries_no_fix() {
         let replaced = compared_as("stale\n", "current\n", true);
@@ -548,8 +521,7 @@ mod tests {
         assert_eq!(kept[0].fix(), None, "{kept:?}");
     }
 
-    /// The findings on one generated file that holds `on_disk` and would be generated as
-    /// `expected`, `writable` saying whether its writers may replace it.
+    /// The findings on a file that holds `on_disk` where `expected` would be generated.
     fn compared_as(on_disk: &str, expected: &str, writable: bool) -> Vec<Finding> {
         use std::collections::{HashMap, HashSet};
         use std::path::PathBuf;
@@ -587,10 +559,8 @@ mod tests {
         out
     }
 
-    /// The claim: a generated file that differs from what it would be generated as by its line
-    /// endings alone is current, whichever of the two holds CRLF, and one that differs otherwise is
-    /// out of date at the line that differs, line endings apart. Mutations: normalising only one
-    /// side of the comparison, or of the texts the line is counted over, each fail it.
+    /// Git for Windows normally converts line endings on checkout, and a fresh clone must pass. The
+    /// line of a real difference must not shift with them.
     #[test]
     fn a_generated_file_that_differs_by_line_endings_alone_is_current() {
         let lf = "a\nb\nc\n";
@@ -629,7 +599,7 @@ mod tests {
     #[test]
     fn the_first_differing_line_is_reported() {
         assert_eq!(first_difference("a\nb\nc", "a\nB\nc"), 2);
-        // A file that is a prefix of the other differs at the line past the shorter one.
+        // The shorter text ends first, so the difference is on the next line.
         assert_eq!(first_difference("a\nb", "a\nb\nc"), 3);
         assert_eq!(first_difference("same", "same"), 2);
     }

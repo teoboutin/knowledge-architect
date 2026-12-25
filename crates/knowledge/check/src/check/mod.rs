@@ -1,8 +1,8 @@
-//! The checks. Each is a pure function from the model to findings.
+//! The checks of the last phase. Each is a function from the model to findings.
 //!
-//! No check reads a file, spawns a process, or knows how the walk works. That is what makes
-//! the single walk a property of the design rather than of anyone's care, and it is what lets
-//! a check be run against a model assembled in memory.
+//! No check may read a file, start a process or use the network. What it needs from there, the
+//! caller gathers in [`Inputs`]. This is why a commit, the index and a model built in a test can be
+//! judged by the same checks.
 
 pub(crate) mod agents;
 pub(crate) mod changelog;
@@ -25,85 +25,75 @@ use crate::model::table::{Anchors, Entities};
 use crate::model::{Manifest, Model};
 use crate::Finding;
 
-/// What the structural checks looked at, so that finding nothing is distinguishable from
-/// looking at nothing.
+/// What a run looked at, so that a reader can tell finding nothing from looking at nothing.
 ///
-/// Every count but `walked`, `checker_sources` and `checker_files` is taken by the last phase,
-/// and is zero in the report of a run that stopped before it.
+/// If a run stops before the last phase, every count is zero but `walked` and `checker_files`.
 #[derive(Debug, Default)]
 pub struct Structure {
-    /// How many anchors are Components, the root included.
+    /// The components, the root included.
     pub components: usize,
-    /// How many locations the manifest declares.
+    /// The locations that the manifest declares.
     pub locations: usize,
-    /// Anchor-and-register pairs whose home was asserted.
+    /// The pairs of an anchor and a register whose home was checked.
     pub instances: usize,
-    /// The entries of file and document registers whose shape was asserted.
+    /// The entries whose shape was checked, in registers that keep each entry as a file or a
+    /// document.
     pub entries: usize,
-    /// Distinct entities the table holds.
+    /// The entries that a reference can name.
     pub entities: usize,
-    /// Reference occurrences judged against the table, every kind included.
+    /// The references judged, of every kind.
     pub references: usize,
-    /// Relative markdown links resolved.
+    /// The relative Markdown links judged.
     pub links: usize,
-    /// How many files the walk read. Not a family's count: it describes the walk every family
-    /// read, so it is set whatever was asked for. It is printed because git is the walk, per
-    /// `design@model@git-supplies-the-walk`, and two machines answering differently has to be
-    /// visible in the output rather than inferred from a finding list, per
-    /// `design@check@summary-prints-the-walked-file-count`.
+    /// The files the walk read, whether the run passed or stopped. Two machines that judge the same
+    /// commit should agree on it, per `design@check@summary-prints-the-walked-file-count`.
     pub walked: usize,
-    /// The checker's own directory as the model was told it, and how many walked Rust files
-    /// sit under it with their string literals read as data. Not a family's count: it describes
-    /// the walk every family read, so it is set whatever was asked for.
+    /// The directories of the checker's own source, whose strings are read as data. Set even if the
+    /// run stopped.
     pub checker_sources: Vec<std::path::PathBuf>,
-    /// How many walked Rust files sit under `checker_sources`, their string literals read as
-    /// data. Set whatever was asked for, as `checker_sources` is.
+    /// The Rust files read under `checker_sources`. Set even if the run stopped.
     pub checker_files: usize,
 }
 
-/// Phases 1 to 3, over everything a check reads.
-///
-/// `model` runs them, over what they read; this is what a caller holding [`Inputs`] calls.
+/// Run phases 1 to 3 over what a check reads.
 ///
 /// # Errors
 ///
-/// Returns the [`Stop`] of the first phase that finds anything: the manifest's complaints
-/// (phase 1), the tree's findings against the manifest (phase 2), or the entity table's
-/// definition findings (phase 3). The later phases are not run.
+/// Returns the [`Stop`] of the first phase that finds anything, and does not run the later ones.
+/// Phase 1 judges the manifest, phase 2 the tree against the manifest, and phase 3 the definitions
+/// of entries.
 pub fn foundation(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Result<(), Stop> {
     crate::model::foundation::foundation(model, manifest, &inputs.tree()).map(drop)
 }
 
-/// What a whole run found and counted.
+/// What a run found and counted.
 #[derive(Debug)]
 pub struct Report {
-    /// The phase the findings belong to: `Content` for a run that judged everything, and
-    /// the phase that stopped it otherwise, when nothing later was judged.
+    /// The phase the findings belong to. It is `Content` if everything was judged. Otherwise the
+    /// run stopped there.
     pub phase: Phase,
-    /// Every finding the run raised: those of the phase that stopped it, or those of the last
-    /// phase and of each extension's checks.
+    /// The findings of the phase that stopped the run, or those of the last phase and every
+    /// extension.
     pub findings: Vec<Finding>,
     /// What the run looked at.
     pub structure: Structure,
-    /// Every check the last phase performed or was asked to: `check`'s, then each
-    /// extension's, in the order the `checked:` line prints them.
+    /// The names of the last phase's checks, those in `not_run` included. The built-in ones come
+    /// first, then each extension's.
     pub checks: Vec<&'static str>,
-    /// The checks the tree gave no input to, by name. Each is printed as not run rather
-    /// than counted, because a count nobody took would read as "nothing found" for a check
-    /// that never happened.
+    /// The checks that had nothing to read. They are printed as not run, since a count of zero
+    /// would look like a clean result.
     pub not_run: Vec<&'static str>,
-    /// Each extension's block of the summary, in the order the extensions were registered.
+    /// Each extension's part of the summary, in the order the extensions were registered.
     pub summaries: Vec<String>,
 }
 
 impl Report {
-    /// Whether the run raised any finding: the verdict a run's exit code reports.
+    /// Whether the run raised any finding. The exit code follows it.
     pub fn failed(&self) -> bool {
         !self.findings.is_empty()
     }
 
-    /// The report of a run that stopped: the stop's findings and nothing later, with what
-    /// the walk read still counted, since every phase read it.
+    /// The report of a run that stopped. Every phase read the walk, so its counts are kept.
     pub(crate) fn stopped(stop: Stop, model: &Model) -> Self {
         let structure = Structure {
             walked: model.documents().len(),
@@ -122,75 +112,64 @@ impl Report {
     }
 }
 
-/// Everything a check needs that it may not fetch for itself.
+/// Everything a check needs and may not fetch for itself.
 ///
-/// A check is a pure function from the model to findings, so anything requiring the
-/// filesystem or the network is resolved by the caller and handed in. Resolving a release may
-/// read the archive; reading a generated file reaches outside the walk, which excludes those
-/// files by name.
-///
-/// Non-exhaustive: a caller outside this crate gets one from [`crate::commands::Gathered`], so a new
-/// input is not a breaking change for it.
+/// Outside this crate, get one from [`crate::commands::Gathered`]. A new input then breaks no
+/// caller.
 // Non-exhaustive per `design@knowledge-architect@ne-minimal`.
 #[non_exhaustive]
 pub struct Inputs<'a> {
-    /// The generated files as committed, keyed by their project-relative path.
+    /// The text of each generated file in the tree judged, by project-relative path.
     pub committed: &'a HashMap<PathBuf, String>,
-    /// Every `register.toml` beside a register instance, keyed by its project-relative path.
-    ///
-    /// Read by the caller like the generated files, and for the same reason: a check may not
-    /// touch the filesystem, and this one is outside the walk because it is not markdown.
+    /// The text of each `register.toml` beside a register, by project-relative path. The walk does
+    /// not read these.
     pub configs: &'a HashMap<PathBuf, String>,
-    /// The `register.toml` files beside a register instance whose bytes are not UTF-8, which
-    /// `configs` holds no text for.
+    /// The `register.toml` files that are not UTF-8, for which `configs` has no text.
     pub(crate) configs_not_text: &'a HashSet<PathBuf>,
-    /// The generated files that exist in the tree judged and that `committed` holds no text for,
-    /// since their bytes are not UTF-8 or the read failed. A generated path in neither is absent.
+    /// The generated files that exist and could not be read as UTF-8 text. A generated file that is
+    /// neither here nor in `committed` is absent.
     pub(crate) generated_unreadable: &'a HashSet<PathBuf>,
-    /// Every path that exists in the project, files and directories, project-relative. One
-    /// listing by the caller answers every question a check has about what is there. It is the
-    /// listing of the tree being judged: the working tree under `check`, and a snapshot's
-    /// listing under `check --staged` and `commits`.
+    /// Every file and directory in the tree judged, project-relative. That is the working tree for
+    /// `check`, the index for `check --staged` and the commit for `commits`.
     pub present: &'a HashSet<PathBuf>,
-    /// The subset of `present` that is directories, so a check can assert a path's kind —
-    /// a required document is a file, and a reference's trailing slash claims a directory.
+    /// Those of `present` that are directories.
     pub directories: &'a HashSet<PathBuf>,
-    /// Files the walk does not cover, with their text — excluding the paths the manifest
-    /// excludes, which are other projects rather than unchecked files of this one. A state
-    /// other than text or binary is a finding.
+    /// The files the walk does not read, with what reading each gave. One that could not be read is
+    /// a finding of phase 2. Files that the manifest excludes are not among them, since they belong
+    /// to other projects.
     pub outside: &'a [(PathBuf, crate::model::listing::Outside)],
-    /// The path spellings the ignore rules cover, out of every spelling a path reference in
-    /// this run could ask about.
+    /// The path spellings that the ignore rules cover, among all those a reference of this run
+    /// could ask about, as `git::ignore_query` spells them.
     ///
-    /// One `git check-ignore` batch by the caller, keyed by `git::ignore_query`'s spelling, so
-    /// a check answers the question with a lookup and spawns nothing. Asking the RULES rather
-    /// than what is on disk is what makes the verdict identical on a fresh clone and a built
-    /// tree, per `design@model@ignored-targets-are-not-asserted`.
+    /// The answer comes from the rules and not from the disk. A reference to a build output then
+    /// gets the same verdict in a fresh clone and after a build, per
+    /// `design@model@ignored-targets-are-not-asserted`.
     pub ignored: &'a HashSet<String>,
-    /// The files git both tracks and ignores, each of which is a finding.
+    /// The files that Git both tracks and ignores. Each is a finding.
     pub tracked_and_ignored: &'a [PathBuf],
-    /// The files the walk refuses by name, by the name, as the walk refuses it, each of which is a finding.
+    /// The files whose name the walk refuses. Each is a finding.
     pub refused: &'a [PathBuf],
-    /// The listing's symlink and gitlink entries no walk row keeps, each of which is a finding.
+    /// The symlinks and submodules that no `[walk]` row keeps out. Each is a finding.
     pub links: &'a [crate::git::Entry],
-    /// The project carries an effective anchored rule for its worktree directory.
+    /// Whether the project's own ignore rule covers its worktree directory.
     pub(crate) worktrees_ignored: bool,
-    /// Whether the `.gitignore` files cover the machine-local instruction file at the project's
-    /// root, as `foundation::local_document_ignored` asks it: `None` where the project serves no
-    /// `claude` harness, or where nobody asked.
+    /// What `foundation::local_document_ignored` answered. With a handbook, `Some(false)` means
+    /// that the rules miss the private file or hide the handbook. Without one, it means that they
+    /// miss CLAUDE.local.md. `None` if there was nothing to ask.
     pub(crate) local_document_ignored: Option<bool>,
-    /// Whether the judged tree is a commit's that holds the machine-local instruction file at the
-    /// project's root, under the `claude` harness: false for the working tree and the index, where
-    /// a tracked file is answered through the ignore rules.
+    /// Whether the tree judged is a commit that holds CLAUDE.local.md, in a project that serves
+    /// `claude` without a handbook. Always false for the working tree and the index, where phase 2
+    /// reports a tracked file that is ignored.
     pub(crate) local_document_committed: bool,
-    /// Compare the published handbook, and ask for its adoption, only on the working tree and index.
+    /// Whether somebody can still change the tree judged. Only then is its handbook compared with
+    /// today's edition, or its adoption asked for. False for a commit.
     pub(crate) compare_entry: bool,
 }
 
 pub(crate) use crate::model::Judged;
 
 impl<'a> Inputs<'a> {
-    /// What phases 1 to 3 and the resolver read: every input but those phase 4 alone reads.
+    /// What phases 1 to 3 and the resolver read. The other inputs are for the last phase alone.
     pub(crate) fn tree(&self) -> TreeInputs<'a> {
         TreeInputs {
             present: self.present,
@@ -204,13 +183,14 @@ impl<'a> Inputs<'a> {
     }
 }
 
-/// `check`'s checks of the last phase, by the name the `checked:` line prints.
+/// The built-in checks of the last phase, by the names the `checked:` line prints.
 ///
-/// One per module under `check/` that runs in the last phase. Every one runs on every run that
-/// reaches the last phase, but `changelog`, which runs where the manifest declares `[changelog]`
-/// alone and is otherwise left out of a report's checks, since a project that declares none is
-/// asked nothing, and `versions`, which is left out where no lock file holds a crate it compares.
-/// An extension adds its own, per `design@check@extensions-compiled-into-the-binary`.
+/// A report leaves out `changelog` if the manifest has no `[changelog]` table, and `versions` if no
+/// lock file holds a crate it compares. An extension brings its own, per
+/// `design@check@extensions-compiled-into-the-binary`.
+// A new check needs a call in `run` and its name here, at the same place in the order. The compiler
+// asks for neither. Use the name that `Finding::check` returns. `family_rank` in
+// `commands::history` repeats the order for `commits`.
 pub const CHECKS: [&str; 7] = [
     "agents",
     "generated",
@@ -221,8 +201,7 @@ pub const CHECKS: [&str; 7] = [
     "versions",
 ];
 
-/// Run `check`'s checks of the last phase, over a model `foundation` found complete, with
-/// the files each extension generates compared by the `generated` check.
+/// Run the built-in checks of the last phase. The model must have passed `foundation`.
 pub(crate) fn run(
     model: &Model,
     manifest: &Manifest,
@@ -231,7 +210,8 @@ pub(crate) fn run(
 ) -> Report {
     let mut findings = Vec::new();
     let mut structure = Structure::default();
-    // First, per `design@check@findings-ordered-where-collected`.
+    // The order of the calls is the order in which the user reads the families, per
+    // `design@check@findings-ordered-where-collected`.
     findings.extend(family(agents::check(manifest, inputs)));
     findings.extend(family(generated::check(
         model,
@@ -279,8 +259,8 @@ pub(crate) fn run(
                 _ => true,
             })
             .collect(),
-        // A commit from before the handbook, of a project that serves no harness, gives the family
-        // nothing to read.
+        // In a commit made before the handbook, by a project that serves no harness, `agents` can
+        // only ask for the worktree rule.
         not_run: if manifest.handbook() || manifest.installed_suite() || inputs.compare_entry {
             Vec::new()
         } else {
@@ -290,15 +270,14 @@ pub(crate) fn run(
     }
 }
 
-/// One family's findings, sorted by source, in the order a run prints them, per
-/// `design@check@findings-ordered-where-collected`.
+/// Sort the findings of one family by place. The families themselves keep the order of their calls.
 fn family(mut findings: Vec<Finding>) -> Vec<Finding> {
     crate::model::sort_by_source(&mut findings, Finding::source);
     findings
 }
 
-/// The last phase over `check` and every prepared extension: `check`'s checks, then each
-/// extension's, merged into one report.
+/// Run the last phase, with the built-in checks and then those of each extension, into one report.
+/// The model must have passed [`foundation`].
 pub fn run_with(
     model: &Model,
     manifest: &Manifest,
@@ -328,10 +307,8 @@ pub(crate) mod testing {
     pub(crate) const WORK_TREE: [&str; 3] =
         ["docs/work", "docs/work/README.md", "docs/work/index.md"];
 
-    /// The directories a flat listing implies: every path with an entry beneath it.
-    ///
-    /// A test states its tree as a list of paths, the way a checkout lists one, and the kinds
-    /// follow from the shape. A test that needs a childless directory inserts it directly.
+    /// The directories that a list of paths implies. Add an empty directory by hand if a test needs
+    /// one.
     pub(crate) fn implied_directories(present: &HashSet<PathBuf>) -> HashSet<PathBuf> {
         present
             .iter()

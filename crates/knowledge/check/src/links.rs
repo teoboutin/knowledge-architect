@@ -1,18 +1,17 @@
-//! Symbolic links for the tests, on every system they run on.
+//! Make symbolic links in tests, on Windows too.
 //!
-//! On Windows a link is made to a file or to a directory, and a target that does not exist has no
-//! kind to read, so the caller names it. Each package whose tests make a link holds its own copy, so an
-//! edit of this one goes to the others, and no test skips where the machine refuses a link. See
+//! Windows makes a link either to a file or to a directory, so the caller says which. When you edit
+//! this module, edit its copies in the other packages too, per
 //! `design@knowledge-architect@platform-skips`.
 
 use std::path::{Path, PathBuf};
 
-/// Makes `link` a symbolic link to `target`, a file or nothing yet. A relative target is written with
-/// the system's separator, since Windows follows no link whose relative target holds `/`.
+/// Make `link` a symbolic link to `target`, which is a file or does not exist. A relative target is
+/// written with the separator of the system, since Windows does not follow one written with `/`.
 ///
 /// # Panics
 ///
-/// Where the machine refuses the link.
+/// If the machine refuses the link.
 #[track_caller]
 pub(crate) fn link_file(target: impl AsRef<Path>, link: impl AsRef<Path>) {
     let target: PathBuf = target.as_ref().components().collect();
@@ -23,12 +22,13 @@ pub(crate) fn link_file(target: impl AsRef<Path>, link: impl AsRef<Path>) {
     made.expect("a symbolic link");
 }
 
-/// Makes `link` a symbolic link to `target`, a directory or nothing yet. A relative target is written with
-/// the system's separator, since Windows follows no link whose relative target holds `/`.
+/// Make `link` a symbolic link to `target`, which is a directory or does not exist. A relative
+/// target is written with the separator of the system, since Windows does not follow one written
+/// with `/`.
 ///
 /// # Panics
 ///
-/// Where the machine refuses the link.
+/// If the machine refuses the link.
 #[track_caller]
 pub(crate) fn link_dir(target: impl AsRef<Path>, link: impl AsRef<Path>) {
     let target: PathBuf = target.as_ref().components().collect();

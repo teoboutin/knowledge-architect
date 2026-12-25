@@ -1,14 +1,8 @@
-//! The snapshot of a tree read from git objects, assembled into a model and judged as far as its
-//! caller asks, and the commands over it that judge no message: `check --staged` and
-//! `generate --staged`, which assemble the tree git's index would commit, per
-//! `design@check@staged-tree-source`, and the comparison of `check --fix`; with the one list of
-//! the generated files every writer and the `generated` check take, per
-//! `design@check@one-list-of-generated-files`.
+//! Read a commit's tree, or the tree Git's index would commit, from Git objects and judge it.
 //!
-//! A child of the module of commit messages, which judges each message against a tree assembled
-//! here: the parent names the items marked `pub(super)`, the reach they had as its private items.
-//! The commands, and `generated_list`, keep the reach they had in the module of the commands,
-//! through the parent's re-export.
+//! `commits` judges each message against a tree assembled here. `check --staged` and `generate
+//! --staged` work on the index, per `design@check@staged-tree-source`. The one list of generated
+//! files that every writer uses is here too, per `design@check@one-list-of-generated-files`.
 
 use crate::commands::outcome::{IndexOutcome, IndexState, Judgement};
 use crate::model::changelog::Refused;
@@ -25,20 +19,11 @@ use crate::model::table::Anchors;
 use crate::model::{slashed, MANIFEST_NAME};
 use crate::{Finding, Manifest, Model};
 
-// ---------------------------------------------------------------------------------------
-// The snapshot assembled
-// ---------------------------------------------------------------------------------------
-
-/// Everything one snapshot contributes to judging a message written against it, or to judging
-/// and generating over the tree git's index would commit.
-///
-/// Held together because `Inputs` borrows every field of it: a check is a pure function over
-/// the model, so whatever it needs about the tree is gathered once and handed in.
+/// One tree, with what the checks and a commit message are judged against.
 pub(super) struct Assembly {
     pub(super) manifest: Manifest,
     pub(super) model: Model,
-    /// Each extension prepared for this tree, with its check names; empty for a tree assembled
-    /// for its references alone.
+    /// Each prepared extension with its check names. Filled at [`Depth::Judged`] alone.
     pub(super) prepared: Vec<(&'static [&'static str], Box<dyn Prepared>)>,
     pub(super) committed: HashMap<PathBuf, String>,
     pub(super) configs: HashMap<PathBuf, String>,
@@ -50,25 +35,27 @@ pub(super) struct Assembly {
     pub(super) ignored: HashSet<String>,
     pub(super) tracked_and_ignored: Vec<PathBuf>,
     pub(super) worktrees_ignored: bool,
-    /// Whether the working tree's ignore rules cover the machine-local instruction file at the
-    /// root, under the `claude` harness.
+    /// Whether the ignore rules of the working tree cover the private instruction file and none of
+    /// the handbook's files that have to be committed. `None` for a project with neither.
     pub(super) local_document_ignored: Option<bool>,
-    /// Whether the tree is a commit's that holds the machine-local instruction file at the root,
-    /// under the `claude` harness.
+    /// Whether this is a commit that holds the private instruction file that Claude read up to
+    /// version 0.12.0.
     pub(super) local_document_committed: bool,
-    /// What is wrong with the tree itself: every check's findings at `Depth::Judged`, the
-    /// findings of phases 1 to 3 at `Depth::Gated`, nothing at `Depth::References`.
+    /// What is wrong with the tree: the findings of every check at [`Depth::Judged`], those of
+    /// phases 1 to 3 at [`Depth::Gated`] and nothing at [`Depth::References`].
     pub(super) trouble: Vec<Finding>,
-    /// The phase the tree's run stopped in, where it stopped before the last: its entity
-    /// table is then incomplete, and a message judged against it is judged against nothing.
+    /// The phase that stopped the run, if one did. The model is then incomplete. Do not judge the
+    /// commit's own message against it. Unless phase 1 stopped, the next commit can still use the
+    /// tree as its parent.
     pub(super) stopped: Option<check::Phase>,
-    /// Only the index compares against the current introduction.
+    /// Whether the handbook must be the current edition. True for the index alone, per
+    /// `design@check@only-check-compares-installed-files`.
     pub(super) compare_entry: bool,
-    /// The whole report of a judged tree, or of its stop, for a caller that prints it as `check`
-    /// does; `None` for a tree assembled for its references alone.
+    /// The report that `check` would print. `None` at [`Depth::References`], and at
+    /// [`Depth::Gated`] when nothing stopped the run.
     pub(super) report: Option<check::Report>,
-    /// The snapshot the extensions were prepared over, kept for a caller that asks them for
-    /// their generated files; `None` where no extension was prepared.
+    /// Kept for a writer, which prepares the extensions over it. `None` at [`Depth::References`]
+    /// and after a stop.
     pub(super) snapshot: Option<Snapshot>,
 }
 
@@ -98,59 +85,47 @@ impl Assembly {
     }
 }
 
-// ---------------------------------------------------------------------------------------
-// One commit's tree
-// ---------------------------------------------------------------------------------------
-
-/// The repair of a refused staging of the generated files, whose reason is git's or names the
-/// change to the index that lifts it.
 const STAGE_REPAIR: &str = "repair what the reason names, and run again";
 
 impl Unloadable {
-    /// The error of a command that cannot run over a snapshot of the tree `judged`: the statement
-    /// on the first line, the repair under it, indented under the `error: ` its caller prints.
+    /// The error of a command that cannot run over this tree. The second line is indented to stand
+    /// under the `error: ` that the caller prints.
     fn refusal(&self, lead: &str, judged: check::Judged) -> String {
         format!("{lead}: {}\n       {}", self.why(), self.repair(judged))
     }
 }
 
-/// The error of a command whose generated files cannot be computed over a snapshot, as
-/// [`Unloadable`]'s refusal is shaped.
+/// The same for a refusal to generate the files.
 fn generated_refusal(lead: &str, refused: Refused) -> String {
     format!("{lead}: {}\n       {}", refused.why, refused.repair)
 }
 
-/// Everything read from one snapshot, before the checks run over it.
+/// What was read from one tree, before any check.
 struct FromTree {
     manifest: Manifest,
-    /// Every path of the tree, the symlink and gitlink entries included.
+    /// Every path of the tree, links and submodules included.
     listing: Vec<PathBuf>,
-    /// The symlink and gitlink entries, which are read as no document.
+    /// The links and submodules, which are not read as documents.
     links: Vec<crate::git::Entry>,
     blobs: std::collections::BTreeMap<PathBuf, String>,
-    /// The wanted blobs whose bytes are not UTF-8, as the survey reads them: binary, or text
-    /// decoded lossily, as `check` reads the same file on disk. Read by the survey alone; a
-    /// walked path here is still a document with no text.
+    /// The files read whose bytes are not UTF-8, for the survey. One that the walk covers is still
+    /// a document, without text.
     not_text: std::collections::BTreeMap<PathBuf, crate::model::listing::Outside>,
 }
 
-/// Read one snapshot, a commit's tree or the one git's index would commit: its manifest,
-/// configured against the extensions, its listing, and
-/// the text of everything the walk or the inverse assertion reads.
+/// Read the manifest of one tree, configure the extensions against it, and read every file that a
+/// check may need.
 ///
-/// Deliberately not the whole tree. A path under a skipped directory, an excluded path and a
-/// skipped file are read by no family, and the corpus alone is two megabytes at every commit
-/// in the range. **A manifest carrying a phase-1 complaint reads nothing further**: the tree
-/// stops at phase 1, and nothing it holds is judged or read as a parent.
+/// Files that no check reads are left alone, since this runs for each commit of a range and a
+/// project can hold megabytes of them. If phase 1 has a complaint about the manifest, nothing more
+/// is read.
 fn read_tree(
     root: &Path,
     source: Source,
     generated_extra: &[PathBuf],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<FromTree, Unloadable> {
-    // **An unmerged index has no tree to commit**: a conflicted merge or rebase leaves it, and
-    // git refuses `commit` there. Asked before the listing, which would meet the same paths as
-    // `U` rows and name only the first.
+    // Ask this before listing. The listing would fail on the same paths and name only the first.
     if source == Source::Index {
         let unmerged =
             crate::git::unmerged(root).map_err(|e| Unloadable::git(GitRead::UnmergedPaths, e))?;
@@ -175,8 +150,8 @@ fn read_tree(
         .map(|e| e.rel)
         .collect();
     let manifest_rel = PathBuf::from(MANIFEST_NAME);
-    // A manifest held as a link is told apart from an absent one: the file is on disk, and on the
-    // working tree `check` follows the link, so "stage it" would name a repair already done.
+    // Keep this apart from an absent manifest. `check` follows the link on disk, so the advice to
+    // stage the file would make no sense to the reader.
     if let Some(link) = links.iter().find(|e| e.rel == manifest_rel) {
         let link = match link.kind {
             crate::git::EntryKind::Gitlink => Link::Submodule,
@@ -184,8 +159,8 @@ fn read_tree(
         };
         return Err(Unloadable::ManifestLinked { link });
     }
-    // Asked of the listing first: git names a blob for a path the snapshot does not hold, the
-    // empty blob for an intent-to-add entry, and a manifest read from it would be an empty one.
+    // Look in the listing first. For a file announced with `git add -N`, Git would hand over an
+    // empty blob, and the project would seem to have an empty manifest.
     if !files.contains(&manifest_rel) {
         return Err(Unloadable::ManifestAbsent);
     }
@@ -196,8 +171,8 @@ fn read_tree(
     };
     let mut manifest =
         Manifest::parse(root, text).map_err(|reason| Unloadable::ManifestRefused { reason })?;
-    // Configured against this commit's own manifest, so the files its extensions generate
-    // are left out of its walk and read as committed, and a table it refuses is its phase 1.
+    // Do this before the walk. The extensions name the files they generate here, and those are no
+    // documents.
     crate::extension::configure(&mut manifest, extensions);
     if !manifest.complaints().is_empty() {
         return Ok(FromTree {
@@ -219,15 +194,15 @@ fn read_tree(
             wanted.push(rel.clone());
         }
     }
-    // Historical installed definitions apply even under a walk exclusion.
+    // The definitions that old versions installed are read even where the walk excludes them.
     wanted.extend(
         files
             .iter()
             .filter(|rel| manifest.owned(rel) && rel.extension().is_some_and(|e| e == "md"))
             .cloned(),
     );
-    // A plan's material is read with every other unskipped file, though it defines nothing: the
-    // survey answers a link into it out of these blobs, as `check` answers one off the disk.
+    // The material of a plan is among these files though it defines nothing. The survey needs it to
+    // answer links into it.
     wanted.sort();
     wanted.dedup();
     let mut blobs = std::collections::BTreeMap::new();
@@ -257,33 +232,25 @@ fn read_tree(
 }
 
 /// How much of a tree the caller needs.
-///
-/// A tree used only to resolve a message's references needs its entity table and the facts a
-/// path reference asks about, and nothing else: no release parsed, no family run. That is
-/// every parent tree, and parsing the corpus is the single largest cost in the run.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Depth {
-    /// The entity table and the path facts. Nothing is judged.
+    /// Only what resolving a citation needs, for a parent that was not judged itself. This runs no
+    /// check and prepares no extension, which saves most of the time.
     References,
-    /// Everything: every check of `check`, and each extension prepared for the snapshot with the
-    /// caller's purpose.
+    /// Every check of `check` and of each extension.
     Judged,
-    /// Phases 1 to 3, the gate a writer passes before it writes, and the snapshot kept for the
-    /// writer. No extension is prepared: the writer prepares them for what it generates.
+    /// Phases 1 to 3, which every writer requires. The writer prepares the extensions itself.
     Gated,
 }
 
-/// Assemble one tree into a model, and judge it as far as `depth` asks.
+/// Load one tree, and judge it as far as `depth` asks.
 ///
-/// **An extension is prepared for a snapshot, not for a checkout**, with `purpose`. A check
-/// whose subject is filesystem state has no subject in a snapshot, and one that would read the
-/// whole archive at every step of the range decides nothing about the commit's tree and its
-/// message, which a commit's assembly exists to judge; the extension leaves both out, per
-/// `design@check@extension-leaves-out-checks-not-about-the-tree`.
+/// This leaves `extensions` configured against the manifest of this tree, whatever they were
+/// configured against before.
 ///
-/// **The index's snapshot is judged as `check` would judge a clean checkout of it**: its
-/// handbook is compared with the current edition and the files Git
-/// both tracks and ignores are reported, since the index is what that question is about.
+/// The index is judged by the same rules as a clean checkout of it. A commit is held to fewer,
+/// since it cannot be expected to hold today's handbook. An extension learns which from `purpose`,
+/// per `design@check@extension-leaves-out-checks-not-about-the-tree`.
 pub(super) fn commit_tree(
     root: &Path,
     source: Source,
@@ -296,11 +263,8 @@ pub(super) fn commit_tree(
     let judging = matches!(depth, Depth::Judged | Depth::Gated);
     let manifest = read.manifest;
     if !manifest.complaints().is_empty() {
-        // Phase 1 failed, so no blob was read and nothing is assembled: the tree is judged no
-        // further, and it serves as no parent, per
-        // `design@check@message-references-resolve-in-either-tree`; the range walk keeps no parent
-        // for it. The early return in `read_tree` changes no verdict and is what saves reading the
-        // blobs.
+        // Nothing was read, so the caller must not use this tree as a parent either, per
+        // `design@check@message-references-resolve-in-either-tree`.
         let model = Model::from_documents(Vec::new());
         let survey = crate::model::listing::from_listing(&manifest, &model, &[], &[], |_| {
             crate::model::listing::Outside::Missing
@@ -340,23 +304,16 @@ pub(super) fn commit_tree(
             snapshot: None,
         });
     }
-    // The commit's own listing places its plan anchors, so the register options read below
-    // and the ignore questions asked of this tree follow the homes of the tree it commits rather
-    // than the working tree's.
+    // Take the anchors from this tree's own listing. The working tree may hold other plans.
     let anchors = Anchors::of(&manifest, &read.listing);
-    // The walk reads through no symlink and no gitlink, so the files alone are walked.
     let files: Vec<PathBuf> = read
         .listing
         .iter()
         .filter(|rel| !read.links.iter().any(|e| e.rel == **rel))
         .cloned()
         .collect();
-    // The changelog crates are read from the commit's own `Cargo.toml` blobs, before the walk, as
-    // `Model::build` reads them off the disk, for the reason the model's module
-    // `changelogs::crates` states. Over the files alone, as `Model::build`
-    // lists them, so a `Cargo.toml` held as a symlink is no crate's in either tree; a blob that is
-    // not text answers as a file on disk that is not, and a listed file with no blob as one the
-    // tree does not hold.
+    // `Model::build` finds the changelog crates the same way on disk. A linked `Cargo.toml` counts
+    // in neither. The two errors stand for a file that is not text and one that is not there.
     let changelog_crates =
         crate::model::changelog::changelog_crates(&manifest, &files, &|rel: &Path| match read
             .blobs
@@ -368,17 +325,17 @@ pub(super) fn commit_tree(
         });
     let generated =
         crate::model::generated::generated_paths(&manifest, &changelog_crates, &read.listing);
-    // An installed file leaves the walk as a generated one does, per
-    // `design@check@installed-files-outside-the-walk`. A commit's installed files are not compared, but
-    // `read_tree` reads their blobs with every other unskipped file, and the survey keeps their
-    // text.
+    // Files that old versions installed are outside the walk, per
+    // `design@check@installed-files-outside-the-walk`. Their text is still used below to resolve
+    // citations.
     let installed: Vec<PathBuf> = files
         .iter()
         .filter(|f| manifest.owned(f))
         .cloned()
         .collect();
-    // A plan's material leaves the walk by construction too, as `Model::build` leaves it, and
-    // defines nothing; its blobs stay for the survey, so a link into it resolves.
+    // `Model::build` leaves out the same groups of files. Change both lists together, or `check`
+    // and `commits` read different documents. The survey keeps these files, so links to them
+    // resolve.
     let mut excluded = generated.clone();
     excluded.extend(crate::model::generated::register_index_paths(
         &manifest,
@@ -398,8 +355,7 @@ pub(super) fn commit_tree(
     let walked =
         crate::model::listing::live_files(Path::new(""), manifest.walk(), &files, &excluded);
     let mut blobs = read.blobs;
-    // The generated files and the per-instance options sit outside the walk and are read by
-    // the caller, exactly as `check` reads them off the filesystem.
+    // The walk reads neither the generated files nor the options of the registers. The checks do.
     let mut extra: Vec<PathBuf> = generated.iter().cloned().collect();
     for (_, _, home) in anchors.instances() {
         extra.push(home.config.clone());
@@ -408,9 +364,8 @@ pub(super) fn commit_tree(
     extra.retain(|rel| {
         read.listing.contains(rel) && !blobs.contains_key(rel) && !not_text.contains_key(rel)
     });
-    // Read as bytes, so a file whose bytes are not UTF-8 is kept as such, as `read_tree` keeps
-    // one, rather than read as absent: a register's options read as absent would declare no
-    // group.
+    // Tell a file that is not UTF-8 from an absent one. Options read as absent would silently
+    // declare no group.
     for (rel, bytes) in crate::git::blob_bytes(root, source, &extra)
         .map_err(|e| Unloadable::git(GitRead::GeneratedFiles, e))?
     {
@@ -432,16 +387,14 @@ pub(super) fn commit_tree(
     for rel in &walked {
         match blobs.get(rel) {
             Some(text) => docs.push((rel.clone(), text.clone())),
-            // A tree entry the batch answered nothing for is a blob whose bytes are not UTF-8,
-            // or one git's object store does not hold. It is kept as an empty document carrying
-            // the reason, the way `Model::build` keeps an unreadable file, so it is reported
-            // rather than silently absent.
+            // Keep a file without text as an unreadable document, so that it is reported. Leaving
+            // it out would hide it from every check.
             None => missing.push(rel.clone()),
         }
     }
     let mut model = Model::from_documents_under(docs, checker);
     model.set_changelog_crates(changelog_crates);
-    // The historical snapshot supplies its own installed definitions.
+    // Use the definitions installed in this tree, and not those on disk.
     model.set_installed(
         installed
             .iter()
@@ -449,9 +402,8 @@ pub(super) fn commit_tree(
             .filter_map(|rel| blobs.get(rel).map(|text| (rel.clone(), text.clone())))
             .collect(),
     );
-    // The two causes need two repairs, per `design@check@finding-names-the-repair`: bytes that
-    // are not UTF-8 are a file to re-encode or to keep out of the walk, and an absent object is
-    // the repository's to restore.
+    // The first needs the file repaired and the second the repository, per
+    // `design@check@finding-names-the-repair`.
     for rel in missing {
         if not_text.contains_key(&rel) {
             model.push_unreadable(rel, Trouble::NotUtf8);
@@ -481,8 +433,7 @@ pub(super) fn commit_tree(
     let survey =
         crate::model::listing::from_listing(&manifest, &model, &read.listing, &read.links, |rel| {
             match blobs.get(rel) {
-                // The same binary test `check` applies on disk: a NUL is valid UTF-8, so a blob
-                // that decoded may still be binary.
+                // A NUL byte is valid UTF-8, so a file that decoded can still be binary.
                 Some(text) => crate::model::listing::Outside::from_bytes(text.as_bytes()),
                 None if crate::model::handbook::classify(&manifest, rel)
                     == Some(crate::model::handbook::Kind::Input) =>
@@ -496,33 +447,25 @@ pub(super) fn commit_tree(
                 }),
             }
         });
-    // **The ignore rules are the working tree's.** `git check-ignore` reads the `.gitignore`
-    // files that are on disk and has no form that asks a historical tree, so a commit whose
-    // ignore rules differ from today's is judged against today's. The difference cuts both ways.
-    // Removing an exemption can cause a finding. Adding one can hide a broken path even
-    // in a message written before the change. See `design@check@a-commit-message-is-a-document`.
+    // This and the next two questions are answered by the `.gitignore` files on disk, whatever tree
+    // is judged, since Git cannot ask them of a commit. A changed rule can then cause a finding in
+    // an old commit or hide one. See `design@check@a-commit-message-is-a-document`.
     let queries = crate::model::resolve::ignore_queries(&model, &anchors);
     let ignored = crate::git::ignored(root, &queries).map_err(|e| Unloadable::IgnoreUnasked {
         reason: e.to_string(),
     })?;
-    // Asked of the working tree's rules, as the batch above is and for the same reason, so every
-    // tree of a run gets the verdict `check` gives on the working tree, and the one repair, a
-    // line in the working tree's `.gitignore`, clears it for all of them.
     let worktrees_ignored = crate::model::foundation::worktrees_ignored(&manifest)
         .map_err(|e| Unloadable::git(GitRead::WorktreesIgnored, e))?;
     let local_document_ignored = crate::model::foundation::local_document_ignored(&manifest)
         .map_err(|e| Unloadable::git(GitRead::LocalDocumentIgnored, e))?;
-    // A commit holds no index, so a file it holds under rules that cover it is no tracked and
-    // ignored file, and the rules alone would pass it: whether its tree holds the file is asked of
-    // the tree itself. The index and the working tree are answered through the rules.
+    // In the working tree and the index, a tracked file that the rules cover is found as tracked
+    // and ignored. A commit has no index to ask, so look for the file itself.
     let local_document_committed = matches!(source, Source::Commit(_))
         && manifest.installed_suite()
         && read
             .listing
             .contains(&PathBuf::from(crate::model::declared::LOCAL_AGENT_DOCUMENT));
     let staged = source == Source::Index;
-    // A commit holds no index, so nothing is both tracked and ignored in a tree; the index's
-    // snapshot is the index, and the question is asked of it as `check` asks it.
     let tracked_and_ignored = if staged {
         crate::git::tracked_and_ignored(root)
             .map_err(|e| Unloadable::git(GitRead::TrackedAndIgnored, e))?
@@ -553,8 +496,6 @@ pub(super) fn commit_tree(
     if !judging {
         return Ok(assembly);
     }
-    // The phases, as `check` runs them: a tree that stops in one of the first three carries
-    // that phase's findings as its trouble and is judged no further.
     let report = match check::foundation(&assembly.model, &assembly.manifest, &assembly.inputs()) {
         Err(stop) => {
             assembly.stopped = Some(stop.phase);
@@ -565,8 +506,7 @@ pub(super) fn commit_tree(
             return Ok(assembly);
         }
         Ok(()) => {
-            // The foundation passed, so each extension reads what it needs from this
-            // snapshot's git objects now, and a tree that stopped earlier read nothing.
+            // Prepare only now. It can be slow, and a tree that stopped needs none of it.
             let snapshot = Snapshot::new(root, source, read.listing, blobs);
             for extension in extensions.iter_mut() {
                 let prepared = extension
@@ -598,10 +538,9 @@ pub(super) fn commit_tree(
     Ok(assembly)
 }
 
-/// `check --staged`: every check, over the tree git's index would commit, judged as `check`
-/// judges, with the tree named for the `tree:` line.
+/// `check --staged`: every check, over the tree Git's index would commit.
 ///
-/// A staged tree that cannot be assembled, an unmerged index among them, is a could-not-run.
+/// If that tree cannot be loaded, as during a conflicted merge, the command could not run.
 pub(in crate::commands) fn check_staged(
     manifest: &Manifest,
     checker: &[&Path],
@@ -624,8 +563,7 @@ pub(in crate::commands) fn check_staged(
         .report
         .expect("a tree assembled at `Depth::Judged` carries its report");
     report.structure.checker_sources = named;
-    // A session that runs this before staging anything judges the previous commit's tree,
-    // and is told so rather than reading a pass as a verdict on its edits.
+    // Someone who forgot to stage would otherwise take the pass for a verdict on their edits.
     let tree = if crate::git::index_differs_from_head(root).map_err(|e| e.to_string())? {
         "staged"
     } else {
@@ -642,15 +580,11 @@ pub(in crate::commands) fn check_staged(
     ))
 }
 
-/// `generate --staged`: write each generated file the tree git's index would commit needs into the
-/// index, and touch no working-tree file.
+/// `generate --staged`: write into the index the generated files that the staged tree needs, and
+/// leave the working tree alone.
 ///
-/// **A writer refuses over an incomplete model**, as `generate` does over the working tree: the
-/// staged tree is gated on phases 1 to 3, and a stop writes nothing. Every destination is checked
-/// against the staged listing before any is written: a generated path the index holds as a
-/// symlink or a gitlink, or whose directory the staged tree does not hold, is refused. Every entry
-/// is then staged in one locked write, so a refusal of git's lock leaves the index as it was.
-/// Each of those refusals is exit 2, which promises an index as the caller left it.
+/// An `Err` promises that the index is as it was. Everything that can refuse comes before the one
+/// locked write, per `design@check@index-staged-write`.
 pub(in crate::commands) fn index_staged(
     manifest: &Manifest,
     checker: &[&Path],
@@ -693,9 +627,8 @@ pub(in crate::commands) fn index_staged(
         extensions,
     )
     .map_err(|r| generated_refusal("the staged tree's generated files cannot be computed", r))?;
-    // A generated path the index holds as a symlink or a gitlink needs no refusal here: phase 2
-    // reports every such entry no walk row keeps, so the gate above has stopped, and one a row
-    // keeps is refused by `git::stage_edition`, which asks the index itself.
+    // A path that the index holds as a link or a submodule needs no refusal here. Phase 2 reported
+    // it, or a row of `[walk]` keeps it and `git::stage_edition` refuses it.
     for (rel, _) in &generated {
         let dir = rel.parent().unwrap_or(Path::new(""));
         if !dir.as_os_str().is_empty()
@@ -712,8 +645,8 @@ pub(in crate::commands) fn index_staged(
             ));
         }
     }
-    // The index would take the file and the next check would stop at a file
-    // both tracked and ignored.
+    // Git would accept the file, and the next check would stop because it is both tracked and
+    // ignored.
     crate::commands::refuse_ignored(&assembly.manifest, &generated)
         .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
     let mut outcome = IndexOutcome {
@@ -745,10 +678,7 @@ pub(in crate::commands) fn index_staged(
         &listed,
         crate::commands::apply::Destination::Index,
     )?;
-    // One repair for every cause: a refusal of an entry's kind names the change to the index
-    // that lifts it, and a failure of git carries git's reason, which names its own, as for a
-    // held index lock. Git's reason may end with a period of its own. Nothing is staged then, so
-    // the outcome holds the files already current alone.
+    // Nothing was staged. The reason names the cause and may end with a period of its own.
     if let Some(e) = applied.failure {
         outcome.failure = Some(format!(
             "{}. Nothing was staged.\n       {STAGE_REPAIR}",
@@ -762,13 +692,9 @@ pub(in crate::commands) fn index_staged(
             crate::commands::FixedFile::Retired(rel) => (rel, IndexState::Retired),
             crate::commands::FixedFile::Regenerated(rel) => (rel, IndexState::Staged),
         }));
-    // **A working copy out of date for the working tree is named.** No working-tree file is
-    // written, per `design@check@index-staged-write`, so after an entry removed with `git rm` the
-    // working copy still lists it, and a session that edits the register next works from it. The
-    // copy is compared with what `generate` would write for the working tree, not with what was
-    // staged: in the partial commit this command serves, the working copy rightly differs from the
-    // staged file. Where the working tree's model is incomplete, `generate` itself would refuse, so
-    // nothing is named. A copy that cannot be read is out of date.
+    // Compare the working copies with what the working tree needs. In a partial commit they rightly
+    // differ from the staged files. If `generate` would refuse here, name none. See
+    // `design@check@index-staged-write`.
     outcome.out_of_date = crate::commands::working_generated(manifest, checker, extensions)
         .unwrap_or_default()
         .into_iter()
@@ -778,14 +704,13 @@ pub(in crate::commands) fn index_staged(
     Ok(outcome)
 }
 
-/// The generated files the tree git's index would commit needs, for `check --fix`, which compares
-/// them with the working tree's.
+/// The generated files that the tree of Git's index needs. `check --fix` compares them with what it
+/// is about to write.
 ///
-/// `Ok(None)` in the three states where no staged tree is there to commit: an index holding an
-/// unmerged path, a staged tree holding no manifest, and one that stops in phases 1 to 3. **Every other failure is an
-/// error**, a git read or an extension that cannot prepare over the snapshot among them: the
-/// comparison guards a partial commit against the generated files of the wrong tree, and a
-/// comparison skipped in silence lets that commit through.
+/// `Ok(None)` means that there is no staged tree to protect: the index has conflicts, holds no
+/// manifest as a regular file, or stops in phases 1 to 3. Return every other failure as an error.
+/// Skipping the comparison in silence would let through the commit it guards against, per
+/// `design@check@fix-refusal-mixed-state`.
 pub(in crate::commands) fn staged_generated(
     root: &Path,
     checker: &[&Path],
@@ -798,9 +723,8 @@ pub(in crate::commands) fn staged_generated(
     if !unmerged.is_empty() {
         return Ok(None);
     }
-    // A staged tree holding no manifest is no project: phase 1 has nothing to read, and a commit
-    // of it carries no generated file to get wrong. `init` over a repository with staged changes
-    // meets it, as does a manifest written and not yet staged.
+    // `init` in a repository with staged changes gets here, and so does a manifest that is not
+    // staged yet.
     let listed = crate::git::snapshot_entries(root, crate::git::Source::Index).map_err(|e| {
         Unloadable::git(GitRead::Listing, e)
             .refusal("the staged tree cannot be read", check::Judged::Index)
@@ -844,33 +768,32 @@ pub(in crate::commands) fn staged_generated(
 /// Why [`generated_files_of_commit`] gave no list of generated files.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NotGenerated {
-    /// The commit's tree cannot have its generated files written, as every writer refuses it: its
-    /// manifest is refused, its model stops in phases 1 to 3, an extension cannot prepare over
-    /// it, or the assembled changelog may not be written over it. The reason, with its repair.
+    /// No writer would write over the commit's tree: its manifest is refused, its model stops in
+    /// phases 1 to 3, Git refuses to say which of its paths are ignored, an extension cannot
+    /// prepare over it, or its generated files cannot be computed, as when one would replace a file
+    /// that somebody wrote. The reason, with its repair.
     Refused(String),
-    /// git failed to read the commit's tree, with git's reason.
+    /// Git or the file system failed to read what was needed, with the reason.
     Failed(String),
 }
 
-/// The generated files the tree of `commit`, a full commit id of the repository `root` lies in,
-/// needs, each its path from `root`, the project's directory in that commit's tree, and its
-/// bytes. A historical edition of the handbook must survive replay even
-/// when today's generator would produce different text. See
-/// `design@check@check-publishes-the-generated-files-of-a-commit`.
+/// The generated files that the tree of `commit` needs, each with its path from `root` and its
+/// text. `commit` is a full commit id. `checker` holds the source directories of the running
+/// binary, as for every command.
 ///
-/// The tree is read from git objects, as `commits` reads a commit's, with no checkout. A tree
-/// holding no manifest is no project and needs none: the list is empty. `checker` is every
-/// directory of the running binary's own source, as for every command.
+/// The commit is read from Git without a checkout. Pages of the handbook are left out, so that
+/// replaying a commit keeps the handbook its contributors read. A tree without a manifest is no
+/// project and gives an empty list. See
+/// `design@check@check-publishes-the-generated-files-of-a-commit`.
 ///
 /// # Errors
 ///
-/// [`NotGenerated::Refused`] where any writer would refuse the tree, its model incomplete
-/// included; [`NotGenerated::Failed`] where git fails to read it.
+/// [`NotGenerated::Refused`] where every writer would refuse the tree, and [`NotGenerated::Failed`]
+/// where it cannot be read.
 ///
 /// # Panics
 ///
-/// Where a tree that passed the gate of phases 1 to 3 kept no snapshot, which the assembly of a
-/// tree read from git objects never answers.
+/// When a tree that passed phases 1 to 3 kept no snapshot. That would be a defect of this crate.
 pub fn generated_files_of_commit(
     root: &Path,
     commit: &str,
@@ -883,8 +806,6 @@ pub fn generated_files_of_commit(
             "the tree of commit {commit} could not be listed: {e}"
         ))
     })?;
-    // A tree holding no manifest is no project, as for `staged_generated`: a commit of a branch
-    // that adds the manifest later has no generated file to get wrong.
     if !listed.iter().any(|e| {
         let entry = e.entry();
         entry.kind == crate::git::EntryKind::File && entry.rel == Path::new(MANIFEST_NAME)
@@ -904,8 +825,8 @@ pub fn generated_files_of_commit(
         Purpose::Index,
     )
     .map_err(|e| {
-        // A git read that failed is git's to repair, and no fault of the tree; every other cause
-        // is a tree the tip checker refuses, which no writer writes over.
+        // A failed read is Git's to repair and says nothing against the tree. Every other cause
+        // counts as a refusal, and so will any variant added to `Unloadable`.
         let refusal = e.refusal(&lead, check::Judged::Commit);
         if matches!(e, Unloadable::Git { .. }) {
             NotGenerated::Failed(refusal)
@@ -913,7 +834,6 @@ pub fn generated_files_of_commit(
             NotGenerated::Refused(refusal)
         }
     })?;
-    // **A writer refuses over an incomplete model**, as `generate` does over the working tree.
     if let Some(report) = assembly
         .report
         .as_ref()
@@ -944,9 +864,7 @@ pub fn generated_files_of_commit(
     })
 }
 
-/// Every generated file whose committed bytes a check compares against: each file an
-/// extension generates, the handbook, and the assembled changelog where
-/// one is assembled.
+/// The generated files in a fixed order.
 fn extra_generated(generated: &HashSet<PathBuf>) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = generated.iter().cloned().collect();
     out.sort();
@@ -954,22 +872,15 @@ fn extra_generated(generated: &HashSet<PathBuf>) -> Vec<PathBuf> {
     out
 }
 
-// ---------------------------------------------------------------------------------------
-// The commands
-
-/// Every generated file, destination and bytes, over a model the writer gate has passed: each
-/// extension's, the handbook and the assembled changelog where one
-/// is assembled.
+/// Every generated file with its text, for a tree that has passed phases 1 to 3. `generate`,
+/// `generate --staged`, `check --fix` and the replay of a commit all call this, per
+/// `design@check@one-list-of-generated-files`.
 ///
-/// It refuses where an extension cannot prepare over the tree, and where the assembled changelog
-/// may not be written over the tree `inputs` holds, by the one function of `model` the three
-/// writers share, so no writer writes a byte of any generated file.
+/// A new kind of generated file also needs a line in `generated_paths` of
+/// `path@model@src/index.rs`, which keeps it out of the walk, and a comparison in
+/// `path@check@src/check/generated.rs`. Nothing fails to compile without them.
 ///
-/// One function for `generate`, `generate --staged` and `check --fix`, so the three generate the same
-/// files from one tree, per `design@check@one-list-of-generated-files`. `tree` is the tree each
-/// extension is prepared over: the checkout, or the staged snapshot. Every generated file comes in
-/// one call, so a flag choosing between them buys nothing and cannot be given an invalid
-/// combination.
+/// A refusal means that no file may be written, not only the one that caused it.
 pub(in crate::commands) fn generated_list(
     manifest: &Manifest,
     model: &crate::Model,
@@ -1023,8 +934,8 @@ pub(in crate::commands) fn generated_list(
                 repair: "repair the handbook sources and conflicting paths before regenerating"
                     .into(),
             })?;
-    // Publish content before navigation. A later I/O failure should not
-    // send readers to a new page that was never written.
+    // Write the pages before those that link to them. If a write fails, nobody is sent to a page
+    // that is not there.
     let mut pages = edition.into_iter().collect::<Vec<_>>();
     pages.sort_by_key(|(rel, _)| {
         if rel == Path::new("AGENTS.md") {
@@ -1044,8 +955,7 @@ mod tests {
     use super::*;
     use crate::links::link_file;
 
-    /// A repository under the temporary directory, configured to commit, holding a manifest
-    /// committed and, as intent-to-add, a file nothing commits, removed when dropped.
+    /// A repository with a committed manifest and a file announced with `git add -N`.
     fn repository_with_an_intent_to_add_entry(tag: &str) -> tempfile::TempDir {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-{tag}-"))
             .expect("a scratch directory");
@@ -1064,9 +974,8 @@ mod tests {
         scratch
     }
 
-    /// The claim: a manifest the index holds only as intent-to-add is no manifest of the staged
-    /// tree, since a commit would record none, and the refusal says so rather than reading the
-    /// empty blob git names for it, naming the staging as its repair.
+    /// A commit would not record a manifest announced with `git add -N`, though Git offers an empty
+    /// blob for it. Reading that blob would judge the project by an empty manifest.
     #[test]
     fn an_intent_to_add_manifest_is_no_manifest_of_the_staged_tree() {
         let scratch = repository_with_an_intent_to_add_entry("ita-manifest");
@@ -1087,8 +996,7 @@ mod tests {
         );
     }
 
-    /// A repository under the temporary directory, configured to commit, with nothing in it,
-    /// removed when dropped.
+    /// A repository that can commit, with nothing in it.
     fn empty_repository(tag: &str) -> tempfile::TempDir {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-history-{tag}-"))
             .expect("a scratch directory");
@@ -1103,11 +1011,8 @@ mod tests {
         scratch
     }
 
-    /// The claim: a manifest the snapshot holds as a symbolic link or as a gitlink is told apart
-    /// from an absent one, by its kind, and names replacing it with the file itself, in the index
-    /// or by a history edit, never staging a file the index already lists. Mutations checked: the
-    /// lookup of the link made to find nothing gives the index the absent arm's "stage
-    /// knowledge-architect.toml"; the gitlink's arm named "a symbolic link" fails the last case.
+    /// Telling someone to stage a manifest that the index already lists as a link would leave them
+    /// with nothing to do.
     #[test]
     fn a_manifest_held_as_a_link_names_its_replacement_by_the_file() {
         let scratch = empty_repository("linked-manifest");
@@ -1173,9 +1078,7 @@ mod tests {
         );
     }
 
-    /// The claim: a manifest the index holds that does not parse names its correction, not its
-    /// staging, which is done. Mutation checked: the index's arm of a refused manifest given the
-    /// absent arm's "stage knowledge-architect.toml".
+    /// The manifest is staged already, so the repair must not be to stage it.
     #[test]
     fn a_staged_manifest_that_does_not_parse_names_its_correction() {
         let scratch = empty_repository("refused-manifest");
@@ -1205,8 +1108,8 @@ mod tests {
         );
     }
 
-    /// A repository holding a project whose tree passes the first three phases, committed, with
-    /// HEAD's SHA and the loaded manifest. The repository is removed when its guard is dropped.
+    /// A repository whose one commit passes the first three phases, with the id of that commit and
+    /// its manifest.
     fn committed_project(tag: &str) -> (tempfile::TempDir, String, Manifest) {
         let scratch = empty_repository(tag);
         let repo = scratch.path();
@@ -1243,8 +1146,7 @@ mod tests {
         (scratch, head, manifest)
     }
 
-    /// An extension that declares one generated file, `rel`, and prepares over a tree only where
-    /// `prepares` says so.
+    /// An extension that generates the file `rel`, and refuses to prepare unless `prepares` is set.
     struct Generating {
         rel: &'static str,
         prepares: bool,
@@ -1303,7 +1205,6 @@ mod tests {
         }
     }
 
-    /// The extensions of one run, configured against `manifest` as a command configures them.
     fn configured(
         manifest: &mut Manifest,
         rel: &'static str,
@@ -1314,14 +1215,8 @@ mod tests {
         extensions
     }
 
-    /// The claim: an extension that cannot prepare over a snapshot is refused with its reason and
-    /// the extension's repair, at each site that prepares one: `check --staged`, `generate --staged`,
-    /// the staged side `check --fix` compares, and a commit of `commits`. Mutations checked, each
-    /// failing its cases: `Unloadable::ExtensionUnprepared { reason }` made
-    /// `Unloadable::git(GitRead::Blobs, reason)` at the site in this file that prepares an
-    /// extension for `check --staged` and `commits`, and
-    /// `repair: EXTENSION_REPAIR,` made `repair: "",` at the site in `generated_list` that
-    /// `generate --staged` and the staged side of `check --fix` share.
+    /// Two places prepare extensions over a snapshot, for several commands. The user needs the
+    /// extension's own reason and the repair from each, and not advice about Git.
     #[test]
     fn an_extension_that_cannot_prepare_over_a_snapshot_names_its_repair() {
         let (scratch, head, mut manifest) = committed_project("unpreparable");
@@ -1377,10 +1272,8 @@ mod tests {
         );
     }
 
-    /// The claim, a regression guard: an extension's generated file outside the walk whose
-    /// committed bytes are not UTF-8 is reported as a file that cannot be read, not as a missing
-    /// one, though `committed` holds only the blobs that decode: `commit_tree` puts it in
-    /// `generated_unreadable`, which tells the two apart.
+    /// Reporting a file that is there as missing would send the reader looking for it. The text
+    /// alone cannot tell the two apart, since a file that is not UTF-8 has none.
     #[test]
     fn a_committed_generated_file_that_is_not_utf8_is_unreadable_and_not_missing() {
         let (scratch, _, mut manifest) = committed_project("generated-not-utf8");
@@ -1409,9 +1302,8 @@ mod tests {
         assert_eq!(on, vec!["the generated file cannot be read as UTF-8 text"]);
     }
 
-    /// The claim: a commit's tree leaves a plan's material out of its walk entirely, a markdown
-    /// file with a citation of nothing and bytes that are not UTF-8 alike, so no finding is told
-    /// on either, while the survey still holds both, so a link into material resolves.
+    /// The material of a plan keeps old citations and binary files. Judging it would fail the
+    /// commit, and dropping it from the survey would break links to it.
     #[test]
     fn a_commit_s_tree_walks_no_plan_material_and_still_holds_it() {
         let (scratch, _, _) = committed_project("plan-material");
@@ -1465,12 +1357,8 @@ mod tests {
         }
     }
 
-    /// The claim: `generate --staged` refuses a generated file whose directory the staged tree does
-    /// not hold, naming both repairs: staging a file under that directory, or configuring the
-    /// extension to write elsewhere. The refusal itself is tested by
-    /// `index_staged_refuses_a_destination_whose_directory_is_not_staged` in
-    /// `path@testing@tests/extension_api.rs`, which reads its statement alone. Mutation checked:
-    /// "stage a file under that directory" made "create that directory".
+    /// The user can stage a file in that directory or send the generated file elsewhere. Creating
+    /// the directory on disk would not help, since the index holds no directories.
     #[test]
     fn index_staged_names_the_repair_of_a_destination_whose_directory_is_not_staged() {
         let (_scratch, _, mut manifest) = committed_project("nowhere-staged");
@@ -1488,8 +1376,8 @@ mod tests {
         );
     }
 
-    /// The claim: a snapshot names a blob only for a path it holds; an intent-to-add entry, which
-    /// git names with the empty blob, is not one.
+    /// An extension must not take the empty blob that Git names for a file announced with `git add
+    /// -N` for a file of the tree.
     #[test]
     fn a_snapshot_names_no_blob_for_a_path_it_does_not_hold() {
         let scratch = repository_with_an_intent_to_add_entry("ita-object");
@@ -1505,8 +1393,7 @@ mod tests {
         assert_eq!(snapshot.object_id(Path::new("ita.md")), None);
     }
 
-    /// The staged assembly refuses an index holding an unmerged path, naming each path once,
-    /// before it reads anything else: a conflicted merge has no tree to commit.
+    /// Git lists a conflicted path once for each version, and the user needs its name once.
     #[test]
     fn an_unmerged_index_is_refused_naming_each_path_once() {
         let scratch = tempfile::TempDir::with_prefix("klarch-history-unmerged-")

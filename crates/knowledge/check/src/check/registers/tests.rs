@@ -6,8 +6,8 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-// Every fixture is written as the bytes it means: the checker reads no string literal of
-// its own source, per `design@check@checker-source-literals-are-data`.
+// The checker reads no string of its own source, so the fixtures spell their citations plainly, per
+// `design@check@checker-source-literals-are-data`.
 
 /// A manifest declaring `components`, against a root nothing reads.
 fn declaring(components: &str) -> Manifest {
@@ -38,10 +38,8 @@ fn findings<S: AsRef<str>>(manifest: &Manifest, present: &[S]) -> Vec<String> {
     findings_over(manifest, present, Model::from_documents(Vec::new()), &[])
 }
 
-/// The same, with documents in the model and register options beside the instances.
-///
-/// The kinds are implied by the listing's shape: a path with an entry beneath it is a
-/// directory, which is how every committable tree looks.
+/// The same, with documents and register options. A listed path with another one below it counts as
+/// a directory.
 fn findings_over<S: AsRef<str>>(
     manifest: &Manifest,
     present: &[S],
@@ -53,7 +51,6 @@ fn findings_over<S: AsRef<str>>(
 
 /// Each finding as its location, its statement and its repair, rendered for the working tree.
 fn rendered(found: &[Finding]) -> Vec<String> {
-    // A family converted to variants renders its text from its bricks, as every finding does.
     found
         .iter()
         .map(|f| {
@@ -63,8 +60,8 @@ fn rendered(found: &[Finding]) -> Vec<String> {
         .collect()
 }
 
-/// The findings of phase 2 and of everything after it over a listing, each as its location
-/// and its kind; a finding of another family fails the test.
+/// The findings over a listing, each as its location and its kind. All have to come from phase 2,
+/// or the test fails.
 fn tree_findings<S: AsRef<str>>(manifest: &Manifest, present: &[S]) -> Vec<(String, TreeFinding)> {
     found_over(manifest, present, Model::from_documents(Vec::new()), &[])
         .iter()
@@ -75,8 +72,8 @@ fn tree_findings<S: AsRef<str>>(manifest: &Manifest, present: &[S]) -> Vec<(Stri
         .collect()
 }
 
-/// The findings of this family over a listing, its documents and its options, each as its
-/// location and its kind; a finding of another family fails the test.
+/// The findings of this family over a listing, its documents and its options, each as its location
+/// and its kind. A finding of another family fails the test.
 fn kinds_over<S: AsRef<str>>(
     manifest: &Manifest,
     present: &[S],
@@ -109,8 +106,8 @@ fn texts(kind: &RegistersFinding) -> (String, String) {
     kind.texts(&RenderContext::default())
 }
 
-/// The model with an empty design map at each listed path that has none, since every component
-/// owes one and a test of another home leaves it out.
+/// The model with an empty design map wherever `present` lists one that has no document. Every
+/// component owes the map, and a test of another home leaves it out.
 fn with_design_maps<S: AsRef<str>>(model: &Model, present: &[S]) -> Model {
     let mut docs: Vec<(PathBuf, String)> = model
         .documents()
@@ -125,7 +122,7 @@ fn with_design_maps<S: AsRef<str>>(model: &Model, present: &[S]) -> Model {
     Model::from_documents(docs)
 }
 
-/// The findings themselves, for a test of a family whose findings are variants.
+/// The findings themselves.
 fn found_over<S: AsRef<str>>(
     manifest: &Manifest,
     present: &[S],
@@ -158,8 +155,8 @@ fn found_over<S: AsRef<str>>(
         local_document_committed: false,
         compare_entry: true,
     };
-    // What the first phase that finds anything reports, then the shapes: a test here asserts
-    // the shapes' own findings, and `model` holds the tests of the phases before them.
+    // A real run stops at the first phase that finds something. Here this check runs as well, so a
+    // test can see both.
     let mut found: Vec<Finding> = match crate::check::foundation(&model, manifest, &inputs) {
         Ok(()) => Vec::new(),
         Err(stop) => stop.findings.into_iter().map(Finding::from).collect(),
@@ -168,8 +165,9 @@ fn found_over<S: AsRef<str>>(
     found
 }
 
-/// Every path a component owes, under `dir`, with its design map and the file-shaped heading homes, the root's
-/// goals home among them, which a Component other than the root does not owe.
+/// The paths of a complete component at `dir`: its documents, its design map, its goals and its
+/// issues, and docs/work/ at the root. Every component gets a goals.md here, although only the root
+/// owes one.
 fn all_of(dir: &str) -> Vec<String> {
     let at = |name: &str| {
         if dir.is_empty() {
@@ -186,11 +184,10 @@ fn all_of(dir: &str) -> Vec<String> {
     for name in ["design", "design/README.md", "goals.md"] {
         out.push(at(&format!("docs/{name}")));
     }
-    // An introduction is optional, and kept here as a project would keep an authored one; the
-    // retired index is in no tree a current project carries.
     out.push(at("docs/open-issues"));
     out.push(at("docs/open-issues/README.md"));
     if dir.is_empty() {
+        // `WORK_TREE` still lists the retired index.
         out.extend(
             crate::check::testing::WORK_TREE
                 .iter()
@@ -198,7 +195,7 @@ fn all_of(dir: &str) -> Vec<String> {
                 .map(|p| p.to_string()),
         );
     }
-    // The corpus the declaration below names, which is a declared path like any other.
+    // Files of the project that no declaration here names.
     for name in ["r", "r/t", "r/v", "r/p", "r/m"] {
         out.push(name.to_string());
     }
@@ -207,7 +204,7 @@ fn all_of(dir: &str) -> Vec<String> {
 
 #[test]
 fn a_misplaced_definition_is_reported_by_the_phase_the_helper_reads() {
-    // The entity table's finding, phase 3, which the helper here reads beside this check's.
+    // Phase 3 reports this one, and the helper returns it beside the findings of this check.
     let manifest = declaring("");
     let model = Model::from_documents(vec![(
         PathBuf::from("docs/goals.md"),
@@ -228,9 +225,6 @@ fn a_misplaced_definition_is_reported_by_the_phase_the_helper_reads() {
     );
 }
 
-// The tests are cut by the part of the check they judge into child modules, each read whole in
-// one pass, per `design@methodology@module-split-guidelines`; a child keeps every item's reach,
-// so the fixtures above serve every one of them.
 mod declarations;
 mod entries;
 mod homes;

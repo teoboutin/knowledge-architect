@@ -1,10 +1,9 @@
-//! The tests of the directory of working documents: its own files, and the title each working
-//! document's `README.md` owes.
+//! Tests of docs/work/: its reserved paths, and the title that each working document's README.md
+//! owes.
 
 use super::*;
 
-/// The listing and the model of a directory of working documents holding `docs`, each a working
-/// document or a file of a working document's material, its directories implied.
+/// The listing and the model of a complete root component that holds `docs` under docs/work/.
 fn plans_holding(docs: &[(&str, &str)]) -> (Vec<String>, Model) {
     let mut present = all_of("");
     for (p, _) in docs {
@@ -23,8 +22,7 @@ fn plans_holding(docs: &[(&str, &str)]) -> (Vec<String>, Model) {
     (present, model)
 }
 
-/// The claim: a working document's `README.md` opens with its level-one title, and owes no section;
-/// a working document's other documents, nested ones included, owe nothing here, whatever their
+/// Only the README.md owes a title. The other files of a working document are their authors' to
 /// shape.
 #[test]
 fn a_plan_s_readme_owes_its_title_and_no_section() {
@@ -54,7 +52,6 @@ fn a_plan_s_readme_owes_its_title_and_no_section() {
             }
         )]
     );
-    // Both working documents are judged, and nothing else under them.
     let (present, model) = plans_holding(&docs);
     let present: HashSet<PathBuf> = present.iter().map(PathBuf::from).collect();
     let directories = crate::check::testing::implied_directories(&present);
@@ -76,12 +73,11 @@ fn a_plan_s_readme_owes_its_title_and_no_section() {
         compare_entry: true,
     };
     let (_, counts) = check(&model, &manifest, &inputs);
-    // The open-issues home holds no entry, so every entry judged is a working document.
+    // There is no issue, so every entry counted is a working document's README.md.
     assert_eq!(counts.entries, 2, "{counts:?}");
 }
 
-/// The claim: a working document's `material/` is no document of the working document here: a
-/// markdown file there with no title, and a file of any other kind, raise nothing.
+/// A saved report or a log must not have to carry a title or to be Markdown.
 #[test]
 fn a_plan_s_material_owes_nothing() {
     let docs = [(
@@ -105,14 +101,12 @@ fn a_plan_s_material_owes_nothing() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// The claim: a directory of working documents with no working document may be absent, and its
-/// introduction is optional, so neither a missing directory of working documents nor a missing
-/// README of docs/work/ is a finding of any phase.
+/// Retiring the last working document removes the directory from a fresh checkout, and the
+/// introduction is optional.
 #[test]
 fn an_empty_plans_home_and_its_introduction_may_be_absent() {
     let manifest = declaring("");
-    // The directory of working documents holds a working document in each case, so the home is a
-    // directory wherever it is listed.
+    // The second case keeps a working document, so docs/work/ still exists there.
     for gone in ["docs/work", "docs/work/README.md"] {
         let (mut present, model) = plans_holding(&[("docs/work/a-plan/README.md", "# A plan\n")]);
         present.retain(|p| p != gone && !p.starts_with(&format!("{gone}/")));
@@ -146,9 +140,8 @@ fn phases_pass(manifest: &Manifest, present: &[String]) -> bool {
     crate::check::foundation(&model, manifest, &inputs).is_ok()
 }
 
-/// The claim: the directory of working documents owes no index, and an `index.md` inside a working
-/// document, an archived listing in its material say, is the working document's own file rather
-/// than the home's reserved path.
+/// An archived listing in a document's material is the authors' own file. Only docs/work/index.md
+/// is reserved.
 #[test]
 fn a_plans_home_owes_no_index_and_a_plan_s_own_index_is_its_authors() {
     let manifest = declaring("");

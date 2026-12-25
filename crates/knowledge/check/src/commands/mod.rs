@@ -1,20 +1,17 @@
-//! Each of `check`'s commands, as a typed function a binary or another frontend calls, with no type
-//! of an argument parser in it, per `design@cli@the-commands-are-a-library-module`.
+//! The commands of the checker as functions, for a binary or another program to call.
 //!
-//! A check returns its findings, touches no file and spawns no process, which is the property the
-//! whole shape rests on; a command runs the checks, writes what it writes, and **returns what it
-//! did as an outcome value, printing nothing**, per
-//! `design@knowledge-architect@a-typed-command-returns-its-outcome`. [`render`] prints an
-//! outcome once and gives the run's exit code, in the meaning `design@cli@exit-code-ladder` gives it:
-//! 0 ran-and-clean, 1 ran-and-negative, 2 could-not-run. `Err` is could-not-run with nothing done,
-//! which the caller prints before it exits 2; a failure after a write is part of the outcome.
-//! `checker` is every directory of the running binary's own source, per
+//! A command prints nothing and returns what it did, per
+//! `design@knowledge-architect@a-typed-command-returns-its-outcome`. [`render`] prints that once
+//! and gives the exit code, with the meaning that `design@cli@exit-code-ladder` gives it. An `Err`
+//! means that the command could not run and changed nothing. The caller prints it and exits with 2.
+//!
+//! Pass each function a manifest that [`crate::extension::configure`] has examined, even without an
+//! extension. Otherwise [`check`] can pass although nobody reads one of its tables. Nothing enforces
+//! this, per
+//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+//!
+//! `checker` holds the source directories of the libraries in the running binary, per
 //! `design@check@checker-directories-are-compiled-in`.
-//!
-//! **Each function takes a manifest its extensions have configured**, with
-//! [`crate::extension::configure`], as a binary's dispatch does before it calls one, which nothing
-//! enforces yet, per `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`: a file they
-//! generate is outside every walk, and a table they refuse is phase 1 of `check`.
 
 use std::path::{Path, PathBuf};
 
@@ -45,45 +42,42 @@ pub use migration::{migrate_registers, RegisterMigration};
 mod gathered;
 pub use gathered::Gathered;
 
-// A binary refuses a build made from another checkout where the build decides the result, per
-// `design@check@a-foreign-build-is-refused`.
+// See `design@check@a-foreign-build-is-refused`.
 pub use crate::build_origin::{refuse_a_foreign_build, Library};
 
-/// What `check` judges, and whether it writes first. One value, so that fixing the working tree and
-/// judging the staged tree cannot be asked together, per `design@check@check-fix-flag`.
+/// What `check` judges, and whether it writes first. One value, so that nobody can ask to fix the
+/// staged tree, per `design@check@check-fix-flag`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CheckMode {
     /// Judge the working tree.
     Working,
-    /// Judge the tree git's index would commit, read from git objects.
+    /// Judge the tree that `git commit` would record now.
     Staged,
     /// Apply the safe fixes to the working tree, then judge it.
     Fix,
 }
 
-/// Which tree `generate` writes the generated files of, and where.
+/// Which tree `generate` works on, and where it writes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IndexMode {
-    /// The working tree's, into the working tree.
+    /// Generate from the working tree and write into it.
     Working,
-    /// The tree git's index would commit, into the index, touching no working-tree file.
+    /// Generate from the tree Git's index would commit and write into the index. The working files
+    /// stay as they are.
     Staged,
 }
 
-/// Every check, over one walk: the outcome holds the judgement, and under `CheckMode::Fix` the
-/// files written first. `Err` when it could not run with nothing written; a failure after
-/// `CheckMode::Fix` has started is the outcome's end, as `fix_then_check` says.
+/// Run every check over one tree. Under [`CheckMode::Fix`], repair the generated files first.
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message, with nothing judged, when the model cannot be built, when a
-/// read the run cannot do without fails, or when an extension refuses to prepare. Under
-/// `CheckMode::Staged`, also when the project root cannot be read, when the staged tree cannot be
-/// assembled, an unmerged index among the causes, or when git cannot say whether the index
-/// differs from HEAD. Under `CheckMode::Fix`, a failure is an `Err` only where the first full
-/// check cannot run, with nothing written. Every later failure is the outcome's
-/// [`CheckEnd::Refused`], with nothing written, or, after a write, [`CheckEnd::Refused`] or
-/// [`CheckEnd::NotJudged`] beside the files already written.
+/// Returns the reason, with nothing written, when the project cannot be read, when Git fails or
+/// when an extension cannot prepare. Under [`CheckMode::Staged`], also when the staged tree cannot
+/// be loaded, as during a conflicted merge.
+///
+/// Once the first check of [`CheckMode::Fix`] has run, a failure is no `Err`. It is the outcome's
+/// [`CheckEnd::Refused`] or [`CheckEnd::NotJudged`]. Look in [`CheckOutcome::fixed`] for what was
+/// written before it.
 pub fn check(
     manifest: &Manifest,
     mode: CheckMode,
@@ -101,26 +95,21 @@ pub fn check(
     }
 }
 
-/// Regenerate every generated file, and say what it did with each.
+/// The command `generate`. Write every generated file that is out of date, and say what became of
+/// each.
 ///
-/// Unchanged files keep their timestamps. Direct edits to generated
-/// files can be lost, including files outside the new edition in the
-/// handbook directory. Use the check to inspect differences first.
-/// See `design@check@index-takes-no-dry-run`. `IndexMode::Staged` targets
-/// the index instead of the checkout.
+/// A sentence that somebody added to a generated file is lost. So is a stray file in the directory
+/// of the handbook or of its agent definitions, even one that Git has never tracked. Run `check`
+/// first to see what would change. See `design@check@index-takes-no-dry-run`.
 ///
-/// **Whether a generated file is current is not this command's question.**
-/// The `generated` check of `cargo klarch check` is the gate, and it names the first line at which
-/// the committed file and the regenerated one disagree.
-///
-/// A write that fails is the outcome's `failure`, beside the files already written.
+/// A write that fails, in the working tree or in the index, is the outcome's
+/// [`failure`](IndexOutcome::failure), beside the files already written.
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message, with nothing written, when the model cannot be built, when
-/// phases 1 to 3 find it incomplete, when an extension refuses to prepare, or when a destination
-/// is refused. Under `IndexMode::Staged`, also when the project root cannot be read, when the
-/// staged tree cannot be assembled, or when git refuses the write into its index.
+/// Returns the reason, with nothing written, when the project cannot be read, when phases 1 to 3
+/// find it incomplete, when a file cannot be generated or when a destination is refused. Under
+/// [`IndexMode::Staged`], also when the staged tree cannot be loaded.
 pub fn index(
     manifest: &Manifest,
     mode: IndexMode,
@@ -133,19 +122,15 @@ pub fn index(
     }
 }
 
-/// What a run gathers from the working tree, once the first three phases have found the model
-/// complete.
+/// What a run reads from the working tree, for a project that has passed phases 1 to 3.
 ///
-/// **A writer refuses over an incomplete model.** An index generated over a model missing a
-/// home, an unreadable file or a refused declaration lists rows nobody asked for, so a command
-/// that writes a generated file asks this first and touches nothing when it refuses: the
-/// answer is exit 2 naming the phase, and `check` is what reports the findings. Releases are
-/// not needed by the phases this runs, so nothing is fetched to refuse.
+/// Call this before writing a generated file. Over an incomplete model the file could lose entries
+/// for good, per `design@check@a-writer-refuses-over-an-incomplete-model`.
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message when git or the filesystem refuses a read, or when phases 1
-/// to 3 stop, which the message says by the phase and the command that reports what it found.
+/// Returns the reason when Git or the file system refuses a read, or when phases 1 to 3 stop. The
+/// message then names the phase and the command that reports the findings.
 pub fn complete_working_tree(
     manifest: &Manifest,
     model: &crate::Model,
@@ -154,29 +139,22 @@ pub fn complete_working_tree(
     Ok(Gathered::beside(tree, manifest, model))
 }
 
-/// Refuse to run over a project whose `[project] checker-version` this binary does not satisfy,
-/// per `design@check@installed-binary-version-check` and `design@check@checked-sentinel-values`.
+/// Refuse a project whose `[project] checker-version` does not accept this binary, per
+/// `design@check@installed-binary-version-check`.
 ///
-/// Shared CLI dispatch calls this after [`refuse_a_foreign_build`] for commands
-/// that go through project lookup. Earlier routes such as `mutate` bypass this
-/// pin check. `history` also runs without a manifest when none is found.
-/// Tests calling a checker command directly still need a parseable manifest,
-/// but dispatch has not compared its pin.
+/// The commands do not compare the version themselves. `Embedding::dispatch` in `cli` calls this
+/// before a command that needs a manifest. A program with commands of its own calls it after
+/// [`refuse_a_foreign_build`].
 ///
-///
-/// A version is accepted when it equals the version of this library, the checker every binary
-/// links; `"fixture"` when the project lies strictly inside this library's directory or one of
-/// `checker_dirs`, a mock project of a library the binary links; `"self"` when this library's
-/// directory lies inside, or is, the project, and the project's git tracks its `Cargo.toml`, a
-/// tree the checker is built from rather than one a registry sits in. While the key's
-/// own complaint stands, that complaint is the refusal, so no command runs without a key. Every
-/// refusal is could-not-run, exit 2, per `design@cli@exit-code-ladder`.
+/// | Value | Accepted when |
+/// | --- | --- |
+/// | a version | It is the version of this library, whatever binary links it. |
+/// | `"fixture"` | The project lies inside this library's directory or one of `checker_dirs`, and is not that directory itself. |
+/// | `"self"` | This library's directory lies in the project or is the project, and the project's Git tracks its `Cargo.toml`. |
 ///
 /// # Errors
 ///
-/// Returns the refusal's message, with its repair, when the manifest holds no pin, the message
-/// being the key's complaint, and when the pin is a version, `"fixture"` or `"self"` that the
-/// rules above do not accept.
+/// Returns the reason and the repair when the value is missing, malformed or not accepted.
 pub fn refuse_another_version(manifest: &Manifest, checker_dirs: &[&Path]) -> Result<(), String> {
     let root = manifest.root().to_path_buf();
     refuse_another_version_built_at(
@@ -184,17 +162,14 @@ pub fn refuse_another_version(manifest: &Manifest, checker_dirs: &[&Path]) -> Re
         &crate::component_dir(),
         crate::CHECKER_VERSION,
         checker_dirs,
-        // No test reaches this line: a closure that answers yes here survives the suite, since a
-        // binary test's sandbox lies outside this checkout and never holds the compiled-in
-        // directory, so the `"self"` arm is not taken there. `git_tracks` is tested on its own.
+        // No test reaches this closure. A sandbox of the tests never contains the directory this
+        // library was compiled from. `git_tracks` has a test of its own.
         &|rel: &Path| git_tracks(&root, rel),
     )
 }
 
-/// Whether the git of the project at `root` tracks `rel`, the question the `"self"` pin asks of
-/// the checker's own `Cargo.toml`. A path git does not list, and a git that fails, both answer
-/// no: an empty listing is an untracked path, and a failure leaves the pin unconfirmed, so the
-/// refusal stands.
+/// Whether the Git of the project at `root` tracks `rel`. A failure of Git gives no, so the refusal
+/// stands.
 fn git_tracks(root: &Path, rel: &Path) -> bool {
     crate::git::git(root)
         .args(["ls-files", "--"])
@@ -203,8 +178,7 @@ fn git_tracks(root: &Path, rel: &Path) -> bool {
         .is_ok_and(|out| !out.is_empty())
 }
 
-/// The same, with the library's directory, its version, and the question "does the project's
-/// git track this path" as parameters, so a test can place them.
+/// The same, with everything a test needs to choose as a parameter.
 fn refuse_another_version_built_at(
     manifest: &Manifest,
     own: &Path,
@@ -215,8 +189,7 @@ fn refuse_another_version_built_at(
     use crate::model::declared::Pin;
     let repair = "set [project] checker-version to the version of the checker the project runs";
     let Some(pin) = manifest.pin() else {
-        // `Manifest::parse` sets no pin only where it records the key's complaint, and nothing
-        // removes a complaint.
+        // `Manifest::parse` leaves the pin out only when it records a complaint about it.
         let complaint = manifest
             .pin_complaint()
             .expect("a manifest with no pin holds the complaint about its key");
@@ -235,20 +208,16 @@ fn refuse_another_version_built_at(
             manifest.command(),
         )),
         Pin::Fixture if is_a_library_fixture(root, own, checker_dirs) => Ok(()),
-        // Two causes, two repairs: a mock project run by a binary that does not link its library,
-        // such as an installed binary run over this repository's mocks, needs the binary built
-        // with that library; a real project, or a mock copied out of its library, needs a version,
-        // per `design@check@checked-sentinel-values`.
+        // Someone reads this in a test project whose library the binary does not link, or in an
+        // ordinary project. Each needs its own repair, per `design@check@checked-sentinel-values`.
         Pin::Fixture => Err(format!(
             "\"fixture\" is only valid for a mock project inside a library this binary links\n       \
              in a mock project of a library: run a binary built with that library; in any other \
              project, {repair}"
         )),
         Pin::OwnBuild if is_its_own_build(root, own, tracked) => Ok(()),
-        // The tree the checker is built from reaches this arm when the binary was built
-        // elsewhere, such as an installed one, which `refuse_a_foreign_build` does not refuse
-        // since a registry's directory is no trailing run of the tree, or when git does not track
-        // the crate's `Cargo.toml` yet. Any other project needs a version.
+        // The checker's own repository gets here with a binary from elsewhere, such as an installed
+        // one, or while Git does not track the `Cargo.toml` yet. Any other project needs a version.
         Pin::OwnBuild => Err(format!(
             "\"self\" is only valid where the checker is built from this tree\n       in the \
              tree the checker is built from: track the `check` crate's Cargo.toml, and run the \
@@ -257,18 +226,15 @@ fn refuse_another_version_built_at(
     }
 }
 
-/// A path as the filesystem resolves it, or as written where it cannot, as `foreign_copy` in
-/// `build_origin` reads it.
+/// The path with its links resolved, or as written if that fails.
 fn canonical(path: &Path) -> PathBuf {
     path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
 }
 
-/// Whether the project lies strictly inside `check`'s directory or one of `checker_dirs`: a mock
-/// project of a library the running binary links.
+/// Whether the project is a test project inside a library that the binary links.
 ///
-/// Strictly: a library's own directory is no mock of it. Where an extension's crate is the
-/// project's root, the binary names the root among its directories, and an equal path would let
-/// the project's real manifest say `"fixture"`.
+/// A library's own directory does not count. An extension's crate can be the root of a real
+/// project, which could otherwise write `"fixture"` and skip the comparison.
 fn is_a_library_fixture(root: &Path, own: &Path, checker_dirs: &[&Path]) -> bool {
     let root = canonical(root);
     std::iter::once(own)
@@ -277,12 +243,10 @@ fn is_a_library_fixture(root: &Path, own: &Path, checker_dirs: &[&Path]) -> bool
         .any(|dir| root != dir && root.starts_with(&dir))
 }
 
-/// Whether `check`'s directory lies inside, or is, the project, and the project's git tracks its
-/// `Cargo.toml`: a tree the checker is built from.
+/// Whether the checker is built from this project.
 ///
-/// The tracking is what tells a checkout of the checker from a tree that a registry sits in, such
-/// as a project whose `CARGO_HOME` is one of its own directories, where a registry build's
-/// directory also lies inside the root.
+/// Ask Git too. A project can keep Cargo's downloads in one of its own directories, and a checker
+/// compiled there also lies inside the project.
 fn is_its_own_build(root: &Path, own: &Path, tracked: &dyn Fn(&Path) -> bool) -> bool {
     let (root, own) = (canonical(root), canonical(own));
     match own.strip_prefix(&root) {
@@ -291,19 +255,13 @@ fn is_its_own_build(root: &Path, own: &Path, tracked: &dyn Fn(&Path) -> bool) ->
     }
 }
 
-/// Every observation the walk and the scanner produced, one per line.
-///
-/// This is what the model was compared against the implementation it replaces with, and it is
-/// the way to see what a check is actually being handed. Filtering it on a rule number is also
-/// how a citation is located inside the file the rule index names, because markers and rule
-/// tokens are separate kinds here and a text grep tells them apart from neither each other nor
-/// from a rule number that is data.
+/// Show what the model read, with one observation on each line. This helps when a check seems not
+/// to see something.
 ///
 /// # Errors
 ///
-/// Returns `cannot read the project`, with the cause, when the model cannot be built: the root
-/// does not resolve, or git cannot list the tree. A file the walk cannot read is no error: the
-/// model keeps it, empty, with the reason.
+/// Returns the reason when the project's root or Git's listing cannot be read. A file that cannot
+/// be read is no error, since the model keeps it with the reason.
 pub fn model(
     manifest: &Manifest,
     checker: &[&Path],
@@ -319,34 +277,27 @@ pub fn model(
     })
 }
 
-/// The repair of an extension that cannot prepare over a tree: its reason is its own, and names
-/// what it needs.
+/// The extension's reason names what it needs.
 const EXTENSION_REPAIR: &str = "repair what the extension's reason names, and run again";
 
-/// The error of a command that refuses to write the generated files: the reason, and the repair
-/// under it, indented under the `error: ` its caller prints.
+/// The error of a command that refuses to write. The second line is indented to stand under the
+/// `error: ` that the caller prints.
 fn refused_text(refused: &Refused) -> String {
     format!("{}\n       {}", refused.why, refused.repair)
 }
 
-/// Every check, over the working tree: `check`'s, then each extension's.
-///
-/// An extension prepares its tree here rather than inside a check: preparing may read the
-/// archive or reach the network, and a check may do neither.
 fn check_working(
     manifest: &Manifest,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<Judgement, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    // What a check may not fetch for itself is fetched here, once.
     let gathered = Gathered::over(manifest, &model)?;
     let report = full_check(manifest, &model, &gathered, extensions)?;
     Ok(judgement(report, &model, None, working_tree(manifest)))
 }
 
-/// Every phase over one model of the working tree, each extension's checks included: the report of
-/// the phase that stopped the run, or of the last phase.
+/// Every phase over one model of the working tree, with the checks of the extensions.
 fn full_check(
     manifest: &Manifest,
     model: &crate::Model,
@@ -358,8 +309,8 @@ fn full_check(
         return Ok(Report::stopped(stop, model));
     }
 
-    // The foundation has passed, so what each extension reads is needed now and by nothing
-    // before: a run that stopped earlier resolved and fetched nothing.
+    // Prepare only now. It can be slow or need the network, and a run that stopped needs none of
+    // it.
     let mut prepared: Vec<(&'static [&'static str], Box<dyn Prepared>)> = Vec::new();
     for extension in extensions.iter_mut() {
         let p = extension
@@ -382,7 +333,6 @@ fn full_check(
     Ok(crate::check::run_with(model, manifest, &inputs, &with))
 }
 
-/// A run's report, with the untracked files of its findings, which the walk's model knows.
 pub(super) fn judgement(
     report: Report,
     model: &crate::Model,
@@ -398,7 +348,6 @@ pub(super) fn judgement(
     }
 }
 
-/// The render context of a run over the working tree.
 fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
     crate::model::RenderContext {
         command: manifest.command().to_string(),
@@ -406,24 +355,12 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
     }
 }
 
-/// Apply the safe fixes `design@check@fix-scope` admits, then run the full check: `check --fix`, per
-/// `design@check@check-fix-flag`, `design@check@safe-fix-definition` and
-/// `design@check@fixes-after-a-full-check`.
+/// `check --fix`: check, write the repairs that the findings carry, then check again and report
+/// that.
 ///
-/// Only writes of generated files matching the exact computed bytes are safe.
-///
-/// **No check writes; the fixes are those the findings of one full check carry, and `apply`
-/// writes them.** The order: a manifest that holds refused declarations writes nothing, and the
-/// check reports them; the full check, whose stop at phases 1 to 3 is reported and writes nothing;
-/// the refusal of a generated file that cannot be written, of a partial commit's mismatch, where
-/// the index differs from HEAD and the staged tree needs other generated files than the working
-/// tree, and of a destination that cannot be written safely; `apply`, which refuses the whole set
-/// before its first write; then the full check again, whose report and exit code are the run's.
-///
-/// Each file written is in the outcome, in order, which the renderer lists before the
-/// report, so a session sees what to commit. A refusal before the first write exits 2.
-/// A write that fails after another exits 1, as `generate` does. Output errors have
-/// separate semantics. See `design@check@fix-exit-code-after-a-write`.
+/// Everything that can refuse comes before the first write, per
+/// `design@check@fixes-after-a-full-check`. Keep a new refusal above `apply`. Which repairs are
+/// admitted is in `design@check@fix-scope`.
 fn fix_then_check(
     manifest: &Manifest,
     checker: &[&Path],
@@ -442,7 +379,7 @@ fn fix_then_check(
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let gathered = Gathered::over(manifest, &model)?;
     let report = full_check(manifest, &model, &gathered, extensions)?;
-    // A run that stopped at phases 1 to 3 writes nothing: no writer reads an incomplete model.
+    // Write nothing over an incomplete model. The report says what stopped the run.
     if report.phase != crate::model::foundation::Phase::Content {
         return Ok(CheckOutcome::judged(judgement(
             report,
@@ -463,23 +400,18 @@ fn fix_then_check(
         Ok(generated) => generated,
         Err(e) => return refused(refused_text(&e)),
     };
-    // **A partial commit's mismatch is refused before anything is written**, per
-    // `design@check@fix-refusal-mixed-state`: where the index differs from HEAD, the files written
-    // from the working tree would, staged with a partial commit, make a commit whose tree fails.
-    // Where no staged tree is there to commit, an unmerged index, a staged tree holding no
-    // manifest or one stopped in phases 1 to 3, nothing is compared; any other failure to compute
-    // the staged side refuses, since a comparison skipped in silence is the hazard it guards
-    // against.
+    // Staged with a partial commit, files written from the working tree would make a commit that
+    // fails its own check. Refuse that, and refuse too when the staged side cannot be computed, per
+    // `design@check@fix-refusal-mixed-state`.
     let staged_differs = match crate::git::index_differs_from_head(manifest.root()) {
         Ok(differs) => differs,
         Err(e) => return refused(e.to_string()),
     };
-    // Only a file `--fix` would write can carry the working tree's bytes into a partial commit:
-    // one already current on disk is the user's, written by `generate` or by hand, and refusing over
-    // it would refuse a run that writes nothing, which `generate` cannot clear. So where `--fix`
-    // writes no generated file, the staged side is not computed either: a staged tree whose
-    // generated files cannot be computed, such as one whose changelog the working tree has
-    // already repaired, refuses nothing this run would do.
+    // Compare only the files this run would write. A file that is already current was written by
+    // somebody else. Refusing over it would leave the user stuck, since `generate`, one of the two
+    // repairs offered, would find nothing to do. If this run would write no generated file, do not
+    // compute the staged side at all. It can fail, as over a staged changelog whose repair is not
+    // staged yet, and that must not refuse a run that would do no harm.
     let listed = apply::Listed::new(manifest, &gathered.inputs(), &generated);
     let written_here: Vec<&Path> = fixes
         .iter()
@@ -520,7 +452,6 @@ fn fix_then_check(
     if let Err((what, repair)) = check_destinations(manifest, &generated) {
         return refused(format!("{what}\n       {repair}"));
     }
-    // With nothing to write, the full check above is the run's: a second would judge the same tree.
     if fixes.is_empty() {
         return Ok(CheckOutcome::judged(judgement(
             report,
@@ -545,8 +476,8 @@ fn fix_then_check(
             end: CheckEnd::Refused(e),
         });
     }
-    // The final check can still fail to run: a file it reads, or an extension's preparation. With
-    // files already written, that is no could-not-run, which here promises an untouched tree.
+    // This check can fail to run too. Files have been written by now, so do not return an `Err`,
+    // which promises that nothing changed.
     let end = match check_working(manifest, checker, extensions) {
         Ok(judgement) => CheckEnd::Judged(Box::new(judgement)),
         Err(e) => CheckEnd::NotJudged(e),
@@ -557,8 +488,7 @@ fn fix_then_check(
     })
 }
 
-/// The generated files `generate` would write for the working tree, or `None` where its model stops
-/// before the last phase or a file cannot be generated, where `generate` would refuse.
+/// The generated files that the working tree needs, or `None` if they cannot be computed.
 pub(super) fn working_generated(
     manifest: &Manifest,
     checker: &[&Path],
@@ -583,8 +513,8 @@ fn index_working(
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<IndexOutcome, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    // The gate first: a file an extension reads that is not there is phase 2's finding, named
-    // by path, and reading it before the gate would turn that into an error naming nothing.
+    // Do this before the extensions generate anything. A file that one of them needs and that is
+    // missing is then reported by its path, and not as an error of the extension.
     let gathered = complete_working_tree(manifest, &model)?;
     let generated = history::generated_list(
         manifest,
@@ -597,7 +527,8 @@ fn index_working(
     check_destinations(manifest, &generated)
         .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
 
-    // **It writes only where the bytes differ**, per `design@check@index-takes-no-dry-run`.
+    // Compare exact bytes here. The checks ignore line endings, but a command asked to write must
+    // not, per `design@check@generated-text-compared-without-line-endings`.
     let mut fixes: Vec<crate::model::Fix> = generated
         .iter()
         .filter(|(rel, text)| {
@@ -624,10 +555,8 @@ fn index_working(
         &listed,
         apply::Destination::WorkingTree,
     )?;
-    // Once anything has been written the run is no longer a could-not-run, and here 2 promises a
-    // caller that the tree is as they left it. The checks above catch the reachable causes; a
-    // permission or device failure after them is what the failure is for. The files are listed in
-    // the order of the generated list, up to the one whose write failed.
+    // Return what was written even after a failure. An `Err` would tell the caller that the tree is
+    // untouched. The files are listed up to the one that could not be written.
     let mut outcome = IndexOutcome {
         files: Vec::new(),
         out_of_date: Vec::new(),
@@ -651,12 +580,10 @@ fn index_working(
     Ok(outcome)
 }
 
-/// The paths whose generated texts differ between two lists, by more than their line endings, one
-/// held by one list alone included, sorted and each named once.
+/// The paths whose texts differ between two lists, and those that only one of them holds.
 ///
-/// A text an extension builds from a document's own lines holds CRLF in a working tree that
-/// `core.autocrlf` converted and LF in a snapshot, and the two are one text, as
-/// [`crate::currency::current`] judges it.
+/// Line endings do not count. A text built from a document's own lines has CRLF in a working tree
+/// that Git converted, and LF in the index.
 fn differing_paths(working: &[(PathBuf, String)], staged: &[(PathBuf, String)]) -> Vec<PathBuf> {
     let working: std::collections::BTreeMap<_, _> = working.iter().cloned().collect();
     let staged: std::collections::BTreeMap<_, _> = staged.iter().cloned().collect();
@@ -672,16 +599,11 @@ fn differing_paths(working: &[(PathBuf, String)], staged: &[(PathBuf, String)]) 
         .collect()
 }
 
-/// Refuse every destination that cannot be written safely, before any is written.
+/// Refuse every destination that cannot be written, before any is written.
 ///
-/// The error is the statement, naming the path, and the repair. It says nothing of what was
-/// written. The caller tracks any earlier writes.
-///
-/// Every destination is checked before any is written, so a run that wrote one index cannot then
-/// fail on the next and exit 2 having changed the tree, per `design@cli@exit-code-ladder`.
-///
-/// An extension can name a file in a missing directory. The generator
-/// creates the handbook's directories, but an extension must arrange its own.
+/// The error is the statement and the repair. The caller adds whether anything was written. A
+/// missing directory of the handbook is created later. An extension's or the changelog's is more
+/// likely a misspelling, per `design@check@index-takes-no-dry-run`.
 fn check_destinations(
     manifest: &Manifest,
     generated: &[(PathBuf, String)],
@@ -705,11 +627,8 @@ fn check_destinations(
                  assembled` for the assembled changelog",
             ));
         }
-        // `fs::write` follows a symlink and writes through it, so a generated path that is one
-        // would replace whatever sits at the far end — which is the one way this command could
-        // destroy something it did not generate, and what `design@check@index-takes-no-dry-run`
-        // needs to be false for its claim to hold. The sibling tool refuses one for the same
-        // reason, in `target_is_mutable`.
+        // Writing would follow the link and change a file that nobody generates. `apply` refuses
+        // links too, also in the directories above, but names no repair.
         if std::fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink()) {
             return Err((
                 format!(
@@ -723,9 +642,10 @@ fn check_destinations(
     refuse_ignored(manifest, generated)
 }
 
-/// The check reads the files Git lists. It would call an ignored page missing
-/// and send the reader to `generate`, which would find it current on disk.
-/// Ignoring all of `.claude/` is common enough to meet this.
+/// Refuse a page of the handbook that Git ignores. The check reads what Git lists. It would call
+/// the page missing and send the reader to `generate`, which would find it on disk and up to date.
+/// Projects that ignore all of `.claude/` meet this. Files of extensions and the changelog are not
+/// asked about.
 pub(in crate::commands) fn refuse_ignored(
     manifest: &Manifest,
     generated: &[(PathBuf, String)],
@@ -751,10 +671,8 @@ pub(in crate::commands) fn refuse_ignored(
     }
 }
 
-/// The files of `findings` that git does not track, the manifest left out, for a [`Judgement`].
-///
-/// The manifest is left out: it is read because it is the manifest, not because the walk lists
-/// it, so neither moving it out nor ignoring it is a way out, and the note would say both.
+/// The files with findings that Git does not track. The manifest is left out, since the note
+/// advises to move or ignore such a file.
 fn untracked_files(
     findings: &[crate::Finding],
     untracked: &std::collections::HashSet<PathBuf>,
@@ -773,9 +691,8 @@ mod tests {
     use super::{is_a_library_fixture, is_its_own_build, refuse_another_version_built_at};
     use crate::links::{link_dir, link_file};
 
-    /// The claim: a path one list holds and the other does not differs, as two lists' different
-    /// texts for one path do, two texts that differ by their line endings alone do not, and each path
-    /// is named once, sorted. Mutation checked: the arm of two texts made `working != staged`; caught.
+    /// A partial commit is refused over these paths. A file that only one tree generates has to
+    /// count, and a difference in line endings must not.
     #[test]
     fn a_generated_path_in_one_list_alone_differs() {
         let file = |rel: &str, text: &str| (PathBuf::from(rel), text.to_string());
@@ -823,10 +740,8 @@ mod tests {
         }
     }
 
-    /// The claim: `git_tracks` answers yes for a path the project's git lists, and no for a file
-    /// on disk it does not list, as a registry's copy of the checker inside a project is.
-    /// Mutation checked: `.is_ok_and(|out| !out.is_empty())` made `.is_ok()` answers yes for the
-    /// untracked file.
+    /// A project can hold a registry's copy of the checker that Git does not track. Being on disk
+    /// is not enough.
     #[test]
     fn git_tracks_answers_by_the_listing_and_not_by_the_disk() {
         let scratch = Scratch::new("tracks");
@@ -856,7 +771,7 @@ mod tests {
         Manifest::parse(root, &text).expect("a declaration")
     }
 
-    /// A `tracked` answer that holds for every path, and one that holds for none.
+    /// Two answers for whether Git tracks a path.
     fn always(_: &Path) -> bool {
         true
     }
@@ -864,11 +779,9 @@ mod tests {
         false
     }
 
-    /// The claim: `"fixture"` holds where the project lies strictly inside `check`'s directory or
-    /// a checker directory, and `"self"` where `check`'s directory lies inside, or is, the project
-    /// and the project tracks its `Cargo.toml`; a library directory outside the project, standing
-    /// for the registry, confirms neither, nor does a registry inside the project that git does
-    /// not track.
+    /// An ordinary project must not get past the version comparison by writing one of the two
+    /// words. The registry here stands for a published checker, outside the project or untracked
+    /// inside it.
     #[test]
     fn the_sentinels_hold_by_where_the_library_and_the_project_lie() {
         let scratch = Scratch::new("predicates");
@@ -920,13 +833,8 @@ mod tests {
         );
     }
 
-    /// The claim: a project, `check`'s directory and a checker directory reached through a
-    /// symlink are each read where the symlink resolves, so a mock reached through a link into
-    /// `check`'s directory is a fixture, a mock under a library reached through a link is one, and
-    /// a tree or `check`'s directory reached through a link is still its own build. Mutations
-    /// checked: in `is_a_library_fixture`, `.map(canonical)` made `.map(Path::to_path_buf)`; and in
-    /// `is_its_own_build`, `canonical(own)` made `own.to_path_buf()`, and `canonical(root)` made
-    /// `root.to_path_buf()`; each caught.
+    /// The same directory can be reached through a link. The words must hold there as well,
+    /// whichever of the three paths is the link.
     #[test]
     fn the_sentinels_read_paths_as_they_resolve() {
         let scratch = Scratch::new("symlink");
@@ -951,12 +859,8 @@ mod tests {
         assert!(is_its_own_build(&tree_link, &own, &always));
     }
 
-    /// The claim: a pin equal to the binary's version passes; a version older or newer than the
-    /// binary's refuses, naming which side is older and the repair that moves toward the pin, with,
-    /// for a pin newer than the binary, the repair of a pin no release carries; `"self"` outside
-    /// its own build names tracking the crate's Cargo.toml;
-    /// `"fixture"` and `"self"` pass where their predicate holds and refuse elsewhere; and a key
-    /// absent or in none of the three forms refuses with its complaint's own text.
+    /// Each refusal has to give the repair for its own case. A pin newer than the binary may name a
+    /// version that was never released, so that text says what to do then.
     #[test]
     fn the_refusal_follows_the_mapping_table() {
         let scratch = Scratch::new("refusal");
@@ -990,12 +894,8 @@ mod tests {
             newer.contains("move the pin") && newer.contains("from 0.1.9 to 0.2.0"),
             "{newer}"
         );
-        // Claim 6 of slice 4: the refusal names the project's declared command, followed by
-        // `changelog` and the old pin as `--from`, in the order pin, fetch, command, with no case
-        // for a project with no Rust. Mutations checked, each caught: `let command =
-        // manifest.command();` made `let command = "klarch";`; the fetch, `run `cargo fetch`, `,
-        // removed from the text; the maintenance crate's versions removed from it; and the reading
-        // of what the command prints removed from it.
+        // The repair has an order. The new version has to be pinned and fetched before the command
+        // can print its migration notes, and the user has to read them.
         let declared = Manifest::parse(
             &tree,
             "[project]\nhandbook = 'v1'\nchecker-version = \"0.1.9\"\nname = \"p\"\ncomponents = []\n\
@@ -1059,7 +959,6 @@ mod tests {
             "a mock is no own build"
         );
 
-        // A key in none of the three forms, or none at all, refuses with its complaint's text.
         let bad = "[project]\nhandbook = 'v1'\nchecker-version = \"latest\"\nname = \"p\"\ncomponents = []\n\n\
                    [walk]\nskip-dirs = []\nskip-files = []\n";
         let malformed = Manifest::parse(&tree, bad).expect("a declaration");
@@ -1084,10 +983,8 @@ mod tests {
         .starts_with("[project] checker-version is absent"));
     }
 
-    /// The claim: a generated destination whose directory the tree lacks names creating it or
-    /// moving the file, and one that is a symlink names removing the symlink; each repair is the
-    /// one of its arm. Mutations checked: the symlink's repair cut to "run again: the run writes a
-    /// regular file in its place", and the directory's arm given the symlink's repair, each fail.
+    /// The two refusals need different repairs. For a link the user has to remove it first, since
+    /// running again changes nothing.
     #[test]
     fn a_refused_destination_names_the_repair_of_its_cause() {
         let scratch = Scratch::new("destinations");
@@ -1122,10 +1019,8 @@ mod tests {
         );
     }
 
-    /// The claim: a binary whose own version is not three integers still refuses another pin,
-    /// with the neutral wording, and names running the pinned version as the repair, never a move
-    /// of the pin to a version the manifest refuses. Mutation checked: the move named for every
-    /// side but "older than" again.
+    /// A development build such as `0.3.0-dev` cannot be ordered against a pin. Do not advise to
+    /// pin it, since the manifest refuses such a version.
     #[test]
     fn a_binary_version_that_is_not_three_integers_refuses_with_the_neutral_wording() {
         let scratch = Scratch::new("neutral");

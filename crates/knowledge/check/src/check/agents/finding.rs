@@ -1,32 +1,31 @@
-//! The findings of the family `agents`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of the family `agents` and their texts, per
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.
+//! The variants can change in any release. Outside this project, read a finding through the methods
+//! of [`Finding`](crate::Finding).
 
 use crate::model::declared::LOCAL_AGENT_DOCUMENT;
 use crate::model::RenderContext;
 
-/// A finding of the family `agents`, one variant per kind.
+/// A finding of the family `agents`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum AgentsFinding {
     /// The project has not adopted the handbook.
     NoHandbook,
-    /// Private files must be kept out of the documentation tree.
+    /// The tree holds a file that belongs to one machine, or part of the worktree pool.
     PrivatePath,
-    /// Private paths need selective ignore rules.
+    /// The ignore rules miss a private path, or hide the handbook with it.
     PrivateRules,
-    /// A judged commit holds the machine-local instruction file.
+    /// A commit holds the instruction file of one machine.
     LocalFileCommitted,
-    /// The `.gitignore` files do not cover the machine-local instruction file.
+    /// The `.gitignore` files do not cover the instruction file of one machine.
     LocalFileNotIgnored,
-    /// The project lacks the effective anchored worktree rule.
+    /// The project's `.gitignore` lacks an effective rule for the worktree pool.
     WorktreesNotIgnored,
 }
 
 impl AgentsFinding {
-    /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints
-    /// them.
+    /// What is wrong and what to do about it, for a run over the tree that `context` describes.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
             AgentsFinding::NoHandbook => (

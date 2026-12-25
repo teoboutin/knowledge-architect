@@ -1,20 +1,10 @@
-//! Whether the running binary was built from the tree it checks.
+//! Whether the running binary was built from another checkout of the tree it judges. Commands whose
+//! result depends on the build refuse then, per `design@check@a-foreign-build-is-refused`.
 //!
-//! A command that judges a tree or writes into it uses what the binary contains, and one built from
-//! another checkout is refused there, per `design@check@a-foreign-build-is-refused`. Two checkouts that share one target
-//! directory can lead to one, unless every build is tied to its checkout: the last build writes the
-//! one binary both run, and cargo does not rebuild it for the other checkout, whose own package is
-//! still fresh. That checkout then runs
-//! another checkout's code, and its tool fixtures, exempted under the other checkout's paths, are
-//! read as citations.
-//!
-//! What can be known at run time is where each library the binary links was compiled, and
-//! under which package name. A tree that holds the same package at the same place relative to
-//! itself, but not at the compiled directory, is a checkout of the same tool: the binary was
-//! built from a different one, and the run is refused.
-//!
-//! A tree that holds no copy of a library is left alone, which covers a mock project under the
-//! tool's own directory and a project that consumes the library as a published crate.
+//! All we know at run time is where each linked library was compiled and what its package is
+//! called. If the tree holds a package of that name at the same relative place, in another
+//! directory, the binary comes from another checkout. A tree without such a copy passes, such as a
+//! project that uses our published crates.
 
 use std::path::{Component, Path, PathBuf};
 
@@ -27,20 +17,15 @@ pub struct Library {
     pub package: &'static str,
 }
 
-/// The first library the tree holds a second copy of, with the copy's directory.
+/// The first library of which the tree holds a second copy, with the directory of that copy.
 ///
-/// Every trailing run of the compiled directory's components, one component long or more, is tried
-/// under the root, and a directory there whose `Cargo.toml` declares the same package name, and
-/// which is not the compiled directory itself, is the copy. A trailing run is where a checkout
-/// of the same repository holds the crate, wherever that checkout sits, a worktree nested in
-/// the tree included; trying each one needs no knowledge of where the repository's root was.
-/// Both sides are canonicalised before they are compared, so a tree reached through a symlink
-/// is not its own copy.
+/// We cannot tell where the root of the compiled repository was. So we try every trailing part of
+/// the compiled path under `root`, from the last component alone to the whole path. This also finds
+/// the copy when the binary was built in a worktree inside the tree. Paths are canonicalised first.
+/// Otherwise a tree reached through a symlink would count as its own copy.
 ///
-/// Three limits follow from reading only names and places. A checkout that moved the crate to
-/// another relative path is not seen. A tree holding an unrelated crate of the same name at the
-/// same relative path is taken for a copy. A copy at the tree's root is not tried, as the comment
-/// below says.
+/// A crate that moved within the repository, or that is the repository's root, is not found. An
+/// unrelated package with the same name at the same place counts as a copy.
 pub(crate) fn foreign_copy(root: &Path, libraries: &[Library]) -> Option<(Library, PathBuf)> {
     let canonical = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     let root = canonical(root);
@@ -53,8 +38,8 @@ pub(crate) fn foreign_copy(root: &Path, libraries: &[Library]) -> Option<(Librar
                 _ => None,
             })
             .collect();
-        // Not the empty run: it would make the root's own `Cargo.toml` a candidate, and refuse
-        // every project whose root package shares a name with a linked crate.
+        // Leave out the empty part. The root's own `Cargo.toml` would become a candidate, and every
+        // project whose root package shares a name with a linked crate would be refused.
         for start in (0..parts.len()).rev() {
             let candidate: PathBuf = parts[start..]
                 .iter()
@@ -71,16 +56,13 @@ pub(crate) fn foreign_copy(root: &Path, libraries: &[Library]) -> Option<(Librar
 
 /// Refuse to run when the tree holds another copy of a library the binary links.
 ///
-/// `packages` is what the refusal tells the user to clean: the binary's own package and every
-/// library's, so that the next run rebuilds all of them from this checkout. The refusal also
-/// names the prevention: a build tied to its checkout.
+/// List in `packages` the binary's own package and every linked library's. The message tells the
+/// user to clean these, and one left out would not be rebuilt from this checkout.
 ///
 /// # Errors
 ///
-/// Returns the refusal's message when the tree under `root` holds, at a trailing run of a
-/// library's compiled directory, another directory whose `Cargo.toml` declares the same package
-/// name: the first such library, in the order of `libraries`, is the one named. A tree that holds
-/// no such copy returns `Ok`.
+/// Returns the message for the user when the tree under `root` holds such a copy. It names the
+/// first library of `libraries` that has one.
 pub fn refuse_a_foreign_build(
     root: &Path,
     libraries: &[Library],
@@ -89,7 +71,7 @@ pub fn refuse_a_foreign_build(
     let Some((library, copy)) = foreign_copy(root, libraries) else {
         return Ok(());
     };
-    // The profile this binary was built in, since `cargo clean -p` clears one profile only.
+    // `cargo clean -p` clears a single profile, so name the one this binary was built in.
     let profile = if cfg!(debug_assertions) {
         ""
     } else {
@@ -109,8 +91,8 @@ pub fn refuse_a_foreign_build(
     ))
 }
 
-/// Whether a `Cargo.toml` declares this package name. A manifest that cannot be read, or that
-/// `cargo-reader` refuses, declares none.
+/// Whether a `Cargo.toml` declares this package name. One that cannot be read or parsed declares
+/// none.
 fn declares(manifest: &Path, package: &str) -> bool {
     let Ok(text) = std::fs::read_to_string(manifest) else {
         return false;
@@ -124,7 +106,6 @@ mod tests {
     use super::*;
     use crate::links::link_dir;
 
-    /// A fresh directory under the system's temporary directory, removed when dropped.
     struct Scratch(tempfile::TempDir);
 
     impl Scratch {
@@ -174,20 +155,19 @@ mod tests {
     fn a_library_inside_the_tree_a_tree_inside_it_and_an_unrelated_tree_are_left_alone() {
         let scratch = Scratch::new("left-alone");
         let built = scratch.crate_at("one/tools/tool/lib", "a-tool");
-        // The ordinary case: the tree holds the compiled directory.
         assert_eq!(
             foreign_copy(&scratch.path("one"), &[library(built.clone())]),
             None
         );
-        // A mock project under the tool's own directory holds no copy.
+        // A test project under the tool's own directory holds no copy.
         let mock = scratch.path("one/tools/tool/lib/tests/projects/mock");
         std::fs::create_dir_all(&mock).expect("a mock");
         assert_eq!(foreign_copy(&mock, &[library(built.clone())]), None);
-        // A project consuming the library from elsewhere holds no copy either.
+        // Neither does a project that uses the library from elsewhere.
         let other = scratch.path("elsewhere");
         std::fs::create_dir_all(&other).expect("a project");
         assert_eq!(foreign_copy(&other, &[library(built.clone())]), None);
-        // A crate at the same place under another package name is someone else's.
+        // Another package at the same place is someone else's.
         scratch.crate_at("three/tools/tool/lib", "another-tool");
         assert_eq!(
             foreign_copy(&scratch.path("three"), &[library(built)]),
@@ -198,8 +178,6 @@ mod tests {
     #[test]
     fn a_checkout_nested_in_the_tree_a_deep_crate_and_a_crate_at_the_root_are_found() {
         let scratch = Scratch::new("nested");
-        // A worktree nested in the tree: its compiled directory sits under the root, and the
-        // root holds the crate at the same trailing run.
         let tree = scratch.path("tree");
         let nested = scratch.crate_at("tree/.worktrees/inner/tools/tool/lib", "a-tool");
         let copy = scratch.crate_at("tree/tools/tool/lib", "a-tool");
@@ -208,12 +186,10 @@ mod tests {
             found.map(|(_, dir)| dir.canonicalize().expect("the copy")),
             Some(copy.canonicalize().expect("the copy"))
         );
-        // Five components deep.
         let deep = scratch.crate_at("one/a/b/c/d/lib", "a-tool");
         scratch.crate_at("two/a/b/c/d/lib", "a-tool");
         assert!(foreign_copy(&scratch.path("two"), &[library(deep)]).is_some());
-        // A project whose root package shares the name is not taken for a copy: the empty
-        // trailing run is not tried.
+        // A project whose root package happens to have the same name must not be refused.
         let elsewhere = scratch.crate_at("built/a-tool", "a-tool");
         scratch.crate_at("unrelated", "a-tool");
         assert_eq!(
@@ -222,10 +198,8 @@ mod tests {
         );
     }
 
-    /// The claim: the trailing run as long as the compiled directory's whole path is tried too, so
-    /// a tree holding the crate at that whole path under its root holds a copy. Mutation checked:
-    /// in `foreign_copy`, `for start in (0..parts.len()).rev()` made
-    /// `for start in (1..parts.len()).rev()`, which finds no copy; caught.
+    /// The longest part to try is the whole compiled path, so the search must not stop one
+    /// component short.
     #[test]
     fn a_copy_at_the_compiled_directory_s_whole_path_under_the_root_is_found() {
         let scratch = Scratch::new("whole-path");
@@ -244,16 +218,13 @@ mod tests {
         );
     }
 
-    /// The claim: a candidate whose `Cargo.toml` cannot be read, is no TOML, or names no package,
-    /// with a `[package]` and no `name` or with no `[package]`, is no copy, whatever else it holds,
-    /// so a read that fails is never taken for a match. Mutations checked in `declares`, each
-    /// caught: `.is_ok_and(|read|` made `.map_or(true, |read|`, and `read.package.is_some_and(`
-    /// made `read.package.is_none_or(`.
+    /// A manifest that we fail to read must not count as a match, or an unrelated project would be
+    /// refused.
     #[test]
     fn a_candidate_whose_manifest_cannot_be_read_or_names_no_package_is_no_copy() {
         let scratch = Scratch::new("unreadable");
         let built = scratch.crate_at("one/tools/tool/lib", "a-tool");
-        // A directory where the manifest would be: the read fails.
+        // A directory in the manifest's place makes the read fail.
         std::fs::create_dir_all(scratch.path("dir/tools/tool/lib/Cargo.toml"))
             .expect("a directory");
         for (tree, text) in [
@@ -274,12 +245,8 @@ mod tests {
         }
     }
 
-    /// The claim: a candidate is a copy when its manifest declares the package name exactly, and
-    /// whatever Cargo accepts beside it, such as a `version` table whose `workspace` is `true` with
-    /// another key; a name the package's name only begins is someone else's. Mutations checked,
-    /// each caught: in `field` of `path@cargo-reader@src/manifest.rs`, the arm for a table whose
-    /// `workspace` is `true` given the guard `if inline.len() == 1`; in `declares`,
-    /// `p.name == package` made `p.name.starts_with(package)`.
+    /// Cargo accepts a `version` table with `workspace = true` and another key. If our reader
+    /// refused it, the copy would go unnoticed. The longer name guards against comparing by prefix.
     #[test]
     fn a_candidate_is_a_copy_when_its_manifest_declares_the_exact_name() {
         let scratch = Scratch::new("exact-name");
@@ -308,7 +275,7 @@ mod tests {
 
     #[test]
     fn a_crate_compiled_through_a_symlink_is_not_a_copy_of_itself() {
-        // `cargo build --manifest-path` through a symlinked path compiles that path in.
+        // Cargo compiles in the path as given to `--manifest-path`, symlinks included.
         let scratch = Scratch::new("compiled-symlink");
         scratch.crate_at("one/tools/tool/lib", "a-tool");
         let link = scratch.path("link");
@@ -324,8 +291,7 @@ mod tests {
         let link = scratch.path("link");
         link_dir(scratch.path("one"), &link);
         assert_eq!(foreign_copy(&link, &[library(built)]), None);
-        // A symlink inside the tree that resolves to the compiled directory is the same
-        // directory, not a copy.
+        // Inside the tree, a symlink to the compiled directory is no copy either.
         let real = scratch.crate_at("tree/real/tool/lib", "a-tool");
         link_dir(scratch.path("tree/real/tool"), scratch.path("tree/tool"));
         assert_eq!(foreign_copy(&scratch.path("tree"), &[library(real)]), None);

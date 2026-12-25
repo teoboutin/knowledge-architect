@@ -1,11 +1,8 @@
-//! What each of the checker's commands returns: what it found, what it wrote and what it refused,
-//! as values, which [`super::render`] prints once and turns into the run's exit code.
+//! What each command found, wrote and refused, as values that [`super::render`] prints.
 //!
-//! A command that returns one of these has printed nothing, so a test or a frontend that is no
-//! command line reads what the run did from the value, per
-//! `design@knowledge-architect@a-typed-command-returns-its-outcome`. An `Err` of a command stays a could-not-run
-//! with nothing done, which the binary prints before it exits 2; a failure after the command has
-//! done something is part of its outcome, since what was done is part of what it reports.
+//! Nothing has been printed when a command returns one of these. An `Err` means that nothing was
+//! done. A failure after a write is part of the outcome, beside what was written. See
+//! `design@knowledge-architect@a-typed-command-returns-its-outcome`.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -15,34 +12,33 @@ use crate::commands::history::finding::Unloadable;
 use crate::model::RenderContext;
 use crate::Finding;
 
-/// One run's judgement of a tree: the report, and what printing it needs beside it.
+/// The judgement of one tree, with what is needed to print it.
 #[derive(Debug)]
 pub struct Judgement {
     /// The phase, the findings, the counts and the checks of the run.
     pub report: Report,
-    /// The files of the report's findings that git does not track, the manifest left out: the
-    /// walk reads such a file like a committed one, so a note names them.
+    /// The files with findings that Git does not track. The walk reads them like any other, so a
+    /// note names them. The manifest is never here.
     pub untracked: BTreeSet<PathBuf>,
-    /// The tree judged, where it is not the working tree, as the `tree:` line names it.
+    /// What the `tree:` line says. `None` for the working tree.
     pub tree: Option<&'static str>,
-    /// What the findings' texts are rendered against: the project's declared command and the
-    /// tree judged.
+    /// What the texts of the findings depend on: the project's command and the kind of tree judged.
     pub context: RenderContext,
 }
 
 impl Judgement {
-    /// Whether the run found anything, as its exit code says.
+    /// Whether the run found anything.
     pub fn failed(&self) -> bool {
         self.report.failed()
     }
 }
 
-/// A file `check --fix` wrote, in the order it did.
+/// A file that a command changed in the working tree or the index.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FixedFile {
-    /// An obsolete handbook file removed from the selected tree.
+    /// A page that belongs to no handbook any more, removed.
     Retired(PathBuf),
-    /// A generated file, written with what the tree needs.
+    /// A generated file, written.
     Regenerated(PathBuf),
 }
 
@@ -51,25 +47,23 @@ pub enum FixedFile {
 pub enum CheckEnd {
     /// The run judged a tree, which may have stopped at phases 1 to 3.
     Judged(Box<Judgement>),
-    /// `--fix` refused before it reached the final check: the message names the cause and its
-    /// repair.
+    /// `--fix` stopped before the final check. It refused, or a write failed, and
+    /// [`CheckOutcome::fixed`] holds what was already done. The message names the cause.
     Refused(String),
-    /// `--fix` wrote what it fixed, and the final check could not run.
+    /// `--fix` wrote files, and the final check could not run.
     NotJudged(String),
 }
 
-/// What `check` did, in all three of its modes: the files `--fix` wrote, in order, and how the run
-/// ended.
+/// What `check` did, in any of its modes.
 #[derive(Debug)]
 pub struct CheckOutcome {
-    /// Each file `--fix` wrote; empty under the other modes.
+    /// What `--fix` changed, in order. Empty in the other modes.
     pub fixed: Vec<FixedFile>,
     /// The judgement, or why there is none.
     pub end: CheckEnd,
 }
 
 impl CheckOutcome {
-    /// The outcome of a run that wrote nothing and judged a tree.
     pub(crate) fn judged(judgement: Judgement) -> Self {
         CheckOutcome {
             fixed: Vec::new(),
@@ -89,43 +83,42 @@ impl CheckOutcome {
 /// How one commit of a `commits` range was judged.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CommitVerdict {
-    /// Nothing of the run's findings belongs to it: its tree, its message and its citations
-    /// all passed.
+    /// The run found nothing in its tree, its message or its citations.
     Passed,
-    /// At least one finding of the run belongs to it, for each of its causes, in the order the
-    /// commit was judged: its tree, then its message, then its citations.
+    /// The run found something, for each of these causes: those of its tree first, then its
+    /// message, then its citations.
     Failed {
-        /// Every cause, at least one.
+        /// At least one.
         causes: Vec<CommitCause>,
     },
 }
 
-/// Why a commit of a `commits` range failed: one source of findings it carries.
+/// One reason why a commit of a `commits` range failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CommitCause {
-    /// Its tree does not load under the tip checker, so nothing else of it was judged.
+    /// Its tree does not load under the running checker, so nothing else was judged.
     DoesNotLoad(Unloadable),
-    /// Its tree stopped before the last phase with this many findings, so its message was
-    /// judged against nothing.
+    /// Its tree stopped before the last phase. Its message was not judged, except that
+    /// [`CommitCause::CitesShas`] can still be reported beside this.
     Stopped {
-        /// The phase that found something.
+        /// The phase that stopped it.
         phase: Phase,
         /// How many findings that phase made.
         findings: usize,
     },
-    /// Its tree reached the last phase and carries this many findings.
+    /// Its tree reached the last phase and has findings.
     TreeFails {
         /// How many.
         findings: usize,
     },
-    /// git refused to say whether the paths its message names are ignored.
+    /// Git refused to say whether the paths that its message names are ignored.
     IgnoreRefused,
-    /// Its message carries this many findings.
+    /// Its message has findings.
     MessageFindings {
         /// How many.
         findings: usize,
     },
-    /// Its message or its tree cites a commit of the branch by SHA this many times.
+    /// Its message or its tree cites commits of the branch by SHA.
     CitesShas {
         /// How many citations.
         citations: usize,
@@ -133,7 +126,6 @@ pub enum CommitCause {
 }
 
 impl CommitVerdict {
-    /// Passed when nothing failed, and failed with every cause otherwise.
     pub(crate) fn of(causes: Vec<CommitCause>) -> Self {
         if causes.is_empty() {
             CommitVerdict::Passed
@@ -146,60 +138,56 @@ impl CommitVerdict {
 /// What `commits` judged over a range.
 #[derive(Debug)]
 pub struct CommitsOutcome {
-    /// The range as the caller named it.
+    /// The range as the caller named it, or `HEAD alone`.
     pub range: String,
-    /// Each commit of the range, oldest first, by its abbreviated name, with its verdict. Empty
-    /// where no commit is in the range.
+    /// Each commit by its short name, oldest first. Empty if the range is.
     pub commits: Vec<(String, CommitVerdict)>,
-    /// Each generated file more than one commit fails on, with the number of those commits.
+    /// Each generated file on which more than one commit fails, with the number of commits.
     pub shared_generated: Vec<(PathBuf, usize)>,
-    /// Every finding of every commit, by family, in the order a run calls them, each extension's
-    /// in registration order; inside a family, a finding with no source first, then by commit,
-    /// oldest first, and inside one commit its message's before its files', files by path, then
-    /// by line, per `design@check@findings-ordered-where-collected`.
+    /// Every finding, grouped by family across the commits and then in the order of the commits,
+    /// per `design@check@findings-ordered-where-collected`.
     pub findings: Vec<Finding>,
-    /// What the findings' texts are rendered against: the project's declared command and one
-    /// commit's tree.
+    /// What the texts of the findings depend on: the project's command and the kind of tree judged.
     pub context: RenderContext,
 }
 
 impl CommitsOutcome {
-    /// Whether any commit failed, as the exit code says.
+    /// Whether any commit failed.
     pub fn failed(&self) -> bool {
         !self.findings.is_empty()
     }
 }
 
-/// What `index` did with one generated file.
+/// What `generate` did with one generated file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IndexState {
-    /// Removed from the selected tree.
+    /// Removed, since it belongs to no handbook page any more.
     Retired,
-    /// The file already held what the tree needs, and was not written.
+    /// Left alone, since it was up to date.
     Current,
-    /// The file was written into the working tree.
+    /// Written into the working tree.
     Rewritten,
-    /// The file was written into git's index.
+    /// Written into Git's index.
     Staged,
 }
 
-/// What `index` did, in either mode.
+/// What `generate` did, in either mode.
 #[derive(Debug)]
 pub struct IndexOutcome {
-    /// Each generated file, in the order the run reached it, with what it did.
+    /// Each file that the run reached, with what it did. The list is incomplete if a write failed.
     pub files: Vec<(PathBuf, IndexState)>,
-    /// Under `--staged`, each working copy of a generated file out of date for the working tree,
-    /// which the run does not write.
+    /// With `--staged`, the working copies that are out of date for the working tree. The run
+    /// leaves them as they are.
     pub out_of_date: Vec<PathBuf>,
-    /// The project's declared command, which the note on an out-of-date copy names.
+    /// The project's command, for the note about those copies.
     pub command: String,
-    /// A write that failed after the run had started writing: the message, naming the path and
-    /// git's or the system's reason.
+    /// Why the writing stopped, with the path or Git's reason. This can be the first write. Ask
+    /// [`IndexOutcome::wrote`] whether anything was changed.
     pub failure: Option<String>,
 }
 
 impl IndexOutcome {
-    /// Whether the run wrote any file.
+    /// Whether the run changed any file.
     pub fn wrote(&self) -> bool {
         self.files
             .iter()
@@ -207,34 +195,34 @@ impl IndexOutcome {
     }
 }
 
-/// What `model` dumped.
+/// What the `model` command shows.
 #[derive(Debug)]
 pub struct ModelDump {
-    /// The canonical dump, one observation per line.
+    /// The observations, one on each line.
     pub dump: String,
     /// The number of documents the walk read.
     pub documents: usize,
 }
 
 impl ModelDump {
-    /// The number of observations, one per line of the dump.
+    /// The number of observations.
     pub fn observations(&self) -> usize {
         self.dump.lines().count()
     }
 }
 
-/// Any of the checker's outcomes, which [`super::render`] prints.
+/// What any of the commands did, for [`super::render`].
 #[derive(Debug)]
 pub enum Outcome {
     /// What `check` did.
     Check(CheckOutcome),
     /// What `commits` judged.
     Commits(CommitsOutcome),
-    /// What `index` did.
+    /// What `generate` did.
     Index(IndexOutcome),
-    /// What `model` dumped.
+    /// What `model` shows.
     Model(ModelDump),
-    /// Preview or result of retiring generated register listings.
+    /// What became of the old listings of registers.
     Registers(super::RegisterMigration),
 }
 

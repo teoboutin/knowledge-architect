@@ -1,8 +1,8 @@
-//! The findings of the family `commits`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! What `commits` reports by itself, and why a tree read from Git could not be loaded. See
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.
+//! These types are internal. A consumer reads a finding through the methods of
+//! [`Finding`](crate::Finding), and an extension builds only `Custom`.
 
 use std::path::PathBuf;
 
@@ -11,31 +11,30 @@ use crate::model::{escaped, slashed, CommitId, Judged, RenderContext, MANIFEST_N
 /// A finding of the family `commits`, one variant per kind.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum CommitsFinding {
-    /// The commit's tree does not load under the tip checker.
+    /// The commit's tree does not load under the running checker.
     TreeDoesNotLoad {
-        /// Why, which chooses the repair.
+        /// Why. The repair depends on it.
         cause: Unloadable,
     },
-    /// git refused to say whether the paths the commit's message names are ignored.
+    /// Git refused to say whether the paths that the commit's message names are ignored.
     IgnoreRefused {
-        /// git's reason.
+        /// Git's reason.
         reason: String,
     },
-    /// A word of the commit's message, or of a document of its tree, cites a commit of the branch,
-    /// `merge-base(<base>, HEAD)..HEAD`, by its SHA.
+    /// A word of the commit's message, or of a document of its tree, cites a commit of the branch
+    /// by its SHA.
     BranchShaCited {
         /// The word as written.
         word: String,
-        /// The commit of the branch it is a prefix of.
+        /// The commit of the branch that the word begins.
         commit: CommitId,
-        /// The base of the branch, as `--base` or `[project] base` names it.
+        /// The base of the branch, from `--base` or `[project] base`.
         base: String,
     },
 }
 
 impl CommitsFinding {
-    /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints
-    /// them.
+    /// The statement and the repair, worded for the tree that `context` names.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
             CommitsFinding::TreeDoesNotLoad { cause } => (
@@ -58,8 +57,8 @@ impl CommitsFinding {
                      rebase merge gives that commit a new SHA, and the citation then names nothing",
                     commit.short()
                 ),
-                // A stale remote-tracking base counts commits already merged as the branch's,
-                // so the repair names that cause, per `design@check@branch-shas-are-refused`.
+                // With a base that is out of date, merged commits still count as the branch's. So
+                // the repair mentions fetching, per `design@check@branch-shas-are-refused`.
                 format!(
                     "name that commit by its subject; where it is already on the branch {base} \
                      names, {base} is stale: fetch it and run again; where the word cites a commit \
@@ -71,55 +70,52 @@ impl CommitsFinding {
     }
 }
 
-/// Why a snapshot, a commit's tree or the one git's index would commit, could not be assembled at
-/// all; its statement and its repair are [`Unloadable::why`] and [`Unloadable::repair`].
+/// Why a tree read from Git, a commit's or the one the index would commit, could not be loaded at
+/// all.
 ///
-/// Distinct from a tree that assembled and failed its checks: the first is reported as
-/// `its tree does not load`, which is what a commit whose manifest the tip checker refuses
-/// produces, and the second names its finding count. **The repair is chosen by the cause**, since
-/// the causes need different ones, per `design@check@finding-names-the-repair`: a manifest the index
-/// lacks is staged, one a commit lacks is a history edit, and a git read that fails is repaired as
-/// git's reason says.
+/// A tree that loads and then fails its checks is something else, and has findings of its own. Use
+/// a variant for each cause that needs a different repair, per
+/// `design@check@finding-names-the-repair`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Unloadable {
-    /// A read of git failed: what was read, and git's reason.
+    /// Git failed to read something.
     Git {
         /// What was read.
         read: GitRead,
-        /// git's reason.
+        /// Git's reason.
         reason: String,
     },
-    /// The index holds unmerged paths, each as git listed it.
+    /// The index holds unmerged paths.
     Unmerged {
         /// The paths.
         paths: Vec<PathBuf>,
     },
-    /// The snapshot holds the manifest as a link, which is read as no document: the file is there
-    /// on disk, so staging it is no repair.
+    /// The tree holds the manifest as a link. This is no [`Unloadable::ManifestAbsent`], since the
+    /// reader sees the file on disk, and staging it would not help.
     ManifestLinked {
         /// The kind of link.
         link: Link,
     },
-    /// The snapshot holds no entry at the manifest's path, or only an intent-to-add one.
+    /// The tree holds no manifest, or the index only announces one with `git add -N`.
     ManifestAbsent,
-    /// The manifest is there and the tip checker refuses it.
+    /// The running checker refuses the manifest.
     ManifestRefused {
         /// The parser's reason.
         reason: String,
     },
-    /// git refused the ignore batch of the snapshot's documents.
+    /// Git refused to say which paths named in the documents are ignored.
     IgnoreUnasked {
-        /// git's reason.
+        /// Git's reason.
         reason: String,
     },
-    /// An extension cannot prepare over the snapshot.
+    /// An extension cannot prepare over the tree.
     ExtensionUnprepared {
         /// The extension's reason.
         reason: String,
     },
 }
 
-/// What a read of git that failed was reading, in [`Unloadable::Git`].
+/// What Git failed to read, in [`Unloadable::Git`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum GitRead {
     /// The unmerged paths of the index.
@@ -128,33 +124,31 @@ pub enum GitRead {
     Listing,
     /// The manifest's blob.
     Manifest,
-    /// The blobs the walk reads.
+    /// The contents of the files the walk reads.
     Blobs,
-    /// The blobs of the generated files.
+    /// The contents of the generated files.
     GeneratedFiles,
-    /// Whether the ignore rules cover the machine-local instruction file.
+    /// Whether the ignore rules cover the private instruction file.
     LocalDocumentIgnored,
-    /// Whether the anchored worktree rule is present and effective.
+    /// Whether the ignore rule for worktrees is there and takes effect.
     WorktreesIgnored,
-    /// The files git both tracks and ignores.
+    /// The files Git both tracks and ignores.
     TrackedAndIgnored,
 }
 
-/// The kind of link a snapshot holds the manifest as, in [`Unloadable::ManifestLinked`].
+/// The kind of link, in [`Unloadable::ManifestLinked`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Link {
     /// A symbolic link.
     Symbolic,
-    /// A gitlink, a submodule.
+    /// A gitlink, which is how Git records a submodule.
     Submodule,
 }
 
-/// The repair of a git read that fails: git's reason names what failed, a missing object, a
-/// lock, a corrupt index or a git too old, and nothing in the project is the cause.
+/// A missing object, a lock, a corrupt index or an old Git. Nothing in the project is the cause.
 const GIT_REPAIR: &str = "repair what git's reason names, and run again";
 
 impl Unloadable {
-    /// A read of git that failed, with git's reason.
     pub(super) fn git(read: GitRead, reason: impl std::fmt::Display) -> Self {
         Unloadable::Git {
             read,
@@ -162,7 +156,7 @@ impl Unloadable {
         }
     }
 
-    /// What stands in the way.
+    /// What went wrong, as a clause about the tree.
     pub fn why(&self) -> String {
         match self {
             Unloadable::Git { read, reason } => {
@@ -206,13 +200,12 @@ impl Unloadable {
         }
     }
 
-    /// The repair, for a snapshot of the tree `judged`.
+    /// What to do, for the kind of tree in `judged`.
     ///
-    /// The manifest's of the index is staged, replaced by the file itself, or corrected. A
-    /// commit's is a history edit, per `design@check@every-commit-judged-by-the-tip-checker`,
-    /// unless the range reaches back before the commit that gave the manifest its present form,
-    /// where the range is what is wrong. No working tree is assembled from git objects, so the
-    /// working tree takes the index's repair, which it never prints.
+    /// The index is repaired by staging. A commit needs its history edited, unless the range starts
+    /// before the manifest had its present form, and then the range is wrong. See
+    /// `design@check@every-commit-judged-by-the-tip-checker`. A working tree never fails this way.
+    /// For one, the answer would be that of the index.
     pub fn repair(&self, judged: Judged) -> &'static str {
         let commit = judged == Judged::Commit;
         match self {
@@ -249,20 +242,13 @@ impl Unloadable {
     }
 }
 
-/// The repair of an ignore batch git refuses, for a span of a document or of a message alike.
+/// The repair when Git refuses to say what is ignored, for the paths of a document or of a message.
 ///
-/// git reads each question as a pathspec against the working tree, and refuses the whole batch
-/// over one path that goes through a symbolic link or into a submodule of the working tree, or
-/// that opens with pathspec magic, per
-/// `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`. Two cases need
-/// different repairs. Where no tree the span is judged in holds the path, or the span opens with
-/// magic, the span is wrong in its own tree and is reworded. Where a tree the span is judged in
-/// holds the path, the span is correct: the working tree holds a symbolic link or a submodule in
-/// its place, as a later commit of the branch or an uncommitted change can leave it, and git has
-/// no form that asks a commit's tree. A reword of a correct span would work around the checker's
-/// limit, so it is not named; the refusal still fails the run, per
-/// `design@git@failed-git-is-an-error`, since a span nobody judged does not pass. Any other
-/// refusal is git's own, and its reason names it.
+/// Do not shorten this to advice about rewording. Git answers about the working tree alone. A path
+/// can be right in the judged commit while the working tree holds a link or a submodule in its
+/// place, and then nothing in the text is wrong. See
+/// `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`. The refusal still fails
+/// the run, since nobody judged the path, per `design@git@failed-git-is-an-error`.
 const IGNORE_REPAIR: &str = "where a tree the span is judged in holds the path git's reason \
      names, the span is correct, and git, which answers about the working tree alone, refuses it \
      because the working tree holds a symbolic link or a submodule in its place: run again from a \

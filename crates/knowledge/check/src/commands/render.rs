@@ -1,7 +1,5 @@
-//! The one place the checker's commands print: [`render`] writes an [`Outcome`] to stdout and
-//! stderr, and returns the run's exit code, in the meaning `design@cli@exit-code-ladder` gives each:
-//! 0 for success, 1 for a negative result and 2 for an invocation, input or output failure.
-//! A closed stdout can end the process with exit 2 even after a successful write.
+//! Print the [`Outcome`] of a command of the checker and choose the exit code, per
+//! `design@cli@exit-code-ladder`. The commands themselves print nothing.
 
 use std::io::Write as _;
 use std::path::PathBuf;
@@ -15,7 +13,10 @@ use super::output::{out, outln};
 use crate::check::{Phase, Report};
 use crate::model::slashed;
 
-/// Print `outcome` and return the run's exit code.
+/// Print `outcome` and return the exit code of the run.
+///
+/// If stdout cannot be written, as when nobody reads it any more, this ends the process with code
+/// 2, even after a command that wrote files.
 pub fn render(outcome: &Outcome) -> ExitCode {
     match outcome {
         Outcome::Check(outcome) => check(outcome),
@@ -44,14 +45,13 @@ pub fn render(outcome: &Outcome) -> ExitCode {
     }
 }
 
-/// A message to stderr, under the `error: ` the binary prints before a could-not-run, its error
-/// ignored, per `design@knowledge-architect@output-nobody-reads`.
+/// Print to stderr. If nobody reads it, go on, since the exit code still counts. See
+/// `design@knowledge-architect@output-nobody-reads`.
 fn error(message: &str) {
     let _ = writeln!(std::io::stderr(), "error: {message}");
 }
 
-/// Report a failed operation according to whether it recorded any completed changes.
-/// A separate failure printing the outcome can exit 2 after a write. See
+/// The exit code of a failed command. 1 tells the caller to look at what was already changed. See
 /// `design@check@fix-exit-code-after-a-write`.
 fn failed_after(wrote: bool) -> ExitCode {
     if wrote {
@@ -62,7 +62,6 @@ fn failed_after(wrote: bool) -> ExitCode {
 }
 
 fn check(outcome: &CheckOutcome) -> ExitCode {
-    // Each file written is listed before the report, so a session sees what to commit.
     for fixed in &outcome.fixed {
         match fixed {
             FixedFile::Retired(rel) => outln!("fixed: retired {}", slashed(rel)),
@@ -96,20 +95,16 @@ fn check(outcome: &CheckOutcome) -> ExitCode {
     }
 }
 
-/// The summary first, the findings under it, then the note on untracked files when one is owed,
-/// and the verdict on the last line.
-///
-/// The order is the whole point: a caller reading the tail of the output has to reach the
-/// answer, and when the findings came first every `| tail` and every `| grep` for a count
-/// printed a success-shaped report over a failing run.
+/// Print the summary, the findings and the verdict, in this order. Keep the verdict on the last
+/// line. Callers often read only the end, and a failed run then looked like a success when the
+/// findings came first.
 fn report(judgement: &Judgement) {
     let report = &judgement.report;
     out!("{}", counts(report, judgement.tree));
     if !report.findings.is_empty() {
         outln!();
-        // The findings are printed in the report's order, which the run sets where it collects
-        // each family, per `design@check@findings-ordered-where-collected`: a sort
-        // here would lose `agents` first.
+        // Do not sort here. The run has ordered the findings, per
+        // `design@check@findings-ordered-where-collected`.
         for finding in &report.findings {
             outln!("{}", finding.rendered(&judgement.context));
         }
@@ -120,12 +115,10 @@ fn report(judgement: &Judgement) {
     outln!("{}", verdict(report.findings.len()));
 }
 
-/// The untracked files of a run's findings, named in one note, or `None` where there are none.
+/// A note that names the untracked files among the findings.
 ///
-/// The walk reads an untracked file like a committed one, so a scratch file left in the tree
-/// fails the run with findings that say nothing of where the file came from. The note says it,
-/// and what to do with a file that belongs to the project and with one that does not. It sits
-/// above the verdict, which stays the last line.
+/// A forgotten scratch file fails the run like any other, and its findings do not say where it came
+/// from.
 fn untracked_note(files: &std::collections::BTreeSet<PathBuf>) -> Option<String> {
     if files.is_empty() {
         return None;
@@ -147,11 +140,8 @@ fn untracked_note(files: &std::collections::BTreeSet<PathBuf>) -> Option<String>
     ))
 }
 
-/// The last line, and the only one that states the outcome.
-///
-/// **It is derived from the finding list rather than tracked beside it**, so it cannot
-/// disagree with the exit code: `Report::failed` is the same predicate over the same vector.
-/// A caller scripting against this reads the exit code; a person reads this line.
+/// The last line. Derive it from the findings, as the exit code is, so that the two cannot
+/// disagree.
 pub(crate) fn verdict(findings: usize) -> String {
     match findings {
         0 => "PASSED: no findings".to_string(),
@@ -160,11 +150,10 @@ pub(crate) fn verdict(findings: usize) -> String {
     }
 }
 
-/// The checker's directories as the summary line names them, comma-separated.
 fn sources(dirs: &[PathBuf]) -> String {
     dirs.iter()
         .map(|d| {
-            // One outside the project is named by its absolute path, as the system writes it.
+            // An absolute path is a directory outside the project.
             if d.is_absolute() {
                 d.display().to_string()
             } else {
@@ -175,24 +164,19 @@ fn sources(dirs: &[PathBuf]) -> String {
         .join(", ")
 }
 
-/// What a run looked at, as the block printed above the findings.
+/// The summary above the findings.
 ///
-/// **A check that did not run contributes nothing.** Its counts are not zero, they are
-/// unasked, and a zero would read as "nothing found" for a check that never ran. The
-/// `checked:` line is what makes that legible for a check that carries no count of its own,
-/// such as `generated`: without it, a run of `generated` alone and a run that performed
-/// nothing look the same.
+/// Give no count for a check that did not run, since a zero would read as nothing found. The
+/// `checked:` line shows that a check without a count of its own, such as `generated`, did run. A
+/// count added to `Structure` gets no line here by itself.
 ///
-/// `tree` names the tree walked, where it is not the working tree: plain `check` prints no
-/// `tree:` line, so its output is what it was before `--staged` existed, and a `walk:` count
-/// with no `tree:` line is of the working tree.
+/// `tree` is `None` for the working tree, and then no `tree:` line is printed.
 fn counts(report: &Report, tree: Option<&str>) -> String {
     use std::fmt::Write;
 
     let mut out = String::new();
     if report.phase != Phase::Content {
-        // A stop names itself, and prints what every phase read: the walk. No family count
-        // follows, because no family ran, and a zero would read as nothing found.
+        // The last phase did not run, so there are no counts of its checks.
         let _ = write!(out, "\n{}", report.phase.stop_line(report.findings.len()));
         let _ = write!(out, "\nwalk: {} file(s)", report.structure.walked);
         if let Some(tree) = tree {
@@ -208,8 +192,6 @@ fn counts(report: &Report, tree: Option<&str>) -> String {
         }
         return out;
     }
-    // Every check the last phase performed, by name. The line is what makes a check that
-    // carries no count of its own — `generated` — legible as having run.
     let checked: Vec<&str> = report
         .checks
         .iter()
@@ -217,17 +199,14 @@ fn counts(report: &Report, tree: Option<&str>) -> String {
         .filter(|name| !report.not_run.contains(name))
         .collect();
     let _ = write!(out, "\nchecked: {}", checked.join(", "));
-    // Not a check: every check read this walk. Git supplies it, per
-    // `design@model@git-supplies-the-walk`, so the count is what a reader compares between CI and
-    // a local run, per `design@check@summary-prints-the-walked-file-count`. It prints on a
-    // failing run as readily as a passing one.
+    // A reader compares this count between machines, per
+    // `design@check@summary-prints-the-walked-file-count`.
     let _ = write!(out, "\nwalk: {} file(s)", report.structure.walked);
     if let Some(tree) = tree {
         let _ = write!(out, "\ntree: {tree}");
     }
     if !report.not_run.is_empty() {
-        // Not performed. Without this line the two failures are the same output: a check
-        // that ran and found nothing, and one that could not run at all.
+        // Without this line, a check that could not run looks like one that found nothing.
         let _ = write!(
             out,
             "\nNOT RUN: {} — the input it reads is not there",
@@ -235,8 +214,8 @@ fn counts(report: &Report, tree: Option<&str>) -> String {
         );
     }
 
-    // Not a check: it describes the walk every check read, and a count of zero in a
-    // checkout that holds the tool is the loud failure the decision promises.
+    // If this says 0 files in a project that holds the checker, its test data is being read as
+    // citations, per `design@check@checker-directories-are-compiled-in`.
     if !report.structure.checker_sources.is_empty() {
         let _ = write!(
             out,
@@ -257,8 +236,6 @@ fn counts(report: &Report, tree: Option<&str>) -> String {
         "\nreferences: {} entities defined, {} reference(s), {} link(s)",
         s.entities, s.references, s.links
     );
-    // Each extension's block, after `check`'s lines, per
-    // `design@check@an-extension-plugs-in-through-phased-hooks`.
     for summary in &report.summaries {
         out.push_str(summary);
     }
@@ -324,10 +301,7 @@ fn index(outcome: &IndexOutcome) -> ExitCode {
 }
 
 fn model(outcome: &ModelDump) -> ExitCode {
-    // The count goes to stderr so that redirecting stdout gives a file that is only
-    // observations, while a reader still learns how much was walked. A document with nothing
-    // in it produces no line, so the two numbers together are what say whether the walk agrees
-    // with another implementation of it.
+    // Print the counts to stderr, so that stdout can be saved as a file of observations.
     let _ = writeln!(
         std::io::stderr(),
         "{} documents, {} observations",
@@ -338,8 +312,6 @@ fn model(outcome: &ModelDump) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// One line per commit of the range, with its verdict and every cause of a failure, then one line
-/// per generated file several commits fail on.
 fn commit_lines(outcome: &CommitsOutcome) -> String {
     let mut lines = String::new();
     for (short, verdict) in &outcome.commits {
@@ -351,10 +323,8 @@ fn commit_lines(outcome: &CommitsOutcome) -> String {
             }
         }
     }
-    // **A generated file several commits fail on is one repair**, which a finding per commit does
-    // not show: `index` at the tip rewrites the last commit's file alone. The line names the repair
-    // and no cause, per `design@check@finding-names-the-repair`: a branch that changes the
-    // generator and an early commit that left the file stale need the same one.
+    // Say this once for all commits. The finding of each commit does not show that the file is
+    // wrong in several, and running `generate` at the tip repairs only the last.
     for (path, count) in &outcome.shared_generated {
         lines.push_str(&format!(
             "  {}: {count} commits fail on this generated file; regenerate it at each of them and \
@@ -365,7 +335,6 @@ fn commit_lines(outcome: &CommitsOutcome) -> String {
     lines
 }
 
-/// One cause of a failed commit, as its verdict line names it.
 fn cause(cause: &CommitCause) -> String {
     match cause {
         CommitCause::DoesNotLoad(why) => format!("its tree does not load: {}", why.why()),
@@ -402,11 +371,8 @@ mod tests {
         }
     }
 
-    /// A report whose every number is different from every other.
-    ///
-    /// Distinct values on purpose: with zeros everywhere, two counts printed in the wrong
-    /// order render identically, so a line could read the reverse of what it means and no
-    /// assertion would move.
+    /// A report in which every number differs. With equal numbers, a test could not see two counts
+    /// printed in each other's place.
     fn numbered() -> Report {
         let mut r = report();
         r.structure.components = 188;
@@ -421,9 +387,7 @@ mod tests {
         r
     }
 
-    /// The claim: the checker's directories are named with `/` where they are the project's, and as the
-    /// system writes an absolute path where they are outside it. Mutation checked: the absolute arm's
-    /// `d.display().to_string()` made `String::new()`; caught.
+    /// An absolute path tells a contributor that the binary was built somewhere else.
     #[test]
     fn a_checker_s_directory_outside_the_project_is_named_by_its_absolute_path() {
         let outside = std::env::current_dir().expect("a working directory");
@@ -466,8 +430,7 @@ mod tests {
 
     #[test]
     fn a_check_that_could_not_run_is_named_as_not_run_and_left_out_of_checked() {
-        // The failure this guards is a check gated on an input that is not there: its name in
-        // `checked:` would say it ran.
+        // A name under `checked:` would say that the check ran.
         let mut r = report();
         r.checks.extend(["history", "sources"]);
         r.not_run = vec!["history", "sources"];
@@ -481,14 +444,11 @@ mod tests {
             !checked.contains("sources") && !checked.contains("history"),
             "{checked}"
         );
-        // Nothing is withheld when everything ran.
         assert!(!counts(&report(), None).contains("NOT RUN"));
     }
 
     #[test]
     fn a_full_run_names_every_check_it_performed() {
-        // `generated` reports findings and counts nothing, so the `checked:` line is the
-        // only thing separating "ran and found nothing" from "did not run".
         let mut r = report();
         r.checks.push("an-extension-check");
         let out = counts(&r, None);
@@ -517,8 +477,8 @@ mod tests {
             out.contains("phase 2: 1 finding(s); phases 3 and 4 were not judged"),
             "{out}"
         );
-        // A stop still names the checker's directories, so the exemption's state is visible
-        // in every run, per `design@check@checker-directories-are-compiled-in`.
+        // The line on the checker's source is printed here too, since an exemption that was lost
+        // can be what stopped the run.
         assert!(
             out.contains(
                 "\nchecker source: crates/check, 27 file(s) with string literals read as data"
@@ -532,10 +492,8 @@ mod tests {
         );
     }
 
-    /// The claim: a failed commit's line names every cause in order, joined by `; `, and a
-    /// generated file several commits fail on gets a line of its own, naming the file, the count
-    /// and the repair. Mutations checked: the loop over `shared_generated` made to iterate nothing;
-    /// the causes joined by `, `.
+    /// Someone repairing a branch needs every cause at once, and has to know that one file is wrong
+    /// in several commits.
     #[test]
     fn a_failed_commit_names_its_causes_and_a_shared_generated_file_its_repair() {
         let outcome = CommitsOutcome {
@@ -568,9 +526,7 @@ mod tests {
         );
     }
 
-    /// An interrupted generation reports 1 after a completed write and 2 before any.
-    /// Mutation checked: in `index`,
-    /// `return failed_after(outcome.wrote());` made `return ExitCode::from(2);`.
+    /// A caller may run the command again after a 2 without looking at the tree.
     #[test]
     fn an_index_failing_after_a_write_exits_one_and_before_any_exits_two() {
         let failed = |files: Vec<(std::path::PathBuf, IndexState)>| IndexOutcome {

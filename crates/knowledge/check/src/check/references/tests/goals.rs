@@ -1,9 +1,8 @@
 use super::*;
 
-// --- citations in a goals home, per `design@check@goals-home-cites-only-goals-and-root-homes` ----------
+// Citations in the goals home, per `design@check@goals-home-cites-only-goals-and-root-homes`.
 
-/// The goals and the design head every reference below names, so each resolves, and the
-/// only findings left are the goals-home citation findings under test.
+/// The goals and the subject that the references below name, so that the citations resolve.
 fn defined() -> Vec<(&'static str, String)> {
     vec![
         (
@@ -16,8 +15,8 @@ fn defined() -> Vec<(&'static str, String)> {
     ]
 }
 
-/// The goals-home citation findings over `docs` added to [`defined`], a document given at a
-/// path [`defined`] uses replacing it.
+/// The findings about citations in the goals home, over `docs` and [`defined`]. A document at a
+/// path that `defined` uses replaces it.
 fn goals_home_findings(docs: Vec<(&str, &str)>) -> Vec<String> {
     let mut all: Vec<(&str, String)> = defined()
         .into_iter()
@@ -32,10 +31,7 @@ fn goals_home_findings(docs: Vec<(&str, &str)>) -> Vec<String> {
         .collect()
 }
 
-/// A goal, and a register's home of the root in either spelling, pass in the goals home.
-/// Mutations checked: the goal arm of `admitted_in_goals_home` dropped, `kind == GOAL_REGISTER
-/// ||` removed, which refuses the goal; and the register arm's anchor test dropped,
-/// `anchor == owner.name` replaced by `true`, which the next test catches.
+/// The root's registers may be cited in either spelling, with the root's name or without.
 #[test]
 fn the_goals_home_cites_a_goal_or_a_register_s_home_of_the_root() {
     let found = goals_home_findings(vec![(
@@ -47,10 +43,7 @@ fn the_goals_home_cites_a_goal_or_a_register_s_home_of_the_root() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// A register's home of another Component, and every other kind, is refused in the goals
-/// home. Mutations checked: the kind test of `admitted_in_goals_home` made `true`, caught on
-/// the design and path spans; and `anchor == owner.name` made `true`, caught on the
-/// Component's register.
+/// A register of another component is refused, although one of the root is admitted.
 #[test]
 fn the_goals_home_refuses_another_component_s_register_and_every_other_kind() {
     let found = goals_home_findings(vec![(
@@ -72,9 +65,7 @@ fn the_goals_home_refuses_another_component_s_register_and_every_other_kind() {
     assert_eq!(found.len(), 3, "{found:#?}");
 }
 
-/// The same references outside the goals home raise no such finding. Mutation checked:
-/// `goals_home_owner` answering the owning anchor for every file, its last line replaced by
-/// `Some(owner)`, caught.
+/// A design has to be able to cite the goal it serves.
 #[test]
 fn a_reference_outside_a_goals_home_is_not_judged_by_its_direction() {
     let found = goals_home_findings(vec![(
@@ -85,10 +76,8 @@ fn a_reference_outside_a_goals_home_is_not_judged_by_its_direction() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// C4 of the spec: the finding names the span and the repair, and its repair never says to
-/// write the span without its backticks. Mutation checked: the last clause of
-/// `GOALS_HOME_REPAIR`, "Never keep the span with its backticks removed", cut to "Keep the
-/// span", caught.
+/// Removing the backticks would keep the dependency and hide it from the check, so the repair
+/// forbids it.
 #[test]
 fn the_goals_home_finding_names_the_repair_and_never_the_bare_span() {
     let found = goals_home_findings(vec![(
@@ -109,9 +98,7 @@ fn the_goals_home_finding_names_the_repair_and_never_the_bare_span() {
     );
 }
 
-/// A goals home in the directory shape is judged like a file home, its `README.md` head
-/// included. Mutation checked: the directory arm dropped from `goals_home_owner`,
-/// `rel == home.file || rel.starts_with(&home.dir)` replaced by `rel == home.file`, caught.
+/// The introduction of a split goals home belongs to the goals too, so its README.md is judged.
 #[test]
 fn a_goals_home_in_the_directory_shape_is_judged_with_its_head() {
     let found = goals_home_findings(vec![
@@ -136,10 +123,7 @@ fn a_goals_home_in_the_directory_shape_is_judged_with_its_head() {
     );
 }
 
-/// C7 of the spec: an id lint's finding in a goals home names the citation check's repair,
-/// and never the reference form that check refuses there. Mutation checked: the goals-home
-/// arm of `id_lint`, `if admitted.is_empty() && defined {` replaced by `if false {`, caught,
-/// the bare id then raising no finding at all.
+/// Offering the `design` form for the bare id would lead the author to the next refusal.
 #[test]
 fn an_id_lint_in_a_goals_home_names_the_goals_home_repair() {
     let mut all: Vec<(&str, String)> = defined()
@@ -165,10 +149,7 @@ fn an_id_lint_in_a_goals_home_names_the_goals_home_repair() {
     assert!(!lint[0].contains("write `design@"), "{lint:#?}");
 }
 
-/// C2 of the spec, its harness half: a skill, an agent or a section of the primer cited in a
-/// goals home is refused. Mutation checked: the harness arm of `judge_part` made to skip,
-/// `if let Some(home_owner) = goals_of {` replaced by
-/// `if let Some(home_owner) = goals_of.filter(|_| false) {`, caught.
+/// The harness kinds take a branch of their own in `judge_part`, which has to refuse them as well.
 #[test]
 fn a_goals_home_refuses_a_harness_reference() {
     let found = goals_home_findings(vec![(
@@ -179,10 +160,7 @@ fn a_goals_home_refuses_a_harness_reference() {
     assert!(found[0].contains("`skill@a-skill`"), "{found:#?}");
 }
 
-/// An id two entries define, one a goal the goals home may cite and one an entry it may not,
-/// is offered in the admitted form alone. Mutation checked: `id_lint` offering every form,
-/// `id_finding(rel, line, id, &render_forms(id, admitted), how)` replaced by
-/// `id_finding(rel, line, id, &render_forms(id, defined_pairs(id, tables, rel)), how)`, caught.
+/// Offering both forms would include the one that the goals home refuses.
 #[test]
 fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
     let mut all: Vec<(&str, String)> = defined()
@@ -207,27 +185,16 @@ fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
     assert!(!lint[0].contains("design@a-project@shared-id"), "{lint:#?}");
 }
 
-/// In a goals home, every finding of the reference check that would name a reference form
-/// names the citation check's repair instead: an unanchored path, a
-/// reference written without backticks, an anchor in the kind position, a markdown link from
-/// a file that is no navigation home, a malformed span, and the resolution finding of a refused reference, an undefined entry, an
-/// unknown skill, a heading of a working document cited from outside docs/work/ and a skill that resolves once its line
-/// suffix is dropped; and a `path` reference gets the citation finding alone. That no finding
-/// names a form refused there is a claim that a text holds nothing of a kind, per
-/// `design@check@goals-home-cites-only-goals-and-root-homes`, so each repair is compared
-/// whole, as `design@knowledge-architect@cause-text-by-fragment-unless-absence` says of such a claim. Mutations checked,
-/// each caught: the goals-home arm of each made
-/// false, the unanchored path's `if goals_of.is_some() {`, the unquoted reference's
-/// `let repair = if refused {`, the anchor in
-/// the kind position's `Some(_) => GOALS_HOME_REPAIR.to_string(),` given the old repair, the
-/// non-navigation link's `if in_goals_home {`, the malformed span's
-/// `if goals_of.is_some() && !names_a_goal_form(span, anchors) {`, `names_a_goal_form`
-/// reading the last segment, `rest.split_once('@').is_some_and(|(_, id)| root_register(id))`
-/// replaced by `rest.rsplit('@').next().is_some_and(root_register)`, `reported_in`'s test
-/// `if !in_goals_home || (...)` made `if true`, its `!refused_here &&` dropped, and
-/// the skip of a `path` reference's resolution, `if goals_of.is_some() && (kind.is_path() ||
-/// kind.is_planned()) {`, and the harness arm's `in_home, in_home` given `in_home, false`,
-/// which gives the suffixed skill the repair that drops its suffix.
+/// Elsewhere, most of these lines would get a repair that offers a form refused here. The whole
+/// repair is compared, since an absence cannot be told from a fragment, per
+/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
+///
+/// Three lines expose a particular mistake:
+/// - The `register` citation with four segments ends in `goal`. Judged by its last segment, it
+///   would be taken for one that the goals home admits.
+/// - The `path` citation gets the citation finding alone. Resolving it as well would add a second
+///   finding.
+/// - The skill with a suffix resolves without it, and must not be told to drop it.
 #[test]
 fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
     let found = {
@@ -270,11 +237,8 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
         .iter()
         .filter(|f| f.starts_with("docs/goals.md"))
         .collect();
-    // One finding per line, and two, the citation's and the resolution's, on each of the last
-    // four lines.
+    // One finding for each line, and one more about the target on each of the last four.
     assert_eq!(in_home.len(), 15, "{in_home:#?}");
-    // The unanchored path's finding in a goals home, a form of its own, told by the text its
-    // variant renders from its bricks, the span it names.
     assert!(
         in_home
             .iter()
@@ -295,12 +259,8 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
     }
 }
 
-/// In a goals home, a finding whose repair names no form refused there keeps it: an undefined
-/// goal, a register name the project does not know, and a malformed goal or goals home
-/// reference, each repaired with the form that names no anchor. Mutations checked, each
-/// caught: the first arm of `names_an_admitted_form` answering `false`, which gives the undefined
-/// goal and the unknown register the goals home's repair; and `names_a_goal_form` answering `false`, which
-/// gives it to the two malformed spans.
+/// These four findings already ask for a form that the goals home admits. The general repair would
+/// hide what is wrong with the citation.
 #[test]
 fn a_goals_home_finding_keeps_a_repair_the_citation_check_admits() {
     let mut all: Vec<(&str, String)> = defined()
@@ -337,9 +297,8 @@ fn a_goals_home_finding_keeps_a_repair_the_citation_check_admits() {
     assert!(action("register@a-project@goal").contains("with no anchor"));
 }
 
-/// The claim: in a goals home, a malformed `principle` span, whose own repair is
-/// `principle@<id>`, a form the goals home refuses, gets the goals home's repair. Mutation
-/// checked: in `names_a_goal_form`, `head == GOAL_REGISTER` made `true`, which keeps its own.
+/// The repair for this span would be `principle@<id>`. It names no anchor, like a goal, and the
+/// goals home refuses it all the same.
 #[test]
 fn a_malformed_principle_span_in_a_goals_home_gets_the_goals_home_s_repair() {
     let goals = "# Goals\n\n### The root goal `##root-goal`\n\n\
@@ -354,13 +313,8 @@ fn a_malformed_principle_span_in_a_goals_home_gets_the_goals_home_s_repair() {
     assert!(found[0].ends_with(GOALS_HOME_REPAIR), "{found:#?}");
 }
 
-/// The claim: in a goals home, a suffixed reference the citation check admits keeps the
-/// resolver's repair, as it does anywhere else: where the form without the suffix resolves,
-/// the repair drops the suffix; where that form is an undefined goal or an unknown register,
-/// the repair is that cause's with the suffix's removal added. Mutations checked, each caught: the `Located` arm of
-/// `names_an_admitted_form` dropped, which gives the goal and the register's home the goals
-/// home's repair; and its `Suffixed` arm answering `false`, which gives it to the undefined
-/// goal and the unknown register.
+/// The general repair would hide that only the suffix is wrong, or that the goal or the register
+/// does not exist.
 #[test]
 fn a_suffixed_reference_the_goals_home_admits_is_told_to_drop_its_suffix() {
     let mut all: Vec<(&str, String)> = defined()
@@ -405,10 +359,7 @@ fn a_suffixed_reference_the_goals_home_admits_is_told_to_drop_its_suffix() {
     }
 }
 
-/// The claim: a planned path in a goals home gets the citation finding alone, as a `path`
-/// reference does, and is not resolved, which would add a finding whose repair names a form
-/// the goals home refuses. Mutation checked: in `judge_part`, `|| kind.is_planned()` dropped
-/// from the goals-home skip.
+/// Resolving the path as well would add a repair that names a form refused here.
 #[test]
 fn a_planned_path_in_a_goals_home_gets_the_citation_finding_alone() {
     let mut docs = defined();
@@ -424,8 +375,7 @@ fn a_planned_path_in_a_goals_home_gets_the_citation_finding_alone() {
     );
 }
 
-/// The claim: a goal may not cite an individual assumption, whose identity is the project's
-/// though a design subject declares it.
+/// An assumption belongs to the whole project, as a goal does, and a goal still may not cite it.
 #[test]
 fn the_goals_home_cites_no_assumption() {
     let found = goals_home_findings(vec![

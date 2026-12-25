@@ -1,5 +1,4 @@
-//! The reference cases are too large to review in one read. Keep each family with
-//! its fixtures and share the checks here so every family exercises the same resolver.
+//! The tests of references, with one file for each family of cases. They share the fixtures below.
 
 mod entities;
 mod goals;
@@ -12,7 +11,6 @@ mod registers;
 use super::finding::GOALS_HOME_REPAIR;
 use super::*;
 
-/// A finding of this family at a line of `file`, with no fix, as a run collects it.
 fn found_at(kind: ReferencesFinding, file: &str, line: u32) -> Finding {
     Finding::References(Found {
         kind,
@@ -24,14 +22,9 @@ fn found_at(kind: ReferencesFinding, file: &str, line: u32) -> Finding {
     })
 }
 
-/// The claim: a reference the resolver refuses is the variant carrying its cause, its span and
-/// its document, at its line; it renders the two texts the cause gives at that document, each
-/// in its own place, and in a goals home the cause's statement with the goals home's repair.
-/// Each text is told by a fragment only it holds and by the values it carries, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. That the brick `file`
-/// reaches the cause's texts is the claim of
-/// `a_path_at_a_plan_refused_in_its_readme_names_the_relative_link`. Mutation checked: the
-/// goals home's arm of `Unresolved` given `cause.texts_at(span, Some(file))`.
+/// Each text is recognised by a part that only it contains, per
+/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. The document reaches the
+/// finding as well, because some repairs are legal only there.
 #[test]
 fn a_reported_cause_writes_its_two_texts_in_a_finding() {
     let cause = resolve::Cause::Missing {
@@ -60,14 +53,8 @@ fn a_reported_cause_writes_its_two_texts_in_a_finding() {
     );
 }
 
-/// The claim: in a file `[walk.citation-free]` matches, every finding an observation raises
-/// carries the repair its level gives, as a brick `repairs_at` sets, a link's the level's link
-/// repair and a plain word's with the advice to rename; a reference the level refuses is the
-/// variant of the refusal, unresolved; and a file no glob matches keeps every repair its own.
-/// The texts read the brick in place of the variant's own repair. Mutations checked: in
-/// `repairs_at`, `matches!(what, Observation::PlainWord(_))` made `false`; the arm
-/// `(Level::Entries, Observation::Link(_))` given `CitationFreeRepair::Entries`; and in
-/// `ReferencesFinding::texts`, the brick's text ignored.
+/// A link, a plain word and a refused reference each need a different repair, and the unmatched
+/// file keeps its own.
 #[test]
 fn a_citation_free_level_sets_its_repair_on_each_finding_as_a_brick() {
     let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
@@ -174,10 +161,10 @@ use crate::model::Model;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
-// Every fixture spells its reference inline: the checker reads no string literal of its
-// own source, per `design@check@checker-source-literals-are-data`.
+// Write each reference inline. The checker does not read the strings of its own source, per
+// `design@check@checker-source-literals-are-data`.
 
-/// A historical manifest declaring one component beside the root, against a root nothing reads.
+/// The manifest of a project without a handbook, with one component beside the root.
 fn manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
@@ -185,7 +172,7 @@ fn manifest() -> Manifest {
     Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
-/// The same manifest with two heading registers of its own.
+/// The same, with two registers of its own.
 fn declaring_manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\
              \n\
@@ -201,13 +188,13 @@ fn observed(manifest: &Manifest, docs: &[(&str, &str)]) -> Anchors {
     Anchors::of(manifest, &paths)
 }
 
-/// The findings and counts over documents under [`declaring_manifest`].
+/// Judge documents under [`declaring_manifest`].
 fn checked_declaring(docs: Vec<(&str, &str)>, present: &[String]) -> (Vec<String>, Counts) {
     let anchors = observed(&declaring_manifest(), &docs);
     checked_under(docs, present, &anchors)
 }
 
-/// The findings and counts over documents, against a listing.
+/// Judge documents in a tree that holds `present`.
 fn checked_docs(
     manifest: &Manifest,
     docs: Vec<(&str, &str)>,
@@ -220,7 +207,7 @@ fn checked_docs(
     )
 }
 
-/// The same, over a stated anchor list.
+/// The same, with stated anchors.
 fn checked_under(
     docs: Vec<(&str, &str)>,
     present: &[String],
@@ -229,10 +216,8 @@ fn checked_under(
     checked_ignoring_under(docs, present, &[], anchors)
 }
 
-/// The same, with a stated batch of ignore answers.
-///
-/// A spelling here is what `git::ignore_query` produces and what one `git check-ignore`
-/// batch would have returned; no test spawns git, which is the same reason a check may not.
+/// The same, with the spellings that Git would report as ignored, as `git::ignore_query` writes
+/// them.
 fn checked_ignoring_under(
     docs: Vec<(&str, &str)>,
     present: &[String],
@@ -243,7 +228,7 @@ fn checked_ignoring_under(
     (found.iter().map(|f| f.to_string()).collect(), counts)
 }
 
-/// The findings themselves, and the counts, over documents judged under `free`.
+/// The findings before they are rendered.
 fn found_under(
     docs: Vec<(&str, &str)>,
     present: &[String],
@@ -280,12 +265,12 @@ fn found_under(
     check_under(&model, &inputs, anchors, free)
 }
 
-/// The findings and counts over one document, placed under `notes/`.
+/// Judge one document under `notes/`, where links are not allowed.
 fn checked(manifest: &Manifest, text: &str, present: &[String]) -> (Vec<String>, Counts) {
     checked_in(manifest, "notes/prose.md", text, present)
 }
 
-/// The same, with a stated batch of ignore answers.
+/// The same, with the spellings that Git would report as ignored.
 fn checked_ignoring(
     manifest: &Manifest,
     text: &str,
@@ -300,7 +285,7 @@ fn checked_ignoring(
     )
 }
 
-/// The same, with the document at a chosen path — what the navigation rule reads.
+/// The same, with the document at a chosen path.
 fn checked_in(
     manifest: &Manifest,
     at: &str,
@@ -310,7 +295,7 @@ fn checked_in(
     checked_docs(manifest, vec![(at, text)], present)
 }
 
-/// The mock component's tree: the document, and the directory chain above it.
+/// The component's tree, with the directories above each file.
 fn tree() -> Vec<String> {
     vec![
         "parts/a-part/notes/real/a.md".to_string(),
@@ -326,7 +311,7 @@ fn head() -> &'static str {
     "# Decisions\n\n## The decision `subject:a-decision`\n\n### Why\n\nIt holds.\n"
 }
 
-/// A historical manifest with the root and one Component beside it.
+/// Another manifest without a handbook, with the root and one component.
 fn root_and_part_manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
              components = [\"parts/a-part\"]\n\n\
@@ -334,8 +319,7 @@ fn root_and_part_manifest() -> Manifest {
     Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
-/// The claim: an area is cited by its path in its register, and the words naming it are ordinary
-/// prose elsewhere. A path no area has is one finding.
+/// An area may be named with ordinary words, so its name alone must not count as a pointer.
 #[test]
 fn an_area_name_only_points_when_explicitly_cited() {
     let area = ("docs/design/storage/slow-path.md", head());
@@ -349,9 +333,8 @@ fn an_area_name_only_points_when_explicitly_cited() {
     assert_eq!(found.len(), 1, "{found:?}");
 }
 
-/// The claim: a premise declared with `relies-on` is a citation like any other, so a missing
-/// target is one finding at the declaration, from a design or a grounding subject and from a
-/// principle embedded in one. An existing target is none.
+/// A premise that no longer exists must be reported where the argument relies on it, or nobody
+/// would look at that argument again.
 #[test]
 fn a_reliance_on_a_missing_target_is_reported_at_its_declaration() {
     let design = "# Decisions\n\n## The decision `subject:a-decision`\n\n\

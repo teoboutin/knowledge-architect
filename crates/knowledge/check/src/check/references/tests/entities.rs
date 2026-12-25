@@ -1,11 +1,9 @@
 use super::*;
 
-// --- table kinds -----------------------------------------------------------------
-
 #[test]
 fn a_reference_resolves_against_the_anchor_and_register_it_names() {
-    // Both directions across the boundary, and a definition is owned by where its
-    // document sits rather than by anything the line says.
+    // The file that holds a definition decides who owns it. The two components can therefore use
+    // the same id, and each can cite the other's.
     let (found, counts) = checked_docs(
         &manifest(),
         vec![
@@ -21,14 +19,13 @@ fn a_reference_resolves_against_the_anchor_and_register_it_names() {
         &[],
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
-    // Each area is an entity beside its subject.
+    // The area of each file is an entity beside its subject.
     assert_eq!((counts.entities, counts.references), (4, 2));
 }
 
 #[test]
 fn each_kind_resolves_in_its_own_register_and_not_in_another() {
-    // The same word in the goals and alarms homes, and a reference of each kind. A
-    // design reference to the word is dangling: the register is part of the key.
+    // An id is looked up only in the register that its citation names.
     let (found, _) = checked_declaring(
         vec![
             ("docs/goals.md", "### What it is for `##shared-word`\n"),
@@ -51,8 +48,6 @@ fn each_kind_resolves_in_its_own_register_and_not_in_another() {
 
 #[test]
 fn each_way_a_reference_resolves_to_nothing_is_reported_as_the_repair_it_needs() {
-    // Unknown anchor, undefined id, and the two malformed counts; the anchor-lacks-
-    // register arm is constructed in `entity`, no component lacking one.
     let (found, _) = checked_docs(
         &manifest(),
         vec![
@@ -77,9 +72,6 @@ fn each_way_a_reference_resolves_to_nothing_is_reported_as_the_repair_it_needs()
             "expected {needle:?} at line {line}: {found:#?}"
         );
     };
-    // Each line's finding is told by a fragment of the text its variant renders from its
-    // bricks, with the anchor or the entry it names: that text is internal, and is tested here
-    // as a unit of the renderer.
     at(1, "names `nowhere`, which is no anchor of this project");
     at(
         2,
@@ -87,17 +79,16 @@ fn each_way_a_reference_resolves_to_nothing_is_reported_as_the_repair_it_needs()
     );
     at(3, "is malformed: two segments");
     at(4, "is malformed: four or more segments");
-    // The unknown-anchor repair lists the anchors, which is what makes it a repair.
+    // The repair lists the anchors to choose from.
     assert!(
         found.iter().any(|f| f.contains("a-project, a-part")),
         "{found:#?}"
     );
 }
 
-/// The claim: a working document resolves as `work@<id>` from anywhere, and a heading in it as
-/// `work@<id>@<slug>` from any authored file of a working document, its own nested ones and another
-/// document's alike, whichever of its files holds the heading. An absent document or slug is a
-/// finding that says which of the two is missing.
+/// A plan cites a stage of another one without knowing which file holds it, so a heading has to
+/// resolve from every working document. The finding says whether the document or the heading is
+/// missing.
 #[test]
 fn a_working_document_and_its_headings_resolve_from_every_one() {
     let m = manifest();
@@ -140,8 +131,8 @@ fn a_working_document_and_its_headings_resolve_from_every_one() {
     );
 }
 
-/// The claim: a working document's name in the kind position is no retired form, so an email address or a
-/// git remote stays silent when a document of that name exists.
+/// An email address or a Git remote can start with the name of a working document, and must not
+/// become a finding when somebody creates that document.
 #[test]
 fn a_working_document_s_name_in_the_kind_position_is_silent() {
     let m = manifest();
@@ -157,9 +148,8 @@ fn a_working_document_s_name_in_the_kind_position_is_silent() {
     assert_eq!(counts.references, 0);
 }
 
-/// The claims of the reference arms that reach a working document another way: the generic form
-/// names no copy one holds, so its files are no copy of any component; and a document
-/// whose README the walk does not read defines nothing, so a reference to it dangles.
+/// A working document is no component, so the generic anchor must not find its files. One whose
+/// README.md the walk does not read defines nothing to cite.
 #[test]
 fn a_working_document_reached_through_the_generic_form_or_out_of_the_walk_resolves_nothing() {
     let m = manifest();
@@ -191,10 +181,8 @@ fn a_working_document_reached_through_the_generic_form_or_out_of_the_walk_resolv
     );
 }
 
-/// The claim: a `path` reference at a working document, refused in its own `README.md`, is reported
-/// with the repair as it reads at that file, which names the relative link to the file beside
-/// it, and refused elsewhere with no such clause, since
-/// `design@check@links-are-navigation-rows` admits no link there.
+/// Only the document's own README.md is offered the relative link. Elsewhere the link would be
+/// refused too, per `design@check@links-are-navigation-rows`.
 #[test]
 fn a_path_at_a_working_document_refused_in_its_readme_names_the_relative_link() {
     let m = manifest();
@@ -227,10 +215,9 @@ fn a_path_at_a_working_document_refused_in_its_readme_names_the_relative_link() 
     assert_eq!(found.len(), 2, "{found:#?}");
 }
 
-/// The claim: a heading of a working document resolves from inside docs/work/ and is refused from
-/// outside, where the repair cites the document whole, and the scope is judged before the slug, so
-/// an undefined one cited from outside gets the same repair; and a working document carries no
-/// `path` kind.
+/// From outside docs/work/ the repair is to cite the whole document, even if the heading does not
+/// exist. Correcting the slug first would only lead to the next refusal. A working document takes
+/// no `path` citation either.
 #[test]
 fn a_heading_resolves_from_inside_docs_work_and_is_refused_from_outside() {
     let m = manifest();
@@ -262,18 +249,15 @@ fn a_heading_resolves_from_inside_docs_work_and_is_refused_from_outside() {
     assert!(found
         .iter()
         .any(|f| f.contains("`path@a-plan@x.md`") && f.contains("by its path")));
-    // An undefined slug cited from inside docs/work/ is the ordinary dangling finding, told by
-    // the text its variant renders from its bricks, the document and the slug it names.
+    // Inside docs/work/, a heading that does not exist is an ordinary dangling citation.
     assert!(found
         .iter()
         .any(|f| f.contains("no heading of the working document `a-plan` has the slug `no-such`")));
     assert_eq!(found.len(), 4, "{found:#?}");
 }
 
-/// The claim: a heading's slug written outside its reference form is reported inside its own
-/// document, with its reference, and is silent outside docs/work/, where nothing may cite the
-/// heading, per `design@model@plan-item-scope`. Mutation checked: dropping the resolution test of
-/// `defined_pairs` reports the plain word in notes/prose.md.
+/// Nothing outside docs/work/ may cite the heading, per `design@model@plan-item-scope`. A finding
+/// on the plain word there would suggest a form that is refused.
 #[test]
 fn a_heading_s_slug_written_plain_is_reported_inside_docs_work_alone() {
     let m = manifest();
@@ -295,13 +279,10 @@ fn a_heading_s_slug_written_plain_is_reported_inside_docs_work_alone() {
             && f.contains("names `work@a-plan@step-one`")));
 }
 
-/// The claim: a reference-shaped token outside backticks is reported where its kind and its
-/// segments make a reference, and is silent beside a backticked reference to an issue entry
-/// in its paragraph, per `design@methodology@plain-text-exceptions`; a token of the wrong
-/// arity, one whose id is no id, as an address is not, one whose id has one segment, and a
-/// placeholder are silent.
-/// Mutations checked: ignoring `beside_issue` reports line 3; dropping the id grammar from
-/// `written_reference` reports an address, under a harness kind and under a register kind.
+/// The second paragraph is allowed by `design@methodology@plain-text-exceptions`, since it cites an
+/// issue as well. The tokens in the last paragraph look like citations and are none. They have too
+/// few segments, an id that is none, as in an address or a version, an id of one word, or a
+/// placeholder.
 #[test]
 fn a_reference_written_without_backticks_is_reported_except_beside_an_issue() {
     let m = manifest();
@@ -332,10 +313,8 @@ fn a_reference_written_without_backticks_is_reported_except_beside_an_issue() {
     );
 }
 
-/// The claim: a relative link into a working document's `material/` resolves like any other link, from the
-/// document's README and from a nested file's directory alike, and one to a file the material
-/// does not hold dangles: material leaves the walk and stays in the listing. A link from outside
-/// the document is judged by the same rule, so docs/work/README.md reaches it too.
+/// Material is outside the walk and still in the listing, so a link into it resolves or dangles
+/// like any other. That holds from docs/work/README.md too.
 #[test]
 fn a_link_into_a_working_document_s_material_resolves_or_dangles_as_any_link() {
     let m = manifest();
@@ -384,11 +363,9 @@ fn a_link_into_a_working_document_s_material_resolves_or_dangles_as_any_link() {
     );
 }
 
-/// The claim: a broken citation in a working document's own prose is a finding, where a file of its
-/// `material/` that quotes it is read by no check: the walk leaves out what
-/// `listing::work_material` names, as `Model::build` does, so material never reaches this check
-/// as a document. The walk itself is asserted in `model`; this asserts the rule it applies and
-/// that what reaches the check from the document is judged.
+/// A report kept as material may quote citations that no longer resolve, and the prose of its
+/// document may not. This asserts the rule that leaves material out. That the walk applies it is
+/// tested in `model`.
 #[test]
 fn a_broken_citation_in_a_working_document_s_prose_is_reported_and_its_material_is_not_read() {
     let m = manifest();
@@ -408,7 +385,7 @@ fn a_broken_citation_in_a_working_document_s_prose_is_reported_and_its_material_
     )));
     let anchors = Anchors::of(&m, &tree);
     let present: Vec<String> = tree.iter().map(|p| p.display().to_string()).collect();
-    // The documents a walk gives: every file of the tree but the material.
+    // What the walk would give: every file but the material.
     let docs: Vec<(&str, &str)> = vec![
         ("docs/work/a-plan/README.md", quoted),
         ("docs/work/a-plan/material/survey.md", quoted),
@@ -426,8 +403,7 @@ fn a_broken_citation_in_a_working_document_s_prose_is_reported_and_its_material_
     );
 }
 
-/// The claim: a working document is judged by where it sits, not by whether it exists, so a path
-/// citation of a deleted one, of a file under it or of its material gets the document's form too.
+/// The location decides, so a path to a document that has been deleted still gets the `work` form.
 #[test]
 fn a_deleted_plan_cited_by_its_path_gets_the_kind_form() {
     let m = manifest();
@@ -452,9 +428,8 @@ fn a_deleted_plan_cited_by_its_path_gets_the_kind_form() {
 
 #[test]
 fn a_markdown_link_in_a_rust_doc_comment_is_rustdocs_and_not_a_navigation_row() {
-    // Resolved by rustdoc against the crate namespace; reading it as an index row would
-    // report every intra-doc link. Mutation checked: with the `is_markdown` guard made
-    // always true, the dangling target below is reported.
+    // Rustdoc resolves these against the crate's items. Judged here, every link between items would
+    // be reported.
     let (found, counts) = checked_in(
         &manifest(),
         "src/lib.rs",
@@ -467,8 +442,7 @@ fn a_markdown_link_in_a_rust_doc_comment_is_rustdocs_and_not_a_navigation_row() 
 
 #[test]
 fn a_reserved_anchor_serves_the_path_kind_alone() {
-    // `*` and `elsewhere` are anchors for a path. Under a table kind they name nothing,
-    // and the finding says which anchors do.
+    // With any kind but a path, these two anchors name nothing.
     let (found, _) = checked_docs(
         &manifest(),
         vec![
@@ -491,8 +465,7 @@ fn a_reserved_anchor_serves_the_path_kind_alone() {
 
 #[test]
 fn the_old_forms_are_reported_as_an_anchor_in_kind_position_naming_the_kinds() {
-    // The migration's commonest leftover: `<anchor>@<path>`. Mutation checked: with the
-    // `AnchorInKindPosition` arm pushing nothing, all three are silent.
+    // Paths were once cited without a kind, and a writer may still forget it.
     let (found, _) = checked(
         &manifest(),
         "`a-project@docs/design.md`, `*@docs/design.md` and `elsewhere@foreign/x`\n",
@@ -500,7 +473,6 @@ fn the_old_forms_are_reported_as_an_anchor_in_kind_position_naming_the_kinds() {
     );
     assert_eq!(found.len(), 3, "{found:#?}");
     for f in &found {
-        // The anchor-in-kind-position variant, told by the text it renders from its bricks.
         assert!(
             f.contains("opens with `") && f.contains("`, an anchor, where the kind goes"),
             "{f}"
@@ -514,8 +486,8 @@ fn the_old_forms_are_reported_as_an_anchor_in_kind_position_naming_the_kinds() {
 
 #[test]
 fn a_span_whose_head_is_neither_kind_nor_anchor_is_silent() {
-    // An email, a remote, a typo in the kind: not candidates. The typo is the accepted
-    // gap, guarded by a tripwire.
+    // None of these cites this project. The misspelled kind is a gap we know, see
+    // `issue@model@a-span-whose-head-shortens-a-kind-passes-the-check-silent`.
     let (found, counts) = checked(
         &manifest(),
         "`user@example.test`, `git@host:x/y.git`, `desing@a-project@x`, `@Test`\n",
@@ -523,8 +495,8 @@ fn a_span_whose_head_is_neither_kind_nor_anchor_is_silent() {
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
     assert_eq!(counts.references, 0);
-    // An empty head in front of a path shape is not silent: it had a check before the
-    // grammar and keeps one.
+    // An empty kind before a path is reported, since a writer who forgets the kind leaves the same
+    // text.
     let (found, _) = checked(&manifest(), "the retired escape `@docs/a.md`\n", &[]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
@@ -533,11 +505,8 @@ fn a_span_whose_head_is_neither_kind_nor_anchor_is_silent() {
     );
 }
 
-/// The claim: a backticked `#<id>` or `<word>#<id>` is read by no lint and is no reference,
-/// whatever it names: an entry of this project, under an anchor, a kind, an anchor's former
-/// name or no word, and another tool's notation alike, per
-/// `design@check@hash-slug-span-read-by-no-lint`. Observed failing before the lint was
-/// removed: the four spans naming `a-decision` were each reported as the retired form.
+/// Other tools give a word after a hash sign their own meaning, so none of these is read, even
+/// where it names an entry here. See `design@check@hash-slug-span-read-by-no-lint`.
 #[test]
 fn a_hash_slug_span_is_read_by_no_lint_whatever_it_names() {
     let (found, counts) = checked_docs(
@@ -561,8 +530,8 @@ fn a_hash_slug_span_is_read_by_no_lint_whatever_it_names() {
 
 #[test]
 fn a_fenced_reference_is_live_and_a_placeholder_is_silent() {
-    // One stance for every kind: the sketch names what it names, and the illustration
-    // writes angle brackets.
+    // A citation in a code block still has to resolve. An example puts its placeholders in angle
+    // brackets.
     let text = "```\n`design@a-project@nothing` and `design@<component>@<slug>`\n```\n";
     let (found, counts) = checked(&manifest(), text, &[]);
     assert_eq!(found.len(), 1, "{found:#?}");
@@ -575,9 +544,8 @@ fn a_fenced_reference_is_live_and_a_placeholder_is_silent() {
 
 #[test]
 fn the_definition_findings_belong_to_the_entity_table_and_not_to_this_check() {
-    // Where a definition may sit is the entity table's finding, phase 3, which stops the
-    // run before this check runs. This check still resolves against the table the
-    // same build produced, so the entity count is unaffected by the move.
+    // The entity table reports misplaced and repeated definitions in phase 3, so this check must
+    // not report them again.
     let (found, counts) = checked_docs(
         &manifest(),
         vec![
@@ -598,8 +566,7 @@ fn the_definition_findings_belong_to_the_entity_table_and_not_to_this_check() {
 
 #[test]
 fn the_counts_are_entities_reference_occurrences_and_links() {
-    // Occurrences for references, because every one is judged; distinct entities for
-    // the table, because that is what it holds.
+    // Every occurrence of a reference is judged and counted. An entity is counted once.
     let (found, counts) = checked_docs(
         &manifest(),
         vec![
@@ -623,16 +590,9 @@ fn the_counts_are_entities_reference_occurrences_and_links() {
     );
 }
 
-/// The claim: the plain-word finding's repair for a word meant as an ordinary term asks the
-/// entry to be renamed so that its slug is not an ordinary word, whatever its kind, a design
-/// head included, per `design@check@plain-word-lint`; a goal's renaming is the owner's,
-/// through goal-setting, per `goal@owner-direction-and-authority`. Mutations: the repair text replaced by
-/// the one that asked a design head's slug to state its decision fails the design case, the
-/// first the test reaches; the goal clause's test `forms.iter().any(|f| f.starts_with("goal@"))`
-/// replaced by `false` fails the goal's case, and by `true` the design entry's; and the bare
-/// form given the goal clause, `IdForm::Bare => String::new(),` replaced by
-/// `IdForm::Bare => goal.to_string(),`, fails the bare goal's case, since the clause answers a
-/// plain word alone.
+/// A goal belongs to the owner, so its repair must not invite anybody to rename it without them.
+/// The repairs for other entries must not send anybody to the owner. See
+/// `design@check@plain-word-lint`.
 #[test]
 fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
     let (found, _) = checked_docs(
@@ -670,8 +630,7 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
     assert!(issue.contains(rename), "{issue}");
     assert!(!issue.contains("its decision"), "{issue}");
     assert!(!issue.contains("goal-setting"), "{issue}");
-    // A bare id's repair is its reference form alone: the renaming, and a goal's clause with
-    // it, answer a word meant as an ordinary term, which a span in backticks is not.
+    // A word in backticks is meant as a pointer, so the repair offers its citation and no renaming.
     let bare = found
         .iter()
         .find(|f| f.contains("`a-plain-goal` is written in backticks without its kind"))

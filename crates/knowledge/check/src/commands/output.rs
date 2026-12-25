@@ -1,22 +1,13 @@
-//! The writer of [`super::render`], which prints every outcome of the checker's commands, and of
-//! `init` and `new-component`, whose commands still print as they work. `query`, `transcript`, `worktree-pool` and
-//! `history` each hold a copy of it, per `design@knowledge-architect@output-nobody-reads`.
+//! Write to stdout without a panic when the reader has gone, as with `| head`.
 //!
-//! Every write to stdout goes through `out!` and `outln!`, so a reader that closes the pipe
-//! early ends the run quietly instead of with a panic.
-//!
-//! The runtime's `SIGPIPE` stays ignored,
-//! so a write to a closed pipe returns `ErrorKind::BrokenPipe`, and a message to stderr is written
-//! with `writeln!`, its error ignored. The standard `print!`
-//! macros turn that error into a panic whose message lands on stderr of whoever piped the output
-//! into `head`. A closed stdout means the run could not deliver its output, which is the ladder's
-//! exit 2 per `design@cli@exit-code-ladder`; it is never a verdict, so neither 0 nor 1 may be
-//! reported for it. Nothing is printed to stderr for it either: the reader closed the pipe on
-//! purpose.
+//! Print through `out!` and `outln!`. `println!` would panic there. The run ends with exit code 2
+//! and no message, since nobody received the answer and the code must not claim one.
+//! [`super::render`] prints with these, and so do the commands that set up a project. Several
+//! crates have a copy of this file, listed in `design@knowledge-architect@output-nobody-reads`.
 
 use std::io::{ErrorKind, Write};
 
-/// Writes formatted output to stdout, ending the process with exit 2 on a broken pipe.
+/// Write to stdout. If that fails, end the process with exit code 2.
 pub fn write(args: std::fmt::Arguments<'_>) {
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();

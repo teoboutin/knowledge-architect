@@ -46,10 +46,8 @@ fn harness_checked(
     (found.iter().map(|f| f.to_string()).collect(), counts)
 }
 
-/// The claim: a harness kind's reference resolves to a skill, an agent or a section that
-/// exists, and to nothing with the finding its repair needs: the missing skill named as the
-/// skill, a section only under the skill that defines it. Mutation checked: resolving a
-/// section by its slug across every skill passes a section of one skill cited through another.
+/// A section belongs to one skill. Looked up by its slug alone, `a-part` would pass when cited
+/// through the wrong skill.
 #[test]
 fn a_harness_reference_resolves_to_what_its_owner_defines() {
     let a = "# A\n\n## A part `##a-part`\n";
@@ -69,8 +67,6 @@ fn a_harness_reference_resolves_to_what_its_owner_defines() {
     );
     assert_eq!(counts.references, 8);
     assert_eq!(found.len(), 4, "{found:#?}");
-    // Each finding is told by the text its variant renders from its bricks, the skill or the
-    // primer and the section it names.
     assert!(
         found[0].contains("is referenced and the skill `b-skill` defines no section `a-part`"),
         "{found:#?}"
@@ -89,9 +85,8 @@ fn a_harness_reference_resolves_to_what_its_owner_defines() {
     );
 }
 
-/// The claim: an installed copy defines entities and is walked for no reference, so a
-/// dangling reference in one is reported by nothing. Mutation checked: judging the installed
-/// copies with the walked documents reports the planted reference.
+/// An installed copy is the tool's, so the project could not repair a citation in it. Its headings
+/// can still be cited.
 #[test]
 fn an_installed_copy_is_read_for_definitions_and_not_for_references() {
     let copy = "# R\n\n## The axes `##review-axes`\n\nSee `design@a-project@nothing`.\n";
@@ -105,14 +100,9 @@ fn an_installed_copy_is_read_for_definitions_and_not_for_references() {
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
 }
 
-/// The claim: a backticked span that is exactly an id the table defines is reported with its
-/// reference as the repair, in a fenced block and in a Rust comment too: the name of a skill
-/// or an agent, installed or the project's own, a skill's section slug and a register entry's
-/// slug. A span naming nothing here is silent: a crate's name carrying the installer's prefix,
-/// a removed agent's name. Where a skill and an agent share a name, the finding lists both and
-/// chooses neither. Mutations checked: matching any span with the installer's prefix reports
-/// the crate's name and the removed agent's; keeping the first candidate alone names the skill
-/// for `twin-name-name`.
+/// Only a name that exists here is reported, whatever its prefix. `knowledge-architect-gates` is a
+/// crate, and `knowledge-architect-gone-reviewer` stands for an agent that was removed. Where a
+/// skill and an agent share a name, the finding lists both and chooses neither.
 #[test]
 fn a_bare_name_of_a_skill_or_an_agent_is_reported() {
     let (found, _) = harness_checked(
@@ -168,8 +158,6 @@ fn a_bare_name_of_a_skill_or_an_agent_is_reported() {
     );
 }
 
-/// The claim: a harness reference that resolves to nothing is reported at the line that
-/// writes it. Mutation checked: in `judge_part`, the harness arm's `l.line` made `l.line + 1`.
 #[test]
 fn a_harness_finding_is_at_the_line_of_its_reference() {
     let (found, _) = checked(

@@ -1,20 +1,20 @@
-//! The findings of the family `lists`: one variant per kind, its bricks as fields, and the texts
-//! each renders, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
+//! The findings of the family `lists` and their texts, per
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 //!
-//! Internal, as the text a variant renders is: a consumer reads a finding through
-//! [`Finding`](crate::Finding)'s methods, and an extension builds only its `Custom`.
+//! The variants can change in any release. Outside this project, read a finding through the methods
+//! of [`Finding`](crate::Finding).
 
 use crate::model::table;
 use crate::model::RenderContext;
 
-/// A finding of the family `lists`, one variant per kind.
+/// A finding of the family `lists`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ListsFinding {
-    /// A label of a retired list, or a near spelling of one that introduces a list.
+    /// The label of a retired list, or a similar spelling that introduces a list.
     RetiredLabel {
-        /// The label it reads as.
+        /// The label it stands for.
         label: Label,
-        /// The line, trimmed, as the document writes it.
+        /// The line as written, trimmed.
         text: String,
     },
 }
@@ -22,9 +22,9 @@ pub enum ListsFinding {
 /// The label of a list that earlier formats read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Label {
-    /// `**Constrains:**`, the former scope of a principle or an assumption.
+    /// `**Constrains:**`, once the scope of a principle or an assumption.
     Constrains,
-    /// `**Relies on:**`, the former final list of premises.
+    /// `**Relies on:**`, once the list of premises that ended an entry.
     ReliesOn,
 }
 
@@ -37,7 +37,6 @@ impl Label {
         }
     }
 
-    /// What replaces the list.
     fn repair(self) -> &'static str {
         match self {
             Label::Constrains => {
@@ -55,7 +54,7 @@ impl Label {
 }
 
 impl ListsFinding {
-    /// What is wrong, and what to do about it. No context changes them.
+    /// What is wrong and what to do about it. The context changes nothing here.
     pub fn texts(&self, _: &RenderContext) -> (String, String) {
         let ListsFinding::RetiredLabel { label, text } = self;
         (
@@ -69,8 +68,8 @@ impl ListsFinding {
 mod tests {
     use super::*;
 
-    /// The claim: the statement quotes the line as written, and each label's repair names what
-    /// replaces its own list.
+    /// Each label has its own replacement, and following the other one's would lose what the list
+    /// said.
     #[test]
     fn each_retired_label_names_its_replacement() {
         for (label, replacement) in [

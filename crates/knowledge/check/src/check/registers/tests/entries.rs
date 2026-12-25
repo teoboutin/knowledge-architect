@@ -1,5 +1,4 @@
-//! The tests of a file register's entries: the frontmatter, the title, and the sections and
-//! subsections each entry owes.
+//! Tests of the entries of a file register: metadata, title, introduction and sections.
 
 use super::*;
 
@@ -24,7 +23,7 @@ fn entry_findings(body: &str) -> Vec<(String, RegistersFinding)> {
 /// Where the entry of [`with_entry`] is.
 const AT: &str = "docs/open-issues/an-entry.md";
 
-/// A well-formed issue entry, which every case below breaks in exactly one way.
+/// A well-formed issue, which the cases below break.
 const ENTRY: &str = "---
 kind: defect
 ---
@@ -37,11 +36,8 @@ What it is.
 More of it.
 ";
 
-/// The claim: an issue entry's `## Supplement` is its last section, and a heading of level two or
-/// one after it is a finding naming the first such heading; a level-three heading under it, or a
-/// `## Supplement` alone at the end, is none. Mutations checked with `cargo x mutate`, each caught:
-/// `l.line > at && *level <= 2` made `l.line > at && *level <= 3`, made `l.line > at && *level == 2`
-/// and made `l.line >= at && *level <= 2`, and `register.name == ISSUE_REGISTER` made `!=`.
+/// `show --without-supplement` would cut a section after the supplement with it. A heading of level
+/// one ends the supplement as one of level two does, and one of level three stays inside.
 #[test]
 fn an_issue_s_supplement_is_its_last_section() {
     let last = format!("{ENTRY}\n## Supplement\n\n### Runs\n\nThe runs.\n");
@@ -112,7 +108,6 @@ fn an_entry_owes_its_declared_metadata_with_a_declared_value() {
         register: issue(),
     };
     assert_eq!(other, [at(unknown("theme")), at(undeclared.clone())]);
-    // The texts the two variants render from their bricks, as a unit of the renderer.
     assert_eq!(texts(&undeclared).0, "this issue entry declares no `kind`");
     assert!(
         texts(&unaccepted)
@@ -122,7 +117,6 @@ fn an_entry_owes_its_declared_metadata_with_a_declared_value() {
     );
 }
 
-/// The claim: an entry owes a level-one title.
 #[test]
 fn an_entry_owes_a_level_one_title() {
     let no_title = entry_findings(&ENTRY.replace("# The title", "## The title"));
@@ -153,7 +147,7 @@ fn frontmatter_outside_the_subset_is_reported_and_a_register_declaring_none_refu
             )),
         "{bad:#?}"
     );
-    // A register with no declared metadata refuses a block: the keys would be unchecked.
+    // A register without declared metadata refuses a block, since nothing would check its keys.
     let manifest = declaring_full(
         "",
         "[locations.notes]\npath = \"notes\"\nregisters = [\"reading\"]\n\n\
@@ -222,8 +216,8 @@ fn reading_findings(extra: &str, body: &str) -> Vec<(String, RegistersFinding)> 
     kinds_over(&manifest, &present, model, &[])
 }
 
-/// The one finding of `found`, a block that does not parse in an entry of `register`, with
-/// the bricks `keys_declared` and `built_in`; its statement names the parse's cause.
+/// The one block among `found` that does not parse. It has to be of `register`, carry the two flags
+/// and print the parser's cause.
 fn unparsed_block(
     found: &[(String, RegistersFinding)],
     register: &str,
@@ -252,13 +246,9 @@ fn unparsed_block(
     expected
 }
 
-/// The claims: a block that does not parse, in a register declaring no key, names the
-/// deletion that the finding on a parsed block would name next; an undeclared key names its
-/// rename, its deletion, and its declaration where the register is declared, and no
-/// declaration in a built-in register, whose metadata a declaration cannot change. Mutations:
-/// the first arm's old rule text, and the declaration offered whatever the register, each
-/// fail a case; and `entry`'s `keys_declared: !declared.is_empty(),` given
-/// `keys_declared: declared.is_empty(),`, caught.
+/// A repair has to lead to a state that the next run accepts. Where the register declares no key,
+/// correcting the block would not, since a block that parses is refused as well. For a built-in
+/// register the repair must not offer a declaration, which the manifest would refuse.
 #[test]
 fn a_frontmatter_finding_names_the_repairs_its_register_admits() {
     let found = reading_findings("", "---\nstatus:\n  nested: 1\n---\n# A reading\n");
@@ -306,10 +296,8 @@ fn a_frontmatter_finding_names_the_repairs_its_register_admits() {
     assert!(texts(&kind).1.starts_with("rewrite it as "), "{kind:?}");
 }
 
-/// The claim: a block that does not parse, in a built-in register that declares no key, names
-/// the deletion alone: a built-in register's metadata is compiled in, so no declaration is
-/// offered, and the deletion is what the finding on a parsed block would name next. No built-in
-/// register whose entries this check reads declares no key, so the kind is built directly.
+/// No built-in register whose entries this check reads is without a key, so no document raises this
+/// finding and we build it by hand. Deleting the block is the only repair.
 #[test]
 fn a_frontmatter_that_does_not_parse_in_a_built_in_register_names_its_deletion() {
     let kind = RegistersFinding::FrontmatterUnparsed {
@@ -321,12 +309,12 @@ fn a_frontmatter_that_does_not_parse_in_a_built_in_register_names_its_deletion()
     assert_eq!(texts(&kind).1, "delete the block");
 }
 
-/// The claim: an entry whose block holds a blank line is read as carrying none, and the repair names
-/// the shape that is read.
+/// A blank line makes the block read as absent. The author sees a block, so the repair has to say
+/// which shape is read.
 #[test]
 fn a_misshapen_block_names_the_shape_that_is_read() {
-    // The block's closing `---` then reads as a heading's underline, which phase 2 reports
-    // beside this family's finding.
+    // The closing `---` then reads as the underline of a heading, which phase 2 reports beside this
+    // finding.
     let (present, model) = with_entry(&ENTRY.replace("kind: defect", "\nkind: defect"));
     let found = registers_of(&found_over(&declaring(""), &present, model, &[]));
     let kind = RegistersFinding::NoFrontmatter {

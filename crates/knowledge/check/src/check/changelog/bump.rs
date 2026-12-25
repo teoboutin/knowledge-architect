@@ -1,16 +1,9 @@
-//! The bump check: each released version follows the next lower one by its highest class, as
-//! Cargo's semver reads the three numbers, per `design@check@changelog-bump-check` and
-//! `grounding@check@version-compatibility`.
+//! Whether each released version follows from the changes its changelog entries announce, per
+//! `design@check@changelog-bump-check`.
 //!
-//! **It reads the tree alone**: the versions are those the changelogs hold, and no history is
-//! read. Under the lockstep, where every changelog crate sets `version.workspace = true`, those
-//! whose changelog is missing or kept out included, the versions are those every crate's file
-//! holds together, and a version's class is the highest among its entries over every crate, so a
-//! crate's file may skip a version; otherwise each crate's file is judged alone. A version
-//! `[changelog] unclassed` lists, and the oldest, are not judged, and `Next release` carries no
-//! version. A release follows where its version is one of those its class admits after the next
-//! lower version, `Version::successors`, or a higher patch where that is a patch: a patch released
-//! without an entry has no heading, so the number after it is no mistake.
+//! If every changelog crate inherits the workspace version, their entries are judged together, and
+//! one crate's file may skip a version. Otherwise each file is judged alone. Only changelogs are
+//! read. A version in the packages or the Git history that has no heading stays unseen.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -21,22 +14,23 @@ use crate::model::declared::ChangelogTable;
 use crate::model::Found;
 use crate::Finding;
 
-/// One version over the files judged together: its highest class with the first crate in the
-/// manifest's order whose entries there carry it, the Component's name, or `None` where no entry
-/// carries a class; and where its heading is first met, the first crate in the manifest's order
-/// that holds it.
+/// One version, over the files judged together: its highest class with the Component that carries
+/// it, or `None` if no entry has a class, and the place of its heading. If several crates qualify,
+/// the first in the manifest's order is taken for each.
 struct Released {
     class: Option<(Class, String)>,
     file: PathBuf,
     line: u32,
 }
 
-/// The bump findings over the changelogs read, `crates` being every changelog crate.
+/// `crates` is every changelog crate. `read` leaves out those whose changelog could not be read.
 pub(super) fn check(
     table: &ChangelogTable,
     crates: &[Crate],
     read: &[(&Crate, Changelog)],
 ) -> Vec<Finding> {
+    // Ask every changelog crate, also one whose file is missing. A crate with a version of its own
+    // ends the lockstep even if we cannot read its changelog.
     let lockstep = !crates.is_empty() && crates.iter().all(|c| c.inherits_version);
     let groups: Vec<Vec<&(&Crate, Changelog)>> = if lockstep {
         vec![read.iter().collect()]
@@ -61,8 +55,8 @@ pub(super) fn check(
                     file: crate_.changelog(),
                     line: section.line,
                 });
-                // Strictly higher alone, so the crate named is the first in the manifest's order
-                // whose entries carry the highest class, whatever the crates after it hold.
+                // With `>=`, the finding would name the last crate that carries the class instead
+                // of the first.
                 if let Some(highest) = highest {
                     if released
                         .class
@@ -85,7 +79,8 @@ pub(super) fn check(
             };
             let class = *class;
             let admitted = previous.successors(class);
-            // A release that announces nothing leaves no heading, and is a patch.
+            // A release without an entry has no heading, and we take it for a patch. A higher patch
+            // number is therefore no mistake, as long as this class raises the third number.
             let after_silent_patches = admitted.iter().any(|a| {
                 let series = |v: &Version| (v.major, v.minor);
                 series(a) == series(previous) && series(version) == series(a)
@@ -153,8 +148,6 @@ mod tests {
         Version::parse(text).expect("a version")
     }
 
-    /// The bump finding at `file:line`: `version` after `previous` by `class`, carried, under the
-    /// lockstep, by `carrier`, the class admitting `admitted`.
     fn bump(
         file: &str,
         line: u32,
@@ -181,15 +174,10 @@ mod tests {
         ## 0.2.0\n\n- M, minor: a adds\n\n## 0.1.0\n\n- the first\n";
     const B: &str = "# b\n\n## 0.5.0\n\n- M, patch: b fixes\n\n## 0.3.0\n\n- M, patch: b fixes\n\n## 0.2.1\n\n- M, patch: b fixes\n\n## 0.1.0\n\n- the first\n";
 
-    /// The claim: under the lockstep, the versions of every file together, each judged by
-    /// its highest class over every crate, under 0.x as Cargo reads it; a version that follows by
-    /// less or by more is a finding, one that follows exactly is none, and a crate's file may skip
-    /// a version. Over A and B: 0.2.0 by minor from 0.1.0, 0.2.1 by patch, 0.3.0 by minor; 0.4.1
-    /// by major gives 0.4.0, less; 0.5.0 by patch gives 0.4.2, more. Mutations checked, each
-    /// caught: in `check`,
-    /// `if released.class.as_ref().is_none_or(|(class, _)| highest > *class) {` made `if true {`,
-    /// so the last crate's class wins, which 0.3.0, minor in A and patch in B, shows; and
-    /// `let lockstep = !crates.is_empty() && ...` made `let lockstep = false;`.
+    /// Both files together release 0.1.0, 0.2.0, 0.2.1, 0.3.0, 0.4.1 and 0.5.0. A major change
+    /// after 0.3.0 gives 0.4.0, and a patch after 0.4.1 gives 0.4.2, so the last two are wrong. In
+    /// 0.3.0 the minor entry is in A and the patch in B, which catches a class taken from the last
+    /// crate read.
     #[test]
     fn under_the_lockstep_every_file_is_judged_together() {
         let (a, b) = (crate_("a", true), crate_("b", true));
@@ -217,12 +205,8 @@ mod tests {
         );
     }
 
-    /// The claim: where a crate does not inherit the workspace version, each file is
-    /// judged alone: B alone has 0.2.1 by patch from 0.1.0, which gives 0.1.1, then 0.3.0 by patch
-    /// from 0.2.1, and 0.5.0 by patch from 0.3.0, each finding naming no carrying crate.
-    /// Mutations checked, each caught: `read.iter().map(|r| vec![r]).collect()` made
-    /// `vec![read.iter().collect()]`; and `carrier: lockstep.then(|| carrier.clone()),` made
-    /// `carrier: Some(carrier.clone()),`.
+    /// B alone goes from 0.1.0 to 0.2.1, 0.3.0 and 0.5.0 with patches only. Each step is a finding.
+    /// None names a carrier, since the reader sees only one file.
     #[test]
     fn otherwise_each_file_is_judged_alone() {
         let (a, b) = (crate_("a", true), crate_("b", false));
@@ -266,10 +250,7 @@ mod tests {
         );
     }
 
-    /// The claim, the other direction: a release numbered below what its highest class gives is a
-    /// finding, at 1.0 and above as under it: 1.2.1 by minor from 1.2.0 gives 1.3.0. Mutation
-    /// checked: `if !admitted.contains(version)` made `if admitted.iter().all(|a| version > a)`;
-    /// caught.
+    /// A number too low would bring a new feature to users who accept only patches.
     #[test]
     fn a_release_numbered_below_its_class_is_a_finding() {
         let a = crate_("a", true);
@@ -288,10 +269,8 @@ mod tests {
         );
     }
 
-    /// The claim: a patch released without an entry leaves no heading, so a later patch may skip its
-    /// number, as may any class under `0.0.z`, whose step is the third number. A minor or a major
-    /// step skips none. Mutations checked, each caught: `!after_silent_patches` made `true`; and
-    /// `series(a) == series(previous)` made `true`, which lets 1.3.1 follow 1.2.4 by minor.
+    /// Under `0.0.z` every class raises the third number, so every class may skip numbers.
+    /// Elsewhere only a patch may, so a minor change does not lead from 1.2.4 to 1.3.1.
     #[test]
     fn a_patch_may_skip_the_numbers_of_releases_without_an_entry() {
         let a = crate_("a", true);
@@ -320,9 +299,7 @@ mod tests {
         }
     }
 
-    /// The claim, the oldest version and an unclassed one are not judged: 0.0.9, the oldest, has
-    /// none before it, and 0.1.0, which `unclassed` lists, would follow it by patch as 0.0.10.
-    /// Mutation checked: `if table.unclassed().contains(version)` made `if false`; caught.
+    /// Judged like the others, 0.1.0 would be a finding, since a patch after 0.0.9 gives 0.0.10.
     #[test]
     fn an_unclassed_version_and_the_oldest_are_not_judged() {
         let a = crate_("a", true);
@@ -330,11 +307,8 @@ mod tests {
         assert!(found(&[(&a, log)]).is_empty());
     }
 
-    /// The claim: the lockstep is decided over every changelog crate, its changelog read or not, so
-    /// where a crate whose changelog is not read, `c`, does not inherit the workspace version, the
-    /// files of A and B, which both inherit it, are each judged alone. Mutation checked:
-    /// `!crates.is_empty() && crates.iter().all(|c| c.inherits_version)` made `!read.is_empty() &&
-    /// read.iter().all(|(c, _)| c.inherits_version)`; caught.
+    /// The changelog of `c` is not read. It has a version of its own, so A and B must still be
+    /// judged alone.
     #[test]
     fn the_lockstep_is_decided_over_every_changelog_crate() {
         let (a, b, c) = (crate_("a", true), crate_("b", true), crate_("c", false));
@@ -378,10 +352,8 @@ mod tests {
         );
     }
 
-    /// The claim: a version's class is the highest among the entries of its section, and a
-    /// release of `1.0.0` from `0.x` by a major class follows. After 0.2.0, a patch then a major
-    /// entry: 0.3.0 follows by major, where the lowest class, patch, would give 0.2.1. Mutation
-    /// checked: in `check`, `.max();` made `.min();`; caught.
+    /// If the lowest class won, the patch in 0.3.0 would ask for 0.2.1. The section 1.0.0 shows
+    /// that a major change may leave 0.x.
     #[test]
     fn a_version_s_class_is_the_highest_of_its_entries() {
         let a = crate_("a", true);
@@ -392,11 +364,8 @@ mod tests {
         assert!(found(&[(&a, log)]).is_empty());
     }
 
-    /// The claim: under the lockstep, a finding on a version that two crates hold sits at its
-    /// heading in the first crate of the manifest's order, and where both carry the highest class
-    /// it names the first. Mutations checked, each caught: in `check`,
-    /// `for (crate_, log) in group {` made `for (crate_, log) in group.into_iter().rev() {`; and
-    /// `highest > *class` made `highest >= *class`, so the last crate carrying the class is named.
+    /// Both crates hold the same version with the same class. The finding names the first, so that
+    /// it does not depend on which file was read last.
     #[test]
     fn a_lockstep_finding_sits_in_the_first_crate_that_holds_the_version() {
         let (a, b) = (crate_("a", true), crate_("b", true));
@@ -415,15 +384,9 @@ mod tests {
         );
     }
 
-    /// The claim: under the lockstep, where the crates hold different classes under one version,
-    /// the finding, at the first crate that holds the version, names the highest class over every
-    /// crate and the crate whose entry carries it, by its Component's name, not the class of the
-    /// file it sits in, nor the crate's directory. A holds 0.2.1 by patch and B, in the directory
-    /// crates/b, by minor: the finding sits in A and names minor in `b`. Mutations checked, each
-    /// caught: in `check`, `released.class = Some((highest, crate_.component.clone()));` made
-    /// `released.class = Some((highest, released.class.as_ref().map_or(crate_.component.clone(), |(_, c)| c.clone())));`,
-    /// so the first crate to carry any class is named; and `crate_.component.clone()` there made
-    /// `crate_.dir.display().to_string()`, so the directory is named.
+    /// The finding sits in A, whose own entry is only a patch. It has to name `b`, or the reader
+    /// would look for the minor change in the wrong file. B lives in crates/b, to tell its name
+    /// from its directory.
     #[test]
     fn a_lockstep_finding_names_the_crate_whose_entry_carries_the_class() {
         let a = crate_("a", true);
