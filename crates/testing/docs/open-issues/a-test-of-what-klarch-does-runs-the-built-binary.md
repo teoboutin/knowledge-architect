@@ -12,10 +12,11 @@ release. The reasons and what a few tests still need the program for are in `des
 | --- | --- | --- |
 | Linux in CI | 14 s, and 29 s with our own crates optimised | 14 December 2026 |
 | Windows in CI | 117 to 173 s, most of it starting processes | November 2026, before the checker's tests moved to the library |
-| Windows in CI | 74 to 108 s | 24 December 2026 |
+| Windows in CI | 67 to 117 s | 24 December 2026 |
+| Windows in CI, once we started `git` less often and it no longer flushed | 29 to 74 s | 25 December 2026 |
 | A workstation with 32 threads | 2 to 10 s | 24 December 2026, busy |
 
-So Windows is where the time is. Most programs our tests start are `git` and not `klarch`, as `issue@testing@our-tests-are-slow-on-windows` shows, so do not expect
+Most programs our tests start are `git` and not `klarch`, as `issue@testing@our-tests-are-slow-on-windows` shows, so do not expect
 much of that time back from this alone. The other gain is that a test compares values instead of text.
 
 ## What is in the way

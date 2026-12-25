@@ -228,8 +228,8 @@ when an assertion fails. A guard is dropped then too.
 It refuses `std::env::temp_dir` and the two calls that make a directory without a name, in
 `path@knowledge-architect@clippy.toml`. It does not see whether the guard lives long enough.
 
-A run that ends, passed or failed, leaves nothing on Linux. We tried both. Whether that holds on Windows is
-`issue@testing@a-directory-a-test-holds-may-stay-on-windows`.
+A run that ends, passed or failed, leaves nothing on Linux. We tried both. On Windows, eight slow test programs were run
+four times on 25 December 2026 (run 51724385365) and left no `klarch-*` in the temporary directory. All of those runs passed.
 
 ### A killed run leaves its directories, and nothing sweeps them
 
