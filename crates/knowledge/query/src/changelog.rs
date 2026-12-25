@@ -284,17 +284,6 @@ fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
         }
         read_logs.push((i, preamble.table, log));
     }
-    // `assembled_body_by_table` drops the entries of a category missing here, and `unplaced` does
-    // not list them. So take every category of every crate. In the order of first appearance, those
-    // of the package the caller named come first.
-    let mut categories: Vec<String> = Vec::new();
-    for (_, table, _) in &read_logs {
-        for category in table.categories() {
-            if !categories.contains(category) {
-                categories.push(category.clone());
-            }
-        }
-    }
     let mut ranged: Vec<(&str, ChangelogTable, Changelog)> = Vec::new();
     for (i, table, log) in read_logs {
         let read = &crates[i];
@@ -343,7 +332,7 @@ fn assemble(range: &VersionRange, crates: &[Read]) -> Assembled {
     let crates: Vec<(&str, &str, &ChangelogTable, &Changelog)> =
         ranged.iter().map(|(p, t, l)| (*p, *p, t, l)).collect();
     Assembled {
-        body: assembled_body_by_table(&categories, &crates),
+        body: assembled_body_by_table(&crates),
         unheld: unheld.concat(),
     }
 }
@@ -648,8 +637,8 @@ mod tests {
         };
         let a = crate_of(
             "a",
-            "Migration, New features",
-            "## 0.2.0\n\n- New features, minor: a adds.\n- Migration, minor: a moves.\n",
+            "New features, Migration",
+            "## 0.2.0\n\n- Migration, minor: a moves.\n- New features, minor: a adds.\n",
         );
         let b = crate_of(
             "b",
@@ -660,8 +649,8 @@ mod tests {
         let assembled = assemble(&range, &[a, b]);
         assert_eq!(
             assembled.body,
-            "\n## 0.2.0\n\n### Migration\n\n#### a\n\n- minor: a moves.\n\n#### b\n\n- patch: b moves.\n\
-             \n### New features\n\n#### a\n\n- minor: a adds.\n\n### Workflow\n\n#### b\n\n- patch: b works.\n"
+            "\n## 0.2.0\n\n### New features\n\n#### a\n\n- minor: a adds.\n\n### Migration\n\n\
+             #### a\n\n- minor: a moves.\n\n#### b\n\n- patch: b moves.\n\n### Workflow\n\n#### b\n\n- patch: b works.\n"
         );
         assert_eq!(assembled.unheld, Vec::<String>::new());
     }
