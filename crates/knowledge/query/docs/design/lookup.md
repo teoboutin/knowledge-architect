@@ -246,7 +246,8 @@ belongs to a nested component counts for that component alone, as
 When the gates moved to other systems, a list of the texts to
 revise was taken from `show`. It missed comments in `ci.yml` and `rust-toolchain.toml` that the work had
 made false, and four reviewers found them with `grep`. The walk reads the comments of both formats now, per
-`design@model@comments-of-configuration-files`. A shell script or a `.gitattributes` can hold a citation too, so the answer ends with the places that the walk still does not read, strings in TOML and YAML included.
+`design@model@comments-of-configuration-files`. A shell script or a `.gitattributes` can hold a citation too, so the answer ends with the places that the walk still does not read. The script of a CI step
+is one, since YAML holds it as a string. A comment in a TOML file is not, and stands among the ordinary references.
 
 They have a heading of their own because `check` does not resolve them. After a rename it says nothing, so
 whoever changes the entry has to look at them now. We do not know the language of such a file, so any word that has

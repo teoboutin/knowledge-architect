@@ -175,8 +175,8 @@ Meanwhile, read the files directly.
 
 While a citation in backticks names nothing, for example because its entry was renamed, they answer and print a warning first, on stderr.
 It gives the number of such citations in the whole record and the first three places. Each of them could be
-a reference to the entry you ask for, and is missing from its list. After a rename, `check` gives the places in Markdown, Rust, TOML and YAML
-files that still cite the old name, and `show` opens the entries that hold them. For other places, such as a shell script or a string in a TOML file,
+a reference to the entry you ask for, and is missing from its list. After a rename, `check` gives the places in Markdown and Rust files and in the
+comments of TOML and YAML files that still cite the old name, and `show` opens the entries that hold them. For other places, such as a shell script or the script of a CI step,
 nothing warns you. Run `show` on the old name before the rename, which lists them last. A citation without backticks is missing too, and only `check` reports it.
 Even a passing check leaves the grounds of each claim to the reader.
 
@@ -188,7 +188,7 @@ with `file:line` locations. For subjects of design, of grounding and of a regist
 declared applications appear separately with the source identity and any explanation.
 Other references can still lead to dependencies. Each comes after the citation of the subject, issue or other entry
 that holds it, and several places in one entry share a line, as `parser.md:12, :30`. A place in no entry, such as a Rust
-comment, stands alone. The places that `check` does not read, such as a shell script or a string in a TOML file, come
+comment, stands alone. The places that `check` does not read, such as a shell script or the script of a CI step, come
 last under a heading of their own. No finding tells you when one of those cites something that is gone. Files that a
 `[walk]` row excludes and the material of working documents are not searched.
 If nothing has the citation, `show` exits `1` and names the entries that have the same `<id>` elsewhere.
