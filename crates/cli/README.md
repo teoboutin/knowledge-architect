@@ -203,7 +203,9 @@ Other references can still lead to dependencies.
   in reading order. For instance, try
   `klarch show register@work` or `klarch show register@goal`. A missing title
   or metadata value is marked. A register of subjects shows the internal
-  headings under each title.
+  headings under each title. A path stands where the file changes, and the
+  lines after it give only `:<line>`. If you filter the outline, save it first.
+  The file of a match is the last path above it.
 - `klarch show 'register@*@design'` gives a path and count per component.
   Replace the wildcard with a component name to see its entries.
 

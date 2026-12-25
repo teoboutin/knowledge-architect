@@ -16,6 +16,15 @@ missing, because a blank could pass for the author's choice. The model
 supplies these observations, as described in
 `design@model@index-rows-from-walked-entries`.
 
+Give the path where the file changes and then only the line, as `:42`.
+Every line used to repeat the path, although all the headings of an area
+are in one file. In December 2026 the outlines of our design registers
+took 270 kB that way and 153 kB without the repetition, and a harness
+cuts a long result short. The cost is that someone who filters the
+output gets lines without their file. The citation beside an entry still
+opens it. A heading inside a subject has no citation, so the reader has to
+go back to the whole outline to see which subject and file it is in.
+
 ### Follow the author's order in an explanatory register
 
 An area can hold an introduction and no subjects yet. A list of subjects

@@ -173,11 +173,11 @@ fn the_outline_identifies_component_subject_and_position() {
 
 solver
 - Sync the clocks — `design@solver@sync-clocks` — docs/design/time/clock.md:3
-  - Overview — docs/design/time/clock.md:4
-    - Drift is ignored `tag:implementation-gap` — docs/design/time/clock.md:5
-  - One clock `principle:one-clock` — docs/design/time/clock.md:6
-    - Between devices — docs/design/time/clock.md:7
-      - Two devices still differ `tag:implementation-gap` — docs/design/time/clock.md:8
+  - Overview :4
+    - Drift is ignored `tag:implementation-gap` :5
+  - One clock `principle:one-clock` :6
+    - Between devices :7
+      - Two devices still differ `tag:implementation-gap` :8
 "
     );
 }

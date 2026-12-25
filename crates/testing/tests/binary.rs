@@ -900,8 +900,8 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
     assert_eq!(plain, whole);
 }
 
-/// `show` on a register reference prints the home that the tree holds, with the register's shape
-/// and every place that cites it, per `design@model@register-home-reference`. For a reference that
+/// `show` on a register reference prints the home that the tree holds, with
+/// every place that cites it, per `design@model@register-home-reference`. For a reference that
 /// the check refuses it prints the check's finding.
 #[test]
 fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
@@ -915,7 +915,6 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     let (file, stderr, code) = sandbox.run(&["show", "register@dirhome@rule"]);
     assert_eq!(code, 0, "{stderr}");
     assert!(file.contains("dirhome: docs/rules.md"), "{file}");
-    assert!(file.contains("Heading"), "{file}");
     assert!(file.contains("docs/notes.md:3"), "{file}");
     // A citation through `*` includes this component's home.
     assert!(file.contains("docs/notes.md:5"), "{file}");
@@ -2843,7 +2842,7 @@ values = ["high", "low"]
             ),
             (
                 "docs/goals.md",
-                "# Goals\n\n### Second idea `##second-idea`\n",
+                "# Goals\n\n### Second idea `##second-idea`\n\n### Third idea `##third-idea`\n",
             ),
         ],
     );
@@ -2865,6 +2864,11 @@ values = ["high", "low"]
     assert_eq!(code, 0, "{headings}{err}");
     assert!(
         headings.contains("Second idea — goal@second-idea"),
+        "{headings}"
+    );
+    // The line above has the path of the same file.
+    assert!(
+        headings.contains("Third idea — goal@third-idea :5\n"),
         "{headings}"
     );
 }
