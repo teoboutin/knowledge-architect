@@ -537,6 +537,9 @@ also sorting through changes to the handbook or custom registers.
 
 ## Sanitising code comments
 
+The comments of all our code were revised on 25 December 2026. What
+follows is the discussion that led there.
+
 Reopen this with the owner after integrating the migration. Compare
 `design@methodology@reasoning-behind-tests`, the delivered Implementation
 advice and the [smoke experiments](smoke-test.md#what-did-the-tests-distinguish).

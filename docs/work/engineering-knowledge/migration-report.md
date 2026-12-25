@@ -25,8 +25,8 @@ without establishing that anyone told the owner.
 The design preserves why this matters. Review tells the main session
 when to arrange scrutiny and which exchanges to supply. The transcript
 brief tells the reader how to reconstruct and challenge that account.
-Keep the existing requirement for concluded design discussions. Return
-to short exchanges with the smoke study after integration.
+Keep the existing requirement for concluded design discussions. It
+applies to short exchanges too, as the subject above explains.
 
 ## Testing sensitivity · Q1391–1394
 
@@ -37,9 +37,9 @@ reopen independently. See `design@methodology@choosing-verification`,
 compulsory mutation informed `design@knowledge@automation-and-judgement`.
 Making a check cheap can change which questions people choose to ask.
 
-The [comment discussion](implementation.md#sanitising-code-comments)
-remains open for the smoke study. No change to the verification duties
-or wholesale rewrite of test comments was agreed.
+No change to the verification duties or wholesale rewrite of test comments
+was agreed then. The [comments](implementation.md#sanitising-code-comments) of
+all our code were revised on 25 December 2026.
 
 ## Decisions still open
 
@@ -50,11 +50,8 @@ or wholesale rewrite of test comments was agreed.
 
 ## Where to resume
 
-The five design homes have had their migration pass. The working plan
-remains active. All three representative examinations are complete.
-Prepare for integration. The open questions above can wait. Discuss the smoke study
-after integration before returning to Setup and the owner's proposals
-for Audit. Custom subject registers were completed on 24 December 2026.
+The five design homes have had their migration pass, and all three representative
+examinations are complete. The [plan](README.md#what-is-still-open) says what is left.
 
 | Design home | Subjects before | After | What changed |
 | --- | ---: | ---: | --- |
@@ -145,9 +142,6 @@ which is still to be implemented.
 
 ## Verification
 
-See the [plan checkpoint](README.md) for the later branch checks and
-both pairs of discussion archive commits.
-
 All eight merge gates passed on “Recover the adopter perspective and distinguish agreements from current delivery” with disk-backed scratch
 outside the repository and a 5 GiB peak for the gate job. An earlier
 run at “Distinguish an interrupted repair from failure to print its result” put scratch inside the worktree. Some fixtures found
@@ -159,15 +153,14 @@ handbook changes.
 
 I exercised inventories of all five homes, cross-project selection by
 implementation gap and retrieval of the reliance and premise subjects.
-The [integration checkpoint](README.md) records the later discussion,
-archive and next steps. Keep the plan open through integration.
+The plan says [where the later discussion is](README.md#where-to-recover-the-discussion).
 
 ## Starting points
 
 - [Smoke study](smoke-test.md) covers the two changes to Git history.
   Review the differences between default delegation and the context
-  a particular review needs before changing dispatch. Orchestration
-  ownership stays parked.
+  a particular review needs before changing dispatch. Our own
+  orchestration has since been removed.
 - [Working agreement](migration-method.md) explains the scope, including
   following misplaced knowledge outside the five components.
 - [Implementation gaps](implementation-gaps.md) records the assignment
