@@ -553,7 +553,23 @@ struct Labelling<'a> {
     commands: HashSet<String>,
 }
 
-impl Labelling<'_> {
+impl<'a> Labelling<'a> {
+    fn new(
+        file: &'a File,
+        name: &'a str,
+        in_subagent: bool,
+        inventory: &'a mut Inventory,
+    ) -> Labelling<'a> {
+        Labelling {
+            file,
+            name,
+            in_subagent,
+            inventory,
+            shell_inputs: HashSet::new(),
+            commands: HashSet::new(),
+        }
+    }
+
     /// The entries of these lines, in file order. The first branch that fits a line labels it, here
     /// and in `Labelling::user`, so the order of the branches matters. A line of a known kind that
     /// no branch takes is printed nowhere and reported nowhere.
@@ -583,11 +599,7 @@ impl Labelling<'_> {
                 if consumed.contains(uuid)
                     && str_field(value, "type") == Some("user")
                     && !holds_tool_results(value)
-                    && value.get("isMeta").is_none()
-                    && value.get("isCompactSummary").is_none()
-                    && value.get("origin").is_none()
-                    && !sdk_channel(value)
-                    && !carries_interrupt_id(value)
+                    && names_no_author(value)
                     && matches!(
                         self.text_row(value, &message_text(value)),
                         None | Some(Label::OwnerCommand)
@@ -839,12 +851,7 @@ impl Labelling<'_> {
         let is_meta = value.get("isMeta").and_then(Value::as_bool) == Some(true);
         let origin = origin_kind(value.get("origin"));
         let compact = value.get("isCompactSummary").and_then(Value::as_bool) == Some(true);
-        // Test whether the fields are there, whatever they hold. `label` does the same for the
-        // echoes and `carries_no_field` in `kinds.rs` for the counts. When you read another field
-        // here, change them too.
-        let fieldless = value.get("isMeta").is_none()
-            && value.get("isCompactSummary").is_none()
-            && value.get("origin").is_none();
+        let fieldless = has_no_origin(value);
         // This has to come before the test for an agent's file. An interrupt there is the owner's
         // too, and would pass for text of the caller.
         let text_row = if fieldless {
@@ -943,9 +950,23 @@ impl Labelling<'_> {
     }
 }
 
+/// Whether a `user` line has none of the fields that say what it is. One that
+/// holds null counts as there.
+fn has_no_origin(value: &Value) -> bool {
+    ["isMeta", "isCompactSummary", "origin"]
+        .iter()
+        .all(|field| value.get(field).is_none())
+}
+
+/// Whether no field that `Labelling::user` reads says who wrote a `user` line. When the reader
+/// starts to use another one, add it here or in [`has_no_origin`].
+pub(crate) fn names_no_author(value: &Value) -> bool {
+    has_no_origin(value) && !sdk_channel(value) && !carries_interrupt_id(value)
+}
+
 /// Whether a line names the message that was interrupted. The harness writes null where there is
 /// none.
-pub(crate) fn carries_interrupt_id(value: &Value) -> bool {
+fn carries_interrupt_id(value: &Value) -> bool {
     value
         .get("interruptedMessageId")
         .and_then(Value::as_str)
@@ -1025,7 +1046,7 @@ fn render_answers(result: &Value) -> String {
 
 /// Whether a program sent the prompt. One of the two marks is enough to keep the text from
 /// deciding, since a program can write anything.
-pub(crate) fn sdk_channel(value: &Value) -> bool {
+fn sdk_channel(value: &Value) -> bool {
     str_field(value, "turnOrigin") == Some("sdk") || str_field(value, "promptSource") == Some("sdk")
 }
 

@@ -7,11 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use serde_json::Value;
-
-use crate::reader::claude::{
-    carries_interrupt_id, sdk_channel, str_field, Corpus, File, Raw, Session,
-};
+use crate::reader::claude::{names_no_author, str_field, Corpus, File, Raw, Session};
 use crate::reader::{Entry, Label};
 
 /// One row of the output, for the lines of one kind in one place.
@@ -71,7 +67,7 @@ pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
                 Some("user") => match labels.get(&(i + 1)) {
                     None => "user (no entry)".to_string(),
                     Some(Label::Tool(..)) => "user tool".to_string(),
-                    Some(label) if carries_no_field(value) => {
+                    Some(label) if names_no_author(value) => {
                         format!("user {} (no field)", label.display())
                     }
                     Some(label) => format!("user {}", label.display()),
@@ -102,16 +98,6 @@ pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
         let entries: Vec<&Entry> = agent.entries.iter().collect();
         count("subagent", &agent.file, &entries);
     }
-}
-
-/// Whether a `user` line has none of the fields that `Labelling::user` reads. When the reader
-/// starts to use another one, add it here too.
-fn carries_no_field(value: &Value) -> bool {
-    value.get("isMeta").is_none()
-        && value.get("isCompactSummary").is_none()
-        && value.get("origin").is_none()
-        && !sdk_channel(value)
-        && !carries_interrupt_id(value)
 }
 
 #[cfg(test)]
