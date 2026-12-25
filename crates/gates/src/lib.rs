@@ -2,8 +2,7 @@
 //! run in order, the complete output of each is kept in a log, and the report shows the useful part of what
 //! failed. The exit code comes from the gates themselves, never from their output.
 //!
-//! Part of knowledge-architect's consumer interface, per
-//! `design@knowledge-architect@this-repository-s-consumer-interface`.
+//! Projects rely on this interface, and the changelog announces what changes in it.
 //!
 //! The library is meant for a project's own maintenance binary, conventionally a crate named
 //! `xtask` run through a cargo alias. The binary holds the project's gate list, usually built from

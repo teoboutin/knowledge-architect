@@ -8,6 +8,70 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `check`, `commits` and `klarch show` no longer read the instructions that 0.12 installed for Claude. In
+  a project without the handbook, a citation of a skill, an agent, the primer or a section of the root CLAUDE.md
+  used to resolve against them. It is now reported, as it already was in a project with the handbook, and `check` judges
+  what is still under .claude/ like any other document. Adopt the handbook first and delete the old files, as the notes of 0.13.0 say.
+  `check` no longer asks whether .gitignore covers CLAUDE.local.md. For an extension, `Model::installed`, `Model::set_installed`,
+  `Manifest::owned`, `Manifest::installed_suite` and `Manifest::serves_claude` are gone. Remove the calls. The Markdown files still under .claude/ are
+  now in `Model::documents` like any other. `Manifest::harnesses` still lists the harnesses.
+- Migration, major: `klarch issues` is gone. `klarch list issue` replaces it and prints other rows, which begin with the citation. Replace it in your
+  instructions and scripts.
+  - `klarch issues <component>` is `klarch list issue --in <component>`. `--kind` and `--group` stay.
+  - `klarch issues <words>` is `klarch list issue <words>`. The words can now stand anywhere in the title or the identifier, in any order.
+    Quote them to search for one phrase.
+  - A component that does not exist gives exit 2. It used to be taken for a word to search for.
+- Migration, major: `klarch anchors` is gone. `klarch list` without a register replaces it. It prints one line for each component and
+  location with the number of entries in each register, and says once where components keep them. `klarch list issue --in <component>` begins
+  with the exact path, and `klarch list work` gives the working documents. Replace it in your instructions and scripts.
+  A script that relied on the word `missing` and exit 1 has to run `check` instead.
+- Migration, major: `klarch show` and `partition` refuse with exit 2 while the first three phases of `check` find
+  something anywhere in the project, as `id` already did. So does the new `klarch list`. Examples are a file that cannot be read, an entry without an
+  identifier or two with the same one, a tracked file deleted without staging it, a symlink or another repository that
+  is not ignored, and a manifest table that belongs to an extension the binary lacks. Most lookups used to answer, and a list of
+  references could lack the file that nobody had read. The refusal gives the first finding with its repair, and `check`
+  gives all of them. A script that read a damaged register has to run `check` instead.
+- Migration, patch: `klarch show` puts the citation of the subject, issue or other entry in front of each reference it lists,
+  so you can see which explanations cite an entry before opening a file. Several places in one entry share a line, as
+  `design@parser@empty-field  docs/design/input.md:12, :30`. A script that takes the path from the start of a line, or
+  expects one place on each, has to change.
+- Migration, patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
+  The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
+  under it only their line. A script that reads a path on every line has to remember the last one.
+- Migration, major: `history move-commits` refuses in its plan when the new base changes a file on your disk marked
+  `assume-unchanged` or `skip-worktree`, and names it. If you had edited the file, the plan said that `--apply` would
+  succeed, and `--apply` then stopped after it had moved the branch. A marked file that you did not edit is refused
+  too, although git would usually have updated it. Clear the mark first.
+- Migration, major: `check` refuses a row of `[changelog.category-components]` that names no component, such as `Workflow = []`.
+  It used to report each entry of that category instead, since no changelog could hold one. Name a component, or remove the
+  row to admit the category in every changelog.
+- Migration, minor: `check` and `commits` report a citation whose kind is misspelt, such as `desing@parser@empty-field`,
+  if an anchor of the project and an entry's id or an area's path follow it. It used to pass, and `klarch show` left it out of the
+  list of uses. A citation of a register that you removed from the manifest is reported too. Write one of the kinds
+  that the finding lists.
+- Migration, minor: `check` finds links as CommonMark defines them, so it now reads a link whose text or target goes on to the
+  next line, the page behind a badge such as `[![build](badge.svg)](ci.md)`, and a target that holds `<`. Expect new findings
+  if one of these leads to a missing file, or is a relative link in a document that may hold none. A backslash
+  before a parenthesis is no longer taken for part of the file name. Brackets that a renderer shows as text, such as
+  `[t](a(b)` or a definition written directly below a line of text, are no longer reported. Of two definitions with the same label, only
+  the first is read. For an extension, `Observation::Link` holds the target without backslash escapes and HTML entities.
+- Migration, minor: `check` and `commits` find a citation or path broken across two lines as CommonMark pairs the backticks. One that
+  stands after a run of backticks that nothing closes is now reported, where it used to pass. Write it on one line. One broken inside
+  a `~~~` fence, an indented code block, a block of HTML such as `<details>` or the metadata of a file is no longer reported.
+- Migration, minor: `check` and `commits` read a `*` after `//` in a Rust file as a list item, as they do a `-`. A citation without
+  backticks in one item of such a list, or in one string literal, is now reported even if the next one cites an issue. Put it
+  in backticks. The plain name of an entry that an odd backtick in the literal before it hid is reported too.
+- Migration, minor: `check` reports a `register.toml` beside the README.md of docs/design/, docs/grounding/ or a
+  custom subject register, as it did beside the goals. Nothing reads the file there, so delete it.
+- Migration, minor: where Git is configured to ignore letter case, as is usual on macOS and
+  Windows, `check` and `commits` accept a citation of an ignored path only in the letter case
+  of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the
+  untracked `Build/out.txt` passed there and is now reported. Write it as the rule does. A tracked file that a rule
+  covers only in another case is no longer reported.
+- Migration, patch: on Linux and macOS, `init` and `setup` of 0.13.0 created AGENTS.md, .gitignore,
+  the handbook, its sources and our agent definitions with mode 0600, so only their owner could read them. New
+  files now follow the umask. If other accounts read a checkout where 0.13.0 created these files, run
+  `chmod a+r` on them there. Git does not record the difference, so a clone is not affected.
 - New features, patch: `show`, `list`, `id` and `partition` warn on stderr while citations in the record name
   nothing, for example after a rename. Such a place is missing from a list of references, which looked complete. The
   warning counts them and names the first three. The answer and the exit code stay the same.
@@ -17,15 +81,9 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `history reword <commit>… --replace <old> <new>` changes a text in the messages of
   the commits you name, and refuses unless each contains it exactly once. `--filter <command>` passes each message
   through a command instead. Before, every new message had to come from a file.
-- Migration, minor: `check` reports a `register.toml` beside the README.md of docs/design/, docs/grounding/ or a
-  custom subject register, as it did beside the goals. Nothing reads the file there, so delete it.
 - New features, patch: if `generate` or `check --fix` cannot write a generated file, for example because the disk is
   full, the old file stays whole. Before, docs/principles.md, docs/assumptions.md, an assembled changelog or an
   output of an extension could be left empty or cut short, and the next run could then refuse to replace it.
-- Migration, patch: on Linux and macOS, `init` and `setup --handbook` of 0.13.0 created AGENTS.md, .gitignore,
-  the handbook, its sources and our agent definitions with mode 0600, so only their owner could read them. New
-  files now follow the umask. If other accounts read a checkout where 0.13.0 created these files, run
-  `chmod a+r` on them there. Git does not record the difference, so a clone is not affected.
 - New features, patch: `transcript` counts the results that Codex shortened in the header of
   `list`, `search` and `show`, as it did for Claude Code. In `show --json`, each has a `cut` object
   with `original_tokens`.
@@ -48,11 +106,6 @@ Versions with no category and no class: 0.1.0.
   also where the recorded path goes through a symbolic link. On Windows it missed every session of a removed directory.
 - New features, patch: `transcript` prints a command that Claude Code refused, such as `/exit` under remote control, and with
   `--tools` the files that Codex changed. The header only asked you to report these lines.
-- Migration, patch: where Git is configured to ignore letter case, as is usual on macOS and
-  Windows, `check` and `commits` accept a citation of an ignored path only in the letter case
-  of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the
-  untracked `Build/out.txt` passed there and is now reported. Write it as the rule does. A tracked file that a rule
-  covers only in another case is no longer reported.
 - New features, patch: in a project whose `[agents] harness` lists `codex`, `check` and `generate` say when AGENTS.md
   exceeds 30,000 bytes. Codex reads 32,768 by default and drops the rest. The command still succeeds.
 - New features, patch: the finding on an entry's id alone in backticks, and the one on a citation of an entry that does
@@ -63,24 +116,10 @@ Versions with no category and no class: 0.1.0.
   right. These findings, and the one on a missing changelog, now wait until the Cargo.toml is repaired.
 - New features, patch: the plans of `history reword` and `history squash-scattered` name each message of the
   branch and each file at HEAD that still quotes a subject they replace. Before, you had to search for them.
-- Migration, minor: `klarch issues` is gone. `klarch list issue` replaces it and prints other rows, which begin with the citation. Replace it in your
-  instructions and scripts.
-  - `klarch issues <component>` is `klarch list issue --in <component>`. `--kind` and `--group` stay.
-  - `klarch issues <words>` is `klarch list issue <words>`. The words can now stand anywhere in the title or the identifier, in any order.
-    Quote them to search for one phrase.
-  - A component that does not exist gives exit 2. It used to be taken for a word to search for.
-- Migration, minor: `klarch anchors` is gone. `klarch list` without a register replaces it. It prints one line for each component and
-  location with the number of entries in each register, and says once where components keep them. `klarch list issue --in <component>` begins
-  with the exact path, and `klarch list work` gives the working documents. Replace it in your instructions and scripts.
+  A subject of one or two words is not looked for, so search for those yourself.
 - New features, minor: `klarch list design exit code` finds the design subjects with these words in their title, their identifier or a heading
-  inside them. `klarch list` does the same for goals, grounding, working documents and the registers your project declares.
-- Migration, minor: `klarch show`, `partition` and the two listings that `klarch list` replaces refuse with exit 2 while the first three phases of `check` find
-  something anywhere in the project, as `id` already did. Examples are a file that cannot be read, an entry without an
-  identifier or two with the same one, a tracked file deleted without staging it, a symlink or another repository that
-  is not ignored, and a manifest table that belongs to an extension the binary lacks. They used to answer, and a list of
-  references could lack the file that nobody had read. The refusal gives the first finding with its repair, and `check`
-  gives all of them. A script that read the listing of a damaged register, or
-  the `missing` and exit 1 of `klarch anchors`, has to run `check` instead.
+  inside them. `klarch list` searches grounding and the subject registers your project declares in the same way. For goals, working
+  documents and other registers it looks at the title and the identifier only.
 - New features, minor: `klarch show` takes several references and answers them in order, for example
   `klarch show goal@fast-imports design@parser@empty-field`. It reads the project once, where a loop over single
   lookups reads it each time.
@@ -88,30 +127,15 @@ Versions with no category and no class: 0.1.0.
   elsewhere, as after a component was renamed, and says if the component itself is unknown. The exit is still 1.
 - New features, minor: `klarch show path@elsewhere@<path>` lists the passages that cite a file outside the project. It used to
   say that no anchor is named `elsewhere`.
-- Migration, patch: `klarch show` puts the citation of the subject, issue or other entry in front of each reference it lists,
-  so you can see which explanations cite an entry before opening a file. Several places in one entry share a line, as
-  `design@parser@empty-field  docs/design/input.md:12, :30`. A script that takes the path from the start of a line, or
-  expects one place on each, has to change.
 - New features, minor: `klarch show` also lists the places that cite the entry in files `check` does not read, such as a CI
   workflow, a `Cargo.toml` or a script. They come last, under `In files whose citations no check resolves:`. Look at them
-  when you change or rename the entry, since no finding will.
-- Migration, patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
-  The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
-  under it only their line. A script that reads a path on every line has to remember the last one.
+  when you change or rename the entry, since no finding will. Files that a `[walk]` row leaves out and the material of working
+  documents are not listed.
 - New features, patch: `check`, `generate` and the lookups read a file in conflict once. During a merge or a rebase it
   was read two or three times until you staged it. A file you had already repaired was then reported as defining its
   entries several times, and `generate` refused to run.
-- Migration, minor: `check` finds links as CommonMark defines them, so it now reads a link whose text or target goes on to the
-  next line, the page behind a badge such as `[![build](badge.svg)](ci.md)`, and a target that holds `<`. Expect new findings
-  if one of these leads to a missing file, or is a relative link in a document that may hold none. A backslash
-  before a parenthesis is no longer taken for part of the file name. Brackets that a renderer shows as text, such as
-  `[t](a(b)` or a definition written directly below a line of text, are no longer reported.
 - New features, patch: with `refuse-branch-shas`, `commits` no longer refuses the SHA of a commit that the base
   already has. It could do so after the base and the branch had each merged the other.
-- New features, patch: `history move-commits` refuses in its plan when the new base changes a file marked
-  `assume-unchanged` or `skip-worktree`, and names it. If you had edited the file, the plan said that `--apply` would
-  succeed, and `--apply` then stopped after it had moved the branch. A marked file that you did not edit is refused
-  too, although git would usually have updated it. Clear the mark first.
 - New features, patch: the plan of `history squash-scattered` names each author who drops out when commits of several
   people become one. Before, the name disappeared from the branch without a word.
 - New features, patch: `generate --staged` refuses an assembled changelog, a collection of principles or assumptions
@@ -119,22 +143,16 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: if the staged manifest and the one on disk give an extension different settings, `check --fix`
   and `generate --staged` judge the working tree by the settings on disk. Before, they could call a current file of the
   extension out of date.
-- New features, patch: the finding on a heading of a working document cited elsewhere no longer says that
-  docs/work/README.md lies outside docs/work/.
 - New features, patch: if a citation in a message does not resolve and `commits` could not read the commit's first
   parent, for example because its manifest is older than the checker, the line of the commit names the parent and the
   reason. The citation may be right, since it may name something that the commit removed. If Git cannot list the tree
   of that parent, the run now stops with Git's reason and exit 2.
 - New features, patch: `history move-commits` refuses when the new base has a file where you have a directory of ignored
   files. Git would delete the directory, and the command did so without a word. A new file beside your ignored files is
-  no longer refused, and a refusal names the file in the way instead of the whole directory.
+  no longer refused, and a refusal over a single file names that file instead of the whole directory.
 - New features, patch: `check` and `commits` no longer report the name of a scoped package such as `@types/node`, or an
   import line such as `@docs/a.md`, as a citation with an empty kind. They still report one whose kind was forgotten,
   such as `@parser@src/input.rs`.
-- Migration, minor: `check` and `commits` report a citation whose kind is misspelt, such as `desing@parser@empty-field`,
-  if an anchor of the project and an entry's id or an area's path follow it. It used to pass, and `klarch show` left it out of the
-  list of uses. A citation of a register that you removed from the manifest is reported too. Write one of the kinds
-  that the finding lists.
 - New features, patch: `check` and `commits` no longer report a slug in the form of a definition, `##<slug>`, in a quotation,
   between double quotation marks or in a blockquote. The finding asked to move or delete it, which would have changed someone else's words.
 - New features, patch: one citation of a path that leads through a symbolic link or into a submodule, or begins like
@@ -151,27 +169,20 @@ Versions with no category and no class: 0.1.0.
   gives the relative link to write. Before, it gave the link only for a path that began at the document's own name.
 - New features, minor: `check`, `generate` and the lookups report a symlink that replaced a tracked file as soon as it is
   there. Before you staged it, they read the text behind it as if it were the project's, even from outside the project.
-- Migration, minor: `check` refuses a row of `[changelog.category-components]` that names no component, such as `Workflow = []`.
-  It used to report each entry of that category instead, since no changelog could hold one. Name a component, or remove the
-  row to admit the category in every changelog.
 - New features, patch: `check` and `commits` read each string literal of a Rust file on its own. Before, an odd backtick in
   a message made an entry's name in the message on the next line look as if it lacked its backticks.
-- Migration, minor: `check` and `commits` read a `*` after `//` in a Rust file as a list item, as they do a `-`. A citation without
-  backticks in one item of such a list, or in one string literal, is now reported even if the next one cites an issue. Put it
-  in backticks.
 - New features, patch: for an extension, the scope of a Rust item now includes the doc comment above an attribute of several
   lines. Of two items that open on one line, `scope_at` gives the inner one.
 - New features, patch: for a path to a working document that is a single file, such as docs/work/new-parser.md, the citation that the
   finding asks for no longer ends in `.md`, which was refused in turn. If docs/work/README.md cites a heading of a working
   document, the finding no longer says that the citation stands outside docs/work/.
-- Migration, minor: `check`, `commits` and `klarch show` no longer read the instructions that 0.12 installed for Claude. In
-  a project without the handbook, a citation of a skill, an agent, the primer or a section of the root CLAUDE.md
-  used to resolve against them. It is now reported, as it already was in a project with the handbook, and `check` judges
-  what is still under .claude/ like any other document. Adopt the handbook first and delete the old files, as the notes of 0.13.0 say.
-  `check` no longer asks whether .gitignore covers CLAUDE.local.md. For an extension, `Gathered::installed`, `Manifest::owned`,
-  `Manifest::installed_suite` and `Manifest::serves_claude` are gone. `Manifest::harnesses` still lists the harnesses.
 - New features, patch: in a project without the handbook, `check` names `setup --handbook` first, even if the old layout of the
   record stops it early. Before, it listed only repairs of the layout.
+- New features, patch: `klarch new-component` accepts an absolute path that leads to the project through a symbolic
+  link, such as one below /tmp on macOS. It said that the directory was outside the project.
+- New features, patch: when a `klarch worktree take` was interrupted and left a slot without the mark of the pool, the
+  message about that slot now names this cause and the command that removes it. `worktree list` says `lease unknown`
+  if a lease cannot be read, with `null` as the `holder` in `--json`. It printed the error as the holder.
 
 ## 0.13.0
 

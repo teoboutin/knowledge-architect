@@ -364,6 +364,7 @@ To step through a dependency in a debugger, see the comment in `path@knowledge-a
 | One iteration, at the 0.12 release | 33.5 s | 30.0 s |
 | The Linux job in CI, with a warm cache | 251 to 253 s | 306 to 365 s |
 | One iteration, busy machine, 24 December | 77 s | 67 s |
+| One iteration, 25 December, three of each in turn, with other work on the machine | 48.3, 49.8, 48.0 s | 52.2, 50.1, 49.3 s |
 
 CI builds our crates again at every run, so there optimisation costs more than it saves. The two measurements point in opposite directions. We kept 0
 as the default because nobody could rank them. The owner found the gain on an iteration "not very substantial" and the choice "a bit hard to
@@ -375,6 +376,7 @@ it, and we do not know how many a branch takes. Two weeks after the remark above
 
 W was our own crates at level 1. It also makes the first build longer, 139 against 65 seconds on 24 December, which every new slot pays. Switch when an
 iteration is shorter by more than the spread between runs and the Linux job with a warm cache is no slower.
+For 0.14.0 no iteration was shorter at 1, so we kept 0 without a run in CI. We measured waiting time only.
 
 ### Measure it again
 
