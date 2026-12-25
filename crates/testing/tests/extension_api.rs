@@ -1406,7 +1406,8 @@ fn generated_writes_preserve_project_inputs() {
 }
 
 /// A hard link gives the file a second name, outside the project. Writing into the file would
-/// change it there too, although every directory on the way is an ordinary one.
+/// change it there too, and replacing it would separate the two. Every directory on the way is an
+/// ordinary one, so looking for symbolic links is not enough.
 #[cfg(any(unix, windows))]
 #[test]
 fn generated_writes_preserve_other_names() {

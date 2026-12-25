@@ -12,6 +12,9 @@
 - minor: `history reword <commit>… --replace <old> <new>` changes a text in the messages of
   the commits you name, and refuses unless each contains it exactly once. `--filter <command>` passes each message
   through a command instead. Before, every new message had to come from a file.
+- patch: if `generate` or `check --fix` cannot write a generated file, for example because the disk is
+  full, the old file stays whole. Before, docs/principles.md, docs/assumptions.md, an assembled changelog or an
+  output of an extension could be left empty or cut short, and the next run could then refuse to replace it.
 
 ## 0.13.0
 

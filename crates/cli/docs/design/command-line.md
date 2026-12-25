@@ -162,7 +162,8 @@ started looked like a failed gate.
 
 Nothing was written if the arguments were refused, or the command says so. Two other cases also end with 2. The
 command had finished and nobody read its output, as `design@knowledge-architect@output-nobody-reads` describes. Or its first
-write failed, which can leave a damaged file. See `design@check@fix-exit-code-after-a-write`. A failure after completed changes gives 1.
+write failed. `generate` and `check --fix` then leave the old file whole, as `design@check@fix-exit-code-after-a-write` explains.
+A failure after completed changes gives 1.
 
 A command that writes in several steps prints only after the last one. `new-component ... | true` once added the component and
 ended at the first line it printed, with AGENTS.md out of date.

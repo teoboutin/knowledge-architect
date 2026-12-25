@@ -138,9 +138,8 @@ follows it to the letter. A reviewer did that with an earlier version and lost a
   names `check --fix` instead.
 - A file cut short by a full disk is removed, and empty directories do not stop the next run.
 
-On 24 December 2026 we made each write of such a run fail in turn, and followed the message. No text was lost. Once the project exists, a
-reading copy cut short has to be deleted by hand, per `issue@check@a-reading-copy-cut-short-stops-the-next-fix`. We know of
-nobody who met a run that broke off.
+On 24 December 2026 we made each write of such a run fail in turn, and followed the message. No text was lost. Once the project
+exists, `check --fix` writes the generated files that are missing. We know of nobody who met a run that broke off.
 
 A failure after the first write exits 1, since 2 promises an untouched tree. A closed output still exits 2, per
 `design@cli@exit-code-ladder`. By then everything is written, the generated files included.
