@@ -1,8 +1,5 @@
 //! The backup ref that a rewrite leaves at the old head, the move of the branch after it, and the
 //! commands it prints to go back. See `design@history@old-head-kept`.
-//!
-//! Take care with `old` and `new`. They have one type, so swapped arguments compile. Git then
-//! refuses the move or the printed command.
 
 use crate::utc;
 use knowledge_architect_git::{self as git, ObjectId};
@@ -31,6 +28,17 @@ pub(crate) fn created(name: &str) -> Option<u64> {
     utc::parse_stamp(stamp)
 }
 
+/// The move of a branch by a rewrite. The fields have names because swapped ids would compile.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct BranchMove<'a> {
+    /// The full name of the branch.
+    pub(crate) branch: &'a str,
+    /// Where it was.
+    pub(crate) old: &'a ObjectId,
+    /// Where the rewrite puts it.
+    pub(crate) new: &'a ObjectId,
+}
+
 /// What became of the branch once the backup ref was there.
 #[derive(Debug)]
 pub(crate) enum Moved {
@@ -48,18 +56,13 @@ pub(crate) enum Moved {
     },
 }
 
-/// Create a backup ref at `old`, then move `branch` from `old` to `new` if it is still at `old`.
+/// Create a backup ref at the old head, then move the branch if it is still there.
 ///
 /// # Errors
 ///
 /// Git cannot create the backup ref. Then no ref was created or moved.
-pub(crate) fn keep_and_move(
-    top: &Path,
-    command: &str,
-    branch: &str,
-    old: &ObjectId,
-    new: &ObjectId,
-) -> Result<Moved, String> {
+pub(crate) fn keep_and_move(top: &Path, command: &str, step: &BranchMove) -> Result<Moved, String> {
+    let BranchMove { branch, old, new } = *step;
     let wanted = name(command, branch, utc::seconds(std::time::SystemTime::now()));
     let backup = git::create_unique_ref(top, &wanted, old).map_err(|e| {
         format!("cannot create the backup ref {wanted}: {e}; no ref was created or moved")
@@ -73,15 +76,15 @@ pub(crate) fn keep_and_move(
     })
 }
 
-/// The command that moves `branch` back from `new` to `old`. Git refuses it once the branch has
-/// moved on, so it cannot lose a newer commit. `git reset --hard` would, and with it the
-/// uncommitted work that `reword` allows.
-pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
+/// The command that moves the branch back. Git refuses it once the branch has moved on, so it
+/// cannot lose a newer commit. `git reset --hard` would, and with it the uncommitted work that
+/// `reword` allows.
+pub(crate) fn undo(step: &BranchMove) -> String {
     format!(
         "git update-ref {} {} {}",
-        quoted(branch),
-        quoted(old.as_str()),
-        quoted(new.as_str())
+        quoted(step.branch),
+        quoted(step.old.as_str()),
+        quoted(step.new.as_str())
     )
 }
 
@@ -94,24 +97,24 @@ pub(crate) fn drop_command(backup: &str, old: &ObjectId) -> String {
     )
 }
 
-/// The command that brings the index and the files back from `new` to `old`, for after [`undo`].
+/// The command that brings the index and the files back to the old head, for after [`undo`].
 ///
 /// Git refuses it if a tracked file that it would write was edited since. It overwrites an ignored
 /// file, per `issue@history@the-printed-undo-overwrites-an-ignored-file`. Without the refresh, git
 /// would also refuse where a tool wrote a file again with the same bytes. `-q` makes the refresh
 /// go on past a real edit, which `read-tree` then judges.
-pub(crate) fn undo_worktree(old: &ObjectId, new: &ObjectId) -> String {
+fn undo_worktree(step: &BranchMove) -> String {
     format!(
         "git update-index -q --refresh && git read-tree -u -m {} {}",
-        quoted(new.as_str()),
-        quoted(old.as_str())
+        quoted(step.new.as_str()),
+        quoted(step.old.as_str())
     )
 }
 
 /// The way back from a rewrite that changed files, as one command line. The second half must run
 /// only if the first succeeded. Otherwise it would stage a reversal of commits made since.
-pub(crate) fn undo_with_files(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
-    format!("{} && {}", undo(branch, old, new), undo_worktree(old, new))
+pub(crate) fn undo_with_files(step: &BranchMove) -> String {
+    format!("{} && {}", undo(step), undo_worktree(step))
 }
 
 /// `word` for a command line that someone pastes into a POSIX shell. Without quotes, a branch name
@@ -164,7 +167,11 @@ mod tests {
         let (old, new) = (commit("a.md", "old\n"), commit("a.md", "new\n"));
         // It touches another file, so `read-tree` would accept it. Only the move can refuse.
         let newer = commit("b.md", "newer\n");
-        let line = undo_with_files("refs/heads/main", &old, &new);
+        let line = undo_with_files(&BranchMove {
+            branch: "refs/heads/main",
+            old: &old,
+            new: &new,
+        });
         let run = || {
             let mut sh = std::process::Command::new("sh");
             sh.args(["-c", &line]).current_dir(repo);
@@ -231,11 +238,11 @@ mod tests {
         assert_eq!(created(&format!("{named}-x")), None);
         assert_eq!(created("refs/klarch-history/by-hand"), None);
         assert_eq!(
-            undo(
-                "refs/heads/main",
-                &ObjectId::from_hex(&"a".repeat(40)).expect("an id"),
-                &ObjectId::from_hex(&"b".repeat(40)).expect("an id"),
-            ),
+            undo(&BranchMove {
+                branch: "refs/heads/main",
+                old: &ObjectId::from_hex(&"a".repeat(40)).expect("an id"),
+                new: &ObjectId::from_hex(&"b".repeat(40)).expect("an id"),
+            }),
             format!(
                 "git update-ref refs/heads/main {} {}",
                 "a".repeat(40),

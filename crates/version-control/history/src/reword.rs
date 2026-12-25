@@ -10,7 +10,7 @@
 //! `reword_refusals`, and so foresees every refusal but one, per
 //! `design@history@report-before-apply`.
 
-use crate::backup;
+use crate::backup::{self, BranchMove};
 use crate::encoding::{self, Encoding};
 use crate::mentions;
 use crate::output::outln;
@@ -304,12 +304,12 @@ fn plan_lines(
             Some(message) => {
                 lines.push(format!(
                     "reword {id} {}",
-                    rewrite::subject(object.message())
+                    rewrite::first_line(object.message())
                 ));
-                lines.push(format!("    new: {}", rewrite::subject(message)));
+                lines.push(format!("    new: {}", rewrite::first_line(message)));
                 lines.extend(body_lines(object.message(), message));
             }
-            None => lines.push(format!("  {id} {}", rewrite::subject(object.message()))),
+            None => lines.push(format!("  {id} {}", rewrite::first_line(object.message()))),
         }
     }
     for (id, object) in rewritten {
@@ -343,23 +343,14 @@ pub(crate) fn reword(
     }
     let base = range::base(args.base.as_deref(), configured)?;
     let range = range::range(top, base)?;
-    let mut sources: Vec<(ObjectId, &NewMessage)> = Vec::with_capacity(args.messages.len());
-    for (revision, from) in &args.messages {
-        let id = rewrite::resolve(top, revision)?;
-        if sources.iter().any(|(n, _)| *n == id) {
-            return Err(format!(
-                "commit {id} is named twice, the second time as `{revision}`: name each commit once"
-            ));
-        }
-        sources.push((id, from));
-    }
+    let ids = rewrite::resolve_each(top, args.messages.iter().map(|(revision, _)| revision))?;
     let base_line = range::base_line(top, &range)?;
     let (branch, head_ref) = rewrite::head(top)?;
     let old = rewrite::commits(top, &range.merge_base, &range.head)?;
     let noted = rewrite::notes(top)?;
-    let mut named: Vec<(ObjectId, Vec<u8>)> = Vec::with_capacity(sources.len());
+    let mut named: Vec<(ObjectId, Vec<u8>)> = Vec::with_capacity(ids.len());
     let mut unedited = Vec::new();
-    for (id, from) in sources {
+    for (id, (_, from)) in ids.into_iter().zip(&args.messages) {
         let Some((_, object)) = old.iter().find(|(c, _)| *c == id) else {
             unedited.push(worded(&RewordError::NotInRange(id)));
             continue;
@@ -399,18 +390,12 @@ pub(crate) fn reword(
         outln!("{line}");
     }
     if !plan.refusals.is_empty() {
-        for refusal in &plan.refusals {
-            outln!("refused: {refusal}");
-        }
-        outln!(
-            "{}",
-            if args.apply {
-                "nothing written"
-            } else {
-                "--apply would refuse"
-            }
-        );
-        return Ok(ExitCode::from(1));
+        return Ok(rewrite::refuse(
+            "refused",
+            &plan.refusals,
+            args.apply,
+            "nothing written",
+        ));
     }
     if !args.apply {
         outln!("--apply would succeed");
@@ -439,21 +424,27 @@ fn apply(
             ));
         }
         Err(refused) => {
-            outln!("refused: {refused}");
-            outln!("nothing written");
-            return Ok(ExitCode::from(1));
+            return Ok(rewrite::refuse(
+                "refused",
+                &[refused.to_string()],
+                true,
+                "nothing written",
+            ));
         }
     };
-    let moved = backup::keep_and_move(top, "reword", branch, &range.head, &rewritten.head)?;
+    let step = BranchMove {
+        branch,
+        old: &range.head,
+        new: &rewritten.head,
+    };
+    let moved = backup::keep_and_move(top, "reword", &step)?;
     let applied = format!(
         "applied: {} commit(s) rewritten; tree at HEAD unchanged; trees, authors and committers kept; the other messages kept",
         old.len() - plan.first
     );
     Ok(rewrite::report_move(
         moved,
-        branch,
-        &range.head,
-        &rewritten.head,
+        &step,
         &applied,
         &rewritten.signatures_dropped,
         false,

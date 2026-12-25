@@ -34,7 +34,7 @@ pub(crate) fn lines(
             .filter(|(_, message)| {
                 on_one_line(&String::from_utf8_lossy(message)).contains(&subject)
             })
-            .map(|(id, message)| format!("    commit {id} {}", rewrite::subject(message)))
+            .map(|(id, message)| format!("    commit {id} {}", rewrite::first_line(message)))
             .collect();
         // Git looks at one line at a time and would miss a wrapped quotation. So it only finds the
         // files that can hold one.
@@ -61,7 +61,7 @@ pub(crate) fn lines(
 /// Many quotations leave out the `[component]` in front, so the subject is looked for without it,
 /// unless only that part changed.
 fn lost_subject(old: &[u8], new: &[u8]) -> Option<String> {
-    let whole = on_one_line(&rewrite::subject(old));
+    let whole = on_one_line(&rewrite::first_line(old));
     let new = on_one_line(&String::from_utf8_lossy(new));
     let bare = whole
         .strip_prefix('[')

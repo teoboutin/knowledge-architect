@@ -8,7 +8,7 @@
 //! reaches them. Put a new check before the `if !apply` in [`run`]. Otherwise the plan says that
 //! `--apply` would succeed, and it does not.
 
-use crate::backup;
+use crate::backup::{self, BranchMove};
 use crate::output::outln;
 use crate::range::Range;
 use crate::rewrite;
@@ -250,18 +250,12 @@ pub(crate) fn run(
         );
     }
     if !refusals.is_empty() {
-        for refusal in &refusals {
-            outln!("refused: {refusal}");
-        }
-        outln!(
-            "{}",
-            if apply {
-                "nothing written"
-            } else {
-                "--apply would refuse"
-            }
-        );
-        return Ok(ExitCode::from(1));
+        return Ok(rewrite::refuse(
+            "refused",
+            &refusals,
+            apply,
+            "nothing written",
+        ));
     }
     let (Some(branch), Some(new_head)) = (branch, outcome.head.clone()) else {
         unreachable!("a HEAD on no branch, and a replay that stopped, are refusals of the plan");
@@ -281,18 +275,12 @@ pub(crate) fn run(
     }
     let problems = verify(top, rewrite, &old, &new)?;
     if !problems.is_empty() {
-        for problem in &problems {
-            outln!("verification failed: {problem}");
-        }
-        outln!(
-            "{}",
-            if apply {
-                "no ref moved"
-            } else {
-                "--apply would refuse"
-            }
-        );
-        return Ok(ExitCode::from(1));
+        return Ok(rewrite::refuse(
+            "verification failed",
+            &problems,
+            apply,
+            "no ref moved",
+        ));
     }
     // This has to come before the branch moves. Git would replace an untracked file without a word,
     // and stop at a hidden one that was edited.
@@ -328,24 +316,23 @@ pub(crate) fn run(
         ));
     }
     if !in_the_way.is_empty() {
-        for refusal in &in_the_way {
-            outln!("refused: {refusal}");
-        }
-        outln!(
-            "{}",
-            if apply {
-                "no ref moved"
-            } else {
-                "--apply would refuse"
-            }
-        );
-        return Ok(ExitCode::from(1));
+        return Ok(rewrite::refuse(
+            "refused",
+            &in_the_way,
+            apply,
+            "no ref moved",
+        ));
     }
     if !apply {
         outln!("--apply would succeed");
         return Ok(ExitCode::SUCCESS);
     }
-    let moved = backup::keep_and_move(top, rewrite.command, &branch, &range.head, &new_head)?;
+    let step = BranchMove {
+        branch: &branch,
+        old: &range.head,
+        new: &new_head,
+    };
+    let moved = backup::keep_and_move(top, rewrite.command, &step)?;
     // From here on a failure returns 1. An `Err` would say that no ref was created.
     if let backup::Moved::Done { backup } = &moved {
         if let Err(e) = git::update_worktree(top, &range.head, &new_head) {
@@ -355,7 +342,7 @@ pub(crate) fn run(
                 range.head
             );
             outln!("backup: {backup}, which holds the old head {}", range.head);
-            outln!("undo:   {}", backup::undo(&branch, &range.head, &new_head));
+            outln!("undo:   {}", backup::undo(&step));
             return Ok(ExitCode::from(1));
         }
     }
@@ -372,9 +359,7 @@ pub(crate) fn run(
     );
     Ok(rewrite::report_move(
         moved,
-        &branch,
-        &range.head,
-        &new_head,
+        &step,
         &applied,
         &outcome.signatures_dropped,
         true,
