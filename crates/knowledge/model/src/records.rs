@@ -359,79 +359,22 @@ pub const RETIRED_CONSTRAINS_LABEL: &str = "**Constrains:**";
 /// premise is declared by a `relies-on` bullet today, per `design@model@relies-on-list`.
 pub const RELIES_ON_LABEL: &str = "**Relies on:**";
 
-/// A labelled bullet list written in an entry's body: the label alone on its line, then a bullet
-/// list, blank lines allowed between them.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct LabelledList {
-    /// The line of the label.
-    pub line: u32,
-    /// Each item, in order; empty where no bullet follows the label.
-    pub items: Vec<ListItem>,
-    /// The first line after the list, in the entry's section, that is not blank, even if it opens a
-    /// fence or an HTML comment. `None` where the list is the entry's last block.
-    pub followed_by: Option<u32>,
+/// The lines that hold `label` alone, except for HTML comments on the line. Lines in a fence or an
+/// HTML comment are left out. Empty where no document of the model is at `file`.
+pub fn labels(model: &Model, file: &Path, label: &str) -> Vec<u32> {
+    read_lines(model, file)
+        .filter(|(_, l)| is_label(l, label))
+        .map(|(n, _)| n)
+        .collect()
 }
 
-/// One item of a [`LabelledList`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ListItem {
-    /// The line of its bullet.
-    pub line: u32,
-    /// Its text after the bullet marker, its continuation lines joined by a space, trimmed.
-    pub text: String,
-}
-
-impl ListItem {
-    /// The text inside the item's backticks, if the item is one code span and nothing else.
-    pub fn backticked(&self) -> Option<&str> {
-        let inner = self.text.strip_prefix('`')?.strip_suffix('`')?;
-        (!inner.is_empty() && !inner.contains('`')).then_some(inner)
-    }
-}
-
-/// Every list labelled `label` in the section of the entry defined at `site`, which is the body
-/// [`records`] gives for a heading entry. Empty where the site is in no document of the model.
-///
-/// The label stands alone on its line, except for HTML comments, and outside every fence and
-/// comment. The bullets after it are its items, and blank lines may stand between them. A bullet is
-/// `-`, `*` or `+` with a space after it, at most three spaces in. A line that is no bullet
-/// continues the item above if it is indented by two spaces or more. It also does if it comes right
-/// after a line of the item and opens no heading, quote or ordered list, as Markdown's lazy
-/// continuation has it. Any other line ends the list, and so do a thematic break, a fence and a
-/// comment.
-///
-/// A label with no bullet after it gives a list with no item.
-pub fn labelled_lists(model: &Model, site: &Site, label: &str) -> Vec<LabelledList> {
-    let Some(doc) = model.documents().iter().find(|d| d.rel == site.file) else {
-        return Vec::new();
-    };
-    let (from, to) = section(doc, site.line);
-    lists_in(doc, from, to, label)
-}
-
-/// Every list labelled `label` in the document at `file`, whatever entry holds it, by the grammar
-/// of [`labelled_lists`]. Empty where no document of the model is at `file`.
-pub fn labelled_lists_in(model: &Model, file: &Path, label: &str) -> Vec<LabelledList> {
-    let Some(doc) = model.documents().iter().find(|d| d.rel == file) else {
-        return Vec::new();
-    };
-    lists_in(doc, 1, doc.text.lines().count() as u32, label)
-}
-
-/// The lines a reader could take for the label and that [`labelled_lists`] does not. Such a line
-/// opens with the label's words in any case and a colon, inside or outside the bold or without any
-/// bold. It may stand in a block quote and have text after the colon. Lines in a fence or an HTML
-/// comment are left out. Empty where no document of the model is at `file`.
+/// The lines a reader could take for the label and that [`labels`] does not. Such a line opens with
+/// the label's words in any case and a colon, inside or outside the bold or without any bold. It
+/// may stand in a block quote and have text after the colon. Lines in a fence or an HTML comment
+/// are left out. Empty where no document of the model is at `file`.
 pub fn near_labels(model: &Model, file: &Path, label: &str) -> Vec<u32> {
-    let Some(doc) = model.documents().iter().find(|d| d.rel == file) else {
-        return Vec::new();
-    };
     let words = label.trim_matches('*').trim_end_matches(':').to_lowercase();
-    doc.text
-        .lines()
-        .enumerate()
-        .map(|(i, l)| (i as u32 + 1, l))
-        .filter(|(n, _)| !doc.parsed.fenced.contains(n) && !doc.parsed.inert.contains(n))
+    read_lines(model, file)
         .filter(|(_, l)| !is_label(l, label))
         .filter(|(_, l)| {
             let mut text = without_comments(l);
@@ -449,6 +392,16 @@ pub fn near_labels(model: &Model, file: &Path, label: &str) -> Vec<u32> {
         })
         .map(|(n, _)| n)
         .collect()
+}
+
+/// The numbered lines of the document at `file` that stand outside every fence and HTML comment.
+fn read_lines<'a>(model: &'a Model, file: &Path) -> impl Iterator<Item = (u32, &'a str)> {
+    let doc = model.documents().iter().find(|d| d.rel == file);
+    doc.into_iter().flat_map(|doc| {
+        (1..)
+            .zip(doc.text.lines())
+            .filter(|(n, _)| !doc.parsed.fenced.contains(n) && !doc.parsed.inert.contains(n))
+    })
 }
 
 /// Whether `text` is the label `label` alone, an HTML comment on the line removed.
@@ -469,123 +422,6 @@ fn without_comments(text: &str) -> String {
     }
     out.push_str(rest);
     out
-}
-
-/// The lists labelled `label` between the lines `from` and `to` of `doc`, by the grammar of
-/// [`labelled_lists`].
-fn lists_in(doc: &Document, from: u32, to: u32, label: &str) -> Vec<LabelledList> {
-    // A fence or an HTML comment ends a list, as it does for a renderer. Reading past one would
-    // join two lists into one.
-    let raw: Vec<(u32, &str)> = doc
-        .text
-        .lines()
-        .enumerate()
-        .map(|(i, l)| (i as u32 + 1, l))
-        .filter(|(n, _)| *n >= from && *n <= to)
-        .collect();
-    let lines: Vec<(u32, Option<&str>)> = raw
-        .iter()
-        .map(|&(n, l)| {
-            let read = !doc.parsed.fenced.contains(&n) && !doc.parsed.inert.contains(&n);
-            (n, read.then_some(l))
-        })
-        .collect();
-    let mut out = Vec::new();
-    let mut at = 0;
-    while at < lines.len() {
-        let (line, text) = lines[at];
-        at += 1;
-        if !text.is_some_and(|t| is_label(t, label)) {
-            continue;
-        }
-        let mut items: Vec<ListItem> = Vec::new();
-        // Whether the line before belongs to the last item, so that this one can continue it
-        // lazily.
-        let mut in_item = false;
-        while at < lines.len() {
-            let (n, Some(text)) = lines[at] else {
-                break;
-            };
-            if text.trim().is_empty() {
-                in_item = false;
-                at += 1;
-                continue;
-            }
-            if thematic_break(text) {
-                break;
-            }
-            let lazy = in_item && !interrupts_a_paragraph(text);
-            if let Some(item) = bullet(text) {
-                items.push(ListItem {
-                    line: n,
-                    text: item.trim().to_string(),
-                });
-            } else if let (Some(last), true) = (items.last_mut(), text.starts_with("  ") || lazy) {
-                last.text.push(' ');
-                last.text.push_str(text.trim());
-            } else {
-                break;
-            }
-            in_item = true;
-            at += 1;
-        }
-        // Search the raw text, since a fence or a comment after the list is a block after it too.
-        let followed_by = raw[at..]
-            .iter()
-            .find(|(_, l)| !l.trim().is_empty())
-            .map(|&(n, _)| n);
-        out.push(LabelledList {
-            line,
-            items,
-            followed_by,
-        });
-    }
-    out
-}
-
-/// Whether `text` opens a block that ends a paragraph in Markdown and so cannot continue an item: a
-/// heading, a block quote or an ordered list item, at most three spaces in. The caller deals with
-/// bullets, thematic breaks, fences and HTML comments.
-fn interrupts_a_paragraph(text: &str) -> bool {
-    let indent = text.len() - text.trim_start_matches(' ').len();
-    if indent > 3 {
-        return false;
-    }
-    let rest = &text[indent..];
-    let hashes = rest.len() - rest.trim_start_matches('#').len();
-    let heading = (1..=6).contains(&hashes)
-        && rest[hashes..]
-            .chars()
-            .next()
-            .is_none_or(|c| c == ' ' || c == '\t');
-    let digits = rest.len() - rest.trim_start_matches(|c: char| c.is_ascii_digit()).len();
-    let ordered = (1..=9).contains(&digits)
-        && (rest[digits..].starts_with(". ") || rest[digits..].starts_with(") "));
-    heading || rest.starts_with('>') || ordered
-}
-
-/// The text after a bullet marker, at most three spaces in and followed by a space, or `None` where
-/// the line opens no bullet. Ask [`thematic_break`] first, since `* * *` opens with a marker and a
-/// space.
-fn bullet(text: &str) -> Option<&str> {
-    let indent = text.len() - text.trim_start_matches(' ').len();
-    if indent > 3 {
-        return None;
-    }
-    let rest = &text[indent..];
-    ["- ", "* ", "+ "]
-        .iter()
-        .find_map(|marker| rest.strip_prefix(marker))
-}
-
-/// Whether `text` is a thematic break as CommonMark reads one, such as `---` or `* * *`.
-fn thematic_break(text: &str) -> bool {
-    let indent = text.len() - text.trim_start_matches(' ').len();
-    if indent > 3 {
-        return false;
-    }
-    let marks: Vec<char> = text.chars().filter(|c| *c != ' ' && *c != '\t').collect();
-    marks.len() >= 3 && ['*', '-', '_'].contains(&marks[0]) && marks.iter().all(|c| *c == marks[0])
 }
 
 /// One entry, by the three segments of its reference: its kind, its anchor and its id.
@@ -968,187 +804,8 @@ mod tests {
         );
     }
 
-    /// A bullet three spaces in still belongs to the list. The label in the fence and the list of
-    /// the next entry do not belong to this entry.
-    #[test]
-    fn a_labelled_list_is_read_from_its_entry_s_section_alone() {
-        let text = "# Principles\n\n\
-                    ### One rule `##one-rule`\n\n\
-                    Its argument.\n\n\
-                    **Constrains:**\n\n\
-                    - `check`\n\n\
-                    \x20\x20\x20- `model`,\n\
-                    \x20\x20\x20\x20\x20continued\n\n\
-                    A paragraph that ends it.\n\n\
-                    - `after`\n\n\
-                    **Constrains:**\n\n\
-                    More prose.\n\n\
-                    ```markdown\n**Constrains:**\n- `fenced`\n```\n\n\
-                    ### Another rule `##another-rule`\n\n\
-                    **Constrains:**\n\n\
-                    - `*`\n";
-        let model = Model::from_documents(vec![(
-            PathBuf::from("docs/principles.md"),
-            text.to_string(),
-        )]);
-        let site = Site {
-            file: PathBuf::from("docs/principles.md"),
-            line: 3,
-        };
-        let found = labelled_lists(&model, &site, RETIRED_CONSTRAINS_LABEL);
-        let items: Vec<Vec<(u32, &str)>> = found
-            .iter()
-            .map(|l| l.items.iter().map(|i| (i.line, i.text.as_str())).collect())
-            .collect();
-        assert_eq!(
-            items,
-            vec![vec![(9, "`check`"), (11, "`model`, continued")], vec![]],
-            "{found:#?}"
-        );
-        assert_eq!(
-            found.iter().map(|l| l.line).collect::<Vec<_>>(),
-            vec![7, 18]
-        );
-        assert_eq!(found[0].items[0].backticked(), Some("check"));
-        assert_eq!(found[0].items[1].backticked(), None);
-    }
-
-    /// The lists of one principles home holding `text`, read at the entry whose heading is on
-    /// line 3.
-    fn lists_of(text: &str) -> Vec<LabelledList> {
-        let model = Model::from_documents(vec![(
-            PathBuf::from("docs/principles.md"),
-            text.to_string(),
-        )]);
-        let site = Site {
-            file: PathBuf::from("docs/principles.md"),
-            line: 3,
-        };
-        labelled_lists(&model, &site, RETIRED_CONSTRAINS_LABEL)
-    }
-
-    /// The items of each list, as their texts.
-    fn texts(lists: &[LabelledList]) -> Vec<Vec<&str>> {
-        lists
-            .iter()
-            .map(|l| l.items.iter().map(|i| i.text.as_str()).collect())
-            .collect()
-    }
-
-    /// Read past the fence, the bullet after it would join the list. `* * *` and `- - -` look like
-    /// bullets.
-    #[test]
-    fn a_labelled_list_ends_at_a_fence_a_comment_and_a_thematic_break() {
-        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
-                     ```rust\nfn x() {}\n```\n\n- a second list\n";
-        assert_eq!(texts(&lists_of(fence)), vec![vec!["`part`"]]);
-        for rule in ["* * *", "- - -", "___", "  * * *"] {
-            let text = format!(
-                "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n{rule}\n\
-                 - after the break\n"
-            );
-            assert_eq!(texts(&lists_of(&text)), vec![vec!["`part`"]], "{rule}");
-        }
-        let comment = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n<!--\n\
-                       **Constrains:**\n\n- `part`\n-->\n";
-        assert_eq!(lists_of(comment), Vec::new());
-    }
-
-    #[test]
-    fn a_labelled_list_takes_each_bullet_marker_and_a_two_space_continuation() {
-        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
-                    * `two`,\n  continued\n+ `three`\n";
-        assert_eq!(
-            texts(&lists_of(text)),
-            vec![vec!["`one`", "`two`, continued", "`three`"]]
-        );
-    }
-
-    /// A label with its items on the same line is none, and neither is one inside a sentence.
-    #[test]
-    fn a_label_is_a_line_holding_it_alone() {
-        let text = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** `part`\n\n\
-                    Its **Constrains:** list is below.\n\n- `part`\n";
-        assert_eq!(lists_of(text), Vec::new());
-    }
-
-    /// A fence or a comment after the list counts as a block. The heading of the next entry does
-    /// not.
-    #[test]
-    fn a_labelled_list_names_the_block_that_follows_it_in_its_entry() {
-        let followed = |text: &str| -> Vec<Option<u32>> {
-            lists_of(text).iter().map(|l| l.followed_by).collect()
-        };
-        let last = "# Principles\n\n### A rule `##a-rule`\n\nIts argument.\n\n**Constrains:**\n\n\
-                    - `part`\n\n   \n\n### The next rule `##next-rule`\n\nIts body.\n";
-        assert_eq!(followed(last), vec![None]);
-        let paragraph = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
-                         More argument.\n";
-        assert_eq!(followed(paragraph), vec![Some(9)]);
-        let fence = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
-                     ```text\nfenced\n```\n";
-        assert_eq!(followed(fence), vec![Some(9)]);
-        let comment = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\n\
-                       <!-- a note -->\n";
-        assert_eq!(followed(comment), vec![Some(9)]);
-        let empty = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n";
-        assert_eq!(followed(empty), vec![None]);
-    }
-
-    /// Four spaces in, either one continues the item above.
-    #[test]
-    fn a_bullet_and_a_thematic_break_open_at_most_three_spaces_in() {
-        let bullet = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `one`\n\
-                      \x20\x20\x20\x20- `two`\n";
-        assert_eq!(texts(&lists_of(bullet)), vec![vec!["`one` - `two`"]]);
-        let rule = "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n\
-                    \x20\x20\x20\x20* * *\n";
-        assert_eq!(texts(&lists_of(rule)), vec![vec!["`part` * * *"]]);
-    }
-
-    /// This is Markdown's lazy continuation. A line that opens a block ends the list, and so does a
-    /// paragraph after a blank line.
-    #[test]
-    fn a_line_right_after_an_item_continues_it_unless_it_opens_a_block() {
-        let lists = |after: &str| {
-            let text = format!(
-                "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:**\n\n- `part`\n{after}"
-            );
-            lists_of(&text)
-                .iter()
-                .map(|l| {
-                    let items: Vec<String> = l.items.iter().map(|i| i.text.clone()).collect();
-                    (items, l.followed_by)
-                })
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(
-            lists("more words\n"),
-            vec![(vec!["`part` more words".to_string()], None)]
-        );
-        for block in [
-            "#### A subheading\n",
-            "> quoted\n",
-            "1. first\n",
-            "\nA paragraph.\n",
-        ] {
-            let ends = lists(block);
-            assert_eq!(ends[0].0, vec!["`part`".to_string()], "{block:?}");
-            assert!(ends[0].1.is_some(), "{block:?}");
-        }
-    }
-
-    /// A renderer shows the label alone.
-    #[test]
-    fn a_label_followed_by_a_comment_alone_is_the_label() {
-        let text =
-            "# Principles\n\n### A rule `##a-rule`\n\n**Constrains:** <!-- the parts -->\n\n\
-                    - `part`\n";
-        assert_eq!(texts(&lists_of(text)), vec![vec!["`part`"]]);
-    }
-
-    /// The label itself, a sentence with the words further on and a line in a fence are no near
-    /// labels.
+    /// A renderer hides a comment after the label, so that line shows the label alone. Neither
+    /// function takes a sentence with the words further on, or a line in a fence or a comment.
     #[test]
     fn a_line_a_reader_takes_for_the_label_is_a_near_label() {
         let text = "# Design\n\n### A decision `##a-decision`\n\n\
@@ -1160,7 +817,8 @@ mod tests {
                     **Relies on:**\n\
                     **Relies on:** <!-- a note -->\n\
                     It relies on: nothing here.\n\
-                    ```text\n**Relies On:**\n```\n";
+                    ```text\n**Relies On:**\n**Relies on:**\n```\n\n\
+                    <!--\n**Relies On:**\n**Relies on:**\n-->\n";
         let model =
             Model::from_documents(vec![(PathBuf::from("docs/design.md"), text.to_string())]);
         assert_eq!(
@@ -1168,23 +826,8 @@ mod tests {
             vec![5, 6, 7, 8, 9]
         );
         assert_eq!(
-            labelled_lists_in(&model, Path::new("docs/design.md"), RELIES_ON_LABEL)
-                .iter()
-                .map(|l| l.line)
-                .collect::<Vec<_>>(),
+            labels(&model, Path::new("docs/design.md"), RELIES_ON_LABEL),
             vec![10, 11]
         );
-    }
-
-    #[test]
-    fn backticked_takes_one_span_alone() {
-        let item = |text: &str| ListItem {
-            line: 1,
-            text: text.to_string(),
-        };
-        assert_eq!(item("`check`").backticked(), Some("check"));
-        assert_eq!(item("``").backticked(), None);
-        assert_eq!(item("`a` `b`").backticked(), None);
-        assert_eq!(item("check").backticked(), None);
     }
 }

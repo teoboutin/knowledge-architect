@@ -33,9 +33,8 @@ pub(crate) fn check(model: &Model) -> Vec<Finding> {
 /// same words at the start of a sentence are ordinary prose.
 fn label_lines(model: &Model, doc: &Document, label: Label) -> BTreeSet<u32> {
     let near = table::near_labels(model, &doc.rel, label.text());
-    table::labelled_lists_in(model, &doc.rel, label.text())
-        .iter()
-        .map(|list| list.line)
+    table::labels(model, &doc.rel, label.text())
+        .into_iter()
         .chain(
             near.into_iter()
                 .filter(|line| introduces_a_list(doc, *line)),
