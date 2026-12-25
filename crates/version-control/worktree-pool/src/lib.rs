@@ -11,18 +11,17 @@
 //! - [`prune`] removes free slots and scratch directories that nobody used for a number of days.
 //! - [`feature`] makes a worktree on a new branch. No command here lists or removes one.
 //!
-//! [`feature_path`] prints nothing. It tells where the worktree of a branch is, or would be.
+//! [`feature_path`] tells where the worktree of a branch is, or would be.
 //!
 //! Internal: only knowledge-architect's own crates use this library, and its API may change in any
 //! release without an entry in its changelog. A project depends on `knowledge-architect` instead.
 //! What a crate of the consumer interface re-exports is the exception, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! A command takes the project's root, prints as it works and returns its exit code. It does not
-//! return its result yet, per
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`. So a
-//! closed stdout ends the calling process with exit 2. Warnings go to stderr. Every command refuses
-//! to run while `GIT_INDEX_FILE` is set.
+//! A command takes the project's root, prints nothing and returns what it did, per
+//! `design@knowledge-architect@a-typed-command-returns-its-outcome`. [`render`] has a function for
+//! each command that prints this and gives the exit code. Every command refuses to run while
+//! `GIT_INDEX_FILE` is set.
 //!
 //! [`take`] and [`feature`] ask for two ignore rules before they write, one for the pool in the
 //! `.gitignore` of the principal checkout, and one for `target/` in the project or the clone. The
@@ -34,15 +33,14 @@
 //! Where everything lies is `design@worktree-pool@pool-location`.
 //!
 //! ```no_run
-//! use knowledge_architect_worktree_pool::{parse_agent, take, TakeArgs};
+//! use knowledge_architect_worktree_pool::{parse_agent, render, take, TakeArgs};
 //!
 //! let root = std::path::Path::new(".");
 //! let args = TakeArgs {
 //!     agents: vec![parse_agent("code-claims")?, parse_agent("adversarial-1")?],
 //!     at: None,
-//!     json: false,
 //! };
-//! let code = take(root, &args)?;
+//! let code = render::take(root, take(root, &args), false)?;
 //! # let _ = code;
 //! # Ok::<(), String>(())
 //! ```
@@ -65,6 +63,7 @@ mod pool;
 mod processes;
 mod prune;
 mod release;
+pub mod render;
 mod take;
 mod target_rule;
 #[cfg(test)]
@@ -73,12 +72,31 @@ mod time;
 mod unrecorded;
 
 pub use agent::parse_agent;
-pub use feature::{feature, feature_path, FeatureArgs};
-pub use list::{list, ListArgs};
-pub use prune::{prune, PruneArgs};
-pub use release::{release, ReleaseArgs};
-pub use take::{take, TakeArgs};
+pub use feature::{feature, feature_path, FeatureArgs, Made};
+pub use list::{list, LeaseShown, Listing, SlotRow, TakeRow};
+pub use prune::{prune, Planned, PruneArgs, Pruned};
+pub use release::{release, Ended, ReleaseArgs};
+pub use take::{take, Leased, TakeArgs, Taken};
 pub use time::parse_take_id;
+
+/// What [`take`] or [`release`] did. The warnings are there also when it failed, since one of them
+/// can say why.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[must_use]
+pub struct Warned<T> {
+    /// What the caller should hear of, each without a final line break.
+    pub warnings: Vec<String>,
+    /// The result, or why there is none.
+    pub result: Result<T, String>,
+}
+
+impl<T> Warned<T> {
+    pub(crate) fn collect(run: impl FnOnce(&mut Vec<String>) -> Result<T, String>) -> Self {
+        let mut warnings = Vec::new();
+        let result = run(&mut warnings);
+        Warned { warnings, result }
+    }
+}
 
 /// The directory in a worktree's Git directory where `cargo x mutate` keeps its record. `take`
 /// deletes it, since releasing a slot gives it up. Rename it together with `record_dir` in

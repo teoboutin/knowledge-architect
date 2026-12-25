@@ -21,7 +21,7 @@ much of that time back from this alone. The other gain is that a test compares v
 
 ## What is in the way
 
-- `query`, `transcript`, `worktree`, `history` and `init` print as they work. See
+- `query`, `transcript`, `history` and `init` print as they work. See
   `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 - A command that nobody listens to ends the process, which would end the test program too.
 

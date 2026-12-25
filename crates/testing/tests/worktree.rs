@@ -1,11 +1,13 @@
-//! `klarch worktree`, run as a caller runs it. The pool itself is tested in
+//! `klarch worktree` over a whole project. The pool and the text of each result are tested in
 //! `knowledge-architect-worktree-pool`. These tests show what the program adds: the arguments, the
-//! root of the project and the output.
+//! root of the project, and that the result, the warnings and the exit code reach the caller. Start the
+//! program only to show that last part, per `design@testing@nested-cargo-builds-the-binary`.
 
 mod support;
 
+use knowledge_architect_worktree_pool as pool_library;
 use std::path::{Path, PathBuf};
-use support::{run_in, run_with_env, Sandbox};
+use support::{refusal_in, run_in, run_with_env, Sandbox};
 
 /// A copy of the mock `minimal` with one commit. Its `.gitignore` covers `target/`, or `take` would
 /// refuse it.
@@ -36,74 +38,68 @@ fn head(sandbox: &Sandbox) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_string()
 }
 
-/// The help lists every verb, also outside a project. A new verb has to be added by hand to this
-/// test and the next one, which pass without it.
+/// Lease a slot to `agent` without starting the program.
+fn take(sandbox: &Sandbox, agent: &str, at: Option<&str>) -> pool_library::Taken {
+    let args = pool_library::TakeArgs {
+        agents: vec![agent.to_string()],
+        at: at.map(str::to_string),
+    };
+    pool_library::take(&sandbox.dir, &args)
+        .result
+        .expect("a take")
+}
+
+/// What clap answers to `worktree` with `args`, which it does not run.
+fn answered_by_clap(args: &[&str]) -> clap::Error {
+    let words = [&["klarch", "worktree"], args].concat();
+    match knowledge_architect::klarch::parse(words) {
+        Ok(_) => panic!("{args:?} is a command"),
+        Err(e) => e,
+    }
+}
+
+/// A new verb has to be added by hand to this test and the next one, which pass without it.
 #[test]
 fn worktree_help_lists_the_five_verbs() {
-    let dir = tempfile::TempDir::with_prefix("klarch-worktree-help-").expect("a scratch directory");
-    let (out, err, code) = run_in(dir.path(), &["worktree", "--help"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let verbs: Vec<&str> = out
+    let help = answered_by_clap(&["--help"]);
+    assert_eq!(help.exit_code(), 0, "{help}");
+    let help = help.to_string();
+    let verbs: Vec<&str> = help
         .lines()
         .filter_map(|l| l.strip_prefix("  "))
         .filter_map(|l| l.split_whitespace().next())
         .collect();
     for verb in ["take", "release", "list", "prune", "feature"] {
-        assert!(verbs.contains(&verb), "{verb} missing: {out}");
+        assert!(verbs.contains(&verb), "{verb} missing: {help}");
     }
 }
 
-/// Each verb refuses an unknown argument with exit 2 and writes nothing. The `take` at the end
-/// shows that it would have written the pool.
+/// Each verb refuses an unknown argument while parsing, before anything can be written.
 #[test]
-fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
-    let sandbox = committed("worktree-refused");
-    let status = || {
-        let out = sandbox
-            .git_command(&["status", "--porcelain", "--ignored"])
-            .output()
-            .expect("git status");
-        String::from_utf8_lossy(&out.stdout).into_owned()
-    };
-    let before = status();
+fn each_verb_refuses_an_undeclared_argument() {
     for args in [
-        &["worktree", "take", "--agent", "a", "--no-such-argument"][..],
-        &[
-            "worktree",
-            "release",
-            "20261205-101530",
-            "--no-such-argument",
-        ],
-        &["worktree", "list", "--no-such-argument"],
-        &[
-            "worktree",
-            "prune",
-            "--unused-for",
-            "1",
-            "--no-such-argument",
-        ],
-        &["worktree", "feature", "feat", "--no-such-argument"],
+        &["take", "--agent", "a", "--no-such-argument"][..],
+        &["release", "20261205-101530", "--no-such-argument"],
+        &["list", "--no-such-argument"],
+        &["prune", "--unused-for", "1", "--no-such-argument"],
+        &["feature", "feat", "--no-such-argument"],
     ] {
-        let (out, err, code) = sandbox.run(args);
-        assert_eq!(code, 2, "{args:?}: {out}{err}");
-        assert!(err.contains("--no-such-argument"), "{args:?}: {err}");
-        assert_eq!(status(), before, "{args:?} touched the tree");
-        assert!(!pool(&sandbox).exists(), "{args:?} wrote the pool");
+        let refusal = answered_by_clap(args);
+        assert_eq!(refusal.exit_code(), 2, "{args:?}: {refusal}");
         assert!(
-            !sandbox.path(".git/klarch").exists(),
-            "{args:?} wrote pool metadata"
+            refusal.to_string().contains("--no-such-argument"),
+            "{args:?}: {refusal}"
         );
     }
-    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(pool(&sandbox).exists(), "{out}{err}");
 }
 
-/// `take` prints its id and the commit, then for each agent the slot, its path, its target and a
-/// scratch directory. `release` frees the slots, and a second one finds nothing to free and exits
-/// 1.
+/// The program, from a take to its release. `take` prints its id and the commit, then for each agent
+/// the slot, its path, its target and a scratch directory. `release` frees the slots, and a second
+/// one finds nothing to free and exits 1. If `prune` lost its age, it would delete the slots
+/// released a moment ago. A slot that somebody put on a branch is skipped, which `take` says on stderr
+/// and `prune` by exit 1.
 #[test]
-fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
+fn the_program_takes_lists_releases_and_prunes() {
     let sandbox = committed("worktree-take");
     let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--agent", "b"]);
     assert_eq!(code, 0, "{out}{err}");
@@ -143,79 +139,41 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
         assert!(slot.parse::<u32>().is_ok(), "{line}");
     }
 
+    let (out, err, code) = sandbox.run(&["worktree", "list", "--json"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let listed: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
+    assert_eq!(listed["slots"].as_array().map(Vec::len), Some(2), "{out}");
+    assert_eq!(listed["takes"][0]["take"], take, "{out}");
+
     let (out, err, code) = sandbox.run(&["worktree", "release", take]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(out.matches("released slot").count(), 2, "{out}");
     let (out, err, code) = sandbox.run(&["worktree", "release", take]);
     assert_eq!(code, 1, "{out}{err}");
-}
-
-/// A script that reads this object breaks if a key is renamed.
-#[test]
-fn a_take_with_json_prints_one_object() {
-    let sandbox = committed("worktree-json");
-    // `--at` names a commit behind HEAD, since at HEAD an ignored option would not show.
-    let commit = head(&sandbox);
-    sandbox.git(&["commit", "-q", "--allow-empty", "-m", "a second commit"]);
-    let (out, err, code) = sandbox.run(&[
-        "worktree", "take", "--agent", "a", "--at", &commit, "--json",
-    ]);
-    assert_eq!(code, 0, "{out}{err}");
-    let value: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
-    let object = value.as_object().expect("an object");
-    let mut keys: Vec<&str> = object.keys().map(String::as_str).collect();
-    keys.sort_unstable();
-    assert_eq!(keys, ["commit", "slots", "take"], "{out}");
-    assert_eq!(object["commit"], commit.as_str(), "{out}");
-    let slots = object["slots"].as_array().expect("an array");
-    assert_eq!(slots.len(), 1, "{out}");
-    let slot = slots[0].as_object().expect("an object");
-    let mut keys: Vec<&str> = slot.keys().map(String::as_str).collect();
-    keys.sort_unstable();
-    assert_eq!(
-        keys,
-        ["agent", "path", "scratch", "slot", "target"],
-        "{out}"
-    );
-    assert_eq!(slot["agent"], "a", "{out}");
-    let take = object["take"].as_str().expect("a take id");
-    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
-    assert_eq!(code, 0, "{out}{err}");
-}
-
-/// `list --json` and `prune --unused-for 1` reach the pool with their values. If the age got lost,
-/// the prune would delete the slot released a moment ago.
-#[test]
-fn list_and_prune_reach_the_pool_with_their_values() {
-    let sandbox = committed("worktree-list-prune");
-    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--json"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let taken: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
-    let take = taken["take"].as_str().expect("a take id").to_string();
-    let slot = PathBuf::from(taken["slots"][0]["path"].as_str().expect("a path"));
-    let (out, err, code) = sandbox.run(&["worktree", "release", &take]);
-    assert_eq!(code, 0, "{out}{err}");
-
-    let (out, err, code) = sandbox.run(&["worktree", "list", "--json"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let listed: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
-    let slots = listed["slots"].as_array().expect("an array");
-    assert_eq!(slots.len(), 1, "{out}");
-    assert!(slots[0]["holder"].is_null(), "the slot is free: {out}");
-    assert_eq!(listed["takes"][0]["take"], take.as_str(), "{out}");
+    assert!(out.contains("no lease was ended"), "{out}");
 
     let (out, err, code) = sandbox.run(&["worktree", "prune", "--unused-for", "1"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("nothing was unused for 1 days"), "{out}");
-    assert!(slot.join(".git").is_file(), "the fresh slot stays");
+
+    let slot = pool.join("slots").join("1");
+    let slot = slot.to_str().expect("a UTF-8 path");
+    sandbox.git(&["-C", slot, "switch", "-q", "-c", "kept"]);
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "c", "--json"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let taken: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
+    assert_eq!(taken["slots"][0]["slot"], 2, "{out}");
+    assert!(err.starts_with("warning: slot 1 "), "{err}");
+    let (out, err, code) = sandbox.run(&["worktree", "prune", "--unused-for", "1"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.starts_with("skipped slot 1: "), "{out}");
 }
 
-/// A program outlives the agent that started it. The release names it and still frees the slot, exit
-/// 0. A prune, dry or not, then leaves that slot and names the program, exit 1, removes the other
-/// slot, and removes this one once the program has ended.
+/// A program outlives the agent that started it. The release names it on stderr and still frees the
+/// slot, exit 0.
 #[cfg(target_os = "linux")]
 #[test]
-fn a_program_left_in_a_slot_is_named_by_release_and_keeps_the_slot_from_prune() {
+fn a_program_left_in_a_slot_is_named_on_stderr_by_release() {
     struct Stopped(std::process::Child);
     impl Drop for Stopped {
         fn drop(&mut self) {
@@ -224,48 +182,23 @@ fn a_program_left_in_a_slot_is_named_by_release_and_keeps_the_slot_from_prune() 
         }
     }
     let sandbox = committed("worktree-leftover");
-    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--agent", "b"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let take = out.split_whitespace().nth(1).expect("a take id");
-    let slot = pool(&sandbox).join("slots/1");
+    let taken = take(&sandbox, "a", None);
     let left = Stopped(
         std::process::Command::new("sleep")
             .arg("300")
-            .current_dir(&slot)
+            .current_dir(&taken.slots[0].path)
             .spawn()
             .expect("a program"),
     );
-    let named = format!("\n  {}  sleep 300\n", left.0.id());
-
-    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
+    let (out, err, code) = sandbox.run(&["worktree", "release", &taken.take]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(
-        err.contains("warning: programs still work in slot 1 "),
+        err.starts_with("warning: programs still work in slot 1 "),
         "{err}"
     );
+    let named = format!("\n  {}  sleep 300\n", left.0.id());
     assert!(err.contains(&named), "{err}");
-    assert_eq!(out.matches("released slot").count(), 2, "{out}");
-
-    let prune = ["worktree", "prune", "--slots-only", "--unused-for", "0"];
-    let dry = [&prune[..], &["--dry-run"]].concat();
-    for (args, other) in [
-        (&dry[..], "would remove slot 2"),
-        (&prune, "removed slot 2"),
-    ] {
-        let (out, err, code) = sandbox.run(args);
-        assert_eq!(code, 1, "{out}{err}");
-        assert!(out.contains(other), "{out}");
-        assert!(
-            out.contains("skipped slot 1: programs still work in it:"),
-            "{out}"
-        );
-        assert!(out.contains(&named), "{out}");
-        assert!(slot.join(".git").is_file(), "{out}");
-    }
-    drop(left);
-    let (out, err, code) = sandbox.run(&prune);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(!slot.exists(), "{out}");
+    assert!(out.starts_with("released slot 1, "), "{out}");
 }
 
 /// `feature` prints the path of the new worktree alone on its first line, where contributors are
@@ -337,10 +270,8 @@ fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
 #[test]
 fn a_scratch_directory_is_a_repository_of_its_own() {
     let sandbox = committed("scratch-project");
-    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "reader", "--json"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let result: serde_json::Value = serde_json::from_str(&out).unwrap();
-    let scratch = Path::new(result["slots"][0]["scratch"].as_str().unwrap());
+    let taken = take(&sandbox, "reader", None);
+    let scratch = &taken.slots[0].scratch;
     let git = |dir: &Path, args: &[&str]| {
         let ran = std::process::Command::new("git")
             .args(args)
@@ -375,15 +306,16 @@ fn a_scratch_directory_is_a_repository_of_its_own() {
 #[test]
 fn a_repository_inside_a_project_does_not_reach_its_pool() {
     let sandbox = committed("enclosing-pool");
-    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "reader", "--json"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let result: serde_json::Value = serde_json::from_str(&out).unwrap();
-    let scratch = Path::new(result["slots"][0]["scratch"].as_str().unwrap());
+    let taken = take(&sandbox, "reader", None);
+    let scratch = &taken.slots[0].scratch;
     let report = scratch.join("report.md");
     std::fs::write(&report, "the only copy").unwrap();
-    let take = result["take"].as_str().unwrap();
-    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
-    assert_eq!(code, 0, "{out}{err}");
+    let ours = pool_library::ReleaseArgs::Take {
+        take: taken.take,
+        slots: Vec::new(),
+    };
+    let released = pool_library::release(&sandbox.dir, &ours);
+    assert_eq!(released.result.map(|ended| ended.len()), Ok(1));
 
     let trial = scratch.join("trial");
     let made = std::process::Command::new("git")
@@ -397,9 +329,8 @@ fn a_repository_inside_a_project_does_not_reach_its_pool() {
         &["worktree", "take", "--agent", "a"],
         &["worktree", "feature", "stray"],
     ] {
-        let (out, err, code) = run_in(&trial, args);
-        assert_eq!(code, 2, "{args:?}: {out}{err}");
-        assert!(err.contains("another"), "{args:?}: {err}");
+        let why = refusal_in(&trial, args);
+        assert!(why.contains("another"), "{args:?}: {why}");
     }
     assert_eq!(std::fs::read_to_string(&report).unwrap(), "the only copy");
 
@@ -426,20 +357,12 @@ fn a_slot_at_a_commit_with_no_manifest_still_reaches_its_pool() {
     git(&["commit", "-q", "-m", "before"]);
     git(&["tag", "before"]);
     git(&["reset", "-q", "HEAD~1"]);
-    let (out, err, code) = sandbox.run(&[
-        "worktree", "take", "--agent", "a", "--at", "before", "--json",
-    ]);
-    assert_eq!(code, 0, "{out}{err}");
-    let result: serde_json::Value = serde_json::from_str(&out).unwrap();
-    let slot = Path::new(result["slots"][0]["path"].as_str().unwrap()).to_owned();
+    let taken = take(&sandbox, "a", Some("before"));
+    let slot = &taken.slots[0].path;
     assert!(!slot.join("knowledge-architect.toml").exists());
-    let take = result["take"].as_str().unwrap();
     // The checker reads files, and those it would find are not the ones in the slot.
-    let (out, err, code) = run_in(&slot, &["check"]);
-    assert_eq!(code, 2, "{out}{err}");
-    assert!(err.contains("another Git work tree"), "{err}");
-    for args in [&["worktree", "list"][..], &["worktree", "release", take]] {
-        let (out, err, code) = run_in(&slot, args);
-        assert_eq!(code, 0, "{args:?}: {out}{err}");
-    }
+    let why = refusal_in(slot, &["check"]);
+    assert!(why.contains("another Git work tree"), "{why}");
+    let (out, err, code) = run_in(slot, &["worktree", "release", &taken.take]);
+    assert_eq!(code, 0, "{out}{err}");
 }

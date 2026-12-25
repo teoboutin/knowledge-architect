@@ -1,12 +1,12 @@
 //! Checkouts, files and hooks that the pool did not expect, at the places it uses. The hooks change
 //! something while Git checks the files out.
-use crate::feature::{feature_worktree, FeatureArgs};
+use crate::feature::{feature, FeatureArgs};
 #[cfg(unix)]
 use crate::test_support::checkout_hook;
 use crate::test_support::{slot_numbers, Repo, NOW};
 use knowledge_architect_git::{add_branch_worktree, add_detached_worktree, git};
 
-fn feature(branch: &str) -> FeatureArgs {
+fn on(branch: &str) -> FeatureArgs {
     FeatureArgs {
         branch: branch.into(),
         at: None,
@@ -25,7 +25,7 @@ fn allocation_requires_the_principal_rule() {
     assert!(
         crate::take::take_slots(&linked, &repo.args(&["one"], None), NOW, &mut vec![]).is_err()
     );
-    assert!(feature_worktree(&linked, &feature("other")).is_err());
+    assert!(feature(&linked, &on("other")).is_err());
     assert!(!repo.pool_dir().exists());
     assert!(!repo.working_dir().exists());
 }
@@ -169,7 +169,7 @@ fn a_commit_of_a_failed_hook_blocks_rollback() {
     checkout_hook(&repo, "git commit --allow-empty -qm keep; exit 1");
     let why = repo.take(&["reader"], NOW).unwrap_err();
     assert!(why.contains("unexpected HEAD"), "{why}");
-    let why = feature_worktree(&repo.root(), &feature("topic")).unwrap_err();
+    let why = feature(&repo.root(), &on("topic")).unwrap_err();
     assert!(why.contains("unexpected HEAD"), "{why}");
     for name in ["slots/1", "features/topic"] {
         assert!(repo.working_dir().join(name).join("README.md").is_file());
@@ -210,7 +210,7 @@ fn hidden_after_failed_add_blocks_rollback() {
     );
     let why = repo.take(&["reader"], NOW).unwrap_err();
     assert!(why.contains("hidden index"), "{why}");
-    let why = feature_worktree(&repo.root(), &feature("topic")).unwrap_err();
+    let why = feature(&repo.root(), &on("topic")).unwrap_err();
     assert!(why.contains("hidden index"), "{why}");
     for name in ["slots/1", "features/topic"] {
         assert_eq!(
@@ -271,7 +271,7 @@ fn switched_feature_is_not_delivered() {
         &repo,
         "git branch unexpected HEAD\ngit symbolic-ref HEAD refs/heads/unexpected",
     );
-    let why = feature_worktree(&repo.root(), &feature("topic")).unwrap_err();
+    let why = feature(&repo.root(), &on("topic")).unwrap_err();
     assert!(why.contains("unexpected HEAD target"), "{why}");
     assert!(repo.working_dir().join("features/topic/.git").is_file());
 }
