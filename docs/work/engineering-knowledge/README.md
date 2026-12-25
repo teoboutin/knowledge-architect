@@ -53,12 +53,11 @@ that method addresses? Then follow what the Plan method says about retirement. I
 - give the smaller questions above another home,
 - see whether migration-method.md and migration-report.md hold something that the handbook page on
   recovering knowledge lacks,
-- settle what happens to the part of the exchange that the next section says is not archived, and
 - keep the commands of the next section somewhere that stays. They are the only pointers to the exchange with the owner up to Q1608.
 
 ## Where to recover the discussion
 
-Q numbers refer to the exchange with the owner of 15 to 25 December 2026. Six selections of it are in Git history. Each
+Q numbers refer to the exchange with the owner of 15 to 25 December 2026. Seven selections of it are in Git history. Each
 was added in one commit and removed in a later one. They hold the text of the owner and the agent, progress updates included, without
 tool events. Read a reply together with the proposal it answers and with later corrections.
 The question numbers started more than once, so use the L number to name a message.
@@ -70,6 +69,7 @@ The question numbers started more than once, so use the L number to name a messa
 | `discussion` | L104129 to L106253 | Foundations and Assessment, Q1395 to Q1441 |
 | `judgement` | L106256 to L106566 | Independent judgement, recording and transcript review, Q1442 to Q1447 |
 | `delegation` | L3 to L2739, in a new session | Leaving delegation to the harnesses, Q1448 to Q1479 |
+| `removal` | L2756 to L5453 of that session | Removing the worker manager and older support, and what led to Q1480. No numbered question |
 | `release` | L5479 to L31130 of that session | The migration of our record, the assessment of the methods, release 0.13 and the work after it, Q1480 to Q1608 |
 
 ```sh
@@ -88,23 +88,15 @@ git show "$judgement:.knowledge-architect/history/independent-judgement/README.m
 delegation=$(git log -1 --format=%H --fixed-strings --grep='Archive the discussion of leaving agent delegation to the harnesses')
 git show "$delegation:.knowledge-architect/history/2026-12-23-native-delegation/README.md"
 
+removal=$(git log -1 --format=%H --fixed-strings --grep='Archive the exchange on removing the worker manager')
+git show "$removal:.knowledge-architect/history/2026-12-23-removing-the-worker-manager/README.md"
+
 release=$(git log -1 --format=%H --fixed-strings --grep='Archive the exchange on release 0.13 and the work after it')
 git show "$release:.knowledge-architect/history/2026-12-25-release-0.13-and-after/README.md"
 ```
 
 `release` leaves out what concerned another project of the owner, most of the numbers between Q1546 and Q1595. Its
 opening says what the marks mean.
-
-### The part that is not archived
-
-About 90 messages between `delegation` and `release`, L2739 to L5479 on the afternoon of 23 December, are only in the
-session on the owner's machine. They hold what led to Q1480: the owner's concern about knowledge lost in deletions, their
-argument against fallbacks, and the idea of long branches for migrations. Claude Code deletes a session after 30 days by
-default. Read them with
-
-    cargo klarch transcript show c751a0e2 --conversation --full --redact --from-line 2740
-
-This repository is public. Read them for private details, and ask the owner before you commit them.
 
 ## Which document covers what?
 
