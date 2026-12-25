@@ -321,10 +321,9 @@ the real code before relying on them.
 Before finalising a plan, compare its actual commitments with the
 questions investigated along the way. A plan to change an exporter
 may now include retiring the old format. If the sequence depends on
-having found every consumer, consider an [independent challenge](handbook:methods/investigate.md)
+having found every consumer, consider an
+[independent challenge](handbook:methods/investigate.md#what-could-the-selection-have-hidden)
 to that selection while you can still change the migration.
-Give the reader the proposed change before showing them the plan's
-list of consumers.
 
 %% See `design@methodology@plan-handoff`.
 A contributor could follow a clear plan, implement exactly what the
@@ -335,19 +334,16 @@ how the plan could fail.
 | --- | --- |
 | Unusable | Ask a cold reader to try the next meaningful step with only the plan and project. Where must they guess at a consequential choice? How would they judge the result? |
 | Unfaithful | Give a transcript reader the discussion. Which reasons, commitments, qualifications or open questions did the plan lose or misrepresent? |
-| Inconsistent with project knowledge | Follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
+| Inconsistent with project knowledge | Ask a [fitness reader](handbook:roles/fitness.md) to follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
 | Technically unsound | Try a case where an important premise could fail. Can the proposed parser distinguish two old links that look identical but have different targets, or report the ambiguity? |
-
-Keep the cold reading independent of the discussion. Ask other readers to
-check the plan against the standing record and to challenge a technical premise.
 
 When practical, get findings back while the owner can still resolve
 choices that would block autonomous work. Start with the parts most
 likely to need their judgement.
 
-Use [review](handbook:methods/review.md) in proportion to the consequences.
-A plan can merge separately to support several branches or invite scrutiny
-before a costly change. It can also evolve with the implementation.
+[Review](handbook:methods/review.md#when-should-you-ask) helps decide whether
+the plan needs a reader. A plan can merge separately to support several
+branches or invite scrutiny before a costly change. It can also evolve with the implementation.
 
 ## Hand work over and pick it up again
 
