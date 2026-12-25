@@ -88,6 +88,8 @@ Versions with no category and no class: 0.1.0.
   `assume-unchanged` or `skip-worktree`, and names it. If you had edited the file, the plan said that `--apply` would
   succeed, and `--apply` then stopped after it had moved the branch. A marked file that you did not edit is refused
   too, although git would usually have updated it. Clear the mark first.
+- New features, patch: the plan of `history squash-scattered` names each author who drops out when commits of several
+  people become one. Before, the name disappeared from the branch without a word.
 
 ## 0.13.0
 

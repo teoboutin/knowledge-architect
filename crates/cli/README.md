@@ -847,7 +847,8 @@ or the whole message in one and use `--message-for`.
 `reword` leaves uncommitted work alone. It refuses a branch that contains a merge.
 
 `squash-scattered` puts the gathered commit where the oldest of them was, or where `--anchor` says. It joins
-their messages, oldest first, unless you give `--message-file` or `--keep-anchor-message`.
+their messages, oldest first, unless you give `--message-file` or `--keep-anchor-message`. The author of that
+one commit stays, and the plan names any other. To credit them, add a `Co-authored-by` line to the message.
 
 `move-commits --after` also accepts the commit the branch starts from, which puts the moved
 commits first.
