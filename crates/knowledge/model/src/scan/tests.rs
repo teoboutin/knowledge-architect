@@ -417,6 +417,8 @@ fn a_wrapped_span_that_is_no_pointer_is_not_recorded() {
         "a `cargo x\nsoak` run\n",
         "the `**bold\nclause.**` form\n",
         "one `word/\n` and nothing\n",
+        // A page shows the inner backticks, so the author is quoting the broken form.
+        "write `` `path@a@\nb.md` `` to show it\n",
     ] {
         assert_eq!(wrapped(text), Vec::<String>::new(), "{text}");
     }
