@@ -26,7 +26,7 @@ of the project's extensions, as the CLI does. Otherwise generated files
 can enter the walk and `id` can reject an unclaimed table.
 See `design@query@a-function-takes-a-configured-manifest`.
 
-The command functions `show`, `issues`, `anchors`, `id`
+The command functions `show`, `list`, `anchors`, `id`
 and `changelog` produce output. For a selection the caller can use
 directly, see below.
 

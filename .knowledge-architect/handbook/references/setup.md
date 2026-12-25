@@ -17,7 +17,7 @@ For projects with generated register listings, preview their retirement
 with `cargo klarch migration registers`. Update links and repeat with
 `--apply` to remove clean committed listings. Check any remaining local
 changes. Use `cargo klarch show register@work` to list working documents and
-`cargo klarch issues` to find issues.
+`cargo klarch list issue` to find issues.
 
 When adopting the workflow, introduce the project in
 .knowledge-architect/handbook-src/project.md. Who uses it, what

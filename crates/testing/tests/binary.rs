@@ -233,11 +233,11 @@ fn the_verdict_counts_the_findings_it_printed() {
     );
 }
 
-/// `issues` prints one row per issue, and each filter keeps only what it names. The listing without
+/// `list` prints one row per issue, and each filter keeps only what it names. The listing without
 /// a filter comes first, since a mistake in a filter can also empty that one.
 #[test]
-fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
-    let sandbox = Sandbox::new("issues", "minimal");
+fn list_prints_one_row_per_issue_and_each_filter_keeps_what_it_names() {
+    let sandbox = Sandbox::new("list-issues", "minimal");
     // The mock's own entries go, so the rows below are this test's.
     std::fs::remove_file(sandbox.path("docs/open-issues/the-mock-has-one-issue.md"))
         .expect("the fixture's own entry");
@@ -248,52 +248,36 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     sandbox.write("notes/open-issues/two-kinds.md", TWO_KINDS);
     sandbox.stage();
 
-    let (all, stderr, code) = sandbox.run(&["issues"]);
-    assert_eq!(code, 0, "{stderr}");
-    let rows: Vec<&str> = all.lines().collect();
-    assert_eq!(
-        rows[0].split_whitespace().collect::<Vec<_>>(),
-        vec!["kind", "anchor", "id", "title"],
-        "{all}"
-    );
-    // Sorted by kind, then by id. A refused block shows `-`, which sorts first.
-    assert_eq!(rows.len(), 5, "{all}");
-    assert_eq!(rows[4], "3 in all");
-    assert!(rows[1].starts_with("-  "), "{all}");
-    assert!(rows[1].contains("two-kinds"), "{all}");
-    // The long columns are not padded, or the longest title would widen every row.
-    assert!(!rows[1].contains("two-kinds   "), "{all}");
-    assert!(rows[2].starts_with("defect"), "{all}");
-    assert!(rows[3].starts_with("task"), "{all}");
-    // The anchor column tells the two registers apart.
-    assert!(rows[1].contains("notes"), "{all}");
-    assert!(rows[2].contains("minimal"), "{all}");
-    assert!(!all.contains("mock-goal"), "{all}");
+    // By kind, whatever the component. A refused block has no kind, and says so.
+    let two_kinds = "[missing kind]\n  issue@notes@two-kinds  The entry that declares two kinds\n";
+    let first = "defect\n  issue@minimal@the-first-thing  The first thing outstanding\n";
+    let second = "task\n  issue@minimal@the-second-thing  The second thing outstanding\n";
+    let one = |rows: &str| format!("{rows}1 in all\n");
+    let searches = [
+        (&[][..], format!("{two_kinds}{first}{second}3 in all\n")),
+        (&["--kind", "task"], one(second)),
+        (&["--in", "notes"], one(two_kinds)),
+        // The words come in another order than in the title, and one is only in the identifier.
+        (&["thing", "FIRST"], one(first)),
+        (&["entry", "two-kinds"], one(two_kinds)),
+    ];
+    for (args, expected) in searches {
+        let (out, stderr, code) = sandbox.run(&[&["list", "issue"], args].concat());
+        assert_eq!(code, 0, "{args:?}: {stderr}");
+        assert_eq!(out, expected, "{args:?}");
+    }
+    // One word that occurs does not make up for one that does not.
+    let (none, _, code) = sandbox.run(&["list", "issue", "first", "nowhere"]);
+    assert_eq!((none.as_str(), code), ("(no entry)\n", 1));
+    // The name of a component is a word like any other, and the empty answer could pass for "nothing
+    // is open there".
+    let (none, stderr, code) = sandbox.run(&["list", "issue", "notes"]);
+    assert_eq!((none.as_str(), code), ("(no entry)\n", 1));
+    assert!(stderr.contains("`--in notes`"), "{stderr}");
+    let (_, stderr, _) = sandbox.run(&["list", "issue", "notes", "--in", "notes"]);
+    assert_eq!(stderr, "");
 
-    let (one_kind, _, code) = sandbox.run(&["issues", "--kind", "task"]);
-    assert_eq!(code, 0, "{one_kind}");
-    assert_eq!(one_kind.lines().count(), 3, "{one_kind}");
-    assert!(one_kind.contains("the-second-thing"), "{one_kind}");
-
-    let (one_anchor, _, code) = sandbox.run(&["issues", "notes"]);
-    assert_eq!(code, 0, "{one_anchor}");
-    assert_eq!(one_anchor.lines().count(), 3, "{one_anchor}");
-    assert!(one_anchor.contains("two-kinds"), "{one_anchor}");
-
-    let (searched, _, code) = sandbox.run(&["issues", "second"]);
-    assert_eq!(code, 0, "{searched}");
-    assert_eq!(searched.lines().count(), 3, "{searched}");
-    assert!(searched.contains("the-second-thing"), "{searched}");
-
-    // A search without a result exits 1 and still prints the header.
-    let (none, _, code) = sandbox.run(&["issues", "nothing-matches-this"]);
-    assert_eq!(code, 1, "{none}");
-    assert!(
-        none.contains("kind") && none.contains("(no entry)"),
-        "{none}"
-    );
-
-    // An empty list exits 0. A kind or a text makes it a search, which exits 1, per
+    // An empty list exits 0. A kind or a word makes it a search, which exits 1, per
     // `design@cli@exit-code-ladder`.
     for entry in [
         "docs/open-issues/the-first-thing.md",
@@ -304,32 +288,82 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     }
     sandbox.stage();
     for (args, expected) in [
-        (&["issues"][..], 0),
-        (&["issues", "notes"], 0),
-        (&["issues", "--kind", "task"], 1),
-        (&["issues", "notes", "anything"], 1),
+        (&["list", "issue"][..], 0),
+        (&["list", "issue", "--in", "notes"], 0),
+        (&["list", "issue", "--kind", "task"], 1),
+        (&["list", "issue", "anything", "--in", "notes"], 1),
     ] {
         let (none, stderr, code) = sandbox.run(args);
         assert_eq!(code, expected, "{args:?}: {none}{stderr}");
         assert!(none.contains("(no entry)"), "{none}");
     }
 
-    // A name that does not exist, or an anchor without that register, exits 2. A typing mistake
+    // A name that does not exist, or a location without that register, exits 2. A typing mistake
     // would otherwise look like an answer.
     for (args, named) in [
-        (&["issues", "--kind", "defcet"][..], "defect, observation"),
         (
-            &["issues", "--group", "housekeeping"],
+            &["list", "issues"][..],
+            "the registers are goal, design, grounding, issue, work, note, reading\n",
+        ),
+        (
+            &["list", "issue", "anything", "--in", "ntoes"],
+            "there are minimal, notes\n",
+        ),
+        (
+            &["list", "issue", "--kind", "defcet"],
+            "defect, observation",
+        ),
+        (
+            &["list", "issue", "--group", "housekeeping"],
             "no issue is in a group",
         ),
         (
+            &["list", "design", "--in", "notes"],
+            "notes has no register design, only issue",
+        ),
+        (
             &["partition", "design", "--anchor", "notes"],
-            "no such register",
+            "notes has no register design, only issue",
         ),
     ] {
         let (out, stderr, code) = sandbox.run(args);
         assert_eq!(code, 2, "{args:?}: {out}{stderr}");
         assert!(out.is_empty() && stderr.contains(named), "{out}{stderr}");
+    }
+}
+
+/// `list` serves every register. In a register of subjects, here one that the project declares, a
+/// search also finds a heading inside a subject, and prints it because the title does not show why
+/// the subject was found.
+#[test]
+fn list_searches_every_register_and_the_headings_inside_its_subjects() {
+    let sandbox = game_sandbox("list-registers");
+    let sword = "game-design@gdd@sword-swing  A sword swing takes 400 ms\n";
+    let arrow = "game-design@gdd@arrow-drop  Arrows drop with gravity\n";
+    let stamina = "game-design@gdd@stamina-is-a-currency  Stamina is spent like a currency\n";
+    for (words, expected) in [
+        // Areas are not among the entries.
+        (&[][..], format!("{sword}{arrow}{stamina}3 in all\n")),
+        (&["swing"], format!("{sword}1 in all\n")),
+        (
+            &["cost", "sword"],
+            format!("{sword}    under it: Cost\n1 in all\n"),
+        ),
+    ] {
+        let (out, stderr, code) = sandbox.run(&[&["list", "game-design"], words].concat());
+        assert_eq!(code, 0, "{words:?}: {stderr}");
+        assert_eq!(out, expected, "{words:?}");
+    }
+    // A heading has to have every word that the title lacks.
+    let (none, _, code) = sandbox.run(&["list", "game-design", "sword", "cost", "nowhere"]);
+    assert_eq!((none.as_str(), code), ("(no entry)\n", 1));
+    for (project, args, row) in [
+        ("dirhome", ["list", "goal"], "goal@"),
+        ("dirhome", ["list", "work"], "work@a-spec  "),
+    ] {
+        let (out, stderr, code) = run(project, &args);
+        assert_eq!(code, 0, "{stderr}");
+        assert!(out.lines().any(|l| l.starts_with(row)), "{out}");
     }
 }
 
@@ -538,23 +572,19 @@ fn anchors_does_not_take_a_sibling_with_the_home_s_prefix_for_the_home() {
 /// `--group` keeps the rows of the group it names. The grouped entry is looked for too, since a
 /// filter that dropped every row would also drop the ungrouped one.
 #[test]
-fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
-    let (all, stderr, code) = run("dirhome", &["issues"]);
+fn list_group_filter_keeps_the_entries_of_the_group_it_names() {
+    let (all, stderr, code) = run("dirhome", &["list", "issue"]);
     assert_eq!(code, 0, "{stderr}");
     assert!(all.contains("a-grouped-entry"), "{all}");
     assert!(all.contains("an-ungrouped-entry"), "{all}");
 
-    let (grouped, _, code) = run("dirhome", &["issues", "--group", "housekeeping"]);
+    let (grouped, _, code) = run("dirhome", &["list", "issue", "--group", "housekeeping"]);
     assert_eq!(code, 0, "{grouped}");
     assert!(grouped.contains("a-grouped-entry"), "{grouped}");
     assert!(!grouped.contains("an-ungrouped-entry"), "{grouped}");
 
-    // Asking for issues where none can be, at an anchor or in a group, is a mistake. The message
-    // names the groups that exist.
-    let (none, stderr, code) = run("planted", &["issues", "m-one"]);
-    assert_eq!(code, 2, "a working document never holds issues: {none}");
-    assert!(stderr.contains("no such register"), "{stderr}");
-    let (none, stderr, code) = run("dirhome", &["issues", "--group", "no-such-group"]);
+    // The message names the groups that exist.
+    let (none, stderr, code) = run("dirhome", &["list", "issue", "--group", "no-such-group"]);
     assert_eq!(code, 2, "{none}");
     assert!(
         none.is_empty() && stderr.contains("housekeeping"),
@@ -1154,7 +1184,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
     for pin in [knowledge_architect::CHECKER_VERSION, "self"] {
         pin_copy_to(&sandbox, pin);
         for command in [
-            &["issues"][..],
+            &["list", "issue"][..],
             &["show", "register@goal"],
             &["id", "a-free-id"],
             &["anchors"],

@@ -128,6 +128,8 @@ explanation covers. A second instrument might use a different convention.
 Start with the question you need to answer. Open the usual path below
 or pass the register citation to `cargo klarch show`. For design, grounding and
 issues, start from the component or location in the project map.
+If you do not know which one, search the titles with
+`cargo klarch list design <words>`.
 Use `cargo klarch anchors` for exact register paths and custom locations.
 Grounding, issue and work directories can be absent while empty.
 
@@ -138,7 +140,7 @@ Grounding, issue and work directories can be absent while empty.
 | Under what conditions can we rely on this approach? | Operating assumption | Within design subjects · `cargo klarch show assumptions` | Experience calls a premise into question. Check which designs depend on it. |
 | What did someone observe, measure or report? | Grounding | Component's docs/grounding/README.md · `register@<component>@grounding` | The source changes or conditions differ. [Investigate](.knowledge-architect/handbook/methods/investigate.md) whether the result still applies. |
 | Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](.knowledge-architect/handbook/methods/design.md) to see what the old solution protected. |
-| What still needs attention? | Issue | `cargo klarch issues` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](.knowledge-architect/handbook/methods/record.md). |
+| What still needs attention? | Issue | `cargo klarch list issue` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](.knowledge-architect/handbook/methods/record.md). |
 | What are we trying to do and how far have we got? | Working document | docs/work/ · `register@work` | A choice settles or the approach changes. Update the [plan](.knowledge-architect/handbook/methods/plan.md). |
 
 In the importer example, a survey might establish what the instrument writes.

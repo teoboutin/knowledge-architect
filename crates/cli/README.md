@@ -47,8 +47,8 @@ cargo klarch show <kind>@<anchor>@<id>…
 cargo klarch show <register or area>… --tag <tag> [--bodies]
                                        the design headings marked as warnings or implementation gaps
 cargo klarch id <id>…                  whether each id is free, or every entity defined under it
-cargo klarch issues [anchor] [--kind k] [--group g] [text …]
-                                       every issue entry, one row each
+cargo klarch list <register> [<word>…] [--in <component>] [--kind k] [--group g]
+                                       the titles of a register, or those that have every word
 cargo klarch generate                     refresh the handbook, changelog and extension outputs
 cargo klarch generate --staged            stage the generated files the tree git's index would commit needs
 cargo klarch model                     every observation the walk produced
@@ -130,16 +130,16 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 - A command that **searches** gives `0` if it found something and `1` if not, like `grep`.
 - A command that **lists a whole collection**, or has **nothing to do**, gives `0`.
-- `show`, `issues`, `anchors`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
+- `show`, `list`, `anchors`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
   something, such as a file that cannot be read. The message gives the first finding, and `check` all of them.
 
 | Command | Code |
 | --- | ---: |
-| `issues` with a text or `--kind` | `1` |
+| `list <register>` with words, `--kind` or `--group` | `1` |
 | `transcript search`, `show <register> --tag <tag>` | `1` |
 | `show` with a reference that names nothing, or with a `path@elsewhere@<path>` that nothing cites | `1` |
 | `history list-large-paths` when the branch adds no large file | `1` |
-| `issues` and `partition <register>`, alone or for one anchor | `0` |
+| `list <register>` and `partition <register>`, alone or for one component | `0` |
 | `show` with an empty register, `principles` or `assumptions` | `0` |
 | `history squash-scattered --fixups` with nothing to fold, `history move-commits` with the commits already in place | `0` |
 | `history backups`, `worktree list`, `worktree prune`, `migration registers`, `mutate restore` | `0` |
@@ -147,9 +147,9 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 In a gate that looks for large files, `1` is therefore the good answer.
 
-`issues` gives `2` for a kind or a group that does not exist, and prints those that do. A group exists while an issue is in it, so
-`--group` gives `2` once the last one closes. `partition --heading` gives `2` if no entry is under that heading. An anchor that
-never holds the register gives `2` as well, unless `issues` also has a filter or a text.
+`list` gives `2` for a register, component, kind or group that does not exist, and prints those that do. A group exists while an entry is in it, so
+`--group` gives `2` once the last one closes. `partition --heading` gives `2` if no entry is under that heading. Both give
+`2` for a component or location that never holds the register.
 
 `transcript list` does not follow the rule. It gives `1` for an empty list, since a `0` could hide that a file was unreadable, per
 `issue@transcript@an-unreadable-store-leaves-a-success-exit`. `history reword` gives `1` when the new message equals the old one.
@@ -162,7 +162,7 @@ a project, such as a trial in a scratch directory, it refuses with `2` until tha
 
 Arguments are read before the project is located, so `--help` answers from anywhere.
 
-## `show` and `issues`
+## `show` and `list`
 
 These commands explore the record. They refuse with exit 2 while the first three phases
 of `check` find something anywhere in the project, such as a file that cannot be read, a missing home,
@@ -242,15 +242,20 @@ with the grammar named, and a reference the grammar accepts that names nothing i
 one of the first kind stops the command before it prints anything. One of the second kind says so in its place, and
 the others are still answered.
 
-**`issues [anchor] [--kind k] [--group g] [text …]`** prints one row per issue entry — kind,
-anchor, id, title — sorted by kind then id, and how many there are. The
-text keeps the rows whose id or title contains it, case-insensitively. **No row is exit 1 if you
-gave a text or a filter**, and exit 0 for the whole list or that of one anchor. A kind or a group that
-does not exist is exit 2.
+**`list <register> [<word>…]`** finds the entries of a register by their titles. Each row begins with the citation to give to `show`.
 
-**The first positional argument is an anchor when something declares that name**, and text
-otherwise, which lets one positional list mean both. A search for a word that is also an
-anchor name is written with the anchor before it.
+| To find | Try |
+| --- | --- |
+| The issues that mention two words, in any order | `klarch list issue windows path` |
+| The design subjects about exit codes | `klarch list design exit code` |
+| What is open in one component | `klarch list issue --in <component>` |
+| The defects | `klarch list issue --kind defect` |
+
+- Every word has to occur in the title or the identifier, in any case. For subjects, a heading inside can
+  supply the words that the title lacks. It is then printed after `under it:`. The text of an entry is not searched.
+- Issues stand under their kind. A group is a subdirectory of a register of files, and `--group` selects one.
+- The name of a component among the words is looked for in the titles like any other. A note on stderr then points to `--in`.
+- The last line gives the number of rows. Without it, your harness has cut the list. A whole register can be long, so add words or `--in`.
 
 ### Organising an explanatory register
 

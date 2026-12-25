@@ -44,6 +44,15 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: the plans of `history reword` and `history squash-scattered` name each message of the
   branch and each file at HEAD that still quotes a subject they replace. Before, you had to search for them.
 - Migration, minor: `klarch show`, `issues`, `anchors` and `partition` refuse with exit 2 while the first three phases of `check` find
+- Migration, minor: `klarch issues` is gone. `klarch list issue` replaces it and prints other rows, which begin with the citation. Replace it in your
+  instructions and scripts.
+  - `klarch issues <component>` is `klarch list issue --in <component>`. `--kind` and `--group` stay.
+  - `klarch issues <words>` is `klarch list issue <words>`. The words can now stand anywhere in the title or the identifier, in any order.
+    Quote them to search for one phrase.
+  - A component that does not exist gives exit 2. It used to be taken for a word to search for.
+- New features, minor: `klarch list design exit code` finds the design subjects with these words in their title, their identifier or a heading
+  inside them. `klarch list` does the same for goals, grounding, working documents and the registers your project declares.
+- Migration, minor: `klarch show`, `anchors`, `partition` and the list of issues refuse with exit 2 while the first three phases of `check` find
   something anywhere in the project, as `id` already did. Examples are a file that cannot be read, an entry without an
   identifier or two with the same one, a tracked file deleted without staging it, a symlink or another repository that
   is not ignored, and a manifest table that belongs to an extension the binary lacks. They used to answer, and a list of

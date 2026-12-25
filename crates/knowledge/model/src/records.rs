@@ -262,12 +262,6 @@ impl Record {
             None => "",
         }
     }
-
-    /// Whether the entry's id or title holds `needle`, case-insensitively.
-    pub fn matches(&self, needle: &str) -> bool {
-        let needle = needle.to_lowercase();
-        self.id.to_lowercase().contains(&needle) || self.title.to_lowercase().contains(&needle)
-    }
 }
 
 /// Every site that references an entity, by the entity it names, built in one pass over the model.
@@ -873,23 +867,6 @@ mod tests {
         );
         assert_eq!(strip_slug("A plain statement"), "A plain statement");
         assert_eq!(strip_slug("`##only-a-slug`"), "");
-    }
-
-    #[test]
-    fn a_needle_matches_the_id_or_the_title_in_either_case() {
-        let found = rows(
-            vec![(
-                "notes/open-issues/a-broken-thing.md",
-                "---\nkind: defect\n---\n# A Broken Thing\n",
-            )],
-            "issue",
-        );
-        assert!(found[0].matches("BROKEN"));
-        assert!(found[0].matches("a-broken"));
-        assert!(
-            !found[0].matches("defect"),
-            "the kind is a column, not the text"
-        );
     }
 
     /// A renderer hides a comment after the label, so that line shows the label alone. Neither

@@ -93,9 +93,8 @@ because it does not claim to configure anything.
 
 A maintainer lists the defects before a release. An issue filed as
 `bug` or `defects` would be missing from that list, and nobody would know
-to look for it. Report a kind outside the list where it is written. The
-query gives less help. A misspelled filter returns an empty list without
-naming the accepted kinds.
+to look for it. Report a kind outside the list where it is written. A
+search for a kind that does not exist is refused with the accepted ones.
 
 ### A new kind should change what someone looks for
 

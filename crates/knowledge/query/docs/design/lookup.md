@@ -63,16 +63,6 @@ to someone who is still choosing where to look. In both forms the passages
 citing the register follow the listing. Someone retiring a register can
 then find the readers who were being sent there.
 
-`klarch issues` serves another search. It looks across components for
-words in a title or an identifier, or for a kind of issue. We kept it for that
-when `show` learned to list a single register.
-
-The list of our 200 issues was 69 kB, more than half of it spaces that lined the columns up with the longest title. A harness then shows the first
-2 kB. The long columns now come last and are not padded, and a closing count tells a reader whether the list is whole. It is still too long for one result here, so search by words or anchor.
-
-Each row also gave the date of the last change until 0.13. The record names no use for it, and the owner proposed to remove it: "it serves nothing", and
-it takes room in the context of whoever reads the list. `git log` gives the date of one issue.
-
 ### Leave the repair of a register to the checker
 
 - `relies-on` `principle@validate-before-exploration`
@@ -89,6 +79,50 @@ cites nothing, so lookups could ignore it, but they would then accept a
 tree that `check` stops at, to save one `git add`.
 
 A missing title or value is still marked, because those phases accept it.
+
+## How does someone find an entry they cannot name? `subject:list-finds-what-show-reads`
+
+A contributor meets a symptom, or is about to choose an exit code, and wants to know what the record says about it.
+`show` needs a citation. Only issues had a search by title, `klarch issues`. For a design people used `grep`, and
+in about 25 days of saved sessions up to December 2026 `grep` on `subject:` appeared 646 times. The count includes quoted
+text, so take it as an order of magnitude.
+
+### List finds, show reads
+
+`klarch list` serves every register. It prints titles and nothing of the text, and each row begins with the citation that
+`show` takes. The outline that `show` gives of one register is for a reader who wants its order and its introductions.
+
+The owner thought of these two commands in December 2026, with `issues` moved below `list`. We could have
+repaired the search of `issues` alone, which left design without one. Listing through `show` would have made
+its answer sometimes a text and sometimes an inventory. The layout of the rows is our choice, made while the owner was away.
+
+### Look for each word on its own
+
+`klarch issues` joined its words into one phrase, so two words that a title has in another order found nothing. That
+reads as "nobody has reported this". Each word now has to occur somewhere in the title or the identifier.
+
+In a register of subjects a heading can reveal what the title does not say, as the outline explains above. So a heading can supply the words
+that the title lacks. It is printed under its subject, or the row would look like a mistake. One heading has to have
+them all, because words spread over a long subject say little. The text below the headings is not searched.
+
+### Refuse a name that does not exist
+
+`klarch issues` took a first word that named a component as a restriction, and any other as text. A misspelled
+component then looked like an answer. The component has an option now, `--in`. An unknown register,
+component, kind or group is refused with the names that exist.
+
+Somebody used to the old command can still give the component as a word. A title need not name its component, so the
+answer can be empty, or a part that looks complete. A note on stderr then gives the option. Matching words against the component as well would flood a search for `check` or `history`.
+
+### Keep the list short enough to read
+
+A harness shows only the first 2 kB of a long result. The list of our 200 issues was 69 kB, more than half of it spaces that lined the
+columns up with the longest title. The rows have no columns now, the kind of an issue stands once above its rows, and a closing
+count tells a reader whether the list is whole. All titles of a large register are still too long for one result here, about 41 kB for our 446 design
+subjects, so search by words or component.
+
+Each row also gave the date of the last change until 0.13. The record names no use for it, and the owner proposed to remove it: "it serves nothing", and
+it takes room in the context of whoever reads the list. `git log` gives the date of one issue.
 
 ## When may a lookup leave part of an entry out? `subject:show-prints-whole-unless-asked-without-supplement`
 

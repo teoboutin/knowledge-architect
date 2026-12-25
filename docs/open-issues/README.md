@@ -6,4 +6,4 @@ that component's own register.
 Read the entries before concluding that a behaviour is a new problem. One file per entry, its kind
 in the frontmatter. An entry leaves when it closes.
 
-Run `cargo klarch issues` to list open issues across components.
+Run `cargo klarch list issue` to list open issues across components.

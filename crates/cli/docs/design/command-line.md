@@ -175,20 +175,19 @@ Ask of each failure what the caller should look at next.
 
 `path@cli@README.md` has the rule and the code of each command. Read it before you call one from a script or add a
 command. A search that finds nothing gives 1, as people know it from `grep`. An empty list and a job
-with nothing to do give 0. The owner agreed to this for `issues`, `partition` and
-`history squash-scattered --fixups`, and later for the cases below. Before, each command had its own answer. `issues` gave 1 and `show` gave 0 for
+with nothing to do give 0. The owner agreed to this for the list of issues, `partition` and
+`history squash-scattered --fixups`, and later for the cases below. Before, each command had its own answer. The list gave 1 and `show` gave 0 for
 the same empty register.
 
-That 0 has to mean that the register was read and is empty. A reader found that both `issues` and `partition` called a
+That 0 has to mean that the register was read and is empty. A reader found that both the list and `partition` called a
 register empty when its only file could not be read. Every command that answers from the record now gives 2 while the first
 three phases of the check find something. See `design@query@reverse-lookup`.
 
-A selection by kind or by words turns a list into a search. `issues` gives 0 for an empty project and 1 for a kind without issues. One anchor is
-no such selection. Its issues are a collection that `show` lists too, so an empty one gives 0. A kind or a group that does not exist gives 2 with the names that do, since a
+A selection by kind or by words turns a list into a search. `list issue` gives 0 for an empty project and 1 for a kind without issues. One component is
+no such selection. Its issues are a collection that `show` lists too, so an empty one gives 0. A register, component, kind or group that does not exist gives 2 with the names that do, since a
 typing mistake otherwise looks like an answer.
 
-Other misspelled names still look like one. `issues` takes a first word that names no anchor as text to search for, and `show` gives 1 for a
-well-formed reference to nothing.
+A misspelled citation still looks like one. `show` gives 1 for a well-formed reference to nothing.
 
 `history move-commits` gives 0 when the commits are already in place, so a script can bring a branch up to date without asking first
 whether it is. It still refuses in the middle of a rebase, where HEAD already sits on the new base and the branch does not.
@@ -236,4 +235,5 @@ Lines are broken between words at the width of the terminal, and at 100 columns 
 
 A single program has the cost that its list grows. The owner wrote in December 2026, "I think we have accumulated two many direct
 subcommands of klarch". They thought of two commands, `list` and `show`, and added that a redesign "might be out of scope today".
-`issue@cli@discover-and-read-project-knowledge` keeps the idea.
+`list` has taken the place of `issues`, per `design@query@list-finds-what-show-reads`.
+`issue@cli@discover-and-read-project-knowledge` keeps the rest of the idea.

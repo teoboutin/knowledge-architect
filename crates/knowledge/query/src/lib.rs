@@ -1,5 +1,5 @@
 //! Look things up in a project's record and in the changelogs of its dependencies. These functions
-//! are behind the commands `show`, `issues`, `anchors`, `id`, `partition` and `changelog` of
+//! are behind the commands `show`, `list`, `anchors`, `id`, `partition` and `changelog` of
 //! `klarch`. They do without the checker, as `design@query@query-depends-on-no-check` explains.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
@@ -28,11 +28,11 @@
 //! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 //!
 //! ```no_run
-//! use knowledge_architect_query::{issues, IssuesFilter};
+//! use knowledge_architect_query::{list, ListFilter};
 //! use knowledge_architect_model::Manifest;
 //!
 //! let manifest = Manifest::find(std::path::Path::new(".")).map_err(|e| e.to_string())?;
-//! let code = issues(&manifest, &IssuesFilter::default(), &[])?;
+//! let code = list(&manifest, "issue", &ListFilter::default(), &[])?;
 //! # let _ = code;
 //! # Ok::<(), String>(())
 //! ```
@@ -53,12 +53,12 @@ use model::{Manifest, Model};
 mod anchors;
 mod changelog;
 mod id;
+mod list;
 mod output;
 mod partition;
 pub use partition::{partitions, print_no_partition, Partition};
 mod premises;
 mod reverse;
-mod rows;
 mod show;
 mod subjects;
 mod tagged;
@@ -66,7 +66,7 @@ mod tagged;
 pub use anchors::anchors;
 pub use changelog::{changelog, ChangelogRequest, VersionRange};
 pub use id::id;
-pub use rows::{issues, IssuesFilter};
+pub use list::{list, ListFilter};
 pub use show::{show, ShowView};
 /// The directory this crate was compiled from.
 ///

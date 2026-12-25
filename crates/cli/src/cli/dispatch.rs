@@ -114,7 +114,7 @@ fn speaks_for_the_build(command: &Command) -> bool {
         ),
         Command::Show(_)
         | Command::Id(_)
-        | Command::Issues(_)
+        | Command::List(_)
         | Command::Anchors
         | Command::Partition { .. }
         | Command::Changelog(_)

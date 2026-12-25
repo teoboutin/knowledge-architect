@@ -18,7 +18,7 @@ use clap::{Args, Subcommand};
 use knowledge_architect_model::changelog::Version;
 use knowledge_architect_model::table::DesignTag;
 use knowledge_architect_query::{
-    self as query, ChangelogRequest, IssuesFilter, ShowView, VersionRange,
+    self as query, ChangelogRequest, ListFilter, ShowView, VersionRange,
 };
 
 use crate::check::commands::{self, CheckMode, IndexMode};
@@ -83,11 +83,12 @@ pub enum Command {
     Show(ShowArgs),
     /// Say whether an id is free, or everything the project defines under it.
     Id(IdArgs),
-    /// List the open issues, one row each.
+    /// List the titles of a register, such as `design` or `issue`, or search them for words.
     ///
-    /// Exits 1 when a text or a filter leaves no row. An empty list, whole or of one anchor, exits 0.
-    /// A kind or a group that does not exist exits 2.
-    Issues(IssuesArgs),
+    /// Each row begins with the citation to give to `show`. A whole register can be long, so add words
+    /// or `--in`. Exits 1 if a search finds nothing. An empty register exits 0, and a name that does
+    /// not exist exits 2.
+    List(ListArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),
     /// Print what the checker read in each file, such as headings and citations, to diagnose the
@@ -398,18 +399,24 @@ fn show_view(args: &ShowArgs) -> ShowView {
     }
 }
 
-/// The arguments of `issues`.
+/// The arguments of `list`.
 #[derive(Args)]
-pub struct IssuesArgs {
-    /// Only the entries of this kind.
+pub struct ListArgs {
+    /// `design`, `grounding`, `issue`, `goal`, `work` or a register that the project declares.
+    pub register: String,
+    /// Words that all have to occur in the title or the identifier, in any order. A heading inside a
+    /// subject can supply those that its title lacks, and is then printed under it.
+    #[arg(value_name = "WORD")]
+    pub words: Vec<String>,
+    /// Only the entries of this component or location.
+    #[arg(long = "in", value_name = "COMPONENT")]
+    pub component: Option<String>,
+    /// Only the entries of this kind, such as `defect` for an issue.
     #[arg(long, value_name = "KIND")]
     pub kind: Option<String>,
-    /// Only the entries in this group subdirectory.
+    /// Only the entries in this group, a subdirectory of a register of files.
     #[arg(long, value_name = "GROUP")]
     pub group: Option<String>,
-    /// An anchor to list, then text every row's id or title must contain.
-    #[arg(value_name = "ANCHOR|TEXT")]
-    pub terms: Vec<String>,
 }
 
 /// Run a command over the project at `manifest`. This makes none of the checks of
@@ -446,12 +453,14 @@ pub fn run(
             .map(|report| commands::render(&commands::Outcome::Registers(report))),
         Command::Show(args) => query::show(manifest, &args.references, show_view(&args), checker),
         Command::Id(args) => query::id(manifest, &args.ids, checker),
-        Command::Issues(args) => query::issues(
+        Command::List(args) => query::list(
             manifest,
-            &IssuesFilter {
+            &args.register,
+            &ListFilter {
+                component: args.component,
                 kind: args.kind,
                 group: args.group,
-                terms: args.terms,
+                words: args.words,
             },
             checker,
         ),

@@ -7,7 +7,7 @@ In a cone-mode sparse checkout, plain `check` stops in phase 2 with one finding 
 outside the cone, each "git lists this file and the working tree does not hold it". `check --staged`
 over the same tree passes.
 
-`show`, `issues`, `anchors`, `id` and `partition` refuse there too, since they wait for the same
+`show`, `list`, `anchors`, `id` and `partition` refuse there too, since they wait for the same
 phases. The refusal advises staging the deletion, which would be wrong for a file outside the cone.
 
 ## Context
