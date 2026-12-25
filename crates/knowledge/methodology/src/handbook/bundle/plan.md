@@ -1,5 +1,6 @@
 # Plan around the work
 
+%% No heading for essential responsibilities here, per `design@methodology@configured-workflow`.
 The techniques on this page are guidance. The essential responsibilities in
 AGENTS.md and in the other methods you use still apply, and so does anything
 that the project requires.
