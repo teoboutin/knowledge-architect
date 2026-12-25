@@ -24,6 +24,13 @@ The second row is the owner's request. They asked on 7 December 2026 that a test
 "not to capture an stdout or similar". They drew the limit on the other side too, as our plan of November 2026 quotes them. A test of "an
 internal that would have no observable effect to a public consumer" does not belong here.
 
+One case can be tested both through the library and by starting the program. Compare the values in the first, and start the program only if it
+prints something, or exits in a way, that no other test shows. In December 2026 `path@testing@tests/binary.rs` held 15 cases that were
+compared as values elsewhere, and four of them were worth keeping.
+
+Cargo makes a program of each file directly in tests/. It is linked separately, and it asks Cargo for `klarch` again. When such a file
+grows long, divide it into modules with `#[path]`, as binary.rs and `path@testing@tests/check_outcome.rs` do.
+
 ### Is it worth a test?
 
 Our earlier instructions asked for a test of every claim. The owner wrote of them, "overall the requirement of testing claims tend to produce excessive tests I believe. In

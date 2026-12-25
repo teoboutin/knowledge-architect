@@ -31,6 +31,5 @@ much of that time back from this alone. When the tests of `transcript` stopped s
 - A test that compares the text of a refusal can use `Sandbox::refusal` now. If it also checks that nothing was printed, as
   the tests of refusals in `path@testing@tests/binary.rs` do, that part needs the program.
 - Go command by command. The tests of `show`, `list` and `id` moved to `path@testing@tests/lookups.rs` when they stopped
-  starting the program, and one test in binary.rs shows that the program prints their answers. Divide the rest of binary.rs per
-  `issue@testing@binary-rs-is-past-one-read`.
+  starting the program, and one test in binary.rs shows that the program prints their answers.
 - The owner proposed that the few tests of the program be a gate of their own in `cargo x gates`, or that we simply trust a layer that thin.
