@@ -90,6 +90,9 @@ one.
 - `git check-ignore target` does not match a rule `/target/` while the directory
   is absent. `target/` does. When `target` is a link the question fails with 128.
   (material/worktree-facts.sh, I1 and I2)
+- `git check-ignore --stdin` exits 128 and answers about no path if one of them leads through a link or into a
+  submodule, or begins with the magic of a pathspec, such as `:!a.md`. It takes `:/a.md` for the `a.md` at the top of
+  the repository. `./` in front makes it read both as names of files. (By hand with 2.53.0, 25 December 2026)
 
 ## What does a shallow clone hide? `subject:shallow-clones`
 

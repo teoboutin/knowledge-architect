@@ -13,7 +13,7 @@
 //! The first two follow `core.ignorecase` of the clone. `design@git@ignore-rules-by-exact-case` says
 //! which to use for what.
 
-use crate::invocation::{as_path, git, named, nul_separated, nul_strings, Invocation};
+use crate::invocation::{as_path, git, named, nul_separated, nul_strings};
 use crate::objects::ObjectId;
 use std::collections::HashSet;
 use std::io;
@@ -24,8 +24,8 @@ use std::path::{Path, PathBuf};
 ///
 /// # Errors
 ///
-/// Git fails, as outside every repository. The error carries its reason, as [`Invocation::output`]
-/// says.
+/// Git fails, as outside every repository. The error carries its reason, as
+/// [`Invocation::output`](crate::invocation::Invocation::output) says.
 pub fn ignores(root: &Path, path: &str) -> io::Result<bool> {
     git(root)
         .args(["check-ignore", "-q", "--", path])
@@ -226,13 +226,7 @@ pub struct Entry {
 ///
 /// Git fails, as outside every repository. The error carries its reason.
 pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
-    let staged = git(root)
-        .args(["ls-files", "-z", "-s", "--cached"])
-        .output()?;
-    let mut out: Vec<Entry> = nul_separated(&staged)
-        .into_iter()
-        .filter_map(mode_and_path)
-        .collect();
+    let mut out = staged_entries(root)?;
     // Do not add `core.ignorecase=false` here. On a disk that folds case, Git would then list a
     // tracked `README.md` whose file is named `Readme.md` as untracked too.
     let others = git(root)
@@ -253,6 +247,17 @@ pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
     // read as several that define the same things.
     out.dedup_by(|a, b| a.rel == b.rel);
     Ok((out, others))
+}
+
+/// The entries of the index below `root`. A path in conflict comes once for each of its versions.
+fn staged_entries(root: &Path) -> io::Result<Vec<Entry>> {
+    let staged = git(root)
+        .args(["ls-files", "-z", "-s", "--cached"])
+        .output()?;
+    Ok(nul_separated(&staged)
+        .into_iter()
+        .filter_map(mode_and_path)
+        .collect())
 }
 
 /// Reads one line of `ls-files -s` or `ls-tree -r`. The fields between the mode and the first tab
@@ -337,17 +342,22 @@ pub fn ignore_query(target: &Path, claims_dir: bool) -> String {
 /// Which of `queries`, spelled by [`ignore_query`], git ignores in this clone. A tracked path is
 /// never among them. Where the clone folds letter case, a rule in another case counts.
 ///
-/// One git process answers for all. Without a query that has text, none is started.
+/// A query names a path and never a pattern of git's own, whatever it begins with. One that leads
+/// through a symlink gets the answer about the link. One that leads into a submodule is not
+/// ignored.
+///
+/// One git process answers for all, and two more run where a query leads through a link. Without a
+/// query that has text, none is started.
 ///
 /// # Errors
 ///
-/// Git fails, with its reason.
+/// Git fails, with its reason, as over a path outside the repository.
 ///
 /// # Panics
 ///
 /// When the system cannot create the thread that writes git's input.
 pub fn ignored(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
-    batch_ignored(git(root), queries)
+    batch_ignored(root, &[], queries)
 }
 
 /// As [`ignored`], but a rule counts only in its own letter case. Use it for a verdict on the
@@ -361,21 +371,69 @@ pub fn ignored(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
 ///
 /// As [`ignored`].
 pub fn ignored_by_exact_case(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
-    batch_ignored(git(root).args(["-c", "core.ignorecase=false"]), queries)
+    batch_ignored(root, &["-c", "core.ignorecase=false"], queries)
 }
 
-fn batch_ignored(git: Invocation, queries: &[String]) -> io::Result<HashSet<String>> {
-    let wanted: Vec<&String> = queries.iter().filter(|q| !q.is_empty()).collect();
+fn batch_ignored(root: &Path, options: &[&str], queries: &[String]) -> io::Result<HashSet<String>> {
+    let wanted: Vec<&str> = queries
+        .iter()
+        .map(String::as_str)
+        .filter(|q| !q.is_empty())
+        .collect();
     if wanted.is_empty() {
         return Ok(HashSet::new());
     }
-    let out = git
-        .args(["check-ignore", "-z", "--stdin"])
-        // Exit code 1 means that nothing matched, as in most projects.
-        .accept(1)
-        .stdin(nul_terminated(wanted))
-        .output()?;
-    Ok(nul_strings(&out).into_iter().collect())
+    let ask = |paths: &[&str]| -> io::Result<HashSet<String>> {
+        // Git reads the magic of a pathspec only at its beginning. Without the `./`, it would
+        // refuse `:!a.md`, and look for `:/a.md` at the top of the repository.
+        let spelled: Vec<String> = paths.iter().map(|path| format!("./{path}")).collect();
+        let out = git(root)
+            .args(options)
+            .args(["check-ignore", "-z", "--stdin"])
+            // Exit code 1 means that nothing matched, as in most projects.
+            .accept(1)
+            .stdin(nul_terminated(&spelled))
+            .output()?;
+        Ok(nul_strings(&out)
+            .into_iter()
+            .map(|path| path.strip_prefix("./").unwrap_or(&path).to_string())
+            .collect())
+    };
+    let refused = match ask(&wanted) {
+        Ok(ignored) => return Ok(ignored),
+        Err(refused) => refused,
+    };
+    // Git fails the whole batch over one path that leads through a symlink or into a submodule. We
+    // look for these only now, since few projects have any.
+    let submodules: HashSet<String> = staged_entries(root)?
+        .into_iter()
+        .filter(|entry| entry.kind == EntryKind::Gitlink)
+        .map(|entry| named(&entry.rel))
+        .collect();
+    let cut: Vec<&str> = wanted
+        .iter()
+        .map(|query| up_to_link(root, &submodules, query))
+        .collect();
+    if cut == wanted {
+        return Err(refused);
+    }
+    let ignored = ask(&cut)?;
+    Ok(wanted
+        .iter()
+        .zip(cut)
+        .filter(|(_, asked)| ignored.contains(*asked))
+        .map(|(query, _)| (*query).to_string())
+        .collect())
+}
+
+/// `query` up to the first symlink on disk or submodule that it leads through, or else all of it. A
+/// slash after a link leads through it too.
+fn up_to_link<'a>(root: &Path, submodules: &HashSet<String>, query: &'a str) -> &'a str {
+    query
+        .match_indices('/')
+        .map(|(at, _)| &query[..at])
+        .find(|above| submodules.contains(*above) || root.join(above).is_symlink())
+        .unwrap_or(query)
 }
 
 #[cfg(test)]
@@ -422,6 +480,54 @@ mod tests {
         assert_eq!(
             ignored(&dir, &[String::new()]).expect("an empty spelling asks nothing"),
             HashSet::new()
+        );
+    }
+
+    /// A citation can name any path. Git reads some of these as a pattern of its own, and refuses
+    /// the whole batch over others.
+    #[test]
+    fn a_path_git_would_refuse_or_misread_is_answered_and_the_others_with_it() {
+        let scratch = scratch_repository("odd-paths");
+        let repo = scratch.path();
+        write(repo, ".gitignore", "/gen.md\n/in/top.md\n:!odd.md\n");
+        let root = repo.join("in");
+        write(&root, "plain.md", "# Plain\n");
+        write(&root, "sub/inner.md", "# Inner\n");
+        let sub = root.join("sub");
+        for args in [
+            &["init", "-q"][..],
+            &["add", "-A"],
+            &[
+                "-c",
+                "user.name=a",
+                "-c",
+                "user.email=a@example.org",
+                "commit",
+                "-qm",
+                "a",
+            ],
+        ] {
+            git(&sub).args(args).output().expect("the inner repository");
+        }
+        git(repo)
+            .args(["add", "in/sub"])
+            .output()
+            .expect("a gitlink");
+        let asked = [
+            "top.md",
+            ":!x.md",
+            ":!odd.md",
+            ":/gen.md",
+            ":(top)gen.md",
+            "sub",
+            "sub/",
+            "sub/top.md",
+            "plain.md",
+        ]
+        .map(String::from);
+        assert_eq!(
+            ignored(&root, &asked).unwrap(),
+            HashSet::from(["top.md", ":!odd.md"].map(String::from))
         );
     }
 

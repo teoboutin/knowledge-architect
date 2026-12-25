@@ -7,8 +7,7 @@ use std::process::Command;
 
 use knowledge_architect_check::commands::{CheckMode, CommitCause, CommitVerdict, CommitsOutcome};
 use knowledge_architect_check::{
-    CommitId, CommitsFinding, Finding, Found, IdForm, LevelRepair, ReferencesFinding, Region,
-    Source,
+    CommitId, Finding, Found, IdForm, LevelRepair, ReferencesFinding, Region, Source,
 };
 use knowledge_architect_model::resolve::Cause;
 
@@ -106,37 +105,6 @@ fn verdicts(outcome: &CommitsOutcome) -> Vec<(&str, &CommitVerdict)> {
         .iter()
         .map(|(sha, verdict)| (sha.as_str(), verdict))
         .collect()
-}
-
-/// The repair of the one finding of the family `commits`, as the run renders it. The finding must
-/// be Git's refusal to look beyond a symbolic link for the message of the commit `short`.
-fn the_ignore_refusal(history: &History, outcome: &CommitsOutcome, short: &str) -> String {
-    let own: Vec<&Finding> = outcome
-        .findings
-        .iter()
-        .filter(|f| matches!(f, Finding::Commits(_)))
-        .collect();
-    let [finding] = own.as_slice() else {
-        panic!("one finding of `commits`: {:#?}", outcome.findings);
-    };
-    let Finding::Commits(Found {
-        kind: CommitsFinding::IgnoreRefused { reason },
-        source,
-        fix: None,
-    }) = finding
-    else {
-        panic!("an ignore refusal: {finding:#?}");
-    };
-    assert!(reason.contains("beyond a symbolic link"), "{reason}");
-    assert_eq!(
-        source,
-        &Some(Source::Message {
-            commit: Some(commit_id(history, short)),
-            region: None,
-        }),
-        "the commit, no line"
-    );
-    finding.texts(&outcome.context).1
 }
 
 /// The finding names the commit and the line of the message. The body of these messages sits on
@@ -408,58 +376,29 @@ fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
     }
 }
 
-/// Git refuses to answer about a path beyond a symbolic link. That fails the commit whose message
-/// holds the path, and does not stop the run with an error.
+/// Nothing in either tree has the path, and the working tree holds a link on the way to it. The
+/// message gets its ordinary finding.
 #[test]
-fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
+fn a_message_naming_a_path_below_a_link_is_judged_like_any_other() {
     let history = History::new("commit-message-beyond-link");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     let sha = history.commit("A subject line\n\nIt is not `path@tiny@link/goals.md`.\n");
     link_dir("docs", history.dir.join("link"));
     let outcome = commits_since(&history, &base);
-    // The span names nothing in either tree too, which is a finding of its own.
     assert_eq!(
         verdicts(&outcome),
         [(
             sha.as_str(),
-            &failed([
-                CommitCause::IgnoreRefused,
-                CommitCause::MessageFindings { findings: 1 }
-            ])
+            &failed([CommitCause::MessageFindings { findings: 1 }])
         )]
     );
-    the_ignore_refusal(&history, &outcome, &sha);
 }
 
-/// Git's refusal fails the commit even if nothing else is wrong with it. The commit holds `link/`
-/// as a directory, so its reference is right. The working tree then has a link in its place. The
-/// repair has to begin with this case, where the message needs no change.
+/// Git answers about the working tree, where a later commit put a link in place of the directory.
+/// The reference is right in its own commit, and no rewording could make it better.
 #[test]
-fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
-    let history = History::new("commit-message-refused-alone");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write("link/data.txt", "data\n");
-    let sha = history.commit("A subject line\n\nIt adds `path@tiny@link/data.txt`.\n");
-    std::fs::remove_dir_all(history.dir.join("link")).expect("the directory");
-    link_dir("docs", history.dir.join("link"));
-    let outcome = commits_since(&history, &base);
-    assert!(outcome.failed());
-    assert_eq!(
-        verdicts(&outcome),
-        [(sha.as_str(), &failed([CommitCause::IgnoreRefused]))]
-    );
-    let repair = the_ignore_refusal(&history, &outcome, &sha);
-    assert!(repair.starts_with(CORRECT_SPAN_REPAIR), "{repair}");
-}
-
-/// The reference is right in its commit, and the tip passes `check`. The commit still fails,
-/// because Git answers about the working tree, where a later commit put a link. The repair must not
-/// ask for another wording of a message that is right. See
-/// `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`.
-#[test]
-fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_reword() {
+fn a_reference_right_in_its_commit_passes_after_a_link_replaced_the_directory() {
     let history = History::new("commit-message-tip-link");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
@@ -475,19 +414,14 @@ fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_rewo
     )
     .expect("the manifest is rewritten");
     let linked = history.commit("The directory becomes a link\n");
-    let tip = runner::check(&history.dir, CheckMode::Working).expect("check runs");
-    let judgement = tip.judgement().expect("a judgement");
-    assert_eq!(judgement.report.findings, [], "the tip passes");
     let outcome = commits_since(&history, &base);
     assert_eq!(
         verdicts(&outcome),
         [
-            (added.as_str(), &failed([CommitCause::IgnoreRefused])),
+            (added.as_str(), &CommitVerdict::Passed),
             (linked.as_str(), &CommitVerdict::Passed),
         ]
     );
-    let repair = the_ignore_refusal(&history, &outcome, &added);
-    assert!(repair.starts_with(CORRECT_SPAN_REPAIR), "{repair}");
 }
 
 /// A path written twice on a line is two findings, whether both trees hold it or the parent's

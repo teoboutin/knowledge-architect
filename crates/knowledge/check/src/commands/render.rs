@@ -397,7 +397,6 @@ fn cause(cause: &CommitCause) -> String {
             phase.number()
         ),
         CommitCause::TreeFails { findings } => format!("its tree fails {findings} finding(s)"),
-        CommitCause::IgnoreRefused => "git refused the ignore question of its message".to_string(),
         CommitCause::MessageFindings { findings } => {
             format!("its message carries {findings} finding(s)")
         }

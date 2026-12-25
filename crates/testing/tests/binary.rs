@@ -13,7 +13,7 @@
 mod links;
 mod support;
 
-use links::{link_dir, link_file};
+use links::link_file;
 use std::path::Path;
 use std::process::{Command, ExitCode};
 use support::fixtures::*;
@@ -460,66 +460,6 @@ fn a_commit_failing_on_its_message_alone_is_counted_failed() {
         stdout.contains("1 commit, 0 passed, 1 failed"),
         "{stdout}{stderr}"
     );
-}
-
-/// Git refuses to answer about a path beyond a symbolic link. The one commit fails with exit 1, and
-/// the run does not stop with 2.
-#[test]
-fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
-    let history = History::new("commit-message-beyond-link");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.commit("A subject line\n\nIt is not `path@tiny@link/goals.md`.\n");
-    link_dir("docs", history.dir.join("link"));
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains("1 commit, 0 passed, 1 failed"), "{stdout}");
-}
-
-/// Git's refusal to say whether a path is ignored fails the run even if nothing else is wrong. The
-/// commit holds `link/` as a directory, so its reference resolves. The working tree then has a link
-/// in its place, and Git refuses to look through it.
-#[test]
-fn a_refused_message_ignore_batch_fails_a_commit_that_has_nothing_else_wrong() {
-    let history = History::new("commit-message-refused-alone");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write("link/data.txt", "data\n");
-    history.commit("A subject line\n\nIt adds `path@tiny@link/data.txt`.\n");
-    std::fs::remove_dir_all(history.dir.join("link")).expect("the directory");
-    link_dir("docs", history.dir.join("link"));
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains("1 commit, 0 passed, 1 failed"), "{stdout}");
-    assert_eq!(
-        stdout.trim_end().lines().last(),
-        Some("FAILED: 1 finding above"),
-        "{stdout}"
-    );
-}
-
-/// The reference is right in its own commit and is refused because a later commit made the
-/// directory a link. See `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`.
-#[test]
-fn a_span_correct_in_its_commit_and_refused_through_the_tip_s_link_names_no_reword() {
-    let history = History::new("commit-message-tip-link");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write("link/data.txt", "data\n");
-    history.commit("A file is added\n\nIt adds `path@tiny@link/data.txt`.\n");
-    std::fs::remove_dir_all(history.dir.join("link")).expect("the directory");
-    link_dir("docs", history.dir.join("link"));
-    let manifest = history.dir.join("knowledge-architect.toml");
-    let text = std::fs::read_to_string(&manifest).expect("the manifest");
-    std::fs::write(
-        &manifest,
-        text.replace("skip-files = []", "skip-files = [\"link\"]"),
-    )
-    .expect("the manifest is rewritten");
-    history.commit("The directory becomes a link\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
 }
 
 /// A commit whose manifest does not load fails the run, and the next commit is still judged. A run

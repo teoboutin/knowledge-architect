@@ -230,12 +230,6 @@ pub fn tiny_project_refusing_branch_shas(history: &History) {
     .expect("the manifest is rewritten");
 }
 
-/// How the repair for an ignored path begins if the citation can be right in a tree that holds the
-/// path.
-pub const CORRECT_SPAN_REPAIR: &str = "where a tree the span is judged in holds the path git's \
-     reason names, the span is correct, and git, which answers about the working tree alone, \
-     refuses it because the working tree holds a symbolic link or a submodule in its place";
-
 /// A `tiny_project_refusing_branch_shas` with the working document `a-milestone`. For each of
 /// `names` it holds a document `<name>/README.md` whose title names the item `<name>`. Its own
 /// README.md links none of them, so a test can move one under `material/` without breaking a link.

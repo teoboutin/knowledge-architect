@@ -19,7 +19,7 @@ use knowledge_architect_model::{
     EntityFinding, ManifestFinding, Misplacement, NameRefusal, TreeFinding,
 };
 
-use crate::links::link_file;
+use crate::links::{link_dir, link_file};
 use crate::runner;
 use crate::support::fixtures::{commit_all, git, tiny_project, History, DANGLING};
 use crate::support::{core_with_a_part, project, source, Sandbox};
@@ -620,6 +620,68 @@ fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
     std::fs::write(&rules, other_case).expect("the rule in another case");
     exempt.git(&["config", "core.ignorecase", "true"]);
     assert_eq!(judge(&exempt.dir, Working).report.findings, *findings);
+}
+
+/// Git refuses a whole batch of paths over one that leads through a link or into a submodule, or
+/// that begins like a pattern of its own. Each still has to be a finding on its own line, and the
+/// others have to be judged.
+#[test]
+fn a_path_git_would_refuse_is_a_finding_at_its_line() {
+    let history = History::new("odd-paths");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    // Somebody keeps the build output on another disk.
+    link_dir("docs", history.dir.join("target"));
+    link_dir("docs", history.dir.join("link"));
+    std::fs::create_dir_all(history.dir.join("sub")).expect("the submodule's place");
+    history.git(&[
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "160000,e69de29bb2d1d6434b8b29ae775ad8c2e48c5391,sub",
+    ]);
+    history.write(
+        "knowledge-architect.toml",
+        &edit_manifest(
+            &history.dir,
+            "skip-files = []\nexclude = []",
+            "skip-files = [\"link\"]\nexclude = [\"sub\"]",
+        ),
+    );
+    let mut rules =
+        std::fs::read_to_string(history.dir.join(".gitignore")).expect("the ignore rules");
+    rules.push_str("/gen.md\n/target\n");
+    history.write(".gitignore", &rules);
+    let paths = ["link/goals.md", "sub/a.md", ":!a.md", ":/gen.md"];
+    let mut text =
+        "# A note\n\nThe rules cover `path@tiny@gen.md` and `path@tiny@target/a.md`.\n".to_string();
+    for path in paths {
+        text.push_str(&format!("One is `path@tiny@{path}`.\n"));
+    }
+    history.write("docs/note.md", &text);
+    history.git(&["add", "-A"]);
+    for mode in [Working, Staged] {
+        let judgement = judge(&history.dir, mode);
+        let expected: Vec<Finding> = (4..)
+            .zip(paths)
+            .map(|(line, path)| {
+                Finding::References(Found {
+                    kind: ReferencesFinding::Unresolved {
+                        span: format!("path@tiny@{path}"),
+                        cause: Cause::Missing {
+                            target: PathBuf::from(path),
+                        },
+                        file: PathBuf::from("docs/note.md"),
+                        goals_home: false,
+                        level: LevelRepair::default(),
+                    },
+                    source: at("docs/note.md", line),
+                    fix: None,
+                })
+            })
+            .collect();
+        assert_eq!(judgement.report.findings, expected);
+    }
 }
 
 /// An unstaged deletion leaves a path in Git's listing with no file behind it. Dropping it would

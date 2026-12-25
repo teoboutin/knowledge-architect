@@ -198,8 +198,7 @@ such as `target/` matches at any depth, so it covers
 `ventus/target/x` in a citation of another project named ventus. Looking
 at the disk to tell the two apart would bring back a verdict that depends on
 the last build. A better remedy needs to separate the two cases without either
-problem. It would also have to survive the spellings that stop Git, recorded in
-`issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`.
+problem.
 
 - `relies-on` `design@model@ignored-targets-are-not-asserted`
 - `relies-on` `design@knowledge@plain-text-is-no-repair`
@@ -288,6 +287,17 @@ content is not part of the project, so nothing in the tree could reveal the
 mistake. A reader who depends on such a file has to check it where it is
 generated.
 
+### A path through a link gets the answer about the link
+
+Someone may keep `target` on another disk, behind a symbolic link. Git refuses to look through a link, and one such path made it
+refuse every other question of the run, so `check` stopped without naming a file. We ask about the link instead. If
+the rules cover it, they cover what lies below, as they would cover the directory in another clone. A link that the project tracks is
+not ignored, so the citation is judged like any other. The tree holds nothing below a link or a
+submodule, and the finding says that the target does not exist, even if a reader could open it on disk.
+
+`commits` relies on this too. A directory can become a link later, and then an earlier message
+that cites a file in it is still right.
+
 ### Write an ignored directory with its slash
 
 A pattern that ends in a slash applies to directories. For a directory that
@@ -297,6 +307,9 @@ a build. Without the slash the verdict changes once the directory appears, which
 is the dependence on the machine this rule is meant to remove. The defect is
 recorded in
 `issue@model@an-ignored-path-with-no-slash-passes-by-build-state`.
+
+A rule for directories with a wildcard costs more. Under `/*/`, a citation of a missing `notes.md` passes,
+because nothing tells whether the name was meant for a file or a directory.
 
 - `relies-on` `design@model@every-declared-path-is-checkable`
 - `relies-on` `design@model@trailing-slash-claims-directory`

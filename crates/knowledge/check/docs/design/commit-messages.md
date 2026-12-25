@@ -97,12 +97,7 @@ finding alone would send the author to correct a citation that may be right. The
 parent is no finding of its own, because the first commit of a branch that upgrades the
 checker usually has one. Every such branch would fail.
 
-The parent is also named if Git refuses to say which of the paths its documents mention are
-ignored. Git answers about the working tree, where a directory of the parent may have
-become a symbolic link since. The parent may be sound, so this does not stop the run. See
-`issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`.
-
-If Git cannot list the parent's tree, the run stops with its reason, per
+If Git cannot list the parent's tree or say which of its paths are ignored, the run stops with its reason, per
 `design@git@failed-git-is-an-error`. A damaged repository that lost only the contents of a
 file in the parent goes unnoticed here, and a citation of what that file defined is
 reported.

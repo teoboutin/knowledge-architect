@@ -3,7 +3,7 @@ kind: opportunity
 ---
 # The questions the walk and the path check ask git about ignored paths, fixed on one branch
 
-A cluster of the issue record: three entries on the ignore batch and the walk's listing, which one
+A cluster of the issue record: two entries on the ignore batch and the walk's listing, which one
 branch closes together. Each member's own entry holds its observation, its reason and its closing
 work; this entry holds only that they go together.
 
@@ -12,7 +12,6 @@ work; this entry holds only that they go together.
 The members:
 
 - `issue@model@an-ignored-path-with-no-slash-passes-by-build-state`
-- `issue@model@a-path-git-reads-as-a-pathspec-stops-the-run-or-misreads`
 - `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`
 
 They go on one branch because each touches how `path@model@src/resolver.rs` and the walk build a

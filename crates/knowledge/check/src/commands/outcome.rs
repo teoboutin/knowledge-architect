@@ -193,8 +193,6 @@ pub enum CommitCause {
         /// How many.
         findings: usize,
     },
-    /// Git refused to say whether the paths that its message names are ignored.
-    IgnoreRefused,
     /// Its message has findings.
     MessageFindings {
         /// How many.
