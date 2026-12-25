@@ -1,25 +1,25 @@
-//! This repository's `.gitattributes` gives every checkout LF and takes CRLF into no commit, whatever
-//! the machine's git says. Most files of this repository are compared, embedded or parsed as the bytes
-//! their commit holds, and Git for Windows checks out CRLF by default, per
-//! `design@knowledge-architect@line-endings-of-this-repository`.
+//! Our `.gitattributes` has to give LF in every checkout and every commit, whatever the machine's
+//! Git says. Most files here are compared, embedded or parsed byte for byte, and Git for Windows
+//! checks out CRLF by default. See `design@knowledge-architect@line-endings-of-this-repository`.
 
 use std::path::Path;
 use std::process::Command;
 
-// This target links no library of its package, so it reads the variable itself, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// This package has no library that would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-/// What one git command over `repo` printed, under this value of `core.autocrlf`.
+/// What a Git command in `repo` prints with this value of `core.autocrlf`.
 fn git(repo: &Path, autocrlf: &str, args: &[&str]) -> Vec<u8> {
     let out = Command::new("git")
         .args(["-c", &format!("core.autocrlf={autocrlf}")])
-        // Both warn or refuse on a conversion by the machine's own configuration.
+        // The machine's own settings must not decide. With `core.safecrlf=true` Git refuses to add
+        // the files with CRLF.
         .args(["-c", "core.safecrlf=false", "-c", "core.eol=native"])
         .args(["-c", "core.excludesFile=/dev/null"])
         .args(args)
-        // A suite run from a commit hook inherits them, and would otherwise write into the outer
-        // repository, whose index `add -A` would replace.
+        // In a hook they name the caller's repository, whose index `add -A` would replace. Cargo's
+        // runner removes them on Linux and macOS alone.
         .env_remove("GIT_DIR")
         .env_remove("GIT_INDEX_FILE")
         .env_remove("GIT_WORK_TREE")
@@ -34,12 +34,9 @@ fn git(repo: &Path, autocrlf: &str, args: &[&str]) -> Vec<u8> {
     out.stdout
 }
 
-/// The claim: under this repository's `.gitattributes` every text file is checked out with LF, and one
-/// that holds CRLF is committed with LF, whether the machine's git converts or not, and a file that is
-/// no text is left as it is. Mutations checked: the file emptied; `* -text` in its line's place;
-/// `eol=lf` removed; `auto` removed, `* text eol=lf`; the line made one of `*.md` and one of `*.rs`;
-/// each caught. That the repository variables are dropped was run: with `GIT_DIR` and
-/// `GIT_INDEX_FILE` naming another repository, its index is left as it was.
+/// Each file exposes another mistake in `.gitattributes`. A pattern such as `*.md` misses the names
+/// without a known extension. `* -text` leaves the CRLF files as they are. Without `eol=lf` the
+/// checkout follows the machine, and without `auto` the binary file is converted.
 #[test]
 fn every_text_file_is_checked_out_with_lf_and_committed_with_lf() {
     for autocrlf in ["true", "false"] {
@@ -48,7 +45,7 @@ fn every_text_file_is_checked_out_with_lf_and_committed_with_lf() {
         git(repo, autocrlf, &["init", "-q"]);
         let attributes = include_str!("../../../.gitattributes");
         std::fs::write(repo.join(".gitattributes"), attributes).expect("the attributes");
-        // One name git's own attributes know nothing of, and one with no extension at all.
+        // Git's own attributes know nothing of `.unnamed`, and `Lf` has no extension.
         for file in ["lf.md", "lf.unnamed", "Lf"] {
             std::fs::write(repo.join(file), "one\ntwo\n").expect("a file with LF");
         }
@@ -83,9 +80,8 @@ fn every_text_file_is_checked_out_with_lf_and_committed_with_lf() {
     }
 }
 
-/// The claim: the attributes the first test tries on a few names are those of every file this repository
-/// tracks, whatever its extension, so none is left to the machine's git. Mutations checked: a second line,
-/// `*.toml -text`; a second line, `*.txt text eol=crlf`; each caught.
+/// The test above tries a few names. This one finds a later line in `.gitattributes` that makes an
+/// exception for some of our files.
 #[test]
 fn every_tracked_file_takes_the_attributes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -93,7 +89,8 @@ fn every_tracked_file_takes_the_attributes() {
     let list = String::from_utf8(files).expect("UTF-8 names");
     let names: Vec<&str> = list.split_terminator('\0').collect();
     assert!(names.len() > 1, "{names:?}");
-    // No machine's attributes file: it goes below the repository's, so it could only hide a line.
+    // Without the machine's own attributes file. It gives way to ours, but it could hide that a
+    // line is missing there.
     let mut args = vec!["-c", "core.attributesFile=/dev/null", "check-attr", "-z"];
     args.extend(["text", "eol", "--"]);
     for chunk in names.chunks(200) {

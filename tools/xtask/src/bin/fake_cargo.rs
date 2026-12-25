@@ -1,17 +1,14 @@
-//! The `cargo` of the tests of `path@xtask@tests/gates_bin.rs`, which put it first on the path of the
-//! run they start, under the name `cargo`. A program, not a shell script, since Windows runs no script
-//! as a program.
+//! The `cargo` of the tests in `path@xtask@tests/gates_bin.rs`, which put it first on the path
+//! under that name. It is a program because Windows does not start a script by the name `cargo`.
 //!
-//! Internal: a binary of knowledge-architect's own repository, never published and not intended
-//! for use outside that repository, so it changes with no changelog, per
-//! `design@knowledge-architect@this-repository-s-consumer-interface`.
-//!
-//! It prints its arguments, the value of each variable a test reads and every variable of Git's, waits briefly so that the caller
-//! can act while gates still run, and fails when `FAIL_ON` names a part of its arguments. `ALTERNATE` asks
-//! for that many pairs of lines, one on each stream, and `CARGO_TERM_COLOR` for a coloured failure.
+//! It prints its arguments and the variables that a test looks at. It waits a little, so that a
+//! test can act while gates still run. `FAIL_ON` makes it fail if its arguments hold that text.
+//! `ALTERNATE` asks for that many pairs of lines, one on each stream. `CARGO_TERM_COLOR=always`
+//! colours the failure.
 
-// Read so that cargo rebuilds this target when the checkout building it changes, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// Ties this target to its checkout, per
+// `design@knowledge-architect@a-build-is-tied-to-its-checkout`. This package has no library that
+// would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 use std::io::Write;

@@ -1,17 +1,16 @@
-//! Every build of this workspace is tied to its checkout, per
-//! `design@knowledge-architect@a-build-is-tied-to-its-checkout`: the cargo configuration sets a
-//! variable to the checkout's root, and every target reads it or links a library that does.
+//! What every crate of this workspace has to declare. A build has to be tied to its checkout, per
+//! `design@knowledge-architect@a-build-is-tied-to-its-checkout`, and a crate has to take the shared
+//! lints.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-// This target links no library of its package, so it reads the variable itself.
+// This package has no library that would read it for this test.
 const CHECKOUT: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-/// What a crate root holds when it reads the variable.
+/// How a crate root reads the variable.
 const READ: &str = "option_env!(\"KNOWLEDGE_ARCHITECT_CHECKOUT\")";
 
-/// The workspace root: this crate sits at tools/xtask.
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
@@ -30,8 +29,8 @@ fn the_compiled_value_is_this_checkouts_root() {
 
 #[test]
 fn the_entry_is_relative_and_forced() {
-    // `force` decides only when a value is inherited, which no run of the suite has, so the
-    // entry's shape is what is asserted.
+    // Only the text of the entry is judged. `force` changes something only for a Cargo that
+    // inherits the value of another checkout, and no test does that.
     let path = workspace_root().join(".cargo/config.toml");
     let text = std::fs::read_to_string(&path).expect("the cargo configuration is readable");
     let config: toml::Table = text.parse().expect("the cargo configuration is TOML");
@@ -41,8 +40,8 @@ fn the_entry_is_relative_and_forced() {
     assert_eq!(entry.get("force").and_then(|v| v.as_bool()), Some(true));
 }
 
-/// A crate that leaves out `[lints] workspace = true` loses the whole table, the ban on `unsafe` included, and
-/// Clippy says nothing about it. See `design@knowledge-architect@doc-lints-table`.
+/// Without `[lints] workspace = true` a crate loses the whole table, the ban on `unsafe` included,
+/// and Clippy says nothing about it. See `design@knowledge-architect@doc-lints-table`.
 #[test]
 fn every_crate_takes_the_lints_of_the_workspace() {
     let root = workspace_root();
@@ -68,8 +67,8 @@ fn every_crate_takes_the_lints_of_the_workspace() {
     );
 }
 
-/// Whether some line of `text` that is not a line comment holds `needle`. A line disabled by
-/// `cfg` still counts: this reads text, not the compiled crate.
+/// Whether a line of `text` holds `needle` outside line comments. It reads the text alone, so a
+/// line that `cfg` disables counts too.
 fn holds(text: &str, needle: &str) -> bool {
     text.lines()
         .any(|line| !line.trim_start().starts_with("//") && line.contains(needle))
@@ -116,14 +115,14 @@ fn every_workspace_target_reads_the_variable_or_links_a_library_that_does() {
                 .iter()
                 .any(|k| k == "lib" || k == "rlib" || k == "proc-macro")
         };
-        // Cargo makes a package's library a dependency of each of its other targets, used or not,
-        // so a rebuilt library rebuilds them.
+        // Cargo makes the library a dependency of the package's other targets, used or not, so they
+        // are rebuilt with it.
         let has_lib = targets.iter().any(|t| is_lib(&kinds(t)));
         for target in targets {
             let kinds = kinds(target);
             let source = target["src_path"].as_str().expect("a source path");
             let text = std::fs::read_to_string(source).expect("a target's root is readable");
-            // A build script links no library of the package.
+            // Except for a build script, which is built before the library.
             let script = kinds.iter().any(|k| k == "custom-build");
             let tied = if script || is_lib(&kinds) || !has_lib {
                 holds(&text, READ)

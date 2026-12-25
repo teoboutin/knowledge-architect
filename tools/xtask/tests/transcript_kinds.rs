@@ -1,14 +1,14 @@
-//! `cargo x transcript-kinds` run as a binary over transcripts this test writes, in a directory of
-//! its own, removed when the test ends.
+//! Runs `transcript-kinds` of the built `xtask` over transcripts that each test writes.
 
 use std::path::Path;
 use std::process::Command;
 
-// This target links no library of its package, so it reads the variable itself, per
-// `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// Ties this test to its checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+// This package has no library that would.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-/// A transcript directory holding `files`, each a path under `projects/` and its lines.
+/// A configuration directory of Claude Code with `files`, each a path under `projects/` and its
+/// lines.
 fn config(tag: &str, files: &[(&str, &[&str])]) -> tempfile::TempDir {
     let scratch = tempfile::TempDir::with_prefix(format!("klarch-transcript-kinds-{tag}-"))
         .expect("a scratch directory");
@@ -40,9 +40,7 @@ const OWNER: &str = r#"{"type":"user","uuid":"a1","parentUuid":null,"sessionId":
 const SUB: &str = r#"{"type":"user","uuid":"b1","parentUuid":null,"sessionId":"s","version":"2.1.316","message":{"content":"go"}}"#;
 const OWNERLESS: &str = r#"{"type":"session-owner","sessionId":"o"}"#;
 
-/// The claim: the command prints the reader's header, then one row per place and kind with its
-/// count, its versions and its keys, the subagent files included, those of a top-level file that
-/// holds no session among them; and exits 0.
+/// The last file belongs to an agent of a transcript that holds no session. Its lines count too.
 #[test]
 fn the_inventory_counts_each_kind_of_every_file_the_reader_reads() {
     let dir = config(
@@ -76,7 +74,6 @@ fn the_inventory_counts_each_kind_of_every_file_the_reader_reads() {
     );
 }
 
-/// The claim: `--json` prints the header and each row as one JSON object.
 #[test]
 fn the_inventory_prints_json_under_its_flag() {
     let dir = config("json", &[("-p/s.jsonl", &[OWNER])]);
@@ -92,7 +89,6 @@ fn the_inventory_prints_json_under_its_flag() {
     );
 }
 
-/// The claim: a corpus of no line exits 1, a negative answer, after its header.
 #[test]
 fn the_inventory_of_no_line_exits_one() {
     let dir = config("empty", &[]);
@@ -101,7 +97,7 @@ fn the_inventory_of_no_line_exits_one() {
     assert_eq!(stdout, "# files read: 0; harness versions: none\n");
 }
 
-/// The claim: transcripts that cannot be read exit 2, the command could not run, never 1.
+/// 2 says that the command could not run. With 1 a caller would conclude that there is no line.
 #[test]
 fn the_inventory_of_no_transcript_directory_exits_two() {
     let scratch = tempfile::TempDir::with_prefix("klarch-transcript-kinds-missing-")
@@ -111,9 +107,9 @@ fn the_inventory_of_no_transcript_directory_exits_two() {
     assert_eq!(code, 2, "{stdout}");
 }
 
-/// The first record establishes child identity even when a parent
-/// header follows it. A damaged last line remains visible. Mutation
-/// probe lets every session header change the file's identity.
+/// The first record says whose file it is. The header of its parent can follow, and must not change
+/// the place or the version. A last line cut short is counted, and nothing of a conversation is
+/// printed.
 #[test]
 fn codex_child_inventory() {
     let dir = tempfile::TempDir::with_prefix("klarch-kinds-").unwrap();
