@@ -35,6 +35,27 @@ pub const ROLES: [&str; 12] = [
     "unlabelled",
 ];
 
+/// The project whose sessions are read, and what makes it one.
+#[derive(Clone, Debug)]
+pub enum Project {
+    /// A manifest at this directory declares it.
+    Declared(PathBuf),
+    /// The top of a Git work tree that has no manifest of its own.
+    WorkTree(PathBuf),
+    /// A directory with neither a manifest nor a Git work tree around it.
+    Directory(PathBuf),
+}
+
+impl Project {
+    /// The directory itself.
+    #[must_use]
+    pub fn root(&self) -> &Path {
+        match self {
+            Project::Declared(root) | Project::WorkTree(root) | Project::Directory(root) => root,
+        }
+    }
+}
+
 /// A verb of `transcript`.
 #[derive(Clone, Debug)]
 pub enum TranscriptVerb {
@@ -194,7 +215,9 @@ const SEARCH_EXCERPT: usize = 200;
 ///
 /// # Errors
 ///
-/// - No history can be read, or Git cannot confirm the worktrees of the project.
+/// - No history can be read.
+/// - The project is in a Git repository whose worktrees we cannot confirm, such as a submodule.
+///   `all_projects` needs them only with `redact`.
 /// - A role is not one of [`ROLES`], [`check_pattern`] refuses the pattern, or [`check_since`]
 ///   refuses a date.
 /// - `session` names one agent while `subagents` asks for all of them, or stands beside `branch` or
@@ -202,11 +225,11 @@ const SEARCH_EXCERPT: usize = 200;
 /// - With `redact`, the home directory is not known, or `APPDATA` is not set on Windows.
 /// - With `redact`, `redact.toml` cannot be read or holds anything but a list of non-empty strings
 ///   under `terms` and a boolean under `paths-outside-project`. Nothing has been printed then.
-pub fn transcript(root: &Path, verb: &TranscriptVerb) -> Result<ExitCode, String> {
+pub fn transcript(project: &Project, verb: &TranscriptVerb) -> Result<ExitCode, String> {
     match verb {
-        TranscriptVerb::List(a) => list(root, a),
-        TranscriptVerb::Show(a) => show(root, a),
-        TranscriptVerb::Search(a) => search(root, a),
+        TranscriptVerb::List(a) => list(project, a),
+        TranscriptVerb::Show(a) => show(project, a),
+        TranscriptVerb::Search(a) => search(project, a),
     }
 }
 
@@ -284,13 +307,13 @@ fn may_be_owner(e: &Entry) -> bool {
     }
 }
 
-fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
+fn list(project: &Project, args: &ListOptions) -> Result<ExitCode, String> {
     check_date(&args.since)?;
     if let Some(date) = &args.before {
         check_since(date).map_err(|e| format!("--before: {e}"))?;
     }
     let keep = Keep::Entries(&may_be_owner);
-    let mut corpus = History::read(root, args.all_projects, Children::Count, &keep)?;
+    let mut corpus = History::read(project.root(), args.all_projects, Children::Count, &keep)?;
     corpus.note_branch_gaps(&args.branch);
     let mut sessions: Vec<&Session> = corpus
         .sessions
@@ -317,6 +340,7 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     if let Some(limit) = args.limit {
         sessions.truncate(limit);
     }
+    name_project(project, args.all_projects, args.json, &mut None);
     survey_header(&corpus.inventory, FILES_READ, &sessions, args.json);
     let shown = sessions.len();
     if found == 0 && agent_runs == 0 {
@@ -414,16 +438,16 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     })
 }
 
-fn show(root: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
+fn show(project: &Project, args: &ShowOptions) -> Result<ExitCode, String> {
     // Read this first, so that a refusal follows no output. The project's paths are replaced with
     // `--all-projects` too.
     let mut redaction = if args.redact {
-        let roots = project_roots(root)?;
+        let roots = project_roots(project.root())?;
         Some(Redaction::from_env(&roots)?)
     } else {
         None
     };
-    let result = show_in(root, args, &mut redaction);
+    let result = show_in(project, args, &mut redaction);
     result.map_err(|message| match redaction.as_mut() {
         Some(r) => r.text(&message),
         None => message,
@@ -442,7 +466,7 @@ struct Opened {
 /// Find what `name` means, a session or `SESSION/AGENT`. `None` where it means nothing or several,
 /// once the reason is printed.
 fn open(
-    root: &Path,
+    project: &Project,
     named: &str,
     (all_projects, subagents, json): (bool, bool, bool),
     r: &mut Option<Redaction>,
@@ -463,6 +487,7 @@ fn open(
         None => Children::Skip,
     };
     let refuse = |inventory: &Inventory, message: String, r: &mut Option<Redaction>| {
+        name_project(project, all_projects, json, r);
         header(inventory, FILES_READ, json, r);
         if json {
             emit_value(r, json!({ "result": "no-session", "message": message }));
@@ -472,7 +497,7 @@ fn open(
         counts(r, json);
         Ok(None)
     };
-    let (index, chosen) = History::find(root, all_projects, children, name)?;
+    let (index, chosen) = History::find(project.root(), all_projects, children, name)?;
     let chosen = match chosen {
         Ok(s) => s,
         Err(message) => return refuse(&index.inventory, message, r),
@@ -502,9 +527,13 @@ fn open(
     }))
 }
 
-fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result<ExitCode, String> {
+fn show_in(
+    project: &Project,
+    args: &ShowOptions,
+    r: &mut Option<Redaction>,
+) -> Result<ExitCode, String> {
     let how = (args.all_projects, args.subagents, args.json);
-    let Some(opened) = open(root, &args.session, how, r)? else {
+    let Some(opened) = open(project, &args.session, how, r)? else {
         return Ok(ExitCode::from(1));
     };
     let (session, inventory, title) = (&opened.session, opened.inventory, opened.title);
@@ -651,7 +680,7 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
     })
 }
 
-fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
+fn search(project: &Project, args: &SearchOptions) -> Result<ExitCode, String> {
     if let Some(role) = args.roles.iter().find(|r| !ROLES.contains(&r.as_str())) {
         return Err(format!(
             "no line carries the role {role}: one of {}",
@@ -685,7 +714,7 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
     let mut one_agent = false;
     let (all, inventory) = if let Some(name) = &args.session {
         let how = (args.all_projects, args.subagents, args.json);
-        let Some(opened) = open(root, name, how, &mut None)? else {
+        let Some(opened) = open(project, name, how, &mut None)? else {
             return Ok(ExitCode::from(1));
         };
         let mut s = opened.session;
@@ -712,7 +741,12 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
         } else {
             Children::Skip
         };
-        let mut corpus = History::read(root, args.all_projects, children, &Keep::Entries(&keep))?;
+        let mut corpus = History::read(
+            project.root(),
+            args.all_projects,
+            children,
+            &Keep::Entries(&keep),
+        )?;
         corpus.note_branch_gaps(&args.branch);
         (corpus.sessions, corpus.inventory)
     };
@@ -723,6 +757,7 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
     let scope = if only_one.is_some() {
         FILES_OF_THE_SESSION
     } else {
+        name_project(project, args.all_projects, args.json, &mut None);
         FILES_READ
     };
     survey_header(&inventory, scope, &sessions, args.json);
@@ -914,6 +949,26 @@ fn nothing_found(what: &str, hints: &[&str], json: bool, r: &mut Option<Redactio
     emit(r, &format!("# {what}"));
     for hint in hints {
         emit(r, &format!("# - {hint}"));
+    }
+}
+
+/// Say which directory was taken for the project where no manifest declares one. In the wrong
+/// directory an empty answer would otherwise read as if the project had no such session.
+fn name_project(project: &Project, all_projects: bool, json: bool, r: &mut Option<Redaction>) {
+    let (found_by, explained) = match project {
+        _ if all_projects => return,
+        Project::Declared(_) => return,
+        Project::WorkTree(_) => ("git", "a Git repository, with its worktrees"),
+        Project::Directory(_) => ("directory", "the current directory, in no Git work tree"),
+    };
+    let root = project.root().display().to_string();
+    if json {
+        emit_value(
+            r,
+            json!({ "header": "project", "root": root, "found_by": found_by }),
+        );
+    } else {
+        emit(r, &format!("# project: {root} ({explained})"));
     }
 }
 
@@ -1133,7 +1188,8 @@ mod tests {
             roles: vec!["owmer".to_string()],
             ..Default::default()
         };
-        let err = super::search(std::path::Path::new("/nowhere"), &options).expect_err("refused");
+        let err =
+            super::search(&Project::Directory("/nowhere".into()), &options).expect_err("refused");
         assert!(err.contains("owmer"), "{err}");
     }
 
@@ -1198,7 +1254,7 @@ mod tests {
     /// Options can be built without the parser that refuses such a date.
     #[test]
     fn list_and_search_refuse_a_since_that_is_no_date() {
-        let nowhere = std::path::Path::new("/nowhere");
+        let nowhere = &Project::Directory("/nowhere".into());
         let since = Some("2026-02-30".to_string());
         let err = list(
             nowhere,

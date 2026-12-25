@@ -55,12 +55,12 @@ usually has no manifest, so the search goes past it and finds the project around
 `new-component` wrote there. `worktree prune` deleted reports, as
 `design@worktree-pool@the-pool-is-the-repository-s-own` describes.
 
-Every command now refuses and names both places. The comparison is made once, before any command runs.
+The commands in this table now refuse and name both places. The comparison is made once, before any of them runs.
 
 | Command | What has to match |
 | --- | --- |
 | `worktree` | The repository. Its slots are shared by all worktrees, and one can hold a commit from before the project had a manifest. |
-| All others | The work tree. In that same slot, `check` would read the files of the principal checkout. |
+| All others that need a manifest | The work tree. In that same slot, `check` would read the files of the principal checkout. |
 
 A submodule without a manifest is refused too. For Git it is a repository of its own. If someone wants
 to read the record of a project from its submodule, reconsider. A project without Git
@@ -79,6 +79,24 @@ chosen for another record. The session that built this decided that part, after 
 The work trees are compared before the manifest is read. An outer manifest that this version cannot read therefore stops
 nothing here. If the manifest belongs to this repository, `history` refuses, as it does when a directory on the way
 up cannot be searched. See `design@model@the-manifest-walk-stops-at-what-it-cannot-read`.
+
+### `transcript` takes what Git gives, or the current directory
+
+On 5 December 2026 the owner said that "extending transcript to other projects would be fairly convenient too tbh". The
+command needs only a directory and its worktrees, to compare them with the one that a session recorded.
+
+| Where you are | The project |
+| --- | --- |
+| In a project with a manifest | That project |
+| In a Git work tree without a manifest of its own | The repository, with its worktrees |
+| Outside Git and without a manifest | The current directory, and what is below it |
+
+The last row is a choice of the session that built this, and so is taking a repository inside a project for a project of its own, as `history` does.
+Someone there may have wanted the sessions of the outer project, and an empty answer would not tell them. So where no manifest decides, the header
+names the directory that was taken.
+
+A submodule and a worktree of a bare repository are refused, because our Git library cannot confirm their worktrees. Leaving
+these out without a word could hide sessions. `--all-projects` works there, without `--redact` and `--branch`. Nobody has asked for more.
 
 ### `mutate` and `init` need none
 

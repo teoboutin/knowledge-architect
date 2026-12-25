@@ -158,7 +158,7 @@ In a gate that looks for large files, `1` is therefore the good answer.
 
 A command works on the nearest project at or above the working directory. In a Git repository of its own inside
 a project, such as a trial in a scratch directory, it refuses with `2` until that repository has a manifest.
-`history` and `mutate` run there, since they need none.
+`history`, `mutate` and `transcript` run there, since they need none.
 
 Arguments are read before the project is located, so `--help` answers from anywhere.
 
@@ -560,6 +560,10 @@ is `codex:<thread-id>`. If short ids collide across providers, use
 `claude:<handle>` or `codex:<prefix>`. Check the opening message before
 extracting a discussion.
 
+It needs no manifest. In a Git repository without one, the project is the repository with its worktrees. Outside
+Git it is the current directory and what is below it. The header of `list` and `search` then names that directory. In a submodule or
+a worktree of a bare repository, only `--all-projects` works, without `--redact` and `--branch`.
+
 An empty answer says what was not searched, such as tool results, agents or other
 projects, and names the option that adds it. A project that moved keeps its older sessions under
 the old path, which `--all-projects` reads.
@@ -687,7 +691,8 @@ paths-outside-project = true        # other paths print <outside the project>
 A term is plain text. `acme corp` does not find `acme-corp`, so list the shortest word that is distinctive.
 `paths-outside-project` finds a path that begins with `/`, `~/` or a drive, also after `=`, `:` or a comma. It leaves a path
 with a single component alone, since `/clear` is a command. It also leaves relative paths, and prints the end
-of a path that holds a space. List a name you must hide as a term too.
+of a path that holds a space. List a name you must hide as a term too. Outside Git and without a manifest, the project is the
+current directory. Run the command from the project itself, since from your home directory every path below it counts as inside.
 
 An unknown key, a value of the wrong type, an empty term and a file that cannot be read are refused with exit 2
 before anything is printed. So are an unset home directory and, on Windows, an unset `APPDATA`. See

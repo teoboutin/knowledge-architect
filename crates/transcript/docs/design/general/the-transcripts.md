@@ -31,7 +31,7 @@ Every project that uses our methods needs these readings. In our own maintenance
 The setting `[agents] harness` says which agent definitions to generate. Someone who has stopped using a harness can still
 need its old sessions. So the command reads both stores. A missing one is passed over. Nobody weighed whether searching both should be the default.
 
-It has to run inside a project of ours, although it needs little of one. See `issue@transcript@transcript-outside-a-project-of-ours`.
+It needs no manifest either. `design@cli@a-manifest-above-the-work-tree-is-another-repository-s` says what it takes for the project without one.
 
 ### Add to this reader before keeping a second record
 
@@ -128,7 +128,7 @@ cases met. They became rarer when sessions got a worktree each.
 ### A worktree can be gone
 
 The worktree's path counts after its removal, and so does the path that older versions used. If Git cannot tell these paths, the command fails. Going on with the
-branch field alone could lose a session without a word.
+branch field alone could lose a session without a word. Outside Git there are no such paths, and the branch field decides.
 
 A Codex session without any branch is named, since the filter cannot judge it.
 

@@ -1138,7 +1138,6 @@ fn no_command_acts_on_the_project_around_another_repository() {
         &["setup", "--apply"],
         &["new-component", "part", "--description", "A part"],
         &["show", "register@goal"],
-        &["transcript", "list"],
         &["worktree", "list"],
     ] {
         for dir in [&trial, &trial.join(".git")] {

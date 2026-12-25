@@ -20,6 +20,7 @@ use knowledge_architect_model::table::DesignTag;
 use knowledge_architect_query::{
     self as query, ChangelogRequest, ListFilter, ShowView, VersionRange,
 };
+use knowledge_architect_transcript::Project;
 
 use crate::check::commands::{self, CheckMode, IndexMode};
 use crate::extension::Extension;
@@ -136,6 +137,9 @@ pub enum Command {
         bodies: bool,
     },
     /// List, show or search local Claude Code and Codex sessions for this project.
+    ///
+    /// No manifest is needed. Without one, the project is the Git repository you are in, or the
+    /// current directory outside Git.
     Transcript(TranscriptArgs),
     /// Give each agent a checkout of its own, or make a worktree for a new branch.
     ///
@@ -515,8 +519,7 @@ pub fn run(
         )
         .map(|shares| query::render::partitions(&shares, bodies)),
         Command::Transcript(args) => {
-            let verb = with_branch_worktrees(manifest.root(), args.verb.into())?;
-            knowledge_architect_transcript::transcript(manifest.root(), &verb)
+            read_transcripts(&Project::Declared(manifest.root().to_path_buf()), args)
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()),
         Command::Mutate { command } => Ok(knowledge_architect_mutate::run(
@@ -550,6 +553,11 @@ fn check_mode(args: &CheckArgs) -> CheckMode {
     }
 }
 
+fn read_transcripts(project: &Project, args: TranscriptArgs) -> Result<ExitCode, String> {
+    let verb = with_branch_worktrees(project.root(), args.verb.into())?;
+    knowledge_architect_transcript::transcript(project, &verb)
+}
+
 /// Supply the path of a branch's feature worktree. A failed lookup ends the command, because it could
 /// hide sessions that only the path connects to the branch, per
 /// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
@@ -564,6 +572,10 @@ fn with_branch_worktrees(
         Typed::Show(_) => return Ok(verb),
     };
     if let Some(branch) = branch {
+        // Outside Git a branch has no feature worktree, and asking for its path would fail.
+        if project::top_level(root)?.is_none() {
+            return Ok(verb);
+        }
         *worktrees = knowledge_architect_worktree_pool::feature_path(root, branch)
             .map_err(|e| format!("cannot locate the feature worktree of `{branch}`: {e}"))?
             .into_iter()
