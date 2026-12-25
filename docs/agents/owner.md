@@ -23,13 +23,22 @@ ruling and left the judgement to the agent. On 25 December 2026 an agent
 answered "That looks right for the behaviours" as a ruling, then stretched
 it over something the owner had not been told.
 
+### It knows better and does not say so
+
+Published studies show the same in conversation, per `grounding@methodology@following-a-wrong-user`. Coding agents acted on a
+user's false reason although their own tools had just shown that it was false. A vague answer made it
+worse, and a remark was often taken for an instruction. The rates differ greatly between models.
+
 ### What helps
 
+- An instruction that says what to compare the owner's words with, and to
+  say so before acting. In those studies it worked far better than a call to
+  be careful.
 - A test on the sentence, which asks for no judgement of what the owner
   meant. Take the owner out and see whether a reason is left. See
   `design@methodology@designs-rest-on-argument`.
 - A reader who compares the exchange with the result.
-- Asking for a reason has a cost. An agent that has none may invent one.
+- Asking for a reason in each design has a cost. An agent that has none may invent one.
 
 ## "I think" gets lost on the way to the record `subject:drops-the-owners-hedges`
 
