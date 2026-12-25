@@ -6,15 +6,12 @@ kind: opportunity
 How can a project decide whether to change its working methods and write
 guidance that helps the next contributor exercise judgement?
 
-## Context
+The Author method now teaches much of this. It says how to find what explains a difficulty, when another remedy than text
+fits, whom to reach and when, and how to read the assembled result. The handbook reference says how to install an addition.
 
-Revisit this once we have used the redesigned handbook and recorded the
-principles behind it. The former agent configuration skill and the current
-configuration guidance combine two needs. A project needs instructions for
-installing an addition as soon as the mechanism ships. Deciding what to teach,
-to whom and when deserves a separate investigation.
-
-## Why it matters
+Thaum put its own instructions in this form on 24 December 2026, with two methods, two roles, a reference and four additions
+(its commit daa6c68f). Five trial readers then found instructions they could not follow, repaired in 30eed528. Most of the content came
+from its older skills, so we have yet to see a project design a new method from a fresh need.
 
 A project can reproduce our own mistakes even with a perfectly valid addition.
 One review practice helps on a difficult change. Requiring it everywhere then
@@ -22,22 +19,6 @@ creates busywork, followed by exceptions that make it hard to tell when the
 practice helps. Some lessons from developing the shared methods should travel
 to adopters. Others depend on our particular project and its history.
 
-## Possible resolution
-
-Decide which lessons transfer and how to make them usable when a project
-creates a method, extends one or revisits an instruction after real use.
-Try the advice against a concrete project need. Preserve the reasons for the
-choice of guidance and its limits.
-
-## Leads
-
-- Start from the problem someone encountered. Compare changing the record,
-  improving a tool, removing a restriction and teaching a practice. Ask what
-  still needs judgement and what outcome really has to hold across projects.
-- Show a contributor how to reach a decision. A named distinction and
-  contrasting examples can make a choice easier to recognize. Explain when
-  the examples cease to apply.
-- Choose the audience and occasion. Weigh repeated reading against the risk
-  of hiding a useful method. Consider a reference for occasional depth.
-- Read the assembled result as a newcomer, including project overrides.
-  Look at actual use before generalizing a local success or failure.
+Try the advice against a concrete need of a project, and look at actual use before generalising a local success or failure. Then decide which
+lessons are missing, and how to make them usable when a project creates a method, extends one or revisits an instruction after
+real use. Preserve the reasons for the choice of guidance and its limits.

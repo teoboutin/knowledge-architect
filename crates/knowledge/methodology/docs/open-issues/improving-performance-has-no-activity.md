@@ -3,33 +3,18 @@ kind: opportunity
 ---
 # Improving performance has no dedicated activity
 
-Performance regression checks still differ from an activity dedicated to optimization.
+Assessment suggests questions about performance. Someone who then wants to make a path faster finds no procedure for it: how to
+choose the workload, how to take a measurement that two runs agree on, and how to record the before and after as evidence. The next
+contributor can struggle to verify a reported improvement.
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+Version 0.12 also asked for a measurement before and after a change to a path that the project had declared performance-critical. The
+handbook no longer does. An investigation in December 2026 found no reason given for the removal, and only an issue reporting that no
+project had declared such a path. It suggested bringing back two sentences of advice without the declaration: measure the same workload before
+and after, and treat what reading the code suggests as a suspicion to test. Section 4.7 of
+docs/work/engineering-knowledge/material/implementation/history.md has the evidence. It leaves open a question to the owner, whether the
+removal was discussed.
 
-The development skill guards a declared performance-critical path against a regression, by a
-measurement before and after a change, per decision “performance-opt-in”. Making code
-faster, as a task of its own, has no installed skill, and the workflow ships no procedure for a
-benchmark a project could run.
+- Thaum keeps a procedure of its own, a bench tool with recorded runs and workload fingerprints. It is a case to generalise from.
+- A reviewer for performance was considered and withdrawn. One who judges speed by reading code cannot reproduce its findings.
 
-## Context
-
-A project that wants a path faster has no installed procedure for it: how to choose the workload,
-take a measurement that two runs agree on, and record the before and after as evidence. thaum keeps
-such a procedure of its own, a bench tool with recorded runs and workload fingerprints. A
-performance review axis was considered and withdrawn: a reviewer that judges speed by reading code
-cannot reproduce its findings.
-
-## Why it matters
-
-Without a repeatable workload and measurement procedure, the next
-contributor can struggle to verify a reported improvement. Whether
-to support this activity across projects is a product scope decision
-under `design@knowledge-architect@shared-product-scope`.
-
-## Possible resolution
-
-A design session, under skill “knowledge-architect-design”, on an installed activity for improving
-performance and its benchmark procedure, taking thaum's bench tool as the case to generalise from,
-and the work it plans.
+Whether to support this activity across projects is a product scope decision under `design@knowledge-architect@shared-product-scope`.
