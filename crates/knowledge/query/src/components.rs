@@ -1,27 +1,58 @@
 //! `list` without a register: the components and locations, and what each keeps.
 
 use std::path::Path;
-use std::process::ExitCode;
 
 use crate::model::declared::{Register, Shape};
 use crate::model::slashed;
 use crate::model::table::Anchor;
-use crate::output::outln;
 use crate::Manifest;
 
-/// Print a line for each component and location, with its path, the number of entries in each of its
-/// registers and its description. These are the names that a citation can use.
-///
-/// The last lines give the place inside a component of each register that every component carries. A
-/// line gives the path of any other register, and of one kept elsewhere. Working documents are left out, since
-/// they are entries of the register `work`. The printed text may change in any release. See
-/// `design@query@where-each-component-keeps-its-records`.
+/// The components and locations of a project, with what each keeps.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ProjectMap {
+    /// The components in the order of the map in AGENTS.md, then the locations. Working documents are
+    /// left out, since they are entries of the register `work`.
+    pub anchors: Vec<Mapped>,
+    /// The place inside a component of each register that every component carries.
+    pub places: Vec<(String, String)>,
+    /// The project's command, for the last line.
+    pub command: String,
+}
+
+/// One component or location in a [`ProjectMap`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Mapped {
+    /// The name that a citation uses.
+    pub name: String,
+    /// The lines that draw the tree in front of the name. Empty for a location.
+    pub prefix: String,
+    /// The directory, or `.` for the root.
+    pub path: String,
+    /// What it keeps.
+    pub registers: Vec<Held>,
+    /// What the manifest says of it.
+    pub description: String,
+}
+
+/// A register that a component or location keeps.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Held {
+    /// The name of the register.
+    pub register: String,
+    /// How many entries it has here.
+    pub entries: usize,
+    /// Where it is, unless [`ProjectMap::places`] says so.
+    pub home: Option<String>,
+}
+
+/// The components and locations, whose names a citation can use, and the registers of each. The
+/// printed text may change in any release. See `design@query@where-each-component-keeps-its-records`.
 ///
 /// # Errors
 ///
 /// The project cannot be read, or one of the first three phases of the check found something, such
 /// as a home that must exist and is missing. `klarch` prints the message and exits 2.
-pub fn components(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, String> {
+pub fn components(manifest: &Manifest, checker: &[&Path]) -> Result<ProjectMap, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let (_, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let anchors = checked.anchors();
@@ -41,19 +72,20 @@ pub fn components(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, St
         .filter_map(|(name, l)| Some((anchors.by_name(name)?, "", l.description.as_str())));
 
     // Where the components keep each register, in the order of the registers.
-    let mut places: Vec<(&str, String)> = Vec::new();
+    let mut places: Vec<(String, String)> = Vec::new();
+    let mut mapped = Vec::new();
     for (anchor, prefix, description) in declared.chain(located) {
         let path = if anchor.path.as_os_str().is_empty() {
             ".".to_string()
         } else {
             slashed(&anchor.path)
         };
-        let mut held = Vec::new();
+        let mut registers = Vec::new();
         for name in &anchor.registers {
             let Some(register) = anchors.registers().by_name(name) else {
                 continue;
             };
-            let count =
+            let entries =
                 crate::list::rows(&model, anchors, checked.entities(), anchor, register).len();
             let home = home(&model, anchor, register);
             let inside = home_inside(anchor, register);
@@ -64,36 +96,29 @@ pub fn components(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, St
                 .iter()
                 .filter(|a| a.is_component)
                 .all(|a| a.registers.contains(name));
-            if anchor.is_component && usual && everywhere {
-                held.push(format!("{name} {count}"));
-                if places.iter().all(|(known, _)| known != name) {
-                    places.push((name, format!("{}/", slashed(&inside))));
-                }
-            } else {
-                held.push(format!("{name} {count} in {home}"));
+            let in_place = anchor.is_component && usual && everywhere;
+            if in_place && places.iter().all(|(known, _)| known != name) {
+                places.push((name.clone(), format!("{}/", slashed(&inside))));
             }
+            registers.push(Held {
+                register: name.clone(),
+                entries,
+                home: (!in_place).then_some(home),
+            });
         }
-        let description = match description.trim() {
-            "" => String::new(),
-            text => format!("  — {text}"),
-        };
-        outln!(
-            "{prefix}{}  {path}  {}{description}",
-            anchor.name,
-            held.join(", ")
-        );
+        mapped.push(Mapped {
+            name: anchor.name.clone(),
+            prefix: prefix.to_string(),
+            path,
+            registers,
+            description: description.to_string(),
+        });
     }
-    outln!();
-    let places: Vec<String> = places
-        .into_iter()
-        .map(|(name, inside)| format!("{name} {inside}"))
-        .collect();
-    outln!("Places inside a component: {}", places.join(", "));
-    outln!(
-        "`{} list <register> --in <component>` lists one register.",
-        manifest.command()
-    );
-    Ok(ExitCode::SUCCESS)
+    Ok(ProjectMap {
+        anchors: mapped,
+        places,
+        command: manifest.command().to_string(),
+    })
 }
 
 /// The directory of a register, from the directory of the anchor that keeps it.

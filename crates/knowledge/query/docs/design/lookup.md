@@ -263,8 +263,8 @@ The query also decides which kinds of entry can be relied upon. In the
 first version the command line made that decision. A second display that
 forgot to make it would have reported no dependants at all.
 
-The rest of `show` still prints as it works. See
-`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+The rest of `show` returns text for each reference, and says beside it whether the reference named
+something. Nobody has needed the parts of an entry apart.
 
 ### Refuse when a source could not be read
 

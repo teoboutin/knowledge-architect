@@ -2,7 +2,6 @@
 //! the headings that carry a tag.
 
 use std::path::Path;
-use std::process::ExitCode;
 
 use crate::model::declared::{Register, Shape};
 use crate::model::foundation::TreeInputs;
@@ -12,7 +11,7 @@ use crate::model::table::{
     spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, EntryKey, Kind,
     RegisterInventory, Site, EVERY_ANCHOR,
 };
-use crate::output::outln;
+use crate::output::line;
 use crate::partition::{collection, Item};
 use crate::tagged::{self, Scope};
 use crate::Manifest;
@@ -33,9 +32,20 @@ pub enum ShowView {
     },
 }
 
-/// Print what each reference names, then every passage that cites it, in the order given and with a
-/// blank line between two answers. The project is read once. See
-/// `design@query@show-several-references`.
+/// The answer to one reference.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Shown {
+    /// The reference, without the backticks around it.
+    pub reference: String,
+    /// Whether it names something. With a tag, whether a heading carries it. For a path at
+    /// `elsewhere`, whether a passage cites it.
+    pub found: bool,
+    /// The text to print, up to its last line break. It says so if nothing was found.
+    pub text: String,
+}
+
+/// Collect what each reference names, then every passage that cites it, in the order given. The
+/// project is read once. See `design@query@show-several-references`.
 ///
 /// An entry comes after the introductions that apply to it, and a subject brings the known limits
 /// of its premises. A register gives the titles of its entries in reading order. With `*` for the
@@ -53,14 +63,13 @@ pub enum ShowView {
 /// `register@*@design` or `design-area@<component>@<path>`. A subject register that the project
 /// declares can be named in the same ways, for `tag:warning` alone.
 ///
-/// Exits 1 if a well-formed reference names nothing, if nothing cites a path at `elsewhere`, or if no
-/// heading carries the tag. The other references are still answered. A malformed reference is an
-/// error, so that a caller can tell a typing mistake from an entry that is gone. See
-/// `design@cli@exit-code-ladder`.
+/// `klarch` exits 1 unless each reference is [`Shown::found`]. One that is not does not stop the
+/// others. A malformed reference is an error, so that a caller can tell a typing mistake from an entry
+/// that is gone. See `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
-/// `klarch` prints the message and exits 2. Nothing has been printed before.
+/// `klarch` prints the message and exits 2.
 ///
 /// - The project cannot be read, or one of the first three phases of the check found something,
 ///   wherever it is.
@@ -76,7 +85,7 @@ pub fn show(
     references: &[String],
     view: ShowView,
     checker: &[&Path],
-) -> Result<ExitCode, String> {
+) -> Result<Vec<Shown>, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
     let project = Project {
@@ -92,7 +101,6 @@ pub fn show(
         )?,
         command: manifest.command(),
     };
-    // Finish this before the first answer. A refusal after a long answer is easily missed.
     let asked = references
         .iter()
         .map(|reference| {
@@ -100,30 +108,31 @@ pub fn show(
             Ok((reference, asked(project.anchors, reference, view)?))
         })
         .collect::<Result<Vec<_>, String>>()?;
-    let mut code = ExitCode::SUCCESS;
-    for (position, (reference, asked)) in asked.into_iter().enumerate() {
-        if position > 0 {
-            outln!();
-        }
-        let found = match asked {
-            Asked::Collection(collection) => {
-                let text = project.index.foundations().render(collection, None);
-                let text = text.expect("a collection always has a reading");
-                outln!("{}", text.trim_end());
-                true
+    Ok(asked
+        .into_iter()
+        .map(|(reference, asked)| {
+            let mut text = String::new();
+            let found = match asked {
+                Asked::Collection(collection) => {
+                    let reading = project.index.foundations().render(collection, None);
+                    let reading = reading.expect("a collection always has a reading");
+                    line!(text, "{}", reading.trim_end());
+                    true
+                }
+                Asked::Headings { scope, tag, bodies } => {
+                    show_tagged(&mut text, &project, &scope, reference, tag, bodies)
+                }
+                Asked::Entry { kind, anchor, id } => {
+                    show_entry(&mut text, &project, (kind, anchor, id), reference, view)
+                }
+            };
+            Shown {
+                reference: reference.to_string(),
+                found,
+                text,
             }
-            Asked::Headings { scope, tag, bodies } => {
-                show_tagged(&project, &scope, reference, tag, bodies)
-            }
-            Asked::Entry { kind, anchor, id } => {
-                show_entry(&project, (kind, anchor, id), reference, view)
-            }
-        };
-        if !found {
-            code = ExitCode::FAILURE;
-        }
-    }
-    Ok(code)
+        })
+        .collect())
 }
 
 /// What every answer of one call reads.
@@ -163,8 +172,8 @@ struct TagScope<'a> {
     area: Option<&'a str>,
 }
 
-/// Read a reference, or say why it cannot be looked up. Put a new refusal of a single reference
-/// here. Later, the answers to other references are already printed.
+/// Read a reference, or say why it cannot be looked up. Put a new refusal of a reference here, since
+/// the functions that answer cannot refuse.
 fn asked<'a>(
     anchors: &'a Anchors,
     reference: &'a str,
@@ -222,9 +231,10 @@ fn asked<'a>(
     })
 }
 
-/// Print one entry, path or register and what cites it. False if the reference names nothing, which
-/// is then printed instead.
+/// Write one entry, path or register and what cites it. False if the reference names nothing, which
+/// is then written instead.
 fn show_entry(
+    text: &mut String,
     project: &Project<'_>,
     (kind, anchor, id): (Kind, &str, &str),
     reference: &str,
@@ -247,7 +257,7 @@ fn show_entry(
                 let uses = crate::premises::of_declaration(entities, &owner.name, kind.name(), id);
                 crate::premises::append(&mut reading, uses.iter());
             }
-            outln!("{}", reading.trim_end());
+            line!(text, "{}", reading.trim_end());
             found = true;
         }
     } else if kind.is_harness() {
@@ -265,16 +275,23 @@ fn show_entry(
                 } else {
                     section_text(doc, site.line)
                 };
-                outln!("{reference}  {site}");
-                outln!();
-                outln!("{body}");
+                line!(text, "{reference}  {site}");
+                line!(text);
+                line!(text, "{body}");
                 found = true;
             }
         }
     } else if kind.takes_a_path() {
         // A directory and a file outside the walk exist too. They resolve, with no text to print.
         let Some(a) = anchors.by_name(anchor) else {
-            return show_path_at_no_anchor(tree, anchors, &key, reference, &index.lookup(&key));
+            return show_path_at_no_anchor(
+                text,
+                tree,
+                anchors,
+                &key,
+                reference,
+                &index.lookup(&key),
+            );
         };
         let rel = a.path.join(id.trim_end_matches('/'));
         let present = tree.present.contains(&rel);
@@ -285,35 +302,41 @@ fn show_entry(
             // `design@model@planned-path-form`.
             if let Err(cause) = crate::model::resolve::planned_target(anchor, id, anchors) {
                 let (what, action) = cause.texts(reference);
-                outln!("{reference} resolves to nothing: {what}");
-                outln!("  → {action}");
+                line!(text, "{reference} resolves to nothing: {what}");
+                line!(text, "  → {action}");
                 return false;
             }
-            outln!("{reference}  {}", slashed(&rel));
-            outln!();
+            line!(text, "{reference}  {}", slashed(&rel));
+            line!(text);
             if present {
-                outln!("(the target now exists; each citation converts to the path form)");
+                line!(
+                    text,
+                    "(the target now exists; each citation converts to the path form)"
+                );
             } else {
-                outln!("(planned; the tree's listing does not hold the target)");
+                line!(
+                    text,
+                    "(planned; the tree's listing does not hold the target)"
+                );
             }
             found = true;
         } else if let Some(doc) = model.documents().iter().find(|d| d.rel == rel) {
-            outln!("{reference}  {}", slashed(&doc.rel));
-            outln!();
-            outln!("{}", doc.text.trim_end());
+            line!(text, "{reference}  {}", slashed(&doc.rel));
+            line!(text);
+            line!(text, "{}", doc.text.trim_end());
             found = true;
         } else if present {
-            outln!("{reference}  {}", slashed(&rel));
-            outln!();
-            outln!("(outside the walk; nothing to print)");
+            line!(text, "{reference}  {}", slashed(&rel));
+            line!(text);
+            line!(text, "(outside the walk; nothing to print)");
             found = true;
         }
     } else if kind.is_register() {
         // Refuse what `check` refuses, with the same explanation.
         if let Err(cause) = crate::model::resolve::register(anchor, id, anchors) {
             let (what, action) = cause.texts(reference);
-            outln!("{reference} resolves to nothing: {what}");
-            outln!("  → {action}");
+            line!(text, "{reference} resolves to nothing: {what}");
+            line!(text, "  → {action}");
             return false;
         }
         let register = anchors
@@ -331,43 +354,46 @@ fn show_entry(
                 }
             })
             .collect();
-        outln!("{reference}  the {id} register");
-        outln!();
+        line!(text, "{reference}  the {id} register");
+        line!(text);
         for a in homes {
             let held = crate::components::home(model, a, register);
-            let summary = |count: usize| {
+            let summary = |text: &mut String, count: usize| {
                 let noun = if count == 1 { "entry" } else { "entries" };
-                outln!("{}: {held}  ({count} {noun})", a.name);
+                line!(text, "{}: {held}  ({count} {noun})", a.name);
             };
             if register.shape == Shape::Subject {
                 let rows = crate::subjects::rows(entities, &a.name, id);
-                summary(rows.iter().filter(|r| r.body.is_some()).count());
+                summary(text, rows.iter().filter(|r| r.body.is_some()).count());
                 if anchor != EVERY_ANCHOR {
                     if let Some(opening) = entities
                         .subjects(&a.name, id)
                         .and_then(|i| i.register.as_ref().ok())
                         .and_then(crate::model::table::Explanations::opening)
                     {
-                        outln!("{} — {}", opening.title, opening.site);
+                        line!(text, "{} — {}", opening.title, opening.site);
                         if !opening.introduction.is_empty() {
-                            outln!("{}", opening.introduction);
+                            line!(text, "{}", opening.introduction);
                         }
                     }
                     for line in outline(&rows, id, &a.name) {
-                        outln!("{line}");
+                        line!(text, "{line}");
                     }
                 }
                 continue;
             }
             let inventory = RegisterInventory::read(model, anchors, a, register);
-            summary(inventory.entries.len());
+            summary(text, inventory.entries.len());
             if anchor != EVERY_ANCHOR {
                 // With the introductions between them, the titles could pass for the register
                 // itself.
                 if !inventory.entries.is_empty() && register.shape == Shape::Heading {
-                    outln!("Entries are listed by title. Read {held} for their text.");
+                    line!(
+                        text,
+                        "Entries are listed by title. Read {held} for their text."
+                    );
                 }
-                print_entries(&inventory, id, &a.name);
+                write_entries(text, &inventory, id, &a.name);
             }
         }
         found = true;
@@ -391,15 +417,15 @@ fn show_entry(
             let body = if let Some(row) = rows.iter().find(|r| r.site == &record.site) {
                 let mut parts: Vec<_> = row.context.iter().map(|s| s.as_ref()).collect();
                 parts.push(&body);
-                let mut text = parts.join("\n\n");
+                let mut body = parts.join("\n\n");
                 // A leaf area is printed with its subjects whole, so their premises come with it.
                 let uses: Vec<_> = rows
                     .iter()
                     .filter(|r| r.site == row.site || (row.body.is_none() && r.area == row.id))
                     .flat_map(|r| crate::premises::of_subject(entities, anchor, register, r))
                     .collect();
-                crate::premises::append(&mut text, uses.iter());
-                text
+                crate::premises::append(&mut body, uses.iter());
+                body
             } else if let Some(home) = anchors
                 .registers()
                 .by_name(register)
@@ -417,17 +443,17 @@ fn show_entry(
             } else {
                 body
             };
-            outln!("{}", entry_text(reference, &record.site, &body));
+            line!(text, "{}", entry_text(reference, &record.site, &body));
             found = true;
         }
     }
     if !found {
-        outln!("{}", nothing_there(project, &key, reference));
+        line!(text, "{}", nothing_there(project, &key, reference));
         return false;
     }
 
     let incoming = index.lookup(&key);
-    outln!("\n{}", crate::reverse::render(&incoming));
+    line!(text, "\n{}", crate::reverse::render(&incoming));
     true
 }
 
@@ -457,6 +483,7 @@ fn nothing_there(project: &Project<'_>, (kind, anchor, id): &EntryKey, reference
 /// gives the citation that opens each component's copy. One at `elsewhere` has only the passages that
 /// cite it, so it is false if there are none. See `design@query@show-a-path-of-every-component`.
 fn show_path_at_no_anchor(
+    text: &mut String,
     tree: &TreeInputs<'_>,
     anchors: &Anchors,
     (kind, anchor, id): &EntryKey,
@@ -470,8 +497,8 @@ fn show_path_at_no_anchor(
     };
     match resolved {
         Ok(Target::Elsewhere) => {
-            outln!("{reference}  (not in this project; nothing to print)");
-            outln!("\n{}", crate::reverse::render(incoming));
+            line!(text, "{reference}  (not in this project; nothing to print)");
+            line!(text, "\n{}", crate::reverse::render(incoming));
             return !(incoming.references.is_empty() && incoming.unread.is_empty());
         }
         Ok(_) => {}
@@ -479,8 +506,8 @@ fn show_path_at_no_anchor(
         // resolve in this project.
         Err(cause) => {
             let (what, action) = cause.texts(reference);
-            outln!("{what}");
-            outln!("  → {action}");
+            line!(text, "{what}");
+            line!(text, "  → {action}");
             return false;
         }
     }
@@ -498,16 +525,17 @@ fn show_path_at_no_anchor(
     } else {
         "components have"
     };
-    outln!("{reference}  {} {noun} it", copies.len());
-    outln!();
+    line!(text, "{reference}  {} {noun} it", copies.len());
+    line!(text);
     for (component, rel) in &copies {
-        outln!(
+        line!(
+            text,
             "- {} — {}",
             spelled(kind.name(), &component.name, id),
             slashed(rel)
         );
     }
-    outln!("\n{}", crate::reverse::render(incoming));
+    line!(text, "\n{}", crate::reverse::render(incoming));
     true
 }
 
@@ -540,6 +568,7 @@ fn can_carry(register: &Register, tag: DesignTag) -> bool {
 
 /// The answer to [`ShowView::Tagged`]. False if no heading carries the tag.
 fn show_tagged(
+    text: &mut String,
     project: &Project<'_>,
     asked: &TagScope<'_>,
     reference: &str,
@@ -555,8 +584,8 @@ fn show_tagged(
     if area.is_none() {
         if let Err(cause) = crate::model::resolve::register(anchor, &register.name, anchors) {
             let (what, action) = cause.texts(reference);
-            outln!("{reference} resolves to nothing: {what}");
-            outln!("  → {action}");
+            line!(text, "{reference} resolves to nothing: {what}");
+            line!(text, "  → {action}");
             return false;
         }
     }
@@ -571,10 +600,11 @@ fn show_tagged(
         area,
     };
     let Some(selection) = tagged::select(entities, &scope, tag) else {
-        outln!("{reference} resolves to nothing");
+        line!(text, "{reference} resolves to nothing");
         return false;
     };
-    outln!(
+    line!(
+        text,
         "{}",
         tagged::render(&selection, scope.register, reference, tag).trim_end()
     );
@@ -587,7 +617,7 @@ fn show_tagged(
             .into_iter()
             .filter_map(|s| Item::subject(entities, s.anchor, scope.register, s.row))
             .collect();
-        outln!("\n{}", collection(&items).trim_end());
+        line!(text, "\n{}", collection(&items).trim_end());
     }
     true
 }
@@ -630,25 +660,28 @@ fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> V
 }
 
 /// The titles of a register, with its introductions between them.
-fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
+fn write_entries(text: &mut String, inventory: &RegisterInventory, kind: &str, anchor: &str) {
     let mut passages = inventory.passages.iter().peekable();
     let mut file = None;
-    let introduce = |passage| outln!("\n{}", crate::subjects::passage(passage));
+    let introduce = |text: &mut String, passage| {
+        line!(text, "\n{}", crate::subjects::passage(passage));
+    };
     for (position, entry) in inventory.entries.iter().enumerate() {
         let mut introduced = false;
         while let Some(passage) = passages.next_if(|p| p.position <= position) {
-            introduce(passage);
+            introduce(text, passage);
             introduced = true;
         }
         if introduced {
-            outln!();
+            line!(text);
         }
         let reference = entry.id.as_deref().map_or_else(
             || "[missing slug]".to_string(),
             |id| spelled(kind, anchor, id),
         );
         let title = entry.title.as_deref().unwrap_or("[missing title]");
-        outln!(
+        line!(
+            text,
             "- {title} — {reference} {}",
             location(&entry.site, &mut file)
         );
@@ -663,10 +696,12 @@ fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
             });
         }
         if !fields.is_empty() {
-            outln!("  {}", fields.join("  "));
+            line!(text, "  {}", fields.join("  "));
         }
     }
-    passages.for_each(introduce);
+    for passage in passages {
+        introduce(text, passage);
+    }
 }
 
 fn entry_text(reference: &str, site: &Site, body: &str) -> String {

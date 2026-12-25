@@ -26,13 +26,14 @@ of the project's extensions, as the CLI does. Otherwise generated files
 can enter the walk and `id` can reject an unclaimed table.
 See `design@query@a-function-takes-a-configured-manifest`.
 
-The command functions `show`, `list`, `id`
-and `changelog` produce output. For a selection the caller can use
-directly, see below.
+Each command is a function that returns its answer and prints nothing. The module `render`
+prints an answer and chooses the exit code. The entries of a listing and
+the state of each identifier are separate values. An answer of `show` is
+text, with the reference and whether it named something beside it.
 
 ## Independent selection
 
-`partitions` returns the inventory, identifiers and body collection of
-each group. The CLI can show them directly. A worker assignment can use
+`partitions` returns the inventory and body collection of
+each group. A worker assignment can use
 the same material as a starting point or request a classification for
 each identifier. See `design@query@register-partitions`.

@@ -451,10 +451,13 @@ pub fn run(
             action: MigrationAction::Registers { apply },
         } => commands::migrate_registers(manifest, checker, apply)
             .map(|report| commands::render(&commands::Outcome::Registers(report))),
-        Command::Show(args) => query::show(manifest, &args.references, show_view(&args), checker),
-        Command::Id(args) => query::id(manifest, &args.ids, checker),
+        Command::Show(args) => query::show(manifest, &args.references, show_view(&args), checker)
+            .map(|answers| query::render::show(&answers)),
+        Command::Id(args) => {
+            query::id(manifest, &args.ids, checker).map(|ids| query::render::id(&ids))
+        }
         Command::List(args) => match args.register {
-            None => query::components(manifest, checker),
+            None => query::components(manifest, checker).map(|map| query::render::components(&map)),
             Some(register) => {
                 let filter = ListFilter {
                     component: args.component,
@@ -463,6 +466,7 @@ pub fn run(
                     words: args.words,
                 };
                 query::list(manifest, &register, &filter, checker)
+                    .map(|listing| query::render::list(&listing))
             }
         },
         Command::Generate(args) => {
@@ -477,7 +481,8 @@ pub fn run(
         Command::Model => {
             commands::model(manifest, checker, extensions).map(|o| commands::render(&o.into()))
         }
-        Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?),
+        Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?)
+            .map(|changes| query::render::changelog(&changes)),
         Command::Commits(args) => commands::commits(
             manifest,
             args.range.as_deref(),
@@ -500,23 +505,15 @@ pub fn run(
             heading,
             partitions,
             bodies,
-        } => {
-            let parts = query::partitions(
-                manifest,
-                checker,
-                &register,
-                anchor.as_deref(),
-                heading.as_deref(),
-                partitions,
-            )?;
-            if parts.is_empty() {
-                query::print_no_partition(&register, anchor.as_deref());
-            }
-            for part in parts {
-                part.print(bodies);
-            }
-            Ok(ExitCode::SUCCESS)
-        }
+        } => query::partitions(
+            manifest,
+            checker,
+            &register,
+            anchor.as_deref(),
+            heading.as_deref(),
+            partitions,
+        )
+        .map(|shares| query::render::partitions(&shares, bodies)),
         Command::Transcript(args) => {
             let verb = with_branch_worktrees(manifest.root(), args.verb.into())?;
             knowledge_architect_transcript::transcript(manifest.root(), &verb)
