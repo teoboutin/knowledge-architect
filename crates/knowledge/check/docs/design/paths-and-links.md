@@ -100,9 +100,8 @@ declaration. A path through the root contains its old directory and breaks.
 Closest means an anchor strictly above the target. A component's directory has
 no path below itself, so it is cited from the anchor that contains it. Such a
 citation speaks about where the component is, and moving the component breaks
-it.
-`issue@model@a-reference-to-an-anchor-s-own-directory-breaks-when-the-anchor-moves`
-considers whether readers need another way to name the place.
+it. We know of nobody who had to repair one after a move. If that becomes
+a burden, the checker could accept a form under the component's own name.
 
 ### Targets with a more specific citation
 
