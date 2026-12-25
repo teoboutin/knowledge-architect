@@ -257,10 +257,7 @@ pub(crate) struct ProjectFiles {
 /// A session can change its `cwd`, for instance to work in a worktree. The directory where it
 /// started decides, so only the first chain line is read.
 ///
-/// Links are resolved on both sides. A `cwd` that is gone cannot be resolved and is compared as
-/// written, so a session there is missed if its `cwd` led through a link. On Windows every session
-/// whose `cwd` is gone is missed, see
-/// `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`.
+/// Links are resolved on both sides, per [`resolved`].
 pub(crate) fn project_files(dir: &Path, roots: Option<&[PathBuf]>) -> Result<ProjectFiles, String> {
     let mut unreadable = Vec::new();
     let files = top_level_files(dir, &mut unreadable)?;
@@ -271,10 +268,7 @@ pub(crate) fn project_files(dir: &Path, roots: Option<&[PathBuf]>) -> Result<Pro
             unreadable,
         });
     };
-    let roots: Vec<PathBuf> = roots
-        .iter()
-        .map(|r| r.canonicalize().unwrap_or_else(|_| r.clone()))
-        .collect();
+    let roots: Vec<PathBuf> = roots.iter().filter_map(|r| resolved(r)).collect();
     let mut kept = ProjectFiles {
         files: Vec::new(),
         no_cwd: Vec::new(),
@@ -287,25 +281,36 @@ pub(crate) fn project_files(dir: &Path, roots: Option<&[PathBuf]>) -> Result<Pro
                 kept.no_cwd.push((path, line));
                 continue;
             }
-            Ok(FirstCwd::Cwd(cwd)) => PathBuf::from(cwd),
+            Ok(FirstCwd::Cwd(cwd)) => resolved(Path::new(&cwd)),
             Err(e) => {
                 kept.unreadable.push((path, e.to_string()));
                 continue;
             }
         };
-        // A path with `..` can lead out of the root that it begins with.
-        if cwd
-            .components()
-            .any(|c| matches!(c, std::path::Component::ParentDir))
-        {
-            continue;
-        }
-        let cwd = cwd.canonicalize().unwrap_or(cwd);
-        if roots.iter().any(|root| cwd.starts_with(root)) {
+        if cwd.is_some_and(|cwd| roots.iter().any(|root| cwd.starts_with(root))) {
             kept.files.push(path);
         }
     }
     Ok(kept)
+}
+
+/// The path with its links resolved as far as it exists and the rest as written, since a worktree is
+/// removed once its branch has landed. `None` where nothing of it exists, or where a `..` follows a
+/// missing part, since it could lead anywhere.
+///
+/// Resolve both sides of a comparison with this. On Windows a resolved path begins with `\\?\`, and
+/// one compared as written would match none.
+pub(crate) fn resolved(path: &Path) -> Option<PathBuf> {
+    let mut missing = Vec::new();
+    let mut at = path;
+    loop {
+        if let Ok(mut found) = at.canonicalize() {
+            found.extend(missing.iter().rev());
+            return Some(found);
+        }
+        missing.push(at.file_name()?);
+        at = at.parent()?;
+    }
 }
 
 use super::{Entry, Label, ToolEvent};

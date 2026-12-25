@@ -41,6 +41,8 @@ Versions with no category and no class: 0.1.0.
   `transcript search --subagents` printed its lines twice, and `transcript list` counted it twice.
 - New features, patch: `transcript list --json` and `transcript search --json` give the number of cut
   texts in one `cuts` object. They printed one object for each, before the first row.
+- New features, patch: `transcript` finds a session of Claude Code whose directory was removed, such as an old worktree,
+  also where the recorded path goes through a symbolic link. On Windows it missed every session of a removed directory.
 - Migration, patch: where Git is configured to ignore letter case, as is usual on macOS and
   Windows, `check` and `commits` accept a citation of an ignored path only in the letter case
   of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the

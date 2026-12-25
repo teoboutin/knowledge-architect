@@ -19,11 +19,6 @@ pub fn transcript_case(case: &str, tag: &str) -> (Sandbox, PathBuf) {
     let config = sandbox.outside("config");
     let from = transcript_dir().join("tests/transcripts").join(case);
     copy_rendered(&from, &config, &harness_root(&sandbox));
-    // On Windows the `cwd` of a session whose directory is gone matches no root, per
-    // `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`, so the worktree that a case
-    // names is there.
-    #[cfg(windows)]
-    std::fs::create_dir_all(sandbox.path(".claude/worktrees/w1")).expect("a worktree's directory");
     (sandbox, config)
 }
 
