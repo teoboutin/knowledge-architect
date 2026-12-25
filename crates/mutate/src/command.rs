@@ -8,7 +8,8 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::harness::REPOSITORY_VARIABLES;
+use knowledge_architect_git::REPOSITORY_VARIABLES;
+
 use crate::interrupt::Interrupt;
 use crate::output::{Output, Stream};
 

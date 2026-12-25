@@ -2,13 +2,15 @@
 //! was killed. The exit codes are the table of the crate's documentation.
 
 use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::path::Path;
+use std::process::ExitCode;
+
+use knowledge_architect_git::{git, top_level};
 
 use crate::command::{self, End, Finished};
 use crate::harness::{
-    git_answer, lines_of, plan_replace, record_dir, restore_verdict, single_hunk_diff,
-    target_is_mutable, PlanError, Record, RestoreVerdict, REPOSITORY_VARIABLES,
+    lines_of, plan_replace, record_dir, restore_verdict, single_hunk_diff, target_is_mutable,
+    PlanError, Record, RestoreVerdict,
 };
 use crate::interrupt::Interrupt;
 use crate::output::runs_rust_tests;
@@ -408,7 +410,7 @@ fn where_else(root: &Path, file: &str) -> Option<String> {
     let root = root.canonicalize().ok()?;
     let target = root.join(file).canonicalize().ok();
     let here = std::env::current_dir().ok();
-    let top = git_answer(&root, &["rev-parse", "--show-toplevel"]).map(PathBuf::from);
+    let top = top_level(&root).ok().flatten();
     [here, top]
         .into_iter()
         .flatten()
@@ -711,25 +713,17 @@ const ATTRIBUTES: &str = "* -text -ident -filter -working-tree-encoding\n";
 /// two options here, the first keeps the spaces at the end of an added line, and the second refuses a
 /// context line that differs in its spaces.
 ///
-/// Git started from a hook, an alias or a rebase exports the variables of its own repository. With them
-/// `init` writes to that repository's configuration, and from a linked worktree marks it bare, and
-/// `apply` takes its paths from that repository's work tree. `GIT_INDEX_FILE` may stay, since neither
-/// call reads an index.
+/// The library removes the variables by which a hook, an alias or a rebase names its own repository.
+/// With them `init` would write to that repository's configuration, and from a linked worktree mark it
+/// bare. `GIT_INDEX_FILE` stays, and neither call reads an index.
 fn git_in(dir: &Path, args: &[&str]) -> Result<(), String> {
-    let mut command = Command::new("git");
-    command
+    git(dir)
         .args(["-c", "apply.whitespace=nowarn"])
         .args(["-c", "apply.ignoreWhitespace=no"])
         .args(args)
-        .current_dir(dir);
-    for variable in REPOSITORY_VARIABLES {
-        command.env_remove(variable);
-    }
-    let out = command.output().map_err(|e| e.to_string())?;
-    if !out.status.success() {
-        return Err(String::from_utf8_lossy(&out.stderr).into_owned());
-    }
-    Ok(())
+        .output()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

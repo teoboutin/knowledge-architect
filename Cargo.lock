@@ -309,6 +309,7 @@ name = "knowledge-architect-mutate"
 version = "0.13.0"
 dependencies = [
  "clap",
+ "knowledge-architect-git",
  "signal-hook",
  "tempfile",
 ]
