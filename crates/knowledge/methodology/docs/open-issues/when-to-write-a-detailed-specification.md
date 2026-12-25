@@ -3,16 +3,14 @@ kind: question
 ---
 # When would a detailed specification be useful?
 
-Earlier goal work elicited detailed requirements and satisfaction conditions. Investigate whether that method belongs in a separate activity.
+Under our earlier instructions, work on goals elicited detailed requirements with the conditions
+that would satisfy each. A good specification can be a poor statement of a lasting commitment.
+Doing both at once can turn design details into constraints, step by step.
 
-## Context
+Would eliciting a specification deserve a method of its own? Compare a project that establishes
+its purposes with a bounded deliverable for which the owner needs detailed acceptance
+conditions. Consider who reads it, what it costs to maintain and who decides about the
+implementation.
 
-Study the earlier goal template with explicit satisfaction clauses and the rounds that elaborated mechanisms. Compare a project establishing its purposes with a bounded deliverable for which the owner needs detailed acceptance conditions. Consider the audience, maintenance cost and authority over implementation choices.
-
-## Why it matters
-
-An effective specification may be a poor statement of enduring commitments. Mixing the activities can progressively turn design details into constraints.
-
-## Possible resolution
-
-Find a real use in which a specification improves on existing design and planning. Decide whether to offer a distinct activity and which techniques transfer, or record why the existing activities suffice.
+Start from a real use where a specification improves on design and planning as they are.
+Otherwise record why they are enough.
