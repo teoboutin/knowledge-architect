@@ -94,6 +94,9 @@
   people become one. Before, the name disappeared from the branch without a word.
 - patch: `generate --staged` refuses an assembled changelog, a collection of principles or assumptions
   or an extension's file that Git ignores, as it did a page of the handbook. Before, it staged the file and the next `check --staged` stopped.
+- patch: if the staged manifest and the one on disk give an extension different settings, `check --fix`
+  and `generate --staged` judge the working tree by the settings on disk. Before, they could call a current file of the
+  extension out of date.
 - patch: the finding on a heading of a working document cited elsewhere no longer says that
   docs/work/README.md lies outside docs/work/.
 
