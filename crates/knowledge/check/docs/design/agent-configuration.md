@@ -54,6 +54,14 @@ its ignore rules.
 A project may have an agent of its own with the name of one of ours. We
 report nothing today. See `issue@check@an-agent-can-share-a-name-with-ours`.
 
+### A project's own skills and agents are not checked
+
+The owner once proposed to check that a project's skills carry a prefix it
+declares. Our own skills had one then, and their descriptions followed a fixed
+form. The handbook replaced those skills, and this repository has none left. A
+project that writes its own follows the rules of its harness. If one finds that
+agents miss its skills because of a name or a description, look at the proposal again.
+
 ### A missing table means Claude
 
 Projects created before the table existed used Claude and declared nothing.
