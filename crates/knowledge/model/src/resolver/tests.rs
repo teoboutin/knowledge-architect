@@ -887,14 +887,12 @@ fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
     }
 }
 
-/// A link that climbs out depends on where the document is kept, and `material/` is outside the
-/// ordinary checks.
+/// A link that leaves its working document depends on where the document is kept.
 #[test]
-fn a_link_between_documents_of_one_plan_climbs_within_it() {
-    let m = manifest();
-    let anchors = two_documents(&m);
+fn a_link_climbs_to_the_root_or_to_the_directory_of_its_working_document() {
     let nested = Path::new("docs/work/p-one/a-slice/design.md");
     let readme = Path::new("docs/work/p-one/README.md");
+    let part = Path::new("crates/one/README.md");
     for (rel, link, target) in [
         (nested, "../notes.md", Some("docs/work/p-one/notes.md")),
         (nested, "x.md", Some("docs/work/p-one/a-slice/x.md")),
@@ -906,17 +904,23 @@ fn a_link_between_documents_of_one_plan_climbs_within_it() {
         ),
         (nested, "../../p-two/README.md", None),
         (readme, "../p-two/README.md", None),
+        (readme, "../p-one/notes.md", None),
         (readme, "/docs/work/p-one/x.md", None),
         (readme, "./x.md", None),
+        (part, "../two/README.md", Some("crates/two/README.md")),
+        (part, "../../README.md", Some("README.md")),
+        (part, "../../", Some("")),
+        (part, "../../../README.md", None),
+        (part, "../../../crates/one/x.md", None),
+        // docs/work/README.md belongs to no working document.
         (
-            Path::new("docs/work/p-one/material/a.md"),
-            "../README.md",
-            None,
+            Path::new("docs/work/README.md"),
+            "../x.md",
+            Some("docs/x.md"),
         ),
-        (Path::new("docs/notes/README.md"), "x.md", None),
     ] {
         assert_eq!(
-            document_link(rel, link, &anchors),
+            link_target(rel, link).ok(),
             target.map(PathBuf::from),
             "{} {link}",
             rel.display()
@@ -964,14 +968,15 @@ fn the_generic_form_asks_the_ignore_rules_under_every_anchor() {
     }
 }
 
-/// Git would fail the whole batch over a path outside the repository.
+/// Git would fail the whole batch over a path outside the repository. The root itself would be asked
+/// about as `/`.
 #[test]
 fn a_refused_link_asks_the_ignore_rules_nothing() {
     let m = manifest();
     let anchors = Anchors::of(&m, &[] as &[PathBuf]);
     let model = Model::from_documents(vec![(
         PathBuf::from("README.md"),
-        "# Readme\n\n[up](../out.md) [root](/abs.md) [here](./x.md)\n".to_string(),
+        "# Readme\n\n[up](../out.md) [root](/abs.md) [here](./x.md) [all](notes/../)\n".to_string(),
     )]);
     assert_eq!(ignore_queries(&model, &anchors), Vec::<String>::new());
 }

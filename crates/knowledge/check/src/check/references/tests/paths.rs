@@ -330,7 +330,8 @@ fn an_ignored_target_is_exempt_in_every_arm_the_collector_gathers() {
                     `path@a-project@gone/`, under a component `path@a-part@gone/out.bin`, and \
                     generically `path@*@scratch/x.md`.\n";
     // Only a navigation file may hold links, so they need a second document.
-    let link = "See [the output](gone/out.bin) and [its directory](gone/).\n";
+    let link = "See [the output](gone/out.bin) and [its directory](gone/) \
+                and [one above](../gone/out.bin).\n";
     let mut present = tree();
     present.push("scratch".to_string());
     present.push("scratch/x.md".to_string());
@@ -345,7 +346,7 @@ fn an_ignored_target_is_exempt_in_every_arm_the_collector_gathers() {
     let borrowed: Vec<&str> = queries.iter().map(String::as_str).collect();
     let (found, counts) = checked_ignoring_under(docs, &present, &borrowed, &anchors);
     assert_eq!(counts.references, 4);
-    assert_eq!(counts.links, 2);
+    assert_eq!(counts.links, 3);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("resolves in no component"), "{found:#?}");
 }

@@ -437,6 +437,10 @@ From outside, cite the undertaking as `` `work@<id>` ``. This applies to
 its README and to any other file in its directory, and the finding gives this
 form even when the document has already disappeared.
 
+A README.md outside may still link into the document, so that a visitor can click
+through to work in progress. `klarch show` on the document does not list such a
+link. Once the document is deleted, `check` reports the link as missing its target.
+
 ### Inside the document, use relative links
 
 Files of one working document refer to each other closely, for instance a proposal

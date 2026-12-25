@@ -156,8 +156,9 @@ authored file can link to another, or to supporting material,
 climbing no higher than the document's own directory. The target must exist even
 when its contents are not checked.
 
-From elsewhere, the document is cited by its identity. See
-`design@model@plan-document-path-citation-refused`.
+From elsewhere, the document is cited by its identity. A README may also link
+into it for a visitor. `design@model@plan-document-path-citation-refused` explains
+the citation and what such a link costs.
 
 ### A register's introduction must lead to its parts
 
@@ -170,13 +171,27 @@ Design and grounding collections present their areas with typed citations
 instead. `design@knowledge@design-navigation` explains how readers move
 through them.
 
-### A README link cannot climb above its own directory yet `tag:implementation-gap`
+### How far may a link climb?
 
 A component's README may need to send a visitor to the project's introduction
-or to a sibling component. The owner agreed that ordinary links and images may
-climb to parent directories within the repository. Today the checker refuses a
-climb out of the README's directory and suggests a path citation, which a
-visitor on a forge cannot click. Links downwards work.
+or to a sibling component. The visitor cannot click a citation, so a link may
+climb as far as the root of the project. A link to a page that moved is reported
+like any other missing target.
+
+If the README itself moves, a link with `..` can reach another page that exists,
+and no finding says so. For example, a component's README links to the project's
+introduction one directory up. Once the component is moved under another one, the
+same link opens the README of that other component. Read the climbing links of
+every README you move. Knowledge records use citations because of this silent
+change, as `design@model@every-path-names-its-anchor` explains.
+
+Two places allow less. In a working document a link stays inside the document, as
+explained above. Among the goals it reaches only what lies below its file. A link
+from a goal to a design would be the dependency that
+`design@check@goals-home-cites-only-goals-and-root-homes` refuses.
+
+A leading slash and a `.` segment are refused everywhere. The finding then gives
+the same target as a plain relative link where one is allowed.
 
 ### The scanner also checks reference definitions outside the intended scope `tag:implementation-gap`
 

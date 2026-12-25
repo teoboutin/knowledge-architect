@@ -80,25 +80,42 @@ fn an_angle_bracketed_a_titled_and_a_defined_target_resolve_like_a_plain_one() {
     );
 }
 
+/// A visitor of a component's README.md has to be able to click through to a sibling or to the
+/// project's introduction. The root is in no listing, so a link to it could be reported as missing.
 #[test]
-fn a_navigation_link_with_an_upward_segment_is_refused() {
+fn a_navigation_link_climbs_as_far_as_the_root() {
     let m = manifest();
     let present = vec![
-        "parts/a-part/notes/real/a.md".to_string(),
+        "README.md".to_string(),
+        "parts/a-part/notes".to_string(),
+        "parts/a-part/notes/a.md".to_string(),
         "parts/a-part".to_string(),
     ];
-    let at = "parts/a-part/notes/real/README.md";
-    let (found, _) = checked_in(&m, at, "[a](../real/a.md)\n", &present);
-    assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(found[0].contains("is refused"), "{found:#?}");
+    let at = "parts/a-part/real/README.md";
+    let ok = "[a](../notes/a.md#top) [b](../../../README.md) [c](../) [d](../../../)\n";
+    let (found, counts) = checked_in(&m, at, ok, &present);
+    assert_eq!(found, Vec::<String>::new(), "{found:#?}");
+    assert_eq!(counts.links, 4);
+    let bad = "[a](../nope.md)\n\n[b](../notes)\n\n[c](../../..)\n\n[d](../../../../x.md)\n";
+    let (found, _) = checked_in(&m, at, bad, &present);
+    let says = [
+        "`../nope.md` does not exist, at `parts/a-part/nope.md`",
+        "`../notes` claims a file and names a directory",
+        "`../../..` claims a file and names a directory",
+        "the link `../../../../x.md` is refused: it climbs above the root of the project",
+    ];
+    assert_eq!(found.len(), says.len(), "{found:#?}");
+    for (found, says) in found.iter().zip(says) {
+        assert!(found.contains(says), "{found}");
+    }
 }
 
-/// A refused target below the file's directory can be written as a plain link, which keeps the
-/// fragment. A target that ends in `/`, `.` or `..` names a directory, so the plain link gets a
-/// slash. Without it the next run would report a directory claimed as a file.
+/// The repair keeps the fragment. A target that ends in `/`, `.` or `..` names a directory, so the
+/// new link gets a slash. Without it the next run would report a directory claimed as a file.
 ///
-/// A target elsewhere needs a `path` citation, except in the goals home, which refuses one. `./` is
-/// the directory itself, and an empty link would be no repair.
+/// `./` in `notes/README.md` is the file's own directory, and an empty link would be no repair. If
+/// the climb above the root had no effect there, the repair would offer `x.md`, which is another
+/// file. In the goals a link to a design is refused in every spelling, and so is a `path` citation.
 #[test]
 fn a_refused_link_is_repaired_as_where_its_target_lands() {
     let m = manifest();
@@ -109,75 +126,70 @@ fn a_refused_link_is_repaired_as_where_its_target_lands() {
         "docs".to_string(),
         "docs/design.md".to_string(),
     ];
-    let (found, _) = checked_in(
-        &m,
-        "notes/README.md",
-        "[a](sub/../a.md)\n\n[b](/notes/a.md#top)\n\n[c](./sub/)\n\n[d](../docs/design.md)\n\n\
-             [e](./)\n\n[f](./sub/.)\n\n[g](sub/x/..#top)\n",
-        &present,
-    );
-    let action = |target: &str| {
-        found
-            .iter()
-            .find(|f| f.contains(&format!("the link `{target}` is refused")))
-            .and_then(|f| f.split_once("\n    → ").map(|(_, a)| a.to_string()))
-            .unwrap_or_else(|| panic!("{target}: {found:#?}"))
-    };
-    assert_eq!(
-        action("sub/../a.md"),
-        "link as `a.md`, the same target written relative to this file"
-    );
-    assert_eq!(
-        action("/notes/a.md#top"),
-        "link as `a.md#top`, the same target written relative to this file"
-    );
-    assert_eq!(
-        action("./sub/"),
-        "link as `sub/`, the same target written relative to this file"
-    );
-    assert_eq!(
-        action("./sub/."),
-        "link as `sub/`, the same target written relative to this file"
-    );
-    assert_eq!(
-        action("sub/x/..#top"),
-        "link as `sub/#top`, the same target written relative to this file"
-    );
-    for outside in ["../docs/design.md", "./"] {
+    let relative =
+        |link: &str| format!("link as `{link}`, the same target written relative to this file");
+    let cite = "cite it as `path@<anchor>@<path>` in \
+                backticks, or as `path@elsewhere@<project>/<path>` if it belongs to another project";
+    for (target, repair) in [
+        ("/notes/a.md#top", relative("a.md#top")),
+        ("/docs/design.md", relative("../docs/design.md")),
+        ("/", relative("../")),
+        ("./sub/", relative("sub/")),
+        ("./sub/.", relative("sub/")),
+        ("./sub/x/..#top", relative("sub/#top")),
+        ("./", cite.to_string()),
+        ("../../x.md", cite.to_string()),
+    ] {
+        let text = format!("[a]({target})\n");
+        let (found, _) = checked_in(&m, "notes/README.md", &text, &present);
+        assert_eq!(found.len(), 1, "{target}: {found:#?}");
         assert!(
-            action(outside).contains("a backticked `path@<anchor>@<path>` reference"),
-            "{outside}: {found:#?}"
+            found[0].contains(&format!("the link `{target}` is refused"))
+                && found[0].ends_with(&format!("→ {repair}")),
+            "{found:#?}"
         );
     }
-    let (found, _) = checked_docs(
-        &m,
-        vec![
-            ("docs/goals.md", ""),
-            ("docs/goals/README.md", "# Goals\n\n[d](../design.md)\n"),
-            ("docs/design.md", "# Design\n"),
-        ],
-        &present,
-    );
-    let refused: Vec<&String> = found.iter().filter(|f| f.contains("is refused")).collect();
-    assert_eq!(refused.len(), 1, "{found:#?}");
-    assert!(refused[0].ends_with(GOALS_HOME_REPAIR), "{refused:#?}");
+    for target in ["../design.md", "/docs/design.md"] {
+        let goals = format!("# Goals\n\n[d]({target})\n");
+        let (found, _) = checked_docs(
+            &m,
+            vec![
+                ("docs/goals.md", ""),
+                ("docs/goals/README.md", &goals),
+                ("docs/design.md", "# Design\n"),
+            ],
+            &present,
+        );
+        let refused: Vec<&String> = found.iter().filter(|f| f.contains("is refused")).collect();
+        assert_eq!(refused.len(), 1, "{found:#?}");
+        assert!(refused[0].ends_with(GOALS_HOME_REPAIR), "{refused:#?}");
+    }
 }
 
-/// If the `..` had no effect at the root, the repair would offer `notes/a.md`, which is another
-/// file.
+/// The files of a working document move together, so a link that leaves it would break. Another
+/// working document has a citation of its own.
 #[test]
-fn a_refused_link_climbing_past_the_root_names_the_path_reference() {
-    let present = vec!["notes".to_string(), "notes/a.md".to_string()];
-    let (found, _) = checked_in(&manifest(), "README.md", "[a](../notes/a.md)\n", &present);
-    let refused: Vec<&String> = found.iter().filter(|f| f.contains("is refused")).collect();
-    assert_eq!(refused.len(), 1, "{found:#?}");
-    assert!(
-        refused[0].ends_with(
-            "→ a link reaches only a target under this file's directory: point to this one \
-                 with a backticked `path@<anchor>@<path>` reference"
+fn a_link_that_leaves_a_working_document_is_repaired_with_a_citation() {
+    let m = manifest();
+    let present = tree();
+    for (target, repair) in [
+        ("../b-plan/README.md", "cite it as `work@b-plan`"),
+        (
+            "../../../notes/real/a.md",
+            "cite it as `path@<anchor>@<path>`",
         ),
-        "{found:#?}"
-    );
+        ("../a-plan/notes.md", "link as `notes.md`"),
+    ] {
+        let text = format!("[a]({target})\n");
+        let (found, _) = checked_in(&m, "docs/work/a-plan/README.md", &text, &present);
+        let refused: Vec<&String> = found.iter().filter(|f| f.contains("is refused")).collect();
+        assert_eq!(refused.len(), 1, "{target}: {found:#?}");
+        assert!(
+            refused[0].contains("it leaves the working document it is written in")
+                && refused[0].contains(repair),
+            "{refused:#?}"
+        );
+    }
 }
 
 /// The finding shows the link as written, so that its author can search for it.

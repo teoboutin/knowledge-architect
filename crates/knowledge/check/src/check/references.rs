@@ -32,16 +32,16 @@ use crate::model::declared::GOAL_REGISTER;
 use std::path::Path;
 
 use crate::model::document::Observation;
+use crate::model::generated::rel_from;
 use crate::model::table::{self, Anchors, Candidate, Entities, Kind};
-use crate::model::Manifest;
-use crate::model::{Found, Model};
+use crate::model::{slashed, Found, Manifest, Model};
 use crate::Finding;
 use finding::{IdForm, LinkRepair, ReferencesFinding};
 
 use super::citation_free;
 use super::Inputs;
 use crate::model::declared::CitationFree;
-use crate::model::resolve::{self, assert_target, in_work_directory, is_navigation, refused};
+use crate::model::resolve::{self, assert_target, in_work_directory, is_navigation};
 
 /// The finding on a reference that the resolver refuses. It keeps `rel`, because some repairs are
 /// legal in that document only.
@@ -332,7 +332,6 @@ pub(crate) fn judge_part(
                         target,
                         nav,
                         in_home,
-                        anchors,
                         inputs,
                     );
                 }
