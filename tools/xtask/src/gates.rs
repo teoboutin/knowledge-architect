@@ -12,8 +12,7 @@ use std::process::ExitCode;
 /// since the gate fails for `-msvc`, per `design@gates@cross-clippy-gate`.
 const WINDOWS: &str = "x86_64-pc-windows-gnu";
 
-/// The recommended list, without the check of a branch's commits and with Clippy for Windows on
-/// every other system.
+/// The recommended list, with Clippy for Windows on every other system.
 fn gates() -> Vec<Gate> {
     let mut gates = rust_project(
         Checker {
@@ -22,9 +21,6 @@ fn gates() -> Vec<Gate> {
         },
         "origin/main",
     );
-    // A branch here often changes the checker itself, and would be judged by later rules. See
-    // `design@xtask@checking-contribution-history`.
-    gates.retain(|gate| gate.name != "commits");
     let after_clippy = gates
         .iter()
         .position(|gate| gate.name == "clippy")
@@ -58,10 +54,10 @@ mod tests {
     use knowledge_architect_gates::Check;
 
     #[test]
-    fn checks_the_contribution_tree_against_our_base_without_rechecking_history() {
+    fn checks_the_contribution_and_its_commits_against_our_base() {
         let gates = gates();
         let names: Vec<&str> = gates.iter().map(|gate| gate.name.as_str()).collect();
-        let mut expected = vec!["rebased", "clean", "fmt", "check", "clippy"];
+        let mut expected = vec!["rebased", "clean", "fmt", "check", "commits", "clippy"];
         // Ask the machine and not `cross_clippy`, which is what this test judges.
         if !cfg!(windows) {
             expected.push("clippy-x86_64-pc-windows-gnu");
@@ -90,6 +86,10 @@ mod tests {
                 "check"
             ]
         );
+        let Check::Command { args, .. } = &gates[4].check else {
+            panic!("the commits gate runs a command");
+        };
+        assert_eq!(args[args.len() - 2..], ["commits", "origin/main..HEAD"]);
     }
 
     /// Without the target that gate fails on every machine where nobody installed it by hand.
