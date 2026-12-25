@@ -155,9 +155,16 @@ request. If CI ran more than once on that commit, the latest run counts, and an 
 | `gh run view --exit-status` | It exits 0 for a cancelled run. |
 
 A pull request that conflicts with main gets no run at all, so a wait
-without an end would never finish. The command in
-`path@agent-config@handbook-src/integration.md` stops in that case, and after three quarters of an hour without
+without an end would never finish. `cargo x ci-watch` stops in that case, and after three quarters of an hour without
 a result.
+
+Sessions used to write this loop themselves and got it wrong many times, so it is a command with tests,
+`path@xtask@src/ci_watch.rs`. It does not merge. GitHub already refuses a merge that lacks the check or a part of main, and
+whether the work is ready depends on the review.
+
+It asks every half minute. `gh event listen` can wait for the end of a check instead. Its help in version 2.107 says that events
+from before it listens, or from while it is disconnected, are lost. The command would still have to ask for the state and have an end, so we kept
+the simple loop. We have not tried the other.
 
 If the check is red over something you did not touch, `design@knowledge-architect@blocking-jobs` lists
 what to look at.

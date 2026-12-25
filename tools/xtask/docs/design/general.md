@@ -2,6 +2,7 @@
 
 `cargo x <command>` runs tools/xtask, which is never published. `gates` runs our list of checks through the library that
 other projects use, `register@gates@design`. `mutate` runs our mutation library over this repository.
+`ci-watch` waits for the check that a merge needs, `design@knowledge-architect@ci-trigger-shape`.
 `transcript-kinds` counts the kinds of lines in harness transcripts, which we need when their format changes.
 
 ## Which commands belong in xtask? `subject:a-local-task-is-the-maintenance-tool-s`
