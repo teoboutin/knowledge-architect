@@ -30,8 +30,7 @@ linked separately and starts its own build of `klarch`.
 | commits.rs | `commits` | 470, about 120 after the removal |
 | writing.rs | `--fix`, `--staged`, `generate`, a commit hook | 320 |
 | refusals.rs | Another version, another checkout | 260 |
-| anchors.rs | `anchors` | 250 |
-| listings.rs | `list` | 200 |
+| listings.rs | `list` | 450 |
 
 The tests were grouped by name, so a few may belong elsewhere.
 

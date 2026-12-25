@@ -105,7 +105,7 @@ checker and inspect the files directly while the record is broken.
 
 #### A broken citation still leaves the record open to exploration `tag:implementation-gap`
 
-`show`, `list`, `anchors`, `id` and `partition` refuse a record in which
+`show`, `list`, `id` and `partition` refuse a record in which
 a source is unreadable, a part has no identity or two parts share one.
 They still answer when a citation, a declared reliance or a path
 leads nowhere, and the principles collection can still be regenerated.

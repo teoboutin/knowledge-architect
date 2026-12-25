@@ -1,5 +1,5 @@
 //! Look things up in a project's record and in the changelogs of its dependencies. These functions
-//! are behind the commands `show`, `list`, `anchors`, `id`, `partition` and `changelog` of
+//! are behind the commands `show`, `list`, `id`, `partition` and `changelog` of
 //! `klarch`. They do without the checker, as `design@query@query-depends-on-no-check` explains.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
@@ -50,8 +50,8 @@ use knowledge_architect_cargo_reader as cargo_reader;
 use knowledge_architect_model as model;
 use model::{Manifest, Model};
 
-mod anchors;
 mod changelog;
+mod components;
 mod id;
 mod list;
 mod output;
@@ -63,8 +63,8 @@ mod show;
 mod subjects;
 mod tagged;
 
-pub use anchors::anchors;
 pub use changelog::{changelog, ChangelogRequest, VersionRange};
+pub use components::components;
 pub use id::id;
 pub use list::{list, ListFilter};
 pub use show::{show, ShowView};

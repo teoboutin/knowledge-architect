@@ -47,12 +47,12 @@ cargo klarch show <kind>@<anchor>@<id>…
 cargo klarch show <register or area>… --tag <tag> [--bodies]
                                        the design headings marked as warnings or implementation gaps
 cargo klarch id <id>…                  whether each id is free, or every entity defined under it
+cargo klarch list                      every component and location, and how much each keeps
 cargo klarch list <register> [<word>…] [--in <component>] [--kind k] [--group g]
                                        the titles of a register, or those that have every word
 cargo klarch generate                     refresh the handbook, changelog and extension outputs
 cargo klarch generate --staged            stage the generated files the tree git's index would commit needs
 cargo klarch model                     every observation the walk produced
-cargo klarch anchors                   every anchor, its kind, its path and each register's home
 cargo klarch changelog <package> --from <version> [--to <version>] [--package <name>]…
                                        the changelogs of the project's dependencies over a range of versions
 cargo klarch commits [<range>] [--base <rev>]
@@ -130,7 +130,7 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 - A command that **searches** gives `0` if it found something and `1` if not, like `grep`.
 - A command that **lists a whole collection**, or has **nothing to do**, gives `0`.
-- `show`, `list`, `anchors`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
+- `show`, `list`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
   something, such as a file that cannot be read. The message gives the first finding, and `check` all of them.
 
 | Command | Code |
@@ -139,7 +139,7 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 | `transcript search`, `show <register> --tag <tag>` | `1` |
 | `show` with a reference that names nothing, or with a `path@elsewhere@<path>` that nothing cites | `1` |
 | `history list-large-paths` when the branch adds no large file | `1` |
-| `list <register>` and `partition <register>`, alone or for one component | `0` |
+| `list`, `list <register>` and `partition <register>`, alone or for one component | `0` |
 | `show` with an empty register, `principles` or `assumptions` | `0` |
 | `history squash-scattered --fixups` with nothing to fold, `history move-commits` with the commits already in place | `0` |
 | `history backups`, `worktree list`, `worktree prune`, `migration registers`, `mutate restore` | `0` |
@@ -242,6 +242,11 @@ with the grammar named, and a reference the grammar accepts that names nothing i
 one of the first kind stops the command before it prints anything. One of the second kind says so in its place, and
 the others are still answered.
 
+**`list`** alone prints each component and location, with its path, the number of entries in each of its registers and its
+description. These are the names that a citation can use. The last lines say where each component keeps the registers that all
+components carry. A line gives the path of any other register, and of one kept elsewhere. Working documents have no line here, and `list work` gives them. The
+output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
+
 **`list <register> [<word>…]`** finds the entries of a register by their titles. Each row begins with the citation to give to `show`.
 
 | To find | Try |
@@ -255,6 +260,7 @@ the others are still answered.
   supply the words that the title lacks. It is then printed after `under it:`. The text of an entry is not searched.
 - Issues stand under their kind. A group is a subdirectory of a register of files, and `--group` selects one.
 - The name of a component among the words is looked for in the titles like any other. A note on stderr then points to `--in`.
+- With `--in`, the first line says where the component keeps the register, even if it is empty. A first entry goes there.
 - The last line gives the number of rows. Without it, your harness has cut the list. A whole register can be long, so add words or `--in`.
 
 ### Organising an explanatory register
@@ -481,15 +487,6 @@ after creating the component, use `generate` for the working tree or
 Every observation the walk and the scanner produced, one per line, as `file`, `line`, `kind`,
 `value`, tab-separated on stdout; the document and observation counts go to stderr, so redirecting
 stdout gives a file that is only observations.
-
-## `anchors`
-
-Every anchor of the project, as `check` builds them: the Components and the locations the
-manifest declares, then each working document of docs/work/.
-Each line gives an anchor's name, kind and path. Under each anchor
-the inventory gives its register homes. The named headings of a working document
-live in its files, so it has no separate home to list. The output is internal, per
-`design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## `changelog`
 

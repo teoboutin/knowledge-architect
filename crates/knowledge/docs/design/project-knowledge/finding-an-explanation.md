@@ -40,8 +40,8 @@ dependency nor an obligation to read every sibling.
 ### When to deliver it
 
 Generate the map in AGENTS.md so the reader can choose where to begin
-even before building the project. Give the same orientation in the
-anchor inventory alongside the actual register homes. Keep changing
+even before building the project. Give the same orientation in
+`klarch list`, alongside what each component keeps. Keep changing
 inventories such as open plans in the command. Otherwise opening a
 plan would require refreshing instructions for every contributor.
 

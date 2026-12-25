@@ -71,7 +71,7 @@ or pass the register citation to `{{command}} show`. For design, grounding and
 issues, start from the component or location in the project map.
 If you do not know which one, search the titles with
 `{{command}} list design <words>`.
-Use `{{command}} anchors` for exact register paths and custom locations.
+Use `{{command}} list` for register paths and custom locations.
 Grounding, issue and work directories can be absent while empty.
 
 | Reader's question | Knowledge | Where to start | When to revisit it |

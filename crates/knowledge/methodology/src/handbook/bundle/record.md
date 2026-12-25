@@ -595,8 +595,8 @@ conditions and which choices remain open.
 
 ### How do I write and check a citation?
 
-Use `{{command}} anchors` to find the component name used in citations.
-For example, if its anchor is `parser`, try
+Use `{{command}} list` to find the component name used in citations.
+For example, if it is `parser`, try
 `{{command}} show register@parser@design` for the inventory of design
 subjects or `{{command}} show register@parser@issue` for issues.
 

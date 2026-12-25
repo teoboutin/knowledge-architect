@@ -575,8 +575,8 @@ conditions and which choices remain open.
 
 ### How do I write and check a citation?
 
-Use `cargo klarch anchors` to find the component name used in citations.
-For example, if its anchor is `parser`, try
+Use `cargo klarch list` to find the component name used in citations.
+For example, if it is `parser`, try
 `cargo klarch show register@parser@design` for the inventory of design
 subjects or `cargo klarch show register@parser@issue` for issues.
 

@@ -235,5 +235,5 @@ Lines are broken between words at the width of the terminal, and at 100 columns 
 
 A single program has the cost that its list grows. The owner wrote in December 2026, "I think we have accumulated two many direct
 subcommands of klarch". They thought of two commands, `list` and `show`, and added that a redesign "might be out of scope today".
-`list` has taken the place of `issues`, per `design@query@list-finds-what-show-reads`.
+`list` has taken the place of `issues` and `anchors`, per `design@query@list-finds-what-show-reads`.
 `issue@cli@discover-and-read-project-knowledge` keeps the rest of the idea.

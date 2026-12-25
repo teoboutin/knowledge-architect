@@ -292,6 +292,8 @@ mod tests {
         for line in [
             "check --staged",
             "check --fix",
+            "list",
+            "list issue word --in x --kind defect",
             "show x --without-supplement",
             "show x --tag warning --bodies",
             "transcript show s --from a --to b",
@@ -306,6 +308,7 @@ mod tests {
         }
         for line in [
             "check --fix --staged",
+            "list --in x",
             "show x --bodies",
             "show x --bodies --without-supplement",
             "show x --tag warning --without-supplement",
