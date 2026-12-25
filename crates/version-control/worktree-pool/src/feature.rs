@@ -262,6 +262,8 @@ mod tests {
     use super::*;
     use crate::list::listing;
     use crate::prune::prune_pool;
+    #[cfg(unix)]
+    use crate::test_support::checkout_hook;
     use crate::test_support::{Repo, BOTH_RULES, NOW};
     use knowledge_architect_git::git;
 
@@ -391,33 +393,17 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_failure_of_git_after_it_made_the_worktree_removes_it_with_its_branch() {
-        use std::os::unix::fs::PermissionsExt as _;
         let repo = Repo::new("feature-hook-fails");
-        let hooks = repo.root().join(".git").join("failing-hooks");
-        std::fs::create_dir_all(&hooks).expect("a hooks directory");
-        let hook = hooks.join("post-checkout");
-        std::fs::write(&hook, "#!/bin/sh\nexit 1\n").expect("a hook");
-        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755))
-            .expect("executable");
-        let set_hooks = |dir: &Path| {
-            git(&repo.root())
-                .args([
-                    "config",
-                    "core.hooksPath",
-                    dir.to_str().expect("a UTF-8 path"),
-                ])
-                .output()
-                .expect("configured")
-        };
-        set_hooks(&hooks);
+        checkout_hook(&repo, "exit 1");
         let path = repo.working_dir().join("features").join("f");
         let why = feature_worktree(&repo.root(), &args("f", None)).expect_err("refused");
         assert!(why.contains("git failed after it made"), "{why}");
         assert!(why.contains("its branch were removed"), "{why}");
         assert!(!path.exists(), "the worktree was removed");
         assert!(!branch_exists(&repo, "f"), "the branch was removed");
-        set_hooks(&repo.root().join(".git").join("no-hooks"));
-        feature_worktree(&repo.root(), &args("f", None)).expect("the same name, no hook");
+        checkout_hook(&repo, "");
+        feature_worktree(&repo.root(), &args("f", None))
+            .expect("the same name, once the hook passes");
     }
 
     /// The project's rule covers `proj/target/`. Asked about `target/` at the top of the worktree,

@@ -1,6 +1,8 @@
 //! Checkouts, files and hooks that the pool did not expect, at the places it uses. The hooks change
 //! something while Git checks the files out.
 use crate::feature::{feature_worktree, FeatureArgs};
+#[cfg(unix)]
+use crate::test_support::checkout_hook;
 use crate::test_support::{slot_numbers, Repo, NOW};
 use knowledge_architect_git::{add_branch_worktree, add_detached_worktree, git};
 
@@ -134,19 +136,6 @@ fn reset_clears_hidden_edits_and_index_flags() {
             .unwrap()
             .is_empty());
     }
-}
-
-/// Install `body` as the `post-checkout` hook. Git calls it when it makes a worktree and again when
-/// a take resets the slot. Only in the second call are the old and the new HEAD, `$1` and `$2`, the
-/// same. A test uses that to change a slot after its creation was checked.
-#[cfg(unix)]
-fn checkout_hook(repo: &Repo, body: &str) {
-    use std::os::unix::fs::PermissionsExt;
-    let hooks = repo.root().join(".git/no-hooks");
-    std::fs::create_dir_all(&hooks).unwrap();
-    let hook = hooks.join("post-checkout");
-    std::fs::write(&hook, format!("#!/bin/sh\nset -e\n{body}\n")).unwrap();
-    std::fs::set_permissions(hook, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
 /// The hook hides its change from `git status`, once by an edit and once by a deletion. The agent
