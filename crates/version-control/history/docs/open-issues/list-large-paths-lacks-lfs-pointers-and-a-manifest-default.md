@@ -3,35 +3,16 @@ kind: opportunity
 ---
 # `list-large-paths` reads no Git LFS pointer, and its default size is not configurable in the manifest
 
-`klarch history list-large-paths` takes `--min-bytes <size>` alone. tcfd's `list-large-paths` also
-reports, in a section of its own, the Git LFS objects a branch adds, by the size their pointers
-state, and the owner would keep that support. A default size configurable in the
-project's manifest, in its `[history]` table, is the other lead. The session judged both too much
-for the first slice of the milestone, and both wait here.
+The command was ported from `tcfd`, which reads these pointers. We counted no run of ours in December 2026, per
+`design@history@changing-past-commits`.
 
-## Context
+- **Git LFS.** We measure a pointer by its own size, at most 1024 bytes by the specification of Git LFS. A branch that adds a large object to the LFS
+  server therefore reads as adding nothing large. `tcfd` reads the size that the pointer states. It compares it with a
+  threshold of its own, `--min-lfs-bytes`, and has a section for these objects, which says whether each is still in HEAD and counts the
+  pointers below the threshold. The owner would keep that support.
+- **The default size.** `--min-bytes` starts at 512 KiB, the value of `tcfd`. A project whose files are all larger or all smaller
+  passes the option on every call. A key in the `[history]` table of the manifest, which is empty today, could hold its own default.
 
-- **Git LFS pointers.** tcfd reads a blob that is a Git LFS pointer by the size of the object the
-  pointer names, against a threshold of its own, `--min-lfs-bytes`, and reports it in a section of
-  its own, alive or dead at HEAD, with the count of the pointers below the threshold:
-  `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/list_large_paths/select.py` and
-  `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/list_large_paths/report.py`. The port
-  reads every blob by its own size, so a pointer, at most 1024 bytes by the Git LFS specification,
-  is never reported, whatever the size of its object.
-- **A default size in the manifest.** The default of `--min-bytes` is 512 KiB, tcfd's value,
-  compiled in. A key of the manifest's `[history]` table, which holds no key yet, would let a project
-  state its own default.
-- tcfd's `--min-lines`, a threshold on the lines of a text blob, is not built either; the owner
-  named no use for it.
+`tcfd` also has `--min-lines`, for the lines of a text file. The owner named no use for it, and it is not built.
 
-## Why it matters
-
-In a project that stores large files in Git LFS, `list-large-paths` reports none of them, so a
-branch that adds a large object to the LFS server reads as adding nothing large. A project whose
-files are all larger or smaller than 512 KiB passes `--min-bytes` on every call.
-
-## Possible resolution
-
-The LFS section built in `list-large-paths`, with its threshold and its tests, or recorded as a
-decision against it in `register@history@design` with its reason; and the manifest key built, its
-grammar recorded where the manifest's built-in tables are decided, or recorded as not kept.
+The original is in tools/triocfd-cli/src/triocfd_cli/list_large_paths/ of the triocfd repository, in select.py and report.py.

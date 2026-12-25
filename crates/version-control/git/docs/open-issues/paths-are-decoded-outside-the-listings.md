@@ -3,39 +3,22 @@ kind: defect
 ---
 # The git library decodes a path in places, so a name that is not UTF-8, or that holds a backslash on Windows, loses its answer
 
-On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `ignore_query` in
-`path@git@src/listing.rs` decodes one, and the path it answers for no longer matches the path the listing gave. On the other systems the listings decode one too,
-and a listed name that is not UTF-8, or that holds `\` on Windows, is lost.
+A path should stay as Git's bytes, per `design@git@a-path-is-bytes`. Three cases depart from it. Each answers for another name, or for
+none, without an error.
 
-## Context
+| Where | What happens |
+| --- | --- |
+| `ignore_query` of `path@git@src/listing.rs`, on every system | A tracked `re\xffad.md`, which `entries` lists byte for byte, is asked about as `re\u{fffd}ad.md`. A reviewer reproduced it with git 2.53.0, through the public API. |
+| The listings outside Unix, in `as_path` of `path@git@src/invocation.rs` | A name that is not UTF-8, committed on Linux, is listed with a replacement character. `blob_bytes` then finds nothing for it. Read in the code, not run. |
+| `path_bytes` in the same file, on Windows | `notes\b.md`, committed on Linux, is asked for as `notes/b.md`. The bytes are those of that other file, or none. Read in the code, not run. |
 
-Reproduced by the adversarial reviewer of the work that created the git Component, with git
-2.53.0, through a probe crate depending on the public API alone: `ignore_query` decodes the path,
-so a tracked `re\xffad.md`, which `entries` lists byte for byte, is asked as `re\u{fffd}ad.md`.
+Outside Unix, the bytes of such a document reach no check, against `principle@incomplete-verification`.
 
-Outside Unix, `as_path` decodes each name of a listing with `String::from_utf8_lossy`. An index can
-hold a name that is not UTF-8, where it was committed on Linux: such a name is listed with a
-replacement character, `path_bytes` names it back to git so, and `blob_bytes` answers no bytes for it.
-Read in the code, not run.
+The checker's walk refuses a name with `\` before it asks for the bytes, and reports it. The exception is a name that a
+`skip-files` row keeps. On Windows a row for `notes/b.md` keeps `notes\b.md` too, since a path is compared by its
+segments.
 
-On Windows a listed name that holds `\` as a character, such as `notes\b.md` committed on Linux, is
-named back to git by `path_bytes` as `notes/b.md`, another file's name, so the bytes of that other file,
-or none, are answered for it. The checker's walk refuses the name before it asks for the bytes, and
-reports it where a document stands at `notes/b.md`, as the test
-`a_refused_name_is_refused_where_a_document_stands_at_the_same_path` of `path@model@src/survey.rs` holds,
-but for a name a `skip-files` row keeps; there, a row for `notes/b.md` keeps `notes\b.md` too, since a path
-is compared by its segments. Read in the code, not run.
+## Leads
 
-## Why it matters
-
-A path the listing gives is answered for under another name, with no error:
-the code departs from `design@git@a-path-is-bytes` in the listings outside Unix, and every question the checker's tools
-ask git goes through these functions, per
-`principle@git-is-reached-through-the-shared-library`. Outside Unix, the bytes of a
-document under such a name reach no check, against `principle@incomplete-verification`.
-
-## Possible resolution
-
-`ignore_query` builds the query from the path's bytes; a unit test over a name holding a
-non-ASCII byte, shown to fail against its current body. Outside Unix, a listed name that is not
-UTF-8, or that holds `\` on Windows, is an error, or reaches the caller as a name that git answers for.
+- Let `ignore_query` build the query from the path's bytes.
+- Outside Unix, make such a listed name an error, or hand it to the caller as a name that Git answers for.

@@ -3,36 +3,19 @@ kind: defect
 ---
 # The undo a tree-changing rewrite prints overwrites an ignored file at a path the old head tracks
 
-After `--apply` of `move-commits` or `squash-scattered`,
-the rewrite prints an undo, per
-`design@history@old-head-kept`: the compare-and-swap
-of the branch back to the old head, then `git read-tree -u -m <new> <old>`. That update overwrites
-an untracked file an ignore rule covers, at a path the old head tracks and the new tip does not,
-with exit 0. The forward update is guarded against the same overwrite by the refusal of
-`design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`; the undo
-carries no guard.
+`move-commits` and `squash-scattered` print an undo after `--apply`, per `design@history@old-head-kept`. Its `git read-tree -u -m <new> <old>`
+overwrites an untracked file that an ignore rule covers, if the old head tracks that path and the new tip does not. It exits 0, and no
+commit, index or file holds the lost bytes.
 
-## Context
+To reproduce it, move a branch onto a base that has removed a file and ignores it. The move deletes the file. Create it again with other
+content and run the printed undo. (Git 2.53.0)
 
-The overwrite of an ignored file by `git read-tree -u -m` was measured with git 2.53.0 for the
-forward update, by the refusal's test `an_ignored_file_the_new_tip_would_overwrite_is_refused` of
-`path@history@tests/replay.rs`; the undo runs the same command with its two trees swapped, so the
-same holds of it. A trial of the undo itself with git 2.53.0 overwrote the file and exited 0. The case needs an ignored file
-created at such a path between the move and the undo: the update after the move deleted the
-tracked file the old head holds there.
-
-A fix could print, before the undo, a check an agent runs, or have a command of the history
-crate run the undo with the refusal the forward update makes.
-
-## Why it matters
-
-The overwritten bytes are held by no commit, the working tree or the index, so the undo loses them.
+The rewrite itself refuses the same overwrite on the way forward, per
+`design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`. The undo has no guard.
 `design@version-control@work-worth-protecting` lists this among the ways work can still be lost, and
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` gives an ignored file a writer must not
-lose.
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` says that an ignored file must not be.
 
-## Possible resolution
+## Leads
 
-The undo refusing, or telling the agent to refuse, an untracked entry at a path the old head tracks
-and the new tip does not, tested by a mutation of that refusal; or a measurement showing the case
-cannot arise.
+- Print a check for the agent to run before the undo.
+- Have a command of ours run the undo, with the refusal of the way forward.
