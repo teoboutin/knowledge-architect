@@ -23,6 +23,7 @@ knowledge-architect = { path = "../cli" }
 knowledge-architect-git = { path = "../version-control/git" }
 knowledge-architect-model = { path = "../knowledge/model" }
 knowledge-architect-worktree-pool = { path = "../version-control/worktree-pool" }
+knowledge-architect-query = { path = "../knowledge/query" }
 # The handbook each copy of a mock project publishes, in `tests/mocks/mod.rs`.
 knowledge-architect-methodology = { path = "../knowledge/methodology" }
 # The gates command of the CI workflow a scaffold holds, which `tests/scaffold.rs` parses.

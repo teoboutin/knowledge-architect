@@ -46,7 +46,7 @@ fn run(project: &Sandbox, args: &[&str], expected: i32) -> String {
 #[test]
 fn a_collection_is_read_live_and_published_with_its_sources() {
     let project = declaring("collections", &[]);
-    let principles = run(&project, &["show", "principles"], 0);
+    let principles = project.show("principles");
     let in_order = [
         "## `design-area@part@rules`",
         "### Ask what an absence means `principle@ask-first`",
@@ -67,7 +67,7 @@ fn a_collection_is_read_live_and_published_with_its_sources() {
     assert!(!principles.contains("steady-clock"), "{principles}");
     assert!(!principles.contains("Outside both"), "{principles}");
 
-    let assumptions = run(&project, &["show", "assumptions"], 0);
+    let assumptions = project.show("assumptions");
     assert!(
         assumptions.contains("`assumption@steady-clock`")
             && assumptions.contains("Without it the order of readings is unknown.")
@@ -103,7 +103,7 @@ fn a_collection_is_read_live_and_published_with_its_sources() {
 #[test]
 fn one_declaration_is_read_by_its_identity() {
     let project = declaring("one-declaration", &[]);
-    let one = run(&project, &["show", "principle@ask-first"], 0);
+    let one = project.show("principle@ask-first");
     assert!(
         one.contains("An absence can be a reading.")
             && one.contains("part/docs/design/rules.md:5")
@@ -111,13 +111,13 @@ fn one_declaration_is_read_by_its_identity() {
         "{one}"
     );
     for unknown in ["principle@steady-clock", "assumption@ask-first"] {
-        let out = run(&project, &["show", unknown], 1);
+        let out = project.show_nothing(unknown);
         assert!(out.contains("resolves to nothing"), "{out}");
     }
 
     let none = support::project("core");
     for kind in ["principles", "assumptions"] {
-        let out = run(&none, &["show", kind], 0);
+        let out = none.show(kind);
         assert!(out.contains(&format!("No {kind} declared.")), "{out}");
     }
 }

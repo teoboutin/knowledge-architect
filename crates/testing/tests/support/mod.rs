@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
+use knowledge_architect_query::{ShowView, Shown};
+
 pub mod fixtures;
 #[path = "../mocks/mod.rs"]
 pub mod mocks;
@@ -282,6 +284,34 @@ impl Sandbox {
 
     pub fn run(&self, args: &[&str]) -> (String, String, i32) {
         run_in(&self.dir, args)
+    }
+
+    /// The project of the copy, for a call of a library. No extension is configured.
+    pub fn manifest(&self) -> knowledge_architect::Manifest {
+        knowledge_architect::Manifest::load(&self.dir).expect("the manifest of the copy")
+    }
+
+    /// What `show` answers to one reference, without starting the program.
+    pub fn shown(&self, reference: &str, view: ShowView) -> Shown {
+        let references = [reference.to_string()];
+        let answers = knowledge_architect_query::show(&self.manifest(), &references, view, &[]);
+        answers
+            .unwrap_or_else(|why| panic!("{reference}: {why}"))
+            .remove(0)
+    }
+
+    /// The text that `show` gives for a reference, which must name something.
+    pub fn show(&self, reference: &str) -> String {
+        let shown = self.shown(reference, ShowView::Whole);
+        assert!(shown.found, "{}", shown.text);
+        shown.text
+    }
+
+    /// The text that `show` gives for a reference that names nothing.
+    pub fn show_nothing(&self, reference: &str) -> String {
+        let shown = self.shown(reference, ShowView::Whole);
+        assert!(!shown.found, "{}", shown.text);
+        shown.text
     }
 
     /// [`refusal_in`] the copy.

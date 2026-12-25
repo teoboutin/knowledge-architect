@@ -208,7 +208,7 @@ fn a_reading_copy_defines_nothing() {
         reported(&out, "notes.md:1", &["`principle@only-in-the-copy`"]),
         "{out}"
     );
-    run(&project, &["show", "principle@only-in-the-copy"], 1);
+    project.show_nothing("principle@only-in-the-copy");
     run(&project, &["generate"], 0);
     assert_eq!(
         std::fs::read_to_string(project.path(copy)).expect("the reading copy"),
@@ -339,7 +339,7 @@ fn every_ordered_pair_of_kinds_may_rely() {
     run(&project, &["generate"], 0);
     run(&project, &["check"], 0);
     for source in ["principle@principle-source", "assumption@assumption-source"] {
-        let reading = run(&project, &["show", source], 0);
+        let reading = project.show(source);
         let (_, details) = reading
             .split_once("Direct grounding premises")
             .expect("direct context");
@@ -354,7 +354,7 @@ fn every_ordered_pair_of_kinds_may_rely() {
         assert!(!details.contains("Used by `design@"), "{details}");
     }
     for target in targets {
-        let out = run(&project, &["show", target], 0);
+        let out = project.show(target);
         let bullet = format!("- `relies-on` `{target}`");
         let mut sites = 0;
         for (file, text) in [
@@ -430,7 +430,7 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
     run(&project, &["generate"], 0);
     run(&project, &["check"], 0);
 
-    let inventory = run(&project, &["show", "register@rules@reading"], 0);
+    let inventory = project.show("register@rules@reading");
     let warning = "A rule that names the resources would settle it `tag:warning`";
     for expected in [
         "Undecided. Code must not depend on either reading",
@@ -440,7 +440,7 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
         assert!(inventory.contains(expected), "{expected}\n{inventory}");
     }
 
-    let reading = run(&project, &["show", "reading@rules@x-is-open"], 0);
+    let reading = project.show("reading@rules@x-is-open");
     let (_, uses) = reading
         .split_once("**Declared applications**")
         .expect("the dependent design");
@@ -457,7 +457,7 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
             line_in(area, "Compare")
         )
     );
-    let design = run(&project, &["show", "design@core-mock@ask-for-x"], 0);
+    let design = project.show("design@core-mock@ask-for-x");
     assert!(!design.contains("could not be read"), "{design}");
 
     for scope in ["register@rules@reading", "reading-area@rules@costs"] {
@@ -472,7 +472,7 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
         ("register@rules@case", "warning"),
         ("register@core-mock@grounding", "warning"),
     ] {
-        run(&project, &["show", scope, "--tag", tag], 2);
+        project.refusal(&["show", scope, "--tag", tag]);
     }
 
     // An entry of a file register has no declared uses to follow.
@@ -509,7 +509,7 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
         ),
         "{out}"
     );
-    let design = run(&project, &["show", "design@core-mock@ask-for-x"], 0);
+    let design = project.show("design@core-mock@ask-for-x");
     let (_, missing) = design
         .split_once("Direct premises that could not be read")
         .expect("the lost premise");
@@ -802,7 +802,7 @@ fn old_records_are_reported_with_everything_else() {
 {out}"
         );
     }
-    run(&project, &["show", "design@core-mock@one-decision"], 0);
+    project.show("design@core-mock@one-decision");
     project.write(
         "docs/rejected.md",
         "# Rejected designs
@@ -1064,7 +1064,7 @@ fn nested_areas_are_read_in_the_order_of_their_maps() {
         assert!(at.is_sorted(), "{expected:?} at {at:?}\n{out}");
     };
     in_order(
-        &run(&project, &["show", "register@core-mock@design"], 0),
+        &project.show("register@core-mock@design"),
         &[
             "Start with storage.",
             "`design-area@core-mock@storage`",
@@ -1077,7 +1077,7 @@ fn nested_areas_are_read_in_the_order_of_their_maps() {
         ],
     );
     in_order(
-        &run(&project, &["show", "principles"], 0),
+        &project.show("principles"),
         &[
             "## `design-area@core-mock@storage/writes`",
             "`principle@write-twice`",
@@ -1183,7 +1183,7 @@ fn an_implementation_gap_reaches_each_reader_of_its_principle() {
         assert_eq!(bodies.matches(once).count(), 1, "{once}\n{bodies}");
     }
 
-    let alone = run(&project, &["show", "principle@check-first"], 0);
+    let alone = project.show("principle@check-first");
     let copy = std::fs::read_to_string(project.path("docs/principles.md")).unwrap();
     for reading in [&alone, &copy] {
         assert!(reading.contains(inside), "{reading}");
@@ -1214,7 +1214,7 @@ fn an_implementation_gap_reaches_each_reader_of_its_principle() {
         "design@core-mock@new-reader",
         "principles",
     ] {
-        run(&project, &["show", reference, "--tag", "warning"], 2);
+        project.refusal(&["show", reference, "--tag", "warning"]);
     }
     project.write(
         PREMISES,
@@ -1315,9 +1315,9 @@ fn a_subject_without_an_internal_heading_hides_nothing_else() {
     let out = run(&project, &["check"], 1);
     assert!(out.contains(bare) && out.contains("notes.md:1"), "{out}");
     assert!(out.contains("FAILED: 2 findings above"), "{out}");
-    let out = run(&project, &["show", "design@core-mock@one-decision"], 0);
+    let out = project.show("design@core-mock@one-decision");
     assert!(out.contains("The whole reason."), "{out}");
-    run(&project, &["show", "principles"], 0);
+    project.show("principles");
     run(&project, &["generate"], 0);
 }
 

@@ -100,17 +100,19 @@ fn every_lookup_refuses_a_record_that_could_not_be_read_whole() {
         sandbox.stage();
         // The commands share one refusal, so for most damages one of them is enough. Each meets the
         // first, a file that nobody could read, and the fifth, two definitions of one name, since
-        // these come from different phases. All pairs took up to 41 seconds on Windows.
+        // these come from different phases. All pairs took up to 41 seconds on Windows, and each
+        // still starts git.
         let lookups = if nth == 0 || nth == 4 {
             &LOOKUPS[..]
         } else {
             &LOOKUPS[nth..=nth]
         };
         for lookup in lookups {
-            let (out, err, code) = sandbox.run(lookup);
-            assert_eq!(code, 2, "{damage}, {lookup:?}: {out}{err}");
-            assert_eq!(out, "", "{damage}, {lookup:?}");
-            assert!(err.contains("`klarch check` reports them"), "{err}");
+            let why = sandbox.refusal(lookup);
+            assert!(
+                why.contains("`klarch check` reports them"),
+                "{damage}, {lookup:?}: {why}"
+            );
         }
     }
 }
@@ -121,16 +123,13 @@ fn every_lookup_refuses_a_record_that_could_not_be_read_whole() {
 fn the_refusal_names_the_repair_of_a_deletion_that_is_not_staged() {
     let sandbox = sound("unstaged-deletion");
     std::fs::remove_file(sandbox.path("notes.md")).expect("a file of the record");
-    let lookup = ["show", "design@core-mock@one-decision"];
-    let (out, err, code) = sandbox.run(&lookup);
-    assert_eq!(code, 2, "{out}{err}");
+    let why = sandbox.refusal(&["show", "design@core-mock@one-decision"]);
     assert!(
-        err.contains("notes.md") && err.contains("stage the deletion"),
-        "{err}"
+        why.contains("notes.md") && why.contains("stage the deletion"),
+        "{why}"
     );
     sandbox.stage();
-    let (out, err, code) = sandbox.run(&lookup);
-    assert_eq!(code, 0, "{out}{err}");
+    sandbox.show("design@core-mock@one-decision");
 }
 
 /// A record can be read although the check has findings, here generated files that are missing or
@@ -152,7 +151,7 @@ fn a_record_that_can_be_read_answers_despite_other_findings() {
     }
     let (out, _, _) = sandbox.run(&["list", "issue", "--in", "part"]);
     assert_eq!(out, "in part/docs/open-issues/\n(no entry)\n");
-    let (out, _, _) = sandbox.run(&["show", "design@core-mock@one-decision"]);
+    let out = sandbox.show("design@core-mock@one-decision");
     assert!(
         out.contains("docs/open-issues/an-issue.md:6") && out.contains("notes.md:3"),
         "{out}"
