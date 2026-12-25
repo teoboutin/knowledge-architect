@@ -3,50 +3,16 @@ kind: opportunity
 ---
 # A quotation beside a reference is not checked against the entry it cites
 
-A text that quotes an entry in quotation marks beside its reference keeps resolving when the entry
-is reworded, so `cargo klarch check` passes while the quoted words are no longer the entry's. One
-session found three heads quoting a goal whose rewording no longer held the quoted words. No lint
-compares such a quotation with the entry, and the cost of one, its count of sites and its false
-findings on paraphrases, is not measured.
+A text quotes an entry and cites it. The entry is reworded and keeps its slug, so the citation still resolves and `check` passes. The
+quotation now attributes to the entry words it does not hold, and a reader who trusts it acts on a rule that has changed. This works
+against `goal@documentation-stays-consistent`. In November 2026 a session found three design subjects that quoted a goal in words it no longer
+had. Without a check, one finds such a quotation only by reading every text that cites the entry.
 
-## Context
+A lint could take a paragraph with one citation and a quotation, and check that the quoted words are a run of the entry's text. The lints on
+ids would go on leaving quotations alone, under `design@check@quotation-read-by-no-id-lint`.
 
-The instance: the workflow file of the first slice of the goals, 2026-11-11, its C3, analysed in the
-section `goal-citers-not-reread` of the analysis of
-2026-11-11-knowledge-architect-goals-first-slice-klarch-workflow, which "[intake] The forty-seven
-retrospective analyses leave, every outcome carried out" removed. "Three heads quoted a goal in
-quotation marks beside its reference, and the goal no longer held the quoted words." The report does
-not name the three heads.
+Count first how many quotations stand beside a citation here, and how many of them quote something else or paraphrase. A lint
+would refuse those wrongly. Nobody has counted, and the count may show that a lint does not pay.
 
-The mechanism, in one sentence: a rewording keeps the slug, so every reference still resolves, and
-no lint of `check` reads a quotation against the entry its paragraph cites; by
-`design@check@quotation-read-by-no-id-lint`, the lints on ids do not read a quotation at all.
-
-An earlier worklist checker compared whole words. Its diagnostics could
-misidentify a quotation missing punctuation at the edge as out of order
-when the same word appeared elsewhere. If trying a matcher, test a repeated
-word and compare the edges at the likely position of the whole passage.
-
-Not measured: how many quotations beside a reference this tree holds, and how many of them
-paraphrase rather than quote, which a check would refuse wrongly. The report states it did not
-measure either.
-
-The suspected shape: a lint that, for a quotation in a paragraph holding one reference, checks that
-the quoted words are a run of the cited entry's text, leaving
-`design@check@quotation-read-by-no-id-lint` standing for the lints on ids.
-
-Re-entry point: a design discussion once the census below
-is taken, or on the owner's word.
-
-## Why it matters
-
-A quotation that no longer matches attributes to an entry words it does not hold, and a reader who
-trusts the quotation acts on a rule that was reworded, against
-`goal@documentation-stays-consistent`. The re-read of a reworded entry's citers, which the
-instance's other finding asks of a session, finds such a quotation only by reading every citer.
-
-## Possible resolution
-
-A census of the quotations beside a reference in this tree, and of the share that paraphrase; then
-a design discussion that either ships a lint with a test over a mock project, or rules that the
-count does not pay for one, the entry deleted with that ground in the commit.
+If you try a matcher, test a repeated word, and compare the edges at the likely position of the whole passage. An earlier checker compared whole
+words. When a quotation lacked the punctuation at its edge and the same word appeared elsewhere, it could report the word as out of order.

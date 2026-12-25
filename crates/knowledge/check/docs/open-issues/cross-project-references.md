@@ -3,30 +3,15 @@ kind: opportunity
 ---
 # A project cannot reference an entry of another project
 
-A reference names an entry of the project that holds it, and nothing else. A project that uses
-this checker, or builds an extension on it, cannot point at one of the checker's own decisions:
-the reference grammar has no form for another project's entry. Such a pointer is written as prose,
-beside a reference to an entry of the writing project that records this gap, per
-recording guidance, and nothing checks the
-pointer itself.
+A citation names an entry of the project that holds it. A project that uses this checker, or builds an extension on it, cannot cite one of
+the checker's own designs. It writes the pointer as prose, beside a citation of an issue of its own that records the gap, per
+`design@methodology@plain-text-exceptions`. Nothing checks the pointer.
 
-## Context
+A form for it would have to resolve against something the checker can read, such as documents shipped in a published crate, or a pinned copy of the
+other project's designs. It would extend `design@model@an-entity-belongs-to-its-anchor`, under which every citation names an anchor of its own project.
 
-A form for referencing an entry of another project, resolved against something the checker can
-read: for instance the documents a published crate ships, or a pinned copy of the other project's
-design homes. Nothing about the shape is decided.
+The owner reported doubting that there is a real need. A project that relies on the checker can say that it relies on it working as intended. Thaum was the
+first to meet the question. Its documents held references into the checker's designs on 113 lines in 35 files. It has since moved to the published checker, and in December 2026
+we found no citation of our entries in it outside the material of its plans. Whether something was lost on the way has not been examined.
 
-## Why it matters
-
-It would extend `design@model@an-entity-belongs-to-its-anchor`, under which every reference names an
-anchor of its own project. The owner reported doubting that there is a real need. A design decision
-of a project that relies on the checker states that it relies on the checker working as intended,
-and needs no pointer into the checker's design, per recording guidance. thaum meets the question first:
-when it moves onto the published checker, its documents hold over a hundred references into the
-checker's decisions (113 lines in 35 files outside the checker, counted on thaum's main at
-e98e296), and its migration rewrites them as prose or drops them.
-
-## When to revisit
-
-The owner takes it up, or a migration of a project onto a new version of the checker meets a
-reference it cannot express in prose without losing what the pointer carried.
+Come back to this if the owner takes it up, or if a project meets a reference it cannot express in prose without losing what the pointer carried.

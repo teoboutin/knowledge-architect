@@ -3,49 +3,23 @@ kind: question
 ---
 # `commits` judges every commit of a range and orders its findings by family, where stopping at the first failing commit, its tree before its message, would put each repair in the commit that introduced its defect
 
-A shape proposed in the review before the merge of the structured findings: `commits` judges a
-range from its oldest commit, stops at the first commit that fails, prints that commit's findings,
-its tree's before its message's, and says that the commits after it may hold more. The built shape
-judges every commit of the range and orders the findings by family, then by commit, a commit's
-message before its files. The built shape is kept until this entry is designed.
+A commit introduces a defect and the later ones carry it. `commits` reports it once for each of them, and a reader may repair it in a later commit than the
+one that introduced it. It judges every commit, groups the findings by family and then by commit, and puts a message before its files.
 
-## Context
+On 7 December 2026 we asked the owner in which order the findings over a range should come. They answered "keep what is built for now. I'm not sure what the current shape
+is", and asked for an issue on what they find "the most natural shape":
 
-What is built:
+- Go from the oldest commit to the newest and stop at the first that fails. Give its findings, and say that the following commits might have more.
+- Within the commit, give the tree's findings before the message's, for the same reasons.
 
-- `design@check@every-commit-judged-by-the-tip-checker`: every commit of the range is judged alike,
-  the last one included, and the summary counts the commits that passed and failed;
-- `design@check@findings-ordered-where-collected`: the findings of the range sorted
-  once, by family, then by commit, oldest first, and inside one commit its message before its files.
+Their reason is that a commit after a failing one is likely to fail by carrying the defect. They called it "the only fix order" that guarantees a repair introduces no defect
+and is not made in the wrong place. A finding of the tree can also explain one of the message.
 
-The proposed shape, and the argument for it:
+## What to weigh
 
-- stop at the first failing commit: a commit that follows a failing one is likely to fail too,
-  carrying the same defect, and repairing from the oldest failing commit is the one order that
-  guarantees a repair introduces no defect and lands in the commit that introduced it;
-- inside that commit, the tree's findings before the message's, for the same reasons: a finding of
-  the tree can explain one of the message.
-
-The stop contradicts the first head, which reports every commit's failure as a finding. The
-argument also ranks commit first over family first, even where every commit is judged, so it reopens
-the fork the second head records; the order inside one commit reverses the second head's.
-
-## Why it matters
-
-A reader of a range with one early defect that later commits carry reads that defect once per
-commit, under the built shape, and may repair it in a later commit than the one that introduced
-it. It bears on `design@check@every-commit-judged-by-the-tip-checker` and
-`design@check@findings-ordered-where-collected`.
-
-## Possible resolution
-
-A design discussion that weighs the argument above against
-each of the two heads: against the first, that a range not ending at the checkout, such as a
-pre-push hook's or an audit of old history, would otherwise leave a failure unreported; against the
-second, its ranking of family first. It ends with each head kept or reversed, the shape that loses
-recorded according to the tests in recording guidance.
-
-## Re-entry point
-
-The design or the planning of the next work that changes how `commits` judges a range or orders
-its findings, in `path@check@src/commands/history.rs`.
+- `design@check@every-commit-judged-by-the-tip-checker` reports each commit on its own terms. Someone who examines old history, or a range that is
+  not checked out as a pre-push hook does, would see the first failure alone.
+- `design@check@findings-ordered-where-collected` keeps one family together, so that a reader can follow a repair that recurs. It has no strong
+  reason for putting the message first.
+- Ordering by commit first would already show the origin of a defect, without stopping.
+- The owner has since doubted that this check is worth much, in `issue@check@which-historical-checks-justify-their-cost`.

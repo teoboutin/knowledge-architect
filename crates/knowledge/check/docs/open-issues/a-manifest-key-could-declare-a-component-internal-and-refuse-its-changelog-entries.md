@@ -3,38 +3,14 @@ kind: opportunity
 ---
 # Whether a manifest key declaring a Component internal, with a check refusing a changelog entry in it, is built for every project
 
-A project records which of its Components are internal in design heads alone, per
-recording guidance, and nothing mechanical keeps a changelog
-entry out of an internal Component's changelog. The rival that head weighs, a key of the manifest
-declaring a Component internal with a check refusing a changelog entry in its changelog, stays an
-open question until a shipped changelog procedure is designed.
+Some crates are published only because another needs them, and no user ever names them. An entry in the changelog of such a crate tells
+its reader to plan for a change they will never meet. A project can say in its design which crates are internal, and no check reads that.
 
-## Context
+A manifest key such as `consumer-interface = false` on a component could say it. The `changelog` check would then report an entry
+under `Next release` in the changelog of that component. Every project that declares `[changelog]` would carry the key and the check.
 
-- The shape: a key of the manifest, such as `consumer-interface = false` on a Component's
-  declaration, and a check of the `changelog` family that reports an entry under `Next release` in
-  the changelog of a Component the key declares internal.
-- The ranking today: recording guidance ranks heads alone
-  above it while no entry is seen leaking into an internal Component's changelog, which no goal
-  ranks: the session's ranking.
-- Where an entry is written in this repository is
-  `design@knowledge-architect@changelog-entries`, which sends a change no consumer meets to no
-  changelog; the changelog reviewer of a release, the klarch changelog reviewer role, reports an
-  entry written in an internal crate as wrong. No check does.
-- Not established: how often an entry leaks into an internal crate's changelog under the rule of
-  `design@knowledge-architect@changelog-entries`; no leak is recorded yet.
+We have not needed it here. `design@knowledge-architect@changelog-entries` sends such a change to no changelog, and readers look for one before each
+release. No internal crate of ours has an entry in 0.12.0, in 0.13.0 or in what followed until 25 December 2026. We do not know about other projects.
 
-## Why it matters
-
-An entry in an internal crate's changelog tells a consumer to plan for a change it never meets, and
-a release reviewer reads it as a missing or wrong entry only where the reviewer is run. The check
-would make that a finding every run reports, at the cost of a checker feature every project that
-declares `[changelog]` carries. It strains
-recording guidance, whose ranking it would reverse.
-
-## When to revisit
-
-The design discussion of
-`issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`, whose own work
-decides what a shipped changelog procedure checks, and so whether this key and its check are part of
-it.
+Come back to this when designing what `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project` would ship, or
+when an entry leaks.

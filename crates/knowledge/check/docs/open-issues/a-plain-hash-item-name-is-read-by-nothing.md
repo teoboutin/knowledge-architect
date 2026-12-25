@@ -3,97 +3,35 @@ kind: question
 ---
 # Should we flag a hash followed by a heading's slug inside its working document?
 
-The planning method teaches the checked form `work@<id>@<slug>`. A writer can still
-use a plain or backticked `#<slug>` and expect the same result.
-In a fresh project with one named plan heading, both spellings
-passed checks together and the item had no incoming references.
-Adding the checked citation inside that plan made the use visible.
+The planning method teaches the checked form `work@<id>@<slug>` for a heading of a working document. Writers also use a plain or
+backticked `#<slug>` and expect the same result. In a fresh project with one named heading, both spellings passed the check, a wrong name
+passed too, and `show` listed no reference to the heading. A checked citation in the same place made the use visible.
 
-## Evidence from the earlier workflow
+## What it has cost
 
-Instances seen, in four retrospectives of two projects:
+- A wrong slug, written as the name of an acceptance criterion, passed every gate until a reviewer noticed it.
+- The files of one plan named one of its headings this way about 35 times, and `show` said that nothing referred to it.
+- A spec took over 68 plain pointers to its own items from the discussion before it. A reviewer found them, and they were rewritten as citations.
+- In Thaum a source comment and another plan named a heading of a plan as `#<slug>`. When a design took over the decision, nothing reported
+  that they should now cite the design. A reviewer found three such places by reading.
+- A plan named design subjects that were still to be written by the slugs of its own headings. The plain form then seemed to name the headings.
 
-- This repository, the agent-configuration-entities milestone: a wrong slug written as an
-  acceptance criterion's name in a harvest message passed every gate, and a reviewer caught it.
-  Inside the milestone's documents, about 35 plain `#<id>` citations of a thread let
-  `cargo klarch show` report the thread as referenced by nothing.
-- This repository, the session that wrote the spec of the path quick fixes: the assembly carried
-  the discussion's plain form into the spec, 68 plain pointers to the spec's own items. The routing
-  reviewer found them unchecked, and they were rewritten as checked item references. The spec left
-  unbuilt; the parent of the commit "[plans, knowledge-architect, agent-skills, check] The spec of
-  the path quick fixes leaves unbuilt, on the owner's word, with the issues on it", on main,
-  holds its last tree, in which two plain names of the spec's own items remain inside quotations,
-  and `cargo klarch check` passed with them.
-- The thaum project, on knowledge-architect 0.5.0: a doc comment in source and a sibling plan
-  document cited a milestone's thread as a plain `#<thread>`. When the harvest gave the decision its
-  design head, nothing reported that those citations should now name the head. The routing reviewer
-  found three such sites by reading.
-- This repository, the spec on head titles that must not mislead, 2026-11-22: heads still to be
-  created were named inside the spec as a plain `#<slug>` equal to their threads' ids, so the
-  plain form named the thread and was read by no check; the spec has left, and the parent of the
-  commit "[plans] The spec on head titles that must not mislead leaves, its work landed and its
-  review before the merge read", on main, holds its last tree. C2 of
-  2026-11-22-knowledge-architect-owner-rulings-and-title-rules-klarch-workflow.
+## Inside the document
 
-The following describes the earlier guidance and checks at the time of the reports.
+A check could report a `#<slug>` that equals the slug of a heading in the same working document, with the citation as its repair.
 
-- planning guidance: "From anywhere else, a commit message and a
-  design head included, the plan is cited whole, and an item is named in plain text with a hash
-  sign". `design@knowledge@plain-text-is-no-repair` admits it.
-- Inside its plan, an item is cited by its checked form, `<kind>@<plan>@<id>`, per
-  `design@model@plan-item-scope`, which refuses that form from outside the plan.
-- A backticked `#<id>` is read by no lint, whatever it names, per
-  `design@check@hash-slug-span-read-by-no-lint`. A plain one is not read either: the lints on ids
-  read no word with a hash sign before it, per `design@check@plain-word-lint`.
-- The design guidance now says the plan document cites its own items by their checked form. One
-  plain `#<thread>` inside a plan document is prescribed: recording guidance states the pair
-  `#<thread> → <entry slug>` in the plan document's harvest row, so a check of the inside case
-  admits that pair.
+`design@check@hash-slug-span-read-by-no-lint` leaves the form alone for two reasons. It is often another project's notation, such as an
+issue number. A check limited to the document's own headings does not meet that, since they form a small set
+known to it. The owner also reported that a slip in a plan is very likely caught by review. Whoever designs this has to say whether that covers the inside
+case. The slips above were caught in review, at the cost of the reviewers' attention.
 
-The suspected mechanism, in one sentence: the one form the workflow prescribes for an item outside
-its plan is the one form the checker never reads, so its correctness rests on reviewers reading.
+Compare the cost of missing a use with that of asking authors to rewrite unrelated text. See `design@knowledge@explicit-knowledge`.
 
-## What remains open
+## Outside the document
 
-Plans can now cite one another's items under `design@model@plan-item-scope`.
-The historical concern remains for a reader outside the plans.
+Working documents can cite one another's headings, under `design@model@plan-item-scope`. Everything else has to cite the whole
+document, so a writer there has no checked form. The finding they meet even spells the unchecked one, as in "Describe the significance of
+#stage-one in prose if needed". Decide this case too, or say that it stays open.
 
-- "The retired slug reference reported whatever it names",
-  `design@check@hash-slug-span-read-by-no-lint`: a backticked `#<id>` is often another
-  project's notation, such as an issue number. A check limited to a plan document's own item ids,
-  inside that document, does not meet that argument: its set of ids is the plan's own.
-- `design@check@hash-slug-span-read-by-no-lint`, by which no lint reads a backticked `#<id>`: no
-  lint over a lint that reports the form, which no goal ranks, is the owner's ranking, on a premise
-  the owner reported, that a slip such as a thread's name written as a backticked `#<slug>` in a
-  plan document is very likely caught by review. A design must say whether that premise also
-  covers the inside case of this entry, or why it does not.
-
-Re-entry point: the next change to `design@check@hash-slug-span-read-by-no-lint`, or the owner's
-word. The re-entry point before it, the next change to the head that reported a backticked `#<id>`
-naming an entry, was met by the change that stopped reading that form, which left this entry open
-for the owner's ruling on the inside case.
-
-The earlier re-entry point, a change to `design@model@plan-item-scope`, was met by the change that gave the finding on an item cited from outside its
-plan a repair giving the name, "and name the item beside it in plain text as #<id>", after a thaum
-session met that finding three times on one branch and named the item in words the third time, as
-its retrospective reports, analysed at the intake of 2026-10-24. The repair now advises the one form
-the checker never reads; the discussion this entry asks for weighs that.
-
-A candidate shape the owner raised, while the lint on a backticked `#<id>` was removed: changing
-the notation a design discussion names a thread with, to one that a check reads or that no writer
-takes for a reference. The discussion this entry asks for weighs it beside the forms above.
-
-## Why it matters
-
-A reverse lookup can miss a passage that depends on a plan item.
-Even if the spelling matches a known slug, a project may be discussing
-some other notation. Compare the cost of missing the use with that of
-asking authors to rewrite unrelated text. See
-`design@knowledge@explicit-knowledge`.
-
-## Possible resolution
-
-A design discussion that decides at least the inside case:
-whether a plain `#<id>` in a plan document that names one of that plan's own items is reported, with
-its checked reference as the repair. And that decides, or records as left, the outside case: a plain
-`#<id>` matching a live plan item in a file outside the plan. A test plants each decided case.
+The owner once suggested another way, to change the notation that a discussion uses to name its topics. It would become
+one that a check reads, or one that nobody takes for a citation.

@@ -3,86 +3,34 @@ kind: question
 ---
 # No command applies the repair a finding on a commit message names
 
-`commits` reports each reference in a commit message written without backticks or without its kind,
-and names its repair, a respelling with one candidate. Nothing applies it: sessions apply the
-repairs by scripts of their own, then amend and run `commits` again, in a loop. `check --fix`
-writes generated files only, and `commits` takes no `--fix`.
+`commits` reports each reference in a message that lacks its backticks or its kind, and names the repair. Often only one spelling fits.
+Nothing applies it. `check --fix` writes generated files only, and `design@check@check-fix-flag` says that no fix should alter the history that
+`commits` judges. Contributors wrote scripts, amended and ran `commits` again, in a loop.
 
-## Context
+| Where | How many |
+| --- | --- |
+| Thaum, 1 November 2026 | 111, then 35, then 4 references in one message |
+| Here, 2 and 3 November | 21 in one message. 41 in another, and 49 after it was reworded. |
+| Here, 5 December | 11 in one message, by a regular expression |
+| Here, 6 December | Two messages by hand, after an entry was removed and another replaced |
 
-The distinction matters for repairs. Under `design@check@fix-scope`
-the checker can regenerate known output. Even a unique candidate for
-a reference in a handwritten message may need the author's judgement.
+`klarch history reword` has since learned `--replace` and `--filter`, which edit the messages of several commits. The contributor still has to
+type each replacement that the finding already names. We have not examined whether that is enough.
 
-Instances seen, from retrospective files:
+## Which repairs follow from the finding?
 
-- a pass of the design-record axis in thaum, a project that installs the workflow, 2026-11-01:
-  `commits` reported 111, then 35, then 4 such references in the pass's commit message, each naming
-  its repair; a script applied them;
-- the development-and-components milestone of this repository, 2026-11-02: 21 findings on one
-  audit's message, applied by a script, then an amend;
-- the revision of the rules on Components, 2026-11-03: 41 findings on a message and 49 on its
-  rewording, applied in a loop;
-- this repository's branch on the goal case answered by layer, 2026-12-05, C1 of its workflow
-  file: a first commit's message cited eleven entries without backticks; `commits` named each with
-  the repair "write it in backticks", every one resolved, and the session applied them by a regex
-  over the message file, then an amend;
-- this repository's milestone on review rounds, 2026-12-06, C1 of its workflow file: after a goal
-  was removed and a head reversed, `check` and `commits` named each stale form with its exact
-  replacement, applied by hand at nine sites of the removed goal, three of the new head's slug, and
-  in two commit messages refused for a bare slug whose first parent held the entry. It proposes a
-  `--fix` that applies a finding's single named replacement, where the finding names exactly one;
-- a slice of a project that installs the workflow, 2026-12-01, C3 of
-  2026-12-01-ventus-protocol-slice-2-klarch-workflow, on knowledge-architect 0.11.0: three planned
-  references whose files the slice created, which `check` reported with their `path` form, converted
-  by `sed`. It proposes that `check --fix` rewrite a planned reference whose target exists to its
-  `path` form. A fact for that case: `design@model@planned-path-form` leaves the conversion to the
-  commit that creates the file, "and whether the plan still holds is that session's report to make",
-  which a fix applied with no reading would skip.
+- A reference without backticks, or a bare id in backticks with one candidate, already names its target. Even then the sentence may be about
+  another entry that had this id, as `design@check@backticked-bare-id` tells.
+- A plain word that is an entry's id has two repairs, the citation or another name for the entry, per `design@check@plain-word-lint`. A tool would have
+  to choose, which `design@check@safe-fix-definition` refuses.
+- For a reference to a heading of a deleted plan, the author chooses between words and a design that took it over.
 
-Suspected mechanism, in one sentence: the repairs that are respellings follow from the finding, but
-no fix reaches a message, since a message is history and `--fix` writes the working tree.
+## Two shapes that were proposed
 
-Three classes of finding differ, and only the first follows from the finding:
+- `commits` writes the repaired message of the newest commit to a file for `git commit --amend -F`, and never amends by itself. The
+  message is judged after its commit exists, as `design@check@one-command-judges-messages-after-the-commit` wants.
+- A `--fix` rewrites a file that holds the message, where a finding names exactly one replacement.
 
-- a reference written without backticks, and a backticked bare id with one candidate: the span
-  already names its target, so the respelling has one candidate;
-- a plain word naming an entry: `design@check@plain-word-lint` names two repairs, the reference or
-  a rename where the word is meant as an ordinary term, so a fix would choose, which
-  `design@check@safe-fix-definition` refuses;
-- a reference to an item of a deleted plan document: the session chooses between the bare name and
-  a harvested head, so a fix would choose too.
-
-The nearest rival, from one of the files: `commits` writing the repaired message of a commit it
-judged to a file, after the commit exists, for `git commit --amend -F`, "never amending by itself".
-It edits no history, keeps the amend the session's, and does not judge a draft before the commit,
-which `design@check@one-command-judges-messages-after-the-commit` refuses to a hook and to a
-subcommand judging the tree and the message at the moment of committing. A `--fix` that rewrites a message file is the other shape a
-file proposed. The same respellings in documents are applied by no command either:
-`design@check@fix-scope` admits no respelling of a hand-written file, per
-`design@check@id-lints-write-no-fix`. Six instances of such respellings applied by script in
-documents, three in this repository and three in thaum, from the retrospective files received
-from 2026-11-07 to 2026-11-13, are in
-`path@elsewhere@docs/open-issues/path-quickfixes-read-against-the-lints-on-ids.md`, an entry
-closed unbuilt, in the tree of the parent of the commit "[plans, knowledge-architect,
-agent-skills, check] The spec of the path quick fixes leaves unbuilt, on the owner's word, with the
-issues on it".
-
-## Why it matters
-
-Each message can require another script, amend and check. A tool could
-apply an unambiguous change of spelling while leaving the choice of
-what the author meant to the author. A repair mode for a message rewrites the sentence of
-`design@check@check-fix-flag` that "`commits` judges history and takes no `--fix`".
-
-## Possible resolution
-
-The re-entry point: a design discussion that admits or refuses a
-`commits` output of the repaired message of the newest commit it judged, the respellings alone,
-rewriting the sentence of `design@check@check-fix-flag`; held at the first design discussion that
-adds a fix replacing a span of a file to the kinds of `design@check@fix-scope`, whose question
-includes this one, or earlier on the owner's word. The design that made a fix data a finding carries,
-`design@check@fixes-after-a-full-check`, weighed such a fix and set it aside, leaving this question
-unruled. If admitted,
-with a test through the binary over a mock project whose commit message holds one finding of each
-class above, only the first repaired.
+Either would change what `design@check@check-fix-flag` says about `commits`. The question is the same for a document written by hand, where
+`design@check@id-lints-write-no-fix` leaves the repair to the author. In November sessions applied such respellings to documents by script six times. A session also proposed that
+`check --fix` turn the citation of a planned file into an ordinary path citation once the file exists. `design@model@planned-path-form` wants a person to look at the plan at that moment.

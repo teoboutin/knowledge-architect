@@ -3,26 +3,11 @@ kind: opportunity
 ---
 # An extension cannot see which register, anchor or entry a document belongs to
 
-The public API gives an extension the documents and their observations, and nothing of the entity
-table or the anchors. An extension that checks issue entries or design homes has to recognise them
-by path shape, and misses every register home the manifest places elsewhere. The direction is a
-narrow read-only view over publishing the internals, which no goal ranks: the session's ranking. No
-work is scheduled for it yet.
+The public API, under `design@check@the-facade-publishes-what-a-consumer-needs`, gives an extension the documents and what the scanner saw in them. It does not say which component or location owns a document,
+whether it is an entry of a register or a design home, which entries exist, or what a citation resolves to. An extension that needs this has to
+recognise paths, and is wrong wherever the manifest places a register elsewhere.
 
-## Context
-
-What `Prepared::check` receives is `Model`, `Manifest` and `Inputs`, each through the facade of
-`design@check@the-facade-publishes-what-a-consumer-needs`. That facade offers no anchor, no register and no `Entities`; `model` publishes
-them for the crates of this workspace that read the record, and is internal, per
-`design@knowledge-architect@this-repository-s-consumer-interface`, so an extension that named them
-through a dependency on `knowledge-architect-model` would rely on items that may change in any
-release with no changelog entry. So an extension through the public API of this library cannot ask which Component
-or location owns a document, whether a document is an entry of a register or a design home, which
-entries exist, or what a reference resolves to.
-
-Seen in an extension built by a fresh agent from the published 0.2.0 documentation alone, with
-three checks of its own. It reached a working build on the first compile, and recognised entries
-with hand-written path tests:
+A fresh agent wrote an extension from the published documentation of 0.2.0 alone. It compiled at the first attempt, with tests like these.
 
 ```rust
 fn is_issue_entry(doc: &Document) -> bool {
@@ -33,48 +18,26 @@ fn is_design_home(doc: &Document) -> bool {
 }
 ```
 
-Those tests miss a location's issue directory, whose homes sit directly under the location's path,
-as this repository's agent-config location shows; a register declared with another `dir`; and any
-move of a Component. Its check that an issue's "Why it matters" names a decision tested for a span
-opening with the design kind, with no way to know whether it resolves.
+They miss the issues of a location, which sit directly under its path, as those of agent-config do here. They miss a register declared
+with another `dir`. One of its checks asked that an issue name a design subject, and could only test how the citation began, not whether it resolved. For a
+project with such an extension, a move that `design@check@deepest-anchor-wins` makes one line of the manifest also needs an edit of the extension.
 
-Three smaller gaps came out of the same trial:
+That strains `goal@project-specific-capabilities`, which has a project add its checks "with what knowledge-architect provides, and with no change to knowledge-architect".
+The one extension we know of, in Thaum, does without. It applies its rules to every document, apart from files that its own manifest table can name.
 
-- a `Finding` carries no field naming the check that wrote it, so the extension prefixed its
-  check's name into the text. A consuming project met it again: its tests sorted planted findings
-  into `check`'s and the extension's by their wording, C3 of
-  2026-10-07-thaum-mock-reduction-workflow. For that split, `Prepared::check` already returns an
-  `ExtensionReport` holding the extension's findings alone; it does not name which of the
-  extension's own checks wrote each;
-- the rustdoc holds no complete `impl Extension`; the only one is in
-  `path@testing@tests/extension_api.rs`, which a reader of the published crate does not see.
+## A narrow view
 
-Thaum's rules extension, a consumer of the library outside this workspace, was not examined: whether it meets the
-same need, and how it works around it, is `not established`.
+`model` has the entity table and the anchors, for our own crates. An extension should not depend on that crate, which is internal and may change in any
+release without a changelog entry, per `design@knowledge-architect@this-repository-s-consumer-interface`.
 
-This entry records an instance of an intended consumer, an extension's author, needing what the
-facade of `design@check@the-facade-publishes-what-a-consumer-needs`, re-exported by `cli`, does not
-publish.
+We lean to a small read-only view in the `extension` module, over making those types public as they are. It would answer who owns a path, which entry is at a
+place, which entries a register has and what a span resolves to. It widens what `design@check@an-extension-builds-its-own-model` lists.
+The open question is how it reaches `check`. A new parameter breaks every extension. A field of `Inputs` cannot be set by an extension's own test, since
+`Inputs` is non-exhaustive and the fields of `Gathered` are private.
 
-## Why it matters
+Before building it, see `issue@knowledge-architect@distribution-without-rust-extensions`. The owner would prefer to retire Rust extensions one day.
 
-It strains `design@check@the-facade-publishes-what-a-consumer-needs`, whose membership leaves an extension nothing to ask these
-questions with. `goal@project-specific-capabilities` has a project add its checks "with what knowledge-architect provides, and with no change to knowledge-architect".
-An extension that has to guess membership from paths
-quietly breaks where the manifest says something else. For a project that runs one, a relocation that
-`design@check@deepest-anchor-wins` makes one line of the manifest then also needs an edit of the extension.
+## Also missing in the documentation
 
-## Possible resolution
-
-An extension depending on `knowledge-architect-model` is no option: that crate is internal, per
-`design@knowledge-architect@this-repository-s-consumer-interface`.
-
-The direction, over making `Entities` and `Anchors` public as they are, which no goal ranks, the
-session's ranking: a narrow read-only view in the `extension` module, borrowing the entity table and
-the anchors, with an owner of a path, the entry at a site, the entries of a register, and the
-resolution of a span. It widens what `design@check@an-extension-builds-its-own-model` lists an extension as
-reading. Its design settles how the view reaches `check` (a new parameter breaks every
-extension; a field of `Inputs` cannot be set by an extension's test, since `Inputs` is
-non-exhaustive and the fields of `Gathered` are private), and whether a
-`Finding` gains a check name. Then the implementation, a worked `impl Extension` in the crate
-docs.
+The same trial found no complete `impl Extension` in the published documentation. There is still none. Two of our tests have one,
+`path@testing@tests/extension_author.rs` and `path@testing@tests/extension_api.rs`, which a reader of docs.rs does not see.
