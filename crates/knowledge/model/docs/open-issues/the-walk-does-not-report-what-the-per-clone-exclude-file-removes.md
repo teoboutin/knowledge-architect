@@ -3,54 +3,28 @@ kind: opportunity
 ---
 # The walk does not report the untracked files git's per-clone exclude file removes from it
 
-The walk is git's listing with the standard ignore rules, which include the per-clone exclude file,
-`.git/info/exclude`. Git offers no way to pin that file, so a line in it takes an untracked
-document out of every check on one clone and not on another, with both runs green. No check
-reports which files it removed. The missing work is that check. Until it exists,
-`design@model@git-supplies-the-walk` describes the symptom.
+A line in `.git/info/exclude` takes an untracked document out of every check on one clone and not on another. Both runs can pass.
+Git has no option to leave this file out, and no check says what it removed. A contributor can therefore take a local pass for a check of the
+documents that CI reads. See `design@check@meaning-of-a-pass`. The only sign today is the line `walk: n file(s)`, as
+`design@model@git-supplies-the-walk` explains.
 
-## Context
+The user's own ignore file cannot do this, per `design@git@per-user-ignore-file-pinned`. The exclude file is the only source of ignore rules left
+that is not part of the commit.
 
-`git::entries` in `path@git@src/listing.rs` lists the untracked part of the walk with
-`git ls-files -z --others --exclude-standard`. `--exclude-standard` applies three sources of
-ignore rules: the tree's own `.gitignore` files, `core.excludesFile`, and the per-clone exclude
-file `.git/info/exclude`. Every git invocation already pins `core.excludesFile` to the null
-device, per `design@git@per-user-ignore-file-pinned`. The per-clone exclude file stays, since it
-lives in the clone and git has no option to ignore it.
+## The check to write
 
-The check to write: at the walk, list the untracked files that the per-clone exclude file alone
-removes, and report them, in the summary block or as a finding. One way to compute the set, on a
-single clone with no second machine: the files that
-`git ls-files -z --others --exclude-per-directory=.gitignore` lists and that
-`git ls-files -z --others --exclude-standard` does not. Measured with git 2.53.0, in a new
-repository holding untracked `a.md`, `b.md` and `c.md`, a `.gitignore` naming `b.md` and a
-`.git/info/exclude` naming `c.md`, each listing run with `-c core.excludesFile=/dev/null`: the
-first lists `.gitignore`, `a.md` and `c.md`, the second `.gitignore` and `a.md`, so the difference
-is `c.md` alone. Not established: the same on the other git versions from the floor, 2.43, up;
-and whether the report is a finding or a line of the summary block. A check may spawn nothing, so the second listing is taken by the caller and handed in, as
-the walk is.
+At every `check`, name the untracked files that the exclude file alone removes. They are the files that the first command lists and the second does not:
 
-The check runs at every `check`, in every project.
+```sh
+git -c core.excludesFile=/dev/null ls-files -z --others --exclude-per-directory=.gitignore
+git -c core.excludesFile=/dev/null ls-files -z --others --exclude-standard
+```
 
-Related: the variables of the environment
-that point git at another repository, which every invocation removes, per
-`design@git@repository-variables-dropped`.
+Tried with git 2.53.0 in a new repository with `a.md`, `b.md` and `c.md`, where `.gitignore` names `b.md` and the exclude file names `c.md`. The
+difference is `c.md`. We have not tried older versions of Git, down to 2.43, the oldest we support.
 
-## Why it matters
+A check may start no process, so the caller takes the second listing and hands it in, as it does with the walk.
 
-`design@model@git-supplies-the-walk` makes git's listing the walk, and
-`design@git@per-user-ignore-file-pinned` pins the per-user ignore file so that the walked set is a
-property of the commit rather than of the machine. The per-clone exclude file is the one ignore
-source left that is not the commit's: a document it removes is out of every check on that clone, and
-the summary block's `walk: n file(s)` line differs from CI's count for the same commit with no
-finding. A contributor can therefore mistake a local pass for a check of
-the same documents that CI reads. Even with identical tracked files and
-manifest, the scope can differ. See `design@check@meaning-of-a-pass`.
-
-## Possible resolution
-
-The check above, written with a test that adds a line to a sandbox's `.git/info/exclude` and
-asserts the report names the file it removes; and the sentence of
-`design@git@per-user-ignore-file-pinned` that names this entry, and the comment in
-`Invocation::run` of `path@git@src/invocation.rs` on what still decides the walk, repointed to the check;
-even then two Git versions might walk one commit differently.
+Still open is whether this is a finding or a line of the summary. A test adds a line to the exclude file of a sandbox and expects the
+report to name the file. Then `design@git@per-user-ignore-file-pinned` and `design@model@git-supplies-the-walk` have to say that the
+check exists. Even then two versions of Git might list one commit differently.
