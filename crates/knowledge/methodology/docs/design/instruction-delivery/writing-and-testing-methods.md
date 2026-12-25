@@ -413,7 +413,7 @@ question.
 
 We departed from this once, on 25 December 2026, with mistakes planted in real changes of this repository. Whether a report names a planted
 mistake takes little judgement to decide. The other objection stands, since a planted mistake need not
-resemble a real one. We used the result to look for gaps in a brief and not to show that it works. See `design@methodology@observed-habits`.
+resemble a real one. It was meant to decide whether new questions for a reviewer were worth keeping, and it did not settle that. See `design@methodology@observed-habits`.
 
 ### What can one real session tell us?
 
@@ -445,18 +445,19 @@ the same, which left about fourteen habits.
 
 Authors were still told nearly everything. Reviewers had gone from many narrow roles to a few broad ones, and some
 questions belonged to nobody any more. The owner still finds the new instructions much better and
-thinks that the current reviewers would catch most of these defects. What went is the guarantee. The author chooses
+thinks that most of these defects have a high chance of being caught by the current reviewers. What went is the guarantee. The author chooses
 the reviewers, so a problem that crosses several subjects can be missed by all of them.
 
 - The six habits that damage the record without a sign went back to the readers that nearly all work gets, the ones of the
   record and of the exchange. They no longer depend on what the author saw.
-- A seventh came from the owner afterwards, the invention of a fact to justify a choice. They consider it a source of the others.
+- A seventh came from the owner afterwards, the invention of a fact to justify a choice. They think that it is the source of many others.
   The author was told never to make up a reason, and nobody was told to ask where a fact about users comes from.
   Both are now. See `habit@agents@invents-a-ground`.
 - Every reviewer now names a question that lies outside its assignment. It is the only correction to a poor choice of
   reviewers that does not come from the person who made it.
-
-- The habits that the search found and that did not go back are in `issue@methodology@habits-without-an-answer-in-0-13`.
+- One more came from the owner, compatibility kept for nobody. The search had found it too. It has an entry, and the
+  Implementation method now asks who still needs the old form. See `habit@agents@keeps-compatibility-for-nobody`.
+- The other habits that the search found and that did not go back are in `issue@methodology@habits-without-an-answer-in-0-13`.
 
 Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer
 turns out to skim these questions because it has too many, give them to a reader of their own. For a very small change one general
@@ -465,7 +466,7 @@ reviewer may stand in for the others, so its role points to the same questions.
 ### Do the questions make a difference?
 
 Perhaps a little, and only for some of them. On 25 December 2026 fresh readers of the record read the same change with the brief that main had then or
-with a first wording of the new questions. They were not told that we had planted mistakes in it.
+with a first wording of four new questions, on contradictions, uncovered cases, false statements and lost conditions. They were not told that we had planted mistakes in it.
 
 | Planted | One file, old and new brief | 66 files, old brief | 66 files, new brief |
 | --- | --- | --- | --- |
@@ -476,7 +477,8 @@ with a first wording of the new questions. They were not told that we had plante
 | A doubt of the owner removed | not planted | 0 of 3 | 1 of 3 |
 
 The old brief did well on the small change. On the wide one, readers with the new questions looked at the false statement three times out of three
-instead of once. They did not find the contradiction more often. Three readers for each case say little about rates.
+instead of once. They did not find the contradiction more often, and one of them missed the uncovered case that all readers of the old brief found. Three readers for
+each case say little about rates. So the trial gives no good reason to keep the questions or to drop them. We keep them for the guarantee described above.
 
 The two changes do not differ in size alone. In the small one the contradiction was a section with its own heading, and in the wide one a
 sentence at the end of a paragraph. So the trial does not show that size is what hid it. The advice in the review method, to give
@@ -484,7 +486,8 @@ several readers an area of the record each, is our judgement and nobody has trie
 splits a question when its scope would overwhelm one reader. Dividing by area and not by file
 keeps someone looking for a contradiction between a change here and a design there. `issue@methodology@review-input-can-exceed-a-workers-context` has more on dividing.
 
-The question on invented facts came later and is untested.
+The other questions are untested. Nobody tried the one on invented facts, which came later, nor those of the reader of the exchange, on the owner's doubts and on goals.
+The last row of the table shows only what a reader of the record noticed without being asked. The reports were not kept, so the table cannot be checked again.
 
 All six readers of the wide change also found real losses in it. It was commit 619cad3a3, merged after a review
 that had reported some of them. `design@methodology@designs-rest-on-argument` tells what was lost and restored.

@@ -108,7 +108,7 @@ has deliberately decided to depart from it, in this case or as a standing
 exception recorded with its scope. Make that departure explicit. Resolve any uncertainty about the owner's intent
 with them before acting on the disputed point.
 
-%% See `design@knowledge@rules-that-work-against-their-purpose`. Keep the last row. Without it an agent
+%% See `design@knowledge@rules-that-work-against-their-purpose` and `habit@agents@applies-a-rule-too-far`. Keep the last row. Without it an agent
 %% could read this as permission to skip a responsibility.
 ### When following a rule makes the work worse
 

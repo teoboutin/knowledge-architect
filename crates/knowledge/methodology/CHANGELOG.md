@@ -13,9 +13,12 @@ Versions with no category and no class: 0.1.0.
 - Workflow, minor: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
   words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them. Lasting
   requirements become goals, and your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
+  Designs written under 0.13.0 may still rest on your agreement alone. Ask an agent to look through them once.
 - Workflow, minor: Reviewers look for seven defects that agents easily miss in their own work. 0.13.0 no longer asked them directly about the first six. They
   are a contradiction with a recorded design, a case that an argument does not cover, a false statement, a condition lost in a rewrite, a doubt of yours that
   became a certainty, a goal read in only one way, and a fact about your users that nobody told them. Each reviewer also names a question that matters and lies outside its assignment.
+- Workflow, patch: Before agents keep an old function, name or format beside the new one, they name who still needs it or which promise covers it.
+  Reviewers report one that has neither.
 - Workflow, minor: A new handbook page, `references/habits.md`, lists what agents tend to do and what helps. Use it when you write instructions for them.
 - Workflow, patch: For a large branch, agents tell you which few places
   deserve your attention first, and why.

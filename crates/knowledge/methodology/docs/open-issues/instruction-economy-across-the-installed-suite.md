@@ -13,8 +13,8 @@ then have to do to find it. See `design@knowledge@value-of-guidance`.
 `grounding@methodology@handbook-file-reads` has what reading the methods costs in tokens, for the text of 21 December 2026, and
 where Claude Code and Codex cut a long file. It leaves out the introduction, the references, the briefs and the rest of a task.
 
-AGENTS.md is read by every session and every agent, project additions included. Codex stops reading it at 32 KiB by default, and ours had 30,171
-bytes on 25 December 2026. Which parts an agent needs is
+AGENTS.md is read by every session and every agent, project additions included. Codex stops reading it at 32 KiB by default, and ours came
+close to that on 25 December 2026, with about 31,200 bytes. `check` says when it gets near. Which parts an agent needs is
 `issue@methodology@startup-instructions-by-role`. When comparing ways to deliver the introduction, test the complete generated file with
 the project's own instructions in each harness. Keep an explicit read where shortening would sacrifice necessary context.
 

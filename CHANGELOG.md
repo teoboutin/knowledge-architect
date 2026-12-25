@@ -181,7 +181,6 @@
 - patch: for a path to a working document that is a single file, such as docs/work/new-parser.md, the citation that the
   finding asks for no longer ends in `.md`, which was refused in turn. If docs/work/README.md cites a heading of a working
   document, the finding no longer says that the citation stands outside docs/work/.
-  finding asks for no longer ends in `.md`, which was refused in turn.
 - patch: in a project without the handbook, `check` names `setup --handbook` first, even if the old layout of the
   record stops it early. Before, it listed only repairs of the layout.
 
@@ -194,9 +193,12 @@
 - minor: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
   words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them. Lasting
   requirements become goals, and your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
+  Designs written under 0.13.0 may still rest on your agreement alone. Ask an agent to look through them once.
 - minor: Reviewers look for seven defects that agents easily miss in their own work. 0.13.0 no longer asked them directly about the first six. They
   are a contradiction with a recorded design, a case that an argument does not cover, a false statement, a condition lost in a rewrite, a doubt of yours that
   became a certainty, a goal read in only one way, and a fact about your users that nobody told them. Each reviewer also names a question that matters and lies outside its assignment.
+- patch: Before agents keep an old function, name or format beside the new one, they name who still needs it or which promise covers it.
+  Reviewers report one that has neither.
 - minor: A new handbook page, `references/habits.md`, lists what agents tend to do and what helps. Use it when you write instructions for them.
 - patch: For a large branch, agents tell you which few places
   deserve your attention first, and why.

@@ -357,7 +357,7 @@ A project addition can give its own requirements a separate heading where
 it appears. If it replaces a suggested technique, say when the local
 approach applies and what it still has to accomplish.
 
-%% See `design@knowledge@agents-stretch-rigid-rules`.
+%% See `design@knowledge@agents-stretch-rigid-rules` and `habit@agents@applies-a-rule-too-far`.
 ### What will agents do with a firm rule?
 
 They follow it, and may also apply it where you never meant it to go.

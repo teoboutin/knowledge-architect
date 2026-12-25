@@ -15,7 +15,6 @@ urgent for a quick release. Nobody has decided what to do about them, and some m
 | A reason is copied to several places, and one copy is corrected later. | One home for each argument, and a reviewer who counted. | A reference on organising subjects. The change was argued for the author. Nobody gave a reason for the reviewer. |
 | Backticks are removed to silence the checker. | The rule was read by every session, and it happened all the same. | See `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`. |
 | Modules grow and logic is mixed with effects, and the author does not say so. | A reviewer of the shape of code, sent for every change to code. | The author is taught. The architecture reviewer comes only when others rely on what changed. |
-| Old names and paths are kept for users who do not exist. | A flat rule against it for internal items. | A softer sentence in the Implement method. |
 | A path that runs often gets slower and nobody measures. In another project one change cost 84% on a benchmark. | A rule for paths that a project had declared. That project had declared none, and a recorded warning caught it. | See `issue@methodology@improving-performance-has-no-activity`. |
 | Implementation is handed to agents that lack the design. | Advice against it. | See `issue@methodology@cost-of-implementation-delegation`. |
 
