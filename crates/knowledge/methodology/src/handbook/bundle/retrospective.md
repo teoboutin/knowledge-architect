@@ -17,13 +17,20 @@ task needs none. The main session writes it, and an agent it launched does not.
 | What happened | "Two importers, and a migration of the old files. Three reviews, the last after the owner changed the format." |
 | What helped, with the event that shows it | "A reviewer tried to start from the plan alone and could not. The sample files existed only on my machine." |
 | What got in the way | "Every reviewer rebuilt the project, and I waited an hour for them." |
-| What was missing | "I wrote a script to compare two exports. The session before had written one too." |
 
+Tell each as something that happened. "I looked for a command that compares two exports, found none
+and wrote a script" shows a lack to whoever reads several reports.
+
+%% The form had a row "What was missing". It asks for half a solution, and the first report answered with a safeguard that nobody can build. Do not bring it back.
 %% See `habit@agents@magnifies-the-incidental` and `habit@agents@states-false-things-with-confidence`.
 - **Describe before you judge.** "The review of the plan took longer than the work" helps the reader even if
   you think the review was right. Say too what you did only because an instruction asked for it.
-- **Tell the trouble and do not settle on a repair.** You saw one place where it showed. A repair for that
-  place can leave a larger problem standing and make it harder to see. If you have an idea, call it one.
+- **Tell the trouble and leave the repair out.** You saw one place where it showed. A repair thought up on the spot for that
+  place can leave a larger problem standing and make it harder to see. Someone can work one out later, with more cases in view, if
+  any is needed at all.
+- **Do not turn a failure into something that was missing.** Suppose you gave the owner a wrong count. "Nothing warned me that
+  the count was wrong" sounds like an observation. It assumes that something could have warned you, and the next agent may try to build
+  it. "I counted from a summary, and a reviewer who opened the files found another number" is what happened.
 - **Leave out a lapse that was caught** unless it shows something about the way of working. A few
   lapses are normal. Tell about a mistake that reached the result, and how it was noticed.
 - Write a number only if it matters, and check it.
@@ -54,6 +61,8 @@ collection to see what it holds costs a lot and tends to return what reviews alr
 - **Open the reports.** A list of findings that others extracted makes different events look alike. Do not count from it. Such a list, or a
   search for a word, can help you choose which ones to open.
 - **Check what still applies.** A report describes the methods of its day. A repair proposed in it is an idea of someone who saw one place.
+- **Ask what a sentence takes for granted** before you act on it. "There was no check for this" assumes that a check is possible and
+  worth having. Go back to what happened.
 - **Ask who caught the problem.** A mistake that a reviewer found can show that the review works.
 - **Look for what the events share.** One episode with its cost can say more than ten mentions of a lapse.
 - **Ask whether the method fits at all** before you add to it. Many small corrections can slowly bend a method until

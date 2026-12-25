@@ -239,8 +239,23 @@ they came regularly "only contributed to increase the actual defects".
 We explain it this way. A session sees the place where a trouble showed, and proposes a repair for that
 place. The larger issue stays. In the nine findings below, new tools and corrected ideas lasted, and rewordings of our own procedures mostly did not.
 
-So a report tells what happened and leaves the repair open. Whoever looks for a cause can compare several reports, and a proposal inside one is
+So a report tells what happened and leaves the repair out. Whoever looks for a cause later can compare several reports. A proposal in an old one is
 only an idea.
+
+### "What was missing" asks for half a solution
+
+The first report in this form ended with "What was missing". Its writer had given the owner wrong counts, and wrote that nothing had shown, during
+the writing, that a statement had no source. The owner answered that this was "the kind of defective conclusions I fear most". It seems "to
+imply a wrong premise, that something could show you while writing, upon which an agent will try to act, for example creating absurd
+tools trying to mechanically verify the truthfulness of what agents write".
+
+In the owner's words the question asks for a solution "but not to the end", so "it does not push to writing a proposal that can even make sense". They
+find a full proposal better than such a vague question, and still prefer none from "the top
+of the head of the agent facing the difficulty". The earlier reports did hold proposals, and those were the local repairs described above. They want "a well thought one formulated later, if any is even really needed".
+
+So the question is gone, and the page asks the writer to leave repairs out. The events that a report tells can
+still show a lack, for instance when three sessions each wrote the same script. The page warns the writer, and also whoever reads the reports
+later, since old ones hold such sentences too. See `habit@agents@reasons-from-a-wrong-premise`.
 
 ### What made them too many and too costly
 

@@ -94,6 +94,10 @@ A count that a reviewer had reported wrongly was repeated in two commit messages
 reached a main branch. In our first intake of retrospective reports, two of 40 findings rested on a
 false premise, per `grounding@methodology@intake-reliability`.
 
+An agent can also start the premise itself, by describing a failure as a missing safeguard. After giving the owner wrong counts, one wrote in a
+report that nothing had shown it that a statement had no source. That assumes that something could. The owner fears this kind most, because the next
+agent acts on it and may build a tool that tries to judge whether what agents write is true. See `design@methodology@session-reports`.
+
 The owner puts this habit and the previous one down to the same cause. Logic is
 not built into a model. It is trained into it, and the training is "not extremely
 reliable". That explanation is theirs, and we have not tested it.
@@ -105,4 +109,6 @@ reliable". That explanation is theirs, and we have not tested it.
   disregard the verdict helps only in some cases, per `grounding@methodology@reports-and-self-checks`.
 - Naming the facts that a question to the owner rests on, and which of them
   were checked.
+- Asking what a sentence takes for granted, above all one that says what was missing, and telling what
+  happened in place of what was lacking. Both are new and untried.
 - When a conclusion surprises, go back to the first statement instead of the last step.

@@ -42,7 +42,8 @@ everywhere.
 - **Say it where the action happens, and do not rely on that alone.** We had a rule to check each claim before a commit. In
   103 of 126 sessions the agent's own report admitted at least one slip, most of them caught before the merge. The rule had been read hours earlier, and we
   suspect that this matters. Yet nine of ten sessions still slipped after we repeated it at the commit
-  step. Where a slip is costly, let a tool or a second reader look too.
+  step. Where a slip is costly, let a second reader look too. A tool
+  can repeat a count or a search. It cannot judge whether a statement is true.
 - **Ask for something visible in the result**, such as a sentence that still holds without the
   owner in it. A judgement about what someone meant leaves room for the habit.
 - **When you ask for a reason, say what to do if there is none.** An agent that has to
