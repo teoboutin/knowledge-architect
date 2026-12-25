@@ -170,6 +170,11 @@ Projects pin an exact version and move when it suits them. Of the owner's own pr
 one used 0.8.0, one 0.11.0 and one 0.12.0. So an upgrade often crosses several versions, and the project changes its commands,
 its handbook and its documents together.
 
+### Compare instructions as well as versions
+
+The migration entries say what stops working. A rule of the project's own can also work against a method that changed, and nothing
+refuses that. The Setup method asks for a comparison at each upgrade, `design@methodology@setup-starts-from-the-project`.
+
 ### Read every entry between the two versions
 
 The entries are spread over one file per crate and one section per version. Reading them by hand,
@@ -257,7 +262,7 @@ the contributor a finding that locates the problem and explains the
 repair. Leave lesser editorial improvements for the next visit.
 
 Each project converts its records to a given form once. So this is no recurring task in the sense of
-`goal@automate-recurring-tasks`. What does recur at each upgrade is reading the changelog, which says how to migrate, and
+`goal@automate-recurring-tasks`. What does recur at each upgrade is comparing the instructions, which takes a reader, and reading the changelog, which says how to migrate, and
 `klarch changelog` serves that.
 
 Our records combine checked structure with prose. A converter can produce

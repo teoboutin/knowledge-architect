@@ -225,8 +225,8 @@ The run goes on as usual, and the report still ends with the verdict. What the s
 
 ### Before a push or a merge, do not chain after a pipe
 
-`cargo x gates | tail -1 && git push` pushes after a failure, unless the shell option `pipefail` is on. The setup chapter of the
-handbook recommends it. `cargo x gates > file; tail file` has the same problem, and `pipefail` does not help there. Run the gates alone, or write
+`cargo x gates | tail -1 && git push` pushes after a failure, unless the shell option `pipefail` is on. The handbook page references/setup/harnesses.md
+recommends it. `cargo x gates > file; tail file` has the same problem, and `pipefail` does not help there. Run the gates alone, or write
 `&&` directly after them.
 
 ### We refused a pipe until December 2026

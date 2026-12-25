@@ -114,7 +114,7 @@ Codex reads 32 KiB of project instructions by default and drops the rest,
 per `grounding@methodology@handbook-file-reads`. The lists of methods and
 references stand last, so an agent that misses them does not know that they
 exist. The file grows by about 100 bytes with each goal or component, and
-nobody rereads the setup reference when they add one. The text we supply
+nobody rereads the advice on setup when they add one. The text we supply
 grows too. Ours went from 27,830 to 29,995 bytes on 24 December 2026,
 without a new goal or component.
 

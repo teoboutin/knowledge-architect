@@ -333,17 +333,65 @@ An activity can be optional to start and carry responsibilities once
 undertaken. Nobody has to adopt our tools. Someone who does makes choices
 about how the project will operate, whether or not they ever need the
 details of configuring a particular CI host. On these grounds
-setup is a method and host instructions are reference material.
+setup is a method, `design@methodology@setup-starts-from-the-project`, and host instructions are reference material.
 
-#### Setup is still published as a reference `tag:implementation-gap`
-
-The catalogue lists setup among the references today, and its page mixes
-the choices of adoption with technical instructions. Someone adopting the
-tools has to notice from its description that the page guides a whole
-activity. Assessment is now a method for the reasons in
-`design@methodology@assessing-existing-work`. The page on retrospectives stays a reference.
+The page on retrospectives stays a reference.
 AGENTS.md names the occasion, and writing a short report takes no method of its own. The owner once thought that it could become a method
 about finding ways to improve how we work. Reconsider if readers of the reports need more help than the page gives.
+
+## What does someone need when they set up the workflow? `subject:setup-starts-from-the-project`
+
+A project can install the tools and pass every check while its goals page stays empty. Agents then work without knowing what the
+project is for. It can also move to a new version while a rule of its own still asks for what the new version stopped asking, and nobody
+sees that the two disagree. Neither failure would show in a tool.
+
+### Give the conversation to the goals, and the installation to the agent
+
+We asked the owner what they had to decide when they brought the tools into their projects. They answered that "adoption initially is mostly about setting up project goals for
+the long term", that "A proper discussion on foundations is very important", and that agents can handle the technical parts mostly by themselves. So the method begins with the goals and with the few things only an owner can tell. The installation
+and the settings of a harness are references. They also serve whoever arrives with a command that does not start, who has no use for the rest.
+
+The goals are no condition for installing. `goal@accessible-adoption` lets a team begin while it still recovers what it knows, so the
+discussion can come before, during or after.
+
+### Compare two ways of working, at adoption and at each upgrade
+
+A local instruction can cause a behaviour that the project has not diagnosed. We may recognise it, since we see
+several projects. The owner thinks that this is the most important part of an upgrade after its migration, and that it matters
+to a project that adopts as well. Our own history has an example, where a rule asked for reasons and agents invented some,
+`design@knowledge@rules-that-work-against-their-purpose`.
+
+The project can be the one that is right. It knows its subject, and a rule of its own can protect something we never met. So the
+method asks to look at what agents produced under a rule, and to tell the owner what was seen apart from what is suspected.
+
+On 25 December 2026 a reviewer tried the comparison on two projects. In each it found something the owner would want to know, such as a new default of ours
+that would bypass a local review, which relies on the old order. It took nine changelog entries for the project one version behind. For one from before 0.13 it was far too long, since the
+entries described instructions we had since replaced. So the method says that a quick look is enough and leaves those entries out. An adoption goes through the project's instructions, since
+everything of ours is new there. An upgrade goes through what changed, which is the shorter list and what the owner asked for.
+
+Nobody has tried a whole migration by this method yet, nor an adoption with a real owner, Codex or a newcomer in a fresh session. Look at how the first
+real ones go.
+
+An upgrading session follows the edition it is about to replace. A new step in this method therefore needs a migration entry, or it is first followed one upgrade later.
+
+We cannot check this with a tool. `check` finds a citation that no longer resolves, and two instructions that contradict each other
+are both valid text. The entries under Workflow in the changelogs are what an upgrade starts from, so they have to say what agents do differently, per `design@knowledge-architect@changelog-entries`.
+
+### Let a newcomer try the result of an adoption
+
+Whoever set the project up knows where everything is, so gaps in the introduction are invisible to them. We require the trial at adoption, when all of it is new.
+After a small upgrade it may cost more than it brings, so there it is only advice.
+
+### One method for both occasions
+
+| Way | For | Against |
+| --- | --- | --- |
+| Two methods, one for adoption and one for upgrades | An agent that upgrades reads only what concerns it | One more line in the list that every session reads, and the comparison of instructions in two places |
+| **One method, with the technical details in references** | Both occasions share the comparison and much of the work | Whoever upgrades also reads about the goals |
+
+Upgrades are not so frequent that the extra reading matters much, in the owner's experience.
+
+- `relies-on` `design@methodology@guidance-selection`
 
 ## Recognise when to investigate a design before judging its scope `subject:recognise-design-work`
 

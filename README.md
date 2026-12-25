@@ -72,12 +72,13 @@ Breaking changes are common during 0.x. Read the
   `klarch init example` outside an existing workspace. Inspect the
   generated project introduction, handbook, register homes and maintenance
   crate. Commit the workspace lockfile alongside the project.
-- **Existing project.** Follow the [setup guide](.knowledge-architect/handbook/references/setup.md).
+- **Existing project.** Follow the [setup guide](.knowledge-architect/handbook/methods/setup.md).
   Start with what you know today. Record gaps as you find them. Adopting
   the tools cannot reconstruct decisions nobody recorded.
 - **Upgrading.** The [CLI migration notes](crates/cli/CHANGELOG.md) give the
   steps in order. Read them before changing the pin, since some come
-  first. From 0.12, plan time to read your record again. Our earlier
+  first. The [setup method](.knowledge-architect/handbook/methods/setup.md) says how to go about it, and how to compare your
+  own instructions with ours. From 0.12, plan time to read your record again. Our earlier
   instructions could lead agents to write reasons nobody had. Keep editable sources separate from generated
   files as described in [handbook maintenance](.knowledge-architect/handbook/references/handbook.md).
 

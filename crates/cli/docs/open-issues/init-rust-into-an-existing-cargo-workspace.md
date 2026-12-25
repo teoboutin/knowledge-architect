@@ -4,8 +4,8 @@ kind: opportunity
 # `init` cannot add the maintenance crate to an existing Cargo workspace or package
 
 With a Cargo.toml in PATH or above, `klarch init` stops and names `--docs-only`. The project then copies the
-maintenance crate, its workspace member, its aliases and its checkout variable by hand, following the setup
-reference. Nobody has asked for more so far.
+maintenance crate, its workspace member, its aliases and its checkout variable by hand, following
+the handbook page references/setup/tools.md. Nobody has asked for more so far.
 
 ## What it would take
 

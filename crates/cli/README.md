@@ -32,7 +32,7 @@ We focus on substantial Rust and Cargo projects, including mixed-language
 projects. See `design@knowledge-architect@development-scope` for the
 conditions of the development workflow.
 The Git history commands also work without adopting the workflow.
-What a project has to arrange is listed in .knowledge-architect/handbook/references/setup.md,
+What a project has to arrange is listed in .knowledge-architect/handbook/references/setup/tools.md,
 which `init` writes.
 
 ```sh

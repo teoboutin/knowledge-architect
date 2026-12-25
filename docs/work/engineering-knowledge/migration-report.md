@@ -354,9 +354,8 @@ The [delivery and review study](material/migration/method2.md)
 separates the occasion for early scrutiny from reviewer independence
 and from resolving ambiguous instructions. Three source comments
 still resolved after the split but would have led to the wrong
-arguments. I redirected them. Setup still ships as a reference.
-The agreed split between adoption decisions and host instructions
-now appears as a gap in `design@methodology@guidance-selection`.
+arguments. I redirected them. The agreed split between adoption decisions and host instructions
+followed on 25 December, `design@methodology@setup-starts-from-the-project`.
 
 The [planning and verification study](material/migration/method3.md)
 distinguishes choosing who can lead a design from choosing whether to
