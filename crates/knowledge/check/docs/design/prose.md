@@ -197,6 +197,16 @@ Two different builds can carry the same version, as happens throughout the
 development of the tool. `design@check@a-foreign-build-is-refused` addresses
 that case in part.
 
+This lets a project try a change of ours before its release, since main keeps the
+number of the last release until the next one. On 25 December 2026 a new project on
+0.13.0 named a commit of main under `[patch.crates-io]`, for `knowledge-architect` and for
+`knowledge-architect-gates`. `check` and the gates ran from that commit. The handbook comes
+from the build too, so `check` asks for `generate` on the way there and back. If the commit already
+carries another number, Cargo builds the released version instead. `cargo klarch` and `cargo x` do not
+show its warning that the patch was not used, because their aliases pass `-q`.
+`cargo build -p xtask --release` shows it, and Cargo.lock then lists the patch under `[[patch.unused]]`. To use such a
+commit, the project has to name its number in the pin and in xtask/Cargo.toml. No page we ship describes this yet.
+
 A later version can add a key that this one does not know. If the manifest is still
 valid TOML, the refusal names the two versions first and the unknown key after them. Versions
 up to 0.12 report the key alone. They stop safely, and the message does not explain
