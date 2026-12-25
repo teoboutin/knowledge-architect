@@ -547,8 +547,8 @@ impl ManifestFinding {
                     "[changelog] assembled names `{}`, in the installer's namespace",
                     slashed(path)
                 ),
-                "name a path outside the installer's namespace: the install deletes a file it \
-                 does not ship there"
+                "name a path outside it: version 0.12.0 deleted the files there that it had not \
+                 installed"
                     .into(),
             ),
             ManifestFinding::PathRefused { list, path, why } => {
@@ -834,7 +834,7 @@ impl ManifestFinding {
             ManifestFinding::UnknownHarness { harness } => (
                 format!("[agents] harness `{harness}` is no harness this tool knows"),
                 format!(
-                    "list any combination of {}, or an empty list for no agent configuration",
+                    "list any combination of {}, or an empty list to install no agent definitions",
                     HARNESSES.join(", ")
                 ),
             ),

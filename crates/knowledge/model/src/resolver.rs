@@ -552,18 +552,20 @@ fn path_written(
             // the same register, and the manifest says which paths are homes.
             if let Some(r) = anchors.generic_home_target(trimmed) {
                 // A register attached to some Components has no form under `*`, so each home is
-                // named at its own Component. For a register of the root alone, the repair's form
-                // comes without an anchor.
-                return Err(if r.scope == Scope::OptIn {
-                    Cause::AttachedHomesByPath {
-                        register: r.name.to_string(),
-                        components: r.components.join(", "),
+                // named at its own Component. The root has the only home of its own registers.
+                let anchor = match r.scope {
+                    Scope::OptIn => {
+                        return Err(Cause::AttachedHomesByPath {
+                            register: r.name.to_string(),
+                            components: r.components.join(", "),
+                        })
                     }
-                } else {
-                    Cause::HomeByPath {
-                        anchor: entity::EVERY_ANCHOR.to_string(),
-                        register: r.name.to_string(),
-                    }
+                    Scope::Root => anchors.root_name(),
+                    Scope::Component => entity::EVERY_ANCHOR,
+                };
+                return Err(Cause::HomeByPath {
+                    anchor: anchor.to_string(),
+                    register: r.name.to_string(),
                 });
             }
             // Accepted whether or not any Component carries the file yet. All these names are
@@ -819,11 +821,14 @@ pub fn in_work_directory(rel: &Path) -> bool {
 /// The citation, `work@<id>`, of the working document whose directory is or holds `target`, or
 /// `None` where none is there.
 ///
-/// Only the position counts, so a path to a deleted document gets the same repair. Files of
-/// `material/` belong to their document. The `README.md` and the retired `index.md` of docs/work/
-/// belong to none and are cited by path.
+/// Only the position counts, so a path to a deleted document gets the same repair. A document
+/// written as one file, `docs/work/<id>.md`, has to become a directory, so its form has no suffix.
+/// Files of `material/` belong to their document. The `README.md` and the retired `index.md` of
+/// docs/work/ belong to none and are cited by path.
 pub fn document_form(target: &Path) -> Option<String> {
-    crate::work::place(target).map(|place| entity::spelled(WORK_REGISTER, "", place.name))
+    let name = crate::work::place(target)?.name;
+    let id = name.strip_suffix(".md").unwrap_or(name);
+    Some(entity::spelled(WORK_REGISTER, "", id))
 }
 
 /// Checks that one resolved target exists and has the claimed kind, unless the ignore rules cover

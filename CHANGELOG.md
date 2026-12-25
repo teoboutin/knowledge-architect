@@ -55,6 +55,8 @@
 - minor: `check` and `commits` read a `*` after `//` in a Rust file as a list item, as they do a `-`. A citation without
   backticks in one item of such a list, or in one string literal, is now reported even if the next one cites an issue. Put it
   in backticks.
+- minor: `Gathered` has no `installed` method any more. It gave an extension the text of the files that 0.12 installed for
+  Claude, and has been empty in every project with the handbook. `Manifest::owned` tells which files these are.
 
 ### New features
 
@@ -169,6 +171,10 @@
   a message made an entry's name in the message on the next line look as if it lacked its backticks.
 - patch: for an extension, the scope of a Rust item now includes the doc comment above an attribute of several
   lines. Of two items that open on one line, `scope_at` gives the inner one.
+- patch: for a path to a working document that is a single file, such as docs/work/new-parser.md, the citation that the
+  finding asks for no longer ends in `.md`, which was refused in turn. If docs/work/README.md cites a heading of a working
+  document, the finding no longer says that the citation stands outside docs/work/.
+  finding asks for no longer ends in `.md`, which was refused in turn.
 
 ### Workflow
 
