@@ -1,5 +1,5 @@
-//! The arguments of `worktree`, per `design@cli@arguments-parse-through-clap`. Its logic is
-//! `knowledge_architect_worktree_pool`: one typed function per verb.
+//! The arguments of `worktree`, per `design@cli@arguments-parse-through-clap`. The work is done by
+//! `knowledge_architect_worktree_pool`, with one function for each verb.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -129,7 +129,6 @@ pub struct WorktreeFeatureArgs {
     pub at: Option<String>,
 }
 
-/// One verb as the pool's typed functions take it.
 #[derive(Debug)]
 pub(super) enum Typed {
     Take(TakeArgs),
@@ -140,8 +139,8 @@ pub(super) enum Typed {
 }
 
 impl WorktreeVerb {
-    /// The verb as the pool's types hold it. The declarations refuse an agent outside the pool's
-    /// words, and a `release` with both a take and `--force` or with neither.
+    /// The verb in the types of the pool. The declarations have refused a `release` with a take and
+    /// `--force`, where this would ignore `--force`.
     pub(super) fn typed(&self) -> Typed {
         match self {
             WorktreeVerb::Take(a) => Typed::Take(TakeArgs {
@@ -187,7 +186,7 @@ pub(super) fn run(root: &Path, typed: &Typed) -> Result<ExitCode, String> {
 mod tests {
     use super::*;
 
-    /// The claim: each field of `worktree take` reaches the typed function, the agents in order.
+    /// An option that this conversion forgets would be accepted and ignored.
     #[test]
     fn take_converts_every_field() {
         let verb = WorktreeVerb::Take(WorktreeTakeArgs {
@@ -203,8 +202,6 @@ mod tests {
         assert!(t.json);
     }
 
-    /// The claim: `release` converts a take id with its slots, and `--force` with its slots, to
-    /// the two shapes of the pool's type.
     #[test]
     fn release_converts_its_two_shapes() {
         let release = |take: Option<&str>, slots: &[u32], force: &[u32]| {
@@ -231,7 +228,6 @@ mod tests {
         assert_eq!(r, ReleaseArgs::Force { slots: vec![3, 4] });
     }
 
-    /// The claim: `list` and `prune` reach the typed functions with their values.
     #[test]
     fn list_and_prune_convert_their_fields() {
         let Typed::List(l) = WorktreeVerb::List(WorktreeListArgs { json: true }).typed() else {
@@ -252,8 +248,6 @@ mod tests {
         }
     }
 
-    /// The claim: each field of `worktree feature` reaches the typed function. Mutation checked,
-    /// in `typed`: `at: a.at.clone(),` of the `Feature` arm made `at: None,`; caught.
     #[test]
     fn feature_converts_every_field() {
         let verb = WorktreeVerb::Feature(WorktreeFeatureArgs {

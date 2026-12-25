@@ -1,4 +1,9 @@
-//! A project grants ownership through the manifest, after publishing the editable sources and before replacing AGENTS.md.
+//! What adopting the handbook writes, for `init` and for `setup --handbook`.
+//!
+//! The order of the writes matters when a run breaks off. The editable sources, which hold a copy of the
+//! project's AGENTS.md, come before the manifest, which makes the generator the owner of the handbook.
+//! The new AGENTS.md comes last. `propose` sets that order for `setup`, and `init` in command.rs its
+//! own.
 use super::{git, message, metadata, read, slashed, Edit, Manifest, Path, Plan};
 use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade, Harness, Orientation};
 use knowledge_architect_model::{
@@ -19,6 +24,8 @@ pub(crate) fn initial(
     Ok(files)
 }
 
+/// The files of the handbook, and AGENTS.md apart from them because it has to be written last.
+/// `planned` accepts the paths that the caller is about to write, so that a link to one is no error.
 fn files(
     manifest: &Manifest,
     repository: Option<&Path>,

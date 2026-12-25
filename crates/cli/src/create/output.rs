@@ -1,7 +1,6 @@
-//! `outln!` over the checker's writer, the writer of its renderer, so a stdout closed early ends these
-//! commands, which still print as they work, as it ends every other, per
-//! `design@cli@exit-code-ladder`. This crate depends on `check`, so it needs no copy
-//! of the writer. See `design@knowledge-architect@output-nobody-reads`.
+//! `outln!` prints through the writer of the checker, which ends the run with exit 2 when nobody
+//! reads the output, per `design@knowledge-architect@output-nobody-reads`. This crate depends on
+//! `check`, so it needs no copy of that writer.
 
 macro_rules! outln {
     () => { $crate::check::commands::output::write(format_args!("\n")) };

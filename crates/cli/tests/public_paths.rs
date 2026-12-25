@@ -1,9 +1,9 @@
-//! Every public path of the library a consumer names, per `design@knowledge-architect@api-facade`.
+//! Every public path that we promise, per
+//! `design@knowledge-architect@this-repository-s-consumer-interface`. A path that disappears stops this
+//! file from compiling. Add a new one here, since a public item that is missing is not promised.
 //!
-//! A path that leaves the facade fails this file's build. `path@testing@tests/extension_api.rs` drives
-//! what an extension uses, and this holds the whole list, the items it never touches included.
-//! The types inside [`Command`]'s variants are public because Rust requires it and are not promised,
-//! per `design@knowledge-architect@this-repository-s-consumer-interface`.
+//! What clap parsed, inside the variants of [`Command`], is public because Rust requires it. It is
+//! not promised and stays out of this list.
 
 #![allow(unused_imports)]
 
@@ -25,8 +25,7 @@ use knowledge_architect::{
     ModelFinding, Position, Region, Source, CHECKER_VERSION, MANIFEST_NAME,
 };
 
-/// The claim: the types `model` holds are one type across the two crates, so a dependent of either
-/// passes them to the other.
+/// A user of `knowledge-architect` can pass these types to a function of the model crate.
 #[test]
 fn a_type_the_model_crate_holds_is_one_type_across_the_crates() {
     fn manifest(m: Manifest) -> knowledge_architect_model::Manifest {

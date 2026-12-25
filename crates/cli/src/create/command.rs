@@ -1,14 +1,8 @@
-//! The command that creates a project, `init`.
-//!
-//! **It writes where no project exists yet**, so it runs before a binary locates a project and before the
-//! version refusal, which read a manifest it is about to write. Every binary that dispatches
-//! it hands it here first, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
-//! Every refusal comes before the first write and exits 2, per
-//! `design@cli@init-asks-no-confirmation`. Once it has written, a failure exits 1. A stdout closed
-//! early still exits 2, as in every command, once everything is written.
+//! `init` creates a project, and `new-component` adds a Component to one. What stops `init`, and what
+//! a stopped run leaves, is in `design@cli@init-asks-no-confirmation`.
 
 use std::path::{Component, Path, PathBuf};
-// Stderr is written with `writeln!`, its error ignored, per
+// Stderr is written with `writeln!`, ignoring its error, per
 // `design@knowledge-architect@output-nobody-reads`.
 use std::io::Write as _;
 use std::process::ExitCode;
@@ -29,31 +23,21 @@ pub(crate) struct InitOptions {
     pub path: PathBuf,
     /// The project's name. `None` is the basename of `path`.
     pub name: Option<String>,
-    /// The Components to add, as `new-component` adds one: each directory, relative to `path`,
-    /// paired with its description, one non-blank line.
+    /// The Components to add, each with its directory, relative to `path`, and its description.
     pub components: Vec<(PathBuf, String)>,
-    /// Also write the maintenance crate of a Rust project, and declare `cargo klarch` as the
-    /// project's command.
+    /// Also write the maintenance crate and declare `cargo klarch` as the project's command.
     pub rust: bool,
-    /// Whether to run `git init`. `None` runs it outside every git worktree, and refuses a directory
-    /// there that already holds files.
+    /// Whether to run `git init`. For `None`, see [`git_rule`].
     pub vcs: Option<Vcs>,
 }
 
-/// Refuse a project name by its form alone, as [`init`] refuses it, whether given in
-/// [`InitOptions::name`] or taken from the basename of the path: a name a reference cannot spell as an anchor, and
-/// a word the tool reserves. `Err` names the name. A binary's declaration of `--name` calls it
-/// while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. The name
-/// `knowledge-architect` itself is accepted. A name that is the name of a kind passes here and is refused by [`init`], by the parse
-/// of the manifest it would write, since the kinds are the manifest's registers.
+/// Refuse a project name that no reference can spell, or that the tool reserves. The declaration of
+/// `--name` calls this while parsing, per
+/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. [`init`] calls it again,
+/// because a name taken from the path was never parsed.
 ///
-/// # Errors
-///
-/// An `Err` naming the name and asking for another `--name`, where the name holds a character an anchor cannot spell, or is a word the tool
-/// reserves.
+/// The name of a kind passes. [`init`] refuses it when it parses the manifest it is about to write.
 pub(crate) fn check_name(name: &str) -> Result<(), String> {
-    // The project's name is its root's anchor, so the manifest's parse refuses the two names
-    // below, with the same rules; they are asked here so that the declaration can refuse them.
     if !knowledge_architect_model::table::is_anchor_name(name) {
         return Err(format!(
             "the project name `{name}` cannot be spelled in a reference: name it in letters, \
@@ -68,8 +52,7 @@ pub(crate) fn check_name(name: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// What the first complaint of a manifest a command would write states, as a run over the working
-/// tree prints it, or `None` where the manifest draws no complaint.
+/// The first complaint about a manifest that a command is about to write, as a run would print it.
 pub(crate) fn first_complaint(manifest: &Manifest) -> Option<String> {
     let context = RenderContext {
         command: manifest.command().to_string(),
@@ -79,39 +62,16 @@ pub(crate) fn first_complaint(manifest: &Manifest) -> Option<String> {
     Some(complaint.texts(&context).0)
 }
 
-/// Create a knowledge-architect project at `args.path`, as `klarch init` does.
+/// Create a project at `args.path`, as `klarch init` does.
 ///
-/// A binary calls this before it locates a project, with the same `libraries` and `packages` it
-/// hands [`crate::check::commands::refuse_a_foreign_build`] and the same `checker` and `extensions` it hands the
-/// other commands. `Err` is a refusal: nothing was written, and the binary exits 2 with it.
-///
-/// A failure after the first write is no `Err`: it is printed to stderr, and the run returns
-/// exit 1.
+/// A program calls this before it looks for a project. It passes the `libraries` and `packages` of
+/// [`crate::check::commands::refuse_a_foreign_build`] and the `checker` and `extensions` of the other
+/// commands.
 ///
 /// # Errors
 ///
-/// A refusal, with nothing written, where:
-///
-/// - the working directory cannot be read, or the project has no name: no `name` is given and the
-///   path's basename is missing or not UTF-8;
-/// - the path already holds the manifest, lies at or under something that is not a directory, or
-///   lies in a `.git` directory;
-/// - the name fails [`check_name`], or the manifest `init` would write does not parse or is
-///   refused, as for a name that is a kind;
-/// - a Component's directory is the root, lies outside it, in a `.git` directory, in the
-///   worktree pool or private project storage, or at or under `target`, or its description is
-///   blank or spans lines;
-/// - where no repository is created, git ignores the path, a Component's directory or a file the
-///   run would write;
-/// - under `rust`, a `Cargo.toml` stands at or above the path, or a file `rust` writes already
-///   exists or cannot be written;
-/// - the `.gitignore` is a symlink, a directory or text that is not UTF-8;
-/// - the tree holds another copy of a library the binary links;
-/// - `GIT_INDEX_FILE` is set;
-/// - the git rule refuses: outside every worktree, a directory that already holds files, unless
-///   `vcs` decides;
-/// - a destination cannot be written, or two destinations overlap;
-/// - git cannot answer whether the path lies in a worktree, or what it ignores.
+/// A refusal, with nothing written. A failure after the first write is printed instead, and returns
+/// exit 1.
 pub(crate) fn init(
     args: InitOptions,
     libraries: &[Library],
@@ -140,9 +100,8 @@ pub(crate) fn init(
         },
     };
 
-    // Every refusal before the first write.
-    // Anything at the manifest's path refuses, a dangling symlink included, which `exists`
-    // would not see and a write would follow out of the project.
+    // A dangling link refuses too. `exists` would not see it, and a write would follow it out of
+    // the project.
     if std::fs::symlink_metadata(root.join(MANIFEST_NAME)).is_ok() {
         return Err(format!(
             "{} already holds {MANIFEST_NAME}: `init` creates a project, and this is one. To add a \
@@ -150,8 +109,7 @@ pub(crate) fn init(
             root.display()
         ));
     }
-    // The nearest path at or above PATH that exists is a directory, or the first write fails: a
-    // PATH under a file, or a dangling symlink at PATH.
+    // Under a file, or at a dangling link, the first write would fail.
     if let Some(found) = root
         .ancestors()
         .find(|dir| std::fs::symlink_metadata(dir).is_ok())
@@ -170,7 +128,6 @@ pub(crate) fn init(
             return Err(format!("{} is reserved for a generated reading copy. Preserve any authored content and move it aside before initialising.", path.display()));
         }
     }
-    // A repository's `.git` directory is no walk's, as a Component there is refused.
     if root.components().any(|part| part.as_os_str() == ".git") {
         return Err(format!(
             "{} lies in a git directory, which no walk reads",
@@ -187,8 +144,8 @@ pub(crate) fn init(
             Ok((rel, description.clone()))
         })
         .collect::<Result<Vec<_>, String>>()?;
-    // The rule `/target` this run may write would hide such a Component from the check, and git
-    // cannot say so yet.
+    // `.gitignore` will hold `/target`, and the check would not see such a Component. Git cannot say
+    // so yet.
     if let Some((ignored, _)) = components.iter().find(|(rel, _)| under_target(rel)) {
         return Err(format!(
             "the Component `{ignored}` lies at or under `target`, which `init` makes `.gitignore` \
@@ -197,10 +154,8 @@ pub(crate) fn init(
         ));
     }
     if args.rust {
-        // the Rust scaffold writes a workspace of its own. Under a directory holding a Cargo.toml, cargo
-        // would read that manifest as an enclosing workspace, and a `members` glob covering PATH
-        // breaks it with two workspace roots; adding the maintenance crate to an existing
-        // workspace or package is a design of its own, per `design@cli@rust-scaffold`.
+        // Above PATH, a workspace whose `members` cover it would give Cargo two workspace roots. See
+        // `design@cli@rust-scaffold`.
         if let Some(cargo) = root
             .ancestors()
             .map(|dir| dir.join("Cargo.toml"))
@@ -235,12 +190,8 @@ pub(crate) fn init(
     if root.is_dir() {
         crate::check::commands::refuse_a_foreign_build(&root, libraries, packages)?;
     }
-    // Every invocation keeps `GIT_INDEX_FILE`, since a pre-commit hook gets it for the index its
-    // commit records, per `design@git@index-file-variable-kept`. `init` belongs to no commit:
-    // with the variable set, git would list and stage the project it writes through an index no
-    // commit of that project records, so `init` refuses it, whether or not it creates a
-    // repository. The variables that select another repository are removed from every
-    // invocation, `init`'s included.
+    // Our other commands keep this variable. Git sets it in a hook for the commit being made, per
+    // `design@git@index-file-variable-kept`. No commit of a new project records that index.
     if std::env::var_os("GIT_INDEX_FILE").is_some() {
         return Err(format!(
             "GIT_INDEX_FILE is set, so git would stage the project at {} into an index no commit \
@@ -277,6 +228,8 @@ pub(crate) fn init(
     }
     let rules = [&TARGET_RULE, &LOCAL_DOCUMENT_RULE, &WORKTREES_RULE];
     let ignore = read_gitignore(&root)?;
+    // Every file the project will hold, so that an overlap or an ignore rule stops the run here. A new
+    // kind of file has to be added by hand.
     let mut destinations: Vec<PathBuf> = documents.iter().map(|d| d.rel.clone()).collect();
     destinations.push(PathBuf::from(MANIFEST_NAME));
     destinations.push(PathBuf::from(".gitignore"));
@@ -303,14 +256,14 @@ pub(crate) fn init(
         .find(|dir| dir.join(MANIFEST_NAME).is_file())
         .map(Path::to_path_buf);
 
-    // The writes. Once the first is made, a failure exits 1: exit 2 promises an untouched tree,
-    // per `design@cli@init-asks-no-confirmation`. Their lines are printed by `finish`, once
-    // everything is written, since a stdout closed early ends the process with 2, as in every
-    // command, per `design@cli@exit-code-ladder`.
-    // The manifest makes the directory a project. With it written first, an interrupted run left
-    // a project that passed the check with files missing. AGENTS.md comes after it, being the one
-    // file of the project's own that is replaced. Until the manifest stands, every line of the
-    // log that says `wrote` names a new file, so the advice to remove them loses nothing.
+    // Once something is written a failure exits 1, since 2 promises an untouched tree.
+    //
+    // The order makes the advice below safe. Until the manifest stands, `wrote` names only new
+    // files, so removing them loses nothing. The manifest makes the directory a project, and one
+    // that lacks files can still pass the check, so it comes after the other new files. AGENTS.md
+    // comes last, because only that write can replace text of the project. A .gitignore gains lines.
+    //
+    // The lines are printed at the end. A closed stdout ends the process at the first of them.
     let mut log = vec![format!(
         "creating a knowledge-architect project `{name}` in {}",
         root.display()
@@ -324,8 +277,7 @@ pub(crate) fn init(
             log.push("created  a git repository on main (no commits yet)".to_string());
         }
         if run_git {
-            // A repository of its own is judged by the ignore files already in PATH, which git
-            // could not be asked about before it existed.
+            // The ignore files already in PATH apply to the new repository. Git could not be asked before.
             let dirs = dirs.iter().map(|dir| PathBuf::from(format!("{dir}/")));
             let all: Vec<PathBuf> = dirs.chain(destinations.iter().cloned()).collect();
             if let Some(rel) = ignored_destination(&root, &root, &all)? {
@@ -488,9 +440,9 @@ fn integration_branch(root: &Path) -> Result<String, String> {
         .to_string())
 }
 
-/// The note for a project whose AGENTS.md Claude Code would not read, because of a file of its
-/// own in the project or above it, per `grounding@harnesses@agents-file-hidden`. A file of the
-/// project that imports AGENTS.md hides nothing.
+/// The note for a project whose AGENTS.md Claude Code would not read, because of another file in the
+/// project or above it, per `grounding@harnesses@agents-file-hidden`. One of the project's own that
+/// imports AGENTS.md hides nothing.
 fn hiding_agents(root: &Path) -> Option<String> {
     let names = ["CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md"];
     for name in names {
@@ -533,24 +485,22 @@ fn hiding_agents(root: &Path) -> Option<String> {
     ))
 }
 
-/// The last part of a run that wrote: the generated files, through the code
-/// `check --fix` runs, then the check, whose verdict is the run's.
+/// End a run that wrote. It generates and checks as `check --fix` does, prints, and returns the
+/// verdict of the check.
 ///
-/// `log` says what the run wrote before. It is printed only once the generated files are written
-/// too, since a reader that has gone away ends the process at the first line, and would leave the
-/// project out of date.
+/// `log` says what the run wrote before. It is printed only once the generated files are written too.
+/// A reader that has gone away ends the process at the first line, and the project would be left out
+/// of date.
 ///
-/// Outside every worktree the walk cannot run, per `design@git@failed-git-is-an-error`, so
-/// nothing more is done: the run said what it wrote, and says what comes next.
+/// Outside every worktree the check cannot run, and the run says what comes next instead.
 fn finish(
     mut manifest: Manifest,
     log: &[String],
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
-    // The manifest was parsed from the text this run wrote, so no extension has resolved it yet:
-    // each `resolve` runs before the walk, as the doc of `Extension::resolve` promises, so a file an
-    // extension generates is outside the walk and a table it refuses is the check's phase 1.
+    // No extension has seen this new manifest. They have to resolve it before the walk, which would
+    // otherwise read the files that they generate.
     crate::check::extension::configure(&mut manifest, extensions);
     let manifest = &manifest;
     let checked = match knowledge_architect_git::inside_work_tree(manifest.root()) {
@@ -593,31 +543,22 @@ struct Document {
     /// Project-relative.
     rel: PathBuf,
     text: String,
-    /// The project-relative path of the document already there, in this shape or in the other
-    /// shape of its heading register, which is left as it is.
+    /// The document already there, which is left as it is. For a heading register it can have the other
+    /// of the two shapes, a file or a directory.
     kept: Option<PathBuf>,
 }
 
-/// Every document the anchors `wanted` admits owe under `manifest`, of the Components and the
-/// register homes, the directory of working documents among them, each judged against the
+/// The documents that the anchors `wanted` admits have to have under `manifest`, judged against the
 /// filesystem before anything is written.
 ///
-/// The list is not written down here, per `design@cli@init-command`: it is the required
-/// documents and the heading register homes the check asks for, from
-/// [`COMPONENT_DOCUMENTS`](knowledge_architect_model::declared::COMPONENT_DOCUMENTS) and [`Anchors::of`]. So a register declared, or a document a
-/// Component comes to owe, reaches this with no edit.
+/// They come from the declarations that the checker uses, per `design@cli@init-command`, so a new
+/// requirement reaches this without an edit. A register of files, documents or sections needs nothing
+/// before its first entry, and neither does a subject register that the project declares.
 ///
-/// **A register of files, directories or working documents owes nothing until its first entry.**
-/// Its directory may be absent and its introduction is optional, so no placeholder is written and
-/// none of its directories is created. No working document is written either: the listing is empty,
-/// so no working document exists, and a working document is the owner's to start.
+/// A heading register can be kept at its carrier's own path, where another document is already due.
+/// Only the first text for a path is kept, or the run would refuse its own two writes.
 ///
-/// **One destination is owed once.** A heading register kept at its carrier's own path has its
-/// home at the carrier's: the first text owed there is written, and a second would make the run
-/// refuse two writes of one file, which no declaration the check accepts should cost.
-///
-/// `Err` refuses the run: a destination that is a symlink, a directory where a file is due, or
-/// under a file.
+/// `Err` refuses the run, for a path that [`refuse_unwritable`] refuses.
 fn owed_documents(
     manifest: &Manifest,
     root: &Path,
@@ -643,16 +584,13 @@ fn owed_documents(
     {
         let text = home_text(&register.name, &anchor.name);
         match register.shape {
-            // A directory already there is the directory shape: its README is written where
-            // missing, and the single file never, which would make a second home beside it.
+            // Where the directory exists, a single file beside it would be a second home.
             Shape::Subject if register.built_in => out.push((home.readme, text, Some(home.file))),
             Shape::Heading if root.join(&home.dir).is_dir() => {
                 out.push((home.readme, text, Some(home.file)));
             }
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
-            // An empty register of files, directories or working documents needs no directory and
-            // no introduction; an item lives inside a working document's files and has no home of
-            // its own.
+            // Their directories may be absent until the first entry.
             Shape::Subject | Shape::File | Shape::Document | Shape::Section => {}
         }
     }
@@ -669,10 +607,8 @@ fn owed_documents(
         .collect()
 }
 
-/// `Err` where writing `path` could follow a symlink, would meet anything but a regular file,
-/// such as a directory or a FIFO a write would block on, or would need a directory where a file
-/// stands, so the run refuses before its first write, as `generate` refuses a symlinked destination,
-/// per `design@check@index-takes-no-dry-run`.
+/// `Err` where a write to `path` could follow a link, enter another repository, block on a FIFO, meet a
+/// directory, or need a directory where a file stands.
 fn refuse_unwritable(root: &Path, path: &Path) -> Result<(), String> {
     let mut at = root.to_path_buf();
     for part in path.strip_prefix(root).map_err(|e| e.to_string())? {
@@ -702,8 +638,8 @@ fn refuse_handbook_directory(component: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// `Err` where two destinations overlap: one is another, or lies inside another, as a Component
-/// named like a file the run also writes. The filesystem cannot show it before the run writes.
+/// `Err` where two destinations are the same, or one lies inside another, such as a Component named
+/// like a file that the run also writes. The filesystem cannot show it beforehand.
 fn refuse_overlaps(destinations: &[PathBuf]) -> Result<(), String> {
     for (i, a) in destinations.iter().enumerate() {
         for b in &destinations[i + 1..] {
@@ -766,9 +702,10 @@ fn write_documents(
     Ok(())
 }
 
-/// The starting text of a heading register's home under `anchor`, per
-/// `design@model@nothing-of-a-project-is-compiled-in`: a title and a line on what it holds, with no heading at a register's level, no reference and no link, so it passes every
-/// check in any project. No goal is written: the goals are the owner's to state.
+/// The first text of a register's home. It has to stay true once the home has entries, per
+/// `design@cli@init-command`, so it never says that there are none. It holds no entry, reference or
+/// link, so it passes the check in any project. A new built-in register gets the last line of the
+/// `match` until it has one of its own.
 fn home_text(register: &str, anchor: &str) -> String {
     let (title, holds) = match register {
         "goal" => (
@@ -792,9 +729,8 @@ const XTASK_DIR: &str = "xtask";
 const XTASK_DESCRIPTION: &str =
     "Maintenance crate that runs the project's tools, `cargo klarch` among them";
 
-/// The files the Rust scaffold writes, each a scaffold template with its placeholders filled: the
-/// version this binary is and the project's checkout variable. An existing one refuses the run,
-/// per `design@cli@rust-scaffold`, and so does an unwritable one.
+/// The files of the Rust scaffold, with the placeholders of their templates filled. One that exists or
+/// cannot be written refuses the run, per `design@cli@rust-scaffold`.
 fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
     let checkout = name
         .chars()
@@ -823,14 +759,13 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
     .map(|(rel, file)| {
         let path = root.join(rel);
         refuse_unwritable(root, &path)?;
-        // Cargo reads the older name instead, and would find no `cargo klarch`, per
+        // Cargo reads the older name first, and would then find no `cargo klarch`, per
         // `grounding@knowledge-architect@cargo-config-names`.
         let path = match path.with_extension("") {
             older if rel == ".cargo/config.toml" && older.exists() => older,
             _ => path,
         };
-        // Kept, the file would leave the project with a manifest declaring `cargo klarch` that an
-        // older configuration may not define: the setup is the project's own, as a Cargo.toml is.
+        // The manifest declares `cargo klarch`, and a file that is already there may not define it.
         if std::fs::symlink_metadata(&path).is_ok() {
             return Err(format!(
                 "{} exists: the Rust scaffold writes the maintenance crate's files and its cargo \
@@ -852,9 +787,7 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
     .collect()
 }
 
-/// The `.gitignore` at `root` as it stands, `None` where there is none, read before the run's
-/// first write: one `init` cannot append to, a symlink, a directory or text that is not UTF-8,
-/// refuses the run.
+/// The `.gitignore` at `root`, or `None`. One that `init` could not extend refuses the run.
 fn read_gitignore(root: &Path) -> Result<Option<String>, String> {
     let path = root.join(".gitignore");
     refuse_unwritable(root, &path)?;
@@ -885,8 +818,7 @@ enum Coverage {
     },
 }
 
-/// `/target`, where cargo builds. A project without Rust carries the rule too, since
-/// `klarch worktree` asks it of every project, per
+/// `/target`, where Cargo builds. A project without Rust gets it too, per
 /// `design@worktree-pool@build-output-is-ignored`.
 const TARGET_RULE: IgnoreRule = IgnoreRule {
     line: "/target",
@@ -896,6 +828,8 @@ const TARGET_RULE: IgnoreRule = IgnoreRule {
     },
 };
 
+// `RULES` in setup.rs and `check_private_paths` in the checker hold the lines of this rule and the
+// next too. Change all of them together.
 const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
     line: "/.knowledge-architect/local.md",
     coverage: Coverage::Anchored,
@@ -906,11 +840,9 @@ const WORKTREES_RULE: IgnoreRule = IgnoreRule {
     coverage: Coverage::Anchored,
 };
 
-/// Make `.gitignore` hold each of `rules`, writing what [`ignore_file_text`] gives: an existing
-/// file keeps every line and gains the missing rules, and nothing is written where every rule is
-/// covered already. Where there is a repository, git is asked whether its `.gitignore` files
-/// cover each rule's path, the question the check asks of the local instruction file, so the
-/// project `init` writes passes it whether or not the file was there, and on every clone.
+/// Make `.gitignore` hold each of `rules`, as [`ignore_file_text`] says. In a repository, Git is asked
+/// whether the `.gitignore` files cover a rule. The check asks the same about the private paths, and a
+/// rule in a contributor's own settings would not help another clone.
 fn write_ignore_rules(
     root: &Path,
     existing: Option<String>,
@@ -961,15 +893,11 @@ fn write_ignore_rules(
     Ok(())
 }
 
-/// The text `.gitignore` takes so that it holds each of `rules`, or `None` where nothing is
-/// missing. `existing` is the file as it stands, `None` where there is none. `covered` is git's
-/// answer for each rule, in order, where there is a repository to ask, whether the repository's
-/// `.gitignore` files cover its path; with none, a rule is covered by a line of `existing` that
-/// holds the literal anchored line or, for a path, one of its usual spellings.
+/// The text that makes `.gitignore` hold each of `rules`, or `None` where nothing is missing.
 ///
-/// An existing file keeps every byte and gains the missing rules' lines under a line saying who
-/// added them, as `cargo init` appends its own, per
-/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; a new one holds those lines alone.
+/// `covered` holds Git's answer for each rule, in order. Without a repository it is `None`, and a rule
+/// then counts as present if a line of `existing` spells it. Every byte of `existing` is kept, and the
+/// missing rules follow under a line that says who added them.
 fn ignore_file_text(
     existing: Option<&str>,
     rules: &[&IgnoreRule],
@@ -1008,34 +936,14 @@ fn ignore_file_text(
 
 /// Add a Component to the project `manifest` describes, as `klarch new-component` does.
 ///
-/// `dir` is read relative to the working directory, and so is a relative `manifest.root()`.
-///
-/// It runs inside a located project and behind the writer gate, so over a model phases 1 to 3
-/// find incomplete it refuses, per
-/// `design@check@a-writer-refuses-over-an-incomplete-model`. Every refusal comes
-/// before its first write and is `Err`, exit 2. It edits the manifest with `toml_edit`, which
-/// keeps every byte it does not change, comments included, per
-/// `design@cli@component-command`.
-///
-/// A failure after the manifest is written is no `Err`: it is printed to stderr, and the run
-/// returns exit 1.
+/// `dir` is read relative to the working directory. A project with findings in the first three phases
+/// is refused, per `design@check@a-writer-refuses-over-an-incomplete-model`.
+/// `design@cli@component-command` explains most of the other refusals.
 ///
 /// # Errors
 ///
-/// A refusal, with nothing written, where:
-///
-/// - the project cannot be read, or the model is incomplete, as `check` would report it;
-/// - the working directory cannot be read;
-/// - `dir` is the root, lies outside it, in a `.git` directory, or in private project storage;
-/// - `dir` belongs to the generated handbook, its sources or the agent definitions;
-/// - `description` is blank or spans lines;
-/// - the manifest cannot be read, lacks an inline array for `[project] components`,
-///   or fails validation after adding the component;
-/// - git ignores `dir` or a document the new Component owes;
-/// - the destination of a document the new Component owes is a symlink, a directory where a file
-///   is due, or under a file.
-///
-/// A failure to write the manifest, the run's first write, is an `Err` too.
+/// A refusal with nothing written, or a failure to write the manifest, which comes first. A later
+/// failure is printed instead, and returns exit 1.
 pub(crate) fn new_component(
     manifest: &Manifest,
     dir: &Path,
@@ -1055,8 +963,7 @@ pub(crate) fn new_component(
     let cwd =
         std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
     let root = manifest.root();
-    // DIR is relative to the working directory, so it is compared with the root resolved against
-    // it: a manifest loaded from a relative root would otherwise put every DIR outside it.
+    // The manifest can have a relative root. Resolve both paths, or every DIR would lie outside it.
     let rel = component_path(&lexical(&cwd.join(root)), &lexical(&cwd.join(dir)))?;
     check_description(&rel, description)?;
     refuse_handbook_directory(&rel)?;
@@ -1097,18 +1004,14 @@ pub(crate) fn new_component(
         let _ = writeln!(std::io::stderr(), "error: {e}");
         return Ok(ExitCode::FAILURE);
     }
-    // Only the actual fix knows which outputs it would write. Its refusal
-    // names both ways to finish a partial commit.
     finish(parsed, &log, checker, extensions)
 }
 
-/// `text`, a manifest, with `{ path = rel, description = description }` appended to
-/// `[project] components` and nothing else changed.
+/// The text of a manifest with one more Component in `[project] components`.
 ///
-/// `toml_edit` writes the whole document back with `\n` line breaks and no byte-order mark, so
-/// only the array's own text is taken from it, spliced over the array's span in `text`: every
-/// byte outside the array is kept, line endings and a mark included. Inside the array, `\r\n` is
-/// written where the array's text held one.
+/// `toml_edit` changes line endings and drops a byte-order mark, per
+/// `grounding@knowledge-architect@editing-toml`. So only the array is taken from it, and every byte
+/// outside the array is kept. An array that had `\r\n` gets it back.
 fn with_component(text: &str, rel: &str, description: &str) -> Result<String, String> {
     let does_not_parse = |e: toml_edit::TomlError| format!("{MANIFEST_NAME} does not parse: {e}");
     let no_array = || {
@@ -1150,8 +1053,7 @@ fn component_entry(rel: &str, description: &str) -> toml_edit::Value {
     toml_edit::Value::InlineTable(entry)
 }
 
-/// `Err` where `description`, the description of the Component `rel`, is blank or spans lines:
-/// a manifest lists each Component with one line saying what it is.
+/// `Err` where `description` is blank or holds a control character, such as a line break.
 fn check_description(rel: &str, description: &str) -> Result<(), String> {
     if description.trim().is_empty() {
         return Err(format!(
@@ -1166,19 +1068,16 @@ fn check_description(rel: &str, description: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Push `entry` onto `components`, keeping the array's layout.
+/// Add `entry` at the end of `components`, in the layout of the array.
 fn append(components: &mut toml_edit::Array, entry: toml_edit::Value) {
-    // In an array written one element per line, the new element takes a line of its own at the
-    // last element's indentation. What follows the last element, up to the last line break before
-    // `]`, is its reason comment, or comment lines before `]`: it moves ahead of the new element,
-    // after the comma, so every comment line stays byte for byte on its own line and a reason never
-    // reads as the new element's. `push` alone writes `"a", "svc", # reason for a`. A last element
-    // whose prefix holds no line break opens on the line of the element before it or of the
-    // bracket, and that line's indentation, if any, is not taken: with a line break after the last
-    // element, in its suffix or in the array's trailing part, as after its reason, the new element
-    // takes the next line, unindented. With no line break in either, as in an array on one line,
-    // `push` keeps the layout as it is, a trailing comma and the space before `]` included. An
-    // empty array takes `push` alone.
+    // `push` alone would move the comment on the last element over to the new one, as in
+    // `"a", "svc", # reason for a`. So where a line break follows the last element, everything up to
+    // the last break before `]` goes in front of the new element, after the comma. Each comment
+    // keeps its line.
+    //
+    // The new element gets a line of its own, indented like the last one. It has no indentation where
+    // that one shares the line of the bracket or of another element. An empty array and one on a
+    // single line keep their layout through `push`.
     let Some(last_value) = components.iter().last() else {
         components.push(entry);
         return;
@@ -1237,10 +1136,8 @@ fn under_target(rel: &str) -> bool {
     rel.split('/').next() == Some("target")
 }
 
-/// `path` relative to `root`, with `/` separators, as a manifest lists a Component; `Err` where it
-/// is the root itself, lies outside it, or lies where no Component can live, per
-/// `design@cli@component-command`: in a repository's
-/// `.git` directory, in the ignored pool or in private storage.
+/// `path` relative to `root`, with `/` separators, as a manifest lists a Component. `Err` where no
+/// Component can live there, per `design@cli@component-command`.
 fn component_path(root: &Path, path: &Path) -> Result<String, String> {
     let rel = project_relative(root, path)?;
     let lower = rel.to_ascii_lowercase();
@@ -1292,20 +1189,15 @@ fn project_relative(root: &Path, path: &Path) -> Result<String, String> {
     Ok(parts.join("/"))
 }
 
-/// Whether `init` runs `git init` at `root`, or `Err` where its rule refuses.
-///
-/// Inside a worktree no repository is created unless `--vcs git` asks: a project in a
-/// subdirectory of a repository is legal. Outside every worktree a new or empty directory gets
-/// one, as `cargo init` gives one. A directory there that already holds files is refused unless
-/// `--vcs` decides, since an accidental run would leave its files untracked beside the new ones,
-/// where a `git clean` deletes both. The rule and its argument are `design@cli@init-follows-cargo-init`.
+/// Whether `init` runs `git init` at `root`, or `Err` where it refuses. The table and its reasons are in
+/// `design@cli@init-follows-cargo-init`.
 fn git_rule(root: &Path, vcs: Option<Vcs>) -> Result<bool, String> {
     let existing = root
         .ancestors()
         .find(|dir| dir.is_dir())
         .ok_or_else(|| format!("no directory at or above {} exists", root.display()))?;
-    // Asked whatever `--vcs` says: the check the run ends with reads the tree through git, so a
-    // git that cannot answer refuses the run before its first write.
+    // Asked even with `--vcs`. The check at the end reads the tree through Git, so a Git that cannot
+    // answer has to stop the run here.
     let inside = knowledge_architect_git::inside_work_tree(existing).map_err(|e| e.to_string())?;
     match vcs {
         // A repository's root already holds one, and `git init` there would only re-initialise it.
@@ -1332,8 +1224,8 @@ fn git_rule(root: &Path, vcs: Option<Vcs>) -> Result<bool, String> {
     Ok(true)
 }
 
-/// `Err` where PATH or a Component's directory lies in a worktree and git ignores it: the walk
-/// is git's listing, so the check would report every file written there missing. The caller asks
+/// `Err` where Git ignores PATH or a Component's directory, since the check would not see the files
+/// written there. Otherwise the directory to ask Git from, or `None` outside every worktree. Call it
 /// only where `init` creates no repository.
 fn refuse_ignored<'a>(root: &'a Path, components: &[String]) -> Result<Option<&'a Path>, String> {
     let existing = root
@@ -1402,9 +1294,7 @@ fn ignored_file(rel: &Path) -> String {
     )
 }
 
-/// The manifest `init` writes: the minimal one, named, pinned, and listing the
-/// Components it creates, each a project-relative path with `/` separators and its description,
-/// one inline table a line. `base` is the branch that work comes together on.
+/// The manifest that `init` writes. `base` is the branch that work comes together on.
 fn manifest_text(
     name: &str,
     command: Option<&str>,
@@ -1451,8 +1341,8 @@ fn toml_string(text: &str) -> String {
     toml::Value::String(text.to_string()).to_string()
 }
 
-/// `path` with every `.` and `..` folded away, without asking the filesystem, which may not hold
-/// it yet.
+/// `path` with every `.` and `..` folded away. The path may not exist yet, so a symbolic link in it is
+/// not followed.
 fn lexical(path: &Path) -> PathBuf {
     let mut out = PathBuf::new();
     for part in path.components() {
@@ -1471,9 +1361,7 @@ fn lexical(path: &Path) -> PathBuf {
 mod tests {
     use super::*;
 
-    /// A project from before the handbook cannot receive a component. Its
-    /// component would lack what version 0.12.0 asked of one. Mutation bypasses
-    /// the guard and reaches filesystem discovery instead of this refusal.
+    /// A project from before the handbook has to adopt it first.
     #[test]
     fn a_component_waits_for_the_handbook() {
         let root = tempfile::TempDir::with_prefix("klarch-old-manifest-").unwrap();
@@ -1487,10 +1375,8 @@ mod tests {
         assert_eq!(root.path().read_dir().unwrap().count(), 0);
     }
 
-    /// The claim: a new project owes nothing in the home of a register of files, directories or
-    /// working documents, whose directory may stay absent until its first entry, and still owes
-    /// each heading register's home. Mutation checked: the File, Directory and Plan shapes owing
-    /// their README again; caught.
+    /// An empty register of files or documents needs no placeholder. Each heading register still needs its
+    /// home.
     #[test]
     fn a_new_project_owes_no_placeholder_for_an_empty_register_of_entries() {
         let root = tempfile::TempDir::with_prefix("klarch-plans-home-").unwrap();
@@ -1528,12 +1414,8 @@ mod tests {
         );
     }
 
-    /// The claims of the choice of the missing rules, where there is no repository to ask: each
-    /// usual spelling of a rule, on a line of its own, covers it, and a rule no line covers is
-    /// appended under the header, after the existing text and a newline it lacks; an absent file
-    /// gains every rule, alone. Mutations checked: `"/.knowledge-architect/local.md"` dropped from
-    /// `LOCAL_DOCUMENT_RULE`'s spellings; `"target/"` dropped from `TARGET_RULE`'s; the header
-    /// dropped from the appended text; the separator made `""`; each caught.
+    /// Without a repository there is nobody to ask, so the usual spellings of `/target` have to be
+    /// recognised by their text. The private rules count only as written.
     #[test]
     fn without_a_repository_a_usual_spelling_covers_a_rule() {
         let both = [&TARGET_RULE, &LOCAL_DOCUMENT_RULE];
@@ -1565,11 +1447,7 @@ mod tests {
         );
     }
 
-    /// The claims of the choice where there is a repository: git's answer alone decides, so an
-    /// absent file gets nothing where the repository's `.gitignore` files cover every rule, and
-    /// only the rules they miss otherwise, and an existing file is kept or gains what git says it
-    /// misses, whatever lines it holds. Mutation checked: an absent file taken as missing every
-    /// rule, `!answers[*i]` made `existing.is_none() || !answers[*i]`; caught.
+    /// Git's answer decides whatever the file says, since a negation can undo a line of it.
     #[test]
     fn with_a_repository_git_s_answer_decides() {
         let both = [&TARGET_RULE, &LOCAL_DOCUMENT_RULE];
@@ -1593,8 +1471,6 @@ mod tests {
         );
     }
 
-    /// The claim: a path is under `target` by its first segment alone. Mutation checked:
-    /// `rel.starts_with("target")` accepts `targets`, and `rel == "target"` misses `target/sub`.
     #[test]
     fn under_target_is_the_first_segment() {
         assert!(under_target("target"));
@@ -1603,8 +1479,7 @@ mod tests {
         assert!(!under_target("sub/target"));
     }
 
-    /// Anchor syntax and reserved words constrain project names. Mutation
-    /// checks negated the syntax and reservation checks.
+    /// `design` passes although [`init`] refuses it. Only the parse of the manifest knows the kinds.
     #[test]
     fn a_name_is_refused_by_its_form() {
         for name in [
@@ -1637,9 +1512,7 @@ mod tests {
             .to_string()
     }
 
-    /// The claim: inside an array written with `\r\n` line breaks, the new element's line takes
-    /// `\r\n` too, where `toml_edit` writes `\n`. Mutation checked in `with_component`: the
-    /// `replace('\n', "\r\n")` under `contains("\r\n")` removed; caught.
+    /// `toml_edit` writes `\n` into an array whose other lines end in `\r\n`.
     #[test]
     fn a_crlf_array_gains_a_crlf_line() {
         let (a, b) = (e("a"), e("b"));
@@ -1654,10 +1527,6 @@ mod tests {
         format!("{{ path = \"{rel}\", description = \"d\" }}")
     }
 
-    /// The claim: in an array written one element per line whose last element shares its line
-    /// with the closing bracket, the new element takes a line of its own, and the bracket closes
-    /// it. Mutation checked in `append`: `None => ("\n", tail.as_str()),` made
-    /// `None => ("", tail.as_str()),`; caught.
     #[test]
     fn an_element_on_the_closing_bracket_s_line_is_followed_on_a_line_of_its_own() {
         let (a, b, c) = (e("a"), e("b"), e("c"));
@@ -1667,12 +1536,7 @@ mod tests {
         );
     }
 
-    /// The claim: a reason after the last element of an array that opens on its bracket's line
-    /// stays that element's, with or without its comma: the new element takes the next line, so
-    /// the comment never reads as its own, and the array's trailing comma is kept where it held one.
-    /// An array with no line break after its last element stays on one line. Mutation checked in
-    /// `append`: the trailing part's `.is_some_and(|t| t.contains('\n'));` made
-    /// `.is_some_and(|t| !t.is_empty());`; caught, by the row `["a", ]`.
+    /// The comment on the last element must not end up beside the new one.
     #[test]
     fn a_reason_after_the_last_element_of_a_one_line_array_stays_its_element_s() {
         let (a, b, c) = (e("a"), e("b"), e("c"));
@@ -1684,8 +1548,7 @@ mod tests {
             appended(&format!("[{a}, {b} # why b\n]"), "c"),
             format!("[{a}, {b}, # why b\n{c}\n]")
         );
-        // With no line break after the last element, the array stays on one line, a trailing
-        // part that holds no line break included.
+        // A trailing part without a line break keeps the array on its line.
         assert_eq!(
             appended(&format!("[{a}, {b}]"), "c"),
             format!("[{a}, {b}, {c}]")
@@ -1694,7 +1557,6 @@ mod tests {
         assert_eq!(appended("[]", "c"), format!("[{c}]"));
     }
 
-    /// Reject blank and multiline descriptions before writing the manifest.
     #[test]
     fn a_description_is_one_non_blank_line() {
         assert_eq!(check_description("a", "The service"), Ok(()));
@@ -1706,7 +1568,6 @@ mod tests {
         }
     }
 
-    /// The claim: `.` and `..` fold away without the filesystem.
     #[test]
     fn lexical_folds_dots() {
         assert_eq!(lexical(Path::new("/a/./b/../c")), PathBuf::from("/a/c"));

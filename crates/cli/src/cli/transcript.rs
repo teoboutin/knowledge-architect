@@ -1,4 +1,4 @@
-//! The arguments of `transcript`, per `design@cli@arguments-parse-through-clap`. Its logic is
+//! The arguments of `transcript`, per `design@cli@arguments-parse-through-clap`. The work is done by
 //! `knowledge_architect_transcript::transcript`.
 
 use clap::{Args, Subcommand};
@@ -105,10 +105,8 @@ pub struct TranscriptShowArgs {
     /// included; the e-mail addresses; the terms of `redact.toml`; and the hostname. Names of people
     /// and projects, the user name outside a path, tokens and keys stay, and `--tools` prints many.
     /// Read the result before you publish it.
-    // Named `--redact`, not `--anonymize`: the output can still name the owner, by a GitHub login
-    // in a repository's address, which the user row replaces only where it equals the local user
-    // name as a whole path segment, or by a person's name git prints beside an address, which no
-    // row replaces unless listed as a term; `--anonymize` would promise a result it does not give.
+    // Not `--anonymize`, which would promise too much. A GitHub login or a person's name can stay in
+    // the output, per `design@transcript@show-redacts-private-data`.
     #[arg(long)]
     pub redact: bool,
 }
@@ -156,7 +154,7 @@ pub struct TranscriptSearchArgs {
     pub json: bool,
 }
 
-/// A date of `--since`, checked by the transcript crate's rule while parsing, per
+/// A date, checked while parsing by the rule of the transcript crate, per
 /// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 fn since(value: &str) -> Result<String, String> {
     knowledge_architect_transcript::check_since(value).map(|()| value.to_string())
@@ -166,7 +164,7 @@ fn since(value: &str) -> Result<String, String> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TranscriptLimit(pub Option<usize>);
 
-/// `all`, or a count of one or more: nothing asked for would read as nothing found.
+/// `all`, or one or more. A list cut to zero would look like nothing found.
 fn limit(value: &str) -> Result<TranscriptLimit, String> {
     if value == "all" {
         return Ok(TranscriptLimit(None));
@@ -177,8 +175,7 @@ fn limit(value: &str) -> Result<TranscriptLimit, String> {
     }
 }
 
-/// The pattern of `search`, checked by the transcript crate's rule while parsing, per
-/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
+/// The pattern of `search`, checked while parsing like [`since`].
 fn pattern(value: &str) -> Result<String, String> {
     knowledge_architect_transcript::check_pattern(value).map(|()| value.to_string())
 }
@@ -199,13 +196,12 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
             }),
             TranscriptVerb::Show(a) => Self::Show(ShowOptions {
                 session: a.session,
-                // The declaration refuses the two together, so at most one is set.
+                // The declaration refuses the two together. Here the text would win.
                 from: match (a.from, a.from_line) {
                     (Some(text), _) => Some(ShowFrom::Text(text)),
                     (None, Some(line)) => Some(ShowFrom::Line(line)),
                     (None, None) => None,
                 },
-                // At most one is set, as for the start.
                 to: match (a.to, a.to_line) {
                     (Some(text), _) => Some(ShowTo::Text(text)),
                     (None, Some(line)) => Some(ShowTo::Line(line)),
@@ -241,7 +237,7 @@ mod tests {
     use super::*;
     use knowledge_architect_transcript::TranscriptVerb as Typed;
 
-    /// The claim: each field of `transcript show` reaches the typed function.
+    /// An option that this conversion forgets would be accepted and ignored.
     #[test]
     fn show_converts_every_field() {
         let args = TranscriptShowArgs {
@@ -275,8 +271,6 @@ mod tests {
         );
     }
 
-    /// The claim: `--from-line` and `--to-line` reach the typed function as a start and an end by
-    /// line number.
     #[test]
     fn show_converts_a_start_by_line_number() {
         let args = TranscriptShowArgs {
@@ -300,7 +294,6 @@ mod tests {
         assert_eq!(o.to, Some(ShowTo::Line(20)));
     }
 
-    /// The claim: each field of `transcript search` reaches the typed function.
     #[test]
     fn search_converts_every_field() {
         let args = TranscriptSearchArgs {

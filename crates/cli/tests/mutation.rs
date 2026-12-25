@@ -1,4 +1,4 @@
-//! Exercise the standard executable in a repository with no project manifest.
+//! `klarch mutate` in a repository without a project, and with one below or around it.
 #![cfg(unix)]
 use std::{fs, process::Command};
 

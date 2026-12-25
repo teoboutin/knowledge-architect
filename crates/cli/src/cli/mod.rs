@@ -1,15 +1,14 @@
-//! `check`'s commands as a command line: their clap declarations, their dispatch, and finding the
-//! project, per `design@cli@the-commands-are-a-library-module`.
+//! The commands of klarch as clap declarations, their dispatch, and the search for the project, per
+//! `design@cli@the-commands-are-a-library-module`.
 //!
-//! A binary parses its arguments, flattening [`Command`] into its own command enum, and hands the
-//! parsed command to [`Embedding::dispatch`] with the directories of its own source. A check does not find the project
-//! itself: it would have to do it from its own location, and then could not be run against a model
-//! built in memory. The logic of each command is
-//! the typed function of the crate that holds it, such as [`knowledge_architect_check::commands`]. The declarations
-//! refuse contradicting options, and nothing after the parse looks again.
+//! A program flattens [`Command`] into its own command enum and hands the parsed command to
+//! [`Embedding::dispatch`]. The work itself is in the crate of each command, such as
+//! [`knowledge_architect_check::commands`].
 //!
-//! Arguments are declared, never parsed by hand, per `design@cli@arguments-parse-through-clap`, and
-//! the exit codes are `design@cli@exit-code-ladder`.
+//! The declarations refuse contradicting options, per `design@cli@arguments-parse-through-clap`. The
+//! code after the parse relies on that, and would ignore one of the two. The table of exit codes in
+//! `path@cli@README.md` is kept by hand, so add those of a new command there, per
+//! `design@cli@exit-code-ladder`.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -52,8 +51,8 @@ pub use crate::check::commands::{
     Library,
 };
 
-/// This library, as its own build saw it: the package `knowledge-architect`. The checks' crate, which
-/// it re-exports, is an entry of its own in a list that names it.
+/// This library, the package `knowledge-architect`, as its own build saw it. It does not stand for
+/// the other crates that this library links.
 pub fn this_library() -> Library {
     Library {
         crate_dir: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")),
@@ -61,15 +60,13 @@ pub fn this_library() -> Library {
     }
 }
 
-/// `check`'s commands. A binary flattens this enum into its own.
+/// The commands of klarch. A program flattens this enum into its own.
 ///
-/// Non-exhaustive: a binary hands a parsed command to [`Embedding::dispatch`] without matching it, so a new
-/// command is not a breaking change for any binary.
-// Non-exhaustive per `design@knowledge-architect@ne-minimal`. clap reads the doc comment above
-// as the about and long-about text of the binary that flattens this enum; the binary's own
-// attributes win over them, but a binary that sets an about and no long-about showed this text
-// under `--help`. The attribute clears both, so `--help` shows only what the binary says of
-// itself.
+/// A program hands a parsed command to [`Embedding::dispatch`] without matching it, so a new command
+/// breaks none.
+// See `design@knowledge-architect@ne-minimal`. clap also takes the comment above for the description of
+// the program that flattens this enum. It appeared under `--help` where the program set a short
+// description and no long one, so the attribute clears both.
 #[derive(Subcommand)]
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
@@ -159,15 +156,11 @@ pub enum Command {
     ///
     /// These commands also run in a repository with no manifest. A rewrite prints its plan, and
     /// changes something only with `--apply`. It then keeps the old branch in a backup.
-    // Named `history`, as the crate is: the name covers rewrites of a branch's history and queries
-    // over it, such as `list-large-paths`, which rewrites nothing. The rival, `rewrite`, names the
-    // rewrites alone; `git` is the name of the library that wraps git.
+    // Not `rewrite`, since `list-large-paths` rewrites nothing. `git` is the name of our library.
     History(HistoryArgs),
 }
 
-/// The arguments of `changelog`.
-///
-/// A parse refuses a `to` not above `from`, before the project is located.
+/// The arguments of `changelog`. The parse refuses a `to` that is not above `from`.
 pub struct ChangelogArgs {
     /// The package named.
     pub package: String,
@@ -179,9 +172,8 @@ pub struct ChangelogArgs {
     pub packages: Vec<String>,
 }
 
-/// The declaration of `changelog`'s arguments, which [`ChangelogArgs`] parses through: clap
-/// declares no rule across two values, so the range is refused in the conversion, where clap's
-/// parse fails with a usage error, exit 2, per `design@cli@arguments-parse-through-clap`.
+/// What clap declares for [`ChangelogArgs`]. clap has no rule between two values, so the conversion
+/// refuses the range, per `design@cli@arguments-parse-through-clap`.
 #[derive(Args)]
 struct ChangelogDeclared {
     /// The package whose changelog to read first, as the project's resolved dependency graph
@@ -211,9 +203,8 @@ impl clap::FromArgMatches for ChangelogArgs {
             packages: declared.packages,
         };
         changelog_request(&args).map_err(|why| {
-            // Formatted here against the subcommand, so its usage line names `changelog`, as
-            // clap's own errors for it do. The path of commands above it, the binary's name among
-            // them, is not known here: a binary that flattens `Command` names its own.
+            // Without this the error would have no usage line. The name of the program that flattens
+            // `Command` is not known here, so the line begins with `changelog`.
             let mut command = ChangelogDeclared::augment_args(clap::Command::new("changelog"));
             clap::Error::raw(clap::error::ErrorKind::ArgumentConflict, why).format(&mut command)
         })?;
@@ -236,7 +227,7 @@ impl Args for ChangelogArgs {
     }
 }
 
-/// A version of `changelog`, checked by the model's rule of a version heading while parsing.
+/// A version of `changelog`, checked while parsing by the model's rule for a heading of that file.
 fn version(value: &str) -> Result<Version, String> {
     Version::parse(value).ok_or_else(|| {
         format!(
@@ -254,7 +245,7 @@ pub struct IdArgs {
     pub ids: Vec<String>,
 }
 
-/// The name `init` gives a project, checked by the rule of `init` while parsing.
+/// The name given with `init --name`, checked while parsing by the rule of `init`.
 fn project_name(value: &str) -> Result<String, String> {
     crate::create::check_name(value).map(|()| value.to_string())
 }
@@ -379,8 +370,8 @@ pub struct ShowArgs {
     #[arg(long, value_name = "TAG", value_parser = design_tag(), conflicts_with = "without_supplement")]
     pub tag: Option<DesignTag>,
     /// Follow the outline with each matching subject whole, once, and the introductions it needs.
-    // clap waives `requires = "tag"` where an option that `--tag` conflicts with is given, so the pair is
-    // refused by name.
+    // clap ignores `requires` beside an option that conflicts with `--tag`, so the conflict is
+    // declared here too. See `grounding@knowledge-architect@clap-waives-requires`.
     #[arg(long, requires = "tag", conflicts_with = "without_supplement")]
     pub bodies: bool,
 }
@@ -392,8 +383,7 @@ fn design_tag() -> impl clap::builder::TypedValueParser<Value = DesignTag> {
         .try_map(|name| DesignTag::named(&name).ok_or("unknown design tag"))
 }
 
-/// What `show` delivers. The declaration refuses `--tag` beside `--without-supplement`, and
-/// `--bodies` without `--tag`.
+/// What `show` delivers. The declaration has refused the options that this would ignore.
 fn show_view(args: &ShowArgs) -> ShowView {
     match (args.tag, args.without_supplement) {
         (Some(tag), _) => ShowView::Tagged {
@@ -419,28 +409,28 @@ pub struct IssuesArgs {
     pub terms: Vec<String>,
 }
 
-/// Run a command over the project at `manifest`. [`Embedding::dispatch`] calls this after it has
-/// found the project and refused a wrong build or version. This function does neither.
+/// Run a command over the project at `manifest`. This makes none of the checks of
+/// [`Embedding::dispatch`], which finds the project and refuses a wrong build or version first.
 ///
-/// `checker` is every directory of the running binary's own source, compiled into it, per
-/// `design@check@checker-directories-are-compiled-in`. The exit code is
-/// `design@cli@exit-code-ladder`. `extensions` is every extension the binary registers, per
-/// `design@check@extensions-compiled-into-the-binary`; `klarch` passes none. The command
-/// prints, so a closed stdout ends the process with exit 2, and `generate` and `check --fix` can return
-/// exit 2 themselves, having printed why.
+/// `checker` is every directory that the program's own source was compiled from, per
+/// `design@check@checker-directories-are-compiled-in`. `extensions` is every extension the program
+/// registers.
+///
+/// The command prints its result. If nobody reads it, most commands end the process with exit 2.
+/// `generate` and `check --fix` can also return exit 2 themselves, having printed why.
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message, which the caller prints before it exits 2: that of the
-/// command's own function, or for `Command::Init`, which goes to [`init`].
+/// The command could not run. The caller prints the message and exits 2. [`Command::Init`] is always
+/// refused, since it creates the project. Call [`init`] for it.
 pub fn run(
     command: Command,
     manifest: &Manifest,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
-    // Every command reads the manifest as its extensions resolved it: the files they generate
-    // are outside every walk, and a table they refuse is phase 1 of `check`.
+    // The extensions come first. The files they generate have to be outside every walk, and phase 1
+    // of `check` reports a table that they refuse.
     let mut configured = manifest.clone();
     crate::extension::configure(&mut configured, extensions);
     let manifest = &configured;
@@ -475,8 +465,6 @@ pub fn run(
             commands::model(manifest, checker, extensions).map(|o| commands::render(&o.into()))
         }
         Command::Anchors => query::anchors(manifest, checker),
-        // A consumer can inspect a dependency upgrade before adopting the
-        // new version.
         Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?),
         Command::Commits(args) => commands::commits(
             manifest,
@@ -529,13 +517,11 @@ pub fn run(
         Command::History(args) => {
             let top = project::work_tree_top("history")?;
             let command = args.verb.typed()?;
-            // The hook, built where the manifest is found, runs on each new commit's tree of a
-            // rewrite that changes trees.
+            // It runs on the tree of each new commit, for a rewrite that changes trees.
             let hook = generated_files::GeneratedFiles::new(manifest.root(), checker, extensions)?;
             knowledge_architect_history::run(&top, &command, manifest.base(), Some(&hook))
         }
-        // `init` makes the project, so `Embedding::dispatch` never sends it here. A program that
-        // calls `run` itself can.
+        // `Embedding::dispatch` never sends it here. A program that calls `run` itself can.
         Command::Init(_) => Err(format!(
             "`init` creates a project, and {} already holds one; a binary dispatches `init` to \
              `cli::init` before it locates a project",
@@ -544,7 +530,7 @@ pub fn run(
     }
 }
 
-/// The mode of `check`. The declaration refuses `--fix` beside `--staged`.
+/// The mode of `check`. The declaration has refused `--fix` beside `--staged`.
 fn check_mode(args: &CheckArgs) -> CheckMode {
     if args.fix {
         CheckMode::Fix
@@ -555,8 +541,8 @@ fn check_mode(args: &CheckArgs) -> CheckMode {
     }
 }
 
-/// Supply the path of a branch's feature worktree. A failed lookup can hide
-/// sessions whose only evidence is a directory change, per
+/// Supply the path of a branch's feature worktree. A failed lookup ends the command, because it could
+/// hide sessions that only the path connects to the branch, per
 /// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
 fn with_branch_worktrees(
     root: &std::path::Path,
@@ -577,8 +563,8 @@ fn with_branch_worktrees(
     Ok(verb)
 }
 
-/// The request of `changelog`, or the refusal of a `--to` not above `--from`, which the type of
-/// `query` cannot hold. `ChangelogArgs` calls it while parsing.
+/// The request of `changelog`, or the refusal of a `--to` that is not above `--from`. `ChangelogArgs`
+/// calls it while parsing.
 fn changelog_request(args: &ChangelogArgs) -> Result<ChangelogRequest, String> {
     let range = VersionRange::new(args.from, args.to)
         .map_err(|why| format!("`--to` is not above `--from`: {why}"))?;
@@ -589,19 +575,21 @@ fn changelog_request(args: &ChangelogArgs) -> Result<ChangelogRequest, String> {
     })
 }
 
-/// Create a knowledge-architect project at `args.path`, as `klarch init` does.
+/// Create a project at `args.path`, as `klarch init` does.
 ///
-/// [`Embedding::dispatch`] calls this. A program that does so itself calls it before [`locate`], with the same `libraries` and `packages` it hands
-/// [`refuse_a_foreign_build`] and the same `checker` and `extensions` it hands [`run`]. After the
-/// first write, a failure is exit 1 with the files in place, and a closed stdout still ends the
-/// process with exit 2.
+/// [`Embedding::dispatch`] calls this. A program that calls it directly does so before [`locate`],
+/// since there is no project yet. It passes the `libraries` and `packages` of [`refuse_a_foreign_build`]
+/// and the `checker` and `extensions` of [`run`].
+///
+/// A failure after the first write is printed and returns exit 1, with the files left in place. A
+/// closed stdout ends the process with exit 2 once everything is written.
 ///
 /// # Errors
 ///
-/// Returns a refusal of `crate::create::init`, made before anything is written,
-/// which the binary prints before it exits 2: among its causes, a working directory that cannot
-/// be read, a PATH that already holds a manifest, and a PATH with no basename to name the project
-/// by when no name is given.
+/// A refusal, before anything is written. The caller prints it and exits 2. Among the causes are a
+/// working directory that cannot be read, a PATH that already holds a manifest, and a PATH whose last
+/// part gives no name while `args.name` is missing. `design@cli@init-asks-no-confirmation` groups the
+/// others.
 pub fn init(
     args: InitArgs,
     libraries: &[Library],
@@ -609,7 +597,7 @@ pub fn init(
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
-    // Library callers can construct InitArgs without passing through clap.
+    // clap gives each `--component` two values. This is for a caller that builds `InitArgs` itself.
     let (components, unpaired) = args.components.as_chunks::<2>();
     if !unpaired.is_empty() {
         return Err("each --component needs a directory and a description".into());
@@ -621,7 +609,6 @@ pub fn init(
             None => return Err("give an explicit project path with --component".into()),
         },
         name: args.name,
-        // Each `--component` takes exactly two values, so the list pairs up in order.
         components: components
             .iter()
             .map(|[path, description]| (std::path::PathBuf::from(path), description.clone()))
@@ -643,8 +630,7 @@ mod tests {
         Manifest::parse(Path::new("/nowhere"), text).expect("the manifest parses")
     }
 
-    /// The claim: a binary that hands `init` to [`run`] inside a project gets a refusal naming
-    /// `cli::init`, not a run of anything.
+    /// A program that calls [`run`] itself can hand it `init`. The refusal says which function to call.
     #[test]
     fn run_refuses_init() {
         let args = InitArgs {
