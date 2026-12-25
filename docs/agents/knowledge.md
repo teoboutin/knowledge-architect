@@ -70,6 +70,10 @@ One relocation dropped a bound that the owner had set, which widened what an
 agent may repair without asking. Commits 9bdf27af8 and fe3a3f3bf restored what two others
 had lost. The large migrations of a record are where most is at stake.
 
+On 25 December 2026 a pass took "the owner agreed" out of a hundred passages,
+and removed an instruction of the owner and a permission with it. Its own
+message said that those stayed. See `design@methodology@designs-rest-on-argument`.
+
 ### What helps
 
 Comparing the two versions side by side. Reading only the new one does not

@@ -64,6 +64,10 @@ each row.
 - **Send one reviewer for each question**, with the role in the table and
   that question alone. Launch them together. None of them sees what another
   found, since readers who share findings tend to agree on them.
+%% See `design@methodology@observed-habits` for the trial.
+- **Divide a wide change between several readers of the record.** In a trial, six
+  readers of a one-file change all found the sentence that contradicted a
+  recorded design. In a change of 66 files only two of six did.
 - **Send the transcript reviewer last**, once you have handled the other
   findings. Only this reader can see whether you acted on them, and whether
   the owner heard what became of them.

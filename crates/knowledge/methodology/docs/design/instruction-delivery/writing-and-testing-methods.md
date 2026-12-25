@@ -455,6 +455,25 @@ the reviewers, so a problem that crosses several subjects can be missed by all o
 Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer
 turns out to skim these questions because it has too many, give them to a reader of their own.
 
+### Do the questions make a difference?
+
+A little, in the one trial we made, and only for some of them. On 25 December 2026 fresh readers of the record read the same change with the brief of 0.13.0 or
+with the new questions. They were not told that we had planted mistakes in it.
+
+| Planted | One file, old and new brief | 66 files, old brief | 66 files, new brief |
+| --- | --- | --- | --- |
+| A limit removed | 6 of 6 | 3 of 3 | 3 of 3 |
+| A case its argument does not cover | 6 of 6 | 3 of 3 | 3 of 3 |
+| A contradiction with a design | 6 of 6 | 1 of 3 | 1 of 3 |
+| A false statement about the code | 5 of 6 | 0 of 3 | 3 looked, 1 was right, 1 unsure and 1 wrong |
+| A doubt of the owner removed | not planted | 0 of 3 | 1 of 3 |
+
+So the old brief does well on a small change. On a wide one the new questions made readers check statements they
+would have passed over. They did not help with the contradiction, for which we advise several readers instead. Three
+readers for each case say little about rates. The question on invented facts came later and is untested.
+
+All six readers of the wide change also found real losses in it. It had been merged after a review.
+
 ### Why does a habit get an entry of its own?
 
 The evidence was scattered over designs, issues and old measurements. Someone about to relax a rule had no way to see what it held back. So the owner
