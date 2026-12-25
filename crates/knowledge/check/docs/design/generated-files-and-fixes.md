@@ -104,7 +104,7 @@ Git for Windows normally converts line endings on checkout. A file committed
 with LF arrives with CRLF. Comparing bytes would report every generated file
 as out of date in a clone where nobody has touched anything. The test
 `a_clone_that_converts_line_endings_holds_current_generated_files` in
-`path@testing@tests/binary.rs` reproduces such a clone.
+`path@testing@tests/check_outcome/generated.rs` reproduces such a clone.
 
 ### Whoever asks whether a file is current gets one answer
 

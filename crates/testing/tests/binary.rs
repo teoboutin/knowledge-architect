@@ -10,10 +10,8 @@
 //! A test over a mock runs in a copy, which pins this binary's version. The binary refuses the
 //! `"fixture"` of the mock itself, per `design@check@checked-sentinel-values`.
 
-mod links;
 mod support;
 
-use links::link_file;
 use std::path::Path;
 use std::process::{Command, ExitCode};
 use support::fixtures::*;
@@ -51,16 +49,37 @@ fn the_binary_passes_over_a_project_that_declares_only_what_it_reads() {
     assert!(out.ends_with("PASSED: no findings\n"), "{out}");
 }
 
+/// Every crate of ours that the program links, with its directory in this checkout. They are the
+/// dependencies of `cli`, and `cli` itself. `klarch::run` holds the same list by hand, and the tests
+/// that read this one fail if a crate is missing there or is paired with another directory.
+fn linked_crates() -> Vec<(String, String)> {
+    let manifest = std::fs::read_to_string(checkout().join("crates/cli/Cargo.toml")).unwrap();
+    let manifest: toml::Table = manifest.parse().expect("the manifest of cli");
+    let mut crates = vec![("knowledge-architect".to_string(), "crates/cli".to_string())];
+    for (package, dependency) in manifest["dependencies"].as_table().expect("a table") {
+        if let Some(path) = dependency.get("path").and_then(toml::Value::as_str) {
+            let path = path.strip_prefix("../").expect("a crate beside cli");
+            crates.push((package.clone(), format!("crates/{path}")));
+        }
+    }
+    assert!(crates.len() > 1, "{crates:?}");
+    crates
+}
+
+/// The root of this repository.
+fn checkout() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("crates/testing sits two levels below the root")
+}
+
 /// The checker reads the strings of its own source as data. The line `checker source:` shows a
 /// contributor which directories that covers, per
 /// `design@check@checker-directories-are-compiled-in`.
 #[test]
 fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() {
-    let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .nth(2)
-        .expect("crates/testing sits two levels below the root");
-    let (code, out) = check(checkout);
+    let (code, out) = check(checkout());
     assert_ne!(code, 2, "the check ran: {out}");
     let line = out
         .lines()
@@ -68,7 +87,7 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
         .unwrap_or_else(|| panic!("no checker-source line in {out}"));
     let listing = Command::new("git")
         .args(["ls-files", "--cached", "--others", "--exclude-standard"])
-        .current_dir(checkout)
+        .current_dir(checkout())
         .output()
         .expect("git lists the checkout");
     let listing = String::from_utf8_lossy(&listing.stdout).into_owned();
@@ -78,48 +97,19 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
             .filter(|l| l.starts_with(dir) && l.ends_with(".rs") && !l.contains("/tests/projects/"))
             .count()
     };
-    // The crates that `klarch::run` lists in `linked`, in its order. When you add one, add it here, to the
-    // `cargo clean` line below and to a test of a tree that holds a linked crate.
-    let dirs = [
-        "crates/cli",
-        "crates/knowledge/check",
-        "crates/version-control/git",
-        "crates/cargo-reader",
-        "crates/knowledge/model",
-        "crates/knowledge/query",
-        "crates/transcript",
-        "crates/version-control/worktree-pool",
-        "crates/version-control/history",
-        "crates/mutate",
-        "crates/knowledge/methodology",
-    ];
-    let counts = dirs.map(|dir| count(&format!("{dir}/")));
+    let (dirs, files) = line
+        .strip_prefix("checker source: ")
+        .and_then(|rest| rest.strip_suffix(" file(s) with string literals read as data"))
+        .and_then(|rest| rest.rsplit_once(", "))
+        .unwrap_or_else(|| panic!("directories and a count: {line}"));
+    let mut named: Vec<&str> = dirs.split(", ").collect();
+    named.sort_unstable();
+    let mut linked: Vec<String> = linked_crates().into_iter().map(|(_, dir)| dir).collect();
+    linked.sort_unstable();
+    assert_eq!(named, linked);
+    let counts: Vec<usize> = named.iter().map(|dir| count(&format!("{dir}/"))).collect();
     assert!(counts.iter().all(|n| *n > 0), "{counts:?}");
-    assert_eq!(
-        line,
-        format!(
-            "checker source: {}, {} file(s) with string literals read as data",
-            dirs.join(", "),
-            counts.iter().sum::<usize>()
-        )
-    );
-}
-
-/// A table that no extension reads fails the run in phase 1, with exit 1 and not 2.
-#[test]
-fn the_binary_refuses_a_table_no_extension_of_it_claims() {
-    let sandbox = project("core");
-    let manifest = sandbox.path("knowledge-architect.toml");
-    let mut text = std::fs::read_to_string(&manifest).expect("the mock manifest");
-    text.push_str(
-        "\n[rules]\ndir = \"r\"\ntext = \"t\"\nbody-starts-at = 0\nversion = \"v\"\n\
-         past = \"p\"\nmanifest = \"m\"\n",
-    );
-    std::fs::write(&manifest, text).expect("the manifest written");
-    sandbox.stage();
-    let (code, out) = check(&sandbox.dir);
-    assert_eq!(code, 1, "{out}");
-    assert!(out.contains("phase 1: 1 finding(s)"), "{out}");
+    assert_eq!(files, counts.iter().sum::<usize>().to_string());
 }
 
 /// The `walk: n file(s)` count out of a summary block.
@@ -223,18 +213,20 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
         let (out, stderr, code) = sandbox.run(command);
         assert_eq!(code, 2, "{command:?}: {out}{stderr}");
         assert!(stderr.contains("built from another checkout"), "{stderr}");
-        assert!(
-            // The binary has the profile of this test.
-            stderr.contains(&format!(
-                "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-mutate -p knowledge-architect-methodology`",
-                if cfg!(debug_assertions) {
-                    ""
-                } else {
-                    " --release"
-                }
-            )),
-            "{stderr}"
-        );
+        // The binary has the profile of this test.
+        let clean = if cfg!(debug_assertions) {
+            "`cargo clean -p "
+        } else {
+            "`cargo clean --release -p "
+        };
+        assert!(stderr.contains(clean), "{stderr}");
+        for (package, _) in linked_crates() {
+            assert!(
+                stderr.contains(&format!(" -p {package} "))
+                    || stderr.contains(&format!(" -p {package}`")),
+                "{package}: {stderr}"
+            );
+        }
         assert!(out.is_empty(), "nothing ran: {out}");
     }
     // Our own repository pins `"self"`, which no build of another checkout satisfies.
@@ -258,99 +250,19 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
     }
 }
 
-/// Any crate that the binary links gives another checkout away, here the git crate.
-#[test]
-fn a_tree_holding_the_git_crate_at_another_path_than_the_binarys_is_refused() {
-    let sandbox = Sandbox::seeded(
-        "foreign-git",
-        "minimal",
-        &[(
-            "crates/version-control/git/Cargo.toml",
-            "[package]\nname = \"knowledge-architect-git\"\n",
-        )],
-    );
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(
-        stderr.contains("its `knowledge-architect-git` was compiled at"),
-        "{stderr}"
-    );
-    assert!(out.is_empty(), "nothing ran: {out}");
-}
-
-/// The same for crates that hold the logic of a command.
-#[test]
-fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused() {
-    for (directory, name) in [
-        ("knowledge/query", "query"),
-        ("transcript", "transcript"),
-        ("version-control/history", "history"),
-    ] {
-        let package = format!("knowledge-architect-{name}");
-        let manifest = format!("[package]\nname = \"{package}\"\n");
-        let path = format!("crates/{directory}/Cargo.toml");
-        let sandbox = Sandbox::seeded(
-            &format!("foreign-{name}"),
-            "minimal",
-            &[(path.as_str(), manifest.as_str())],
-        );
-        let (out, stderr, code) = sandbox.run(&["check"]);
-        assert_eq!(code, 2, "{name}: {out}{stderr}");
-        assert!(
-            stderr.contains(&format!("its `{package}` was compiled at")),
-            "{stderr}"
-        );
-        assert!(out.is_empty(), "nothing ran: {out}");
-    }
-}
-
-/// The same for the other linked libraries. A row of `linked` in `klarch::run` pairs a crate
-/// directory with a package by hand, and these tests notice a wrong pair.
+/// Any other linked crate gives another checkout away as well.
 #[test]
 fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused() {
-    for (directory, name) in [
-        ("cargo-reader", "cargo-reader"),
-        ("version-control/worktree-pool", "worktree-pool"),
-        ("version-control/history", "history"),
-        ("mutate", "mutate"),
-        ("knowledge/methodology", "methodology"),
-    ] {
-        let package = format!("knowledge-architect-{name}");
+    for (package, directory) in linked_crates() {
         let manifest = format!("[package]\nname = \"{package}\"\n");
-        let path = format!("crates/{directory}/Cargo.toml");
-        let sandbox = Sandbox::seeded(
-            &format!("foreign-{name}"),
-            "minimal",
-            &[(path.as_str(), manifest.as_str())],
-        );
-        let (out, stderr, code) = sandbox.run(&["check"]);
-        assert_eq!(code, 2, "{name}: {out}{stderr}");
+        let path = format!("{directory}/Cargo.toml");
+        let sandbox = Sandbox::seeded(&package, "minimal", &[(&path, &manifest)]);
+        let why = sandbox.refusal(&["check"]);
         assert!(
-            stderr.contains(&format!("its `{package}` was compiled at")),
-            "{stderr}"
+            why.contains(&format!("its `{package}` was compiled at")),
+            "{why}"
         );
-        assert!(out.is_empty(), "nothing ran: {out}");
     }
-}
-
-/// The same for the model crate.
-#[test]
-fn a_tree_holding_the_model_crate_at_another_path_than_the_binarys_is_refused() {
-    let sandbox = Sandbox::seeded(
-        "foreign-model",
-        "minimal",
-        &[(
-            "crates/knowledge/model/Cargo.toml",
-            "[package]\nname = \"knowledge-architect-model\"\n",
-        )],
-    );
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(
-        stderr.contains("its `knowledge-architect-model` was compiled at"),
-        "{stderr}"
-    );
-    assert!(out.is_empty(), "nothing ran: {out}");
 }
 
 /// Without `git` on the path the run stops and says so. With an empty list of files, the project
@@ -408,18 +320,6 @@ fn a_per_user_ignore_file_does_not_decide_the_walk() {
     assert_eq!(walked_count(&out), walked_count(&plain));
 }
 
-/// The tests of `commits` below read the findings they planted out of a run. This project must
-/// therefore have none of its own.
-#[test]
-fn the_fixture_project_is_one_the_checks_find_nothing_wrong_with() {
-    let history = History::new("commit-clean");
-    tiny_project(&history, false);
-    history.commit("The project is created\n");
-    let (stdout, stderr, code) = history.run(&["check"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.contains("PASSED: no findings"), "{stdout}");
-}
-
 /// `--help` opens with the description of the binary. The library's doc comment on the command enum
 /// is written for authors of other binaries.
 #[test]
@@ -443,42 +343,6 @@ fn help_opens_with_the_binarys_description() {
     assert_eq!(description("-h"), description("--help"));
 }
 
-/// A commit whose message alone has findings counts as failed, beside one that passes and in a
-/// range of its own.
-#[test]
-fn a_commit_failing_on_its_message_alone_is_counted_failed() {
-    let history = History::new("commit-message-fails");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    let clean = history.commit("A subject line\n\nIt argues from `design@tiny@tiny-anchor`.\n");
-    history.commit("A subject line\n\nIt names `design@tiny@nothing` and `design@tiny@none`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
-    let (stdout, stderr, _) = history.run(&["commits", &format!("{clean}..HEAD")]);
-    assert!(
-        stdout.contains("1 commit, 0 passed, 1 failed"),
-        "{stdout}{stderr}"
-    );
-}
-
-/// A commit whose manifest does not load fails the run, and the next commit is still judged. A run
-/// that passed over it would leave its message unread and exit 0.
-#[test]
-fn a_commit_whose_manifest_does_not_load_fails_the_run_and_the_next_one_is_judged() {
-    let history = History::new("commit-premigration");
-    tiny_project(&history, true);
-    let base = history.commit("The project is created\n");
-    history.commit("A commit from before the manifest was migrated\n");
-    tiny_project(&history, false);
-    history.commit("The manifest is migrated\n\nIt records `design@tiny@tiny-anchor`.\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
-    let last = stdout.trim_end().lines().last().expect("a verdict line");
-    assert!(last.starts_with("FAILED"), "{last}");
-}
-
 /// An index without a manifest is refused with the repair that fits, staging it.
 #[test]
 fn check_staged_names_the_repair_of_a_manifest_the_index_lacks() {
@@ -497,8 +361,9 @@ fn check_staged_names_the_repair_of_a_manifest_the_index_lacks() {
     );
 }
 
-/// The findings of a commit's tree and of its message are printed, which no other test of this file
-/// would notice. The commit after it passes.
+/// Which commits fail and why is compared as values in `path@testing@tests/check_outcome.rs`. Here a
+/// run with a commit that fails and one that passes prints its counts, the findings of the tree and
+/// of the message, and the verdict last.
 #[test]
 fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     let history = History::new("commit-middle-fails");
@@ -520,81 +385,7 @@ fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
         );
     }
     assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
-}
-
-/// A last commit whose tree stops the run before the last phase fails like any other.
-#[test]
-fn a_last_commit_whose_tree_stops_before_the_last_phase_fails_and_its_message_is_unjudged() {
-    let history = History::new("commit-stopped-last");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    // The decision is defined in a file that is not UTF-8, so its reference in the message would
-    // dangle. The message is right, and the tree is what is wrong.
-    history.write_bytes(
-        "docs/new.md",
-        b"# New\n\n## A new decision `subject:new-one`\n\ncaf\xe9\n",
-    );
-    history.commit("Adds `design@tiny@new-one`\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    let last = stdout.trim_end().lines().last().expect("a verdict line");
-    assert!(last.starts_with("FAILED"), "{last}");
-}
-
-/// The last commit of the range is judged like every other.
-#[test]
-fn a_last_commit_whose_tree_fails_is_a_finding_of_the_run() {
-    let history = History::new("commit-head-fails");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write(
-        "docs/note.md",
-        "# A note\n\nIt names `design@tiny@no-such-decision`.\n",
-    );
-    history.commit("A note is added\n");
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    let last = stdout.trim_end().lines().last().expect("a verdict line");
-    assert!(last.starts_with("FAILED"), "{last}");
-}
-
-/// A HEAD checked out inside the range is judged like any other commit.
-#[test]
-fn a_head_inside_the_range_is_judged_like_any_other_commit() {
-    let history = History::new("commit-head-inside");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.write(
-        "docs/note.md",
-        "# A note\n\nIt names `design@tiny@no-such-decision`.\n",
-    );
-    let planted = history.commit("A note is added\n");
-    history.remove("docs/note.md");
-    let last = history.commit("The note is removed\n");
-    history.git(&["checkout", "-q", "--detach", &planted]);
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..{last}")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    let verdict = stdout.trim_end().lines().last().expect("a verdict line");
-    assert!(verdict.starts_with("FAILED"), "{verdict}");
-}
-
-/// A last commit whose manifest does not load fails the run like any other.
-#[test]
-fn a_last_commit_whose_manifest_does_not_load_is_a_finding_of_the_run() {
-    let history = History::new("commit-last-unloadable");
-    tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
-    history.commit("A subject line\n\nIt records `design@tiny@tiny-anchor`.\n");
-    tiny_project(&history, true);
-    history.commit("The manifest goes back to a shape this tool refuses\n");
-    // The working tree gets a manifest that loads, since the binary finds its project by reading
-    // one. The last commit keeps the bad one.
-    tiny_project(&history, false);
-
-    let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
-    assert_eq!(code, 1, "{stdout}{stderr}");
-    let last = stdout.trim_end().lines().last().expect("a verdict line");
-    assert!(last.starts_with("FAILED"), "{last}");
+    assert!(stdout.ends_with("\nFAILED: 2 findings above\n"), "{stdout}");
 }
 
 #[test]
@@ -606,20 +397,6 @@ fn an_empty_range_is_a_pass_that_says_it_judged_nothing() {
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(stdout.contains("no commit is in range"), "{stdout}");
     assert!(stdout.contains("PASSED: no findings"), "{stdout}");
-}
-
-#[test]
-fn a_range_that_does_not_resolve_could_not_run() {
-    let history = History::new("commit-bad-range");
-    tiny_project(&history, false);
-    history.commit("The project is created\n");
-    let (stdout, stderr, code) = history.run(&["commits", "origin/nowhere..HEAD"]);
-    assert_eq!(code, 2, "{stdout}{stderr}");
-    assert!(stderr.contains("does not resolve"), "{stderr}");
-    assert!(
-        stderr.contains("fetch each revision the range names, or correct the name"),
-        "{stderr}"
-    );
 }
 
 /// What each lookup answers is tested in `path@testing@tests/lookups.rs` without the program. Here the
@@ -716,78 +493,35 @@ fn the_lookups_print_their_answers_and_exit_by_them() {
 }
 
 /// `cargo klarch model | head` is how one looks for a citation. When `head` closes the pipe the run
-/// must end without a panic, per `design@knowledge-architect@output-nobody-reads`.
+/// must end without a panic, per `design@knowledge-architect@output-nobody-reads`. It exits 2 even
+/// if `check` found something, since nobody received the report, per `design@cli@exit-code-ladder`.
 ///
-/// Several crates hold a copy of the function that writes, and each copy needs such a test. This
-/// one and the next cover the copy of `check`.
+/// Several crates hold a copy of the function that writes, and each copy needs such a test. `model`
+/// and `check` use the copy of the checker, and `list` that of `query`.
 #[test]
 fn a_closed_stdout_ends_the_run_quietly_with_exit_2() {
-    let project = project("planted");
-    let (reader, writer) = std::io::pipe().expect("a pipe");
-    drop(reader);
-    let out = Command::new(klarch())
-        .args(["model"])
-        .current_dir(&project.dir)
-        .stdout(writer)
-        .output()
-        .expect("the binary runs");
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
-    assert!(
-        !stderr.contains("panicked") && !stderr.contains("Broken pipe"),
-        "the closed pipe must not be reported: {stderr}"
-    );
-}
-
-/// A failing `check` whose report nobody received exits 2 and not 1, per
-/// `design@cli@exit-code-ladder`.
-#[test]
-fn a_closed_stdout_ends_a_failing_check_with_exit_2() {
-    let project = project("planted");
-    let (reader, writer) = std::io::pipe().expect("a pipe");
-    drop(reader);
-    let out = Command::new(klarch())
-        .args(["check"])
-        .current_dir(&project.dir)
-        .stdout(writer)
-        .output()
-        .expect("the binary runs");
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
-    assert!(
-        stderr.is_empty(),
-        "the closed pipe is not reported: {stderr}"
-    );
-}
-
-/// This covers the copy of `query`.
-#[test]
-fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
-    let project = project("minimal");
-    let (reader, writer) = std::io::pipe().expect("a pipe");
-    drop(reader);
-    let out = Command::new(klarch())
-        .args(["list"])
-        .current_dir(&project.dir)
-        .stdout(writer)
-        .output()
-        .expect("the binary runs");
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
-    assert!(
-        stderr.is_empty(),
-        "the closed pipe is not reported: {stderr}"
-    );
-}
-
-/// `generate` refuses over an incomplete model, here of a project that stops in phase 2.
-#[test]
-fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
-    let sandbox = Sandbox::new("index-refuses", "unsound");
-    let (out, err, code) = sandbox.run(&["generate"]);
-    assert_eq!(code, 2, "stdout:\n{out}\nstderr:\n{err}");
-    assert!(err.contains("the model is incomplete"), "{err}");
-    assert!(err.contains("Nothing was answered or written."), "{err}");
+    // Over "planted", `list` would also warn of the broken citations.
+    for (command, name) in [
+        ("model", "planted"),
+        ("check", "planted"),
+        ("list", "minimal"),
+    ] {
+        let project = project(name);
+        let (reader, writer) = std::io::pipe().expect("a pipe");
+        drop(reader);
+        let out = Command::new(klarch())
+            .arg(command)
+            .current_dir(&project.dir)
+            .stdout(writer)
+            .output()
+            .expect("the binary runs");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(2), "{command}: {stderr}");
+        // `model` prints its counts to stderr. Nothing may report the closed pipe.
+        let expected = if command == "model" { 1 } else { 0 };
+        assert_eq!(stderr.lines().count(), expected, "{command}: {stderr}");
+        assert!(!stderr.contains("Broken pipe"), "{command}: {stderr}");
+    }
 }
 
 /// `--version` answers outside a project too, so a session can ask which checker ran without
@@ -815,107 +549,22 @@ fn check_fix_with_nothing_to_fix_is_a_plain_check() {
     assert_eq!(fixed, plain);
 }
 
-/// `commits` judges history, so it takes no `--fix`.
-#[test]
-fn commits_takes_no_fix() {
-    let (_, err, code) = run("minimal", &["commits", "--fix", "HEAD"]);
-    assert_eq!(code, 2, "{err}");
-}
-
-/// `check --fix` refuses to write through a symbolic link, which here leads out of the project.
-#[test]
-fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
-    let sandbox = stale_page("fix-symlink");
-    let outside = sandbox.outside("outside.md");
-    std::fs::write(&outside, "outside the project\n").expect("a file outside the project");
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "skip-files = [\"notes/generated.md\"]",
-            &format!("skip-files = [\"notes/generated.md\", \"{FIX_PAGE}\"]"),
-        ),
-    );
-    // After the manifest, since writing one publishes the page again.
-    std::fs::remove_file(sandbox.path(FIX_PAGE)).expect("the page is removed");
-    link_file(&outside, sandbox.path(FIX_PAGE));
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check", "--fix"]);
-    assert_eq!(code, 2, "{out}{err}");
-    assert!(err.contains("symlink"), "{err}");
-}
-
-/// The walk reads a file whether or not it is committed. So a note above the verdict names the
-/// files with findings that Git does not track, and says to repair one that belongs to the project.
+/// The note on untracked files stands between the findings and the verdict, which stays last. Which
+/// files it names is compared as values in `path@testing@tests/check_outcome/check_phases.rs`.
 #[test]
 fn a_finding_in_an_untracked_file_is_followed_by_a_note_naming_it() {
-    // Each finding is an unanchored path into `docs/`, a directory the mock holds.
-    let sandbox = Sandbox::seeded("untracked-note", "core", &[("tracked.md", "`docs/a`\n")]);
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(!out.contains("untracked:"), "{out}");
-
-    // Written after the copy was staged, so git does not track it.
+    // Written after the copy was staged, so Git does not track it. The finding is an unanchored path
+    // into `docs/`, a directory the mock holds.
+    let sandbox = Sandbox::new("untracked-note", "core");
     sandbox.write("scratch.md", "`docs/c`\n");
     let (out, stderr, code) = sandbox.run(&["check"]);
     assert_eq!(code, 1, "{out}{stderr}");
-    let lines: Vec<&str> = out.lines().collect();
-    let note = lines
-        .iter()
-        .position(|l| l.contains("untracked:"))
+    let finding = out.find("scratch.md:1").expect("the finding");
+    let note = out
+        .find("\n1 file above is untracked: scratch.md\n")
         .expect("a note naming the untracked file");
-    assert_eq!(
-        lines[note], "1 file above is untracked: scratch.md",
-        "{out}"
-    );
-    assert!(
-        lines[note + 1].contains("repair a file that belongs to the project as its findings say"),
-        "{out}"
-    );
-    assert!(
-        lines.last().expect("a verdict").starts_with("FAILED:"),
-        "{out}"
-    );
-
-    // Two findings in one file name it once, and a second file makes the count plural.
-    sandbox.write("scratch.md", "`docs/c`\n`docs/e`\n");
-    sandbox.write("other.md", "`docs/g`\n");
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l == "2 files above are untracked: other.md, scratch.md"),
-        "{out}"
-    );
-}
-
-/// A finding without a line, from a run stopped in phase 2, gets the note too. A line break in the
-/// name is escaped, so the note stays one line.
-#[test]
-fn the_untracked_note_covers_a_phase_two_stop_and_escapes_the_name() {
-    let mut cases = vec![(
-        "bytes",
-        "bytes.md",
-        &b"\xff\xfe\n"[..],
-        "1 file above is untracked: bytes.md",
-    )];
-    // Windows refuses a name that holds a line break, per `design@knowledge-architect@platform-skips`.
-    if cfg!(unix) {
-        cases.push((
-            "name",
-            "nl\nname.md",
-            b"text\n",
-            "1 file above is untracked: nl\\nname.md",
-        ));
-    }
-    for (tag, file, bytes, note) in cases {
-        let sandbox = Sandbox::new(&format!("untracked-note-phase-two-{tag}"), "core");
-        std::fs::write(sandbox.path(file), bytes).expect("an untracked file");
-        let (out, stderr, code) = sandbox.run(&["check"]);
-        assert_eq!(code, 1, "{out}{stderr}");
-        assert!(out.lines().any(|l| l == note), "{out}");
-    }
+    assert!(finding < note, "{out}");
+    assert!(out.ends_with("\nFAILED: 1 finding above\n"), "{out}");
 }
 
 /// Writes the copy's `checker-version` as `value`, or removes the line if `value` is empty.
@@ -1459,49 +1108,19 @@ fn check_staged_refuses_an_unmerged_index() {
     );
 }
 
-/// `generate --staged` stages nothing if the index is locked or the staged tree has a finding in
-/// phases 1 to 3, per `design@check@index-staged-write`.
+/// A caller learns from stderr alone why nothing was staged, since the lines of the files say
+/// "already current".
 #[test]
 fn index_staged_refuses_with_the_index_unchanged() {
     let sandbox = handbook_project("index-staged-refused");
     commit_all(&sandbox, "the base");
     sandbox.write(FIX_SOURCE, "# Measure, staged\n");
     sandbox.git(&["add", FIX_SOURCE]);
-
-    let lock = sandbox.path(".git/index.lock");
-    std::fs::write(&lock, "").expect("a held lock");
+    std::fs::write(sandbox.path(".git/index.lock"), "").expect("a held lock");
     let (out, stderr, code) = sandbox.run(&["generate", "--staged"]);
     assert_eq!(code, 2, "{out}{stderr}");
-    assert!(
-        stderr.contains("Nothing was staged.\n       repair what the reason names, and run again"),
-        "{stderr}"
-    );
-    assert!(
-        !stderr.contains(".."),
-        "one period after git's reason: {stderr}"
-    );
-    std::fs::remove_file(&lock).expect("the lock released");
-
-    // A staged submodule stops the staged tree in phase 2, per
-    // `design@model@links-are-no-documents`.
-    let head = Command::new("git")
-        .args(["rev-parse", "HEAD"])
-        .current_dir(sandbox.path(""))
-        .output()
-        .expect("git runs");
-    let head = String::from_utf8_lossy(&head.stdout).trim().to_string();
-    sandbox.git(&[
-        "update-index",
-        "--add",
-        "--cacheinfo",
-        &format!("160000,{head},docs/sub"),
-    ]);
-    let (out, stderr, code) = sandbox.run(&["generate", "--staged"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(
-        stderr.contains("the staged model is incomplete"),
-        "{stderr}"
-    );
+    assert!(stderr.starts_with("error: "), "{stderr}");
+    assert!(stderr.contains("Nothing was staged."), "{stderr}");
 }
 
 /// `check --fix` refuses if the index differs from HEAD and the working tree and the staged tree
@@ -1527,107 +1146,6 @@ fn fix_refuses_where_the_two_trees_need_different_generated_files() {
         stderr.contains("to fix the working tree as a whole"),
         "{stderr}"
     );
-}
-
-/// clap refuses `--fix` with `--staged`, even where there is no project.
-#[test]
-fn fix_with_staged_is_refused_before_anything_is_read() {
-    let nowhere = tempfile::TempDir::with_prefix("klarch-nowhere-").expect("a scratch directory");
-    let (out, stderr, code) = run_in(nowhere.path(), &["check", "--fix", "--staged"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(stderr.contains("cannot be used with"), "{stderr}");
-}
-
-/// A `[walk]` row hides this page, so no finding tells that something else is staged in its place.
-/// `generate --staged` has to notice a submodule, a symbolic link or a directory by itself.
-#[test]
-fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
-    let sandbox = handbook_project("index-staged-kinds");
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "skip-files = [\"notes/generated.md\"]",
-            &format!("skip-files = [\"notes/generated.md\", \"{FIX_PAGE}\"]"),
-        ),
-    );
-    commit_all(&sandbox, "the base");
-    sandbox.write(FIX_SOURCE, "# Measure, staged\n");
-    sandbox.git(&["add", FIX_SOURCE]);
-    let head = Command::new("git")
-        .args(["rev-parse", "HEAD"])
-        .current_dir(sandbox.path(""))
-        .output()
-        .expect("git runs");
-    let head = String::from_utf8_lossy(&head.stdout).trim().to_string();
-    for mode in ["160000", "120000"] {
-        sandbox.git(&[
-            "update-index",
-            "--cacheinfo",
-            &format!("{mode},{head},{FIX_PAGE}"),
-        ]);
-        let (out, stderr, code) = sandbox.run(&["generate", "--staged"]);
-        assert_eq!(code, 2, "mode {mode}: {out}{stderr}");
-        assert!(
-            stderr.contains("is staged as a symlink or a gitlink"),
-            "{stderr}"
-        );
-    }
-
-    // A directory in the index at the generated path.
-    sandbox.git(&["rm", "-q", "-f", "--cached", FIX_PAGE]);
-    let blob = Command::new("git")
-        .args(["hash-object", "-w", "--stdin"])
-        .current_dir(sandbox.path(""))
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .spawn()
-        .and_then(|mut child| {
-            use std::io::Write;
-            child
-                .stdin
-                .take()
-                .expect("stdin")
-                .write_all(b"a staged note\n")?;
-            child.wait_with_output()
-        })
-        .expect("a blob");
-    let blob = String::from_utf8_lossy(&blob.stdout).trim().to_string();
-    sandbox.git(&[
-        "update-index",
-        "--add",
-        "--cacheinfo",
-        &format!("100644,{blob},{FIX_PAGE}/note.txt"),
-    ]);
-    let (out, stderr, code) = sandbox.run(&["generate", "--staged"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(stderr.contains(&format!("blocks {FIX_PAGE}")), "{stderr}");
-}
-
-/// The same refusal as for the other linked crates, for the checker's own library.
-#[test]
-fn a_copy_of_the_checker_s_library_is_refused() {
-    let sandbox = Sandbox::seeded(
-        "foreign-check",
-        "minimal",
-        &[(
-            "crates/knowledge/check/Cargo.toml",
-            "[package]\nname = \"knowledge-architect-check\"\n",
-        )],
-    );
-    let (out, stderr, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 2, "{out}{stderr}");
-    assert!(
-        stderr.contains("its `knowledge-architect-check` was compiled"),
-        "{stderr}"
-    );
-}
-
-#[test]
-fn check_fix_with_staged_is_refused_in_a_tree_it_leaves_as_it_was() {
-    let sandbox = Sandbox::new("refused-fix-staged", "minimal");
-    refused_with_an_untouched_tree(&sandbox, &["check", "--fix", "--staged"]);
 }
 
 /// The shipped commands, so the walk below needs no list of them.

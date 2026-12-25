@@ -415,7 +415,10 @@ fn cause(cause: &CommitCause) -> String {
 mod tests {
     use super::{commit_lines, counts, index, verdict, Report};
     use crate::check::{Phase, CHECKS};
-    use crate::commands::{CommitCause, CommitVerdict, CommitsOutcome, IndexOutcome, IndexState};
+    use crate::commands::{
+        CommitCause, CommitVerdict, CommitsOutcome, FixRefusal, IndexOutcome, IndexState,
+        RefusedDestination,
+    };
     use crate::model::CommitId;
 
     fn report() -> Report {
@@ -549,6 +552,35 @@ mod tests {
             !out.contains("checked:") && !out.contains("registers:"),
             "{out}"
         );
+    }
+
+    /// Each file is named once, and a line break in a name does not break the note.
+    #[test]
+    fn the_untracked_note_counts_the_files_and_escapes_their_names() {
+        let note = |files: &[&str]| super::untracked_note(&files.iter().map(Into::into).collect());
+        assert_eq!(note(&[]), None);
+        let one = note(&["nl\nname.md"]).expect("a note");
+        assert!(
+            one.starts_with("1 file above is untracked: nl\\nname.md\n    → "),
+            "{one}"
+        );
+        assert!(
+            one.contains("repair a file that belongs to the project as its findings say"),
+            "{one}"
+        );
+        let two = note(&["other.md", "scratch.md"]).expect("a note");
+        assert!(
+            two.starts_with("2 files above are untracked: other.md, scratch.md\n"),
+            "{two}"
+        );
+    }
+
+    #[test]
+    fn a_refused_destination_of_a_fix_is_printed_with_its_repair() {
+        let refused = FixRefusal::Destination(RefusedDestination::Symlink("listing.md".into()));
+        let text = super::fix_refusal(&refused);
+        assert!(text.starts_with("listing.md: "), "{text}");
+        assert!(text.contains("\n       remove the symlink"), "{text}");
     }
 
     /// Someone repairing a branch needs every cause at once, and has to know that one file is wrong
