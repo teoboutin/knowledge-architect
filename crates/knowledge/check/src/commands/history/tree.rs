@@ -280,6 +280,8 @@ pub(super) fn commit_tree(
                     findings: trouble.clone(),
                 },
                 &model,
+                &manifest,
+                false,
             )
         });
         return Ok(Assembly {
@@ -471,7 +473,7 @@ pub(super) fn commit_tree(
     let report = match check::foundation(&assembly.model, &assembly.manifest, &assembly.inputs()) {
         Err(stop) => {
             assembly.stopped = Some(stop.phase);
-            check::Report::stopped(stop, &assembly.model)
+            check::Report::stopped(stop, &assembly.model, &assembly.manifest, staged)
         }
         Ok(()) if depth == Depth::Gated => {
             assembly.snapshot = Some(Snapshot::new(root, source, read.oids, blobs));

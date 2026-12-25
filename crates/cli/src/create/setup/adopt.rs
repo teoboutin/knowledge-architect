@@ -61,7 +61,7 @@ fn files(
         .map(|(_, name)| name)
         .collect();
     if !missing.is_empty() {
-        return Err(format!("supply a one-line description in {MANIFEST_NAME} for {} before adopting the handbook. Run the checker for individual repairs.",missing.join(", ")));
+        return Err(format!("supply a one-line description in {MANIFEST_NAME} for {} before adopting the handbook. Write a component as `{{ path = \"io\", description = \"Read and write measurements\" }}`, and add `description` to the table of a location.",missing.join(", ")));
     }
     let mut edition = assemble(
         &bundled(),

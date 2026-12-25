@@ -168,6 +168,8 @@ Versions with no category and no class: 0.1.0.
   what is still under .claude/ like any other document. Adopt the handbook first and delete the old files, as the notes of 0.13.0 say.
   `check` no longer asks whether .gitignore covers CLAUDE.local.md. For an extension, `Gathered::installed`, `Manifest::owned`,
   `Manifest::installed_suite` and `Manifest::serves_claude` are gone. `Manifest::harnesses` still lists the harnesses.
+- New features, patch: in a project without the handbook, `check` names `setup --handbook` first, even if the old layout of the
+  record stops it early. Before, it listed only repairs of the layout.
 
 ## 0.13.0
 

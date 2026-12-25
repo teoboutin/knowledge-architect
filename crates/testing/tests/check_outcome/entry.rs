@@ -73,6 +73,29 @@ fn adoption_is_asked_of_a_live_tree_and_never_of_a_commit() {
         commit_all(&sandbox, "A tree from before the handbook");
         let range = runner::commits(&sandbox.dir, "HEAD~1..HEAD").expect("commits runs");
         assert_eq!(range.findings, [], "{harness}");
+        // Most repairs of an older layout come after the adoption, so a run that stops asks too.
+        std::fs::remove_file(sandbox.path("README.md")).expect("a required document");
+        sandbox.stage();
+        for mode in [CheckMode::Working, CheckMode::Staged] {
+            let outcome = check(&sandbox.dir, mode);
+            let report = &judged(&outcome).report;
+            assert_eq!(report.phase, Phase::Tree);
+            assert_eq!(report.findings.first(), Some(&asked), "{harness}");
+            assert_eq!(report.findings.len(), 2, "{:#?}", report.findings);
+        }
+        commit_all(&sandbox, "A required document is missing");
+        let range = runner::commits(&sandbox.dir, "HEAD~1..HEAD").expect("commits runs");
+        assert_eq!(range.findings.len(), 1, "{:#?}", range.findings);
+        assert!(!range.findings.contains(&asked), "{harness}");
+        // `setup` refuses a manifest with a mistake, so the mistake has to be repaired first.
+        sandbox.write(
+            "knowledge-architect.toml",
+            &format!("{manifest}\n[bogus]\nkey = 1\n"),
+        );
+        let outcome = check(&sandbox.dir, CheckMode::Working);
+        let report = &judged(&outcome).report;
+        assert_eq!(report.phase, Phase::Resolution);
+        assert!(!report.findings.contains(&asked), "{harness}");
     }
 }
 
