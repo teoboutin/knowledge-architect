@@ -435,7 +435,7 @@ line scanner while the Markdown parser sees no section. If the
 scanner opens a subject there, even a genuine reliance farther down
 can acquire the wrong owner. See
 `design@model@headings-open-with-hash-marks`
-and `issue@model@markdown-structure-in-the-model`.
+and `design@model@markdown-events-not-a-tree`.
 
 | Question | Authority |
 | --- | --- |

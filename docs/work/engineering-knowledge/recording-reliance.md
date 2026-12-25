@@ -68,8 +68,8 @@ relationship backwards the relevant explanation without taking in
 the rest of the argument. Use Markdown list items to distinguish
 declarations from examples in code blocks. Diagnose recognisable
 misuse of the marker without guessing the intentions behind ordinary
-bullets. Leave the wider question of Markdown structure to
-`issue@model@markdown-structure-in-the-model`.
+bullets. For the wider question of Markdown structure see
+`design@model@markdown-events-not-a-tree`.
 
 The first and last declarations belong to the subject. The middle one
 belongs to the principle, even inside a deeper subsection. At each
