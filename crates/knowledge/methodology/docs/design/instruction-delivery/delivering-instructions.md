@@ -199,7 +199,7 @@ issue. Claude Code
 takes the definition from the directory where the session started, whatever
 checkout the reviewer is given, and says nothing. The method asks for a
 session started in the feature worktree when a branch changes a role.
-Nothing detects the mistake.
+Nothing detects the mistake. See `issue@methodology@a-reviewer-can-run-the-old-edition-of-its-role`.
 
 ### Why working conditions repeat what seems obvious
 

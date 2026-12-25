@@ -1,12 +1,12 @@
 # Release changelog review
 
-Apply this standard to the changelog axis. Establish the facts independently at the
+Apply this standard when you review the changelogs of a release. Establish the facts independently at the
 assigned commit. Cover the version being released in every crate's CHANGELOG.md, every
 change in `v<previous>..<commit under review>` and the arguments recorded over that range.
 If assigned specific predicates or a shorter range, judge only those and state the
 coverage. Only a reader given the whole range can judge net effect.
 
-Leave the merits of the changes to the other axes. Rely on `cargo klarch check` for
+Leave the merits of the changes to the other reviewers. Rely on `cargo klarch check` for
 preambles, section order, entry grammar, category admission, bump arithmetic, package
 inclusion, generated files and forbidden reference spans. Check the meaning yourself.
 
@@ -46,7 +46,7 @@ altered statement even when the mechanical checks pass.
 
 ## Does a decision rely on future breaking cost?
 
-Read every added or rewritten design head, rejected entry and commit message. Flag a
+Read every added or rewritten design subject and commit message. Flag a
 choice defended by a future cost to consumers without naming a present cost, under
 `design@knowledge-architect@capability-cost-before-migration`. A migration is a present cost, ranked after
 loss of capability by `design@knowledge-architect@capability-cost-before-migration`.

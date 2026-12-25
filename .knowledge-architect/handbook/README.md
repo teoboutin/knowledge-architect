@@ -42,4 +42,4 @@
 - [knowledge](roles/knowledge.md) — Use when a design, a finding or the reasons behind the code change, even if no record was edited, or when an issue closes. Asks what is missing from the record, what readers could not find and which conclusions elsewhere no longer hold.
 - [searcher](roles/searcher.md) — Use to answer a question that takes reading across code, records, history or external sources, to challenge a selection independently or to examine a whole collection.
 - [specification](roles/specification.md) — Use when the project claims to follow an external specification, a format or a paper. Name the source and its version and leave out your own reading of it.
-- [transcript](roles/transcript.md) — Use when you settled something with the owner or carried out substantial work without them. Compares the exchange with the result and with what the owner was told. Give it the transcript.
+- [transcript](roles/transcript.md) — Use when you settled something with the owner or carried out substantial work without them. Compares the exchange with the result and with what the owner was told. Give it the transcript and the reports the session received.

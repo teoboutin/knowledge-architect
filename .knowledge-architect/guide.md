@@ -171,19 +171,11 @@ section applies except the last part.
 
 ### Look before a command that discards
 
-`git checkout`, `git restore` and `git reset` on a path, `git reset --hard`, `git clean` and `git rm -f` ask nothing.
-Run `git status` and `git diff HEAD -- <path>` first. Without `HEAD`, the diff leaves out what you have staged. Neither shows ignored files, which `git clean -x` deletes.
-`git clean -n` with the same options lists what would go.
+The section "Can you go back after a trial?" of .knowledge-architect/handbook/methods/implement.md says how. It holds for
+edits of documentation and records too. Here also mind the following.
 
-| You see | Do |
-| --- | --- |
-| Your own draft, and you want it gone | Go on |
-| Other work of your own | Commit it first |
-| Edits you did not make | Leave them where they are, and ask. Another session may be working there. |
-
-- Commit a file before you try an experiment on it, such as a mutation. Staging it is enough if you undo the edit by hand
+- Staging a file before a trial is enough if you undo the trial by hand
   or with `git restore <path>`. `git reset` and `git checkout HEAD` also discard what is staged.
-- Leave `git stash` alone. All worktrees share it, and another session can take your entry.
 - After a commit, look at what it holds with `git show --stat`. A file that went back to an older state passes every check.
 
 See `design@knowledge-architect@git-typed-by-hand`.

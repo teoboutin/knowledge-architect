@@ -5,7 +5,8 @@ attention, happens to anyone", and they "still matter though". We record them be
 does not have such limits.
 
 The counts are of retrospective reports from October to December 2026, written under 0.8 to 0.12 in this repository and in two projects
-that use our tools. Sessions chose what to report, so they give no rate. The reports are private.
+that use our tools. Sessions chose what to report, so they give no rate. We did not count the older half of the reports about the shared method,
+from October and November, so a habit may be older than its first date here. The reports are private.
 
 ## Part of a report gets no answer `subject:drops-part-of-a-report`
 

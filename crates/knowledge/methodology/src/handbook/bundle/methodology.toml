@@ -176,7 +176,7 @@ source = "specification.md"
 [[role]]
 id = "transcript"
 agent = "transcript-reviewer"
-description = "Use when you settled something with the owner or carried out substantial work without them. Compares the exchange with the result and with what the owner was told. Give it the transcript."
+description = "Use when you settled something with the owner or carried out substantial work without them. Compares the exchange with the result and with what the owner was told. Give it the transcript and the reports the session received."
 source = "transcript.md"
 
 [[role]]
