@@ -231,6 +231,8 @@ pub enum Cause {
     DocumentByPath {
         /// The reference to the document.
         form: String,
+        /// For a `path` reference, the file it names, as in [`Cause::AtDocument`].
+        link: Option<DocumentLink>,
     },
     /// A path reaches inside a deeper anchor than the one it is written at.
     InsideDeeperAnchor {
@@ -282,14 +284,14 @@ pub(super) const DROP_THE_SUFFIX: &str =
     "A reference names its target whole: drop the line number or the \
                                fragment, and name the point inside it in prose";
 
-/// The file that a `path` reference at a working document names. Other files of the document reach
-/// it by a relative link, per `design@model@plan-document-path-citation-refused`.
+/// The file of a working document that a refused `path` reference names. Other files of the document
+/// reach it by a relative link, per `design@model@plan-document-path-citation-refused`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DocumentLink {
-    /// The working document's directory, project-relative.
-    pub(super) dir: PathBuf,
-    /// The path as written, without its line suffix or fragment. A trailing slash stays.
-    pub(super) written: String,
+    /// The file, project-relative. It may not exist, which the check of the link would report.
+    pub(super) target: PathBuf,
+    /// Whether the reference ends in a slash, and so names a directory.
+    pub(super) claims_dir: bool,
 }
 
 impl DocumentLink {
@@ -299,39 +301,21 @@ impl DocumentLink {
     /// ordinary checks, so it is offered none.
     fn from(&self, site: &Path) -> Option<String> {
         let place = crate::work::place(site)?;
-        if place.material || !site.starts_with(&self.dir) {
+        if place.material || crate::work::place(&self.target)?.name != place.name {
             return None;
         }
-        let here = site.parent()?;
-        let target = self.dir.join(self.written.trim_end_matches('/'));
-        if target == site || !target.starts_with(&self.dir) {
+        if self.target == site {
             return None;
         }
-        let rel = relative(here, &target)?;
-        let slash = if self.written.ends_with('/') || rel.ends_with("..") {
+        // Empty for the directory of `site`, which a link has no plain spelling for.
+        let rel = slashed(&crate::index::rel_from(site.parent()?, &self.target));
+        let slash = if self.claims_dir || rel.ends_with("..") {
             "/"
         } else {
             ""
         };
-        Some(format!("{rel}{slash}"))
+        (!rel.is_empty()).then(|| format!("{rel}{slash}"))
     }
-}
-
-/// The relative path from the directory `here` to `target`, or `None` where they are the same
-/// directory, which a link has no plain spelling for.
-fn relative(here: &Path, target: &Path) -> Option<String> {
-    let common = here
-        .components()
-        .zip(target.components())
-        .take_while(|(a, b)| a == b)
-        .count();
-    let ups = here.components().count() - common;
-    let down: PathBuf = target.components().skip(common).collect();
-    let mut parts: Vec<String> = vec!["..".to_string(); ups];
-    if !down.as_os_str().is_empty() {
-        parts.push(slashed(&down));
-    }
-    (!parts.is_empty()).then(|| parts.join("/"))
 }
 
 /// Added to a repair where a relative link from `site` reaches the target. Empty elsewhere.
@@ -605,11 +589,12 @@ impl Cause {
                 "anchor at the anchor that holds the target, with a plain relative path"
                     .to_string(),
             ),
-            DocumentByPath { form } => (
+            DocumentByPath { form, link } => (
                 format!("`{span}` cites a working document by its path"),
                 format!(
                     "cite it as `{form}`; the document has one name, so `show` finds every \
-                     citation of it"
+                     citation of it{}",
+                    link_clause(link, site)
                 ),
             ),
             InsideDeeperAnchor { owner } => (

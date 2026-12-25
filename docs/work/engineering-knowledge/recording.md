@@ -226,8 +226,8 @@ Two cases from this pass test whether an issue still earns a place.
 The three readers of plan layout now share discovery. Keep the distinction
 between identifying plans and excluding supporting material in
 `design@model@plan-model-first-class`. The old repair example also
-expired, yet two paths to one current document still get different
-advice. See `issue@model@the-refusal-of-a-plan-file-by-its-path-names-no-relative-link`.
+expired, while the difference behind it, that two paths to one current document
+got different advice, was still there and has been repaired since.
 Retiring an example, settling an issue and preserving an explanation are
 independent choices. Apply the same reasoning when work stops without
 landing, while its evidence is still easy to find.

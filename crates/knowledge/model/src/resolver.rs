@@ -645,11 +645,10 @@ fn anchored_target(
     // of a `path` exists is left to the check of the link.
     let link = || {
         let (bare, _) = without_suffix(path);
-        (!planned && refused(bare).is_none() && !bare.trim_end_matches('/').is_empty()).then(|| {
-            DocumentLink {
-                dir: a.path.clone(),
-                written: bare.to_string(),
-            }
+        let file = bare.trim_end_matches('/');
+        (!planned && refused(bare).is_none() && !file.is_empty()).then(|| DocumentLink {
+            target: a.path.join(file),
+            claims_dir: bare.ends_with('/'),
         })
     };
     if a.is_working_document {
@@ -673,7 +672,7 @@ fn anchored_target(
     let target = a.path.join(trimmed);
     // Before the rule of the deepest anchor, whose repair would lead to this refusal.
     if let Some(form) = document_form(&target) {
-        return Err(Cause::DocumentByPath { form });
+        return Err(Cause::DocumentByPath { form, link: link() });
     }
     // Before that rule too, since this cause already names the anchor that keeps the home.
     if !planned {

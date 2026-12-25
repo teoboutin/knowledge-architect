@@ -144,6 +144,8 @@ Versions with no category and no class: 0.1.0.
   so the README.md of a component can lead to that of the project. `check` refused it and asked for a citation, which a
   visitor on GitHub cannot click. It still refuses a link that climbs above the project's root, or out of a working document
   or the goals.
+- New features, patch: if a file of a working document cites another file of it by its path from the project's root, the finding
+  gives the relative link to write. Before, it gave the link only for a path that began at the document's own name.
 
 ## 0.13.0
 
