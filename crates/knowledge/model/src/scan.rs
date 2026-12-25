@@ -510,7 +510,7 @@ fn outside_backticks(
             || if fenced {
                 ticked.iter().any(|&(a, b)| a <= j && j < b)
             } else {
-                region.in_code_span(at + j)
+                region.is_code(at + j)
             }
     };
     let quotes = quoted(line, &mut paragraph.quote, code, fenced);
@@ -528,7 +528,7 @@ fn outside_backticks(
         // Outside a fence the parser says which backticks pair. The pattern alone would pair the
         // closing one of a span with a stray one after it.
         let start = c.get(1).unwrap().start();
-        if !quoted(start) && (fenced || region.in_code_span(at + start)) {
+        if !quoted(start) && (fenced || region.is_code(at + start)) {
             push(Observation::BareName(c[1].to_string()));
         }
     }

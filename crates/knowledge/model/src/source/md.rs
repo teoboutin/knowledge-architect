@@ -272,7 +272,7 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
         }
     }
 
-    // `Prose::in_code_span` needs the spans sorted by start and disjoint. The parser gives them so
+    // `Prose::code_span_at` needs the spans sorted by start and disjoint. The parser gives them so
     // today and promises nothing. With wikilinks enabled it handed one over twice.
     code.sort_unstable();
     code.dedup();
@@ -490,20 +490,8 @@ mod tests {
         assert!(p.prose[0].is_code(a) && !p.prose[0].is_code(a - 1));
     }
 
-    /// `in_code_span` searches where `is_code` scans, and both have to give the same answer.
-    #[test]
-    fn the_search_for_a_code_span_answers_as_the_scan_does() {
-        let text = "# A `head`\n\n`a` b `cc` d\n\n| `e` | f |\n| --- | --- |\n| g | `hh` |\n\n\
-                    x `` ` `` y `z`\n";
-        let p = &parse(text).prose[0];
-        assert_eq!(p.code.len(), 7, "{:?}", p.code);
-        for offset in 0..=text.len() {
-            assert_eq!(p.in_code_span(offset), p.is_code(offset), "offset {offset}");
-        }
-    }
-
-    /// The search relies on this. While wikilinks were enabled, the parser handed one span of each
-    /// of these texts over twice.
+    /// `Prose::is_code` relies on this. While wikilinks were enabled, the parser handed one span of
+    /// each of these texts over twice.
     #[test]
     fn the_code_spans_are_sorted_and_disjoint() {
         for text in ["[[x|]] `a` ]\n", "[[x\n|]] `a`]\n", "`a` [[x|]] `b` ]\n"] {
