@@ -8,6 +8,7 @@
 mod ci_watch;
 mod gates;
 mod mutate;
+mod release_checks;
 mod transcript_kinds;
 
 // The transcript reader's own files, so that `transcript-kinds` reads and labels as
@@ -56,6 +57,9 @@ enum Command {
         #[command(subcommand)]
         command: knowledge_architect_mutate::MutateCommand,
     },
+    /// Compare what a release would publish with our record, our lists and crates.io. It publishes
+    /// nothing.
+    ReleaseChecks,
     /// Count the line kinds of every project's transcripts, with their harness versions
     /// and keys.
     TranscriptKinds {
@@ -73,8 +77,22 @@ fn main() -> ExitCode {
         Command::CiWatch(args) => ci_watch::run(&args),
         Command::Gates(args) => gates::run(&args),
         Command::Mutate { command } => mutate::run(&command),
+        Command::ReleaseChecks => release_checks::run(),
         Command::TranscriptKinds { json, codex } => transcript_kinds::run(json, codex),
     }
+}
+
+/// The output of a command, or what it wrote to stderr if it failed.
+fn output(program: &str, args: &[&str]) -> Result<String, String> {
+    let output = std::process::Command::new(program)
+        .args(args)
+        .output()
+        .map_err(|error| format!("cannot run {program}: {error}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("{program}: {}", stderr.trim()));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
 #[cfg(test)]

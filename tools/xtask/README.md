@@ -6,6 +6,8 @@ The commands that maintain this repository.
   `design@xtask@gates-list-primary-home`.
 - `mutate` applies a change to the code and tells whether a command notices it. See `path@mutate@README.md`.
 - `ci-watch` waits for GitHub's check of the commit you pushed. It never merges.
+- `release-checks` compares what a release would publish with our record, our lists and crates.io. It publishes nothing.
+  `path@agent-config@release.md` says when to run it and what to do about each finding.
 - `transcript-kinds` counts the kinds of lines in the transcripts of Claude Code or Codex. Run it before you decide how to read a new
   one.
 
@@ -22,6 +24,7 @@ cargo x mutate run --file <F> --replace <OLD> --with <NEW> -- <command>
 cargo x mutate restore            # put the file back after a run that was killed
 cargo x ci-watch                  # wait for the check of HEAD that a merge needs, at most 45 minutes
 cargo x ci-watch --windows [<PR>] # the same for the run on Windows, of a merged pull request by its number
+cargo x release-checks            # print what differs, exit 1 if anything does and 2 without an answer
 cargo x transcript-kinds [--codex] [--json]
                                   # count line kinds in Claude Code (default) or Codex, their
                                   # harness versions and keys, the measurement before a value of

@@ -4,9 +4,10 @@
 //! Other questions to GitHub look the same and gave wrong answers. Read
 //! `design@knowledge-architect@ci-trigger-shape` before you ask another one.
 
+use crate::output;
 use knowledge_architect_gates::process::{complain, say};
 use serde::Deserialize;
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 use std::time::Duration;
 
 const PAUSE: Duration = Duration::from_secs(30);
@@ -133,19 +134,6 @@ fn watch(
     }
     let of = head.map(|head| format!(" for {head}")).unwrap_or_default();
     (4, format!("no result{of} after 45 minutes: {last}"))
-}
-
-/// The output of a command, or what it wrote to stderr if it failed.
-fn output(program: &str, args: &[&str]) -> Result<String, String> {
-    let output = Command::new(program)
-        .args(args)
-        .output()
-        .map_err(|error| format!("cannot run {program}: {error}"))?;
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("{program}: {}", stderr.trim()));
-    }
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
 pub fn run(args: &CiWatchArgs) -> ExitCode {

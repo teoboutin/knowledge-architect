@@ -39,21 +39,12 @@ use Implementation and the repository guide.
 3. Run `cargo klarch check`. Commit
    before packaging because Cargo expects a clean tree. Push the branch. Open the
    pull request when ready under the project's Git rules.
-4. Check the shared text that a consumer receives. Inspect the introduction, guidance,
+4. Read the shared text that a consumer receives, meaning the introduction, guidance,
    worker instructions, review standards and scaffolding. Include strings built in Rust.
-   Start with this inventory and inspect generated results with the pinned CLI in a
-   disposable project without this repository's additions.
-
-   ```sh
-   git grep -nE '@|knowledge-architect-|klarch ' -- crates/knowledge/methodology/src crates/cli/src/create/scaffold
-   ```
-
-   Review each reference candidate under `design@model@at-span-candidate-rule`.
-   Shipped instructions must cite no project entry. Check for missing
-   reasons too, as explained in `design@knowledge@adopter-context`. Allow placeholders such as
-   `design@<anchor>@<id>` or `goal@<id>`, or paths and register homes every
-   conforming project has, such as `register@goal`. Distinguish source comments,
-   tests and migration input from delivered instructions.
+   Inspect the generated results with the pinned CLI in a disposable project without this
+   repository's additions. Look for missing reasons, as explained in
+   `design@knowledge@adopter-context`. The command of step 6 finds the citations of our record
+   in `klarch` alone. Look for them yourself in the help and messages of `gates` and `testing`.
    Read the known gaps with
    `cargo klarch show 'register@*@design' --tag implementation-gap`. Check that
    the shared text and the changelogs promise nothing these passages say is
@@ -62,23 +53,24 @@ use Implementation and the repository guide.
    and each command's help. Check crate names against the workspace inventory. Every required
    project document must have a creation route through setup or the supplied guidance.
    Require no local project addition or installed native skill for a shared operation.
-6. Verify that every version is absent and every existing crate belongs to the owner.
+6. Run the comparisons that need no judgement, from the committed branch. It takes about a minute
+   and publishes nothing.
 
    ```sh
-   curl -sS -w '\n%{http_code}\n' -A 'knowledge-architect release check' https://crates.io/api/v1/crates/<crate>/<version>
-   curl -sS -w '\n%{http_code}\n' -A 'knowledge-architect release check' https://crates.io/api/v1/crates/<crate>
-   curl -sS -w '\n%{http_code}\n' -A 'knowledge-architect release check' https://crates.io/api/v1/crates/<crate>/owners
+   cargo x release-checks
    ```
 
-   Expect 404 for the version. A 404 for the crate itself means its placeholder
-   is missing. Tell the owner to complete the placeholder procedure before step 11.
-   Resolve any other unexpected response before relying on these checks.
-7. For each crate compare `cargo package --list -p <crate>` with
-   `design@knowledge-architect@package-include-whitelist` and its manifest. Expect
-   sources including embedded guidance and templates where applicable, Cargo.toml,
-   README.md, CRATES-IO.md (Cargo includes the declared readme), both licences, CHANGELOG.md and Cargo's
-   generated .cargo_vcs_info.json, Cargo.lock and Cargo.toml.orig. Check for omissions
-   and report every extra file to the owner. The owner may inspect the lists at leisure.
+   It prints a line for each difference and exits 1 if there is one. Exit 2 means that something
+   could not be compared, for example because crates.io did not answer. Run it again then.
+
+   | It reports | Do |
+   | --- | --- |
+   | `klarch` ships a citation of our record | Write the reason there in words. An example uses a placeholder or a component we do not have. clap puts a `///` comment on an argument into the program, so use `//` for a citation. |
+   | A package lacks a file or has another one | Repair `include` in the Cargo.toml of the crate, under `design@knowledge-architect@package-include-whitelist`, and tell the owner about an extra file |
+   | A version is already on crates.io | The version is used up. Go back to step 1. |
+   | crates.io has no such crate | Its placeholder is missing. Tell the owner to complete the placeholder procedure before step 11. |
+   | Another owner, or a token is accepted | Tell the owner. Only they can change it. |
+7. Read the CRATES-IO.md of each crate against what the crate does today. No tool compares them.
 8. Require `cargo publish --workspace --dry-run` to pass, skipping xtask and placing
    each dependency before its consumers. When repeating the dry run for
    changed sources at the same version, use a fresh CARGO_TARGET_DIR for
@@ -128,8 +120,8 @@ use Implementation and the repository guide.
     naming it.
 11. Confirm a clean checkout on main. Check each new crate has its placeholder.
     Ask the owner to confirm each trusted publisher configuration since only a
-    logged-in request can see it. Also verify `trustpub_only` is true in step 6's
-    crate response. That flag does not say which publisher is configured. See
+    logged-in request can see it. Step 6 reports a crate that still accepts a token, and
+    cannot say which publisher is configured. See
     `design@knowledge-architect@new-crate-placeholder`.
 
     Substitute the actual main checkout and recorded commit below. Run the first two
@@ -168,8 +160,8 @@ use Implementation and the repository guide.
     ```
 
     Never approve a deployment even when `gh` allows it. Only the owner approves. Then follow the
-    run with `gh run watch <run id>`, and once its `publish` job has passed, check step 6's first address, the version's, for
-    each crate. The version must now be present. The publish credential is a token crates.io issues
+    run with `gh run watch <run id>`. Once its `publish` job has passed, run `cargo x release-checks` again. It must now report
+    the version of every crate as already on crates.io. The publish credential is a token crates.io issues
     to the run, so nobody logs in to crates.io
     to publish a real version.
 
