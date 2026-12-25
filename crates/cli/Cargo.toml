@@ -29,18 +29,18 @@ path = "src/main.rs"
 clap = { version = "4", features = ["derive", "wrap_help"] }
 # The checks, the logic of the commands that run them, and what an extension is written against. Pinned exactly, as every crate of
 # the workspace carries one version, per `design@knowledge-architect@version-lockstep`.
-knowledge-architect-check = { path = "../knowledge/check", version = "=0.13.0" }
+knowledge-architect-check = { path = "../knowledge/check", version = "=0.14.0" }
 # Each of these is a library the binary links, so its directory and its package name are listed in
 # the binary, per `design@check@a-foreign-build-is-refused`.
-knowledge-architect-git = { path = "../version-control/git", version = "=0.13.0" }
-knowledge-architect-cargo-reader = { path = "../cargo-reader", version = "=0.13.0" }
-knowledge-architect-model = { path = "../knowledge/model", version = "=0.13.0" }
-knowledge-architect-query = { path = "../knowledge/query", version = "=0.13.0" }
-knowledge-architect-transcript = { path = "../transcript", version = "=0.13.0" }
-knowledge-architect-worktree-pool = { path = "../version-control/worktree-pool", version = "=0.13.0" }
-knowledge-architect-mutate = { path = "../mutate", version = "=0.13.0" }
-knowledge-architect-history = { path = "../version-control/history", version = "=0.13.0" }
-knowledge-architect-methodology = { path = "../knowledge/methodology", version = "=0.13.0" }
+knowledge-architect-git = { path = "../version-control/git", version = "=0.14.0" }
+knowledge-architect-cargo-reader = { path = "../cargo-reader", version = "=0.14.0" }
+knowledge-architect-model = { path = "../knowledge/model", version = "=0.14.0" }
+knowledge-architect-query = { path = "../knowledge/query", version = "=0.14.0" }
+knowledge-architect-transcript = { path = "../transcript", version = "=0.14.0" }
+knowledge-architect-worktree-pool = { path = "../version-control/worktree-pool", version = "=0.14.0" }
+knowledge-architect-mutate = { path = "../mutate", version = "=0.14.0" }
+knowledge-architect-history = { path = "../version-control/history", version = "=0.14.0" }
+knowledge-architect-methodology = { path = "../knowledge/methodology", version = "=0.14.0" }
 # Writes a file of `init` or `setup` beside its destination before moving it there.
 tempfile = "3"
 # Edits a hand-written manifest keeping its comments and layout, which `toml` drops when it

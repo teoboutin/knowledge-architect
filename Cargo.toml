@@ -45,7 +45,7 @@ print_stderr = "deny"
 
 # One version for every crate, so the checker and its workflow move together, per `design@knowledge-architect@version-lockstep`.
 [workspace.package]
-version = "0.13.0"
+version = "0.14.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/teoboutin/knowledge-architect"

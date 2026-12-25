@@ -8,11 +8,13 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.14.0
+
 - New features, minor: the line of a verdict ends with the names of up to three other files that Git tracks and whose content
   changed during the run, and the number of the rest, such as a `Cargo.lock` that the build rewrote after a mutation of `Cargo.toml`. They are
   not put back.
 - New features, minor: `mutate run --replace` takes `--line`, the line on which the text starts, for a text
-  that occurs more than once. The refusal of such a text prints the lines to choose from.
+  that occurs more than once. The refusal of such a text, which already printed the lines, now names the option.
 - New features, patch: `mutate run` recognises `cargo test` behind `timeout --signal KILL 60` or `env -u NAME`, as it did behind
   `timeout 60`. If the command then runs no test, for example because its name is misspelt, there is no verdict. Before, it said SURVIVED.
 

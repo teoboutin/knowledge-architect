@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch generate`
 
-## Next release
+## 0.14.0
 
 ### Migration
 
@@ -77,6 +77,8 @@
   the work?" see "When should you ask?", for "How could you divide the questions?" see "Choose useful perspectives", and for "Has the work received enough
   scrutiny?" see "What deserves a closer look?". Most headings in the shared part of AGENTS.md
   changed too. If your own files link to one of these headings, change the link. `check` does not notice.
+- patch: a design may no longer rest on the owner's agreement alone. Designs written under 0.13.0 may still do so, and `check`
+  does not notice. Ask an agent to look through them once.
 
 ### New features
 
@@ -86,7 +88,7 @@
   changed during the run, and the number of the rest, such as a `Cargo.lock` that the build rewrote after a mutation of `Cargo.toml`. They are
   not put back.
 - minor: `mutate run --replace` takes `--line`, the line on which the text starts, for a text
-  that occurs more than once. The refusal of such a text prints the lines to choose from.
+  that occurs more than once. The refusal of such a text, which already printed the lines, now names the option.
 - patch: `mutate run` recognises `cargo test` behind `timeout --signal KILL 60` or `env -u NAME`, as it did behind
   `timeout 60`. If the command then runs no test, for example because its name is misspelt, there is no verdict. Before, it said SURVIVED.
 
@@ -214,7 +216,6 @@
   words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them.
   Then agents ask you before a change that users would notice or that is costly to undo. They make any other change themselves and report it. They propose
   a lasting requirement as a goal if it concerns the whole project, and otherwise record it as yours. Your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
-  Designs written under 0.13.0 may still rest on your agreement alone. Ask an agent to look through them once.
 - patch: Reviewers look for seven defects that agents easily miss in their own work. 0.13.0 asked about some of them only in passing. They
   are a contradiction with a recorded design, a case that an argument does not cover, a false statement, a condition lost in a rewrite, a doubt of yours that
   became a certainty, a goal read in only one way, and a fact about your users that nobody told them. Each reviewer also names a question that matters and lies outside its assignment.

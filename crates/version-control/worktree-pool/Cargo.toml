@@ -17,7 +17,7 @@ serde_json = "1"
 # Every question to git and every worktree operation, per
 # `design@git@one-tested-way-to-use-git`; pinned exactly, as every crate of the
 # workspace carries one version, per `design@knowledge-architect@version-lockstep`.
-knowledge-architect-git = { path = "../git", version = "=0.13.0" }
+knowledge-architect-git = { path = "../git", version = "=0.14.0" }
 
 [dev-dependencies]
 # The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`.
