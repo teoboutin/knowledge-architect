@@ -17,7 +17,6 @@
   of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the
   untracked `Build/out.txt` passed there and is now reported. Write it as the rule does. A tracked file that a rule
   covers only in another case is no longer reported.
-- minor: `klarch show`, `issues`, `anchors` and `partition` refuse with exit 2 while the first three phases of `check` find
 - minor: `klarch issues` is gone. `klarch list issue` replaces it and prints other rows, which begin with the citation. Replace it in your
   instructions and scripts.
   - `klarch issues <component>` is `klarch list issue --in <component>`. `--kind` and `--group` stay.
