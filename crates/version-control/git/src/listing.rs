@@ -5,12 +5,15 @@
 //! | Function | Tracked paths | Rules |
 //! | --- | --- | --- |
 //! | [`ignores`] and [`ignored`] | Never ignored | All of this clone, without the user's own ignore file |
+//! | [`ignored_by_exact_case`] | Never ignored | The same, with exact letter case |
+//! | [`tracked_and_ignored`] | Those alone | The same, with exact letter case |
 //! | [`gitignore_files_cover`] | Judged by their name | Only the `.gitignore` files, with exact letter case |
-//! | [`anchored_ignore_rule`] | Judged by their name | The same, and the `.gitignore` in `root` must hold the rule itself |
+//! | [`anchored_ignore_rule`] | Judged by their name | As [`gitignore_files_cover`], and the `.gitignore` in `root` must hold the rule itself |
+//!
+//! The first two follow `core.ignorecase` of the clone. `design@git@ignore-rules-by-exact-case` says
+//! which to use for what.
 
-#[cfg(doc)]
-use crate::invocation::Invocation;
-use crate::invocation::{as_path, git, named, nul_separated, nul_strings};
+use crate::invocation::{as_path, git, named, nul_separated, nul_strings, Invocation};
 use std::collections::HashSet;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -183,6 +186,8 @@ pub fn entries(root: &Path) -> io::Result<(Vec<Entry>, Vec<PathBuf>)> {
         .into_iter()
         .filter_map(mode_and_path)
         .collect();
+    // Do not add `core.ignorecase=false` here. On a disk that folds case, Git would then list a
+    // tracked `README.md` whose file is named `Readme.md` as untracked too.
     let others = git(root)
         .args(["ls-files", "-z", "--others", "--exclude-standard"])
         .paths()?;
@@ -253,7 +258,7 @@ pub fn tracked_at(root: &Path, commit: &str, path: &str) -> io::Result<bool> {
         .map(|out| !out.is_empty())
 }
 
-/// The files that git tracks although a rule ignores them.
+/// The files that git tracks although a rule, in the same letter case, ignores them.
 ///
 /// Someone who reads the rule believes that such a file is out of the project, while every listing
 /// holds it.
@@ -263,17 +268,13 @@ pub fn tracked_at(root: &Path, commit: &str, path: &str) -> io::Result<bool> {
 /// Git fails, with its reason.
 pub fn tracked_and_ignored(root: &Path) -> io::Result<Vec<PathBuf>> {
     git(root)
-        .args([
-            "ls-files",
-            "-z",
-            "--cached",
-            "--ignored",
-            "--exclude-standard",
-        ])
+        .args(["-c", "core.ignorecase=false", "ls-files", "-z"])
+        .args(["--cached", "--ignored", "--exclude-standard"])
         .paths()
 }
 
-/// A path as [`ignored`] takes it and gives it back, with `/` between segments on Windows too.
+/// A path as [`ignored`] and [`ignored_by_exact_case`] take it and give it back, with `/` between
+/// segments on Windows too.
 ///
 /// `claims_dir` says that a directory is meant, and adds a slash at the end. Git matches a rule
 /// such as `target/` against a path that is not on disk only if the slash is there. Do not look at
@@ -289,11 +290,9 @@ pub fn ignore_query(target: &Path, claims_dir: bool) -> String {
 }
 
 /// Which of `queries`, spelled by [`ignore_query`], git ignores in this clone. A tracked path is
-/// never among them.
+/// never among them. Where the clone folds letter case, a rule in another case counts.
 ///
-/// One git process answers for all. Without a query that has text, none is started. Whether letter
-/// case matters depends on the clone, per
-/// `issue@git@the-ignore-match-follows-the-case-of-the-disk`.
+/// One git process answers for all. Without a query that has text, none is started.
 ///
 /// # Errors
 ///
@@ -303,6 +302,24 @@ pub fn ignore_query(target: &Path, claims_dir: bool) -> String {
 ///
 /// When the system cannot create the thread that writes git's input.
 pub fn ignored(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
+    batch_ignored(git(root), queries)
+}
+
+/// As [`ignored`], but a rule counts only in its own letter case. Use it for a verdict on the
+/// project, which must not depend on the machine.
+///
+/// # Errors
+///
+/// Git fails, with its reason.
+///
+/// # Panics
+///
+/// As [`ignored`].
+pub fn ignored_by_exact_case(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
+    batch_ignored(git(root).args(["-c", "core.ignorecase=false"]), queries)
+}
+
+fn batch_ignored(git: Invocation, queries: &[String]) -> io::Result<HashSet<String>> {
     let wanted: Vec<&String> = queries.iter().filter(|q| !q.is_empty()).collect();
     if wanted.is_empty() {
         return Ok(HashSet::new());
@@ -312,7 +329,7 @@ pub fn ignored(root: &Path, queries: &[String]) -> io::Result<HashSet<String>> {
         stdin.extend_from_slice(query.as_bytes());
         stdin.push(0);
     }
-    let out = git(root)
+    let out = git
         .args(["check-ignore", "-z", "--stdin"])
         // Exit code 1 means that nothing matched, as in most projects.
         .accept(1)
@@ -461,6 +478,37 @@ mod tests {
         write(repo, ".gitignore", "claude.local.md\n");
         assert!(ignores(repo, "CLAUDE.local.md").expect("an answer"));
         assert!(!gitignore_files_cover(repo, "CLAUDE.local.md").expect("an answer"));
+        let asked = ["CLAUDE.local.md", "claude.local.md"].map(String::from);
+        assert_eq!(ignored(repo, &asked).unwrap().len(), 2);
+        assert_eq!(
+            ignored_by_exact_case(repo, &asked).unwrap(),
+            HashSet::from(["claude.local.md".to_string()])
+        );
+        write(repo, "CLAUDE.local.md", "# Local\n");
+        git(repo)
+            .args(["add", "-f", "CLAUDE.local.md"])
+            .output()
+            .expect("staged");
+        assert!(tracked_and_ignored(repo).unwrap().is_empty());
+    }
+
+    /// Someone renames `README.md` to `Readme.md` on a disk that folds case. Listed under both
+    /// names, everything in the file would be defined twice.
+    #[test]
+    fn a_tracked_file_renamed_in_case_alone_is_not_untracked_where_case_folds() {
+        let scratch = scratch_repository("renamed-case");
+        let repo = scratch.path();
+        git(repo)
+            .args(["config", "core.ignorecase", "true"])
+            .output()
+            .expect("configured");
+        write(repo, "README.md", "# Readme\n");
+        git(repo)
+            .args(["add", "README.md"])
+            .output()
+            .expect("staged");
+        std::fs::rename(repo.join("README.md"), repo.join("Readme.md")).expect("renamed");
+        assert!(entries(repo).unwrap().1.is_empty());
     }
 
     /// The absolute path is what git prints from a linked worktree. The pattern `\!CLAUDE.local.md`

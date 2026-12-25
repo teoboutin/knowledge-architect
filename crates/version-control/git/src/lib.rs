@@ -64,8 +64,9 @@ pub use history::{
 };
 pub use invocation::{git, Invocation, REPOSITORY_VARIABLES};
 pub use listing::{
-    anchored_ignore_rule, entries, gitignore_files_cover, ignore_query, ignored, ignores,
-    indexed_under, nested_negation, tracked_and_ignored, tracked_at, Entry, EntryKind,
+    anchored_ignore_rule, entries, gitignore_files_cover, ignore_query, ignored,
+    ignored_by_exact_case, ignores, indexed_under, nested_negation, tracked_and_ignored,
+    tracked_at, Entry, EntryKind,
 };
 pub use objects::{
     read_commit_object, read_tree_entries, write_blob, write_commit_object, write_tree,

@@ -148,7 +148,7 @@ fn message_ignored(
     }
     queries.sort();
     queries.dedup();
-    crate::git::ignored(root, &queries).map_err(|e| e.to_string())
+    crate::git::ignored_by_exact_case(root, &queries).map_err(|e| e.to_string())
 }
 
 /// Where a finding stands and what it names. Two trees that refuse one reference for different

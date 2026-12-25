@@ -610,6 +610,16 @@ fn a_reference_to_an_ignored_target_is_exempt_and_the_rules_decide_it() {
             ),
         ]
     );
+
+    // Clones on macOS and Windows are usually configured to fold case. They must report what Linux
+    // reports.
+    let rules = exempt.path(".gitignore");
+    let other_case = std::fs::read_to_string(&rules)
+        .expect("the ignore rules")
+        .replace("build-output", "Build-Output");
+    std::fs::write(&rules, other_case).expect("the rule in another case");
+    exempt.git(&["config", "core.ignorecase", "true"]);
+    assert_eq!(judge(&exempt.dir, Working).report.findings, *findings);
 }
 
 /// An unstaged deletion leaves a path in Git's listing with no file behind it. Dropping it would

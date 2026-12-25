@@ -64,7 +64,8 @@ one.
 | `diff.relative=true` | In a subdirectory, `git log --raw` names only the paths below it, relative to it (L2) | `--no-relative`. `diff-tree` is not affected. |
 | `log.showSignature=true` | GPG's lines come before the record of a signed commit. Tried with 2.53.0 and a false signature. | `-c log.showSignature=false`. `rev-list` prints the id alone. |
 | Commits dated before their parents | `rev-list --reverse` can list a child before its parent. Tried with 2.53.0. | `--topo-order` |
-| `core.ignorecase=true` | `check-ignore Build/x` matches a rule for `build/` (V2) | |
+| `core.ignorecase=true` | `check-ignore Build/x` matches a rule for `build/` (V2) | `-c core.ignorecase=false` |
+| `core.ignorecase=false` where the file of a tracked `A` is named `a` | `ls-files --others` lists `a`, and with `true` it does not (V3). Tried with 2.53.0 on a disk that keeps case apart. | Leave the clone's own value |
 | Any `GIT_*_PATHSPECS=1` variable | `check-ignore --stdin` exits 128 (V1) | Unset it |
 
 ### Two commands that answer more or less than expected

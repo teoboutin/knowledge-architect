@@ -81,6 +81,37 @@ two machines disagree about the number of files walked, compare it first. See
 It can surprise someone. A `.swp` file that their own settings ignore counts as
 untracked, and stops a rewrite that wants a clean tree. The message explains it.
 
+## Does letter case count in an ignore rule? `subject:ignore-rules-by-exact-case`
+
+`git init` sets `core.ignorecase` on a disk that ignores case, as on most Macs and
+Windows machines. A rule `build/` then covers `Build/out.txt` there and not on Linux. With
+the variable set, a citation of that path passed, and the same tree failed without it.
+
+### A verdict on the project asks for exact case
+
+It has to follow from the tree and not from a machine, per
+`design@model@git-supplies-the-walk`. So whether a rule covers a cited path or a tracked file is asked
+with `-c core.ignorecase=false`.
+
+### What Git will do in this clone follows its setting
+
+Before we write a file, we ask whether Git would see it here. That answer has to be the one Git acts on.
+
+### The list of untracked files follows the setting too
+
+Git uses the same variable to find a tracked file whose name on disk differs in case. With
+`false`, a file renamed from `README.md` to `Readme.md` would be listed as
+untracked beside its tracked name, and everything in it would be defined twice. See V3 in
+`grounding@version-control@configuration-changes-output`.
+
+So a new document that only a rule in another case covers is
+read on Linux and not where the variable is set, and a citation of it fails there. Once it is
+tracked, both read it. We ran all this on Linux, by setting the variable, and never on a
+disk that ignores case.
+
+- `relies-on` `design@model@git-supplies-the-walk`
+- `relies-on` `grounding@version-control@configuration-changes-output`
+
 ## Which index do we read? `subject:index-file-variable-kept`
 
 `GIT_INDEX_FILE` names another index than the usual one. We keep it, unlike

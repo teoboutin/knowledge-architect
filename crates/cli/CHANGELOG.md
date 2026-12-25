@@ -26,6 +26,11 @@ Versions with no category and no class: 0.1.0.
   with `original_tokens`.
 - New features, patch: `transcript list --json` and `transcript search --json` give the number of cut
   texts in one `cuts` object. They printed one object for each, before the first row.
+- Migration, patch: where Git is configured to ignore letter case, as is usual on macOS and
+  Windows, `check` and `commits` accept a citation of an ignored path only in the letter case
+  of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the
+  untracked `Build/out.txt` passed there and is now reported. Write it as the rule does. A tracked file that a rule
+  covers only in another case is no longer reported.
 
 ## 0.13.0
 
