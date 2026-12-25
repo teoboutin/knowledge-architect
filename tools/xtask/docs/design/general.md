@@ -11,6 +11,8 @@ other projects use, `register@gates@design`. `mutate` runs our mutation library 
 The owner said it this way. "A local task related to the project that agents have to routinely perform should be automated. The xtask
 component we ask is the intended destination of such tasks."
 
+This serves `goal@automate-recurring-tasks`, which also covers the second case below.
+
 ### Ask whom it serves
 
 - **Work that only this repository has** goes here, such as a check before our releases.

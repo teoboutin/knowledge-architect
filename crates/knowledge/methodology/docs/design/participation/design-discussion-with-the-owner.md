@@ -407,6 +407,26 @@ report even when the work revealed nothing worth pursuing.
 See `design@methodology@incidental-repairs` when a discovery also
 calls the current result into question.
 
+### Who would repeat it?
+
+`goal@automate-recurring-tasks` names three kinds of repeated work, and the place for a tool in each case.
+A task that users of the project do every week is the easiest to miss. The agent does not feel the repetition, and no session shows it. Design asks what
+callers would have to build for themselves, which helps only while an interface is being designed. So the shared introduction asks about users too, where an agent that
+only writes documentation meets the question.
+
+An agent proposes a tool that others would be offered. The owner decides what a project offers, and we decide what we ship, per
+`design@knowledge-architect@shared-product-scope`. A command for the project's own maintenance commits nobody else.
+
+That a task comes back is not enough. "We won't give a tool for commit that is only a wrapper around git commit", the owner wrote on 25 December 2026. They
+want a tool where the logic is complex enough to fail when someone rebuilds it, above all silently, or where rebuilding it wastes effort. It should also be
+something that can improve over time. The documentation that brings a tool to its readers is a cost of its own, since agents learn our commands
+from it in every session. The goal leaves this out, because it guides each case and promises nothing. The owner sees many more
+aspects in applying the goal. `issue@methodology@writing-tools-for-agents` prepares that discussion.
+
+Agents notice such tasks and do not search for them. A duty to look at each change would add work to small ones and invite tools that nobody
+needs. The price is that a task nobody's work touches stays unnoticed. Asking users what they do often is the better way to find those.
+Converting a project's records to a new version is not such a task, see `principle@migration-by-hand`.
+
 ## What makes a design discussion with an agent work? `subject:structure-the-flow`
 
 ### The owner's reference is the 0.12 design skill

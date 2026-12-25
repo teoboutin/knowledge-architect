@@ -146,7 +146,7 @@ things generalised here, "so that they can start applying in my other projects w
 
 We ship a tool when it applies to developing software and keeping its knowledge in general, or to working with our
 own tools. The owner gave that test in December 2026. They also recommend looking for tools that projects would otherwise each build from
-scratch.
+scratch. In ordinary work that means noticing them, per `design@methodology@improvement-opportunities`.
 
 Separate the mechanism or the method from the decisions and data of one project, which stay there. How a project numbers its versions
 and publishes them is an example the owner gave.
@@ -154,7 +154,7 @@ and publishes them is an example the owner gave.
 ### The owner decides what is taken in
 
 A use in this repository, or a step in a method, is a reason to look at the wider value. It does not commit us to
-shipping anything. Changes to the intended audience and to the conditions of support need the owner too. So does
+shipping anything, and `goal@automate-recurring-tasks` says where such a tool would belong, not that we owe it. Changes to the intended audience and to the conditions of support need the owner too. So does
 another harness, under `design@knowledge-architect@supported-clients`. A new way to meet an existing requirement
 can be decided on technical grounds.
 

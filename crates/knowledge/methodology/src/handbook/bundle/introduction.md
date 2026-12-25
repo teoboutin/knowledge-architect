@@ -58,6 +58,8 @@ catch a mistake or find a better approach?
 - If you devised a script or a sequence of commands, consider whether
   a [maintained tool](handbook:methods/implement.md#will-someone-have-to-devise-this-operation-again)
   would spare others the same work or prevent a recurring mistake.
+- If users of the project would do something by hand again and again,
+  ask whether it is [worth a tool](handbook:methods/implement.md#is-it-worth-a-tool).
 - If you reconstructed a missing explanation, ask where the next
   reader would have looked for it.
 - If a method got in the way or a technique worked particularly well,

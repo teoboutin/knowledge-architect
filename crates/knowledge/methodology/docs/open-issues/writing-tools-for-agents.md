@@ -26,6 +26,7 @@ We proposed these. The owner has not discussed them as a set. Each comes from so
 
 | Question | Where we met it |
 | --- | --- |
+| When is a tool worth the documentation that brings it to agents? The owner says this has "lots of aspects to account for". | `design@methodology@improvement-opportunities` |
 | How long may an answer be, and how does the reader learn that it was cut? | `design@query@list-finds-what-show-reads`, `design@query@show-prints-whole-unless-asked-without-supplement` |
 | What does an empty or successful answer lead an agent to believe? | `design@knowledge-architect@attention-after-automation`, `design@query@reverse-lookup` |
 | What should a refusal say, when the agent will act on it at once? | `design@check@finding-names-the-repair` |

@@ -62,16 +62,38 @@ worthwhile deferred improvements with the reason and what affects timing.
 
 ## Will someone have to devise this operation again?
 
-%% See `design@xtask@a-local-task-is-the-maintenance-tool-s`.
+%% See `design@methodology@improvement-opportunities`.
 When you assemble a script or work through a tricky sequence of
 commands, look for an existing project tool that could do the job.
 What did you have to learn to get it right? If the next contributor
 would have to discover the same edge cases, consider preserving the
-operation and its tests in the project's maintenance tools. In a Rust
-workspace, look for an xtask crate.
+operation and its tests in a tool.
 
-Weigh the cost of repeating the work or getting it wrong against
-the cost of maintaining the tool. If the opportunity is worth pursuing
+| Who would repeat it? | Where it belongs |
+| --- | --- |
+| Contributors to this project only | Its maintenance commands. In a Rust workspace, look for an xtask crate. |
+| Contributors to any project, or whoever uses knowledge-architect | Perhaps the tools of knowledge-architect. Tell the owner, who can suggest it to its developers. |
+| People who use what this project makes | The tools it offers them. Propose it to the owner, who decides what the project offers. See [what callers have to build](handbook:methods/design.md#what-will-callers-have-to-build-for-themselves). |
+
+The last kind is easy to miss, since you do not feel the repetition yourself. You might
+convert a file by hand to test an importer, and every laboratory would have to do
+the same each week. Notice such tasks when your work brings you to them. You need not search for them.
+
+### Is it worth a tool?
+
+Most repeated commands do not deserve one. A tool that only calls another one saves a few words. Its readers
+already know `git commit`, and would have to learn yours from documentation first. Look for logic
+that someone would have to rebuild.
+
+| Question | What favours a tool |
+| --- | --- |
+| What happens if someone rebuilds it and gets it wrong? | Something is lost, and above all nobody notices. For instance, a script that adds up measurements skips the files it cannot read and still prints a total. |
+| How much work is it to rebuild? | Each contributor would spend real time on it, or need several attempts. |
+| Can it get better? | A case that one person meets can be handled for everyone after them. This alone is not enough, since almost any tool can improve. |
+
+Weigh that against the cost of maintaining the tool and of documenting it. A tool helps only those who learn that it exists, and agents learn that in each
+session by reading. If the operation is short and its failure is plain to see, a sentence that shows the
+command can be enough. If the opportunity is worth pursuing
 outside this change, [record an issue](handbook:methods/record.md)
 with the use case and what you learned.
 

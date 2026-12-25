@@ -189,6 +189,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: When agents notice a task that your contributors or your users would repeat by hand, they ask whether it is worth a tool, and
+  propose one if rebuilding it takes effort or can go wrong without a sign.
 - minor: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
   words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them. Lasting
   requirements become goals, and your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
