@@ -55,11 +55,8 @@ Comparing with `include` in Cargo.toml would repeat a mistake made there. A new 
 ## Which gates run in this repository, and where? `subject:gates-list-primary-home`
 
 The list is in `path@xtask@src/gates.rs`, and `path@xtask@README.md` shows each command. It is the list the library recommends,
-`design@gates@a-project-holds-its-gate-list`, with two changes.
-
-- `commits` is left out. See `design@xtask@checking-contribution-history`.
-- Clippy also runs for Windows, on machines that run something else. See `design@gates@cross-clippy-gate`. Nothing in our
-  code is particular to macOS, so there is no gate for it.
+`design@gates@a-project-holds-its-gate-list`, with one addition. Clippy also runs for Windows, on machines that run something else.
+See `design@gates@cross-clippy-gate`. Nothing in our code is particular to macOS, so there is no gate for it.
 
 ### CI runs the same list in one step
 
@@ -105,28 +102,24 @@ sense there. A test in `path@xtask@tests/workflows.rs` checks that the two comma
 
 ## Which commits of a branch does anything check? `subject:checking-contribution-history`
 
-The gates and CI judge the files at the tip. Nothing builds or tests the commits before it, and nothing repeats the check
-of their messages. You run `cargo klarch commits` on each commit before you push it.
+The gates and CI judge the files at the tip, and the messages of all commits that main does not have.
 
-### Why the gate `commits` is not in our list
+### The gate `commits` was out of our list for a while
 
-It judges every commit of the branch with the checker at the tip. Here a branch often changes the checker. In December 2026 one had 246 commits, and 220 of
-them broke rules that were made after them. Reordering sound commits to satisfy later rules would hide how the work developed. So
-the gate is not in our list. It stays in the recommended one, since a project normally keeps one checker over a whole branch.
+It used to judge the files of every commit with the checker at the tip. Here a branch often changes the checker. In December 2026 one had 246 commits, and 220 of
+them broke rules that were made after them. So we left the gate out, and only the command run by hand looked at the messages. Since then the gate judges the files of the
+newest commit alone, `design@check@only-the-newest-files-are-judged`, and we run it again. It protects the messages, which nobody can correct on main.
 
-Judging each commit with its own checker would mean building hundreds of old checkers. That is too much for commits that were checked when
-they were written.
+It has one oddity. On main and at a release tag there are no commits to judge, so it passes and says that it found none. A pass there tells nothing about messages.
 
-### After a rewrite, check the new commits again
+### After a rewrite, judge the whole range again
 
-A message can cite an issue that the new base has closed, and the rebase shows no conflict. Checking only the newest commit
-misses that. If the checker changed in the middle of the range, check each part with the checker of its time.
+A message can cite an issue that the new base has closed, and the rebase shows no conflict. `cargo klarch commits` without a range looks at
+the newest commit alone and misses that. The gate judges the range.
 
-### What gets through
+### Nothing builds or tests the commits before the tip
 
-- **A commit you forgot to check.** Its message cannot be corrected once it is on main. See `design@knowledge-architect@rebase-merge-alone`.
-- **A document that cites a commit of the branch.** Only `commits` compares such a citation with the history, and the merge gives every commit a new
-  name. See `design@check@branch-shas-are-refused`.
-- **A commit in the middle that does not compile.** Whoever builds it later finds out, for example during a bisection. A test
-  run for each commit takes minutes each. Nobody has measured a plain build of each, or weighed it.
-  `issue@gates@run-the-gates-on-each-commit-of-a-branch` has the one branch that wanted it.
+Whoever builds one later finds out that it does not compile, for example during a bisection. A test
+run for each commit takes minutes each. Nobody has measured a plain build of each. We prefer commits that build and
+let a clear division come first, `design@methodology@one-commit-for-the-records`.
+`issue@gates@run-the-gates-on-each-commit-of-a-branch` has the one branch that wanted it.

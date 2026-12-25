@@ -141,7 +141,7 @@ needs no guess about what happened. See
 ### A safe automatic repair is not the test
 
 One could omit the cause only when `--fix` can do the repair. A file that is
-stale in every commit of a branch shows why that is too narrow. The repair is an
+stale in a commit already made shows why that is too narrow. The repair is an
 edit of history, which `--fix` never performs, and it is the same whatever made
 the file stale. How to rewrite history safely belongs to the project's own
 instructions.

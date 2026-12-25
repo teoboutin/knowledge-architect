@@ -136,8 +136,9 @@ below the command exits 1 and moves nothing.
 ### After a rebase by hand
 
 Git can merge a generated file without a conflict and leave it wrong. After one hand rebase in December 2026,
-all 41 commits failed `commits` for that. Write the generated files again in each commit, and run
-`commits` over the range.
+it was wrong in all 41 commits. Run `check` at the end, which shows it for the newest files, and write them again there.
+Nothing reports it in the commits before, `design@check@only-the-newest-files-are-judged`. If those have to be right, run
+`git rebase -x 'klarch check' <base>`, which stops at each commit to repair.
 
 ### A merge without conflict can still go wrong
 

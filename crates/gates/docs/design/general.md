@@ -28,16 +28,19 @@ example, if Clippy is what refuses missing documentation, that check goes with i
 | --- | --- |
 | `rebased`, `clean` | See `design@gates@merge-checks-behind-one-flag` |
 | `fmt` | `cargo fmt`, only checking |
-| `check`, `commits` | The checker, on the tree and on the commits of the branch |
+| `check`, `commits` | The checker, on the tree and on the messages of the branch |
 | `clippy` | Clippy, with warnings denied |
 | `doc` | The documentation, with warnings denied. See `design@gates@doc-gate-denial`. |
 | `test` | Every test. See `design@gates@gates-run-all`. |
 
-None of them is mandatory. This repository leaves out `commits`. The owner found that this
-check "makes little sense to enforce overall, especially onto ourselves", and that "on a target project it makes more sense",
-since a project normally keeps one version of the checker over a whole branch. They named a defect that applies to everyone. The
-gate "does not show the same behavior once on main than on the brannch", since main has no commits of its own to judge. "This is quite weird for a gate."
-`issue@check@which-historical-checks-justify-their-cost` leaves open whether we should keep recommending it. A gate that many projects
+None of them is mandatory. The owner once found that `commits` "makes little sense to enforce overall, especially onto ourselves", and that "on a
+target project it makes more sense". It then judged the files of every commit too, which `design@check@only-the-newest-files-are-judged` ended.
+We keep it in the list for the messages, which cannot be corrected on main, and this repository runs it again.
+
+The owner also named an oddity of this gate, which remains. It "does not show the same behavior once on main than on the brannch", since main has no
+commits of its own to judge. "This is quite weird for a gate."
+
+A gate that many projects
 could not run belongs beside the list, as `design@gates@cross-clippy-gate` does.
 
 ### The library owns the options, the kinds of gate and the ways to shorten output

@@ -56,7 +56,7 @@ cargo klarch model                     every observation the walk produced
 cargo klarch changelog <package> --from <version> [--to <version>] [--package <name>]…
                                        the changelogs of the project's dependencies over a range of versions
 cargo klarch commits [<range>] [--base <rev>]
-                                       judge every commit in the range, or HEAD alone, message and tree, against its own tree
+                                       judge the messages of the range and the files of its newest commit, or HEAD alone
 cargo klarch setup [--handbook] [--apply]  preview adoption or apply it explicitly
 klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--docs-only] [--vcs git|none]
                                        create a project, overwriting no hand-written file

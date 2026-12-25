@@ -108,7 +108,7 @@ The commit is read as it was, and the checker you run supplies the rules. A
 commit that passed when it was made can fail now, and the reverse. To learn what
 its author saw, build the checker of that revision in a checkout of it. State
 which version supplied the rules whenever you compare two verdicts. See
-`design@check@every-commit-judged-by-the-tip-checker`.
+`design@check@only-the-newest-files-are-judged`.
 
 ### Why `check` takes no revision
 

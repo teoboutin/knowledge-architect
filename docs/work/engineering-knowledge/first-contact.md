@@ -181,8 +181,7 @@ Containment gives a lead. Rust dependencies are a separate question.
 The owner subsequently requested nesting model, check, query and
 methodology under knowledge in a separate commit. The resulting map
 shows their shared design home. Package identities and dependencies
-stay the same. Before integration, account for the older trees in
-`issue@check@moved-checker-sources-in-history`. The current checkout
+stay the same. The current checkout
 and a build at the preceding commit both pass their own checks.
 
 ### Carrying the map through the tools

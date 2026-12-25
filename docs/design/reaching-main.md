@@ -28,8 +28,6 @@ One ruleset covers main. Nobody can bypass it, the owner included.
 ### What nothing refuses
 
 - **An independent review.** GitHub asks for no approval.
-- **`cargo klarch commits` on each commit.** CI does not run it, for the reasons in
-  `design@xtask@checking-contribution-history`.
 - **Reading the result on Windows** after a merge. See
   `design@knowledge-architect@blocking-jobs`.
 - **The changelog entry** that a change needs. See
@@ -60,7 +58,7 @@ CI yet.
 
 ## What does GitHub do to our commits when it merges? `subject:rebase-merge-alone`
 
-We write commits to be read one by one. A squash would fold them into one, and a merge
+We divide a branch into commits so that its changes of code can be read one by one, per `design@methodology@one-commit-for-the-records`. A squash would fold them into one, and a merge
 commit would break the linear history. That leaves GitHub's rebase merge.
 It gives main the same files and messages with three surprises, established in
 `grounding@knowledge-architect@rebase-merge-result`.
@@ -92,7 +90,8 @@ put unfinished work on main.
 
 ### Check a commit before you push it
 
-A message reaches main as it is and cannot be corrected there. Run
+A message reaches main as it is and cannot be corrected there. The gate `commits` refuses a bad one before the merge,
+`design@xtask@checking-contribution-history`. An amend repairs it more easily while it is the newest commit and nobody else has it, so run
 `cargo klarch commits` first and look at its result before the push.
 Agents have pushed a failed commit several times by joining the two with `;` or by
 sending the check through `tail`. After `;` the shell runs the push whatever the
@@ -107,7 +106,7 @@ carried a similar warning since 24 December, which a project that replaces that 
 A Git hook would stop them whatever the shell joined. It has to be installed in every clone, as
 `design@check@one-command-judges-messages-after-the-commit` explains, and would repeat a check that
 contributors already run. An agent judged that too much for a mistake that was always caught.
-Reconsider if one reaches main, or if one can no longer be repaired on its own branch.
+The gate now also keeps such a message from main. Reconsider if one can no longer be repaired on its own branch.
 
 ### We would take a fast-forward
 

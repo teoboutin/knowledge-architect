@@ -4,10 +4,10 @@ Commit messages are part of what a later contributor reads to understand the
 project. They cite designs, close issues and explain why something changed. A
 document can be corrected when a citation breaks. A message usually cannot, once
 others have built on the commit. This area explains what we check about messages
-and about the trees they belong to, and when.
+and about the files they come with, and when.
 
 Two commands divide the work. `check` examines the project as it stands. `commits`
-examines one or more commits, each as it was recorded. A project decides which
+examines the messages of one or more commits, and the files of the newest. A project decides which
 history it wants to hold to the checks. This repository's own choice is explained
 in `design@xtask@checking-contribution-history`.
 
@@ -16,12 +16,13 @@ in `design@xtask@checking-contribution-history`.
 A message written months ago says that a change follows a certain design. The
 design has since been renamed. Checked against today's files, the message looks
 wrong, although a reader who opens that commit finds exactly what it cites. In the
-other direction, a message could cite something that was only added later and appear
+other direction, a message could cite something that was only added months later and appear
 to be correct.
 
 ### Read the tree the commit recorded
 
-`commits` judges each message against the project stored in the same commit. The
+`commits` judges each message against the project stored in the same commit. Two other
+trees can resolve a citation, `design@check@message-references-resolve-in-either-tree`. The
 manifest, the documents, the generated files and whatever an extension needs are
 read from Git. Edits in the working directory have no influence.
 
@@ -48,7 +49,7 @@ the check would hide text from it.
 ### Two answers still come from the present
 
 The rules are those of the checker being run, as
-`design@check@every-commit-judged-by-the-tip-checker` explains. Git's ignore rules
+`design@check@only-the-newest-files-are-judged` explains. Git's ignore rules
 come from the working directory, because Git offers no way to ask which files an
 earlier commit ignored. If those rules have changed, a path that was exempt can be
 reported now, and one that was not can be passed over. Consider this first when an
@@ -63,12 +64,16 @@ would reject the most useful citation in the message.
 ### Accept a target from before or after the change
 
 A message describes a transition, so its citations may point to either side of it. A
-reference is reported only if neither the commit nor its first parent can resolve
-it. The two may fail for different reasons, such as an unknown component in one and a
-missing subject in the other. The reader cannot follow it in either case, so the
+reference is reported only if neither the commit nor its first parent nor the newest commit
+judged can resolve it. They may fail for different reasons, such as an unknown component in one and a
+missing subject in another. The reader cannot follow it in any case, so the
 comparison uses the place in the message and ignores the wording of the errors.
 
-The allowance covers one step. A later commit that mentions the closed issue is
+The newest commit counts because a branch can bring its code first and the design that explains it
+afterwards, `design@methodology@one-commit-for-the-records`. The message of the code may then name a design that
+arrives a few commits later. Whoever reads main finds both.
+
+The allowance for what is gone covers one step. A later commit that mentions the closed issue is
 reported, because a reader at that point would no longer find it. Describe the issue
 in words there.
 
@@ -82,20 +87,25 @@ entry. `commits` would have to read history before the branch for that, which
 
 Advice about how to write a reference works the other way around. A message can name
 a deleted file by a bare path. The path means something in the parent, so the writer
-is asked to use the full form. If either tree gives the words a meaning, the advice
-applies.
+is asked to use the full form. If the tree of the commit or its parent's gives the words a meaning, the advice
+applies. The newest commit does not count here, since the author may not have known the entry yet.
 
 ### When there is no usable parent
 
 The first commit of a repository has none, and one that adopts these tools has a parent
 without a project. A parent whose manifest cannot be interpreted counts as none too,
-because nothing after the manifest was read. The message is then judged against its own
-tree, and may be reported for an issue it rightly closed.
+because nothing after the manifest was read. The message is then judged against the other
+trees, and may be reported for an issue it rightly closed. The same happens to the commit's own
+tree, for which the newest one stands in.
 
-If that happens, the line of the commit names the parent and why it could not be read. The
-finding alone would send the author to correct a citation that may be right. The unread
-parent is no finding of its own, because the first commit of a branch that upgrades the
-checker usually has one. Every such branch would fail.
+A tree with another defect, such as one document that is not UTF-8, still resolves what the rest of it defines. That can only make more
+citations resolve. The first version of December 2026 dropped such a tree, and one message then failed or passed depending on where the range
+began. An extension is not asked to work on such a tree, so it judges the message against the newest files.
+
+If a tree could not be read in full, and a citation does not resolve or an extension refuses the message, the line of the commit names that tree, and why. The
+finding alone would send the author to correct a message that may be right. The unread
+tree is no finding of its own, because the first commit of a branch that upgrades the
+checker usually has such a parent. Every such branch would fail.
 
 If Git cannot list the parent's tree or say which of its paths are ignored, the run stops with its reason, per
 `design@git@failed-git-is-an-error`. A damaged repository that lost only the contents of a
@@ -167,68 +177,68 @@ without `pipefail` the result of a pipeline is the result of its last command, h
 refusal was displayed, `tail` succeeded and the commit still ran. Preserve the exit
 status in the shell, or run the commands separately.
 
-## Which rules should an old commit satisfy? `subject:every-commit-judged-by-the-tip-checker`
+## Which files does a check of a branch look at? `subject:only-the-newest-files-are-judged`
 
-An adopting project pins one version of the checker and changes it occasionally.
-Between two such changes, every commit was written under the same rules. Judging a
-branch with the checker in use now therefore asks whether each commit was sound when
-it was made. That is what makes checking a range useful, and it costs only one build.
+A branch brings a program in two commits and then, in a third, the design that explains it. A comment in the first cites that
+design. Until December 2026 `commits` judged the files of every commit and refused the first one, although whoever reads main
+finds the comment and the design together. Projects had to rearrange such a branch or squash it.
 
-### Report each commit on its own terms
+### Judge every message, and the files at the end
 
-Every commit in the range is judged in the same way, whatever is checked out. The last
-one gets no exemption. A pre-push hook may examine a branch that nobody has checked
-out, so no earlier `check` can be assumed to have covered its tip.
+| | Which commits | Why |
+| --- | --- | --- |
+| Messages | All of the range | Nobody can correct one once it is on main. In a project whose messages quote an external source, an extension checks the quotation. |
+| Files | The newest | They are what the branch brings. The files in between are gone from main, and a later commit can correct them. |
+| Files that belong to one machine | All | Every clone receives them with the history, even if the next commit removes them. See `design@check@local-file-ignored`. |
 
-A commit fails if anything is reported about its tree, its message or a citation of a
-commit that will not last, and the summary says which. If the record in its tree cannot be read far enough to know
-what it defines, the message is left unjudged and the report says so. Refusing its
-citations would blame the message for a problem in the documents.
+On 25 December 2026 we split each of nine merges of a project into code and records. Eight or seven of them failed at the first of the two commits,
+depending on the order, and all nine passed as a whole. See `design@methodology@one-commit-for-the-records`.
 
-Stopping at the first failure would point the author to the commit that introduced a
-defect, before its consequences in later ones. We have not settled that question. See
-`issue@check@commits-stops-at-the-first-failing-commit`.
+The owner had doubted the check of old files before. It came from Thaum, where they found it "much more useful, as there it was also checking that verbatim
+citations were correct". That holds for its messages still, and for the files at the end of the branch. Elsewhere they found on 17 December 2026 that passing it "is never very valuable, it is not a very good ground of
+"correctness"", and on 25 December that it "might be one rigid requirement that prevents producing a better shape".
 
-### When the rules change within the branch
+### What we give up
 
-An upgrade breaks the premise. Earlier commits may contain something that was allowed
-when they were written. They fail now if they contradict a new rule, and not merely
-because there is one.
+A broken citation in the middle of a branch goes unnoticed if the end repairs it. Someone who opens the old commit can meet
+it. So can a lookup run in a checkout of that commit, which then warns. A quotation that an extension checks in documents is
+checked at the end alone, and so is a commit identifier that a document cites.
 
-| A project could | What it costs |
-| --- | --- |
-| Put the upgrade and its repairs first on the branch | The history is rearranged, which is easy when upgrades are rare |
-| Examine the ranges before and after the change separately, each with its own checker | Two runs, and someone has to know where the change happened |
-| Build the checker of each commit | A build for every version involved |
-| Leave the range unchecked and examine each commit when it is made | Nobody notices if that step was skipped |
+An extension that meets something it cannot read has to refuse to prepare, or complain about the message. If it leaves the complaint to its check of the files, nobody hears
+it for an earlier commit, and the message passes unexamined.
 
-The first suits most adopting projects. The checker's own repository changes the rules
-together with its records and uses the last. Reordering sound commits there to satisfy
-later rules could hide how a change developed. Whether every project should
-check its intermediate commits by default is still open in
-`issue@check@which-historical-checks-justify-their-cost`.
+We keep no option for judging the files of each commit. We know of no project that would still need it, and `git rebase -x 'klarch check' <base>` does it for
+someone who does. It stops at the first commit that fails, with the rebase under way. Commits from before an upgrade fail it too, since `check`
+compares the version a manifest names and the installed handbook.
 
-### Do not compare the version an old commit asked for
+### The newest commit is the last of the range
 
-Each manifest names the checker version it expects, and a command normally refuses to
-run with another. Applying this to old commits would make every upgrade fail the
-commits before it, even when they satisfy the new rules. `commits` requires the setting
-to be present and ignores its value. See
-`design@check@installed-binary-version-check` for the current tree.
+Every range is treated in the same way, whatever is checked out. A pre-push hook may examine a branch that nobody has
+checked out, so no earlier `check` can be assumed to have covered its files. Without a range the newest commit is HEAD. The report
+says beside the newest commit that its files passed, since a bare "passed" would mean two different things in one list.
 
-### Moving the checker's own source
+A range can end at several commits. `git diff main...HEAD` has made three dots familiar, and as a range of commits they also list what main gained since the
+branch left it. The last one can then be main's, and the files of the branch would pass unread. We refuse such a range. Judging each of its ends
+would be possible, and nobody has asked for it.
 
-A checker recognises the test data in its own source by the directories it was built
-from. After those move, earlier commits have the same tests elsewhere, and their
-examples are taken for real records. This affects projects that contain the checker or
-an extension. See `issue@check@moved-checker-sources-in-history`.
+If its record cannot be read far enough to know what it defines, no message is judged, and the report says so for each commit. Refusing
+their citations would blame the messages for a problem in the documents.
+
+### An upgrade no longer has to come first
+
+The checker you run judges the whole branch. A branch that upgrades it holds older files that the new one may refuse, and even a
+manifest it cannot read. Earlier files are not judged, so these fail nothing. The messages are held to today's rules for messages, which
+change seldom.
+
+A manifest names the checker version it expects, and a command normally refuses to
+run with another. `commits` requires the setting to be present and ignores its value, or a branch that moves the pin could not be judged before the
+move is checked out. See `design@check@installed-binary-version-check` for the current tree.
 
 ## Which extension checks make sense for an earlier commit? `subject:extension-leaves-out-checks-not-about-the-tree`
 
 An extension may verify that a directory of downloaded source material is complete on
-this machine. Running that check for each commit of a branch would examine the same
-directory every time. The answers would say nothing about the commits, and an old
-commit could fail because of a file deleted this morning.
+this machine. The answer says nothing about a commit, and an old one could fail because of a file deleted this
+morning.
 
 ### Separate facts about the revision from facts about this machine
 
@@ -277,8 +287,8 @@ still have been noticed.
 
 The loss can be predicted. While the branch exists, Git can say which commits belong to
 it. A project whose integration replaces commits turns on
-`[commits] refuse-branch-shas`, and `commits` reports such citations in messages and in
-the documents of each commit. Name the commit by its subject. Identifiers of commits
+`[commits] refuse-branch-shas`, and `commits` reports such citations in every message and in
+the documents of the newest commit. Name the commit by its subject. Identifiers of commits
 already on the main branch remain valid.
 
 A project that integrates by fast-forward or with a merge commit keeps its identifiers
@@ -309,7 +319,8 @@ form in which Git prints identifiers. A word from another context can match by
 coincidence, which is unlikely at seven digits.
 
 The search needs only the manifest and the text. It still runs when problems in the
-documents prevent the message from being judged, so the author learns of both at once.
+documents prevent the message from being judged, so the author learns of both at once. The newest
+manifest says whether the option is on and names the base, since the merge rewrites the whole branch.
 
 ### What it cannot find
 

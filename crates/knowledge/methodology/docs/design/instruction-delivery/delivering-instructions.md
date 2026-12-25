@@ -450,7 +450,7 @@ there through upgrades.
 | --- | --- |
 | Teach an activity or a technique we do not cover | A method, reference or worker role of its own |
 | Say more to someone already reading a shared page | An addition, appended to that page under its own heading |
-| Follow another way of isolating work or integrating it | A replacement, limited to the procedures of `design@methodology@procedure-replacement` |
+| Follow another way of isolating work, dividing a branch or integrating it | A replacement, limited to the procedures of `design@methodology@procedure-replacement` |
 
 A catalogue names each document by the path readers will see. Private
 headings and source files can then change without breaking an addition
@@ -509,6 +509,7 @@ by replacing one whole procedure at a time.
 | Choice | What can vary | What remains shared |
 | --- | --- | --- |
 | Concurrent work | How to obtain a task's checkout | Other sessions can start here and work independently. |
+| Branch shape | How the commits of a branch are divided before integration | Lose no plan or report in a rewrite. Show the owner where to look first. |
 | Integration | Which base and checks establish readiness, where and how changes land and how to clean up | Verify before final review, cover the actual result, respect delegated authority and establish the outcome before retirement. |
 
 ### Where a contributor needs the distinction
@@ -534,7 +535,8 @@ review. Check the base before final review to avoid reviewing work
 about to change. Check again at integration and fast-forward only.
 A rebase can invalidate a review even when the conflict looks mechanical.
 A failed push may leave integration complete locally and publication
-uncertain. Preserve the contribution until the outcome is known.
+uncertain. Preserve the contribution until the outcome is known. If the session ends there, the next one could push that work along with
+its own before anyone notices. So the procedure asks to look for commits that the remote lacks before integrating.
 
 ### Main can also be shared through a remote
 

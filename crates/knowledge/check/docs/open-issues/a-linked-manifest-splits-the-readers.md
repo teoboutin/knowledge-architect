@@ -12,7 +12,7 @@ finding on a symbolic link offers. The commands then disagree.
 | `check --staged` and `commits` | Read Git's record, where the entry is a link, and refuse the tree. The message rightly says to replace the link with the file. |
 | `check --fix` | Finds no manifest file in the index and skips its comparison with the staged tree, without a word |
 
-A project can therefore pass `check` on every commit and have `commits` refuse the whole branch. The silence of `check --fix` lets through
+A project can therefore pass `check` on every commit and have `commits` refuse the branch. The silence of `check --fix` lets through
 the commit that `design@check@fix-refusal-mixed-state` guards against, which holds generated files of the wrong tree.
 
 We tried `check`, `check --staged` and `check --fix` on 25 December 2026, in a project made by `klarch init --docs-only`. For the last one, stage an edit of
