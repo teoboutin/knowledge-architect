@@ -235,7 +235,7 @@ references of the new one, and the lookup does not say so. A premise
 that nothing defines is listed as unavailable. Run `klarch check` to
 find both. See `issue@knowledge@validate-record-for-exploration`.
 
-## What does a path of every component show? `subject:show-a-path-of-every-component`
+## What does a path show when it names no file of one component? `subject:show-a-path-of-every-component`
 
 A contributor meets `path@*@README.md` in an instruction and wants to know
 which files it speaks about. The lookup used to answer that no anchor was
@@ -255,6 +255,17 @@ is opened.
 
 The answer comes from the same resolver, so a path no component has is
 a negative answer with the checker's explanation.
+
+### For a path elsewhere, list who cites it
+
+- `relies-on` `design@model@escape-anchor-elsewhere`
+
+`path@elsewhere@tokio/src/lib.rs` names a file this project does not hold.
+`show` used to call `elsewhere` an unknown anchor, although the checker
+accepts it. There is nothing to print, but someone checking what we say
+about another project wants the passages that cite its file. They are the
+whole answer. If there are none, the exit is 1, since nothing here can
+tell whether the path is right.
 
 ## Is this name already taken? `subject:id-lookup-command`
 

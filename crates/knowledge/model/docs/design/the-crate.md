@@ -161,9 +161,8 @@ to explain it. The caller decides whether that amounts to an error.
 
 Use these functions wherever a tool follows a citation. Callers can then
 apply different policies without quietly developing different ideas of
-what a citation names.
-`issue@query@show-answers-otherwise-than-the-check-on-some-references`
-records where a lookup still differs.
+what a citation names. `show` once kept its own idea of the anchors, and
+called `elsewhere` unknown for a path that the checker accepts.
 
 ### The caller supplies what was seen of the tree
 

@@ -850,6 +850,27 @@ fn show_connects_a_path_of_every_component_with_each_copy() {
     assert!(none.contains("resolves in no component"), "{none}");
 }
 
+/// Someone checking what the project says about a file of another one has to find the passages. The
+/// third path is in this project, where the check refuses the citation.
+#[test]
+fn show_lists_who_cites_a_path_elsewhere() {
+    let sandbox = Sandbox::new("show-elsewhere", "minimal");
+    sandbox.write(
+        "docs/notes.md",
+        "# Notes\n\nSee `path@elsewhere@other/a.rs`.\n",
+    );
+    sandbox.stage();
+    for (path, code, answer) in [
+        ("other/a.rs", 0, "docs/notes.md:3"),
+        ("other/b.rs", 1, "referenced by nothing"),
+        ("code/lib.rs", 1, "write `path@minimal@code/lib.rs`"),
+    ] {
+        let (out, stderr, exit) = sandbox.run(&["show", &format!("path@elsewhere@{path}")]);
+        assert_eq!(exit, code, "{path}: {out}{stderr}");
+        assert!(out.contains(answer), "{out}");
+    }
+}
+
 /// `show --without-supplement` stops at `## Supplement` and says how much it left out and what that
 /// part cites, since such a citation may be why the issue came up in a search. See
 /// `design@query@show-prints-whole-unless-asked-without-supplement`.
@@ -2833,7 +2854,7 @@ fn show_takes_backticks_answers_no_anchor_with_one_and_orders_its_citations() {
     let (out, err, code) = sandbox.run(&["show", "path@no-such-anchor@README.md"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(
-        out.contains("no anchor is named no-such-anchor; the anchors are"),
+        out.contains("which is no anchor of this project\n  → anchor at one of dirhome"),
         "{out}"
     );
 }

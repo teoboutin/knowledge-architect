@@ -7,7 +7,7 @@ game was a large part of making it useful elsewhere. Our own repository is one p
 our Cargo alias works here even if it never reads the manifest.
 
 Two commands can also read the same declaration and still disagree. On 21 December 2026 `show` and `check` answered
-differently about some references. `issue@query@show-answers-otherwise-than-the-check-on-some-references` holds what is left.
+differently about some references. `design@query@show-a-path-of-every-component` has two of them.
 
 Trying a project unlike ours exposes the first problem. Following one fact through several commands exposes the second.
 
