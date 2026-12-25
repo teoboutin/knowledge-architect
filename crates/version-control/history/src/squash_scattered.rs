@@ -112,7 +112,7 @@ fn paragraph(message: &[u8]) -> (Vec<&[u8]>, &[u8]) {
 }
 
 /// The subject by which a fixup names its target. Git joins the lines of the first paragraph with
-/// spaces, as `%s` does, while the plan prints the first line alone, by [`rewrite::subject`].
+/// spaces, as `%s` does, while the plan prints the first line alone, by [`rewrite::first_line`].
 fn subject(message: &[u8]) -> Vec<u8> {
     paragraph(message).0.join(&b' ')
 }
@@ -394,14 +394,14 @@ fn fold_lines(folds: &[Fold], old: &[(ObjectId, CommitObject)]) -> Vec<String> {
         let found = old.iter().find(|(c, _)| c == id);
         &found.expect("a commit of the range").1
     };
-    let subject = |id: &ObjectId| rewrite::subject(object(id).message());
+    let subject = |id: &ObjectId| rewrite::first_line(object(id).message());
     let mut lines = Vec::new();
     for fold in folds {
         lines.push(format!("into {} {}", fold.target, subject(&fold.target)));
         for fixup in &fold.fixups {
             lines.push(format!("  fold {fixup} {}", subject(fixup)));
         }
-        lines.push(format!("  new: {}", rewrite::subject(&fold.message)));
+        lines.push(format!("  new: {}", rewrite::first_line(&fold.message)));
         let kept = author(object(&fold.target));
         let dropped: BTreeSet<String> = fold.fixups.iter().map(|id| author(object(id))).collect();
         for name in dropped.iter().filter(|name| **name != kept) {
@@ -451,16 +451,7 @@ fn named_rewrite(
     message: &GatherMessage,
     file: Option<Vec<u8>>,
 ) -> Result<Rewrite, String> {
-    let mut named: Vec<ObjectId> = Vec::with_capacity(revisions.len());
-    for revision in revisions {
-        let id = rewrite::resolve(top, revision)?;
-        if named.contains(&id) {
-            return Err(format!(
-                "commit {id} is named twice, the second time as `{revision}`: name each commit once"
-            ));
-        }
-        named.push(id);
-    }
+    let named = rewrite::resolve_each(top, revisions)?;
     let anchor = match anchor {
         Anchor::Oldest => Resolved::Oldest,
         Anchor::Newest => Resolved::Newest,

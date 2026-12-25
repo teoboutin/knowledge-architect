@@ -88,7 +88,7 @@ fn listed(order: &[ObjectId], old: &[(ObjectId, CommitObject)], moved: &[ObjectI
             let subject = old
                 .iter()
                 .find(|(c, _)| c == id)
-                .map(|(_, o)| rewrite::subject(o.message()))
+                .map(|(_, o)| rewrite::first_line(o.message()))
                 .unwrap_or_default();
             if moved.contains(id) {
                 format!("→ {id} {subject}    (moved here)")
@@ -125,16 +125,7 @@ pub(crate) fn move_commits(
     }
     let base = range::base(args.base.as_deref(), configured)?;
     let range = range::range(top, base)?;
-    let mut moved: Vec<ObjectId> = Vec::with_capacity(args.commits.len());
-    for revision in &args.commits {
-        let id = rewrite::resolve(top, revision)?;
-        if moved.contains(&id) {
-            return Err(format!(
-                "commit {id} is named twice, the second time as `{revision}`: name each commit once"
-            ));
-        }
-        moved.push(id);
-    }
+    let moved = rewrite::resolve_each(top, &args.commits)?;
     let base_line = range::base_line(top, &range)?;
     let old = rewrite::commits(top, &range.merge_base, &range.head)?;
     let ids: Vec<ObjectId> = old.iter().map(|(id, _)| id.clone()).collect();

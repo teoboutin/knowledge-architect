@@ -1,7 +1,7 @@
 //! What the commands that rewrite commits share: reading the revisions, the range and the notes,
-//! refusing a HEAD on no branch, and reporting the move of the branch.
+//! refusing, and reporting the move of the branch.
 
-use crate::backup::{self, Moved};
+use crate::backup::{self, BranchMove, Moved};
 use crate::output::outln;
 use knowledge_architect_git::{self as git, CommitObject, ObjectId};
 use std::collections::BTreeMap;
@@ -43,9 +43,27 @@ pub(crate) fn resolve(top: &Path, revision: &str) -> Result<ObjectId, String> {
     git::commit_of(top, revision).map_err(|e| format!("`{revision}` names no commit: {e}"))
 }
 
+/// The commits that `revisions` name, in the same order. An error if two name the same one.
+pub(crate) fn resolve_each<'a>(
+    top: &Path,
+    revisions: impl IntoIterator<Item = &'a String>,
+) -> Result<Vec<ObjectId>, String> {
+    let mut named = Vec::new();
+    for revision in revisions {
+        let id = resolve(top, revision)?;
+        if named.contains(&id) {
+            return Err(format!(
+                "commit {id} is named twice, the second time as `{revision}`: name each commit once"
+            ));
+        }
+        named.push(id);
+    }
+    Ok(named)
+}
+
 /// The first line of a message, for the output. `squash-scattered` compares subjects with a
 /// function of its own, which joins the lines of the first paragraph as git does.
-pub(crate) fn subject(message: &[u8]) -> String {
+pub(crate) fn first_line(message: &[u8]) -> String {
     let line = message.split(|b| *b == b'\n').next().unwrap_or_default();
     String::from_utf8_lossy(line).into_owned()
 }
@@ -82,14 +100,22 @@ pub(crate) fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, Strin
     Ok(noted)
 }
 
-/// Print how the move of `branch` from `old` to `new` ended, and return the exit code. `applied` is
-/// the line that says what was written. `trees` says that the files were brought to `new` as well,
-/// so that the printed way back includes them.
+/// Print why the rewrite stops, each reason behind `label`, and return the exit code. With `apply`,
+/// `state` closes the output and says how far the run came.
+pub(crate) fn refuse(label: &str, reasons: &[String], apply: bool, state: &str) -> ExitCode {
+    for reason in reasons {
+        outln!("{label}: {reason}");
+    }
+    outln!("{}", if apply { state } else { "--apply would refuse" });
+    ExitCode::from(1)
+}
+
+/// Print how the move of the branch ended, and return the exit code. `applied` is the line that
+/// says what was written. `trees` says that the files were brought to the new tip as well, so that
+/// the printed way back includes them.
 pub(crate) fn report_move(
     moved: Moved,
-    branch: &str,
-    old: &ObjectId,
-    new: &ObjectId,
+    step: &BranchMove,
     applied: &str,
     signatures_dropped: &[ObjectId],
     trees: bool,
@@ -102,20 +128,20 @@ pub(crate) fn report_move(
             }
             outln!("backup: {backup}");
             let undo = if trees {
-                backup::undo_with_files(branch, old, new)
+                backup::undo_with_files(step)
             } else {
-                backup::undo(branch, old, new)
+                backup::undo(step)
             };
             outln!("undo:   {undo}");
             outln!(
                 "clean up, once you have checked the result: {}",
-                backup::drop_command(&backup, old)
+                backup::drop_command(&backup, step.old)
             );
             ExitCode::SUCCESS
         }
         Moved::NotMoved { backup, reason } => {
-            outln!("not moved: {branch}: {reason}");
-            outln!("backup: {backup}, which holds the old head {old}");
+            outln!("not moved: {}: {reason}", step.branch);
+            outln!("backup: {backup}, which holds the old head {}", step.old);
             ExitCode::from(1)
         }
     }
