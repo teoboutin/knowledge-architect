@@ -288,10 +288,13 @@ contributor who was tired of its refusal. This is the reasoning of
 
 Review found two layouts that would have let an ordinary project use one of the
 words. In one an extension's crate was the root of the project. In the other a
-Cargo registry sat inside it. Each led to a condition above. A project that
-commits a copy of the checker's source is a further case, open in
-`issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`. If such
+Cargo registry sat inside it. Each led to a condition above. If such
 exceptions keep appearing, reconsider whether the location of the build is a good
 way to recognise these projects.
+
+A project that commits a copy of the checker's source and builds from it may also
+write `"self"`. The reason for the word holds there too, since a build of the working
+copy is the right one for that copy. A reviewer constructed this case, and we know of
+no project that does it.
 
 - `relies-on` `design@check@the-regime-has-no-opt-out`
