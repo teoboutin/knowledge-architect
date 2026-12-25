@@ -36,6 +36,13 @@ account. No item estimates a success rate or shows that a later design caused a 
   pull requests with five earlier ones. These are counts from the
   old decision review process. They cannot isolate the effect of
   splitting on the number of rounds.
+- Reports received from November to 7 December 2026 give the cost of review for 95 branches of three
+  projects. The 85 that state a plain number of rounds range from 1 to 11, with a median of 4.
+  75 of the 95 report no correction of drift by the owner, five report one and 15 say nothing.
+  A round could hold one reader or fourteen, and the methods have changed since, so compare
+  only like units. The list was an open issue, “What can the historical review
+  costs tell us about the redesigned methods?”. Its file is
+  the-review-cost-counts-are-not-compared-yet.md among the open issues of methodology at 15a07a6d6.
 - Two decision titles reached 51 and 54 words under tests for full scope
   and distinction from the nearest alternative (rejected.md,
   title-tests-of-reach-and-full-scope, measured at c811787e).
