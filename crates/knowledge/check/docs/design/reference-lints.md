@@ -277,7 +277,7 @@ On 25 December 2026 the lints added 5 to 6%. Eight takes gave medians of
 470 to 487 ms with them and 444 to 463 ms without. On 22 November, on the
 same machine, three takes had given 9 to 11%, at about 265 and 241 ms. The
 lints took between 21 and 28 ms each time. The rest had grown with our
-sources, from 3.3 to 5.3 MB of Rust, and half of a check is spent parsing
+sources, from 3.0 to 4.7 MB of Rust, and half of a check is spent parsing
 those. So the proportion can also pass 10% because someone made the rest
 faster.
 

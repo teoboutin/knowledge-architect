@@ -203,11 +203,9 @@ fn each_of_the_three_exclusion_kinds_removes_its_file() {
 
 #[test]
 fn a_suffix_the_tool_cannot_parse_is_not_walked() {
-    // The walk reads markdown and Rust, and no manifest key adds a kind of file. The mock has TOML
-    // files to show it. It has none of the other two kinds, so their assertions cannot fail today.
+    // The walk reads Markdown and Rust, and no manifest key adds a kind of file. The TOML files of the
+    // mock show it.
     let names = walked(&model("minimal"));
-    assert!(!names.iter().any(|n| n.ends_with(".txt")));
-    assert!(!names.iter().any(|n| n.ends_with(".tsv")));
     assert!(!names.iter().any(|n| n.ends_with(".toml")));
 }
 

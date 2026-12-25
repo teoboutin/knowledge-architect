@@ -21,10 +21,9 @@ about 238,000 to 168,000 words, and 205 false ones were corrected. The record is
 
 ## Where to start
 
-We propose the open issues. They are short to check and easy to restore. Those of the project itself and of `cli`, `gates`, `testing`,
-`harnesses` and `xtask` were read with this question on 25 December 2026. Many still have the sections "Context", "Ruled out" and "Possible
-resolution" of an older form, with paths that no longer exist. A shortened issue has to keep its observation, how to reproduce it
-and the choice left open.
+The open issues came first, since they are short to check and easy to restore. All of them were read with this question on 25 December
+2026. About sixty closed, some for other reasons, and most of the others became shorter. Not every claim in them was tried again. The design
+subjects and grounding are left.
 
 Show the owner a sample before going through the design subjects. They have judged such a pass on comments only, and a design
 subject may hold the only account of a reason.

@@ -241,6 +241,8 @@ fn a_closed_stdout_ends_transcript_with_exit_2() {
         .args(["transcript", "list", "--all-projects"])
         .current_dir(&project.dir)
         .env("CLAUDE_CONFIG_DIR", &config)
+        // Without it the run reads the sessions of Codex on this machine.
+        .env("CODEX_HOME", project.dir.join("absent-codex-store"))
         .stdout(writer)
         .output()
         .expect("the binary runs");

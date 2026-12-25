@@ -37,7 +37,7 @@ it in a comment. `path@agent-config@guide.md` tells contributors so.
 | --- | --- |
 | A macro that marks an example as data | It works anywhere and has to be written at each example. It remains the fallback if code outside the checker needs such strings and cannot bind them. |
 | Strings are data in the test modules of every crate | A citation in another crate's test would go unchecked. |
-| No string is prose anywhere | Assertion messages that an extension checks in Thaum would be lost. The question is open in `issue@model@string-literals-in-code-may-not-need-reading-at-all`. |
+| No string is prose anywhere | Two kinds of citation would go unchecked in another project: assertion messages that its extension checks, and strings that cite an entry of its record, most of them in tests that name an issue. The question is open in `issue@model@string-literals-in-code-may-not-need-reading-at-all`. |
 
 The shared test projects in the `testing` component are a separate case. The
 tool does not link that component, so this exemption cannot reach it, and the
