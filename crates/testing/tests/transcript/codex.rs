@@ -55,11 +55,13 @@ fn mixed(tag: &str) -> (Sandbox, PathBuf) {
     (project, home)
 }
 
-/// `home` as the directory of both harnesses, and as the home directory, which `--redact` needs.
+/// `home` as the directory of both harnesses, and as the home directory, which `--redact` needs. On
+/// Windows it asks for `APPDATA` as well.
 fn both_stores(home: &Path) -> Environment {
     Environment {
         codex_home: Some(home.into()),
         home: Some(home.into()),
+        appdata: Some(home.into()),
         ..stores(home)
     }
 }
