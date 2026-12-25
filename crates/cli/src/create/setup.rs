@@ -1,5 +1,7 @@
-//! Preview adoption before writing. The operating condition is an exclusive
-//! working tree for the duration of apply. Recheck each input before use.
+//! `setup` shows what it would change and writes with `--apply`, per `design@cli@setup-ownership`.
+//!
+//! It assumes that nobody else writes in the working tree during an apply. It reads each file again
+//! before it replaces it.
 
 use super::output::outln;
 use knowledge_architect_git as git;
@@ -14,11 +16,15 @@ use std::{
 mod adopt;
 pub(crate) use adopt::initial;
 const LOCAL: &str = ".knowledge-architect/local.md";
+// The two private paths. `init` writes the same rules from `LOCAL_DOCUMENT_RULE` and `WORKTREES_RULE`
+// in command.rs, and `check_private_paths` in the checker asks for them. Change all of them together.
 const RULES: [&str; 2] = [
     "/.knowledge-architect/worktrees/",
     "/.knowledge-architect/local.md",
 ];
 
+/// One file to write. `before` is its text when the change was planned, and `None` where it must not
+/// exist yet.
 #[derive(Debug)]
 pub(crate) struct Edit {
     pub(crate) path: PathBuf,
@@ -37,6 +43,8 @@ fn message(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
+/// What is at `path`, or `None`. A link is refused, since writing through one changes a file somewhere
+/// else.
 pub(crate) fn metadata(path: &Path) -> Result<Option<fs::Metadata>, String> {
     let meta = match path.symlink_metadata() {
         Ok(meta) => meta,
@@ -44,6 +52,7 @@ pub(crate) fn metadata(path: &Path) -> Result<Option<fs::Metadata>, String> {
         Err(e) => return Err(format!("{}: {e}", path.display())),
     };
     #[cfg(windows)]
+    // FILE_ATTRIBUTE_REPARSE_POINT, which junctions have as well as symbolic links.
     let redirected = std::os::windows::fs::MetadataExt::file_attributes(&meta) & 0x400 != 0;
     #[cfg(not(windows))]
     let redirected = meta.is_symlink();
@@ -53,6 +62,7 @@ pub(crate) fn metadata(path: &Path) -> Result<Option<fs::Metadata>, String> {
     Ok(Some(meta))
 }
 
+/// Refuse `path` where it is anything but a directory, or a repository of its own. It may be missing.
 pub(crate) fn directory(path: &Path) -> Result<(), String> {
     if metadata(path)?.is_some_and(|m| !m.is_dir()) {
         return Err(format!("expected directory {}", path.display()));
@@ -143,7 +153,7 @@ fn plan(manifest: &Manifest, handbook: bool) -> Result<Plan, String> {
     Ok(plan)
 }
 
-/// Replace a single validated project input without changing other hard links.
+/// Write one file, as [`apply_edit`] does.
 pub(crate) fn update(
     root: &Path,
     name: &str,
@@ -160,6 +170,9 @@ pub(crate) fn update(
     )
 }
 
+/// Write one file, or fail where it changed since the edit was planned. It is replaced by renaming a
+/// new one over it, so another hard link to it keeps the old text. A file that did not exist gets the
+/// mode of the temporary one, which is 0600 on Unix.
 pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
     let path = root.join(&edit.path);
     if let Some(parent) = edit.path.parent() {
@@ -194,13 +207,12 @@ fn execute(root: &Path, plan: &Plan) -> Result<(), String> {
     Ok(())
 }
 
-/// Preview or apply the project entry files. Files of an older installation
-/// stay where they are, per `design@cli@setup-ownership`. A failure during apply exits 1 with
-/// any prior writes retained.
+/// Preview the project entry files, or write them with `apply`. A failure while writing exits 1 and
+/// keeps what was written before it.
 ///
 /// # Errors
 ///
-/// Returns a refusal before any write if ownership or prerequisites are unclear.
+/// A refusal, before any write.
 pub(crate) fn setup(manifest: &Manifest, apply: bool, handbook: bool) -> Result<ExitCode, String> {
     let plan = plan(manifest, handbook)?;
     if handbook && !manifest.handbook() {

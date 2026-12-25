@@ -1,8 +1,5 @@
-//! The binary `klarch`: every command of the checker, with no extension registered, per
-//! `design@cli@the-commands-are-a-library-module`.
-//!
-//! A project whose manifest declares only what the checker reads runs this. A project with a
-//! subject of its own builds a binary that registers the extension for it.
+//! The program `klarch`: every command, with no extension registered. A project with checks of its
+//! own builds another, per `design@cli@the-commands-are-a-library-module`.
 
 use std::path::Path;
 // Stderr is written with `writeln!`, its error ignored, per
@@ -35,18 +32,14 @@ struct Cli {
 }
 
 fn main() -> ExitCode {
-    // Parsed before the project is located, so `--help` answers from anywhere. clap exits 2 on
-    // a parse failure, which is already the could-not-run code.
+    // Parsed before the project is looked for, so that `--help` works in any directory.
     let cli = Cli::parse();
-    // Every library this binary links, once: its crate directory and package, the copies a
-    // foreign build is looked for by, per `design@check@a-foreign-build-is-refused`, and the
-    // directory of its Component where it exports one, under which the walk reads every string
-    // literal as data, per `design@check@checker-directories-are-compiled-in`, and inside which
-    // a mock project may pin `"fixture"`, per `design@check@installed-binary-version-check`. A
-    // row's crate directory and package are still two names written by hand: the foreign-copy
-    // tests of `path@testing@tests/binary.rs` seed each row's crate. The three lists the commands
-    // take are read from these rows, in their order, so a library joins all three by one row.
-    // The first row covers the binary too, since the two are one package.
+    // Every library this program links needs a row here, and nothing asks for the row of a new one.
+    // Without it a build from another checkout is not recognised by that library, per
+    // `design@check@a-foreign-build-is-refused`, and the strings in its source are read as claims, per
+    // `design@check@checker-directories-are-compiled-in`. Both names in a row are written by hand, so
+    // add the crate to the tests of `path@testing@tests/binary.rs` that list the libraries. The first row
+    // covers this program too, since it is in the same package.
     let library = |crate_dir: &str, package| knowledge_architect::cli::Library {
         crate_dir: std::path::PathBuf::from(crate_dir),
         package,
@@ -146,23 +139,16 @@ fn main() -> ExitCode {
 mod tests {
     use super::*;
 
-    // clap's own consistency check over the whole derive, `check`'s commands flattened in:
-    // two arguments claiming one name, a conflict naming an argument that does not exist. A
-    // malformed declaration is otherwise found at the first invocation that reaches it, per
-    // `design@cli@arguments-parse-through-clap`.
+    // clap notices a mistake in a declaration, such as two options of one name, only when somebody
+    // types that command. This looks at all of them.
     #[test]
     fn cli_declaration_is_consistent() {
         use clap::CommandFactory;
         Cli::command().debug_assert();
     }
 
-    /// The claim: `changelog` takes a package and `--from`, `--to` and `--package` beside it,
-    /// and refuses while parsing a missing package or `--from`, a value of `--from` or `--to`
-    /// that is no version, and a `--to` not above `--from`, with exit 2. Mutations checked, each
-    /// caught: in `version` of `path@cli@src/cli/mod.rs`, `Version::parse(value).ok_or_else(` made
-    /// `Version::parse(value).or(Version::parse("0.0.0")).ok_or_else(`; and in
-    /// `ChangelogArgs::from_arg_matches`, the refusal `changelog_request(&args).map_err(` made
-    /// `Ok::<(), String>(()).map_err(`, and its `.format(&mut command)` removed.
+    /// clap has no rule between two values, so our own code refuses a `--to` that is not above
+    /// `--from`. The caller should see no difference from an error of clap.
     #[test]
     fn changelog_takes_versions_checked_while_parsing() {
         let parse = |args: &[&str]| Cli::try_parse_from([&["klarch", "changelog"], args].concat());
@@ -201,11 +187,8 @@ mod tests {
         }
     }
 
-    /// The claim: `worktree`'s verbs are refused while parsing: `take` with no agent or with an agent outside the pool's words, `release` with
-    /// both a take id and `--force`, with neither, with `--force` and no slot, or with a take id of
-    /// another shape than `take` prints, and `prune` with no `--unused-for`. Mutation checked, in
-    /// the declaration of `WorktreeReleaseArgs` of `path@cli@src/cli/worktree.rs`:
-    /// `value_parser = parse_take_id` removed; caught.
+    /// Nothing after the parse looks again. A `release` with a take id and `--force` would ignore
+    /// `--force`.
     #[test]
     fn worktree_combinations_are_refused_while_parsing() {
         let parse = |args: &[&str]| Cli::try_parse_from([&["klarch", "worktree"], args].concat());
@@ -230,10 +213,6 @@ mod tests {
         assert!(parse(&["prune"]).is_err());
     }
 
-    /// The claim: `history list-large-paths` takes a size with a K, M or G suffix and a base, and
-    /// refuses while parsing a size of another shape. Mutation checked, in the declaration of
-    /// `HistoryListLargePathsArgs` of `path@cli@src/cli/history.rs`: `value_parser = parse_size,`
-    /// removed, which reads the size as a bare number; caught.
     #[test]
     fn history_sizes_are_checked_while_parsing() {
         let parse = |args: &[&str]| {
@@ -247,14 +226,7 @@ mod tests {
         assert!(Cli::try_parse_from(["klarch", "history"]).is_err());
     }
 
-    /// The claim: `history reword` takes `--message-for <commit> <file>`, repeated, or one commit
-    /// with `--message-file <file>`, and refuses while parsing no message, a commit with no file,
-    /// a file with no commit, the two forms mixed and a `--message-for` with one value; `backups`
-    /// takes an age of days and full names, and refuses another age. Mutations checked, in the
-    /// declaration of `HistoryRewordArgs` of `path@cli@src/cli/history.rs`: `.required(true)`
-    /// removed from its group; `requires = "commit"` removed from `message_file`; the group made
-    /// `.multiple(true)`, which admits the two forms together; and in
-    /// `HistoryBackupsArgs`, `value_parser = parse_days` removed; each caught.
+    /// After the parse, a commit without its file or a file without its commit would be ignored.
     #[test]
     fn history_reword_and_backups_arguments_are_checked_while_parsing() {
         let reword =
@@ -282,8 +254,8 @@ mod tests {
         assert!(backups(&["--older-than", "30"]).is_err());
     }
 
-    /// The claim: the help of `worktree take`, `release` and `prune` names the discard of a
-    /// slot's contents, per `design@worktree-pool@release-relinquishes-the-slot`.
+    /// What a slot held cannot be brought back, so the help says that it goes, per
+    /// `design@worktree-pool@release-relinquishes-the-slot`.
     #[test]
     fn discarding_commands_warn_in_their_help() {
         use clap::CommandFactory;

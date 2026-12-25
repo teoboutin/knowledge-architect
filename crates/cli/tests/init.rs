@@ -1,5 +1,5 @@
-//! `klarch init` and `klarch new-component`, run as a caller runs them, in scratch directories
-//! outside this repository, per `design@cli@init-command` and `design@cli@component-command`.
+//! `klarch init` and `klarch new-component`, run as a caller runs them. See `design@cli@init-command`
+//! and `design@cli@component-command`.
 
 mod links;
 
@@ -7,8 +7,8 @@ use links::{link_dir, link_file};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// A scratch directory under the system's temporary directory, removed when dropped. It is outside
-/// every git worktree as long as the temporary directory is.
+/// A directory that is removed when dropped. It lies outside every Git worktree as long as the
+/// system's temporary directory does.
 struct Scratch(tempfile::TempDir);
 
 impl Scratch {
@@ -85,9 +85,7 @@ fn listing(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// The claim: the manifest `init` writes pins the version of the binary that wrote it, and
-/// names the project after PATH's basename. Shown to discriminate by a mutation that writes
-/// another version.
+/// The program that wrote the manifest would refuse a project pinned to another version.
 #[test]
 fn the_manifest_is_named_after_path_and_pinned_to_this_version() {
     let scratch = Scratch::new("pin");
@@ -117,8 +115,7 @@ fn a_name_is_written_as_given() {
     assert_eq!(value["project"]["name"].as_str(), Some("Other-Name"));
 }
 
-/// The claim: `init` refuses a PATH that holds a manifest, exit 2, writing nothing; a manifest
-/// above PATH does not refuse it, since a project nested in another is legal.
+/// A project can lie inside another one, but `init` replaces none.
 #[test]
 fn a_manifest_at_path_refuses_and_one_above_does_not() {
     let scratch = Scratch::new("existing");
@@ -144,9 +141,7 @@ fn a_manifest_at_path_refuses_and_one_above_does_not() {
         .is_file());
 }
 
-/// Refused names leave PATH untouched whether parsed from an option or inferred.
-/// Project names may begin with the workflow's prefix.
-/// Mutation caught by restoring the former prefix refusal.
+/// A name given and a name taken from PATH are refused alike. One may begin with `knowledge-architect`.
 #[test]
 fn a_refused_name_writes_nothing() {
     let scratch = Scratch::new("names");
@@ -172,12 +167,8 @@ fn a_refused_name_writes_nothing() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: a `--name` refused by its form, unspellable in a
-/// reference or a reserved word, is refused while parsing, per
-/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`:
-/// exit 2 with clap's refusal of the value, where a check after parsing would first refuse the
-/// manifest PATH already holds, and nothing is written.
-/// Mutation checked: the `value_parser` of `--name` removed from `InitArgs` in `path@cli@src/cli/mod.rs`; caught.
+/// The manifest already at PATH would stop the run too. The message shows that the parser refused
+/// the name first.
 #[test]
 fn a_name_refused_by_its_form_is_refused_while_parsing() {
     let scratch = Scratch::new("name-parse");
@@ -195,8 +186,7 @@ fn a_name_refused_by_its_form_is_refused_while_parsing() {
     );
 }
 
-/// The claim: each row of the table of `design@cli@init-follows-cargo-init`, outside a worktree and
-/// inside one.
+/// Each row of the table in `design@cli@init-follows-cargo-init`.
 #[test]
 fn the_git_rule_holds_in_every_case() {
     let scratch = Scratch::new("git");
@@ -242,8 +232,7 @@ fn the_git_rule_holds_in_every_case() {
     assert!(repo("host/nested"), "--vcs git creates one anyway");
 }
 
-/// `init` then `check` passes, at the root: a document the check comes to require that `init` does
-/// not write fails it, per `design@cli@init-command`.
+/// The check can come to require a document that `init` does not write.
 #[test]
 fn init_then_check_passes_at_the_root() {
     let scratch = Scratch::new("ac3-root");
@@ -298,9 +287,7 @@ fn init_refuses_an_occupied_reading_copy_before_writing() {
     }
 }
 
-/// The claims: `assumption` is a kind, so it is refused as a project name, given or taken from
-/// PATH, and as a Component's name, with nothing written; and a project declaring a register of
-/// that name is refused, so `new-component` over it writes nothing.
+/// `assumption` is a kind, so neither a project, a Component nor a register can take the name.
 #[test]
 fn the_assumption_kind_is_no_name_and_no_custom_register() {
     let scratch = Scratch::new("assumption-word");
@@ -331,9 +318,8 @@ fn the_assumption_kind_is_no_name_and_no_custom_register() {
     assert_eq!(snapshot(&scratch.path("own")), before);
 }
 
-/// A fresh project ignores local information, Work and the pool. Existing
-/// rules and unrelated text survive. A linked ignore file blocks every write.
-/// Mutation caught by omitting the state rule.
+/// The project's own lines survive, and the missing rules follow them. A link stops the run, since
+/// writing through it would change a file somewhere else.
 #[test]
 fn init_makes_gitignore_ignore_the_local_instruction_file() {
     let scratch = Scratch::new("local-file");
@@ -392,12 +378,8 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert_eq!(listing(scratch.dir()), before);
 }
 
-/// The claim: `init` writes nothing in the homes of the registers of files, directories and
-/// working documents, whose directories stay absent until their first entry, and the check passes over
-/// them; the first document creates docs/work/ beside an authored introduction, which survives
-/// `generate`, and no listing is generated. Mutation checked: in `owed_documents` of
-/// `path@cli@src/create/command.rs`, the File, Directory and Plan shapes owing their README again;
-/// caught.
+/// Issues and working documents need no directory before the first of them. An introduction that the
+/// project writes there later is its own, and `generate` leaves it alone.
 #[test]
 fn init_supplies_no_empty_register_home_and_accepts_a_short_plan() {
     let scratch = Scratch::new("plans-layout");
@@ -431,9 +413,8 @@ fn init_supplies_no_empty_register_home_and_accepts_a_short_plan() {
     );
 }
 
-/// The managed entry precedes the project's own instructions. README.md
-/// and harness-specific files keep every byte.
-/// Mutation caught by planning the introduction from empty text.
+/// The text of AGENTS.md moves to the introduction and opens the new page. Other files keep every
+/// byte.
 #[test]
 fn existing_documents_are_kept() {
     let scratch = Scratch::new("kept");
@@ -466,8 +447,7 @@ fn existing_documents_are_kept() {
     );
 }
 
-/// The claim: a directory where a file is due, or a symlink at a destination, refuses the run
-/// with exit 2 and nothing written, the manifest included.
+/// A directory where a file is due, or a link at a destination.
 #[test]
 fn an_unwritable_destination_refuses_before_any_write() {
     let scratch = Scratch::new("unwritable");
@@ -493,9 +473,7 @@ fn an_unwritable_destination_refuses_before_any_write() {
     );
 }
 
-/// The claim: under `--vcs none` outside every worktree, the documents and the root introduction are
-/// written, no generated file is written and no check runs, and the run exits 0 saying what comes
-/// next.
+/// Without a repository no check can run. The run still succeeds and says what comes next.
 #[test]
 fn outside_a_worktree_the_run_stops_before_the_check() {
     let scratch = Scratch::new("no-vcs");
@@ -509,7 +487,7 @@ fn outside_a_worktree_the_run_stops_before_the_check() {
         .path("p/.knowledge-architect/handbook/references/setup.md")
         .is_file());
     assert!(!scratch.path("p/CLAUDE.md").exists());
-    // Definitions are part of the handbook. Nothing else goes there.
+    // Our agent definitions are part of the handbook. Nothing else goes there.
     assert_eq!(
         listing(&scratch.path("p/.claude/agents")).len(),
         listing(&scratch.path("p/.claude")).len() - 1
@@ -519,9 +497,8 @@ fn outside_a_worktree_the_run_stops_before_the_check() {
     assert!(!scratch.path("p/docs/open-issues").exists());
 }
 
-/// Without Git there is no recovery through history. Even a name that
-/// matches a shipped agent belongs to the project.
-/// Mutation caught by refusing an existing harness directory.
+/// This file has the name of an agent that we once installed. It belongs to the project all the same,
+/// and without Git nothing could bring it back.
 #[test]
 fn outside_a_worktree_harness_files_are_preserved() {
     let scratch = Scratch::new("no-vcs-owned");
@@ -539,8 +516,7 @@ fn outside_a_worktree_harness_files_are_preserved() {
     assert!(!out.contains("(installed)"), "{out}");
 }
 
-/// An unrelated harness link is left alone, including its target.
-/// Mutation caught by refusing an existing harness directory.
+/// A link among the project's own agents is left alone, and so is its target.
 #[test]
 fn outside_a_worktree_harness_links_are_preserved() {
     let scratch = Scratch::new("no-vcs-link");
@@ -568,8 +544,7 @@ fn outside_a_worktree_harness_links_are_preserved() {
     );
 }
 
-/// The claim: over a clean index, `new-component` says nothing of staged changes, as the predicate that
-/// answers it asks the index first. Mutation checked: its first conjunct made true over a clean index.
+/// Nothing is staged, so the refusal that protects a partial commit has to stay silent.
 #[test]
 fn new_component_over_a_clean_index_says_nothing_of_staged_changes() {
     let scratch = Scratch::new("clean-component");
@@ -597,9 +572,7 @@ fn new_component_over_a_clean_index_says_nothing_of_staged_changes() {
     );
 }
 
-/// The claim: `init` over a repository whose index holds staged changes, and no manifest,
-/// passes the check: a commit of that index is no project, so `--fix` has no staged tree to
-/// compare with.
+/// The staged tree has no manifest and is no project, so the fix has nothing to compare with.
 #[test]
 fn init_over_staged_changes_passes() {
     let scratch = Scratch::new("staged");
@@ -624,9 +597,8 @@ fn comment_lines(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Adding a component now changes the generated project map. Even an
-/// unrelated staged README leaves two different editions of AGENTS.md,
-/// per `design@check@fix-refusal-mixed-state`.
+/// A new component changes the project map in AGENTS.md. With anything staged, even an unrelated
+/// README, the page then differs between the two trees, per `design@check@fix-refusal-mixed-state`.
 #[test]
 fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     let scratch = Scratch::new("staged-component");
@@ -685,8 +657,8 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     let (out, err, code) = klarch(&p, &["check"]);
     assert_eq!(code, 0, "{out}{err}");
 
-    // Where no staged tree is there to commit, here one that stops at phase 2 for a required
-    // document it lacks, the fix runs, and no note says otherwise.
+    // The staged tree now lacks a required document. It could not be committed soundly, so there is no
+    // partial commit to protect and the fix runs.
     git(&p, &["add", "-A"]);
     git(
         &p,
@@ -715,8 +687,7 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     );
 }
 
-/// A manifest's comments survive `new-component` byte for byte, in their order, per
-/// `design@cli@component-command`.
+/// People write their reasons beside the rows of the manifest, per `design@cli@component-command`.
 #[test]
 fn new_component_keeps_every_comment_of_the_manifest() {
     let scratch = Scratch::new("ac1");
@@ -744,8 +715,8 @@ fn new_component_keeps_every_comment_of_the_manifest() {
         "{after}"
     );
 
-    // A reason beside an element stays on that element's line, with or without its comma, and
-    // the new element takes a line of its own.
+    // A reason stays on the line of its element, with or without a comma, and the new element takes a
+    // line of its own.
     for (case, comma) in [",", ""].into_iter().enumerate() {
         let project = format!("q{case}");
         let args = [
@@ -791,12 +762,8 @@ fn new_component_keeps_every_comment_of_the_manifest() {
     }
 }
 
-/// `new-component` then `check` passes, writing no goals home for the Component, and
-/// `init --component` lists the Component once and passes too. Mutation checked: in
-/// `carried_by_component` of `path@model@src/manifest/registers.rs`, `Scope::Root => is_root,` made
-/// `Scope::Root => true,`, which writes a goals home in the new Component; caught.
-/// Retain existing prose and local harness files. Mutation replaces the
-/// kept-file report with a write of the scaffold over the original.
+/// A README that is already there is kept, and so is an agent of the project's own. Goals and
+/// assumptions belong to the root alone, so the Component gets no home for them.
 #[test]
 fn a_component_added_either_way_passes_the_check() {
     let scratch = Scratch::new("ac3-component");
@@ -815,13 +782,10 @@ fn a_component_added_either_way_passes_the_check() {
     for path in [&readme, &local] {
         assert_eq!(std::fs::read_to_string(path).unwrap(), "Keep this prose.\n");
     }
-    // The root alone carries the goals home, so `new-component` writes the Component's other
-    // homes and none of the register `goal`, and the tree it leaves passes.
     assert!(scratch
         .path("p/crates/check/docs/design/README.md")
         .is_file());
     assert!(!scratch.path("p/crates/check/docs/goals.md").exists());
-    // Nor any assumptions home: the root's is the only one.
     assert!(!scratch.path("p/crates/check/docs/assumptions.md").exists());
     assert!(!scratch.path("p/crates/check/docs/assumptions").exists());
     assert!(scratch.path("p/docs/assumptions.md").is_file());
@@ -848,10 +812,9 @@ fn a_component_added_either_way_passes_the_check() {
     }
 }
 
-/// The claims: over a tree phases 1 to 3 find incomplete, `new-component` refuses, exit 2,
-/// writing nothing; a DIR named like the project refuses with the manifest's complaint, writing
-/// nothing. An `index.md` already in the new Component refuses nothing, since no listing is
-/// generated there: it is kept byte for byte, and the check names the migration that retires it.
+/// Two refusals: a DIR named like the project, and a project with a required document missing. An
+/// index.md that an older version generated stops nothing. It is kept, and the check names the
+/// migration that retires it.
 #[test]
 fn new_component_refuses_before_any_write() {
     let scratch = Scratch::new("nc-refuse");
@@ -893,8 +856,7 @@ fn new_component_refuses_before_any_write() {
     );
 }
 
-/// `init` then `check` passes, the manifest declares the command and
-/// the maintenance crate, and the files carry this version and the project's checkout variable.
+/// A new repository starts on `main` even where Git is set to another name. `init` commits nothing.
 #[test]
 fn init_rust_then_check_passes() {
     let scratch = Scratch::new("ac3-rust");
@@ -942,7 +904,6 @@ fn init_rust_then_check_passes() {
     )));
     assert!(read(".cargo/config.toml").contains("\nMY_PROJ_CHECKOUT = {"));
     assert!(read("xtask/src/main.rs").contains("option_env!(\"MY_PROJ_CHECKOUT\")"));
-    // The maintenance crate is a Component, and the root alone carries the assumptions home.
     assert!(read("docs/assumptions.md").contains("No assumptions declared."));
     assert!(!scratch.path("my-proj/xtask/docs/assumptions.md").exists());
     assert_eq!(
@@ -951,9 +912,8 @@ fn init_rust_then_check_passes() {
     );
 }
 
-/// An existing `.gitignore` keeps every line and gains just the missing rules for the
-/// worktrees, `/target` and the local instruction file. A PATH holding a `Cargo.toml`
-/// refuses the Rust scaffold with exit 2, writing nothing.
+/// The Rust files are refused beside an existing Cargo.toml. `--docs-only` works there and leaves the
+/// project's file and branch alone.
 #[test]
 fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     let scratch = Scratch::new("rust-ignore");
@@ -1126,10 +1086,8 @@ fn init_says_when_another_file_hides_its_instructions() {
     assert!(note.contains("Other projects may use that file"), "{note}");
 }
 
-/// A Component inside the pool would disappear from the walk. Both creation paths
-/// refuse it before writing. A sibling with a longer name remains available.
-/// Mutations caught by replacing the pool prefix test with `false` and
-/// by making the private directory comparisons case sensitive.
+/// Git ignores the pool, so the check would never see a Component there. Names are compared without
+/// case, because some disks do. A longer name beside the pool is free.
 #[test]
 fn the_ignored_pool_cannot_hold_a_component() {
     let scratch = Scratch::new("ignored-pool");
@@ -1184,7 +1142,7 @@ fn the_ignored_pool_cannot_hold_a_component() {
     assert!(!scratch.path("p/.knowledge-architect/worktrees").exists());
 }
 
-/// Stdout, stderr and the exit code of one run in `dir` with environment variables set.
+/// Like [`klarch`], with environment variables set.
 fn klarch_env(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> (String, String, i32) {
     let mut command = Command::new(env!("CARGO_BIN_EXE_klarch"));
     command
@@ -1202,11 +1160,8 @@ fn klarch_env(dir: &Path, args: &[&str], env: &[(&str, &str)]) -> (String, Strin
     )
 }
 
-/// The claims of the git rule's edges: a new PATH under a worktree gets no repository; `--vcs git`
-/// over an existing directory inside a worktree creates one at PATH; over a repository's root it
-/// creates none and says nothing of one; a git failure other than "not a git repository", here a
-/// repository git refuses as another user's, refuses the run instead of reading as outside every
-/// repository; a variable that points git at another repository's files refuses the run.
+/// Git can refuse to answer, here for a repository that belongs to another user. That must not read as
+/// "no repository", or `init` would create one inside it.
 #[test]
 fn the_git_rule_holds_at_its_edges() {
     let scratch = Scratch::new("git-edges");
@@ -1234,9 +1189,9 @@ fn the_git_rule_holds_at_its_edges() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(!out.contains("created  a git repository"), "{out}");
 
-    // A machine whose configuration sets `safe.directory = *` makes git trust every repository, so
-    // the refusal is reached only with the machine's configuration kept out,
-    // per `design@knowledge-architect@tests-apart-from-the-callers-git`.
+    // Where a configuration sets `safe.directory = *`, Git trusts every repository and does not refuse.
+    // So the machine's own is kept out, per
+    // `design@knowledge-architect@tests-apart-from-the-callers-git`.
     scratch.write("empty.gitconfig", "");
     let empty_config = scratch.path("empty.gitconfig");
     let (out, err, code) = klarch_env(
@@ -1251,8 +1206,8 @@ fn the_git_rule_holds_at_its_edges() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(!scratch.path("host/owned").exists());
 
-    // An index named by the caller is refused; a variable selecting another repository is
-    // removed, so `init` creates the new directory's own repository and leaves host's alone.
+    // `init` refuses an index that the caller names. The variables that name another repository are
+    // removed, so the new directory gets its own.
     let (out, err, code) = klarch_env(
         scratch.dir(),
         &["init", "indexed"],
@@ -1283,9 +1238,8 @@ fn the_git_rule_holds_at_its_edges() {
     }
 }
 
-/// The claims of the Rust scaffold against what exists: a Cargo.toml above PATH refuses it, as one at
-/// PATH does; an existing file of the four it writes refuses it, a symlink included; a
-/// `.gitignore` that is a symlink or a directory refuses it; each refusal writes nothing.
+/// A Cargo.toml above PATH counts like one at PATH. Files that the scaffold would write are never
+/// replaced, and a `.gitignore` has to be a regular file.
 #[test]
 fn rust_refuses_what_it_would_overwrite_or_nest_in() {
     let scratch = Scratch::new("rust-refuse");
@@ -1321,8 +1275,8 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
     );
 }
 
-/// A clone of one feature branch has no `main` of its own. Compared with the feature branch itself, the gates would
-/// pass whatever it lacks.
+/// A clone of one feature branch has no `main` of its own. If that branch were the base, the gates would
+/// compare it with itself and always pass.
 #[test]
 fn the_base_of_a_clone_of_one_branch_is_the_usual_one_on_its_remote() {
     let scratch = Scratch::new("base-clone");
@@ -1428,9 +1382,8 @@ fn the_gates_compare_with_a_branch_the_project_has() {
     }
 }
 
-/// Every project carries the two anchored rules even under broader
-/// ancestor rules and a clone's excludes.
-/// Mutation caught by accepting ancestor coverage alone.
+/// The two private rules have to stand in the project's own file. A rule of the repository around it
+/// or of this clone alone does not count.
 #[test]
 fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     let scratch = Scratch::new("absent-ignore");
@@ -1463,13 +1416,8 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     );
 }
 
-/// The claims of the `.gitignore` rule: inside a repository, git decides whether `/target` is
-/// ignored, so each usual spelling is kept and a negated or indented one is not taken for it;
-/// outside every repository, a line holding one of the four spellings is; an empty file gains
-/// the rule. Inside an existing worktree git decides too. Each file gains the missing
-/// local information, state and worktree rules. The worktree line must be exact and, inside git,
-/// effective even after a negation.
-/// Mutation caught by returning `Ok(true)` for anchored coverage.
+/// In a repository Git decides whether a rule holds, so a negated one is added again. Without one, a
+/// line has to spell it. The private rules need their exact line in both cases.
 #[test]
 fn the_gitignore_rule_follows_what_git_ignores() {
     let scratch = Scratch::new("ignore");
@@ -1518,7 +1466,6 @@ fn the_gitignore_rule_follows_what_git_ignores() {
         );
     }
 
-    // Inside an existing worktree, where no repository is created, git decides as well.
     std::fs::create_dir_all(scratch.path("host")).unwrap();
     git(&scratch.path("host"), &["init", "-q"]);
     scratch.write("host/inner/.gitignore", "/target*\n");
@@ -1530,9 +1477,8 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     );
 }
 
-/// A directory where the managed entry belongs refuses the run before
-/// its first write; a failure only the write itself meets, here a read-only `docs/`, comes after
-/// other files are written, and makes the run exit 1, never 2.
+/// What can be seen beforehand exits 2. A failure that only the write meets, here in a read-only
+/// directory, exits 1.
 #[test]
 fn a_failure_after_the_first_write_exits_one() {
     let scratch = Scratch::new("late-failure");
@@ -1542,16 +1488,12 @@ fn a_failure_after_the_first_write_exits_one() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(!scratch.path("a/knowledge-architect.toml").exists());
 
-    // Windows has no Unix mode bits, so the cases that take the write bit from a directory are for
-    // the systems that have them, per `design@knowledge-architect@platform-skips`.
+    // Windows has no Unix mode bits, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        // The cases below make a write fail with a read-only directory: of the failures `init`'s
-        // refusals before the first write cannot see, the one a test can build. A process that writes
-        // into a read-only directory anyway, as one running as root does, cannot build them, so they
-        // are skipped there. The skip line shows only under `--nocapture`, since the harness captures
-        // a passing test's output: under root, a pass says nothing of cases b and d.
+        // A user such as root writes into a read-only directory anyway, so nothing can fail there and the
+        // rest is skipped. Cargo shows the line that says so only with `--nocapture`.
         std::fs::create_dir_all(scratch.path("probe")).unwrap();
         std::fs::set_permissions(
             scratch.path("probe"),
@@ -1634,14 +1576,9 @@ fn a_failure_after_the_first_write_exits_one() {
     }
 }
 
-/// The claims of the destination check, each a refusal before the first write, exit 2: a
-/// dangling symlink at the manifest's path; a FIFO at a destination; a file where a directory is
-/// due; a `--component` that overlaps a file the run writes; a Component in a `.git` directory; a
-/// git that cannot run; a symlink where the Rust scaffold writes; a PATH that is a file, lies under one, is
-/// a dangling symlink or lies in `.git`; a PATH or a Component git ignores. And: a home kept in its
-/// other shape is named as it stands; an `index.md` where a register listing used to be generated
-/// refuses nothing, and is kept byte for byte.
-/// Mutation caught by planning the introduction from empty text.
+/// A place that cannot be written safely stops the run before its first write, per
+/// `design@cli@init-asks-no-confirmation`. An index.md that an older version generated stops nothing.
+/// It is kept, and the check names it.
 #[test]
 fn init_refuses_every_destination_it_cannot_write_safely() {
     let scratch = Scratch::new("destinations");
@@ -1739,8 +1676,8 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
     assert!(!scratch.path("ks/docs/design.md").exists());
 }
 
-/// The claim: `init` runs the build-origin refusal over PATH, so a directory holding a copy of
-/// this tool's crate, at the trailing path it was compiled at, refuses it.
+/// PATH holds a copy of our crate at the relative place where this program was compiled, as another
+/// checkout of the tool would.
 #[test]
 fn init_refuses_a_foreign_build_over_path() {
     let scratch = Scratch::new("foreign");
@@ -1751,14 +1688,11 @@ fn init_refuses_a_foreign_build_over_path() {
     );
     let (out, err, code) = klarch(scratch.dir(), &["init", "copy", "--name", "copy"]);
     assert_eq!(code, 2, "{out}{err}");
-    // The refusal names what to clean, every package the binary links.
     assert!(err.contains("-p knowledge-architect-check"), "{err}");
     assert!(!scratch.path("copy/knowledge-architect.toml").exists());
 }
 
-/// The claims of `new-component`'s edge: a destination it cannot write refuses it with the
-/// manifest untouched; a manifest written with CRLF line breaks keeps them, and one with a
-/// byte-order mark or mixed line endings keeps every byte outside the array.
+/// Line endings and a byte-order mark survive outside the array of components.
 #[test]
 fn new_component_keeps_the_manifest_whole() {
     let scratch = Scratch::new("nc-whole");
@@ -1786,8 +1720,7 @@ fn new_component_keeps_the_manifest_whole() {
         "{after:?}"
     );
 
-    // Every byte outside the array is kept: a byte-order mark, and line endings that mix; the
-    // array's own `\n` line breaks stay `\n`.
+    // The array keeps its own `\n` line breaks.
     let mixed = format!("\u{feff}{}", before.replacen('\n', "\r\n", 1)).replace(
         "components = []",
         "components = [\n    { path = \"lib\", description = \"Service\" },\n]",
@@ -1805,9 +1738,8 @@ fn new_component_keeps_the_manifest_whole() {
     );
 }
 
-/// The claim: a stdout that cannot be written ends `init` with 2, as every command, only once
-/// everything is written, the generated files included, so `check` passes; and `new-component` the
-/// same. Linux alone has the device /dev/full, per `design@knowledge-architect@platform-skips`.
+/// Nobody reads the output, so the run exits 2, per `design@cli@exit-code-ladder`. It has to finish its
+/// work first. Linux alone has /dev/full, per `design@knowledge-architect@platform-skips`.
 #[cfg(target_os = "linux")]
 #[test]
 fn a_closed_stdout_leaves_a_complete_project() {
@@ -1856,9 +1788,7 @@ fn a_closed_stdout_leaves_a_complete_project() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// A Component may occupy a harness directory. The managed root file
-/// still conflicts with a Component at the same path.
-/// Mutation caught by omitting the entry from destination checks.
+/// A Component cannot take a place of ours. Another directory under .claude/ is free.
 #[test]
 fn a_component_cannot_overlap_the_root_entry() {
     let scratch = Scratch::new("over-entry");
@@ -1894,11 +1824,8 @@ fn a_component_cannot_overlap_the_root_entry() {
         .is_file());
 }
 
-/// The claim: `init` lists the repository it creates and a `.gitignore` it keeps, and notes a
-/// project above PATH that walks the new one. Mutations checked in `init` of
-/// `path@cli@src/create/command.rs`: the line `created  a git repository` not logged, the note of
-/// the enclosing project not printed; in `write_ignore_rules`, the line `kept     .gitignore` not
-/// logged; each caught.
+/// A reader learns what `init` did about the repository and `.gitignore`, and that a project above PATH
+/// will read this one too.
 #[test]
 fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
     let scratch = Scratch::new("listed");
@@ -1913,8 +1840,8 @@ fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
 
     let (out, err, code) = klarch(&scratch.path("outer"), &["init", "--docs-only", "inner"]);
     assert_eq!(code, 0, "{out}{err}");
-    // The run prints its working directory as the system gives it, with no symbolic link in it, as the
-    // temporary directory holds on macOS, so each side is made canonical.
+    // The run prints its working directory with symbolic links resolved. The temporary directory is
+    // reached through one on macOS.
     let named = out
         .lines()
         .find_map(|l| {
@@ -1936,8 +1863,7 @@ fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");
 }
 
-/// Updating either project input leaves its other hard-linked name untouched.
-/// Mutation in setup::apply_edit replacing persist with an in-place write caught.
+/// Another hard link to the file keeps the old text.
 #[test]
 fn edits_do_not_follow_other_names() {
     let scratch = Scratch::new("other-names");
@@ -1961,8 +1887,7 @@ fn edits_do_not_follow_other_names() {
     assert_ne!(std::fs::read(manifest).unwrap(), before);
 }
 
-/// Preflight stops before creating a manifest or writing inside a nested checkout.
-/// Mutation removing the ancestor directory check in refuse_unwritable caught.
+/// A directory where our documents belong can be a repository of its own.
 #[test]
 fn init_respects_nested_checkouts() {
     let scratch = Scratch::new("nested");

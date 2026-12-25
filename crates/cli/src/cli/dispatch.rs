@@ -1,3 +1,5 @@
+//! What happens before a command runs: finding the project, and refusing a wrong build or version. See
+//! `design@cli@the-commands-are-a-library-module`.
 use super::project::{
     history_without_manifest, mutation_root, nearest, refuse_an_enclosing_project, work_tree_top,
     Reach,
@@ -5,12 +7,11 @@ use super::project::{
 use super::*;
 use knowledge_architect_model::declared::Pin;
 
-/// What the program that offers these commands knows about its own build. It parses its arguments,
-/// adds its extensions, and leaves to [`Embedding::dispatch`] the search for the project and the
-/// checks before a command runs.
+/// What the program that offers these commands knows about its own build. It parses its arguments and
+/// leaves the rest to [`Embedding::dispatch`].
 ///
-/// The fields are private, so that a later optional fact can come in a method
-/// of its own and change no program that makes one.
+/// The fields are private, so that a later optional fact can come in a method of its own without
+/// changing the programs that make one.
 pub struct Embedding<'a> {
     libraries: &'a [Library],
     packages: &'a [&'a str],
@@ -43,8 +44,8 @@ impl<'a> Embedding<'a> {
         command: Command,
         extensions: &mut [Box<dyn Extension>],
     ) -> Result<ExitCode, String> {
-        // Which commands run without a project, and why, is
-        // `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
+        // `design@cli@a-manifest-above-the-work-tree-is-another-repository-s` says why these commands run
+        // without a project.
         let command = match command {
             Command::Mutate { command } => {
                 return Ok(knowledge_architect_mutate::run(&mutation_root()?, &command));
@@ -71,6 +72,7 @@ impl<'a> Embedding<'a> {
             other => other,
         };
         let root = found.map_err(|e| e.to_string())?;
+        // A new command gets `WorkTree`. That is wrong only for one that acts on the whole repository.
         let reach = match command {
             Command::Worktree(_) => Reach::Repository,
             _ => Reach::WorkTree,
@@ -104,7 +106,8 @@ fn speaks_for_the_build(command: &Command) -> bool {
         | Command::Migration { .. }
         | Command::NewComponent(_)
         | Command::Init(_) => true,
-        // In a project, these two write the generated files of each commit again.
+        // In a project, these two write the generated files of each commit again. A new verb that
+        // does so has to be added here, and the compiler will not ask.
         Command::History(args) => matches!(
             args.verb,
             HistoryVerb::MoveCommits(_) | HistoryVerb::SquashScattered(_)

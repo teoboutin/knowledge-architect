@@ -1,18 +1,17 @@
 //! `klarch` over a project inside the directory of a library it links, per
 //! `design@check@checked-sentinel-values`.
 //!
-//! This stays in `cli`: every other test of the binary runs in a copy, since `klarch` links nothing
-//! of the Component that holds the mock projects, so this crate's own directory is the place where
-//! the binary's list of its own source can be seen to reach the refusal.
+//! This has to stay in `cli`. The mock projects of `testing` lie in no library that `klarch` links, so
+//! their tests cannot see whether the program passes on the list of its own source.
 
 use std::path::Path;
 use std::process::Command;
 
-/// The claim: `"fixture"` is accepted for a project inside a library `klarch` links.
+/// `"fixture"` is accepted for a project inside a library that `klarch` links.
 #[test]
 fn a_project_inside_a_linked_library_passes_the_pin_with_fixture() {
-    // Under this crate's own directory, in one git ignores, so a killed run leaves nothing a check
-    // of this tree reads. The project is a git repository of its own.
+    // Git ignores this directory, so a run that is killed leaves nothing for a check of this tree to
+    // read.
     let target = Path::new(env!("CARGO_MANIFEST_DIR")).join("target");
     std::fs::create_dir_all(&target).expect("the ignored directory");
     let scratch = tempfile::TempDir::with_prefix_in("klarch-fixture-pin-", &target)

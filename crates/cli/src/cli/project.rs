@@ -34,13 +34,12 @@ pub(super) fn nearest() -> Result<PathBuf, FindError> {
     knowledge_architect_model::declared::nearest_root(&cwd)
 }
 
-/// Whether `history` runs without what the manifest says, given what [`nearest`] found: none, or
-/// one that belongs to another work tree. Its base would name a ref of that other repository, and
-/// its pin guards records this one does not hold.
+/// Whether `history` runs without a manifest, given what [`nearest`] found: none, or one that belongs
+/// to another work tree. The base in that one would name a branch of another repository.
 ///
-/// Where a directory on the way up cannot be searched, a manifest of this repository may lie
-/// there, and `history` is refused as every command is. Outside every
-/// work tree the answer is `true`, and `history` then says why it cannot run.
+/// Where a directory on the way up cannot be searched, a manifest of this repository may lie there,
+/// so the answer is `false` and `history` is refused like every command. Outside every work tree it is
+/// `true`, and `history` then says why it cannot run.
 pub(super) fn history_without_manifest(found: &Result<PathBuf, FindError>) -> bool {
     match found {
         Err(FindError::NotFound { .. }) => true,
@@ -136,7 +135,8 @@ fn same_repository(one: &Path, other: &Path) -> Result<bool, String> {
     Ok(common(one)? == common(other)?)
 }
 
-/// Whether `root` lies at or below `top`. Git gives the top level with its symbolic links resolved.
+/// Whether `root` lies at or below `top`. Git resolves symbolic links in the top level, so both sides
+/// are resolved here.
 fn holds(top: &Path, root: &Path) -> bool {
     canonical(root).starts_with(canonical(top))
 }

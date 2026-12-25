@@ -1,5 +1,5 @@
-//! The arguments of `history`, per `design@cli@arguments-parse-through-clap`. Its logic is
-//! `knowledge_architect_history`: one typed command per subcommand, behind one entry.
+//! The arguments of `history`, per `design@cli@arguments-parse-through-clap`. The work is done by
+//! `knowledge_architect_history`.
 
 use clap::{Args, Subcommand};
 
@@ -20,9 +20,6 @@ pub struct HistoryArgs {
     pub verb: HistoryVerb,
 }
 
-// Each command line is adapted from the triocfd tool's `history` subcommand, never copied:
-// `design@history@reword-takes-each-message-from-a-file` argues the departures of `reword`, and
-// the comment at `ListLargePathsArgs` of the history crate those of `list-large-paths`.
 /// The subcommands of `history`.
 #[derive(Subcommand)]
 pub enum HistoryVerb {
@@ -75,10 +72,8 @@ pub struct HistoryListLargePathsArgs {
 pub struct HistoryRewordArgs {
     /// A commit of the branch and the file its new message is read from, byte for byte; repeat it
     /// for each commit
-    // Held flat, each commit followed by its file, as clap gives two values per occurrence, each
-    // read as the operating system gives it, so a file whose name is not UTF-8 is taken here as
-    // `--message-file` takes it. The conversion to the history crate's command refuses a commit
-    // that is not UTF-8, as clap refuses such a `<COMMIT>`.
+    // clap gives one flat list, each commit followed by its file. The values are `OsString` so that
+    // a file name need not be UTF-8, as with `--message-file`. `typed` refuses a commit that is not.
     #[arg(
         long = "message-for",
         num_args = 2,
@@ -87,8 +82,8 @@ pub struct HistoryRewordArgs {
     )]
     pub message_for: Vec<OsString>,
     /// The one commit whose message `--message-file` replaces.
-    // clap waives `requires` beside `--message-for`, which `--message-file` conflicts with, and the commit
-    // would be ignored.
+    // clap ignores `requires` beside `--message-for`, and the commit would then be ignored too, per
+    // `grounding@knowledge-architect@clap-waives-requires`. So the conflict is declared here as well.
     #[arg(
         value_name = "COMMIT",
         requires = "message_file",
@@ -195,12 +190,12 @@ fn anchor(value: &str) -> Anchor {
 }
 
 impl HistoryVerb {
-    /// The subcommand as the history crate's type holds it.
+    /// The subcommand in the history crate's type.
     ///
     /// # Errors
     ///
-    /// A commit of `--message-for` that is not UTF-8. The declarations refuse every combination a
-    /// subcommand does not take, so the conversion does not judge them again.
+    /// A commit of `--message-for` that is not UTF-8. The declarations have refused every combination
+    /// that a subcommand does not take, and nothing here looks again.
     pub(super) fn typed(&self) -> Result<Command, String> {
         Ok(match self {
             HistoryVerb::ListLargePaths(a) => Command::ListLargePaths(ListLargePathsArgs {
@@ -269,9 +264,7 @@ impl HistoryVerb {
 mod tests {
     use super::*;
 
-    /// The claim: the conversion carries every field. Mutations checked, in `typed`:
-    /// `base: a.base.clone(),` made `base: None,`; `min_bytes: a.min_bytes,` made
-    /// `min_bytes: DEFAULT_MIN_BYTES,`; each caught.
+    /// An option that this conversion forgets would be accepted and ignored.
     #[test]
     fn list_large_paths_converts_its_fields() {
         let verb = HistoryVerb::ListLargePaths(HistoryListLargePathsArgs {
@@ -287,12 +280,6 @@ mod tests {
         );
     }
 
-    /// The claim: the conversion of `reword` carries each pair of `--message-for` in order, or
-    /// the commit with `--message-file`, the base and `--apply`; that of `backups` carries every
-    /// field. Mutations checked, in `typed`: `messages.push((commit.to_string(),
-    /// PathBuf::from(file)));` made `messages.push((file.to_string_lossy().into_owned(),
-    /// PathBuf::from(commit)));`; `apply: a.apply,` made `apply: false,` in the arm of `reword`;
-    /// each caught.
     #[test]
     fn reword_and_backups_convert_their_fields() {
         let verb = HistoryVerb::Reword(HistoryRewordArgs {
@@ -343,14 +330,6 @@ mod tests {
         );
     }
 
-    /// The claim: the conversion of `move-commits` carries the commits, `--after` or `--onto`,
-    /// the base and `--apply`; that of `squash-scattered` carries `--fixups`, or the commits, the
-    /// anchor read as `oldest`, `newest` or a revision, and the message, a file over the anchor's,
-    /// the named messages joined by default. Mutations checked, in `typed`:
-    /// `(Some(onto), _) => Destination::Onto(onto.clone()),` made
-    /// `(Some(onto), _) => Destination::After(onto.clone()),`; `(None, true) =>
-    /// GatherMessage::KeepAnchor,` made `(None, true) => GatherMessage::Joined,`; in `anchor`,
-    /// `"newest" => Anchor::Newest,` removed; each caught.
     #[test]
     fn move_commits_and_squash_scattered_convert_their_fields() {
         let moved = |after: Option<&str>, onto: Option<&str>, commits: &[&str]| {
@@ -427,12 +406,7 @@ mod tests {
         );
     }
 
-    /// The claim (met at the adversarial review of `reword`): a file of `--message-for` whose name
-    /// is not UTF-8 is carried as it is, as `--message-file` carries it, and a commit of
-    /// `--message-for` that is not UTF-8 is refused, as clap refuses such a `<COMMIT>`. Mutation
-    /// checked, in `typed`: `messages.push((commit.to_string(), PathBuf::from(file)));` made
-    /// `messages.push((commit.to_string(), PathBuf::from(file.to_string_lossy().into_owned())));`,
-    /// which reads another file; caught.
+    /// Converting the name of the message file to UTF-8 on the way would read another file.
     #[cfg(unix)]
     #[test]
     fn a_message_file_whose_name_is_not_utf8_is_carried_as_it_is() {

@@ -1,9 +1,8 @@
-//! The hook a tree-changing history command runs on each new commit's tree, where a manifest of
-//! the repository is found: the history crate's [`TreeFixer`] over `check`'s one list of the
-//! generated files. The history crate speaks
-//! repository paths, from the top level, and `check` project paths, from the manifest's
-//! directory; this adapter holds the project's place in the repository and maps a path between
-//! the two.
+//! How a rewrite of `history` writes the generated files of each new commit again, per
+//! `design@check@check-publishes-the-generated-files-of-a-commit`.
+//!
+//! The history crate names paths from the top of the repository, and `check` names them from the
+//! directory of the manifest. This adapter translates between the two.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -14,9 +13,8 @@ use knowledge_architect_history::{FixError, Regenerated, TreeFixer};
 use crate::check::commands::{self, NotGenerated};
 use crate::extension::Extension;
 
-/// The generated files of the project whose manifest lies at `project`, `prefix` its place in the
-/// repository, as [`git::worktree_prefix`] spells it: empty at the top level, otherwise its path
-/// from the top with a `/` after the last segment.
+/// The generated files of the project whose manifest lies at `project`. `prefix` is the path of
+/// that directory from the top of the repository, empty there and otherwise ending in `/`.
 pub(super) struct GeneratedFiles<'a> {
     project: &'a Path,
     prefix: Vec<u8>,
@@ -25,11 +23,9 @@ pub(super) struct GeneratedFiles<'a> {
 }
 
 impl<'a> GeneratedFiles<'a> {
-    /// The hook of the project whose manifest lies at `project`.
-    ///
     /// # Errors
     ///
-    /// git cannot say where `project` sits in its work tree, with git's reason.
+    /// Git cannot say where `project` lies in its work tree.
     pub(super) fn new(
         project: &'a Path,
         checker: &'a [&'a Path],
@@ -49,7 +45,7 @@ impl<'a> GeneratedFiles<'a> {
         })
     }
 
-    /// The generated files of `commit`, each as its repository path and its bytes.
+    /// The generated files of `commit`, each with its path in the repository.
     fn of_commit(&self, commit: &ObjectId) -> Result<Vec<(Vec<u8>, String)>, NotGenerated> {
         let mut extensions = self.extensions.borrow_mut();
         let listed = commands::generated_files_of_commit(
@@ -80,8 +76,7 @@ impl TreeFixer for GeneratedFiles<'_> {
         for (path, text) in generated {
             let id = git::write_blob(root, text.as_bytes()).map_err(failed)?;
             paths.push(path.clone());
-            // A regular file, as `generate` writes it to the working tree and `generate --staged` stages
-            // a new entry.
+            // A regular file, as `generate` writes it and `generate --staged` stages a new one.
             changes.push(TreeChange::Put {
                 path,
                 mode: "100644".to_string(),
@@ -96,8 +91,7 @@ impl TreeFixer for GeneratedFiles<'_> {
     }
 }
 
-/// The repository path of `rel`, a path from the project's directory, `prefix` that directory's
-/// place in the repository: git's bytes, `/` between segments.
+/// The path in the repository of `rel`, a path from the project's directory.
 fn repository_path(prefix: &[u8], rel: &Path) -> Vec<u8> {
     let mut path = prefix.to_vec();
     path.extend_from_slice(knowledge_architect_model::slashed(rel).as_bytes());
@@ -108,9 +102,7 @@ fn repository_path(prefix: &[u8], rel: &Path) -> Vec<u8> {
 mod tests {
     use super::*;
 
-    /// The claim: a project path is named from the repository's top by the project's prefix, and
-    /// a project at the top level keeps its paths. Mutation checked, in `repository_path`:
-    /// `let mut path = prefix.to_vec();` made `let mut path = Vec::new();`; caught.
+    /// The manifest of a project can sit below the top of its repository.
     #[test]
     fn a_project_path_is_named_from_the_top_by_the_prefix() {
         let rel = Path::new("docs/issues/index.md");

@@ -1,4 +1,4 @@
-//! Exercise project adoption through the pinned binary.
+//! `klarch setup --handbook`: adopting the handbook in a project that exists.
 mod links;
 
 use std::{fs, path::Path, process::Command};
@@ -35,9 +35,8 @@ fn setup(root: &Path, apply: bool, code: i32) -> String {
 
 const PRIMER: &str = ".claude/knowledge-architect/PRIMER.md";
 
-/// What 0.12.0 installed can hold the project's own edits, and shares its names with files a project
-/// may add. Setup leaves it, the root CLAUDE.md and the machine's own file alone. Mutation checked
-/// by having adoption remove every entry under .claude/agents.
+/// What 0.12.0 installed can hold the project's own edits, and shares its names with files that a
+/// project may add, per `design@cli@setup-ownership`.
 #[test]
 fn an_older_installation_stays_in_place() {
     let dir = project();
@@ -67,8 +66,7 @@ fn an_older_installation_stays_in_place() {
     assert!(root.join(".claude/agents/knowledge-architect").is_dir());
 }
 
-/// Each uncertainty stops before the first write. Mutation checked by
-/// bypassing the redirected path guard.
+/// An AGENTS.md that our sources could not hold, and a link that leads out of the project.
 #[test]
 fn refuse_before_writing() {
     let dir = project();
@@ -91,8 +89,7 @@ fn refuse_before_writing() {
     assert!(!root.join("AGENTS.md").exists());
 }
 
-/// Local storage cannot cross another repository or defeat a nested ignore negation.
-/// Mutations checked by bypassing each refusal in setup.
+/// The private paths have to stay ignored and inside the project's own repository.
 #[test]
 fn private_boundaries() {
     let dir = project();
@@ -119,8 +116,7 @@ fn private_boundaries() {
     assert!(!root.join("AGENTS.md").exists());
 }
 
-/// Changing the worker set never changes the entry contract. An unknown
-/// harness refuses before writing. Mutation checked by ignoring manifest complaints.
+/// The choice of harnesses changes the agent definitions and never AGENTS.md.
 #[test]
 fn declaration_matrix() {
     let dir = project();
@@ -187,17 +183,15 @@ fn git(root: &Path, args: &[&str]) {
     );
 }
 
-/// A staged entry and tracked additions use index bytes. Historical citations
-/// resolve against old installed definitions and stale current ones receive
-/// no automatic fix. Mutations checked by selecting only installed trees
-/// and by skipping entry and project source checks. Treating unrelated
-/// AGENTS.md prose as evidence of adoption breaks the historical commit.
+/// Each tree is judged by its own files. A commit from before the handbook passes `commits` with the
+/// instructions it had, and `check --staged` ignores what only the working tree changed. A citation of
+/// an old skill is reported and never rewritten.
 #[test]
 fn old_and_new() {
     let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
     run(dir.path(), &["init", "--docs-only", "example"], 0);
     let root = &dir.path().join("example");
-    // Reconstruct a checkout that predates handbook ownership.
+    // Rebuild a checkout from before the handbook.
     let manifest = root.join("knowledge-architect.toml");
     fs::write(
         &manifest,
@@ -272,8 +266,7 @@ fn old_and_new() {
     run(root, &["check"], 0);
 }
 
-/// Check every worker selection after adoption and refuse broad ignores.
-/// Mutation checked by omitting the methodology visibility query.
+/// The handbook after adoption, for each choice of harnesses and under ignore rules that hide it.
 #[test]
 fn shared_checks() {
     let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
@@ -348,9 +341,7 @@ fn shared_checks() {
     assert!(run(root, &["check"], 1).contains("overly broad"));
 }
 
-/// Removing the root entry cannot confer ownership of legacy files.
-/// Mutation checked by selecting the historical layout on disk and in
-/// the index independently when AGENTS.md is absent.
+/// Without AGENTS.md, files that look like an older installation still belong to the project.
 #[test]
 fn missing_entry_never_reactivates_installation() {
     let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
@@ -382,8 +373,8 @@ fn handbook(root: &Path, apply: bool, code: i32) -> String {
 
 const INTRO: &str = ".knowledge-architect/handbook-src/introduction.md";
 
-/// Preview writes nothing; apply moves project prose byte for byte into the
-/// handbook introduction and the generated entry, and repeats are current.
+/// A preview writes nothing. An apply moves the project's text whole, and a second one has nothing to
+/// do.
 #[test]
 fn handbook_adoption() {
     for prose in ["# Local\n\nΔ prose\n", "# Local\r\n\r\nΔ prose\r\n"] {
@@ -418,7 +409,7 @@ fn handbook_adoption() {
     }
 }
 
-/// Unowned generated output and ignored sources refuse before any write.
+/// A page we did not write and an ignored source each stop the run before its first write.
 #[test]
 fn handbook_refusals() {
     let dir = project();
