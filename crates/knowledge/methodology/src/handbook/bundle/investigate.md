@@ -201,6 +201,9 @@ identifier in `design@<component>@<id>`. For example, a parser
 project might use `{{command}} show design@parser@invalid-input`.
 A test in another component might cite the same subject as the code.
 Read the assertion to see which interpretation the test protects.
+To read a few entries, give their citations to one call. That is faster
+than a loop. Split a long list, since a harness may cut a long result
+down to its beginning.
 
 An incoming reference gives you a place to investigate. Read the
 surrounding passage to learn what connects the two. A missing result

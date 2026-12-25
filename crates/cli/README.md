@@ -40,10 +40,11 @@ cargo klarch migration registers [--apply]  preview or remove verified old regis
 cargo klarch check                     every check, over one walk, in four phases
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check
 cargo klarch check --staged            every check, over the tree git's index would commit
-cargo klarch show <kind>@<anchor>@<id> one recorded entry, and every reference to it
+cargo klarch show <kind>@<anchor>@<id>…
+                                       each recorded entry, and every reference to it
                   [--without-supplement]
                                        an issue entry up to its `## Supplement`
-cargo klarch show <register or area> --tag <tag> [--bodies]
+cargo klarch show <register or area>… --tag <tag> [--bodies]
                                        the design headings marked as warnings or implementation gaps
 cargo klarch id <id>…                  whether each id is free, or every entity defined under it
 cargo klarch issues [anchor] [--kind k] [--group g] [text …]
@@ -173,6 +174,9 @@ Meanwhile, read the files directly.
 `check` can still find citations of something that was renamed or removed, which these commands do
 not report. Even a passing check leaves the grounds of each claim to the reader.
 
+`show` takes several references of any form below, and its options apply to each. It answers in the order given, with
+a blank line between two answers, and reads the project once.
+
 **`show <kind>@<anchor>@<id>`** prints one entry and its incoming references
 with `file:line` locations. For subjects of design, of grounding and of a register your project declares, and for principles and assumptions,
 declared applications appear separately with the source identity and any explanation.
@@ -226,7 +230,9 @@ its introductions. No match exits 1, and cannot establish that nothing is missin
 of reference is refused with exit 2.
 
 **The two failures are different questions**: an argument that is not reference-shaped is exit 2
-with the grammar named, and a reference the grammar accepts that names nothing is exit 1.
+with the grammar named, and a reference the grammar accepts that names nothing is exit 1. Among several references,
+one of the first kind stops the command before it prints anything. One of the second kind says so in its place, and
+the others are still answered.
 
 **`issues [anchor] [--kind k] [--group g] [text …]`** prints one row per issue entry — kind,
 anchor, id, title — sorted by kind then id, and how many there are. The

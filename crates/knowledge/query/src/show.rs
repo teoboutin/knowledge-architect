@@ -32,7 +32,9 @@ pub enum ShowView {
     },
 }
 
-/// Print what a reference names, then every passage that cites it.
+/// Print what each reference names, then every passage that cites it, in the order given and with a
+/// blank line between two answers. The project is read once. See
+/// `design@query@show-several-references`.
 ///
 /// An entry comes after the introductions that apply to it, and a subject brings the known limits
 /// of its premises. A register gives the titles of its entries in reading order. With `*` for the
@@ -50,17 +52,17 @@ pub enum ShowView {
 /// `register@*@design` or `design-area@<component>@<path>`. A subject register that the project
 /// declares can be named in the same ways, for `tag:warning` alone.
 ///
-/// Exits 1 if a well-formed reference names nothing, or if no heading carries the tag. A malformed
-/// reference is an error, so that a caller can tell a typing mistake from an entry that is gone.
-/// See `design@cli@exit-code-ladder`.
+/// Exits 1 if a well-formed reference names nothing, or if no heading carries the tag. The other
+/// references are still answered. A malformed reference is an error, so that a caller can tell a
+/// typing mistake from an entry that is gone. See `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
-/// `klarch` prints the message and exits 2.
+/// `klarch` prints the message and exits 2. Nothing has been printed before.
 ///
 /// - The project cannot be read, or one of the first three phases of the check found something,
 ///   wherever it is.
-/// - `reference` is malformed or is no reference.
+/// - One of `references` is malformed or is no reference.
 /// - The headings of what was named cannot carry the tag.
 ///
 /// # Panics
@@ -69,15 +71,98 @@ pub enum ShowView {
 /// be a defect of the resolver.
 pub fn show(
     manifest: &Manifest,
-    reference: &str,
+    references: &[String],
     view: ShowView,
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let (gathered, checked) = crate::model::foundation::complete_working_tree(manifest, &model)?;
-    let (anchors, entities) = (checked.anchors(), checked.entities());
-    let index = crate::reverse::ReverseIndex::build(&model, anchors, entities)?;
-    let reference = reference.trim_matches('`');
+    let project = Project {
+        model: &model,
+        tree: gathered.inputs(),
+        anchors: checked.anchors(),
+        entities: checked.entities(),
+        index: crate::reverse::ReverseIndex::build(&model, checked.anchors(), checked.entities())?,
+        command: manifest.command(),
+    };
+    // Finish this before the first answer. A refusal after a long answer is easily missed.
+    let asked = references
+        .iter()
+        .map(|reference| {
+            let reference = reference.trim_matches('`');
+            Ok((reference, asked(project.anchors, reference, view)?))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let mut code = ExitCode::SUCCESS;
+    for (position, (reference, asked)) in asked.into_iter().enumerate() {
+        if position > 0 {
+            outln!();
+        }
+        let found = match asked {
+            Asked::Collection(collection) => {
+                let text = project.index.foundations().render(collection, None);
+                let text = text.expect("a collection always has a reading");
+                outln!("{}", text.trim_end());
+                true
+            }
+            Asked::Headings { scope, tag, bodies } => {
+                show_tagged(&project, &scope, reference, tag, bodies)
+            }
+            Asked::Entry { kind, anchor, id } => {
+                show_entry(&project, (kind, anchor, id), reference, view)
+            }
+        };
+        if !found {
+            code = ExitCode::FAILURE;
+        }
+    }
+    Ok(code)
+}
+
+/// What every answer of one call reads.
+struct Project<'a> {
+    model: &'a crate::Model,
+    tree: TreeInputs<'a>,
+    anchors: &'a Anchors,
+    entities: &'a Entities,
+    index: crate::reverse::ReverseIndex<'a>,
+    command: &'a str,
+}
+
+/// One reference, read and not yet looked up.
+enum Asked<'a> {
+    /// `principles` or `assumptions`.
+    Collection(DeclarationKind),
+    /// The headings of a register or an area that carry a tag.
+    Headings {
+        scope: TagScope<'a>,
+        tag: DesignTag,
+        bodies: bool,
+    },
+    /// Anything else, a register included. A harness reference has its owner for the anchor, as in
+    /// the keys of `Entities`.
+    Entry {
+        kind: Kind,
+        anchor: &'a str,
+        id: &'a str,
+    },
+}
+
+/// Where to look for a tag.
+struct TagScope<'a> {
+    register: &'a Register,
+    anchor: &'a str,
+    /// The area, or `None` for the whole register.
+    area: Option<&'a str>,
+}
+
+/// Read a reference, or say why it cannot be looked up. Put a new refusal of a single reference
+/// here. Later, the answers to other references are already printed.
+fn asked<'a>(
+    anchors: &'a Anchors,
+    reference: &'a str,
+    view: ShowView,
+) -> Result<Asked<'a>, String> {
     if let Some(collection) = DeclarationKind::ALL
         .into_iter()
         .find(|k| k.selector() == reference)
@@ -85,19 +170,10 @@ pub fn show(
         if let ShowView::Tagged { tag, .. } = view {
             return Err(unsupported_selection(reference, tag));
         }
-        outln!(
-            "{}",
-            index
-                .foundations()
-                .render(collection, None)
-                .expect("a collection always has a reading")
-                .trim_end()
-        );
-        return Ok(ExitCode::SUCCESS);
+        return Ok(Asked::Collection(collection));
     }
     let (kind, anchor, id) = match crate::model::table::candidate(reference, anchors) {
         Candidate::Reference { kind, anchor, id } => (kind, anchor, id),
-        // The owner stands where the anchor does, as in the keys of `Entities`.
         Candidate::Harness { kind, owner, id } => (kind, owner, id),
         Candidate::Malformed { why, .. } => {
             return Err(format!("{reference} is malformed: {why}"));
@@ -116,17 +192,45 @@ pub fn show(
             ));
         }
     };
+    let ShowView::Tagged { tag, bodies } = view else {
+        return Ok(Asked::Entry { kind, anchor, id });
+    };
+    let registers = anchors.registers();
+    let (register, area) = if kind.is_register() {
+        (registers.by_name(id), None)
+    } else {
+        (registers.area_register(kind.name()), Some(id))
+    };
+    let register = register
+        .filter(|r| can_carry(r, tag))
+        .ok_or_else(|| unsupported_selection(reference, tag))?;
+    Ok(Asked::Headings {
+        scope: TagScope {
+            register,
+            anchor,
+            area,
+        },
+        tag,
+        bodies,
+    })
+}
 
-    if let ShowView::Tagged { tag, bodies } = view {
-        return show_tagged(
-            anchors,
-            entities,
-            (&kind, anchor, id),
-            reference,
-            tag,
-            bodies,
-        );
-    }
+/// Print one entry, path or register and what cites it. False if the reference names nothing, which
+/// is then printed instead.
+fn show_entry(
+    project: &Project<'_>,
+    (kind, anchor, id): (Kind, &str, &str),
+    reference: &str,
+    view: ShowView,
+) -> bool {
+    let Project {
+        model,
+        tree,
+        anchors,
+        entities,
+        index,
+        command,
+    } = project;
     let key = (kind.clone(), anchor.to_owned(), id.to_owned());
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
@@ -163,23 +267,17 @@ pub fn show(
     } else if kind.takes_a_path() {
         // A directory and a file outside the walk exist too. They resolve, with no text to print.
         if anchor == EVERY_ANCHOR {
-            return Ok(show_every_copy(
-                &gathered.inputs(),
-                anchors,
-                (&kind, id),
-                reference,
-                &index.lookup(&key),
-            ));
+            return show_every_copy(tree, anchors, (&kind, id), reference, &index.lookup(&key));
         }
         let Some(a) = anchors.by_name(anchor) else {
             outln!(
                 "no anchor is named {anchor}; the anchors are {}",
                 anchors.listed()
             );
-            return Ok(ExitCode::FAILURE);
+            return false;
         };
         let rel = a.path.join(id.trim_end_matches('/'));
-        let present = gathered.inputs().present.contains(&rel);
+        let present = tree.present.contains(&rel);
         if kind.is_planned() {
             // A planned path resolves while it is absent. The passages that cite it are worth
             // listing, since they have to change once the file exists. The listing holds no ignored
@@ -189,7 +287,7 @@ pub fn show(
                 let (what, action) = cause.texts(reference);
                 outln!("{reference} resolves to nothing: {what}");
                 outln!("  → {action}");
-                return Ok(ExitCode::FAILURE);
+                return false;
             }
             outln!("{reference}  {}", slashed(&rel));
             outln!();
@@ -216,7 +314,7 @@ pub fn show(
             let (what, action) = cause.texts(reference);
             outln!("{reference} resolves to nothing: {what}");
             outln!("  → {action}");
-            return Ok(ExitCode::FAILURE);
+            return false;
         }
         let register = anchors
             .registers()
@@ -236,7 +334,7 @@ pub fn show(
         outln!("{reference}  the {id} register, shape {:?}", register.shape);
         outln!();
         for a in homes {
-            let held = crate::anchors::home(&model, a, register);
+            let held = crate::anchors::home(model, a, register);
             let summary = |count: usize| {
                 let noun = if count == 1 { "entry" } else { "entries" };
                 outln!("{}: {held}  ({count} {noun})", a.name);
@@ -261,7 +359,7 @@ pub fn show(
                 }
                 continue;
             }
-            let inventory = RegisterInventory::read(&model, anchors, a, register);
+            let inventory = RegisterInventory::read(model, anchors, a, register);
             summary(inventory.entries.len());
             if anchor != EVERY_ANCHOR {
                 // With the introductions between them, the titles could pass for the register
@@ -281,12 +379,12 @@ pub fn show(
             .area_register(kind.name())
             .map_or(kind.name(), |r| r.name.as_str());
         let rows = crate::subjects::rows(entities, anchor, register);
-        if let Some(record) = crate::model::table::records(&model, anchors, entities, &kind)
+        if let Some(record) = crate::model::table::records(model, anchors, entities, &kind)
             .into_iter()
             .find(|r| r.anchor == anchor && r.id == id)
         {
             let body = if view == ShowView::WithoutSupplement {
-                body_without_supplement(reference, &record, manifest.command())
+                body_without_supplement(reference, &record, command)
             } else {
                 record.body.trim_end().to_string()
             };
@@ -307,7 +405,7 @@ pub fn show(
                 .by_name(register)
                 .filter(|r| r.shape == Shape::Heading)
                 .zip(anchors.by_name(anchor))
-                .map(|(r, a)| RegisterInventory::read(&model, anchors, a, r))
+                .map(|(r, a)| RegisterInventory::read(model, anchors, a, r))
             {
                 let mut parts: Vec<_> = home
                     .context_of(&record.site)
@@ -325,12 +423,12 @@ pub fn show(
     }
     if !found {
         outln!("{reference} resolves to nothing");
-        return Ok(ExitCode::FAILURE);
+        return false;
     }
 
     let incoming = index.lookup(&key);
     outln!("\n{}", crate::reverse::render(&incoming));
-    Ok(ExitCode::SUCCESS)
+    true
 }
 
 /// List the components that have a path, each by the citation that opens its copy, and the passages
@@ -341,7 +439,7 @@ fn show_every_copy(
     (kind, id): (&Kind, &str),
     reference: &str,
     incoming: &crate::reverse::ReverseLookup<'_>,
-) -> ExitCode {
+) -> bool {
     let resolved = if kind.is_planned() {
         crate::model::resolve::planned_target(EVERY_ANCHOR, id, anchors).map(|_| ())
     } else {
@@ -351,7 +449,7 @@ fn show_every_copy(
         let (what, action) = cause.texts(reference);
         outln!("{reference} resolves to nothing: {what}");
         outln!("  → {action}");
-        return ExitCode::FAILURE;
+        return false;
     }
     let copies: Vec<_> = anchors
         .all()
@@ -377,7 +475,7 @@ fn show_every_copy(
         );
     }
     outln!("\n{}", crate::reverse::render(incoming));
-    ExitCode::SUCCESS
+    true
 }
 
 fn unsupported_selection(reference: &str, tag: DesignTag) -> String {
@@ -407,30 +505,26 @@ fn can_carry(register: &Register, tag: DesignTag) -> bool {
         }
 }
 
-/// The answer to [`ShowView::Tagged`].
+/// The answer to [`ShowView::Tagged`]. False if no heading carries the tag.
 fn show_tagged(
-    anchors: &Anchors,
-    entities: &Entities,
-    (kind, anchor, id): (&Kind, &str, &str),
+    project: &Project<'_>,
+    asked: &TagScope<'_>,
     reference: &str,
     tag: DesignTag,
     bodies: bool,
-) -> Result<ExitCode, String> {
-    let registers = anchors.registers();
-    let (register, area) = if kind.is_register() {
-        (registers.by_name(id), None)
-    } else {
-        (registers.area_register(kind.name()), Some(id))
-    };
-    let Some(register) = register.filter(|r| can_carry(r, tag)) else {
-        return Err(unsupported_selection(reference, tag));
-    };
+) -> bool {
+    let (anchors, entities) = (project.anchors, project.entities);
+    let &TagScope {
+        register,
+        anchor,
+        area,
+    } = asked;
     if area.is_none() {
-        if let Err(cause) = crate::model::resolve::register(anchor, id, anchors) {
+        if let Err(cause) = crate::model::resolve::register(anchor, &register.name, anchors) {
             let (what, action) = cause.texts(reference);
             outln!("{reference} resolves to nothing: {what}");
             outln!("  → {action}");
-            return Ok(ExitCode::FAILURE);
+            return false;
         }
     }
     let scope = Scope {
@@ -445,14 +539,14 @@ fn show_tagged(
     };
     let Some(selection) = tagged::select(entities, &scope, tag) else {
         outln!("{reference} resolves to nothing");
-        return Ok(ExitCode::FAILURE);
+        return false;
     };
     outln!(
         "{}",
         tagged::render(&selection, scope.register, reference, tag).trim_end()
     );
     if selection.subjects.is_empty() {
-        return Ok(ExitCode::FAILURE);
+        return false;
     }
     if bodies {
         let items: Vec<_> = selection
@@ -462,7 +556,7 @@ fn show_tagged(
             .collect();
         outln!("\n{}", collection(&items).trim_end());
     }
-    Ok(ExitCode::SUCCESS)
+    true
 }
 
 /// The areas and subjects of a register, areas without a subject included. The headings under a

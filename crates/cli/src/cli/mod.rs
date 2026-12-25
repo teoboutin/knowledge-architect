@@ -79,7 +79,7 @@ pub enum Command {
         #[command(subcommand)]
         action: MigrationAction,
     },
-    /// Read an entry, register inventory, principles or assumptions. Use * for a summary across components.
+    /// Read entries, register inventories, principles or assumptions. Use * for a summary across components.
     Show(ShowArgs),
     /// Say whether an id is free, or everything the project defines under it.
     Id(IdArgs),
@@ -355,8 +355,11 @@ pub struct ShowArgs {
     /// `register@<component>@design` lists a register, and `register@*@design` counts its entries
     /// in every component. `principles` and `assumptions` print all of them. The command
     /// `klarch anchors` lists the component names.
-    #[arg(value_name = "REF")]
-    pub reference: String,
+    ///
+    /// Several are answered in the order given, and the options apply to each. Exits 1 if one of
+    /// them names nothing, after answering the others.
+    #[arg(required = true, value_name = "REF")]
+    pub references: Vec<String>,
     /// Print an issue entry up to its `## Supplement`, followed by one line giving the words
     /// omitted, every reference they hold, and the command that prints the entry whole, then every
     /// reference to the entry. An entry with no supplement, an entry of another register, and a
@@ -441,7 +444,7 @@ pub fn run(
             action: MigrationAction::Registers { apply },
         } => commands::migrate_registers(manifest, checker, apply)
             .map(|report| commands::render(&commands::Outcome::Registers(report))),
-        Command::Show(args) => query::show(manifest, &args.reference, show_view(&args), checker),
+        Command::Show(args) => query::show(manifest, &args.references, show_view(&args), checker),
         Command::Id(args) => query::id(manifest, &args.ids, checker),
         Command::Issues(args) => query::issues(
             manifest,

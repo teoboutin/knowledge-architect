@@ -610,6 +610,39 @@ fn show_prints_the_entry_and_what_points_at_it() {
     }
 }
 
+/// Each answer is the one the reference gets alone, so a reader can trust it as much. The absent
+/// one stands between two others, since the exit code must survive the answer after it.
+#[test]
+fn show_answers_several_references_in_order() {
+    let sandbox = Sandbox::new("show-several", "minimal");
+    let goal = "goal@mock-goal";
+    let absent = "issue@minimal@no-such-entry";
+    let design = "design@minimal@mock-anchor";
+    let alone = |reference| sandbox.run(&["show", reference]).0;
+
+    let (both, stderr, code) = sandbox.run(&["show", design, goal]);
+    assert_eq!(code, 0, "{stderr}");
+    assert_eq!(both, format!("{}\n{}", alone(design), alone(goal)));
+
+    let (partial, stderr, code) = sandbox.run(&["show", goal, absent, design]);
+    assert_eq!(code, 1, "{stderr}");
+    assert_eq!(
+        partial,
+        format!("{}\n{}\n{}", alone(goal), alone(absent), alone(design))
+    );
+
+    // The second of each pair is refused for the reference, then for the tag.
+    let register = "register@minimal@design";
+    for refused in [
+        &["show", goal, "design@minimal"][..],
+        &["show", "--tag", "warning", register, goal],
+    ] {
+        let (out, stderr, code) = sandbox.run(refused);
+        assert_eq!(code, 2, "{refused:?}: {stderr}");
+        assert_eq!(out, "", "{refused:?}");
+    }
+}
+
 /// A subject or an area comes with the introductions above it, never with the navigation of a map
 /// or the body of a neighbour.
 #[test]
@@ -2633,7 +2666,7 @@ fn show_child_entry() {
         vec![Path::new(checker)]
     };
     let command = knowledge_architect::cli::Command::Show(knowledge_architect::cli::ShowArgs {
-        reference: reference.to_string(),
+        references: vec![reference.to_string()],
         without_supplement: false,
         tag: None,
         bodies: false,
