@@ -3,7 +3,7 @@ kind: opportunity
 ---
 # How parallel work is partitioned among agents, who commits and how the parts are merged, is not designed
 
-`design@methodology@session-carries-its-own-work` says when implementation can run apart. Nothing says how a plan divides it among
+`design@methodology@session-carries-its-own-work` has what we know about implementation that runs apart, and we give no advice on it. Nothing says how a plan divides it among
 agents that work at the same time, whether they share a checkout, who commits and how the parts are merged. Each session works out a
 procedure of its own. Without one it does the parts one after another, or lets agents edit one checkout and risks losing content.
 

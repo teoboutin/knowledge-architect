@@ -57,6 +57,8 @@ For a changing quantity such as the number of open issues, give the
 command that answers the question today. Preserve the observed value
 when the observation itself matters, including in an issue.
 
+To read what the owner said behind a design of December 2026 or earlier, see `grounding@methodology@exchanges-with-the-owner`.
+
 ## Verify before relying on anything
 
 When testing agent behaviour follow `design@methodology@evidence-scope`.

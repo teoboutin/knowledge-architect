@@ -107,8 +107,9 @@ These observations cannot isolate the effect of listing the choices.
   delta-search-at-convergence).
 - Over 29 design searches, neighbours of the seed reviewer's additions added 1,569 entries and about
   27% of words read for 11 of 346 act verdicts. Over 7 design audits they cost about 35% of words for
-  5 of 142. Judged, six of the 16 acts were real corrections and none critical (rejected.md,
-  reviewer-additions-as-seeds).
+  5 of 142. Of the 346, 93 were reached only through that second reviewer, and 82 of these were entries it named itself
+  (message of `a1de756c3`). Nobody judged whether those 93 were real corrections. Of the 16 acts that the neighbours gave, six were, and none
+  was critical (rejected.md, reviewer-additions-as-seeds). So reading the neighbours cost much and gave little.
 - Over 38 runs of the saved search workflow from 2026-12-04 to 2026-12-10, seed review cost about an
   eighth of each search in input-token equivalents. A cut listing reached 17 seed reviewers in one
   search. One reviewer reading a single-file listing peaked under 250,000 tokens every time
@@ -331,7 +332,7 @@ These are accounts without counts.
   carried went faster. Costs of briefs, regrounding and verification were suspected, not measured
   (rejected.md, work-divided-by-judgement).
 - In the engineering knowledge discussion on 20 December 2026, answer
-  to Q854, the owner recalled that the earlier workflow helped make
+  to Q854 in `grounding@methodology@exchanges-with-the-owner`, the owner recalled that the earlier workflow helped make
   designs fairly complete at least on the surface and kept implementation
   aligned with the design. They found both gains much less assured
   outside the workflow, especially after several days of agent work.

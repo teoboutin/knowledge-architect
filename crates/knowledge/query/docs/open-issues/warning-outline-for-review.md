@@ -24,7 +24,7 @@ explanation moved. For an implementation gap the work may also have
 landed. An unchanged title can hide a changed premise.
 
 If pins differ or cannot be compared, leave the base to manual
-investigation. Even equal pins can span incompatible checkers in
+investigation. The owner expects that mainly at the rare upgrade of a project, where readers for older formats would hardly pay off. Even equal pins can span incompatible checkers in
 this repository. Make gaps explicit and give the reviewer starting
 paths and the revision. Apply `principle@validate-before-exploration`
 to each tree used for selection. A failure to explore the base

@@ -79,7 +79,7 @@ went with it.
 
 ### How far can someone trust a living plan?
 
-In the engineering knowledge plan, the proposed converter for a
+In the plan for the new handbook of December 2026, the proposed converter for a
 directory of design areas remained easy to find after the owner
 chose manual migration for recursive areas. The original trial still
 explained what a move could lose. Deleting it would discard useful
@@ -102,7 +102,7 @@ Concentrate the comparison on what the next reader will depend on.
 
 ### How much to settle before implementation
 
-In this handbook redesign the owner found that seeing changes as
+While we redesigned the handbook in December 2026 the owner found that seeing changes as
 we discussed them deepened their understanding and informed the next
 choice. Requiring that rhythm for a long implementation could tie up
 the owner for days even after the consequential questions were settled.
@@ -457,14 +457,15 @@ when acting on findings. A project can supply specialised methods we
 cannot anticipate. Implementation teaches how to examine a repair.
 Review judges how much earlier independent scrutiny still applies.
 
-## Keep responsibility with the main session `subject:session-carries-its-own-work`
+## What goes wrong when a brief replaces the design? `subject:session-carries-its-own-work`
 
-### What guidance reaches an adopter?
+An agent that receives a piece of work receives a brief, and the brief carries the design only in part.
 
-The old primer recommended keeping implementation with the main session.
-The handbook discusses delegating investigation but gives no corresponding
-direction for implementation. Whether to restore that advice remains open
-in `issue@methodology@cost-of-implementation-delegation`.
+### We advise on investigation, and not yet on implementation
+
+The handbook says when to delegate an investigation. It says nothing of the kind about implementation. The primer of version 0.12 recommended
+keeping that with the main session. Whether to bring the advice back is open in
+`issue@methodology@cost-of-implementation-delegation`. Below is what we know for whoever decides.
 
 ### Dividing the work can cost more than it saves
 
@@ -479,32 +480,28 @@ what came back. None of these was measured. See
 
 Implementation is particularly exposed. Whoever writes the code meets
 choices the design never anticipated and needs its reasons to resolve
-them. A brief carries those reasons only in part.
+them.
 
-### What can run apart?
+### What seems to run well apart
 
-Look for a piece whose result matters while the reading behind it does
+A piece runs well apart when its result matters and the reading behind it does
 not. A survey fits, as does a search through history. Independent pieces
 of that kind can run together. See
 `design@methodology@delegating-investigations`. A review runs apart for
 another reason. Its value comes from a reader who did not make
 the choices.
 
-Implementation can fit when the design is settled, the plan carries its
+Implementation might fit when the design is settled, the plan carries its
 reasons and the main session can check the result without reconstructing
-the whole discussion. The boundary has to follow the changes. In one
+the whole discussion. The boundary then has to follow the changes. In one
 repair, agents each owned a separate set of files. Five items came back
 because they needed a file that belonged to another agent. See
 `issue@methodology@how-parallel-work-is-partitioned-among-agents`.
 
-### What the main session gives up
+### What a session pays when it does the work itself
 
-A session that carries its own work fills its context sooner, pays more
-for each later turn and compacts more often. We accept this because
-the owner reported that quality mostly survived compaction by then. Revisit the
-tradeoff if compaction starts losing design decisions, or if a comparison
-on real tasks shows delegation paying for its checking. See
-`issue@methodology@cost-of-implementation-delegation`.
+It fills its context sooner, pays more for each later turn and compacts more often. The owner reported in December 2026
+that quality mostly survived a compaction by then. If compactions start to lose design decisions, that changes the balance.
 
 ## Which operations should share an abstraction? `subject:function-boundaries`
 

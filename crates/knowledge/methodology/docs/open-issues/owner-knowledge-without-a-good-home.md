@@ -21,4 +21,8 @@ put or why it was not, and whether a later agent found it.
   elsewhere meet it?
 - **What the owner does not want**, such as a kind of project we do not serve. Goals state what to achieve, and
   an exclusion is easy to miss there.
+- **A way of judging every design of one kind.** In a game project the owner asked designers to weigh the possible answers by how a
+  client could present the choice to the player. The agent drafted a goal, and two rounds of review went by before it learned that the owner
+  meant a way to judge designs, "about the process and not the outcome". A test that would have told: two designs that
+  offer the player the same options and differ only in how a client shows them.
 - **A preference that is not firm.** Recorded as a rule it would be stretched. Left out, it is asked for again.
