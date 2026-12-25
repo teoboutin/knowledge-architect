@@ -1162,16 +1162,34 @@ fn component_path(root: &Path, path: &Path) -> Result<String, String> {
     Ok(rel)
 }
 
+/// `path` with the links of its existing part resolved. The rest may not exist yet, which
+/// `canonicalize` alone refuses.
+fn resolved(path: &Path) -> PathBuf {
+    path.ancestors()
+        .find_map(|dir| {
+            let rest = path.strip_prefix(dir).ok()?;
+            Some(dir.canonicalize().ok()?.join(rest))
+        })
+        .unwrap_or_else(|| path.to_path_buf())
+}
+
 /// `path` relative to `root`, with `/` separators; `Err` where it is the root itself or lies
-/// outside it.
+/// outside it. The system gives the working directory with its links resolved, and a person can type
+/// an absolute path through a link, such as /tmp on macOS.
 fn project_relative(root: &Path, path: &Path) -> Result<String, String> {
-    let rel = path.strip_prefix(root).map_err(|_| {
-        format!(
-            "{} is outside the project at {}",
-            path.display(),
-            root.display()
-        )
-    })?;
+    // Compared as typed first, so that a link inside the project stays in the path and is refused
+    // later, by Git's ignore check or by `refuse_unwritable`.
+    let (real_root, real_path) = (resolved(root), resolved(path));
+    let rel = path
+        .strip_prefix(root)
+        .or_else(|_| real_path.strip_prefix(&real_root))
+        .map_err(|_| {
+            format!(
+                "{} is outside the project at {}",
+                path.display(),
+                root.display()
+            )
+        })?;
     if rel.as_os_str().is_empty() {
         return Err(format!(
             "{} is the project's root, which is a Component already",
