@@ -226,11 +226,17 @@ settings, can have no other copy. Nobody is known to have lost one.
 It changes no file, so uncommitted work stays valid and is left alone. For the
 same reason the way back it prints moves only the branch.
 
-### An edit hidden from Git's status still gets through
+### A file marked `assume-unchanged` or `skip-worktree`
 
-A file marked `assume-unchanged` or `skip-worktree` can hold an edit the check
-does not see. The edit survives, but the update fails after the move. See
-`issue@history@a-hidden-edit-passes-the-clean-tree-check`.
+`git status` does not show an edit to it, and Git refuses to replace an edited one, which would again come after
+the move. So we refuse where the new tip changes such a file and it exists on disk. A
+marked file that stays the same is no obstacle. Nor is one that a sparse checkout leaves out, which is
+marked too, and refusing every mark would shut out each such checkout.
+
+We do not look whether the file was really edited, so we also refuse for one that Git would usually have
+updated. Clearing the mark is enough then. Nobody is known to have met this. If someone does,
+`git read-tree -n -u -m <old> <new>` reports an edited marked file without changing anything, and could
+replace our own check.
 
 - `relies-on` `grounding@version-control@what-git-overwrites-silently`
 

@@ -45,7 +45,8 @@ those. It treats two other kinds differently.
 A tracked file marked `assume-unchanged` or `skip-worktree` can hold an edit
 that `git status` does not show.
 
-- `git read-tree -u -m` refuses to overwrite it.
+- `git read-tree -u -m` refuses to overwrite it. It also refuses a marked file that was written again with
+  the same bytes, since `git update-index --refresh` skips marked files (2.53.0).
 - `git worktree remove` deletes it with the worktree, without `--force`.
 - `git checkout --force` to the same commit restores the file marked
   `assume-unchanged` and leaves the one marked `skip-worktree`.
