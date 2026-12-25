@@ -44,6 +44,16 @@ work could have been copied in. Slots of the pool have since begun to keep their
 The first version had this limit, and nobody chose it for a reason. A patch that names a second file is refused, since dropping that part would
 test another mutation. See `issue@mutate@a-mutation-of-several-files`.
 
+### Which of several equal texts?
+
+`--replace` refuses a text that occurs more than once. Replacing all of them would be another mutation, and taking the first would be a guess. This is
+the refusal met most, 36 calls in this project from 24 November to 24 December 2026. More of the surrounding text usually helps. On 12 November it did
+not, because two declarations differed only three lines away, and a session wrote two patches by hand.
+
+So `--line` names the line on which the text starts, as the refusal prints it. If the text does not start there, the run is refused. We chose it over the
+number of the occurrence, which would silently mean another place after an edit above. A line number goes stale too, so a stored mutation
+could not rely on it for long.
+
 ### A stored list is wanted and not built
 
 An agent proposed to wait for a second real use, and the owner agreed. That wait is over. The owner described what they would like in

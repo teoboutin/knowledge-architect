@@ -12,6 +12,9 @@ Versions with no category and no class: 0.1.0.
   changed during the run, such as a `Cargo.lock` that the build rewrote after a mutation of `Cargo.toml`. They are
   not put back.
 
+- New features, minor: `mutate run --replace` takes `--line`, the line on which the text starts, for a text
+  that occurs more than once. The refusal of such a text prints the lines to choose from.
+
 ## 0.13.0
 
 - Migration, major: the line of a verdict goes on with its evidence, as in

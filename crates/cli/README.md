@@ -88,7 +88,7 @@ cargo klarch worktree prune --unused-for <days> [--slots-only] [--dry-run]
                                        with --dry-run, show what would go and its size
 cargo klarch worktree feature <branch> [--at <commit>]
                                        make a feature worktree on a new branch, and print its path, then its branch and commit
-klarch mutate run --file <file> (--replace <old> --with <new> | --patch <diff>) [--build <probe>] -- <command>…
+klarch mutate run --file <file> (--replace <old> --with <new> [--line <n>] | --patch <diff>) [--build <probe>] -- <command>…
                                        apply one mutation, run a command that should notice it, put the file back
 klarch mutate restore [--discard]      recover after a run that was killed
 klarch history list-large-paths [--min-bytes <size>] [--base <rev>]

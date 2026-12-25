@@ -81,7 +81,8 @@ pub struct RunArgs {
     /// at the top of the Git worktree where there is no project.
     #[arg(long, value_name = "FILE")]
     pub file: String,
-    /// The text to substitute. Refused unless it occurs exactly once.
+    /// The text to substitute. Refused unless it occurs exactly once, or once on the line that
+    /// `--line` names.
     #[arg(
         long,
         value_name = "OLD",
@@ -98,6 +99,16 @@ pub struct RunArgs {
         allow_hyphen_values = true
     )]
     pub with: Option<String>,
+    /// The line of the file on which the text of `--replace` starts, for a text that occurs more than
+    /// once. The first line is 1.
+    // Without the conflict, clap drops the requirement where `--patch` is given.
+    #[arg(
+        long,
+        value_name = "LINE",
+        requires = "replace",
+        conflicts_with = "patch"
+    )]
+    pub line: Option<usize>,
     /// A file with a diff, for a mutation that is not one substitution. Its path starts where that
     /// of `--file` does.
     #[arg(long, value_name = "PATCH", conflicts_with = "with")]
@@ -181,6 +192,9 @@ mod tests {
             ],
             &[
                 "t", "run", "--file", "f", "--patch", "p", "--with", "b", "--", "true",
+            ],
+            &[
+                "t", "run", "--file", "f", "--patch", "p", "--line", "1", "--", "true",
             ],
             &["t", "run", "--file", "f", "--replace", "a", "--with", "b"],
             // A command with no `--` before it: without `last`, this is accepted and runs.

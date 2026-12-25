@@ -56,17 +56,34 @@ impl std::fmt::Display for PlanError {
 /// nowhere in `source`, and [`PlanError::NotUnique`] when it occurs at more than one position,
 /// overlapping occurrences counted.
 pub fn plan_replace(source: &str, old: &str, new: &str) -> Result<String, PlanError> {
+    plan_replace_at(source, old, new, None)
+}
+
+/// [`plan_replace`], where only an `old` that starts on `line` counts if one is given. The first line
+/// is 1. [`PlanError::NotFound`] and [`PlanError::NotUnique`] are then about that line alone.
+pub(crate) fn plan_replace_at(
+    source: &str,
+    old: &str,
+    new: &str,
+    line: Option<usize>,
+) -> Result<String, PlanError> {
     if old.is_empty() {
         return Err(PlanError::EmptyPattern);
     }
     if old == new {
         return Err(PlanError::NoChange);
     }
-    match placements(source, old).len() {
-        0 => Err(PlanError::NotFound),
-        1 => Ok(source.replacen(old, new, 1)),
-        n => Err(PlanError::NotUnique(n)),
+    let mut places = placements(source, old);
+    places.retain(|at| line.is_none_or(|line| line_at(source, *at) == line));
+    match places[..] {
+        [] => Err(PlanError::NotFound),
+        [at] => Ok([&source[..at], new, &source[at + old.len()..]].concat()),
+        _ => Err(PlanError::NotUnique(places.len())),
     }
+}
+
+fn line_at(source: &str, at: usize) -> usize {
+    source[..at].matches('\n').count() + 1
 }
 
 /// The byte positions where `pat` starts, overlapping ones included. In `AAAA` there are two places
@@ -85,7 +102,7 @@ pub(crate) fn lines_of(source: &str, pat: &str) -> String {
     let mut lines: Vec<String> = all
         .iter()
         .take(10)
-        .map(|at| (source[..*at].matches('\n').count() + 1).to_string())
+        .map(|at| line_at(source, *at).to_string())
         .collect();
     if all.len() > lines.len() {
         lines.push("...".to_string());
