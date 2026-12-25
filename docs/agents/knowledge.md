@@ -43,6 +43,21 @@ lead to the conclusion? If not, the case needs reasons of its own, which
 may be a sentence. Agents also stretch rules in this way, per
 `design@knowledge@agents-stretch-rigid-rules`.
 
+## An outdated instruction wins over the code `subject:trusts-an-outdated-instruction`
+
+### Suspected here, and counted in one study
+
+The instructions say one thing and the code does another. The agent may
+even notice, and follows the instructions. In a study of 40 projects this
+happened in nine choices of ten, per `grounding@methodology@stale-instruction-files`. We have not
+looked for it in our own sessions.
+
+### What helps
+
+Few instructions, kept current, and a sentence that says what wins in a
+conflict. Ours ask the agent to investigate which side is right when the record and the code disagree. Nobody has
+tested whether that is enough.
+
 ## Conditions disappear when text is moved or shortened `subject:loses-conditions-in-a-rewrite`
 
 ### Seen. Several repairs restored long lists of them

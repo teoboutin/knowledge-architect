@@ -15,16 +15,19 @@ has the other periods. Over all of them it is 103 of 126 sessions. Statements ab
 large change to a record, a reader who checked every statement found 10
 false ones and about 50 imprecise ones.
 
-### Being told to check did not end it
+### Being told to check did not end it here
 
 These sessions had an explicit rule to list and check each claim before
 each commit. We repeated the rule at the commit step, and nine of ten later sessions here still
-reported a lapse. An agent that is sure of something sees nothing to check.
+reported a lapse. The rule was read hours before it applied. We suspect that this
+matters most, since a precise instruction close to the act does work in
+published studies, per `grounding@methodology@following-a-wrong-user`.
 
 ### What helps
 
-- Something outside the agent's judgement, such as a command that is run again, a
-  source that is opened or a fresh reader.
+- Something outside the agent's judgement, such as a command that is run again or a
+  source that is opened. A fresh reader helps too, though the one careful study
+  shows less gain than we expected, per `grounding@methodology@reports-and-self-checks`.
 - Asking a reader to go through the statements. One who samples those that look
   doubtful misses the ones that look fine.
 - Counting again does not help when the count compared the wrong
@@ -58,8 +61,9 @@ reliable". That explanation is theirs, and we have not tested it.
 
 ### What helps
 
-- Giving a reviewer the question and the sources before your conclusion.
-  One who starts from your premise may reason from it too.
+- Giving a reviewer the question and the sources without your conclusion.
+  A model is pulled towards a verdict it has been shown, even when told to
+  disregard it, per `grounding@methodology@reports-and-self-checks`.
 - Naming the facts that a question to the owner rests on, and which of them
   were checked.
 - When a conclusion surprises, go back to the first statement instead of the last step.

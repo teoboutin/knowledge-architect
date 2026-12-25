@@ -462,11 +462,10 @@ is drawn from many of them, changes with the models, and answers a question of i
 instruction cites the habit it answers in a maintenance comment, so the entry lists what depends on it.
 
 The entries stay in this repository. Projects that adopt our handbook get a short page of the main ones, `habits.md`, for whoever writes
-instructions or assigns a reviewer. We do not give the list to every agent, since a reminder does little against a habit
-the agent does not notice, per `habit@agents@states-false-things-with-confidence`.
+instructions or assigns a reviewer. We do not give the list to every agent. It would add to what everyone reads, and a general
+warning does little. What works in the studies we found is a precise instruction close to the act, and that belongs in the method for the act.
 
-- `relies-on` `habit@agents@states-false-things-with-confidence`
-  If agents did check when told to, a sentence to the author would be enough.
+- `relies-on` `grounding@methodology@following-a-wrong-user`
 
 ### The register could bring the old rules back `tag:warning`
 

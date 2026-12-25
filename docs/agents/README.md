@@ -18,7 +18,7 @@ would be lost by dropping it.
 
 Each entry opens with how we know.
 
-- **Counted.** Someone counted cases, and the entry says over what.
+- **Counted.** We counted cases, and the entry says over what.
 - **Seen.** Several cases are on record, without a rate.
 - **Suspected.** The owner or an agent expects it, or one case suggests it.
 
