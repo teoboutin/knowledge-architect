@@ -255,11 +255,6 @@ behind after its only document moved. If either were accepted, the citation
 would continue to pass while the reader found something of a different nature.
 The slash also tells the reader what to expect without opening the target.
 
-The spelling has a second use for generated paths. Git patterns such as
-`build/` apply to directories. When the directory has not been created, the
-slash is the only sign that the pattern applies, as
-`design@model@ignored-targets-are-not-asserted` describes.
-
 ### Why register homes are different
 
 A register may legitimately change from one file to a directory. A citation
@@ -298,15 +293,15 @@ submodule, and the finding says that the target does not exist, even if a reader
 `commits` relies on this too. A directory can become a link later, and then an earlier message
 that cites a file in it is still right.
 
-### Write an ignored directory with its slash
+### A build does not change the answer for a directory
 
-A pattern that ends in a slash applies to directories. For a directory that
-does not exist, Git can only judge from the spelling. In a project that
-ignores `build/`, the citation `path@<project>@build/` passes before and after
-a build. Without the slash the verdict changes once the directory appears, which
-is the dependence on the machine this rule is meant to remove. The defect is
-recorded in
-`issue@model@an-ignored-path-with-no-slash-passes-by-build-state`.
+A pattern that ends in a slash, such as `build/`, applies to directories, and Git looks at the disk to learn whether
+`build` is one. A citation without the slash was therefore reported in a fresh clone and passed after a build. We
+ask about both spellings and accept either answer, so `path@<project>@build` passes in both places. The slash is still
+the better spelling, since it tells the reader what to expect.
+
+If the project itself holds a file or a directory at that path, only the citation as written counts. A rule for a
+directory `build/` says nothing about a tracked file named `build`.
 
 A rule for directories with a wildcard costs more. Under `/*/`, a citation of a missing `notes.md` passes,
 because nothing tells whether the name was meant for a file or a directory.

@@ -940,10 +940,10 @@ fn a_link_climbing_within_a_plan_asks_the_ignore_rules_about_its_target() {
     let queries = ignore_queries(&model, &anchors);
     assert_eq!(
         queries,
-        vec![crate::git::ignore_query(
+        [false, true].map(|directory| crate::git::ignore_query(
             Path::new("docs/work/p-one/notes.md"),
-            false
-        )]
+            directory
+        ))
     );
 }
 

@@ -31,7 +31,7 @@ items below can show what to change in them.
 - `issue@gates@rework-how-the-gates-are-started`. The owner intends this for the
   version after 0.13 and has other ideas to describe first.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
-- `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
+- `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@knowledge@validate-record-for-exploration`, on a branch of its own.
   Lookups already refuse a record that could not be read in full. What is

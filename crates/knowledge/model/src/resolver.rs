@@ -579,9 +579,7 @@ fn path_written(
                 .map(|a| (a, a.path.join(trimmed)))
                 .filter(|(a, t)| {
                     anchors.owning(t).path == a.path
-                        && !tree
-                            .ignored
-                            .contains(&crate::git::ignore_query(t, claims_dir))
+                        && !tree.ignores(t, claims_dir)
                         && tree.present.contains(t)
                 })
                 .map(|(_, t)| t)
@@ -757,10 +755,7 @@ fn planned_in_work(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInput
 fn planned_written(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInputs) -> Outcome {
     let claims_dir = path.ends_with('/');
     let target = planned_target(anchor, path, anchors)?;
-    if tree
-        .ignored
-        .contains(&crate::git::ignore_query(&target, claims_dir))
-    {
+    if tree.ignores(&target, claims_dir) {
         return Ok(Target::Planned(target));
     }
     if tree.present.contains(&target) {
@@ -835,10 +830,7 @@ pub fn document_form(target: &Path) -> Option<String> {
 /// [`Cause::ClaimsDirectory`] when it is a file claimed as a directory, and [`Cause::ClaimsFile`]
 /// when it is a directory claimed as a file.
 pub fn assert_target(target: &Path, claims_dir: bool, tree: &TreeInputs) -> Result<(), Cause> {
-    if tree
-        .ignored
-        .contains(&crate::git::ignore_query(target, claims_dir))
-    {
+    if tree.ignores(target, claims_dir) {
         return Ok(());
     }
     if !tree.present.contains(target) {
@@ -888,6 +880,13 @@ pub fn has_scheme(target: &str) -> bool {
 /// check for a `path` at an anchor, a `path` under `*` and a link, but not for a `planned` path.
 pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
     let mut out = Vec::new();
+    let mut ask = |target: &Path, claims_dir: bool| {
+        out.push(crate::git::ignore_query(target, claims_dir));
+        // `TreeInputs::ignores` looks for the spelling with a slash too.
+        if !claims_dir {
+            out.push(crate::git::ignore_query(target, true));
+        }
+    };
     for doc in model.documents() {
         let nav = is_navigation(&doc.rel);
         for l in &doc.observations {
@@ -925,18 +924,12 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                             ESCAPE_ANCHOR => {}
                             entity::EVERY_ANCHOR => {
                                 for a in anchors.all() {
-                                    out.push(crate::git::ignore_query(
-                                        &a.path.join(trimmed),
-                                        claims_dir,
-                                    ));
+                                    ask(&a.path.join(trimmed), claims_dir);
                                 }
                             }
                             name => {
                                 if let Some(a) = anchors.by_name(name) {
-                                    out.push(crate::git::ignore_query(
-                                        &a.path.join(trimmed),
-                                        claims_dir,
-                                    ));
+                                    ask(&a.path.join(trimmed), claims_dir);
                                 }
                             }
                         }
@@ -957,10 +950,7 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                     }
                     // `refused` would stop a link that climbs within its working document.
                     if let Some(resolved) = document_link(&doc.rel, file_part, anchors) {
-                        out.push(crate::git::ignore_query(
-                            &resolved,
-                            file_part.ends_with('/'),
-                        ));
+                        ask(&resolved, file_part.ends_with('/'));
                         continue;
                     }
                     if refused(file_part).is_some() {
@@ -968,10 +958,7 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                     }
                     let dir = doc.rel.parent().unwrap_or(Path::new(""));
                     let resolved = dir.join(file_part.trim_end_matches('/'));
-                    out.push(crate::git::ignore_query(
-                        &resolved,
-                        file_part.ends_with('/'),
-                    ));
+                    ask(&resolved, file_part.ends_with('/'));
                 }
                 _ => {}
             }
