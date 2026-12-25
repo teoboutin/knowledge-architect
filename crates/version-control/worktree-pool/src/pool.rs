@@ -606,7 +606,7 @@ mod tests {
             .map(|r| (r.slot, r.unusable.is_some()))
             .collect();
         assert_eq!(said, [(1, true), (2, false), (3, false)]);
-        assert!(rows[0].lease.is_some());
+        assert!(matches!(rows[0].lease, crate::list::LeaseShown::Held(..)));
 
         // The holder's report stays while it works, even with its other slot released.
         let report = first.slots[0].scratch.join("report.md");
@@ -648,6 +648,7 @@ mod tests {
         std::fs::remove_dir_all(&path).unwrap();
 
         let (_, rows, _) = crate::list::listing(&repo.root(), NOW + 2).unwrap();
+        assert_eq!(rows[0].lease, crate::list::LeaseShown::Unknown);
         assert!(rows[0].unusable.is_some());
         assert!(rows[1].unusable.is_none());
         let release = |take: &str| {

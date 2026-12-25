@@ -21,14 +21,21 @@ pub struct ListArgs {
 pub(crate) struct SlotRow {
     pub(crate) slot: u32,
     pub(crate) path: PathBuf,
-    /// The holder, and the age of the lease in seconds if a take wrote it. If the lease of an
-    /// unusable slot cannot be read, the reason stands in place of the holder.
-    pub(crate) lease: Option<(String, Option<u64>)>,
+    pub(crate) lease: LeaseShown,
     pub(crate) last_take: Option<String>,
     pub(crate) last_use: Option<u64>,
     pub(crate) target_bytes: u64,
     /// Why no take can use the slot.
     pub(crate) unusable: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum LeaseShown {
+    Free,
+    /// The holder, and the age of the lease in seconds if a take wrote it.
+    Held(String, Option<u64>),
+    /// It cannot be read, which only an unusable slot may have.
+    Unknown,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -44,7 +51,8 @@ pub(crate) struct TakeRow {
 /// Print the directory of the pool. Then print for each slot its holder and the age of the lease,
 /// its last take and use, and the size of its build, and for each take its scratch directory, its
 /// age and whether it holds a lease. With `json`, print one object, `{"pool", "slots": [...],
-/// "takes": [...]}`. Every path is absolute.
+/// "takes": [...]}`. Every path is absolute. The `holder` of a slot is `null` if it is free, and also
+/// if its lease cannot be read. In that case `unusable` is set.
 ///
 /// Returns exit 0, also for an empty pool.
 ///
@@ -74,9 +82,12 @@ fn listing_lines(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Vec<Strin
     )];
     for s in slots {
         let lease = match &s.lease {
-            Some((holder, Some(secs))) => format!("leased by {holder}, {} ago", age(*secs)),
-            Some((holder, None)) => format!("leased by {holder}"),
-            None => "free".to_string(),
+            LeaseShown::Held(holder, Some(secs)) => {
+                format!("leased by {holder}, {} ago", age(*secs))
+            }
+            LeaseShown::Held(holder, None) => format!("leased by {holder}"),
+            LeaseShown::Unknown => "lease unknown".to_string(),
+            LeaseShown::Free => "free".to_string(),
         };
         let last = match (&s.last_take, s.last_use) {
             (Some(take), Some(at)) => format!("last take {take}, last use {}", utc_time(at)),
@@ -127,21 +138,22 @@ pub(crate) fn listing(
             .find(|(at, _)| *at == n)
             .map(|(_, why)| why.clone());
         let lease = match pool.lease(n) {
-            Ok(lease) => lease.map(|lease| match lease {
-                Lease::Pool(h) => {
-                    let shown = h.shown();
-                    active.insert(h.take);
-                    (shown, Some(now.saturating_sub(h.time)))
-                }
-                Lease::Other(text) => (format!("another tool: {}", text.trim()), None),
-            }),
+            Ok(None) => LeaseShown::Free,
+            Ok(Some(Lease::Pool(h))) => {
+                let shown = h.shown();
+                active.insert(h.take);
+                LeaseShown::Held(shown, Some(now.saturating_sub(h.time)))
+            }
+            Ok(Some(Lease::Other(text))) => {
+                LeaseShown::Held(format!("another tool: {}", text.trim()), None)
+            }
             // There may be no lease to read, and `unusable` says why.
-            Err(why) if unusable.is_some() => Some((why, None)),
+            Err(_) if unusable.is_some() => LeaseShown::Unknown,
             Err(why) => return Err(why),
         };
         // A take asks this of a free slot too, and would skip it.
         let unusable = match (&unusable, &lease) {
-            (None, None) => crate::unrecorded::verify_slot(&pool, n).err(),
+            (None, LeaseShown::Free) => crate::unrecorded::verify_slot(&pool, n).err(),
             _ => unusable,
         };
         let state = pool.state(n);
@@ -173,11 +185,15 @@ fn listing_json(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Value {
     let slots: Vec<Value> = slots
         .iter()
         .map(|s| {
+            let (holder, age) = match &s.lease {
+                LeaseShown::Held(holder, age) => (Some(holder), *age),
+                LeaseShown::Free | LeaseShown::Unknown => (None, None),
+            };
             json!({
                 "slot": s.slot,
                 "path": s.path.to_string_lossy(),
-                "holder": s.lease.as_ref().map(|(h, _)| h),
-                "lease_age_seconds": s.lease.as_ref().and_then(|(_, a)| *a),
+                "holder": holder,
+                "lease_age_seconds": age,
                 "last_take": s.last_take,
                 "last_use": s.last_use,
                 "target_bytes": s.target_bytes,
@@ -220,14 +236,14 @@ mod tests {
     use super::*;
     use crate::test_support::*;
 
-    /// A slot held by a take, a free one without a state, and one locked by another tool. A take
-    /// that holds a slot, and one without a record.
+    /// A slot held by a take, a free one without a state, one locked by another tool, and one whose
+    /// lease cannot be read. A take that holds a slot, and one without a record.
     fn rows() -> (Vec<SlotRow>, Vec<TakeRow>) {
         let slots = vec![
             SlotRow {
                 slot: 1,
                 path: PathBuf::from("/p/worktrees/slots/1"),
-                lease: Some(("take t1, agent a, since x".to_string(), Some(7200))),
+                lease: LeaseShown::Held("take t1, agent a, since x".to_string(), Some(7200)),
                 last_take: Some("t1".to_string()),
                 last_use: Some(NOW),
                 target_bytes: 3_500_000,
@@ -236,7 +252,7 @@ mod tests {
             SlotRow {
                 slot: 2,
                 path: PathBuf::from("/p/worktrees/slots/2"),
-                lease: None,
+                lease: LeaseShown::Free,
                 last_take: None,
                 last_use: None,
                 target_bytes: 0,
@@ -245,11 +261,20 @@ mod tests {
             SlotRow {
                 slot: 3,
                 path: PathBuf::from("/p/worktrees/slots/3"),
-                lease: Some(("another tool: by hand".to_string(), None)),
+                lease: LeaseShown::Held("another tool: by hand".to_string(), None),
                 last_take: Some("t0".to_string()),
                 last_use: Some(NOW),
                 target_bytes: 0,
                 unusable: Some("it is on `fix`".to_string()),
+            },
+            SlotRow {
+                slot: 4,
+                path: PathBuf::from("/p/worktrees/slots/4"),
+                lease: LeaseShown::Unknown,
+                last_take: None,
+                last_use: None,
+                target_bytes: 0,
+                unusable: Some("its directory is gone".to_string()),
             },
         ];
         let takes = vec![
@@ -276,7 +301,7 @@ mod tests {
         assert_eq!(
             lines,
             vec![
-                "3 slots and 2 takes, under /p/worktrees".to_string(),
+                "4 slots and 2 takes, under /p/worktrees".to_string(),
                 format!(
                     "slot 1  /p/worktrees/slots/1  leased by take t1, agent a, since x, 2 h ago  \
                      last take t1, last use {}  target 3 MB",
@@ -289,6 +314,9 @@ mod tests {
                     utc_time(NOW)
                 ),
                 "        unusable: it is on `fix`".to_string(),
+                "slot 4  /p/worktrees/slots/4  lease unknown  no slot state  target 0 MB"
+                    .to_string(),
+                "        unusable: its directory is gone".to_string(),
                 "take t1  /p/worktrees/scratch/t1  1 d old  holds a lease".to_string(),
                 "take t2  /p/worktrees/scratch/t2  no record".to_string(),
             ]
@@ -314,6 +342,9 @@ mod tests {
             assert!(free[key].is_null(), "{key}: {free}");
         }
         assert!(value["slots"][2]["lease_age_seconds"].is_null());
+        let unknown = &value["slots"][3];
+        assert!(unknown["holder"].is_null(), "{unknown}");
+        assert_eq!(unknown["unusable"], "its directory is gone");
         assert_eq!(value["takes"][0]["take"], "t1");
         assert_eq!(value["takes"][0]["scratch"], "/p/worktrees/scratch/t1");
         assert_eq!(value["takes"][0]["age_seconds"], 90_000);
@@ -330,9 +361,11 @@ mod tests {
         write(&first.slots[0].path, "target/debug/b", "12345");
         let (_, slots, takes) = listing(&repo.root(), NOW + 7200).expect("a listing");
         assert_eq!(slots.len(), 1);
-        let (holder, age) = slots[0].lease.clone().expect("leased");
+        let LeaseShown::Held(holder, age) = &slots[0].lease else {
+            panic!("not leased: {:?}", slots[0]);
+        };
         assert!(holder.contains("agent a"), "{holder}");
-        assert_eq!(age, Some(7200));
+        assert_eq!(*age, Some(7200));
         assert_eq!(slots[0].target_bytes, 5);
         assert_eq!(takes.len(), 1);
         assert!(takes[0].leased);
