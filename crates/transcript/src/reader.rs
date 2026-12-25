@@ -134,6 +134,9 @@ pub(crate) struct Entry {
     /// Why an `owner` line may not hold the owner's own or final words. It stands beside the label,
     /// since a label of its own would hide the line from `--role owner`.
     pub(crate) owner_note: Option<String>,
+    /// The file that `line` counts in, where it is not the one that the title of the agent names.
+    /// Only an agent stored twice has such entries.
+    pub(crate) other_file: Option<String>,
     pub(crate) timestamp: String,
     pub(crate) text: String,
     /// For a tool call, its id; for a tool result, the id of the call it answers.
@@ -141,13 +144,17 @@ pub(crate) struct Entry {
 }
 
 impl Entry {
-    /// The label with its note, for a reader who may quote the line.
+    /// The label with its note, for a reader who may quote the line, and with the other file that
+    /// holds it.
     pub(crate) fn label_and_note(&self) -> String {
-        let label = self.label.display();
-        match &self.owner_note {
-            Some(note) => format!("{label} ({note})"),
-            None => label,
+        let mut label = self.label.display();
+        if let Some(note) = &self.owner_note {
+            label += &format!(" ({note})");
         }
+        if let Some(file) = &self.other_file {
+            label += &format!(" (in {file})");
+        }
+        label
     }
 }
 

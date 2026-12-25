@@ -990,6 +990,9 @@ fn event_json(tag: &str, e: &Entry, text: &str) -> Value {
     if let Some(note) = &e.owner_note {
         row["owner_note"] = json!(note);
     }
+    if let Some(file) = &e.other_file {
+        row["file"] = json!(file);
+    }
     if let Label::Tool(_, event) = e.label {
         row["tool_id"] = json!(e.tool_use_id);
         match event {
@@ -1340,6 +1343,7 @@ mod tests {
             cuts: Vec::new(),
             label,
             owner_note: None,
+            other_file: None,
             timestamp: String::new(),
             text: text.to_string(),
             tool_use_id: None,

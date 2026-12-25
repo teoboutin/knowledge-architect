@@ -31,6 +31,9 @@ Versions with no category and no class: 0.1.0.
   you quote a decision. `--role owner` still finds both, and `--json` has the note as `owner_note`.
 - New features, patch: `transcript show` puts `> ` before a line inside a message that looks like the heading of an entry, and
   counts these lines at the end. When an agent quoted an earlier output, the lines after it could be taken for the owner's words.
+- New features, patch: `transcript` reads an agent that Claude Code stored in two files as one agent. `transcript show` and
+  `transcript search --session` refused its short name, or read only one of the files under its whole identifier.
+  `transcript search --subagents` printed its lines twice, and `transcript list` counted it twice.
 - New features, patch: `transcript list --json` and `transcript search --json` give the number of cut
   texts in one `cuts` object. They printed one object for each, before the first row.
 - Migration, patch: where Git is configured to ignore letter case, as is usual on macOS and

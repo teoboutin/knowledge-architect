@@ -41,8 +41,13 @@ One of the two files with several ids holds copies of five earlier sessions. A `
 
 An agent's file is `<session id>/subagents/agent-<agent id>.jsonl`. A `.meta.json` beside it gives its type, its description and
 the call that started it, as `toolUseId`. Among 2,573 files on 12 November, 515 lacked that field. Each carried the session id of its parent. The agents
-of a workflow are one directory deeper, beside a `journal.jsonl` that holds their replies. One session of December 2026 had 54 agents in both places, with the same messages, so counting files counts them twice. A forked agent's file opens with
+of a workflow are one directory deeper, beside a `journal.jsonl` that holds their replies. A forked agent's file opens with
 `fork-context-ref`, which names the last line it inherited.
+
+One session of December 2026 had 54 agents in both places, with the same messages, so counting files counts them twice. Only the
+deeper files had a `.meta.json`, and `version`, `entrypoint` and `userType` on their messages. The shallower files were all written in
+the same second, two days after the agents ran and 25 seconds before the first new line of the session after a fork. This suggests
+that the fork copied them. We saw it once and did not test it.
 
 A session under remote control also has a copy in `<session id>/remote-control/`. In the sessions compared, every message
 in it was in the main file too. A plain `grep -r` finds them twice.

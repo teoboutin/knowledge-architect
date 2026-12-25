@@ -99,7 +99,7 @@ shows that they took part. A session with a line of unknown author stays too, be
 ### An agent opens by the name that `search` prints
 
 `show <session>/<agent>` prints one agent, and bounds count in its own file. Before, a reader had to print all of a session's agents, 89 in one case.
-If two share the short form, the answer gives their whole identifiers. That does not help for one agent with two files, see `issue@transcript@an-agent-stored-twice-is-refused-by-its-short-name`.
+If two share the short form, the answer gives their whole identifiers.
 
 ### What `list` does not read
 
@@ -187,8 +187,6 @@ In December 2026 one message of an agent on our machine had such a line. The res
 
 - **Progress messages stored as thinking** are dropped. Asked about them, the owner said "I see some of them but not all. I think the current show should be right" (Q1477).
 - **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
-- **The second file of an agent stored twice** is not read when the agent is named by its whole identifier. See
-  `issue@transcript@an-agent-stored-twice-is-refused-by-its-short-name`.
 - **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
 
 - `relies-on` `grounding@harnesses@texts-cut-from-a-session`
@@ -288,6 +286,9 @@ the line holds, and the header counts it. On 25 December 2026 none of the 728 se
 written for one occasion had read 42 of 963 files. The inventory serves the maintainers of this reader alone, so it stays in our own tool, as
 `design@xtask@a-local-task-is-the-maintenance-tool-s` says.
 
+Of an agent stored in two files, it counts only the file that the title of the agent names. If the
+header reports a kind that the table lacks, look in the file that the header names.
+
 - `relies-on` `grounding@harnesses@recorded-authorship`
 
 ## What is one session, and which agents belong to it? `subject:transcript-session-split`
@@ -311,6 +312,16 @@ id. In November 2026 no two ids on the machine began alike.
 
 An agent belongs to the session whose id its file carries. If a file holds several sessions with that id, the call that started the agent decides. No file
 we measured needed that. Codex names the parent, and an agent started by another agent is shown with its immediate parent. One whose parent is missing is named and listed alone.
+
+### Two files of one agent are read as one
+
+Claude Code once stored 54 agents of a session twice, apparently when the session was forked. The short name of such an agent was refused as ambiguous, with the same identifier given twice. Its whole
+identifier opened one of the two files without saying so, and a search could then miss words that only the other had.
+
+Now each message is read once. The title names the file that has a `.meta.json`, since the other one says neither the type of the agent nor its task. What only the other
+file holds comes at the end. The name of that file stands beside each such line, because the line numbers count in it. In the 54 pairs nothing was left to add. Files whose messages differ are known only from a test.
+
+Two Codex files of one thread are treated otherwise, and nobody weighed making the two alike. See `design@transcript@transcript-format-tolerated-and-reported`.
 
 - `relies-on` `grounding@harnesses@session-files`
 
