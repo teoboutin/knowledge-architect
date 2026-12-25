@@ -598,7 +598,7 @@ The old rereview rule singled out record changes. See 2705b60a0 and the
 repair incidents in the implementation study. A later blanket fresh
 pass could repeat expensive work indefinitely. Compare b10326fb5^,
 docs/plans/milestones/fewer-review-rounds/README.md on repeated disputes
-and `issue@methodology@the-review-cost-counts-are-not-compared-yet`.
+and the counts of review rounds in `grounding@methodology@workflow-probes`.
 In the selected decision-record reviews, 99 of 129 subsequent findings
 concerned text written in the preceding repair. Seven disputes concerned
 one rule. Reconsider the size of the repair and whether the parties agree
