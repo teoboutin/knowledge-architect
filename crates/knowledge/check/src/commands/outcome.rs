@@ -165,8 +165,10 @@ impl CheckOutcome {
 /// How one commit of a `commits` range was judged.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CommitVerdict {
-    /// The run found nothing in its tree, its message or its citations.
+    /// The run found nothing in its message, nor in the files of the newest commit.
     Passed,
+    /// Its message was not judged, since the files of the newest commit could not be read in full.
+    NotJudged,
     /// The run found something, for each of these causes: those of its tree first, then its
     /// message, then its citations.
     Failed {
@@ -178,7 +180,8 @@ pub enum CommitVerdict {
 /// One reason why a commit of a `commits` range failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CommitCause {
-    /// Its tree does not load under the running checker, so nothing else was judged.
+    /// Its tree does not load under the running checker, so nothing else was judged. This and the
+    /// next two concern the newest commit alone.
     DoesNotLoad(Unloadable),
     /// Its tree stopped before the last phase. Its message was not judged, except that
     /// [`CommitCause::CitesShas`] can still be reported beside this.
@@ -198,13 +201,16 @@ pub enum CommitCause {
         /// How many.
         findings: usize,
     },
-    /// Its message has citations that do not resolve, and may be right about them: the checker
-    /// could not read its first parent, which may hold what they name. Always beside
-    /// [`CommitCause::MessageFindings`].
-    ParentUnread {
-        /// The parent.
-        parent: CommitId,
-        /// Why, as a clause about the parent.
+    /// Its message was not judged, for the reason of [`CommitVerdict::NotJudged`]. Always beside
+    /// another cause.
+    MessageNotJudged,
+    /// Its message may be right about a citation that does not resolve or a quotation that an
+    /// extension refuses: the checker could not read all the files of this commit or of its first
+    /// parent, which may hold it. Always beside [`CommitCause::MessageFindings`].
+    TreeUnread {
+        /// The commit whose files could not all be read.
+        commit: CommitId,
+        /// Why, as a clause about those files.
         reason: String,
     },
     /// Its message or its tree cites commits of the branch by SHA.
@@ -231,8 +237,6 @@ pub struct CommitsOutcome {
     pub range: String,
     /// Each commit by its short name, oldest first. Empty if the range is.
     pub commits: Vec<(String, CommitVerdict)>,
-    /// Each generated file on which more than one commit fails, with the number of commits.
-    pub shared_generated: Vec<(PathBuf, usize)>,
     /// Every finding, grouped by family across the commits and then in the order of the commits,
     /// per `design@check@findings-ordered-where-collected`.
     pub findings: Vec<Finding>,

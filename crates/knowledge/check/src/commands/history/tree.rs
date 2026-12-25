@@ -23,7 +23,8 @@ use crate::{Finding, Manifest, Model};
 pub(super) struct Assembly {
     pub(super) manifest: Manifest,
     pub(super) model: Model,
-    /// Each prepared extension with its check names. Filled at [`Depth::Judged`] alone.
+    /// Each prepared extension with its check names. [`Assembly::prepare`] fills it, which
+    /// [`Depth::Judged`] includes.
     pub(super) prepared: Vec<(&'static [&'static str], Box<dyn Prepared>)>,
     pub(super) committed: HashMap<PathBuf, String>,
     pub(super) configs: HashMap<PathBuf, String>,
@@ -41,9 +42,9 @@ pub(super) struct Assembly {
     /// What is wrong with the tree: the findings of every check at [`Depth::Judged`], those of
     /// phases 1 to 3 at [`Depth::Gated`] and nothing at [`Depth::References`].
     pub(super) trouble: Vec<Finding>,
-    /// The phase that stopped the run, if one did. The model is then incomplete. Do not judge the
-    /// commit's own message against it. Unless phase 1 stopped, the next commit can still use the
-    /// tree as its parent.
+    /// The phase that stopped the run, if one did. The model is then incomplete, so judge no message
+    /// against the newest tree. Unless phase 1 stopped, an earlier tree can still resolve citations,
+    /// per `design@check@message-references-resolve-in-either-tree`.
     pub(super) stopped: Option<check::Phase>,
     /// Whether the handbook must be the current edition. True for the index alone, per
     /// `design@check@only-check-compares-installed-files`.
@@ -57,6 +58,29 @@ pub(super) struct Assembly {
 }
 
 impl Assembly {
+    /// Prepares the extensions over this tree. A tree without a snapshot gets none.
+    pub(super) fn prepare(
+        &mut self,
+        extensions: &mut [Box<dyn Extension>],
+        purpose: Purpose,
+    ) -> Result<(), Unloadable> {
+        let Some(snapshot) = &self.snapshot else {
+            return Ok(());
+        };
+        for extension in extensions {
+            let prepared = extension
+                .prepare(
+                    &self.manifest,
+                    &self.model,
+                    Tree::Snapshot(snapshot),
+                    purpose,
+                )
+                .map_err(|reason| Unloadable::ExtensionUnprepared { reason })?;
+            self.prepared.push((extension.checks(), prepared));
+        }
+        Ok(())
+    }
+
     pub(super) fn anchors(&self) -> Anchors {
         Anchors::of(&self.manifest, &self.survey.present)
     }
@@ -482,19 +506,8 @@ pub(super) fn commit_tree(
         }
         Ok(()) => {
             // Prepare only now. It can be slow, and a tree that stopped needs none of it.
-            let snapshot = Snapshot::new(root, source, read.oids, blobs);
-            for extension in extensions.iter_mut() {
-                let prepared = extension
-                    .prepare(
-                        &assembly.manifest,
-                        &assembly.model,
-                        Tree::Snapshot(&snapshot),
-                        purpose,
-                    )
-                    .map_err(|reason| Unloadable::ExtensionUnprepared { reason })?;
-                assembly.prepared.push((extension.checks(), prepared));
-            }
-            assembly.snapshot = Some(snapshot);
+            assembly.snapshot = Some(Snapshot::new(root, source, read.oids, blobs));
+            assembly.prepare(extensions, purpose)?;
             let with: Vec<(&[&'static str], &dyn Prepared)> = assembly
                 .prepared
                 .iter()
@@ -1034,10 +1047,7 @@ mod tests {
         assert_eq!(committed, staged);
         let repair = committed.repair(check::Judged::Commit);
         assert!(
-            repair.starts_with(
-                "where the range reaches back before the commit that replaces the link with the \
-                 manifest file itself"
-            ),
+            repair.contains("replace the link with that file in a new commit"),
             "{repair}"
         );
 

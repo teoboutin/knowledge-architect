@@ -16,7 +16,8 @@ use knowledge_architect::extension::{
 };
 use knowledge_architect::{cli, Custom, Document, Finding, Fix, Manifest, Model};
 use knowledge_architect_check::commands::{
-    self, CheckEnd, CheckMode, FixRefusal, FixedFile, IndexMode, IndexOutcome, IndexState,
+    self, CheckEnd, CheckMode, CommitCause, CommitVerdict, FixRefusal, FixedFile, IndexMode,
+    IndexOutcome, IndexState,
 };
 use knowledge_architect_check::{CommitId, Source};
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
@@ -550,6 +551,134 @@ fn commits_names_the_commit_of_a_message_finding_with_no_place() {
             commit: Some(CommitId(head.trim().to_string())),
             region: None,
         })]
+    );
+}
+
+/// Compares what a message quotes from note.txt, as in `quotes <word>`, with the file of the tree it
+/// was prepared over.
+struct QuotesTheNote;
+
+struct TheNote(String);
+
+impl Extension for QuotesTheNote {
+    fn tables(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    fn resolve(&mut self, _: &Manifest) -> Resolution {
+        Resolution::default()
+    }
+
+    fn checks(&self) -> &'static [&'static str] {
+        &["quotes"]
+    }
+
+    fn dump(&self, _: &Model) -> Vec<DumpRow> {
+        Vec::new()
+    }
+
+    fn prepare(
+        &mut self,
+        _: &Manifest,
+        _: &Model,
+        tree: Tree<'_>,
+        _: Purpose,
+    ) -> Result<Box<dyn Prepared>, String> {
+        let Tree::Snapshot(snapshot) = tree else {
+            return Err("the test judges commits alone".to_string());
+        };
+        let note = PathBuf::from("note.txt");
+        let text = snapshot
+            .read(std::slice::from_ref(&note))
+            .map_err(|e| e.to_string())?
+            .remove(&note)
+            .ok_or("note.txt is not UTF-8")?;
+        Ok(Box::new(TheNote(text)))
+    }
+}
+
+impl Prepared for TheNote {
+    fn check(&self, _: &Model, _: &Manifest, _: &Inputs) -> ExtensionReport {
+        ExtensionReport::default()
+    }
+
+    fn check_message(&self, message: &Document) -> Vec<Finding> {
+        match message.text.trim().strip_prefix("quotes ") {
+            Some(word) if word != self.0.trim() => vec![Finding::from(Custom::new(
+                "quotes",
+                "misquoted",
+                None,
+                format!("{word} is not in the note"),
+                "quote the note",
+            ))],
+            _ => Vec::new(),
+        }
+    }
+
+    fn generated(&self, _: &Model, _: &Manifest) -> Vec<knowledge_architect::extension::Generated> {
+        Vec::new()
+    }
+}
+
+/// Every message is judged by the extensions, and against the files of its own commit, although no
+/// earlier commit is judged for its files. That is why a project that quotes a source can rely on
+/// the messages of a whole branch, per `design@check@only-the-newest-files-are-judged`.
+///
+/// Where the extension cannot use a commit's own files, the newest ones stand in. The message can
+/// then be right, and the line of the commit says so.
+#[test]
+fn an_extension_judges_each_message_against_the_files_of_its_own_commit() {
+    let (scratch, manifest, mut extensions) =
+        configured_copy("commits-quotes", Box::new(QuotesTheNote));
+    let root = scratch.path();
+    let commit = |message: &str, files: &[(&str, &[u8])]| {
+        for (rel, bytes) in files {
+            std::fs::write(root.join(rel), bytes).expect("a file");
+        }
+        git(root, &["add", "-A"]);
+        let identity = ["-c", "user.name=t", "-c", "user.email=t@example.com"];
+        git(
+            root,
+            &[&identity[..], &["commit", "-q", "-m", message]].concat(),
+        );
+    };
+    commit("The base", &[("note.txt", b"zero")]);
+    commit("quotes one", &[("note.txt", b"one")]);
+    commit("quotes four", &[("note.txt", b"two")]);
+    // The extension cannot read this note.
+    commit("quotes three", &[("note.txt", b"thr\xe9")]);
+    // The checker cannot read a document of this tree, so no extension is prepared over it.
+    commit(
+        "quotes five",
+        &[("note.txt", b"five"), ("docs/latin1.md", b"# Caf\xe9\n")],
+    );
+    std::fs::remove_file(root.join("docs/latin1.md")).expect("the note leaves");
+    commit("quotes four", &[("note.txt", b"four")]);
+
+    let outcome = commands::commits(&manifest, Some("HEAD~5..HEAD"), None, &[], &mut extensions)
+        .expect("the run completes");
+    let causes: Vec<&[CommitCause]> = outcome
+        .commits
+        .iter()
+        .map(|(_, verdict)| match verdict {
+            CommitVerdict::Failed { causes } => causes.as_slice(),
+            _ => &[],
+        })
+        .collect();
+    let one = CommitCause::MessageFindings { findings: 1 };
+    assert!(
+        matches!(
+            causes.as_slice(),
+            [
+                [],
+                [misquoted],
+                [unprepared, CommitCause::TreeUnread { reason, .. }],
+                [stopped, CommitCause::TreeUnread { .. }],
+                [],
+            ] if [misquoted, unprepared, stopped] == [&one, &one, &one]
+                && reason.contains("note.txt is not UTF-8")
+        ),
+        "{causes:#?}"
     );
 }
 

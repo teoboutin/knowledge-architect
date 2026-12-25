@@ -34,7 +34,7 @@ impl CommitsFinding {
         match self {
             CommitsFinding::TreeDoesNotLoad { cause } => (
                 format!(
-                    "this commit's tree does not load under the tip checker: {}",
+                    "this commit's tree does not load under the running checker: {}",
                     cause.why()
                 ),
                 cause.repair(context.judged).to_string(),
@@ -185,9 +185,8 @@ impl Unloadable {
 
     /// What to do, for the kind of tree in `judged`.
     ///
-    /// The index is repaired by staging. A commit needs its history edited, unless the range starts
-    /// before the manifest had its present form, and then the range is wrong. See
-    /// `design@check@every-commit-judged-by-the-tip-checker`. A working tree never fails this way.
+    /// The index is repaired by staging. For a commit it is the newest of the range, so a new commit
+    /// repairs it. See `design@check@only-the-newest-files-are-judged`. A working tree never fails this way.
     /// For one, the answer would be that of the index.
     pub fn repair(&self, judged: Judged) -> &'static str {
         let commit = judged == Judged::Commit;
@@ -198,23 +197,19 @@ impl Unloadable {
                  that left them"
             }
             Unloadable::ManifestAbsent if commit => {
-                "where the range reaches back before the commit that adds the manifest, start it \
-                 after that commit; otherwise put the manifest in the branch's first commit, or \
-                 squash the branch"
+                "end the range at a commit that holds the manifest, or add it in a new commit"
             }
             Unloadable::ManifestAbsent => "stage knowledge-architect.toml",
             Unloadable::ManifestLinked { .. } if commit => {
-                "where the range reaches back before the commit that replaces the link with the \
-                 manifest file itself, start it after that commit; otherwise put that replacement in \
-                 the branch's first commit, or squash the branch"
+                "end the range at a commit that holds the manifest file itself, or replace the link \
+                 with that file in a new commit"
             }
             Unloadable::ManifestLinked { .. } => {
                 "replace the link with the manifest file itself, and stage it"
             }
             Unloadable::ManifestRefused { .. } if commit => {
-                "where the range reaches back before the commit that gives the manifest a form the \
-                 tip checker reads, start it after that commit; otherwise put that change in the \
-                 branch's first commit, or squash the branch"
+                "end the range at a commit whose manifest this checker reads, or correct the \
+                 manifest as the reason says in a new commit"
             }
             Unloadable::ManifestRefused { .. } => {
                 "correct knowledge-architect.toml as the reason says, and stage it"

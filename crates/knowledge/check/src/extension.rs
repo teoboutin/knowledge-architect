@@ -38,8 +38,9 @@ pub enum Purpose {
     Check,
     /// For one commit of `commits`. Leave out a check whose answer comes from this machine and not
     /// from the commit, per `design@check@extension-leaves-out-checks-not-about-the-tree`. If the
-    /// commit lacks something a check needs, report a finding. An `Err` would leave the commit's
-    /// message unjudged.
+    /// commit lacks something a check needs, report a finding. After an `Err` for the newest
+    /// commit no message is judged, and after one for an earlier commit its message is judged
+    /// against the newest.
     Commit,
     /// To generate files, for `generate`, `check --fix` and the commands of `history` that write
     /// commits again. Use no network. The tree can be the checkout, the staged tree or a commit.
@@ -245,8 +246,12 @@ pub trait Extension {
     ///
     /// # Errors
     ///
-    /// Return why the tree cannot be examined. The command then stops, or for `commits` reports
-    /// that the tree of that commit does not load. Nothing else of the tree is judged.
+    /// Return why the tree cannot be examined. The command then stops. `commits` reports that the
+    /// newest commit does not load, or judges an earlier message against the newest commit.
+    ///
+    /// Return an error too if something [`Prepared::check_message`] needs cannot be read, such as a
+    /// file that is not UTF-8. For an earlier commit nothing calls [`Prepared::check`], so a finding
+    /// raised there would be lost and the message would pass unexamined.
     fn prepare(
         &mut self,
         manifest: &Manifest,
@@ -261,7 +266,8 @@ pub trait Prepared {
     /// Run every check over the tree.
     fn check(&self, model: &Model, manifest: &Manifest, inputs: &Inputs) -> ExtensionReport;
 
-    /// Judge a commit message against the tree of its commit. Only `commits` calls this.
+    /// Judge a commit message against the tree of its commit, or the newest tree if that one cannot
+    /// be read. Only `commits` calls this.
     fn check_message(&self, message: &Document) -> Vec<Finding>;
 
     /// The files it generates for this tree, both to write them and to compare them.

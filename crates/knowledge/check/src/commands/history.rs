@@ -1,7 +1,7 @@
-//! Judges the commits of a range for `commits`, both their trees and their messages.
+//! Judges the commits of a range for `commits`: their messages, and the files of the newest one.
 //!
-//! A message is parsed as a Markdown document and judged against the tree of its own commit, which
-//! the child module `tree` assembles from Git. Its references, the way it writes them and whatever
+//! A message is parsed as a Markdown document and judged against the tree of its own commit, that of
+//! its parent and the newest one, which the child module `tree` assembles from Git. Its references, the way it writes them and whatever
 //! an extension checks in messages are judged. The rules about the shape of records are not. See
 //! `design@check@a-commit-message-is-a-document`.
 
@@ -14,7 +14,7 @@ use tree::{commit_tree, Assembly, Depth};
 pub use tree::{generated_files_of_commit, NotGenerated};
 
 use super::outcome::{CommitCause, CommitVerdict, CommitsOutcome};
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::check;
@@ -30,101 +30,84 @@ fn message_rel() -> PathBuf {
     PathBuf::from("commit-message.md")
 }
 
-/// The findings on one message, judged against its commit's tree and, where there is one, its first
-/// parent's.
+/// One tree that a message can be judged against, with what it defines.
+type Record = (Assembly, Entities);
+
+/// The findings on one message, judged against the tree of its commit, `own`.
 ///
-/// We report a reference that neither tree resolves, and a badly written one when either tree holds
-/// what it names. See `design@check@message-references-resolve-in-either-tree`. An extension sees
-/// the commit's own tree alone.
+/// We report a reference that resolves neither there nor in one of `parent` and `last`, the newest
+/// commit judged. A badly written one is reported when its own tree or the parent's holds what it
+/// names. See `design@check@message-references-resolve-in-either-tree`. The extensions judge with what
+/// they prepared over `extended` alone.
 fn judge_message(
     text: &str,
-    primary: &Assembly,
-    primary_entities: &Entities,
-    parent: Option<(&Assembly, &Entities)>,
+    own: &Record,
+    parent: Option<&Record>,
+    last: Option<&Record>,
+    extended: &Record,
     message_ignored: &HashSet<String>,
 ) -> Vec<Finding> {
     use check::references::{judge_ids, judge_part, IdTable, Part};
     let model = Model::from_documents(vec![(message_rel(), text.to_string())]);
     let doc = &model.documents()[0];
-    let mut out = Vec::new();
-
-    for (_, prepared) in &primary.prepared {
-        out.extend(prepared.check_message(doc));
-    }
-
-    let anchors = primary.anchors();
-    // Each tree has asked Git only about the paths in its own documents. Without these answers, an
-    // ignored path that only the message names would be reported as missing.
-    let primary_ignored: HashSet<String> =
-        primary.ignored.union(message_ignored).cloned().collect();
-    let mut primary_inputs = primary.inputs();
-    primary_inputs.ignored = &primary_ignored;
     // A message is no file of the tree. A glob of `[walk.citation-free]` such as `**` would match
     // the name it is parsed under.
     let no_glob = crate::model::declared::CitationFree::default();
-    let (mine, _) = judge_part(
-        model.documents(),
-        primary_entities,
-        &anchors,
-        &primary_inputs,
-        &no_glob,
-        Part::References,
-    );
-    let (mut lints, _) = judge_part(
-        model.documents(),
-        primary_entities,
-        &anchors,
-        &primary_inputs,
-        &no_glob,
-        Part::Lints,
-    );
-    let references = match parent {
-        None => mine,
-        Some((other, other_entities)) => {
-            let other_anchors = other.anchors();
-            let other_ignored: HashSet<String> =
-                other.ignored.union(message_ignored).cloned().collect();
-            let mut other_inputs = other.inputs();
-            other_inputs.ignored = &other_ignored;
-            let (theirs, _) = judge_part(
-                model.documents(),
-                other_entities,
-                &other_anchors,
-                &other_inputs,
-                &no_glob,
-                Part::References,
-            );
-            let (their_lints, _) = judge_part(
-                model.documents(),
-                other_entities,
-                &other_anchors,
-                &other_inputs,
-                &no_glob,
-                Part::Lints,
-            );
-            // A lint that both trees raise comes as often from each, so we drop the parent's copies.
-            // Do not merge the two lists into one set. A lint that only the parent raises has to
-            // appear as often as the text repeats it. Searching `lints` for each one would take
-            // quadratic time on a long message.
-            let own_lints: HashSet<Finding> = lints.iter().cloned().collect();
-            lints.extend(their_lints.into_iter().filter(|f| !own_lints.contains(f)));
-            // The two trees can refuse one reference for different reasons. Comparing whole
-            // findings would then pass a reference that resolves in neither.
-            let refused: HashSet<Site<'_>> = theirs.iter().map(site).collect();
-            mine.into_iter()
-                .filter(|f| refused.contains(&site(f)))
-                .collect()
-        }
+    let judged = |(tree, entities): &Record, part: Part| {
+        // Each tree has asked Git only about the paths in its own documents. Without these answers,
+        // an ignored path that only the message names would be reported as missing.
+        let ignored: HashSet<String> = tree.ignored.union(message_ignored).cloned().collect();
+        let mut inputs = tree.inputs();
+        inputs.ignored = &ignored;
+        judge_part(
+            model.documents(),
+            entities,
+            &tree.anchors(),
+            &inputs,
+            &no_glob,
+            part,
+        )
+        .0
     };
+
+    let mut out = Vec::new();
+    for (_, prepared) in &extended.0.prepared {
+        out.extend(prepared.check_message(doc));
+    }
+
+    let mut references = judged(own, Part::References);
+    for other in [parent, last].into_iter().flatten() {
+        if references.is_empty() {
+            break;
+        }
+        // Two trees can refuse one reference for different reasons. Comparing whole findings would
+        // then pass a reference that resolves in neither.
+        let theirs = judged(other, Part::References);
+        let refused: HashSet<Site<'_>> = theirs.iter().map(site).collect();
+        references.retain(|f| refused.contains(&site(f)));
+    }
     out.extend(references);
+
+    let mut lints = judged(own, Part::Lints);
+    if let Some(parent) = parent {
+        // A lint that both trees raise comes as often from each, so we drop the parent's copies.
+        // Do not merge the two lists into one set. A lint that only the parent raises has to
+        // appear as often as the text repeats it. Searching `lints` for each one would take
+        // quadratic time on a long message.
+        let own_lints: HashSet<Finding> = lints.iter().cloned().collect();
+        let theirs = judged(parent, Part::Lints);
+        lints.extend(theirs.into_iter().filter(|f| !own_lints.contains(f)));
+    }
     out.extend(lints);
     // Both trees at once, so an id that they define under different kinds or anchors gets one
     // finding listing every candidate.
-    let parent_anchors = parent.map(|(other, _)| other.anchors());
-    let mut tables = vec![IdTable::new(primary_entities, &anchors)];
-    if let (Some((_, other_entities)), Some(other_anchors)) = (parent, &parent_anchors) {
-        tables.push(IdTable::new(other_entities, other_anchors));
-    }
+    let trees: Vec<&Record> = std::iter::once(own).chain(parent).collect();
+    let anchors: Vec<_> = trees.iter().map(|(tree, _)| tree.anchors()).collect();
+    let tables: Vec<IdTable<'_>> = trees
+        .iter()
+        .zip(&anchors)
+        .map(|((_, entities), anchors)| IdTable::new(entities, anchors))
+        .collect();
     out.extend(judge_ids(model.documents(), &tables));
     out.sort_by_key(Finding::line);
     out
@@ -132,20 +115,12 @@ fn judge_message(
 
 /// Git's ignore answers for the paths in a message, which the trees' own batches do not cover. Git
 /// answers from the rules of the working tree.
-fn message_ignored(
-    root: &Path,
-    text: &str,
-    primary: &Assembly,
-    parent: Option<&Assembly>,
-) -> Result<HashSet<String>, String> {
+fn message_ignored(root: &Path, text: &str, trees: &[&Record]) -> Result<HashSet<String>, String> {
     let model = Model::from_documents(vec![(message_rel(), text.to_string())]);
-    let mut queries = crate::model::resolve::ignore_queries(&model, &primary.anchors());
-    if let Some(other) = parent {
-        queries.extend(crate::model::resolve::ignore_queries(
-            &model,
-            &other.anchors(),
-        ));
-    }
+    let mut queries: Vec<_> = trees
+        .iter()
+        .flat_map(|(tree, _)| crate::model::resolve::ignore_queries(&model, &tree.anchors()))
+        .collect();
     queries.sort();
     queries.dedup();
     crate::git::ignored_by_exact_case(root, &queries).map_err(|e| e.to_string())
@@ -201,16 +176,16 @@ fn relabelled(findings: Vec<Finding>, sha: &ObjectId) -> Vec<Finding> {
 /// every ancestor.
 const HEAD_ALONE: &str = "HEAD alone";
 
-/// Judges the tree and the message of every commit in `range`, or of HEAD alone when there is none,
-/// per `design@check@one-command-judges-messages-after-the-commit`.
+/// Judges the message of every commit in `range` and the files of the newest one, or both of HEAD
+/// when there is no range, per `design@check@one-command-judges-messages-after-the-commit`.
 ///
-/// A commit that fails is a finding that names it, and the outcome then fails. The last commit gets
-/// no exemption, per `design@check@every-commit-judged-by-the-tip-checker`.
+/// The files of an earlier commit serve to resolve the citations of its message and have no
+/// findings of their own, per `design@check@only-the-newest-files-are-judged`.
 ///
-/// Where a commit's manifest turns on `[commits] refuse-branch-shas`, we also search it for
-/// identifiers of the branch's commits. Those are the commits of the newest commit judged
-/// that `base` does not have, however short `range` is. When `base` is `None`, the one that the
-/// commit's own manifest names counts. See `design@check@branch-shas-are-refused`.
+/// Where the newest commit's manifest turns on `[commits] refuse-branch-shas`, we also search every
+/// message and the newest files for identifiers of the branch's commits. Those are the commits
+/// that `base` does not have, however short `range` is. When `base` is `None`, the one of that
+/// manifest counts. See `design@check@branch-shas-are-refused`.
 ///
 /// `checker` holds the directories of the checker's own sources, whose strings are read as data.
 /// The run configures `extensions` for each tree it reads and leaves them set for the last one.
@@ -219,15 +194,15 @@ const HEAD_ALONE: &str = "HEAD alone";
 ///
 /// The run could not judge everything it was asked to:
 /// - `range` has no start, does not resolve or reaches the end of a shallow clone;
+/// - `range` has several ends, as `main...HEAD` can, so that no commit is the newest of all;
 /// - there is no range and HEAD names no commit;
 /// - Git cannot say what HEAD or the first parent of a commit is, or cannot read a message;
-/// - Git cannot list the tree of a parent, which may be a commit of the range that got a finding for
-///   it just before;
+/// - Git cannot read the tree of an earlier commit or of a parent;
 /// - Git cannot say which paths of a message or of a parent are ignored;
 /// - the option above is on, and the base names no commit, shares no merge base with the newest
 ///   commit, as in a clone that is too shallow, or Git cannot list the branch.
 ///
-/// A commit whose tree does not load is by itself a finding and no error.
+/// If the newest tree does not load, that is a finding and no error.
 pub fn commits(
     manifest: &Manifest,
     range: Option<&str>,
@@ -272,211 +247,197 @@ pub fn commits(
             ));
         }
     }
+    if let (Some(range), Some(newest)) = (range, shas.last()) {
+        if crate::git::has_other_tips(root, range, newest).map_err(|e| e.to_string())? {
+            return Err(format!(
+                "{range} ends at several commits, and `commits` judges the files of the newest \
+                 alone\n       give a range with one end, such as main..HEAD with two dots"
+            ));
+        }
+    }
     let range = range.unwrap_or(HEAD_ALONE);
     let Some(tip) = shas.last().cloned() else {
         return Ok(CommitsOutcome {
             range: range.to_string(),
             commits: Vec::new(),
-            shared_generated: Vec::new(),
             findings: Vec::new(),
             context,
         });
     };
-    // The checker's own directories, so that the strings in its tests are read as data. Earlier
-    // commits may hold them elsewhere, see `issue@check@moved-checker-sources-in-history`.
+    // The checker's own directories, so that the strings in its tests are read as data. An older
+    // commit may hold them elsewhere, see `design@check@checker-directories-are-compiled-in`.
     let checker_rel: Vec<PathBuf> = checker
         .iter()
         .filter_map(|c| c.strip_prefix(root).ok().map(Path::to_path_buf))
         .collect();
     let checker_rel: Vec<&Path> = checker_rel.iter().map(PathBuf::as_path).collect();
-    // Reads nothing from Git yet, so a project that leaves the option off needs no base.
-    let mut branches = Branches::over(tip);
 
-    let mut summary: Vec<(String, CommitVerdict)> = Vec::new();
     let mut findings: Vec<Finding> = Vec::new();
-    let mut previous: Option<(ObjectId, Assembly, Entities)> = None;
-    // How many commits fail on each generated file.
-    let mut generated: BTreeMap<PathBuf, usize> = BTreeMap::new();
-
-    for sha in &shas {
-        let short = &sha.as_str()[..7];
-        let assembled = commit_tree(
-            root,
-            Source::Commit(sha),
-            &checker_rel,
-            extensions,
-            Depth::Judged,
-            Purpose::Commit,
-        );
-        let tree = match assembled {
-            Ok(tree) => tree,
-            Err(cause) => {
-                // The cause brings its own repair. A branch that changes the form of the manifest
-                // gets here unless it does so in its first commit.
-                summary.push((
-                    short.to_string(),
-                    CommitVerdict::of(vec![CommitCause::DoesNotLoad(cause.clone())]),
-                ));
-                findings.push(of_message(sha, CommitsFinding::TreeDoesNotLoad { cause }).into());
-                previous = None;
-                continue;
-            }
-        };
-        let trouble = tree.trouble.len();
-        let mut causes = Vec::new();
-        let first_parent =
-            crate::git::rev_parse(root, &format!("{sha}^")).map_err(|e| e.to_string())?;
-        if trouble > 0 {
-            for path in tree
-                .trouble
-                .iter()
-                .filter(|f| crate::check::generated::is_generated_finding(f))
-                .filter_map(|f| f.path().map(Path::to_path_buf))
-                .collect::<BTreeSet<_>>()
-            {
-                *generated.entry(path).or_default() += 1;
-            }
+    let mut tip_causes = Vec::new();
+    let last = match commit_tree(
+        root,
+        Source::Commit(&tip),
+        &checker_rel,
+        extensions,
+        Depth::Judged,
+        Purpose::Commit,
+    ) {
+        Ok(tree) => {
+            let trouble = tree.trouble.len();
             findings.extend(tree.trouble.iter().cloned().map(|mut f| {
                 // The path is already spelled as we print it, so only the commit is added. A
-                // finding without a source stays without its commit, see
-                // `issue@check@a-placeless-finding-of-a-commit-s-tree-names-no-commit`.
+                // finding without a source stays without it. It can only be about this commit.
                 if let Some(source) = f.source_mut() {
-                    source.set_commit(CommitId(sha.to_string()));
+                    source.set_commit(CommitId(tip.to_string()));
                 }
                 f
             }));
             if let Some(phase) = tree.stopped {
-                causes.push(CommitCause::Stopped {
+                tip_causes.push(CommitCause::Stopped {
                     phase,
                     findings: trouble,
                 });
-                // The search for identifiers needs only the manifest and the text, so it still runs
-                // when phase 2 or 3 stopped. When phase 1 stopped, no document was read and the
-                // manifest cannot be trusted to say whether the option is on.
-                if phase != check::Phase::Resolution && tree.manifest.refuses_branch_shas() {
-                    let message =
-                        crate::git::commit_message(root, sha).map_err(|e| e.to_string())?;
-                    let cited = branch_sha_findings(
-                        sha,
-                        &message,
-                        &tree,
-                        branches.of(root, base, &tree.manifest)?,
-                    );
-                    if !cited.is_empty() {
-                        causes.push(CommitCause::CitesShas {
-                            citations: cited.len(),
-                        });
-                    }
-                    findings.extend(cited);
-                }
-                summary.push((short.to_string(), CommitVerdict::of(causes)));
-                if phase == check::Phase::Resolution {
-                    // Nothing of the tree was read, so it serves as no parent. An empty tree would
-                    // be wrong, because a finding is kept only if the parent refuses the reference
-                    // too. An empty tree accepts some that a real one refuses, such as an escape
-                    // naming a path that the tree holds.
-                    previous = None;
-                } else {
-                    // We leave the message unjudged, since a citation of something the walk could
-                    // not read would be blamed on it. The next commit can still use this tree as
-                    // its parent.
-                    let entities = Entities::build(&tree.model, &tree.anchors());
-                    previous = Some((sha.clone(), tree, entities));
-                }
-                continue;
+            } else if trouble > 0 {
+                tip_causes.push(CommitCause::TreeFails { findings: trouble });
             }
-            // The last phase was reached, so the message is judged too.
-            causes.push(CommitCause::TreeFails { findings: trouble });
+            let entities = Entities::build(&tree.model, &tree.anchors());
+            Some((tree, entities))
         }
+        Err(cause) => {
+            // The cause brings its own repair.
+            tip_causes.push(CommitCause::DoesNotLoad(cause.clone()));
+            findings.push(of_message(&tip, CommitsFinding::TreeDoesNotLoad { cause }).into());
+            None
+        }
+    };
+    // When phase 1 stopped, no document was read and the manifest cannot be trusted to say whether
+    // the option is on.
+    let branch = match &last {
+        Some((tree, _))
+            if tree.stopped != Some(check::Phase::Resolution)
+                && tree.manifest.refuses_branch_shas() =>
+        {
+            Some(branch_of(root, base, &tree.manifest, &tip)?)
+        }
+        _ => None,
+    };
+    // A record that was not read in full could make a right citation look broken.
+    let complete = last.as_ref().filter(|(tree, _)| tree.stopped.is_none());
 
-        // The previous commit's tree serves when it is the first parent. Otherwise, as at the start
-        // of the range, we read the parent's from Git.
-        let mut parent_unread = None;
-        let parent_owned = match (&previous, &first_parent) {
-            (Some((seen, _, _)), Some(parent)) if seen == parent => None,
-            (_, Some(parent)) => match commit_tree(
-                root,
-                Source::Commit(parent),
-                &checker_rel,
-                extensions,
-                Depth::References,
-                Purpose::Commit,
-            ) {
-                Ok(a) => match a.manifest.complaints().first() {
-                    // Nothing after the manifest was read, so the tree would seem to be empty.
-                    Some(complaint) => {
-                        let complaint = Finding::from(complaint.clone());
-                        parent_unread = Some((parent, complaint.texts(&context).0));
-                        None
-                    }
-                    None => {
-                        let e = Entities::build(&a.model, &a.anchors());
-                        Some((a, e))
-                    }
-                },
-                // It held no project, so there was nothing to cite.
-                Err(Unloadable::ManifestAbsent) => None,
-                Err(cause @ Unloadable::Git { .. }) => {
-                    let lead = format!("the parent of {short} cannot be read");
-                    return Err(cause.refusal(&lead, check::Judged::Commit));
-                }
-                // This fails nothing by itself. A refused manifest is expected where a branch
-                // starts with an upgrade of the checker.
-                Err(cause) => {
-                    parent_unread = Some((parent, cause.why()));
-                    None
-                }
-            },
-            (_, None) => None,
-        };
-        let parent = match (&previous, &first_parent, &parent_owned) {
-            (Some((seen, a, e)), Some(p), _) if seen == p => Some((a, e)),
-            (_, _, Some((a, e))) => Some((a, e)),
-            _ => None,
-        };
-
-        // Read as the commit holds it. Git has finished cleaning it, so a line that starts with `#`
-        // is part of what readers see.
-        let message = crate::git::commit_message(root, sha).map_err(|e| e.to_string())?;
-        let entities = Entities::build(&tree.model, &tree.anchors());
-        let ignored = message_ignored(root, &message, &tree, parent.map(|(a, _)| a))?;
-        let found = judge_message(&message, &tree, &entities, parent, &ignored);
-        if !found.is_empty() {
-            causes.push(CommitCause::MessageFindings {
-                findings: found.len(),
-            });
-        }
-        // Such a finding tells the author to change the citation. It may be right, and nothing else
-        // would say so.
-        let unresolved = found.iter().any(|f| {
-            matches!(f, Finding::References(r)
-                if matches!(r.kind, ReferencesFinding::Unresolved { .. }))
-        });
-        if let Some((parent, reason)) = parent_unread.filter(|_| unresolved) {
-            causes.push(CommitCause::ParentUnread {
-                parent: CommitId(parent.to_string()),
-                reason,
-            });
-        }
-        findings.extend(relabelled(found, sha));
-        let cited = if tree.manifest.refuses_branch_shas() {
-            branch_sha_findings(
-                sha,
-                &message,
-                &tree,
-                branches.of(root, base, &tree.manifest)?,
-            )
+    let mut summary: Vec<(String, CommitVerdict)> = Vec::new();
+    let mut previous: Option<(ObjectId, Earlier)> = None;
+    for sha in &shas {
+        let short = sha.as_str()[..7].to_string();
+        let newest = *sha == tip;
+        let mut causes = if newest {
+            std::mem::take(&mut tip_causes)
         } else {
             Vec::new()
         };
-        if !cited.is_empty() {
-            causes.push(CommitCause::CitesShas {
-                citations: cited.len(),
-            });
+        if !newest
+            && last
+                .as_ref()
+                .is_some_and(|(tree, _)| tree.manifest.handbook())
+        {
+            let private = private_files(root, sha)?;
+            if !private.is_empty() {
+                causes.push(CommitCause::TreeFails {
+                    findings: private.len(),
+                });
+            }
+            findings.extend(private);
         }
-        findings.extend(cited);
-        summary.push((short.to_string(), CommitVerdict::of(causes)));
-        previous = Some((sha.clone(), tree, entities));
+        // Read as the commit holds it. Git has finished cleaning it, so a line that starts with `#`
+        // is part of what readers see.
+        let message = crate::git::commit_message(root, sha).map_err(|e| e.to_string())?;
+        if let Some(last) = complete {
+            let own = if newest {
+                None
+            } else {
+                Some(earlier(root, sha, &checker_rel, extensions, Depth::Gated)?)
+            };
+            let first_parent =
+                crate::git::rev_parse(root, &format!("{sha}^")).map_err(|e| e.to_string())?;
+            let parent = match (previous.take(), first_parent) {
+                (Some((seen, tree)), Some(parent)) if seen == parent => Some((parent, tree)),
+                (_, Some(parent)) => {
+                    let tree = earlier(root, &parent, &checker_rel, extensions, Depth::References)?;
+                    Some((parent, tree))
+                }
+                (_, None) => None,
+            };
+            let parent_read = parent.as_ref().and_then(|(_, t)| t.record.as_ref());
+            // An earlier commit can predate an upgrade of the checker. The newest files then stand
+            // in for its own.
+            let own_read = own.as_ref().and_then(|t| t.record.as_ref()).unwrap_or(last);
+            // They also stand in for the extensions, which refuse a tree that was read in part.
+            let extended = own
+                .as_ref()
+                .filter(|t| t.unprepared.is_none())
+                .and_then(|t| t.record.as_ref())
+                .unwrap_or(last);
+            let trees: Vec<&Record> = [Some(own_read), parent_read, Some(last)]
+                .into_iter()
+                .flatten()
+                .collect();
+            let ignored = message_ignored(root, &message, &trees)?;
+            let found = judge_message(
+                &message,
+                own_read,
+                parent_read,
+                (!newest).then_some(last),
+                extended,
+                &ignored,
+            );
+            if !found.is_empty() {
+                causes.push(CommitCause::MessageFindings {
+                    findings: found.len(),
+                });
+            }
+            // Such a finding tells the author to change the message. It may be right, and nothing
+            // else would say so.
+            let unresolved = found.iter().any(|f| {
+                matches!(f, Finding::References(r)
+                    if matches!(r.kind, ReferencesFinding::Unresolved { .. }))
+            });
+            let by_extension = found.iter().any(|f| matches!(f, Finding::Custom(_)));
+            let of_own = own.as_ref().and_then(|t| {
+                let citation = t.incomplete.as_ref().filter(|_| unresolved);
+                citation.or(t.unprepared.as_ref().filter(|_| by_extension))
+            });
+            let of_parent = parent
+                .as_ref()
+                .and_then(|(p, t)| Some((p, t.incomplete.as_ref().filter(|_| unresolved)?)));
+            let unread = of_own.map(|reason| (sha, reason));
+            causes.extend(unread.into_iter().chain(of_parent).map(|(commit, reason)| {
+                CommitCause::TreeUnread {
+                    commit: CommitId(commit.to_string()),
+                    reason: reason.clone(),
+                }
+            }));
+            findings.extend(relabelled(found, sha));
+            previous = own.map(|tree| (sha.clone(), tree));
+        }
+        if let Some(branch) = &branch {
+            let files = last.as_ref().filter(|_| newest).map(|(tree, _)| tree);
+            let cited = branch_sha_findings(sha, &message, files, branch);
+            if !cited.is_empty() {
+                causes.push(CommitCause::CitesShas {
+                    citations: cited.len(),
+                });
+            }
+            findings.extend(cited);
+        }
+        let unjudged = complete.is_none() && !newest;
+        let verdict = if unjudged && causes.is_empty() {
+            CommitVerdict::NotJudged
+        } else {
+            if unjudged {
+                causes.push(CommitCause::MessageNotJudged);
+            }
+            CommitVerdict::of(causes)
+        };
+        summary.push((short, verdict));
     }
 
     let checks: Vec<&[&'static str]> = extensions.iter().map(|e| e.checks()).collect();
@@ -485,11 +446,96 @@ pub fn commits(
     Ok(CommitsOutcome {
         range: range.to_string(),
         commits: summary,
-        // A finding for each commit hides that several fail on the same file. Running `generate` at
-        // the tip repairs the last one alone.
-        shared_generated: generated.into_iter().filter(|(_, n)| *n > 1).collect(),
         findings,
         context,
+    })
+}
+
+/// The files of one machine that the commit `sha` holds. Removing them later does not help, since
+/// every clone receives them with the history. See `design@check@local-file-ignored`.
+fn private_files(root: &Path, sha: &ObjectId) -> Result<Vec<Finding>, String> {
+    let listed = crate::git::snapshot_entries(root, Source::Commit(sha))
+        .map_err(|e| format!("git could not list the files of {sha}: {e}"))?;
+    let files: Vec<PathBuf> = listed.iter().map(|e| e.entry().rel).collect();
+    let present: BTreeSet<&Path> = files.iter().flat_map(|f| f.ancestors()).collect();
+    let mut found = check::agents::private_paths(present.into_iter());
+    for finding in &mut found {
+        if let Some(source) = finding.source_mut() {
+            source.set_commit(CommitId(sha.to_string()));
+        }
+    }
+    Ok(found)
+}
+
+/// What the tree of an earlier commit or of a parent can serve for. It is judged for nothing itself.
+///
+/// A commit from before the project had a manifest has no record and no reason, since it holds no
+/// entry.
+struct Earlier {
+    /// To resolve citations in. A tree that stopped in phase 2 or 3 still serves, since it can only
+    /// make more citations resolve. `None` if no document could be read.
+    record: Option<Record>,
+    /// Why the record lacks entries that the commit may hold, if it does.
+    incomplete: Option<String>,
+    /// Why the extensions cannot judge a message against it, if they cannot.
+    unprepared: Option<String>,
+}
+
+/// Reads such a tree.
+///
+/// At [`Depth::Gated`] its extensions are prepared too, so that they can judge its message.
+///
+/// # Errors
+///
+/// Git cannot read the tree.
+fn earlier(
+    root: &Path,
+    sha: &ObjectId,
+    checker: &[&Path],
+    extensions: &mut [Box<dyn Extension>],
+    depth: Depth,
+) -> Result<Earlier, String> {
+    let nothing = |reason: Option<String>| Earlier {
+        record: None,
+        incomplete: reason.clone(),
+        unprepared: reason,
+    };
+    let source = Source::Commit(sha);
+    let mut tree = match commit_tree(root, source, checker, extensions, depth, Purpose::Commit) {
+        Err(cause @ Unloadable::Git { .. }) => {
+            let lead = format!("commit {} cannot be read", &sha.as_str()[..7]);
+            return Err(cause.refusal(&lead, check::Judged::Commit));
+        }
+        Err(Unloadable::ManifestAbsent) => return Ok(nothing(None)),
+        Err(cause) => return Ok(nothing(Some(cause.why()))),
+        Ok(tree) => tree,
+    };
+    let (incomplete, unprepared) = match tree.stopped {
+        Some(phase) => {
+            let context = crate::model::RenderContext {
+                command: String::new(),
+                judged: crate::model::Judged::Commit,
+            };
+            let reason = tree.trouble.first().map_or_else(
+                || format!("it stops at phase {}", phase.number()),
+                |f| f.texts(&context).0,
+            );
+            if phase == check::Phase::Resolution {
+                return Ok(nothing(Some(reason)));
+            }
+            (Some(reason.clone()), Some(reason))
+        }
+        None if depth == Depth::Gated => {
+            let refused = tree.prepare(extensions, Purpose::Commit).err();
+            (None, refused.map(|cause| cause.why()))
+        }
+        None => (None, None),
+    };
+    let entities = Entities::build(&tree.model, &tree.anchors());
+    Ok(Earlier {
+        record: Some((tree, entities)),
+        incomplete,
+        unprepared,
     })
 }
 
@@ -588,12 +634,12 @@ fn branch_sha_citations<'a>(text: &str, shas: &'a [ObjectId]) -> Vec<(u32, Strin
     out
 }
 
-/// The citations of the branch's commits in the message of the commit `sha` and in the documents of
-/// its tree, each at its line.
+/// The citations of the branch's commits in the message of the commit `sha` and, where they are
+/// judged, in the documents of its tree, each at its line.
 fn branch_sha_findings(
     sha: &ObjectId,
     message: &str,
-    tree: &Assembly,
+    tree: Option<&Assembly>,
     branch: &Branch,
 ) -> Vec<Finding> {
     let shas = &branch.shas;
@@ -612,7 +658,7 @@ fn branch_sha_findings(
             found.into()
         })
         .collect();
-    for doc in tree.model.documents() {
+    for doc in tree.iter().flat_map(|t| t.model.documents()) {
         out.extend(branch_sha_citations(&doc.text, shas).iter().map(|c| {
             Found {
                 kind: kind(c),
@@ -637,68 +683,31 @@ struct Branch {
     shas: Vec<ObjectId>,
 }
 
-/// The branch of the newest commit judged, read from Git once for each base. The commits of a range
-/// can name different bases in their manifests.
-struct Branches {
-    /// The newest commit the run judges.
-    tip: ObjectId,
-    /// The branch, per base.
-    read: BTreeMap<String, Branch>,
-}
-
-impl Branches {
-    fn over(tip: ObjectId) -> Self {
-        Self {
-            tip,
-            read: BTreeMap::new(),
-        }
-    }
-
-    /// The branch over `base` or, without one, over the `[project] base` of `manifest`, the judged
-    /// commit's own.
-    ///
-    /// # Errors
-    ///
-    /// Neither names a base, or [`branch_of`] fails. The first cannot happen for a tree that passed
-    /// phase 1 with the option on.
-    fn of(
-        &mut self,
-        root: &Path,
-        base: Option<&str>,
-        manifest: &Manifest,
-    ) -> Result<&Branch, String> {
-        let base = base
-            .or_else(|| manifest.base())
-            .ok_or(
-                "no base: `commits` refuses the SHAs of the branch, and neither `--base` nor \
-                 [project] base names its base",
-            )?
-            .to_string();
-        if !self.read.contains_key(&base) {
-            let branch = Branch {
-                shas: branch_of(root, &base, &self.tip)?,
-                base: base.clone(),
-            };
-            self.read.insert(base.clone(), branch);
-        }
-        Ok(&self.read[&base])
-    }
-}
-
-/// The commits of `tip` that `base` does not have, oldest first.
+/// The commits of `tip` that its base does not have, oldest first. The base is `base` or, without
+/// one, the `[project] base` of `manifest`.
 ///
 /// # Errors
 ///
-/// `base` names no commit, Git fails, or the two have no merge base, as in a clone that is too
-/// shallow. An empty list would approve every citation.
-fn branch_of(root: &Path, base: &str, tip: &ObjectId) -> Result<Vec<ObjectId>, String> {
+/// Neither names a base, the base names no commit, Git fails, or the two have no merge base, as in
+/// a clone that is too shallow. An empty list would approve every citation. The first cannot happen
+/// for a tree that passed phase 1 with the option on.
+fn branch_of(
+    root: &Path,
+    base: Option<&str>,
+    manifest: &Manifest,
+    tip: &ObjectId,
+) -> Result<Branch, String> {
+    let base = base.or_else(|| manifest.base()).ok_or(
+        "no base: `commits` refuses the SHAs of the branch, and neither `--base` nor [project] \
+         base names its base",
+    )?;
     let resolved = crate::git::resolve_revision(root, base).map_err(|e| {
         format!(
             "`{base}`, the base of the branch whose SHAs `commits` refuses, names no commit: \
              {e}\n       fetch it, or correct [project] base or `--base`"
         )
     })?;
-    crate::git::branch_commits(root, &resolved.commit, tip)
+    let shas = crate::git::branch_commits(root, &resolved.commit, tip)
         .map_err(|e| format!("git could not list the branch of {tip} over `{base}`: {e}"))?
         .ok_or_else(|| {
             format!(
@@ -709,7 +718,11 @@ fn branch_of(root: &Path, base: &str, tip: &ObjectId) -> Result<Vec<ObjectId>, S
                  base or `--base`",
                 &tip.as_str()[..7]
             )
-        })
+        })?;
+    Ok(Branch {
+        base: base.to_string(),
+        shas,
+    })
 }
 
 /// A finding of the message of the commit `sha` as a whole.

@@ -305,12 +305,21 @@ fn commits(outcome: &CommitsOutcome) -> ExitCode {
         .iter()
         .filter(|(_, v)| matches!(v, CommitVerdict::Passed))
         .count();
-    let failed = outcome.commits.len() - passed;
+    let unjudged = outcome
+        .commits
+        .iter()
+        .filter(|(_, v)| matches!(v, CommitVerdict::NotJudged))
+        .count();
+    let failed = outcome.commits.len() - passed - unjudged;
+    let unjudged = match unjudged {
+        0 => String::new(),
+        n => format!(", {n} not judged"),
+    };
     let total = match outcome.commits.len() {
         1 => "1 commit".to_string(),
         n => format!("{n} commits"),
     };
-    outln!("\ncommits in {range}: {total}, {passed} passed, {failed} failed");
+    outln!("\ncommits in {range}: {total}, {passed} passed, {failed} failed{unjudged}");
     out!("{}", commit_lines(outcome));
     if !outcome.findings.is_empty() {
         outln!();
@@ -367,23 +376,21 @@ fn model(outcome: &ModelDump) -> ExitCode {
 
 fn commit_lines(outcome: &CommitsOutcome) -> String {
     let mut lines = String::new();
-    for (short, verdict) in &outcome.commits {
+    for (i, (short, verdict)) in outcome.commits.iter().enumerate() {
         match verdict {
+            // Only the newest commit's files are judged, which a bare "passed" would hide.
+            CommitVerdict::Passed if i + 1 == outcome.commits.len() => {
+                lines.push_str(&format!("  {short} passed, and so did its files\n"));
+            }
             CommitVerdict::Passed => lines.push_str(&format!("  {short} passed\n")),
+            CommitVerdict::NotJudged => lines.push_str(&format!(
+                "  {short} not judged, since the files of the newest commit could not be read\n"
+            )),
             CommitVerdict::Failed { causes } => {
                 let why: Vec<String> = causes.iter().map(cause).collect();
                 lines.push_str(&format!("  {short} failed: {}\n", why.join("; ")));
             }
         }
-    }
-    // Say this once for all commits. The finding of each commit does not show that the file is
-    // wrong in several, and running `generate` at the tip repairs only the last.
-    for (path, count) in &outcome.shared_generated {
-        lines.push_str(&format!(
-            "  {}: {count} commits fail on this generated file; regenerate it at each of them and \
-             fold each regeneration into its commit\n",
-            slashed(path)
-        ));
     }
     lines
 }
@@ -400,10 +407,14 @@ fn cause(cause: &CommitCause) -> String {
         CommitCause::MessageFindings { findings } => {
             format!("its message carries {findings} finding(s)")
         }
-        CommitCause::ParentUnread { parent, reason } => format!(
-            "its parent {} could not be read, so the message may be right to cite something this \
-             commit removed: {reason}",
-            parent.short()
+        CommitCause::MessageNotJudged => {
+            "its message was not judged, since the files of the newest commit could not be read"
+                .to_string()
+        }
+        CommitCause::TreeUnread { commit, reason } => format!(
+            "the files of {} could not all be read, so the message may be right about them: \
+             {reason}",
+            commit.short()
         ),
         CommitCause::CitesShas { citations } => {
             format!("it cites the branch's commits by SHA {citations} time(s)")
@@ -583,10 +594,9 @@ mod tests {
         assert!(text.contains("\n       remove the symlink"), "{text}");
     }
 
-    /// Someone repairing a branch needs every cause at once, and has to know that one file is wrong
-    /// in several commits.
+    /// Someone repairing a branch needs every cause at once.
     #[test]
-    fn a_failed_commit_names_its_causes_and_a_shared_generated_file_its_repair() {
+    fn a_failed_commit_names_its_causes_and_an_unjudged_one_the_reason() {
         let outcome = CommitsOutcome {
             range: "main..HEAD".to_string(),
             commits: vec![
@@ -608,15 +618,25 @@ mod tests {
                     CommitVerdict::Failed {
                         causes: vec![
                             CommitCause::MessageFindings { findings: 1 },
-                            CommitCause::ParentUnread {
-                                parent: CommitId("d".repeat(40)),
+                            CommitCause::TreeUnread {
+                                commit: CommitId("d".repeat(40)),
                                 reason: "the reason".to_string(),
                             },
                         ],
                     },
                 ),
+                ("eeeeeee".to_string(), CommitVerdict::NotJudged),
+                (
+                    "fffffff".to_string(),
+                    CommitVerdict::Failed {
+                        causes: vec![
+                            CommitCause::TreeFails { findings: 1 },
+                            CommitCause::MessageNotJudged,
+                        ],
+                    },
+                ),
+                ("0000000".to_string(), CommitVerdict::Passed),
             ],
-            shared_generated: vec![("CHANGELOG.md".into(), 3)],
             findings: Vec::new(),
             context: Default::default(),
         };
@@ -624,11 +644,12 @@ mod tests {
             commit_lines(&outcome),
             "  aaaaaaa passed\n  bbbbbbb failed: its tree stops at phase 2 with 2 finding(s); its \
              message was judged against nothing; it cites the branch's commits by SHA 1 time(s)\n  \
-             ccccccc failed: its message carries 1 finding(s); its parent ddddddd could not be \
-             read, so the message may be right to cite something this commit removed: the \
-             reason\n  \
-             CHANGELOG.md: 3 commits fail on this generated file; regenerate it at \
-             each of them and fold each regeneration into its commit\n"
+             ccccccc failed: its message carries 1 finding(s); the files of ddddddd could not all \
+             be read, so the message may be right about them: the reason\n  \
+             eeeeeee not judged, since the files of the newest commit could not be read\n  \
+             fffffff failed: its tree fails 1 finding(s); its message was not judged, since the \
+             files of the newest commit could not be read\n  \
+             0000000 passed, and so did its files\n"
         );
     }
 

@@ -179,117 +179,6 @@ fn a_committed_symlink_is_one_phase_two_finding_in_commits() {
     );
 }
 
-/// Extends `tiny_project` to two crates with changelogs, the root and `lib`, assembled at
-/// `ALL-CHANGES.md`. `commit` writes that file.
-///
-/// The opening of each changelog has to be exactly the one that the changelog check expects.
-/// Several test files of this crate spell it out, so a change of the format has to reach each of
-/// them.
-fn tiny_project_of_two_changelog_crates(history: &History) {
-    tiny_project(history, false);
-    let manifest = history.dir.join("knowledge-architect.toml");
-    let text = std::fs::read_to_string(&manifest).expect("the manifest");
-    std::fs::write(
-        &manifest,
-        format!(
-            "{}\n[changelog]\nassembled = \"ALL-CHANGES.md\"\n\
-             categories = [\"Migration\", \"New features\"]\n",
-            text.replace(
-                "components = []",
-                "components = [{ path = \"lib\", description = \"Test lib records\" }]"
-            )
-        ),
-    )
-    .expect("the manifest is rewritten");
-    let changelog = |package: &str, entries: &str| {
-        format!(
-            "# Changelog of {package}\n\nThis file holds the entries of this crate only. The \
-             changelog of the whole project is ALL-CHANGES.md in its repository.\n\nCategories, \
-             in order: Migration, New features.\n\n## Next release\n\n{entries}"
-        )
-    };
-    for (rel, text) in [
-        ("lib/README.md", "# lib\n\nThe library crate.\n".to_string()),
-        (
-            "lib/docs/design/README.md",
-            "# lib — design\n\nNo decision recorded yet.\n".to_string(),
-        ),
-        (
-            "Cargo.toml",
-            "[package]\nname = \"tiny-root\"\nversion.workspace = true\n\n[workspace]\n\
-             members = [\"lib\"]\n\n[workspace.package]\nversion = \"0.1.0\"\n"
-                .to_string(),
-        ),
-        (
-            "lib/Cargo.toml",
-            "[package]\nname = \"tiny-lib\"\nversion.workspace = true\n\
-             include = [\"/src/**\", \"/CHANGELOG.md\"]\n"
-                .to_string(),
-        ),
-        (
-            "CHANGELOG.md",
-            changelog("tiny-root", "- Migration, minor: the root moves.\n"),
-        ),
-        (
-            "lib/CHANGELOG.md",
-            changelog("tiny-lib", "- New features, patch: the library adds.\n"),
-        ),
-    ] {
-        history.write(rel, &text);
-    }
-}
-
-/// A generated file can be stale in many commits, and `generate` at the tip repairs the last one
-/// alone. So `commits` names each generated file that more than one commit fails on. It does not
-/// name a file written by hand, since `generate` does not repair that.
-#[test]
-fn commits_names_the_repair_of_a_generated_file_several_commits_fail_on() {
-    let history = History::new("commits-generated");
-    tiny_project_of_two_changelog_crates(&history);
-    let base = history.commit("The project is created\n");
-    // Commits without `generate`, so each of these commits holds the stale file.
-    let raw = |subject: &str| {
-        history.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
-        history.git(&["commit", "-q", "-m", subject]);
-    };
-    let assembled = "ALL-CHANGES.md";
-    let generated =
-        std::fs::read_to_string(history.dir.join(assembled)).expect("the assembled file");
-    history.write(
-        assembled,
-        &format!("{generated}- patch: an entry no crate's changelog holds.\n"),
-    );
-    raw("The assembled changelog gains an entry");
-    history.write("notes.txt", "one\n");
-    raw("A note");
-    history.write("notes.txt", "two\n");
-    raw("The note again");
-    let outcome = judged(&history, &base);
-    assert!(outcome.failed(), "{:#?}", outcome.findings);
-    assert_eq!(
-        outcome.shared_generated,
-        vec![(PathBuf::from(assembled), 3)]
-    );
-    let outcome = runner::commits(&history.dir, "HEAD~1..HEAD").expect("the run completes");
-    assert!(outcome.failed(), "{:#?}", outcome.findings);
-    assert_eq!(outcome.shared_generated, vec![], "one failing commit");
-
-    // `generate` repairs no hand-written file, so this one is not named.
-    history.write(assembled, &generated);
-    let fixed = history.commit("The assembled changelog is regenerated\n");
-    let readme = std::fs::read_to_string(history.dir.join("README.md")).expect("the README");
-    history.write(
-        "README.md",
-        &format!("{readme}\nIt leans on `design@tiny@no-such-decision`.\n"),
-    );
-    raw("The README leans on nothing");
-    history.write("notes.txt", "three\n");
-    raw("The note a third time");
-    let outcome = judged(&history, &fixed);
-    assert!(outcome.failed(), "{:#?}", outcome.findings);
-    assert_eq!(outcome.shared_generated, vec![], "a hand-written file");
-}
-
 /// Under `refuse-branch-shas`, each citation in a message is a finding at its own line, and the
 /// verdict counts them. The repair has to help in three cases: an ordinary citation, a base that
 /// nobody fetched lately, and a commit outside the branch that shares the first digits.
@@ -328,23 +217,17 @@ fn a_message_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas(
     );
 }
 
-/// Each commit is judged under its own manifest. The last commit turns the option off, so reading
-/// the manifest of the working tree would let the citation pass.
+/// The merge rewrites the whole branch, so the newest manifest decides for all its messages. Here
+/// the option comes after the citation.
 #[test]
-fn a_commit_is_judged_for_branch_shas_under_its_own_manifest() {
-    let history = History::new("commit-branch-sha-own-manifest");
-    tiny_project_refusing_branch_shas(&history);
+fn the_newest_manifest_decides_whether_branch_shas_are_refused() {
+    let history = History::new("commit-branch-sha-newest-manifest");
+    tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     let first = history.commit("A first change\n");
     let second = history.commit(&format!("A second change\n\nIt follows {first}.\n"));
-    let manifest = history.dir.join("knowledge-architect.toml");
-    let text = std::fs::read_to_string(&manifest).expect("the manifest");
-    std::fs::write(
-        &manifest,
-        text.replace("refuse-branch-shas = true", "refuse-branch-shas = false"),
-    )
-    .expect("the manifest is rewritten");
-    let third = history.commit("The option is turned off\n");
+    tiny_project_refusing_branch_shas(&history);
+    let third = history.commit("The option is turned on\n");
     let outcome = judged(&history, &base);
     assert_eq!(
         verdict(&outcome, &second),
@@ -544,55 +427,38 @@ fn a_sha_outside_the_range_or_a_project_without_the_option_passes() {
     assert!(!outcome.failed(), "{:#?}", outcome.findings);
 }
 
-/// A commit whose manifest does not load is a finding. Nothing in its message can be resolved, and
-/// passing over the commit would leave the message unchecked without saying so. The next commit is
-/// still judged. The repair is an edit of history.
+/// A branch that upgrades the checker holds commits that the running one cannot read. They fail
+/// nothing by themselves, and their messages are judged against the newest files. A citation that
+/// does not resolve there may have been right, so the verdict says what could not be read.
 #[test]
-fn a_commit_whose_manifest_does_not_load_fails_the_run_and_the_next_one_is_judged() {
+fn a_message_whose_own_manifest_does_not_load_is_judged_against_the_newest_files() {
     let history = History::new("commit-premigration");
     tiny_project(&history, true);
     let base = history.commit("The project is created\n");
-    let old = history.commit("A commit from before the manifest was migrated\n");
+    let right = history.commit("It records `design@tiny@tiny-anchor`\n");
+    let wrong = history.commit("It records `design@tiny@no-such-decision`\n");
     tiny_project(&history, false);
-    let new = history.commit("The manifest is migrated\n\nIt records `design@tiny@tiny-anchor`.\n");
+    let new = history.commit("The manifest is migrated\n");
     let outcome = judged(&history, &base);
-    assert!(
-        does_not_parse(verdict(&outcome, &old)),
-        "{:?}",
-        outcome.commits
-    );
+    assert_eq!(verdict(&outcome, &right), &CommitVerdict::Passed);
     assert_eq!(verdict(&outcome, &new), &CommitVerdict::Passed);
-    let [finding] = outcome.findings.as_slice() else {
-        panic!("one finding: {:#?}", outcome.findings);
+    let CommitVerdict::Failed { causes } = verdict(&outcome, &wrong) else {
+        panic!("{:?}", outcome.commits);
     };
-    assert!(
-        matches!(
-            finding,
-            Finding::Commits(Found {
-                kind: CommitsFinding::TreeDoesNotLoad {
-                    cause: Unloadable::ManifestRefused { .. }
-                },
-                ..
-            })
-        ),
-        "{finding:#?}"
-    );
-    assert_eq!(
-        finding.source(),
-        in_message(&id(&history, &old), None).as_ref()
-    );
-    assert!(
-        repair(&outcome, finding)
-            .contains("start it after that commit; otherwise put that change in the branch's"),
-        "a manifest the tip checker refuses is a history edit: {finding:#?}"
-    );
+    let [CommitCause::MessageFindings { findings: 1 }, CommitCause::TreeUnread { commit, reason }, CommitCause::TreeUnread { commit: parent, .. }] =
+        causes.as_slice()
+    else {
+        panic!("{causes:?}");
+    };
+    assert_eq!(*commit, id(&history, &wrong));
+    assert_eq!(*parent, id(&history, &right));
+    assert!(reason.contains("no-such-key"), "{reason}");
+    assert_eq!(outcome.findings.len(), 1, "{:#?}", outcome.findings);
 }
 
-/// A commit without a manifest needs another repair than one whose manifest is refused, in the test
-/// above. Either the range starts after the commit that adds the manifest, or the branch adds it in
-/// its first commit.
+/// A commit without a manifest needs another repair than one whose manifest is refused.
 #[test]
-fn a_commit_holding_no_manifest_names_the_range_or_the_first_commit_as_its_repair() {
+fn a_newest_commit_holding_no_manifest_is_told_to_add_it() {
     let history = History::new("commit-before-adoption");
     history.write("README.md", "# before\n");
     let base = history.commit("A file before the manifest\n");
@@ -600,7 +466,8 @@ fn a_commit_holding_no_manifest_names_the_range_or_the_first_commit_as_its_repai
     let before = history.commit("Another file before the manifest\n");
     tiny_project(&history, false);
     history.commit("The project adopts the manifest\n");
-    let outcome = judged(&history, &base);
+    let outcome =
+        runner::commits(&history.dir, &format!("{base}..{before}")).expect("the run completes");
     assert_eq!(
         outcome.findings,
         vec![of_commits(
@@ -611,9 +478,7 @@ fn a_commit_holding_no_manifest_names_the_range_or_the_first_commit_as_its_repai
         )]
     );
     assert!(
-        repair(&outcome, &outcome.findings[0]).starts_with(
-            "where the range reaches back before the commit that adds the manifest, start it"
-        ),
+        repair(&outcome, &outcome.findings[0]).contains("add it in a new commit"),
         "{:#?}",
         outcome.findings
     );
@@ -624,36 +489,33 @@ fn a_commit_holding_no_manifest_names_the_range_or_the_first_commit_as_its_repai
 /// `design@check@findings-ordered-where-collected`.
 #[test]
 fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
-    let history = History::new("commit-middle-fails");
+    let history = History::new("commit-tree-and-message-fail");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     history.write(
         "docs/note.md",
         "# A note\n\nIt names `design@tiny@no-such-decision`.\n",
     );
-    let mid = history.commit("A note is added\n\nIt names `design@tiny@no-such-message-ref`.\n");
-    history.remove("docs/note.md");
-    let fixed = history.commit("The note leaves\n");
+    let sha = history.commit("A note is added\n\nIt names `design@tiny@no-such-message-ref`.\n");
     let outcome = judged(&history, &base);
     assert_eq!(
-        verdict(&outcome, &mid),
+        verdict(&outcome, &sha),
         &failed([
             CommitCause::TreeFails { findings: 1 },
             CommitCause::MessageFindings { findings: 1 },
         ])
     );
-    assert_eq!(verdict(&outcome, &fixed), &CommitVerdict::Passed);
-    let mid = id(&history, &mid);
+    let sha = id(&history, &sha);
     assert_eq!(
         unresolved(&outcome),
         vec![
             (
                 "design@tiny@no-such-message-ref",
-                in_message(&mid, Some(3)).as_ref()
+                in_message(&sha, Some(3)).as_ref()
             ),
             (
                 "design@tiny@no-such-decision",
-                in_tree(&mid, "docs/note.md", Some(3)).as_ref()
+                in_tree(&sha, "docs/note.md", Some(3)).as_ref()
             ),
         ],
         "{:#?}",
@@ -662,36 +524,110 @@ fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     assert_eq!(outcome.findings.len(), 2, "{:#?}", outcome.findings);
 }
 
-/// If a tree stops early, we do not know everything it defines and could refuse a correct citation.
-/// So its message is not judged. The message here cites an entry that exists nowhere, and only the
-/// tree is reported.
+/// A branch can bring its code first and its records last, per
+/// `design@check@only-the-newest-files-are-judged`. A comment and a message of the first commit then
+/// cite a design that only the last one adds. A design that never arrives is still reported.
 #[test]
-fn a_tree_that_stops_early_fails_and_its_message_is_not_judged() {
+fn an_earlier_commit_can_cite_what_the_branch_brings_later() {
+    let history = History::new("commit-records-last");
+    tiny_project(&history, false);
+    let base = history.commit("The project is created\n");
+    history.write(
+        "src/lib.rs",
+        "// See `design@tiny@comes-later`.\npub fn f() {}\n",
+    );
+    let code = history.commit("Add f, per `design@tiny@comes-later`\n");
+    let wrong = history.commit("Follow `design@tiny@never-comes`\n");
+    history.write(
+        "docs/design/later.md",
+        "# Later\n\n## A decision `subject:comes-later`\n\n### Why\n\nIt is one.\n",
+    );
+    let map = std::fs::read_to_string(history.dir.join("docs/design/README.md")).expect("the map");
+    history.write(
+        "docs/design/README.md",
+        &format!("{}\n- `design-area@tiny@later` — Later.\n", map.trim_end()),
+    );
+    let records = history.commit("Record why f is there\n");
+    let outcome = judged(&history, &base);
+    assert_eq!(verdict(&outcome, &code), &CommitVerdict::Passed);
+    assert_eq!(
+        verdict(&outcome, &wrong),
+        &failed([CommitCause::MessageFindings { findings: 1 }])
+    );
+    assert_eq!(verdict(&outcome, &records), &CommitVerdict::Passed);
+
+    // Without the records the code commit is the newest one, and its files are judged.
+    let alone = runner::commits(&history.dir, &format!("{base}..{code}")).expect("it runs");
+    assert_eq!(unresolved(&alone).len(), 2, "{:#?}", alone.findings);
+}
+
+/// If a tree stops early, we do not know everything it defines and could refuse a correct citation.
+/// The newest files stand in for it, and the verdict says that it was not read.
+#[test]
+fn an_earlier_tree_that_stops_early_fails_nothing_and_is_named_beside_an_open_citation() {
     let history = History::new("commit-middle-stops");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     history.write_bytes("docs/latin1.md", b"# A note\n\ncaf\xe9\n");
-    let mid =
-        history.commit("A note that is not text\n\nIt names `design@tiny@no-such-message-ref`.\n");
+    let mid = history.commit("Records `design@tiny@no-such-message-ref`\n");
     history.remove("docs/latin1.md");
-    history.commit("The note leaves\n");
+    let last = history.commit("The note leaves\n");
+    let outcome = judged(&history, &base);
+    let CommitVerdict::Failed { causes } = verdict(&outcome, &mid) else {
+        panic!("{:?}", outcome.commits);
+    };
+    assert!(
+        matches!(
+            causes.as_slice(),
+            [CommitCause::MessageFindings { findings: 1 }, CommitCause::TreeUnread { commit, .. }]
+                if *commit == id(&history, &mid)
+        ),
+        "{causes:?}"
+    );
+    assert_eq!(verdict(&outcome, &last), &CommitVerdict::Passed);
+    assert_eq!(outcome.findings.len(), 1, "{:#?}", outcome.findings);
+}
+
+/// A tree with a file that is not text still tells what most of its records define. The next message
+/// can close an issue that it held. A run on that commit alone accepts it, and so must the range.
+#[test]
+fn a_parent_that_stops_after_its_manifest_still_resolves_citations() {
+    let history = History::new("commit-partial-parent");
+    tiny_project(&history, false);
+    let base = history.commit("The project is created\n");
+    history.write_bytes("docs/latin1.md", b"# A note\n\ncaf\xe9\n");
+    history.commit("Adds a note, see `issue@tiny@a-closable-issue`\n");
+    history.remove("docs/latin1.md");
+    history.remove("docs/open-issues/a-closable-issue.md");
+    history.commit("Closes `issue@tiny@a-closable-issue`\n");
+    let outcome = judged(&history, &base);
+    assert_eq!(outcome.commits.len(), 2);
+    assert!(!outcome.failed(), "{:#?}", outcome.findings);
+}
+
+/// Someone forces a private file into one commit and removes it in the next. The newest files are
+/// clean, and every clone still receives it, per `design@check@local-file-ignored`.
+#[test]
+fn a_private_file_in_an_earlier_commit_is_a_finding() {
+    let history = History::new("commit-private-file");
+    tiny_project(&history, false);
+    let base = history.commit("The project is created\n");
+    let private = ".knowledge-architect/local.md";
+    history.write(private, "Where my checkouts are.\n");
+    history.git(&["add", "-f", private]);
+    history.git(&["commit", "-q", "-m", "A private file is added"]);
+    let CommitId(added) = id(&history, "HEAD");
+    history.git(&["rm", "-q", "--cached", private]);
+    let removed = history.commit("It is removed\n");
     let outcome = judged(&history, &base);
     assert_eq!(
-        verdict(&outcome, &mid),
-        &failed([CommitCause::Stopped {
-            phase: Phase::Tree,
-            findings: 1
-        }])
+        verdict(&outcome, &added[..7]),
+        &failed([CommitCause::TreeFails { findings: 1 }])
     );
+    assert_eq!(verdict(&outcome, &removed), &CommitVerdict::Passed);
     assert_eq!(
-        outcome.findings,
-        vec![tree(
-            TreeFinding::Unparsed {
-                trouble: Trouble::NotUtf8
-            },
-            in_tree(&id(&history, &mid), "docs/latin1.md", Some(1))
-        )],
-        "no finding computed over the incomplete table"
+        outcome.findings[0].source(),
+        in_tree(&CommitId(added), private, None).as_ref()
     );
 }
 
@@ -872,11 +808,10 @@ fn a_last_commit_whose_tree_fails_is_a_finding_of_the_run() {
     assert_eq!(outcome.findings.len(), 1, "{:#?}", outcome.findings);
 }
 
-/// Every directory of checker source is read as data in each commit, and not only the first one
-/// given. See `design@check@checker-source-literals-are-data`. The second commit removes both
-/// tools, so only the first can fail.
+/// Every directory of checker source is read as data in a commit, and not only the first one given.
+/// See `design@check@checker-source-literals-are-data`.
 #[test]
-fn commits_reads_every_checker_directory_as_data_in_each_commits_tree() {
+fn commits_reads_every_checker_directory_as_data() {
     let history = History::new("commit-checker-dirs");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
@@ -887,9 +822,6 @@ fn commits_reads_every_checker_directory_as_data_in_each_commits_tree() {
         );
     }
     history.commit("Two tools are added\n");
-    history.remove("tool-a/src/lib.rs");
-    history.remove("tool-b/src/lib.rs");
-    history.commit("The tools are removed\n");
     let manifest = runner::manifest(&history.dir);
     let range = format!("{base}..HEAD");
     let (a, b) = (history.dir.join("tool-a"), history.dir.join("tool-b"));
@@ -925,13 +857,7 @@ fn a_tree_whose_phase_one_fails_serves_as_no_parent() {
         history.commit("Closes `issue@tiny@a-closable-issue`. See `path@elsewhere@README.md`.\n");
     history.commit("The last commit\n");
     let outcome = judged(&history, &base);
-    assert_eq!(
-        verdict(&outcome, &failed_tree),
-        &failed([CommitCause::Stopped {
-            phase: Phase::Resolution,
-            findings: 1
-        }])
-    );
+    assert_eq!(verdict(&outcome, &failed_tree), &CommitVerdict::Passed);
     let message = in_message(&id(&history, &next), Some(1));
     assert_eq!(
         unresolved(&outcome),
@@ -951,13 +877,13 @@ fn a_tree_whose_phase_one_fails_serves_as_no_parent() {
 fn unread_parent<'a>(outcome: &'a CommitsOutcome, short: &str, parent: &CommitId) -> &'a str {
     match verdict(outcome, short) {
         CommitVerdict::Failed { causes } => match causes.as_slice() {
-            [CommitCause::MessageFindings { .. }, CommitCause::ParentUnread {
-                parent: named,
+            [CommitCause::MessageFindings { .. }, CommitCause::TreeUnread {
+                commit: named,
                 reason,
             }] if named == parent => reason,
             other => panic!("{other:?}"),
         },
-        CommitVerdict::Passed => panic!("{short} passed"),
+        other => panic!("{short}: {other:?}"),
     }
 }
 
@@ -1007,17 +933,18 @@ fn a_parent_that_git_fails_to_read_stops_the_run() {
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     history.write("notes.txt", "A note.\n");
-    let sha = history.commit("A note is added\n");
+    history.commit("A note is added\n");
     lose_the_object(&history, &format!("{base}^{{tree}}"));
     let refused = runner::commits_over(&history.dir, Some(&format!("{base}..HEAD")), Some(&base))
         .expect_err("the parent cannot be read");
     assert!(
-        refused.starts_with(&format!("the parent of {sha} cannot be read: ")),
+        refused.starts_with(&format!("commit {base} cannot be read: ")),
         "{refused}"
     );
 }
 
-/// What is checked out does not matter. HEAD here is a commit inside the range.
+/// What is checked out does not matter. HEAD here is a commit inside the range, whose files have a
+/// finding that the last one repairs.
 #[test]
 fn a_head_inside_the_range_is_judged_like_any_other_commit() {
     let history = History::new("commit-head-inside");
@@ -1027,7 +954,7 @@ fn a_head_inside_the_range_is_judged_like_any_other_commit() {
         "docs/note.md",
         "# A note\n\nIt names `design@tiny@no-such-decision`.\n",
     );
-    let planted = history.commit("A note is added\n");
+    let planted = history.commit("Follows `design@tiny@no-such-message-ref`\n");
     history.remove("docs/note.md");
     let last = history.commit("The note is removed\n");
     history.git(&["checkout", "-q", "--detach", &planted]);
@@ -1036,18 +963,17 @@ fn a_head_inside_the_range_is_judged_like_any_other_commit() {
     assert_eq!(
         unresolved(&outcome),
         vec![(
-            "design@tiny@no-such-decision",
-            in_tree(&id(&history, &planted), "docs/note.md", Some(3)).as_ref()
+            "design@tiny@no-such-message-ref",
+            in_message(&id(&history, &planted), Some(1)).as_ref()
         )],
         "{:#?}",
         outcome.findings
     );
-    assert_eq!(outcome.findings.len(), 1, "{:#?}", outcome.findings);
     assert_eq!(verdict(&outcome, &last), &CommitVerdict::Passed);
 }
 
-/// The last commit is no exception when its manifest does not load, and the commits before it are
-/// still judged.
+/// If the newest manifest does not load, nobody can tell what the branch brings. The messages before
+/// it are then left unjudged, and the run says so.
 #[test]
 fn a_last_commit_whose_manifest_does_not_load_is_a_finding_of_the_run() {
     let history = History::new("commit-last-unloadable");
@@ -1061,7 +987,7 @@ fn a_last_commit_whose_manifest_does_not_load_is_a_finding_of_the_run() {
     tiny_project(&history, false);
 
     let outcome = judged(&history, &base);
-    assert_eq!(verdict(&outcome, &good), &CommitVerdict::Passed);
+    assert_eq!(verdict(&outcome, &good), &CommitVerdict::NotJudged);
     assert!(
         does_not_parse(verdict(&outcome, &bad)),
         "{:?}",
@@ -1263,6 +1189,26 @@ fn a_range_without_a_start_is_refused() {
     }
 }
 
+/// Someone copies the three dots of `git diff main...HEAD`. Once main has moved, the range lists its
+/// commits too, and the last one can be main's. The branch's files would then pass unread.
+#[test]
+fn a_range_with_several_ends_is_refused() {
+    let history = History::new("commits-three-dots");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    history.git(&["branch", "trunk"]);
+    history.write("notes.txt", "One.\n");
+    history.commit("The branch adds a note\n");
+    let run = || runner::commits_over(&history.dir, Some("trunk...HEAD"), None);
+    assert_eq!(run().expect("trunk has not moved").commits.len(), 1);
+    history.git(&["checkout", "-q", "trunk"]);
+    history.write("other.txt", "Two.\n");
+    history.commit("Trunk moves\n");
+    history.git(&["checkout", "-q", "-"]);
+    let refused = run().expect_err("two ends");
+    assert!(refused.contains("ends at several commits"), "{refused}");
+}
+
 /// If the base names nothing or shares no commit with HEAD, we cannot tell which commits are the
 /// branch's. An empty list would let every citation pass, so the run is refused, per
 /// `design@history@range-and-base`. Without a common commit the message names both causes, a
@@ -1325,10 +1271,10 @@ fn the_refused_branch_is_the_range_tip_s_whatever_is_checked_out() {
     );
 }
 
-/// A commit is judged against the base that its own manifest names, so one run can meet two bases.
-/// In the last commit the base is the cited commit itself, which makes the citation legitimate.
+/// The base is the one that the newest manifest judged names, and not that of the working tree. Here
+/// it is the cited commit itself, which makes the citation legitimate.
 #[test]
-fn each_commit_is_refused_against_its_own_manifest_s_base() {
+fn the_base_is_read_from_the_newest_manifest_judged() {
     let history = History::new("commit-branch-sha-own-base");
     tiny_project_refusing_branch_shas(&history);
     history.commit("The project is created\n");
