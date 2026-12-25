@@ -3,54 +3,29 @@ kind: opportunity
 ---
 # A Rust item named in prose has no checked form
 
-The design homes, the project guide and the code comments name Rust modules, types and
-functions in plain backticks. To the checker that is plain text, so a move or a rename of the item
-leaves the name stale with a passing check, where a `path` reference to the item's file would
-dangle. No reference kind names a Rust item.
+Designs, guides and comments name Rust modules, types and functions in plain backticks. To the checker that is text. When the
+item moves or gets another name, `check` still passes, and nothing lists the places to repair. A `path` citation of a file would
+fail. This strains `goal@discover-and-use-project-knowledge`.
 
-## Context
+`design@model@names-collected-where-declared` collects the name of a Rust item where it is declared, for extensions. It resolves
+no module path.
 
-Session guidance lists the reference kinds; none names a Rust item.
-`design@model@names-collected-where-declared` collects a Rust name where it is declared, for a rule
-marker, "A name is the one thing prose cannot reach"; it holds names, and no resolution of a module
-path.
+## What we met
 
-The instance seen: the slice that created the `model` Component, 2026-11-04, a split of one crate
-into two. Its spec had a step to search for the module paths no check reads, such as
-`check::tree`, since the move left them stale with a passing check. The search found most; one,
-wrapped over a line break in a comment of the installed-text crate's build script, was found by two
-reviewers. The session's rewrite of the paths produced three names of items no facade publishes,
-which only the code-claims reviewer found. Each name was written bare, beside no issue entry, since
-none recorded the missing form.
+- **A crate split in two, November 2026.** The plan had a step to search for module paths such as `check::tree`. Two reviewers found
+  one that the search had missed, because it was wrapped over a line break in a comment. The rewrite also produced three names that
+  no crate publishes, and only one reviewer noticed.
+- **A module split in a project that uses our tools, November 2026.** Its file stayed as the parent, so “`X` in `path@<one>@src/old.rs`” still resolved while
+  `X` had moved to a child. The session corrected 84 rows of one record. It used a script that listed each line naming an
+  old file within two lines of a moved item.
 
-Suspected mechanism, in one sentence: the checker resolves a path and an entry but has no kind that
-resolves a name against the Rust parse, so nothing it judges changes when an item moves.
+## Leads
 
-The nearest rival to a new kind: a convention of naming a module by its file, as a `path`
-reference, which dangles at a move today. Against it: a module path names an item a facade
-publishes, which a file path does not, and the three wrong names the reviewer found were of that
-kind. Both shapes are for the discussion.
+- A kind of citation that names an item by its component and its path, resolved against the Rust files we already parse.
+- A convention to cite the file instead, which needs no new kind. It would not have caught the three wrong names, since a file path does not
+  say what a crate publishes. It misses the second case too, where the file stays.
+- The proposal from the same project: in a table column that the project declares, check that each item named beside a `path` citation occurs in
+  that file. A shape that one project declares is a check of its own, per `design@check@extensions-compiled-into-the-binary`. Names would
+  go through the one table of `design@model@one-entity-table`.
 
-A further instance, from thaum's retrospective of its split of oversized modules, on 0.9.0,
-2026-11-11: a module was split and its file kept as the parent, so a sentence naming an item beside
-a `path` reference to that file still resolved while the item lived in a child. The session
-re-pointed 84 rows of one record, and most of the entries its search graded as bearing on the
-work, by a script that listed each line naming an old file within two lines of a moved item's
-name. A `path` reference does not dangle in this case, since the file stays. Its proposal, a check
-that each item named in a table column a project declares, beside a `path` reference, occurs in
-the target, is a shape for this discussion: under `design@model@one-entity-table` the names resolve
-through the one table, and a shape one project declares is that project's own check, per
-`design@check@extensions-compiled-into-the-binary`.
-
-## Why it matters
-
-Renaming or removing an item does not give the list of what to repair, against
-`goal@discover-and-use-project-knowledge`. Recording guidance asks a pointer no
-checked form expresses to be written beside a reference to an issue entry that records the missing
-form; this entry is that issue, and a site naming a Rust item in prose cites it.
-
-## Possible resolution
-
-The re-entry point: a design discussion that gives a reference kind
-naming an item by its anchor and its path, resolved against the Rust parse `model` holds, or rules
-that none is worth its cost; then the sites converted, or left beside this entry.
+We may also find that none of these is worth its cost.

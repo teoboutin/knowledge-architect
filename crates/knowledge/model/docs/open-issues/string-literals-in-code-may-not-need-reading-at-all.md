@@ -3,109 +3,54 @@ kind: question
 ---
 # Reading string literals in code as prose may cost more than it finds
 
-The scan reads each unbound string literal of a Rust file as prose, and the checker's own source is
-exempt by a list of directories compiled into the binary. The owner reported doubting that anyone
-would cite an entry from a literal, and asked to discuss whether a literal in code should be linted
-or scanned at all. This repository's tree holds no such citation outside the exempt directories, and the
-record's case for reading them rests on a measurement of thaum, whose citations, on the owner's report,
-name an external specification's rules rather than entries of a record.
+The scan reads a string in Rust code as prose, unless a `let`, a `const` or a `static` binds it, per `design@model@grammars-not-prefixes`. Our own
+checker is exempt, by a list of directories compiled into the binary. The owner doubted that anyone would cite an entry
+from a string, and asked to discuss whether strings in code should be linted or scanned at all. See
+`design@testing@test-files-outside-the-walk` for their words.
 
-## Context
+## What reading them finds
 
-**The mechanism.** `path@model@src/source/rs.rs` treats a literal that a `let`, a `const` or a
-`static` does not bind as prose, per `design@model@grammars-not-prefixes`. The lints then read it, as
-`design@check@reference-shape-outside-span` says. So a test file outside the exempt directories
-whose literal holds a rule-shaped text gets a finding.
-
-**The instance that raised it.** Moving the test files of the checker to the shared test Component
-`testing`, which `klarch` does not link, puts them outside the exempt directories. Copied to that
-directory untracked and run with `cargo klarch check`:
-
-| files copied | findings |
-| --- | --- |
-| `path@testing@tests/checks_over_mocks.rs` and `path@testing@tests/extension_api.rs`, reaching phase 4 | 17 |
-| `path@testing@tests/model_over_mocks.rs` | 7 in phase 3, which leaves phase 4 unjudged |
-| `path@testing@tests/binary.rs` | 26 in phase 3, which leaves phase 4 unjudged |
-
-Each is a fixture the test expects, such as a span naming a mock project's anchor, and none is a
-citation of this project's record. The mock projects themselves are not involved: `[walk] exclude`
-keeps them out of the walk. The session excludes that Component's test files from the walk as
-well, per `design@testing@test-files-outside-the-walk`, which also leaves the references in their
-comments unchecked.
-
-**What the record holds for reading them.**
-
-- `design@model@grammars-not-prefixes`: reading every literal as data lost 32 citations in thaum's
-  tree, assertion messages citing a rule for a human to read on failure.
-- `design@check@checker-source-literals-are-data`: 17 assertion messages in thaum's `thaum-testing` crate
-  cite a rule behind a marker. Both figures were measured in thaum, and neither was taken again for
-  this entry.
-
-**What those citations are, on the owner's report.** They cite the rules of the external specification thaum follows, which thaum implements through an extension, and a test that exercises a rule names it in a string literal. There the owner reported that reading the literal is sensible. For the references knowledge-architect itself allows, to entries of a project's record, the owner reported that it makes little sense. So the measurements above support a citation of an extension's own subject, and support nothing yet about a reference to the record. Whether the scan's reading can tell the two apart, or an extension's citation could be read by that extension alone, is for the discussion.
-
-**What this repository holds.** Searching the Rust files of `gates`, `mutate`, `agent-skills` and
-`xtask`, the published and maintenance code outside the exempt directories, for a backticked span of
-a built-in kind on a line that is not a comment line finds none:
+- **Citations of an external specification, in a project that uses our tools.** Reading no string lost 32 of them, and 17 assertion messages of one crate cite a rule
+  behind a marker. Neither figure was taken again. The owner reported that a test there names the rule it exercises, which an extension checks, and that
+  reading the string is sensible for that. For references to the entries of a record, they reported that it makes little sense.
+- **Citations of the record, in the same project.** On 25 December 2026 a search found 77 lines with one in a string. A dozen are assertion messages that
+  name a design, and there were as many in November, when this issue was opened. The others came on 24 December and name an issue. A test of a known defect passes the citation to a helper, as in `issue: "…"`, and fails when the defect changes. In a trial on a small project, `check` reported such a string once its issue was
+  gone, which is how someone who closes the issue finds the test. The owner did not have these findings when they made their remark, so bring them up.
+- **In this repository, nothing.** On 25 December a search of `gates`, `harnesses`, `testing` and `xtask`, outside the test files that the walk
+  leaves out, found only examples in a test of xtask. The search reads single lines:
 
 ```sh
-git grep -nE '`(design|rejected|issue|goal|tripwire|register|path|skill|agent|primer)@[^`]+`' -- 'crates/gates/*.rs' 'crates/mutate/*.rs' 'crates/agent-skills/src/*.rs' 'crates/agent-skills/build.rs' 'tools/xtask/*.rs' | grep -vE ':[0-9]+:\s*//'
+git grep -nE '`(design|grounding|issue|goal|principle|assumption|register|path|work)@[^`]+`' -- 'crates/gates/*.rs' 'crates/harnesses/*.rs' 'crates/testing/src/*.rs' 'tools/xtask/*.rs' | grep -vE ':[0-9]+:\s*//'
 ```
 
-It is a line search, so it misses a span split across a literal's lines. Whether thaum's citations
-still stand is `not established`.
+A citation in a string that nothing reads goes stale silently when its entry is renamed, against `goal@documentation-stays-consistent`.
 
-**Instances in a project that installs the workflow**, from retrospective workflow files received
-at the intake of seventy-nine files, both on knowledge-architect 0.11.0:
+## What it costs
 
-- 2026-12-01-ventus-protocol-slice-2-klarch-workflow, C1: a harvest created a head whose slug equals
-  a backend's display name that a test passes to a function as a string literal; `check` reported
-  the literal as the slug written as a plain word, and the session renamed the test's backend.
-- 2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow, C3: a slice's slug equals the name of
-  the directory of the package it creates. `check` reported a function-call argument of a test naming
-  that directory, two supervisor labels that equal the slugs of two heads, and the
-  directory's name written as a plain word in the slice's spec. The session renamed the test's literals,
-  and rewrote the spec's sentence so that it named no directory, without trying a
-  `path` reference; whether that reference would have resolved there is not established.
+- **Working code is renamed for an identifier coined later.** Two pieces of work, both on 0.11.0:
+  - A test passed the display name of a backend to a function, and a new design had the same id
+    (2026-12-01-ventus-protocol-slice-2-klarch-workflow, C1).
+  - A test named a build directory that had the name of a plan, and two labels of a supervisor equalled the ids of two designs
+    (2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow, C3).
 
-In each case the code renamed was data, not a citation. The finding's repair, "where the word is
-meant as an ordinary term, rename what it names so that its slug is not an ordinary word", asks for
-the entry to be renamed; both sessions renamed the code that used the word instead. The files'
-proposals, for the discussion that `### What would close it` names: report a slug in a literal only
-where it holds several words, or never in a call's single argument; let a literal that is a path
-segment pass; an inline opt-out; or a repair message that names the `path` form for a word that
-names a file or a directory of the tree.
+  The finding asks to rename the entry. Both sessions renamed the code. The string was data each time.
+- **Numbers are taken for rules.** In four places of that project, a test binds a size or an address to a variable only to keep the checker
+  from reading it as the number of a rule. Each has a comment that says so.
+- **The exemption of our own source.** `design@check@checker-source-literals-are-data` and `design@check@checker-directories-are-compiled-in`
+  exist for it, and each new crate of the checker extends the list.
+- **The citations in our test files are unchecked.** `klarch` does not contain `testing`, so its test files are not exempt, and the walk leaves them out,
+  comments included. On 25 December we read them all, without the mock projects and other data beside them. Eleven files gave 27 findings in phase 3, which left phase 4 unjudged. We looked at them, and all were examples.
+- **The special cases of the binding rule** in `path@model@src/source/rs.rs`.
 
-**What the reading costs**, each named by its record:
+## What is to be decided
 
-- the exemption, `design@check@checker-source-literals-are-data`, and its compiled lists,
-  `design@check@checker-directories-are-compiled-in`, which every new crate of the checker extends,
-  with the designs each rejected;
-- the binding rule's special cases in the extractor, and `design@model@grammars-not-prefixes`;
-- a finding on a fixture wherever an extension's or a tool's test expects rule-shaped text outside
-  those lists.
+Whether strings are read, and for what. The owner asked for this discussion. Ideas so far:
 
-**Suspected mechanism:** the rule was measured on an extension's citations of an external
-specification, and has come to bind every reference the checker reads, at a cost to each project, this
-one included, that writes no such literal.
+- Read citations in strings and leave the lints on ids out of them. The findings that made people rename code came from those lints.
+- Let an extension alone read the citations of its own subject.
+- Report a plain id only in a string of several words, or never in the only argument of a call.
+- Let a string pass that is one segment of a path, as in `join("name")`. After a `/` it passes today.
+- An opt-out in the line.
+- Name the `path` form in the repair, for a word that names a file or a directory.
 
-## Why it matters
-
-It strains `design@model@grammars-not-prefixes` and `design@check@checker-source-literals-are-data`,
-and it would reverse `design@check@checker-source-literals-are-data` if the discussion ends that way. A
-citation written in a literal that nothing reads dangles silently when its entry is renamed, which
-`goal@documentation-stays-consistent` counts against. Against that, each test
-that expects a rule-shaped text outside the compiled lists owes a binding, an exclusion from the walk
-or a further exempt directory, for a class of citation this repository does not hold.
-A project that installs the workflow pays the same cost: its working code is renamed for a slug
-coined later, as the instances above show.
-
-## Possible resolution
-
-A design discussion that keeps or changes the rule, with the measurement above taken again over this
-repository and, where it can be had, over thaum: its heads rewritten or confirmed against that
-measurement, and the entry deleted. The exclusion of the test files of `testing` from the walk is
-reconsidered in the same discussion, since a change of the rule removes its reason.
-
-## Re-entry
-
-A design discussion the owner opens on it.
+If the rule changes, look again at the exclusion of the test files of `testing`, and at the two designs above.
