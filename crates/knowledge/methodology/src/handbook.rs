@@ -1,6 +1,8 @@
-//! Assemble an edition solely from the selected tree and the pinned bundle.
-//! Each source set gets its own fragments, so project declarations cannot
-//! accidentally change a shared fragment with the same name.
+//! Assembles the handbook edition of a project from the bundled sources and its own. It reads no
+//! file.
+//!
+//! The project and the bundle each have their own fragments, so a project cannot change a shared
+//! text by using the same name.
 mod definition;
 mod upgrade;
 use crate::expand::{name, Expander};
@@ -12,7 +14,7 @@ pub use upgrade::upgrade;
 
 /// Source files relative to their source directory.
 pub type Sources = BTreeMap<String, String>;
-/// Complete set of generated project-relative paths and their contents.
+/// The generated files by their path in the project.
 pub type Edition = BTreeMap<PathBuf, String>;
 
 const ROOT: &str = ".knowledge-architect/handbook";
@@ -56,7 +58,7 @@ struct Document {
     id: String,
     description: String,
     source: String,
-    /// Name of the agent a harness launches for this role.
+    /// The agent that a harness launches for this role, if its name differs from the id.
     agent: Option<String>,
 }
 #[derive(Deserialize)]
@@ -70,7 +72,7 @@ struct Addition {
 struct Page {
     description: String,
     body: String,
-    /// Roles alone have one.
+    /// Only a role has one.
     agent: Option<String>,
 }
 
@@ -154,8 +156,8 @@ impl Assembly {
                 .document(inputs.read(path)?, empty)
                 .map_err(|e| format!("{path}: {e}"))
         };
-        // Resolve local helpers before selecting the shared procedure. Only the
-        // finished text crosses scopes. Fenced examples remain literal in both.
+        // Expand a replacement with the project's fragments, before the bundle uses it. Only the
+        // finished text crosses over.
         for (id, path) in &catalog.replace {
             name(id)?;
             self.replacements.insert(id.clone(), read(path, false)?);
@@ -174,6 +176,7 @@ impl Assembly {
                 .transpose()?,
         };
         let namespace = if project { "project/" } else { "" };
+        // A new kind needs its title in `catalog` too, or no list would show its pages.
         for (kind, docs) in [
             ("methods", catalog.method),
             ("references", catalog.reference),
@@ -207,8 +210,8 @@ impl Assembly {
                     } else {
                         format!("knowledge-architect-{chosen}")
                     };
-                    // A harness finds an agent by name. With two, it would
-                    // load one and say nothing about the other.
+                    // A harness finds an agent by name. Of two it would load one and say nothing
+                    // about the other.
                     if self
                         .pages
                         .values()
@@ -285,20 +288,20 @@ impl Assembly {
     }
 }
 
-/// What the introduction tells a newcomer about this project in particular,
-/// read from its manifest and its record.
+/// What the introduction says about this project in particular, from its manifest and its record.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Orientation<'a> {
     /// The components and locations, as a text diagram.
     pub map: &'a str,
-    /// The goals by title, as a Markdown list. Empty while there is none.
+    /// The titles of the goals, as a Markdown list. Empty if there are none.
     pub goals: &'a str,
     /// Table rows for the registers the project declares.
     pub discovery_rows: &'a str,
 }
 
-/// Lead a reader from a title to the goal. The list alone could pass for the
-/// commitments. See `design@knowledge@goal-titles-on-arrival`.
+/// The goals as AGENTS.md shows them. Readers could take the titles alone for the commitments, so
+/// the passage names the command that shows the goal. See
+/// `design@knowledge@goal-titles-on-arrival`.
 fn goals_passage(titles: &str, command: &str) -> String {
     if titles.is_empty() {
         return "The project has recorded no goals yet. Ask the owner what it must achieve before a\n\
@@ -312,13 +315,18 @@ fn goals_passage(titles: &str, command: &str) -> String {
     )
 }
 
-/// Generate the whole edition, including the root entry point. The caller
-/// must supply the complete source inventory and reject unreadable files.
-/// The optional comparison revision fills the shell argument in handbook
-/// examples. Without a declaration use the branch created by setup.
-/// Each role also gets an agent definition for each of the harnesses.
+/// Generates the whole edition: AGENTS.md, the handbook and an agent definition of each role for
+/// each of the harnesses.
+///
+/// Pass every source file, and stop at one that you cannot read. A file that the configuration
+/// declares and that is missing here is an error, and so is one that it does not declare. Nothing
+/// here can notice an undeclared file that you left out.
+///
+/// `comparison` is the revision in the examples of the handbook. Without it they use `main`, the
+/// branch that setup creates.
 ///
 /// # Errors
+///
 /// A source is missing, malformed, ambiguous or does not expand.
 pub fn assemble(
     bundle: &Sources,
@@ -330,6 +338,7 @@ pub fn assemble(
 ) -> Result<Edition, String> {
     let comparison = comparison_argument(comparison.unwrap_or("main"));
     let mut assembly = Assembly::default();
+    // The project first, since the bundle's texts take up its replacements.
     let introduction = assembly
         .add(project, true)
         .map_err(|e| format!("{LOCAL}/{e}"))?;
@@ -348,8 +357,7 @@ pub fn assemble(
         page.body
             .push_str(&format!("\n\n## Project addition · {id}\n\n{body}"));
     }
-    // See `design@methodology@root-introduction`. Assemble from the same
-    // sources before resolving links relative to each published destination.
+    // AGENTS.md. Why it holds this and in this order is `design@methodology@root-introduction`.
     let guide = shared
         .common
         .replace("{{discovery-rows}}\n", orientation.discovery_rows)
@@ -392,9 +400,9 @@ pub fn assemble(
         edition.insert(format!("{ROOT}/{key}.md").into(), format!("{body}\n"));
     }
     let destinations = edition.keys().cloned().collect::<BTreeSet<_>>();
-    // Before the pages lose their placeholders. Links start at the root,
-    // as in AGENTS.md, since the agent never learns which file its
-    // definition came from. A project wrote its links for the page.
+    // Do this before the loop below replaces the placeholders in the pages. An agent never learns
+    // which file its text came from, so its links start at the root, as in AGENTS.md. A project
+    // wrote its links for the page.
     let from_root = |text: &str| {
         navigation(
             text,
@@ -443,7 +451,8 @@ pub fn assemble(
     Ok(edition)
 }
 
-/// Separate the title of a role from the rest, so its page still opens with it.
+/// Separates the title of a role from the rest. The opening goes between them, so that the page
+/// still begins with its title.
 fn titled(role: &str) -> (&str, &str) {
     match role.trim().split_once('\n') {
         Some((title, rest)) if title.starts_with("# ") => (title, rest.trim_start()),
@@ -460,8 +469,8 @@ fn paragraphs(parts: &[&str]) -> String {
         .join("\n\n")
 }
 
-// A Git ref can contain shell punctuation, including dollar signs and
-// single quotes. Keep the revision a single literal argument in previews.
+// The revision as one literal argument for a shell. The name of a branch can hold a dollar sign or
+// a quote.
 fn comparison_argument(revision: &str) -> String {
     if revision
         .bytes()
@@ -473,8 +482,8 @@ fn comparison_argument(revision: &str) -> String {
     }
 }
 
-// Source links use a stable scheme because the same fragment may appear
-// at multiple depths. Resolve only in prose, after all destinations exist.
+// Fills the placeholders and turns `handbook:` links into relative ones, outside fences. Sources
+// use that scheme because one fragment can appear in pages at several depths.
 fn navigation(
     text: &str,
     base: &str,
@@ -517,7 +526,10 @@ fn navigation(
 #[cfg(test)]
 mod tests;
 
-/// Sources shipped with this build, independent of the checkout being read.
+/// The sources shipped with this build.
+///
+/// A new file has to be added to this list and to the bundle's methodology.toml. Assembling refuses
+/// one that is in only one of the two.
 pub fn bundled() -> Sources {
     macro_rules! files{
         ($($path:literal),+$(,)?)=>{ Sources::from([$(($path.into(),include_str!(concat!("handbook/bundle/",$path)).into())),+]) };

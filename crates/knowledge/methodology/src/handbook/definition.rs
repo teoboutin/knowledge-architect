@@ -1,9 +1,9 @@
-//! Agent definitions put a role in the context of the agent a harness
-//! launches. Neither harness can import the published role, so each file
-//! holds the whole text. See `design@methodology@agent-definitions`.
+//! The agent definitions, which put a whole role in the context of an agent that a harness
+//! launches. Neither harness can import the published page, so each file repeats it. See
+//! `design@methodology@agent-definitions`.
 use std::path::{Component, Path, PathBuf};
 
-/// A coding harness whose agents we define.
+/// A coding harness for which we write agent definitions.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Harness {
     /// Claude Code reads Markdown with a YAML header.
@@ -20,8 +20,10 @@ struct Codex<'a> {
 }
 
 impl Harness {
-    /// Recognise the name a project declares. Other harnesses have no
-    /// definitions here.
+    /// The harness that a project names in its manifest, if we support it.
+    ///
+    /// A new one also needs its name in `path@model@src/manifest.rs` and its directory in
+    /// `path@model@src/edition.rs`. A test of the checker compares them.
     pub fn named(name: &str) -> Option<Self> {
         match name {
             "claude" => Some(Self::Claude),
@@ -30,13 +32,13 @@ impl Harness {
         }
     }
 
-    /// The definitions a project's selection asks for. The manifest reports
-    /// a name nobody supports.
+    /// The harnesses among `names`. Others are left out in silence, since the manifest reports
+    /// them.
     pub fn selected(names: &[&str]) -> Vec<Self> {
         names.iter().filter_map(|name| Self::named(name)).collect()
     }
 
-    /// Where the definition of an agent goes, relative to the project.
+    /// The path of an agent's definition in the project.
     pub fn path(self, agent: &str) -> PathBuf {
         match self {
             Self::Claude => format!(".claude/agents/knowledge-architect/{agent}.md"),
@@ -45,8 +47,8 @@ impl Harness {
         .into()
     }
 
-    /// Declare no tool or permission limits. An agent that lacks access
-    /// investigates poorly and may say nothing about it.
+    /// Declare no limits on tools or permissions. An agent that lacks access investigates poorly
+    /// and may not say so.
     pub(super) fn render(
         self,
         name: &str,
@@ -68,10 +70,9 @@ impl Harness {
     }
 }
 
-/// Point the relative links of a handbook page at the same files from the
-/// root of the project. Links the generator wrote already start there.
-/// Inline links and link definitions outside fences change. The model checks
-/// the result, so a form missed here is refused rather than published wrong.
+/// Rewrites the relative links of a handbook page so that they start at the root of the project.
+/// Links that already start there stay. It knows inline links and link definitions, outside fences.
+/// The checker resolves the links of the result, so it reports a form missed here.
 pub(super) fn rebase(text: &str, page: &Path) -> String {
     let directory = page.parent().unwrap_or(Path::new(""));
     let mut output = String::new();
@@ -98,9 +99,9 @@ pub(super) fn rebase(text: &str, page: &Path) -> String {
     output
 }
 
-/// Where the next link target begins. `whole` says that `text` is a full
-/// line, which can open a definition such as `[goals]: path "Title"`. Other
-/// words after the target mean that it is prose, as in a footnote.
+/// Where the next link target begins. `whole` says that `text` is a full line, since only that can
+/// open a definition such as `[goals]: path "Title"`. If other words follow the target, the line is
+/// prose, as in a footnote.
 fn target_start(text: &str, whole: bool) -> Option<usize> {
     let inline = text.find("](").map(|at| at + 2);
     let defined = || {
@@ -148,7 +149,6 @@ fn from_page(directory: &Path, target: &str) -> Option<String> {
         .map(|part| part.as_os_str().to_string_lossy())
         .collect::<Vec<_>>()
         .join("/");
-    // An empty target would point nowhere.
     if link.is_empty() {
         link.push('.');
     }

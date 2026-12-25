@@ -1,5 +1,5 @@
-//! Expand the fragments a guidance source refers to. Expansion never accesses
-//! a path, invokes a worker or loads machine-local configuration.
+//! Expands the fragments and drops the `%%` comments of a handbook source. It works on the texts it
+//! is given and reads no file.
 use std::collections::BTreeMap;
 
 const LIMIT: usize = 1024 * 1024;
@@ -23,11 +23,10 @@ struct Expansion {
     depth: usize,
 }
 
-/// Expands fragment references against one set of fragments, sharing one cache, one
-/// recursion stack and one 1 MiB budget across every text it expands.
+/// Expands texts against one set of fragments. All of them share one budget of 1 MiB, and each use
+/// of a fragment counts.
 ///
-/// Every line of a fenced block stays as written, comments and fragment references
-/// included. Expansion and the removal of comments happen outside fences alone.
+/// Every line of a fenced block stays as written, even one that looks like a comment or a fragment.
 pub(crate) struct Expander<'a> {
     fragments: &'a BTreeMap<String, String>,
     cache: BTreeMap<String, Expansion>,
@@ -36,12 +35,12 @@ pub(crate) struct Expander<'a> {
 }
 
 impl<'a> Expander<'a> {
-    /// An expander with every fragment validated upfront.
+    /// Expands every fragment at once, so that a broken one is reported even if nothing uses it.
     ///
     /// # Errors
     ///
-    /// Invalid or reserved fragment name, or malformed, empty, missing, recursive or
-    /// unbounded fragment expansion.
+    /// A fragment name is invalid or reserved, or a fragment is malformed, empty, missing,
+    /// recursive or too large.
     pub(crate) fn new(fragments: &'a BTreeMap<String, String>) -> Result<Self, String> {
         let mut expander = Self {
             fragments,
@@ -56,13 +55,13 @@ impl<'a> Expander<'a> {
         Ok(expander)
     }
 
-    /// Expand one document, its trailing line break removed. `allow_empty` admits a
-    /// document that renders to nothing, such as a comment-only introduction.
+    /// Expands one document and removes its last line break. With `allow_empty` it can hold nothing
+    /// but comments, as an introduction may.
     ///
     /// # Errors
     ///
-    /// Ambiguous comment, malformed or failing fragment reference, unclosed fence, exceeded
-    /// budget, or empty guidance unless `allow_empty`.
+    /// A comment is indented, a fragment reference is malformed or fails, a fence stays open, the
+    /// budget is spent, or the text is empty without `allow_empty`.
     pub(crate) fn document(&mut self, source: &str, allow_empty: bool) -> Result<String, String> {
         self.stack.clear();
         self.expand(source, allow_empty).map(|e| e.text)
@@ -140,18 +139,17 @@ impl<'a> Expander<'a> {
     }
 }
 
-/// Whether a line is inside a fenced block, read as CommonMark reads one.
+/// Whether a line is inside a fenced block, by the rules of CommonMark.
 ///
-/// A fence opens on a line indented by at most three spaces with a run of at least three
-/// backticks or three tildes, and closes on a line indented by at most three spaces holding a run
-/// of the same character at least as long, followed by spaces alone. A fence left open runs to
-/// the end of the text.
+/// A fence is a run of at least three backticks or tildes, indented by at most three spaces. It
+/// ends at a run of the same character that is at least as long and has only spaces after it. A
+/// fence left open runs to the end of the text.
 #[derive(Default)]
 pub(crate) struct Fence(Option<(char, usize)>);
 
 impl Fence {
-    /// Step over one line, its line break removed: whether the line itself is part of a fenced
-    /// block, its opening and closing lines included.
+    /// Reads the next line, given without its line break, and says whether it belongs to a fenced
+    /// block. The opening and closing lines do.
     pub(crate) fn fenced(&mut self, bare: &str) -> bool {
         let trimmed = bare.trim_start_matches(' ');
         let indent = bare.len() - trimmed.len();
@@ -160,7 +158,7 @@ impl Fence {
             None if indent <= 3 => {
                 for c in ['`', '~'] {
                     let len = run(c);
-                    // A backtick fence's info string holds no backtick.
+                    // Three backticks with another one later in the line are inline code.
                     if len >= 3 && !(c == '`' && trimmed[len..].contains('`')) {
                         self.0 = Some((c, len));
                         return true;

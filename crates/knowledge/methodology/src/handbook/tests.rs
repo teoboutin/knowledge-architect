@@ -392,8 +392,8 @@ fn defining_bundle() -> Sources {
     shared
 }
 
-/// The role crosses two formats that quote differently. Read each file
-/// back as its harness would, with text that punctuation could break.
+/// The two formats quote differently, so the texts hold what could break either. Each file is read
+/// back as its harness would read it.
 #[test]
 fn each_harness_receives_the_whole_role_with_links_from_the_root() {
     let mut local = project();
@@ -471,8 +471,8 @@ source = "observer.md"
     assert!(none.iter().all(|(path, text)| edition[path] == *text));
 }
 
-/// A project wrote a link for the page of its role. The definition holds the
-/// same text and starts from elsewhere.
+/// A project writes the links of a role for its page. The definition holds the same text and starts
+/// from the root.
 #[test]
 fn a_definition_keeps_the_links_a_project_wrote_for_the_page() {
     let mut local = project();
@@ -527,8 +527,7 @@ source = "observer.md"
     assert!(page.contains("[goals](../../../../docs/goals.md#why)"));
 }
 
-/// Claude Code loads one of two agents with the same name and says nothing
-/// about the other.
+/// Of two agents with one name Claude Code loads one and says nothing about the other.
 #[test]
 fn a_name_reaches_one_agent_only() {
     let role = |id: &str, agent: &str| {
