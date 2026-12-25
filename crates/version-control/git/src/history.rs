@@ -24,17 +24,15 @@ use std::path::Path;
 ///
 /// Git fails, as on a range that names an unknown revision. The error carries its reason, as
 /// [`Invocation::output`] says.
-pub fn rev_list(root: &Path, range: &str) -> io::Result<Vec<String>> {
+pub fn rev_list(root: &Path, range: &str) -> io::Result<Vec<ObjectId>> {
     let out = git(root)
         .args(["rev-list", "--reverse", "--topo-order", "--end-of-options"])
         .args([range])
         .output()?;
-    Ok(String::from_utf8_lossy(&out)
+    String::from_utf8_lossy(&out)
         .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .map(str::to_string)
-        .collect())
+        .map(|line| printed_id(line.as_bytes(), "`git rev-list`"))
+        .collect()
 }
 
 /// Whether `range` may lack commits because the clone is shallow. Git shows the commits where the
@@ -67,12 +65,9 @@ pub fn is_cut_short(root: &Path, range: &str) -> io::Result<bool> {
 ///
 /// # Errors
 ///
-/// - `sha` is not a full object name. `HEAD` and abbreviations are refused before git runs.
-/// - `sha` names no commit, or git fails. The error carries git's reason.
-pub fn commit_message(root: &Path, sha: &str) -> io::Result<String> {
-    let id = ObjectId::from_hex(sha)
-        .ok_or_else(|| io::Error::other(format!("`{sha}` is no full object name")))?;
-    let object = read_commit_object(root, &id)?;
+/// `id` names no commit, or git fails. The error carries git's reason.
+pub fn commit_message(root: &Path, id: &ObjectId) -> io::Result<String> {
+    let object = read_commit_object(root, id)?;
     Ok(String::from_utf8_lossy(object.message()).into_owned())
 }
 
@@ -107,11 +102,11 @@ pub fn branch_commits(
     root: &Path,
     base: &ObjectId,
     tip: &ObjectId,
-) -> io::Result<Option<Vec<String>>> {
+) -> io::Result<Option<Vec<ObjectId>>> {
     let Some(start) = merge_base(root, base, tip)? else {
         return Ok(None);
     };
-    rev_list(root, &format!("{}..{}", start.as_str(), tip.as_str())).map(Some)
+    rev_list(root, &format!("{start}..{tip}")).map(Some)
 }
 
 /// One blob a range adds.
@@ -445,7 +440,7 @@ mod tests {
                 .output()
                 .expect("configured");
         }
-        let message = commit_message(repo, signed.as_str()).expect("a message");
+        let message = commit_message(repo, &signed).expect("a message");
         assert_eq!(message, "the subject\n\nthe body\n");
         // A replace ref is not followed.
         git(repo)
@@ -453,10 +448,9 @@ mod tests {
             .output()
             .expect("replaced");
         assert_eq!(
-            commit_message(repo, signed.as_str()).expect("a message"),
+            commit_message(repo, &signed).expect("a message"),
             "the subject\n\nthe body\n"
         );
-        assert!(commit_message(repo, "HEAD").is_err(), "no full object name");
     }
 
     /// This linear range comes out oldest first without `--topo-order` too. The test of
@@ -864,7 +858,7 @@ mod tests {
         let two = commit_all(repo, "two");
         assert_eq!(
             branch_commits(repo, &main, &two).expect("a branch"),
-            Some(vec![one.as_str().to_string(), two.as_str().to_string()])
+            Some(vec![one, two.clone()])
         );
         git(repo)
             .args(["checkout", "-q", "--orphan", "other"])
@@ -896,7 +890,6 @@ mod tests {
             .output()
             .expect("a merge");
         let merge = commit_of(repo, "HEAD").expect("the merge");
-        let merge = ObjectId::from_hex(&merge).expect("an id");
         let listed = commits_with_parents(repo, &base, &merge).expect("the range");
         assert_eq!(
             listed.last(),

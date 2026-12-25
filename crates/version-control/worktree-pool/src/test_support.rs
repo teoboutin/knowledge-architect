@@ -9,7 +9,9 @@ use crate::agent::parse_agent;
 use crate::lease::Holder;
 use crate::prune::PruneArgs;
 use crate::take::{take_slots, TakeArgs, Taken};
-use knowledge_architect_git::{commit_of, git, git_path, unlock_worktree, worktree_lock_holder};
+use knowledge_architect_git::{
+    commit_of, git, git_path, unlock_worktree, worktree_lock_holder, ObjectId,
+};
 use std::path::{Path, PathBuf};
 
 /// 2026-12-05 10:15:30 UTC, when the tests take place.
@@ -62,7 +64,7 @@ impl Repo {
         self.scratch.path().to_path_buf()
     }
 
-    pub(crate) fn head(&self) -> String {
+    pub(crate) fn head(&self) -> ObjectId {
         commit_of(&self.root(), "HEAD").expect("HEAD")
     }
 
@@ -81,7 +83,7 @@ impl Repo {
     }
 
     /// Write `files`, commit everything, and return the commit's id.
-    pub(crate) fn commit_files(&self, files: &[(&str, &str)], message: &str) -> String {
+    pub(crate) fn commit_files(&self, files: &[(&str, &str)], message: &str) -> ObjectId {
         let root = self.root();
         for (rel, text) in files {
             write(&root, rel, text);
@@ -94,13 +96,13 @@ impl Repo {
         self.head()
     }
 
-    pub(crate) fn args(&self, agents: &[&str], at: Option<&str>) -> TakeArgs {
+    pub(crate) fn args(&self, agents: &[&str], at: Option<&ObjectId>) -> TakeArgs {
         TakeArgs {
             agents: agents
                 .iter()
                 .map(|a| parse_agent(a).expect("an agent"))
                 .collect(),
-            at: at.map(str::to_string),
+            at: at.map(ObjectId::to_string),
             json: false,
         }
     }
@@ -118,7 +120,12 @@ impl Repo {
         take_slots(&self.root(), &self.args(agents, None), now, warnings)
     }
 
-    pub(crate) fn take_at(&self, agents: &[&str], at: &str, now: u64) -> Result<Taken, String> {
+    pub(crate) fn take_at(
+        &self,
+        agents: &[&str],
+        at: &ObjectId,
+        now: u64,
+    ) -> Result<Taken, String> {
         take_slots(
             &self.root(),
             &self.args(agents, Some(at)),
@@ -192,7 +199,7 @@ pub(crate) fn write(dir: &Path, rel: &str, text: &str) {
 
 /// Change the README in the slot at `path` and commit it on the detached HEAD, as an agent may. No
 /// branch holds the commit. Returns its id.
-pub(crate) fn commit_in(path: &Path, message: &str) -> String {
+pub(crate) fn commit_in(path: &Path, message: &str) -> ObjectId {
     write(path, "README.md", &format!("{message}\n"));
     git(path)
         .args(["commit", "-q", "-a", "-m", message])

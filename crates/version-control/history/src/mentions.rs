@@ -40,7 +40,7 @@ pub(crate) fn lines(
         // files that can hold one.
         let words: Vec<&str> = subject.split(' ').collect();
         let files = git::files_with_words(top, head, &words).map_err(failed)?;
-        let texts = git::blobs(top, Source::Commit(head.as_str()), &files).map_err(failed)?;
+        let texts = git::blobs(top, Source::Commit(head), &files).map_err(failed)?;
         places.extend(
             texts
                 .iter()

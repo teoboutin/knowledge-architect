@@ -91,14 +91,11 @@ pub fn common_dir(dir: &Path) -> io::Result<PathBuf> {
 /// above it, and refuses a `path` that exists, unless it is an empty directory. A worktree that was
 /// deleted by hand can be made again at its path, unless it is locked.
 ///
-/// Give `commit` as a full id, such as [`crate::commit_of`] returns. Git reads a `-` as the commit
-/// that was checked out before the current one.
-///
 /// # Errors
 ///
 /// - `GIT_INDEX_FILE` is set. Nothing has run then.
 /// - Git fails or refuses, with its reason.
-pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Result<()> {
+pub fn add_detached_worktree(root: &Path, path: &Path, commit: &ObjectId) -> io::Result<()> {
     refuse_index_file("adding a worktree")?;
     // `--force` accepts a path whose worktree was deleted by hand. `git worktree prune` would allow
     // it too, and would forget every other worktree that is away, per
@@ -106,7 +103,7 @@ pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Resu
     git(root)
         .args(["worktree", "add", "--quiet", "--force", "--detach", "--"])
         .args([path.as_os_str()])
-        .args([commit])
+        .args([commit.as_str()])
         .output()
         .map(|_| ())
 }
@@ -118,15 +115,18 @@ pub fn add_detached_worktree(root: &Path, path: &Path, commit: &str) -> io::Resu
 /// **Check `path` first.** Git makes the branch before it looks at the path, and leaves the branch
 /// behind when it refuses the path, per `grounding@version-control@what-a-new-worktree-copies`.
 ///
-/// Give `commit` as a full id, such as [`crate::commit_of`] returns.
-///
 /// # Errors
 ///
 /// - `GIT_INDEX_FILE` is set. Nothing has run then.
 /// - `branch` is no valid branch name, as `InvalidInput`. Nothing was made.
 /// - Git fails or refuses, with its reason. It refuses a branch that exists, or that clashes with
 ///   one as `a/b` does with `a`.
-pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str) -> io::Result<()> {
+pub fn add_branch_worktree(
+    root: &Path,
+    path: &Path,
+    branch: &str,
+    commit: &ObjectId,
+) -> io::Result<()> {
     refuse_index_file("adding a worktree")?;
     // `git worktree add -b` hands the name on to `git branch`, which takes `-M` for an option and
     // renames the current branch. The grounding cited above describes it.
@@ -139,7 +139,7 @@ pub fn add_branch_worktree(root: &Path, path: &Path, branch: &str, commit: &str)
     git(root)
         .args(["worktree", "add", "--quiet", "-b", branch, "--"])
         .args([path.as_os_str()])
-        .args([commit])
+        .args([commit.as_str()])
         .output()
         .map(|_| ())
 }
@@ -337,17 +337,8 @@ pub fn remove_worktree(root: &Path, path: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::invocation::tests::{isolated_repository, scratch_repository, write};
+    use crate::invocation::tests::{commit_all, isolated_repository, scratch_repository, write};
     use crate::repository::commit_of;
-
-    fn commit_all(repo: &Path, message: &str) -> String {
-        git(repo).args(["add", "-A"]).output().expect("staged");
-        git(repo)
-            .args(["commit", "-q", "--allow-empty", "-m", message])
-            .output()
-            .expect("a commit");
-        commit_of(repo, "HEAD").expect("HEAD")
-    }
 
     /// A repository with one commit that holds `files`, and a linked worktree at that commit. Keep
     /// the first value, since dropping it deletes both.
@@ -445,7 +436,7 @@ mod tests {
         assert_eq!(String::from_utf8_lossy(&branch).trim(), "refs/heads/feat/x");
 
         let other = features.join("other");
-        let refused = add_branch_worktree(repo, &other, "feat/x", "HEAD")
+        let refused = add_branch_worktree(repo, &other, "feat/x", &first)
             .expect_err("an existing branch is refused");
         assert!(refused.to_string().contains("already exists"), "{refused}");
         assert!(!other.exists(), "no worktree was written");

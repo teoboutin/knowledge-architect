@@ -15,7 +15,7 @@ use crate::time::{now, take_id_base};
 use crate::unrecorded::verify_slot;
 use knowledge_architect_git::{
     add_detached_worktree, clean_slot, commit_of, lock_worktree, reset_detached_slot, tracked_at,
-    unlock_worktree,
+    unlock_worktree, ObjectId,
 };
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -53,7 +53,7 @@ pub(crate) struct Leased {
 pub(crate) struct Taken {
     /// The id for `release`.
     pub(crate) take: String,
-    pub(crate) commit: String,
+    pub(crate) commit: ObjectId,
     /// In the order in which the agents were named.
     pub(crate) slots: Vec<Leased>,
 }
@@ -153,7 +153,7 @@ fn taken_json(taken: &Taken) -> Value {
             })
         })
         .collect();
-    json!({"take": taken.take, "commit": taken.commit, "slots": slots})
+    json!({"take": taken.take, "commit": taken.commit.as_str(), "slots": slots})
 }
 
 /// The `Cargo.toml` in each scratch directory, per
@@ -263,7 +263,7 @@ pub(crate) fn take_slots(
             &take,
             &TakeRecord {
                 time: now,
-                commit: commit.clone(),
+                commit: commit.to_string(),
                 agents: leased.clone(),
                 released: None,
             },
@@ -289,7 +289,7 @@ pub(crate) fn take_slots(
 ///
 /// Failures here are ignored, since the take already has an error to report. `list` shows a lease
 /// that could not be removed.
-fn abandon(pool: &Pool, take: &str, commit: &str, leased: &[(String, u32)], now: u64) {
+fn abandon(pool: &Pool, take: &str, commit: &ObjectId, leased: &[(String, u32)], now: u64) {
     for (_, n) in leased {
         let _ = unlock_worktree(&pool.slot_path(*n));
     }
@@ -419,7 +419,7 @@ fn lease_one(
 /// unless it is empty.
 #[derive(Clone, Copy)]
 struct ResetTo<'a> {
-    commit: &'a str,
+    commit: &'a ObjectId,
     prefix: &'a str,
 }
 
@@ -439,7 +439,7 @@ enum Reset {
 /// Creating the directory exclusively decides between two takes that want the same number. Git
 /// would accept an existing empty directory. The state is written at once, so that `prune` can
 /// remove the slot if the take fails.
-fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, String> {
+fn new_slot(pool: &Pool, commit: &ObjectId, take: &str, now: u64) -> Result<u32, String> {
     let worktrees = pool.worktrees();
     std::fs::create_dir_all(&worktrees)
         .map_err(|e| format!("cannot create {}: {e}", worktrees.display()))?;
@@ -480,7 +480,7 @@ fn new_slot(pool: &Pool, commit: &str, take: &str, now: u64) -> Result<u32, Stri
 ///
 /// The worktree has no mark of the pool yet. If it stayed, every later take would skip it with a
 /// warning, so it is removed unless the hook left something in it.
-fn made_then_failed(pool: &Pool, path: &Path, commit: &str, e: &io::Error) -> Option<String> {
+fn made_then_failed(pool: &Pool, path: &Path, commit: &ObjectId, e: &io::Error) -> Option<String> {
     if !path.join(".git").exists() {
         return None;
     }
@@ -558,7 +558,8 @@ mod tests {
     fn a_refused_add_leaves_no_empty_directory() {
         let repo = Repo::new("refused-slot");
         let pool = Pool::open(&repo.root()).unwrap();
-        let error = new_slot(&pool, "absent-revision", &take_id_base(NOW), NOW).unwrap_err();
+        let absent = ObjectId::from_hex(&"1".repeat(40)).unwrap();
+        let error = new_slot(&pool, &absent, &take_id_base(NOW), NOW).unwrap_err();
         assert!(error.contains("cannot add a slot"), "{error}");
         assert!(!pool.slot_path(1).try_exists().unwrap());
         assert_eq!(slot_numbers(&repo.take(&["reader"], NOW).unwrap()), [1]);
@@ -936,7 +937,7 @@ mod tests {
         std::fs::write(slot.join("a"), "theirs").expect("an edit");
         run(&slot, &["commit", "-qam", "theirs"]).expect("a commit");
         std::fs::write(slot.join("b"), "unfinished").expect("an edit");
-        run(&slot, &["merge", "--autostash", &repo.head()]).expect_err("a conflict");
+        run(&slot, &["merge", "--autostash", repo.head().as_str()]).expect_err("a conflict");
         repo.release_all(&taken);
         let next = repo.take(&["b"], NOW + 10).expect("a take");
         assert_eq!(slot_numbers(&next), [1]);
@@ -1207,7 +1208,7 @@ mod tests {
         let taken = repo.take(&["a"], NOW).expect("a take");
         let value = taken_json(&taken);
         assert_eq!(value["take"], taken.take);
-        assert_eq!(value["commit"], repo.head());
+        assert_eq!(value["commit"], repo.head().as_str());
         let slot = &value["slots"][0];
         assert_eq!(slot["agent"], "a");
         assert_eq!(slot["slot"], 1);

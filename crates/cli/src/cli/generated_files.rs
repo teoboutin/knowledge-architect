@@ -50,7 +50,7 @@ impl<'a> GeneratedFiles<'a> {
         let mut extensions = self.extensions.borrow_mut();
         let listed = commands::generated_files_of_commit(
             self.project,
-            commit.as_str(),
+            commit,
             self.checker,
             &mut extensions,
         )?;

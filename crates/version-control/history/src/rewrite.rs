@@ -40,10 +40,7 @@ pub(crate) fn head_refusal(branch: Option<&str>, head_ref: Option<&str>) -> Opti
 
 /// The commit that `revision` names.
 pub(crate) fn resolve(top: &Path, revision: &str) -> Result<ObjectId, String> {
-    let hex =
-        git::commit_of(top, revision).map_err(|e| format!("`{revision}` names no commit: {e}"))?;
-    ObjectId::from_hex(&hex)
-        .ok_or_else(|| format!("git named `{hex}` for `{revision}`, which is no object name"))
+    git::commit_of(top, revision).map_err(|e| format!("`{revision}` names no commit: {e}"))
 }
 
 /// The first line of a message, for the output. `squash-scattered` compares subjects with a

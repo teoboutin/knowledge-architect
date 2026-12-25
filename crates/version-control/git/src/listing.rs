@@ -14,6 +14,7 @@
 //! which to use for what.
 
 use crate::invocation::{as_path, git, named, nul_separated, nul_strings, Invocation};
+use crate::objects::ObjectId;
 use std::collections::HashSet;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -290,9 +291,9 @@ pub fn indexed_under(root: &Path, directory: &Path) -> io::Result<Option<PathBuf
 /// # Errors
 ///
 /// `commit` names no commit, or git fails, with its reason.
-pub fn tracked_at(root: &Path, commit: &str, path: &str) -> io::Result<bool> {
+pub fn tracked_at(root: &Path, commit: &ObjectId, path: &str) -> io::Result<bool> {
     git(root)
-        .args(["ls-tree", "--name-only", "-z", commit, "--", path])
+        .args(["ls-tree", "--name-only", "-z", commit.as_str(), "--", path])
         .output()
         .map(|out| !out.is_empty())
 }
