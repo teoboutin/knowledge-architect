@@ -151,6 +151,13 @@ Versions with no category and no class: 0.1.0.
 - Migration, minor: `check` refuses a row of `[changelog.category-components]` that names no component, such as `Workflow = []`.
   It used to report each entry of that category instead, since no changelog could hold one. Name a component, or remove the
   row to admit the category in every changelog.
+- New features, patch: `check` and `commits` read each string literal of a Rust file on its own. Before, an odd backtick in
+  a message made an entry's name in the message on the next line look as if it lacked its backticks.
+- Migration, minor: `check` and `commits` read a `*` after `//` in a Rust file as a list item, as they do a `-`. A citation without
+  backticks in one item of such a list, or in one string literal, is now reported even if the next one cites an issue. Put it
+  in backticks.
+- New features, patch: for an extension, the scope of a Rust item now includes the doc comment above an attribute of several
+  lines. Of two items that open on one line, `scope_at` gives the inner one.
 
 ## 0.13.0
 
