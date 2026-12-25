@@ -5,21 +5,11 @@ and why it belongs ahead of another when the order affects the choice.
 Update it as priorities emerge. Propose changes to explicit owner
 priorities for discussion.
 
-## Before the next release
-
-First recover the rest of our own record, in `work@record-migration`. The
-owner wants to test the workflow here on real work before the release, and
-that needs a migrated record. The items below follow.
-
-### Proposed release priorities for exploration
-
-- Schedule `issue@knowledge@validate-record-for-exploration` separately.
-  Lookups already refuse a record that could not be read in full. What is left
-  concerns citations and paths that lead nowhere, which the checker reports.
-  It need not hold up a release. Reassess if a supported migration needs
-  semantic exploration before the record can be repaired.
-
 ## Priorities and experiments
+
+The owner released 0.13 with limited trials of how agents behave, to "fine
+tune the instructions over the next version". The numbered
+items below can show what to change in them.
 
 1. Investigate `issue@knowledge@which-relations-should-guide-knowledge-selection`.
    Use real misses to decide what an explicit relationship should mean.
@@ -37,7 +27,18 @@ that needs a migrated record. The items below follow.
 
 ## Unordered
 
+- `issue@gates@rework-how-the-gates-are-started`. The owner intends this for the
+  version after 0.13 and has other ideas to describe first.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
 - `issue@mutate@a-mutation-of-several-files`
+- `issue@knowledge@validate-record-for-exploration`, on a branch of its own.
+  Lookups already refuse a record that could not be read in full. What is
+  left concerns citations and paths that lead nowhere, which the checker
+  reports, so it need not hold up a release. Reassess if a supported
+  migration needs semantic exploration before the record can be repaired.
+- The pass over our own record for statements that teach nothing, the last
+  item under "What comes after?" in `work@record-migration`. The owner agreed
+  to it for after another project's migration, which is finished. The comments
+  of our code are done.
