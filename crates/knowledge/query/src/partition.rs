@@ -22,8 +22,6 @@ pub struct Partition {
     /// The entries whole, with each introduction that applies to them once. The limits of the
     /// premises that subjects declare come last.
     pub collection: String,
-    /// The citation of each entry, in reading order.
-    pub ids: Vec<String>,
 }
 
 impl Partition {
@@ -373,7 +371,6 @@ fn render(items: &[Item], number: usize, count: usize) -> Partition {
     Partition {
         inventory,
         collection,
-        ids: items.iter().map(|i| i.reference.clone()).collect(),
     }
 }
 
@@ -635,7 +632,7 @@ mod tests {
         }
         let team = read(Some("z/team")).unwrap();
         let selection = render(&team, 1, 1);
-        assert_eq!(selection.ids.len(), 2);
+        assert_eq!(team.len(), 2);
         assert!(selection.inventory.contains(&format!(
             "{} bytes in collection",
             selection.collection.len()
@@ -671,10 +668,6 @@ mod tests {
         let docs = [("docs/choices.md", CHOICES)];
         let items = select_over(&docs, "choice", None, None).expect("entries");
         let p = render(&items[..2], 1, 2);
-        assert_eq!(
-            p.ids,
-            ["choice@a-project@head-a", "choice@a-project@head-b"]
-        );
         assert!(
             p.inventory.starts_with("Partition 1 of 2: 2 entries"),
             "{}",
