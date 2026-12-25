@@ -106,8 +106,8 @@ carried a similar warning since 24 December, which a project that replaces that 
 
 A Git hook would stop them whatever the shell joined. It has to be installed in every clone, as
 `design@check@one-command-judges-messages-after-the-commit` explains, and would repeat a check that
-contributors already run. An agent judged that too much for a mistake that was always caught, and the owner has not
-ruled on it. Reconsider if one reaches main, or if one can no longer be repaired on its own branch.
+contributors already run. An agent judged that too much for a mistake that was always caught.
+Reconsider if one reaches main, or if one can no longer be repaired on its own branch.
 
 ### We would take a fast-forward
 
@@ -205,8 +205,8 @@ begins to follow main, reconsider.
 
 ### May I merge while Windows is red or still running?
 
-Yes. On 23 December 2026 the owner said to merge "without waiting for the platforms job from now on".
-That a known failure does not hold a merge either is our reading, since GitHub does not require this job. If the
+Yes. Nobody builds from main but us, on Linux, and a release waits for Windows. That it holds for a known failure too, and not only
+for a run that has not ended, is our reading. If the
 cause is in your change, repairing it first is usually less work, because the
 branch is still open. Earlier the owner had twice asked to wait for Windows on a branch that
 touched paths or processes. You can still choose that for such a branch.
@@ -242,11 +242,12 @@ It did until 0.13.0. On the release branch the macOS job was then cancelled afte
 a machine, and the same could have happened after the tag. The owner proposed to stop requiring it if no run would start: "We can't get stuck on
 releasing the project due to GitHub lack of runners." They have no means to provide a machine of their own, do not need macOS themselves and
 have "no strong need" for these jobs, which they run mostly "for quality". A machine found that day would have said nothing about the day of the
-tag, so we changed the workflow while one more attempt was waiting. The owner then asked to keep the change even if that attempt worked.
+tag, so we changed the workflow while one more attempt was waiting.
 
 So a version can appear that no Mac has tried. Tell the owner before they approve whether macOS passed, failed, is still waiting or
-never got a machine. That a real failure does not block either follows from how we built it. We told the owner so before they asked to
-keep it. They decide what to do about such a failure. If someone turns out to use the tools on macOS, or a machine becomes easy to have, reconsider.
+never got a machine. A real failure does not block either. The owner expects few, since macOS "has little reason to fail", and three
+tests have failed there alone so far. We made the change for the missing machines and did not discuss what a particular failure should lead to, so the
+owner decides when one comes. For the one at the tag of 0.13.0 they decided to publish. If someone turns out to use the tools on macOS, or a machine becomes easy to have, reconsider.
 
 ### CI failed on something you did not touch
 
@@ -310,8 +311,8 @@ once an edit is staged, and several of these commands discard staged edits.
 Until December 2026 the rule was that no operation may ever lose content. It
 forbade an agent to throw away its own draft. The owner asked whether losing it "was actually the point of the
 command here", and proposed an exception for someone who first checks that nothing else goes with it. They had
-narrowed an earlier version of the rule already because it forbade more than the danger it was made for. The table above is the form
-they agreed to on 24 December 2026. An earlier one also asked the agent to say each time that both diffs show only its own work. We dropped that, since looking is what
+narrowed an earlier version of the rule already because it forbade more than the danger it was made for. An earlier form of the
+table also asked the agent to say each time that both diffs show only its own work. We dropped that, since looking is what
 protects the work and a message each time adds noise.
 
 A commit is the cheapest protection. If you are about to try something on a file, commit it

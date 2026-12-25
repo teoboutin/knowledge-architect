@@ -192,7 +192,7 @@ project, on a harness version we may never have run.
 The reader therefore names what it did not recognise. It asks for a report in the
 retrospective where the unknown part could hold a message or its author is unknown. Other new kinds
 are only counted. They arrive with most releases, and a request for
-each had become a burden without a use (Q1513). The route can fail
+each had become a burden without a use. The route can fail
 when no retrospective is planned. The observation can still reach the
 owner or be recorded as an issue. The request sits
 with the diagnostic because that is when somebody has the evidence in front

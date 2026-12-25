@@ -124,7 +124,7 @@ any decision to look. The owner proposed the list because it “would guarantee 
 certain level of reachability of goals to agents at little cost”. They
 first thought of it as an alternative to delivering the introductions with
 a goal and to sending agents to the files. Both of those help
-a reader who already looks for goals, so they agreed to have the list too.
+a reader who already looks for goals, so the list is needed beside them.
 
 Give the citation with each title. The reader who recognises a goal can
 open it at once, and the lookup brings the conditions under
@@ -298,14 +298,14 @@ those definitions. For a long time a lookup printed the goal in full and
 left the reader unaware of either.
 
 Opening a goal therefore gives the register opening and the introduction
-of its group, as opening a subject does. The owner agreed on this. The
-list of all goals shows the same introductions where they apply.
+of its group, as opening a subject does. The list of all goals shows the
+same introductions where they apply.
 
 The opening is repeated with every goal someone looks up. A reader who needs
 several goals spends less by reading the files, and also sees how the goals
 limit each other. The handbook sends agents to the files before a project
-decision. The owner supports that route because the output of commands
-has been truncated more often than files that are read. A reader who has no
+decision, because the output of commands has been truncated more often
+than files that are read. A reader who has no
 reason to look for a goal is the subject of
 `design@knowledge@goal-titles-on-arrival`.
 

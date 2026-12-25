@@ -401,6 +401,6 @@ choice to the owner unless the project has already settled it.
 
 Version 0.12 asked every Rust project to measure at each move of its pin. The owner had wanted that "it needs to be watched once in a
 while", and called the tie to our releases "not optimal". The step disappeared with the old setup text on 17 December 2026,
-without anyone deciding it. On 24 December the owner agreed to one paragraph in the setup reference, with no
-obligation. Advice on slow programs in general is still missing, see
+without anyone deciding it. The setup reference now suggests the comparison in one paragraph. An obligation tied to our releases is what the owner had
+found wanting. Nobody weighed another kind. Advice on slow programs in general is still missing, see
 `issue@methodology@improving-performance-has-no-activity`.

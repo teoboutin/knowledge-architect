@@ -7,9 +7,9 @@ Agents tended to correct the facts of an old statement without asking whether it
 issues have such statements. Go through them and ask what a reader would learn from each. The question and its reasons are in
 `design@knowledge@preserving-understanding`, and the Record method has examples.
 
-The owner agreed to this on 24 December 2026, for our record and the comments of our code (Q1545). It was to wait for
+This covers our record and the comments of our code. It was to wait for
 the migration of another project, to see whether agents remove too much or too little. There the owner compared comments before
-and after a trial on one part of the code, and agreed to go on in the same way. The comments of our code followed on 25 December. They went from
+and after a trial on one part of the code, and the rest was done in the same way. The comments of our code followed on 25 December. They went from
 about 238,000 to 168,000 words, and 205 false ones were corrected. The record is left.
 
 ## What to be careful with

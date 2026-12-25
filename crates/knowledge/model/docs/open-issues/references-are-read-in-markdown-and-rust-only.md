@@ -30,4 +30,4 @@ Projects focused on Rust, per `goal@rust-projects`, have such files too.
   same, while a checked citation needs the narrower anchor. Finding a possible use, validating the citation and judging whether the
   comment is still true are three questions.
 
-If the owner prefers to stay with Markdown and Rust, record the limit in `register@model@design`.
+If we stay with Markdown and Rust, record the limit with its reason in `register@model@design`.

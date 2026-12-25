@@ -395,8 +395,9 @@ lets a future contributor challenge it before applying it elsewhere.
 | How readers navigate one collection | Arrange subjects in areas. Splitting an area changes the reading map while citations to the subjects remain valid. |
 
 Start with the subject shape for explanations. File registers still
-suit independent documents such as issues. The owner agreed to retire
-heading-based custom registers for this use step by step. They still
+suit independent documents such as issues. We are retiring
+heading-based custom registers for this use step by step, because their
+entries can carry neither a warning nor a declared reliance. They still
 work, and `issue@knowledge@custom-subject-registers` says what to
 establish before removing them.
 
@@ -423,8 +424,9 @@ where a caller looks for what works today.
 Thaum also gives each reading a status. One of them, `ambiguous`, means
 that nobody chose a reading and code must depend on neither. A design can
 rely on exactly that. A warning cannot say so, because it announces what might change
-later. The owner agreed to keep such a vocabulary apart from
-what every register shares.
+later. We keep such a vocabulary apart from what every register shares,
+because warnings and reliance mean the same whatever a register holds.
+These words depend on the project.
 
 The project can define its words in the opening of the register and start
 each subject with a heading that gives its status. `show` delivers the opening

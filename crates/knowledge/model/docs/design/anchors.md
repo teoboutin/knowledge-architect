@@ -40,8 +40,8 @@ a component vanish without a finding when its README was deleted.
 
 If a project could drop a register from the common set, every incomplete
 component could be made to pass by declaring what it already had. A passing
-check would no longer tell a newcomer what to expect. The owner treats
-these registers as what the workflow needs in every component.
+check would no longer tell a newcomer what to expect. These
+registers are what the workflow needs in every component.
 
 The minimum does not depend on workers being configured. The owner expected
 that most projects without an agent harness would still have people following
@@ -228,8 +228,7 @@ design of its world, separately from the design of its code. A project declares 
 `design@model@what-the-model-represents` allows, and then has to say where it
 lives.
 
-The owner set the general rule. Every component carries the registers that
-the workflow needs, and a project may add any kind of register to any
+Every component carries the registers that the workflow needs, and a project may add any kind of register to any
 component, including the root. An addition brings obligations and removes none.
 
 ### Attach it or give it a location

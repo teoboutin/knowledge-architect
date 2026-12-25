@@ -49,8 +49,8 @@ The aim serves `goal@accessible-adoption`.
 
 | Why the test cannot run there | What to do |
 | --- | --- |
-| It covers development under our workflow, such as the transcript reader or `mutate`, fails there for a known reason, and the system is Windows | Leave it out, and open an issue for what does not work. The owner allowed it because such work "would not happen there (yet, but I want to aim for it later)". |
-| The system has no such thing, such as Unix mode bits, a named pipe, /dev/full, a file name it refuses or the removal of the current directory | Leave it out with `cfg`. No issue, since running it there "brings nothing", as the owner agreed. |
+| It covers development under our workflow, such as the transcript reader or `mutate`, fails there for a known reason, and the system is Windows | Leave it out, and open an issue for what does not work. Such work "would not happen there (yet, but I want to aim for it later)", in the owner's words. |
+| The system has no such thing, such as Unix mode bits, a named pipe, /dev/full, a file name it refuses or the removal of the current directory | Leave it out with `cfg`. No issue, since running it there brings nothing. |
 | It fails there and nobody knows why | Repair the test or the tool. A project would meet the failure there. |
 
 Write the reason beside the mark. The mark is one line, which a reader takes for setup, so a review does not notice a missing one. In December
@@ -106,7 +106,8 @@ It is a common precaution that came with the first import of this repository.
 
 ### Moving the pin
 
-Edit the one line. The gates judge the result, and the owner agreed that nothing else is needed. Our findings about Cargo name the version they
+Edit the one line. The gates judge the result. The measurements of `design@knowledge-architect@development-optimisation` can wait for the next
+release, since until then a wrong level costs time and never correctness. Our findings about Cargo name the version they
 were made with. A directory outside the repository does not get the pin, and one measurement was once made with the wrong version for
 that reason.
 
@@ -131,8 +132,9 @@ lints would mean repeating the whole table there. They are of little use in that
 
 ### Why ask for documentation in internal crates?
 
-We asked projects with a published crate to enable these lints and did not do it ourselves. In November 2026 the owner agreed to
-a proposal to enable them everywhere, and gave no reason of their own. One holds today. A lint reports an item in the
+We asked projects to enable these lints on the crates they publish and did not do it ourselves. In November 2026 we did, and
+our internal crates are published too. In December we argued that their public items also have callers, which are our other crates.
+The strongest reason today is another one. A lint reports an item in the
 crate that defines it, never where it is offered to users again, as `grounding@knowledge-architect@lints-on-a-facade` shows. So the
 internal crates have to be covered too.
 
@@ -319,7 +321,7 @@ The cost is disk. In December 2026 single slots held 18 and 23 GB. `design@workt
 | A free slot | Anyone, with `cargo klarch worktree prune --slots-only`, which removes the whole slot. See `design@worktree-pool@slot-pruning`. |
 | Another session's worktree | That session. A build may be running, and its programs would disappear. |
 
-This table follows from the rest of the page. The owner has not been asked about it.
+This table follows from the rest of the page.
 
 Why a project has to ignore `target/` is in `design@worktree-pool@build-output-is-ignored`.
 
@@ -363,9 +365,10 @@ To step through a dependency in a debugger, see the comment in `path@knowledge-a
 | The Linux job in CI, with a warm cache | 251 to 253 s | 306 to 365 s |
 | One iteration, busy machine, 24 December | 77 s | 67 s |
 
-CI builds our crates again at every run, so there optimisation costs more than it saves. The two measurements point in opposite directions. The owner found it "a bit hard to
-rank" and agreed to the default of 0, "To be remeasured later, at next release I guess". Two weeks after the remark above they
-expected the reverse:
+CI builds our crates again at every run, so there optimisation costs more than it saves. The two measurements point in opposite directions. We kept 0
+as the default because nobody could rank them. The owner found the gain on an iteration "not very substantial" and the choice "a bit hard to
+rank", because every mutation we try is an iteration too. At 3.5 seconds against about 50, some 15 iterations for each CI run would make up for
+it, and we do not know how many a branch takes. Two weeks after the remark above they expected the reverse:
 
 > our test suite is only going to grow more expensive overall, so switching to W is probably going to end up winning on both CI and local
 > iterations at some point.

@@ -39,7 +39,7 @@ forgotten, per `design@check@library-versions-compared`.
 ## Which number does a change move? `subject:versioning-policy`
 
 Before moving a pin, a project wants to know whether anything it has could stop working. The
-number should answer that. The scheme is the owner's, from the first release, with refinements they approved.
+number should answer that.
 
 | Class | The change | Number under 0.x |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ outside can meet is at most a patch.
 ### Choices that surprised someone
 
 - **A stricter check is minor, although it can demand work.** Any stricter check can. If that made it
-  major, nothing would be left in the minor row. The owner ruled "minor wins".
+  major, nothing would be left in the minor row.
 - **A looser check is a patch.** In the owner's words it "cannot give rise to a failure in a project
   who bumps the version". A project whose own tests expect the old finding is the exception, and a
   Migration entry tells it.
@@ -77,7 +77,7 @@ kept it for now and asked for a discussion, which
 ### We leave 0.x when the owner says so
 
 While the tools are finding their shape, breaking changes are expected. No list of issues has to be finished
-first. There was one once, and the owner dropped it.
+first. There was one once. Whether the tools have found their shape is a judgement, which a finished list does not make for us.
 
 - `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
 - `relies-on` `design@cli@rust-scaffold`
@@ -306,7 +306,7 @@ to approve. The owner knows this and wanted no warning recorded about it.
 Each crate accepts new versions only from this repository, this workflow and this environment. GitHub proves which run is
 asking and crates.io gives it a token for that run. The environment admits only runs of a tag `v*`, which
 `gh api repos/teoboutin/knowledge-architect/environments/release/deployment-branch-policies` shows. A token kept in the repository would work too and could be used by any
-workflow until someone withdrew it. The owner chose this on learning that it exists. See
+workflow until someone withdrew it. See
 `grounding@knowledge-architect@trusted-publishing`.
 
 ### Who pushes the tag
@@ -338,8 +338,8 @@ ordinary token. We met this at 0.10.0, with eight new crates.
 A new crate needs the new version of others, which only the workflow can upload. So its real first version
 could be published by hand only in the middle of a release, and the workflow would stop and start
 for each layer of new crates. Instead the owner publishes an empty version 0.0.0, which needs nothing. They then give the crate its
-publisher and turn on the setting that refuses tokens. From then on it is like the others. The
-owner chose this over the first way, and it also meets the limit on new crates
+publisher and turn on the setting that refuses tokens. From then on it is like the others. This
+is the same step for every later crate, and it also meets the limit on new crates
 (`grounding@knowledge-architect@publish-limits`) before a release rather than during one.
 
 The owner has a script for it outside this repository. `path@agent-config@release.md` gives the commands for doing it without.
@@ -350,7 +350,7 @@ Its name is then settled and its README can point to real code. crates.io forbid
 reserve a name "for a prolonged period of time" and has no purpose or development behind it. A placeholder
 whose README states its purpose is allowed. We once read the policy more strictly than it is written, and the owner corrected
 it from the full sentence, which `grounding@knowledge-architect@name-policy` quotes. Waiting
-for the release would leave the name open to anyone meanwhile, which the owner did not want. A release that finds the
+for the release would leave the name open to anyone meanwhile. A release that finds the
 placeholder missing needs it before the tag.
 
 The README of a placeholder says that the next release will publish the crate. That can turn out false.
@@ -376,7 +376,7 @@ was ours. Move its changelog entries to the crate that took its code, so that a 
 | `knowledge-architect-create` | 0.12.0 | `cli`, in December 2026. Nothing else had used it. |
 
 One last version pointing elsewhere would help a stranger who finds the old page. It would mean releasing a crate that is
-no longer in the workspace, and the owner chose to leave the pages as they are.
+no longer in the workspace, so we leave the pages as they are.
 
 - `relies-on` `grounding@knowledge-architect@unpublished-dependency`
 - `relies-on` `grounding@knowledge-architect@trusted-publishing`

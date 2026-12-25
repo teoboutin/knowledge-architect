@@ -36,7 +36,7 @@ it in a comment. `path@agent-config@guide.md` tells contributors so.
 | Alternative | What it would mean |
 | --- | --- |
 | A macro that marks an example as data | It works anywhere and has to be written at each example. It remains the fallback if code outside the checker needs such strings and cannot bind them. |
-| Strings are data in the test modules of every crate | A citation in another crate's test would go unchecked. The owner preferred to limit the exemption to the checker. |
+| Strings are data in the test modules of every crate | A citation in another crate's test would go unchecked. |
 | No string is prose anywhere | Assertion messages that an extension checks in Thaum would be lost. The question is open in `issue@model@string-literals-in-code-may-not-need-reading-at-all`. |
 
 The shared test projects in the `testing` component are a separate case. The
@@ -115,13 +115,13 @@ depends on the build stops, names both directories and says how to rebuild.
 
 Until December 2026 every command refused. The owner doubted that this was "truly useful" and wondered whether
 it guarded "an unlikely failure mode", after it had stopped an agent that used the
-binary of another checkout on purpose. On 24 December they agreed to
-keep it only for commands that judge the project. That the commands which write belong with them is our reading.
-A foreign `generate` would put the other checkout's handbook into this one.
+binary of another checkout on purpose. The failure is real, as the reproduction shows. It does most
+harm where a command judges the project by the rules of the build, or writes the build's texts into it. So the
+refusal stays for those two. A foreign `generate` would put the other checkout's handbook into this one.
 
 Finding the directories at run time instead would recognise the tests and silence
-the false findings. The other checkout's code would still be running. The owner
-chose the refusal.
+the false findings. The other checkout's code would still be running, so we
+refuse.
 
 ### Prevention and detection cover different cases
 

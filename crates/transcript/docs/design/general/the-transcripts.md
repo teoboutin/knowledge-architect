@@ -185,7 +185,10 @@ In December 2026 one message of an agent on our machine had such a line. The res
 
 ### What stays hidden without a sign
 
-- **Progress messages stored as thinking** are dropped. Asked about them, the owner said "I see some of them but not all. I think the current show should be right" (Q1477).
+- **Progress messages stored as thinking** are dropped. In one session of 23 December 2026 there were 31. If they appear on the screen, a saved
+  discussion lacks something the owner was told. Asked whether they see the short messages between tool calls, the owner said some but not all, and
+  expected `show` to be right (Q1477). That does not tell whether the ones they see are the ones we drop. Nobody has compared a screen with its file,
+  or weighed a label of their own or a count in the header. Look again if someone remembers a message that `show` lacks.
 - **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
 - **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
 
@@ -251,7 +254,7 @@ The owner asked to rely on the general shape "as long as we report anything not 
 ### Ask for a report only where a message could hide
 
 Until December 2026 every new kind asked for a report. Of 150 retrospectives, 41 carried one. Most of these kinds turned out to hold no message. Some reports did matter. They revealed the owner's
-`!` commands, a model's refusals and the start of a fork. The owner agreed to ask only where a line could hold a message or its author is unknown (Q1513).
+`!` commands, a model's refusals and the start of a fork. So we ask only where a line could hold a message or its author is unknown.
 
 | What was met | What the header does |
 | --- | --- |

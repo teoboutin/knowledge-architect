@@ -339,9 +339,9 @@ from the side of what the practice was worth.
 
 Keep this advice with authors and beside the particular habit. A general
 direction to distrust existing practice would be easy to write and
-tempting to repeat. The owner agreed to teach the observation and saw a
-risk in the general direction. Contributors could start questioning
-harmless conventions that keep a file readable. A pattern of copied
+tempting to repeat. It also carries a risk that the observation alone
+does not. Contributors could start questioning harmless conventions that
+keep a file readable. A pattern of copied
 requirements that targeted advice fails to reach would be a reason to
 reconsider.
 

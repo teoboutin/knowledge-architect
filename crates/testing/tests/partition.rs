@@ -50,8 +50,8 @@ fn a_whole_register_without_entries_exits_0() {
     assert!(text.contains("no entry under core-mock"), "{text}");
 }
 
-/// The entries follow the order in which the README links the documents, which the owner chose, and
-/// not the file names.
+/// The entries follow the order in which the README links the documents, since its author chose that
+/// order for readers, and not the file names.
 #[test]
 fn partition_follows_the_order_of_the_readme() {
     let (repo, _) = worklist_project("partition-order");

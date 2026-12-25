@@ -31,12 +31,13 @@ author thought that reader could look closely. The author alone judged that, tol
 
 In that session the large pieces still got several specialists. Four of the improvements that followed got one general reader each for code, record and effects on users.
 The fitness and architecture reviewers had read the plan and never saw any finished work, although one improvement changed exit codes.
-The owner found that this left too much to the agent compared with the old workflow. They chose a stricter rule, and said that the quota is well spent (Q1538).
+That left too much to the agent, so the rule is stricter now. The owner finds the quota well spent on it.
 We have not measured whether a general reader finds less.
 
 The general reviewer is meant for very small changes. We found no definition of very small that holds, so the method gives an example on each side and says to send the
-specialists in doubt. We had proposed that the main specialist could also take a question the change barely touches. The owner agreed to the proposal and added that they would
-"rather keep a stricter version", and later confirmed that it has no exception. Ours would have left the same judgement to the author.
+specialists in doubt. We had proposed that the main specialist could also take a question the change barely touches, if the session told
+the owner. Without that exception a small fix can get readers with almost nothing to examine. The owner preferred the stricter version at that cost. It stands until something
+new separates the two. We add that the exception would have left it to the author to judge what "barely touches" means.
 
 Reviewers do not see each other's findings, because those who share a list "converge on it", as the 0.12 skill said. The transcript reviewer is the exception and goes last,
 since only that reader sees whether the findings were acted on. We had dropped this order by oversight, and a reader of the record found it in 0.12.
@@ -48,9 +49,12 @@ It costs more agents on each contribution, about four for an ordinary fix. Claud
 When this was discussed, the owner called it "specifically important for the quality and completeness and reachability of the record, which is itself important for
 multiple of our goals". An example supports this. The change that lets a clone without a default branch use `main` of `origin` edited no record, and the design on creating projects then missed a
 step and its reason. We first asked for a record reader only when a design, a finding or an issue was edited. If the code changed and nobody updated the record, nobody was asked what
-was missing. The question now covers what a contributor needs to know, whether or not a record was edited. The owner then said that the transcript and record reviews
-"are probably nearly required" for every piece of work. So the method expects both, and a session that leaves one out says why. We did not make them a rule without
-exception, since the owner said "probably nearly".
+was missing. The question now covers what a contributor needs to know, whether or not a record was edited.
+
+The method expects a record review for nearly all work, and a transcript review too, since no other reader can see what the work forgot or overstated from the
+exchange, per `design@methodology@check-the-account-the-owner-received`. How much work needs them is an estimate. In December 2026 the owner thought both "probably nearly
+required" for every piece of work, and we have not measured it. A session that leaves one out says why. A rule without exception would send readers to fixes with almost
+nothing to examine, and nobody has compared the two.
 
 ### What made reviews costly before?
 
@@ -60,7 +64,7 @@ The owner did not find the number of reviewers excessive, and finds specialists 
 > robustness.
 
 See also `design@methodology@adverse-conditions` for a case where review after review added checks. So the shared brief asks a reviewer to say what acting on a finding would cost, and lets them report what the project could do without. A first draft told them to leave costly findings out.
-The owner corrected it: such a finding "should still get returned", with its cost. Otherwise the reviewer decides alone what the caller never hears of. The session that receives
+Such a finding is now returned with its cost. Otherwise the reviewer decides alone what the caller never hears of. The session that receives
 a finding owes it a judgement and not a change. More specialists make this more important. If reviews
 again lead to guards and entries that nobody needs, look at these two passages before reducing the number of readers.
 
@@ -266,9 +270,8 @@ over a useful occasion. Choices found wrong at integration that a reader
 could have challenged from a sketch would be a reason to reconsider.
 
 The instructions single out one moment. They tell a contributor to have a
-plan examined before building on it, since the owner asked for this here
-and a fault found there costs least to repair. It is strong advice and no
-duty. Nothing at integration requires it.
+plan examined before building on it, since a fault found there costs
+least to repair. It is strong advice and no duty. Nothing at integration requires it.
 
 ### What does an early reading leave open?
 
@@ -313,10 +316,10 @@ tools, and an agent definition cannot prevent that. See
 reviewer to stop if it finds that conversation in its context. The second
 depends on a compromised reader noticing. A transcript reader examines
 the same conversation as evidence, so its test is whether it started as
-a fork. The owner's own messages are no reason to stop. The owner did
-not produce the work and finds this acceptable.
+a fork. The owner's own messages are no reason to stop, since the owner
+did not produce the work.
 
-Give each reviewer a checkout of its own as well. The owner requires this.
+Give each reviewer a checkout of its own as well, which the owner requires.
 It fixes the commit under review while the author keeps working, and gives
 the reader somewhere to build and try changes.
 
@@ -565,9 +568,9 @@ error without knowing what in the agents' training might explain it.
 
 The owner recalled needing extensive instructions to prevent this.
 We now teach the distinction on arrival, when recording a choice
-and when comparing it with the exchange. If the error recurs, check
-which part readers missed. We have yet to establish whether the
-shorter guidance suffices.
+and when comparing it with the exchange. The error came back under the shorter guidance of 0.13.
+`design@methodology@designs-rest-on-argument` tells what we found in December 2026 and the test
+we added.
 
 An earlier audit found that about two in five citations to the owner
 in its sample recorded approval of an agent's position. See
@@ -622,8 +625,9 @@ Departing from that responsibility requires a deliberate owner decision,
 for the case or as a standing exception with its scope. Reporting an omission alone cannot authorise it.
 
 Should we change that rule for a proposal and a one-word answer?
-The owner has since said that this review is probably nearly required for
-every piece of work, so we keep it.
+We keep it for now. One harmless case cannot settle it. Cases where a short
+agreement was misrecorded, or a run of short exchanges where the reading
+added nothing, would help.
 
 ### When is it due?
 
@@ -631,7 +635,7 @@ Until 24 December 2026 it was due "as the discussion concludes". The session tha
 again for days, so nothing ever concluded. It read the rule twice and left the comparison out for a day, in which a large
 branch was merged. The owner was not told. Two readers then found an agreement cited for its opposite and a choice made on counts that did not match.
 
-It is now due before integration, which the owner agreed to (Q1532). That moment is clear, and what the reader finds can still be repaired. It costs one more reader on many contributions.
+It is now due before integration. That moment is clear, and what the reader finds can still be repaired. It costs one more reader on many contributions.
 Waiting for the end of a session or a plan would cost fewer, and is how it was missed.
 
 ### Why divide a long discussion?
@@ -697,9 +701,10 @@ A review of a plan does not count for the work that carries it out. The
 first asks whether the direction is right, and the second whether the
 result is. Readers of the plan have not seen the result. The goal once said
 that the two are examined separately, which could be read as requiring a
-review of every plan. The owner leaves that to the agent and strongly
-recommends it before substantial changes (Q1478). The method gives the
-reasons, and the goal says nothing of the recommendation.
+review of every plan. That review is left to the agent, so that a short
+plan can go ahead without one. The method strongly recommends it before
+substantial changes, for the reason in `design@methodology@early-scrutiny`,
+and the goal says nothing of it.
 
 A session could call everything very small and send one general reader with
 every question. It has to tell the owner when it does so, which would show it.

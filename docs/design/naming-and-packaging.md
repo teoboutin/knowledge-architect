@@ -75,8 +75,7 @@ groups and nobody compared them with a flat list. They could merge if one of the
 | A project's gates command | Its exit code, and the full output of each gate under target/gates/ |
 | `mutate run` | The exit codes, the line `mutation applied to <file>, first changed line <n>`, and the line `<file>: <verdict>, <evidence>`. The verdict is `caught`, `SURVIVED`, `unmutatable here` or `no verdict`. The evidence can change. |
 
-Everything else can change without notice, JSON included. The owner decided that we "build nothing for someone
-relying on" our printed text. A finding says how to repair something, and that wording has to be free to improve.
+Everything else can change without notice, JSON included. A finding says how to repair something, and that wording has to be free to improve.
 
 ### Our own guidance can quote any of it
 
@@ -126,7 +125,7 @@ The words stay in the crate that knows the cause, since `show` explains an unres
 
 ### An extension uses one variant, `Custom`
 
-It holds the check's name, the kind, the place, two texts and a fix. The owner ruled that extensions build and match only this one. Our
+It holds the check's name, the kind, the place, two texts and a fix. Extensions build and match only this one. Our
 own variants are public so that our tests can reach them, and are documented as internal. A user reads any finding through its methods
 or prints it. Then we can remove a check or change what a variant holds without breaking anyone. We know one project whose
 tests match on one of ours.
@@ -149,7 +148,7 @@ directory stays out until someone adds it. A test fails for a crate without a li
 
 ### The page on crates.io is a separate file
 
-Our READMEs cite the record. crates.io shows a citation as code that leads nowhere, and there were 33 of them. The owner chose a
+Our READMEs cite the record. crates.io shows a citation as code that leads nowhere, and there were 33 of them. So there is a
 short CRATES-IO.md beside each README. It says what the crate is and links to the rest. `check` refuses a citation in it.
 Nothing compares it with what the crate does. In December 2026 one page still presented a feature we had removed, so read them before a release.
 

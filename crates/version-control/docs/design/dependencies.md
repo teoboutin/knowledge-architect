@@ -11,14 +11,17 @@ on our own machines.
 
 The owner then said: "we need at least 2.43.0 support, because ubuntu 24 comes
 with it. Earlier is not vital." So the floor stays at 2.43 while people use
-that Ubuntu. Raising it needs the owner.
+that Ubuntu.
+
+On 14 December they declined to make this a goal. That Ubuntu "is getting less and less used",
+their other machines would be updated soon, and other goals already speak for a low
+minimum. Before raising the floor, ask them which machines still need it.
 
 ### One floor, and no support below it
 
 We used to keep several, from 2.30 to 2.40, one for each option we used.
 Someone reading them had to work out which applied, and we maintained code and
-arguments for versions nobody had asked for. The owner agreed to a single one. It
-shuts out Debian 12.
+arguments for versions nobody had asked for. A single one shuts out Debian 12.
 
 Only the merge replay checks the version. An older Git may not know
 `merge-tree --merge-base`, and would print its usage in place of a reason. Elsewhere

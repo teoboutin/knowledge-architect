@@ -180,7 +180,7 @@ rested on a false premise. See
 
 We used to require one independent check of each returned conclusion
 before acting on it. The main session could do that check itself or
-rely on another reader's verification. The owner agreed to drop that requirement as
+rely on another reader's verification. We dropped that requirement as
 excessively costly and procedural. Repeating sound work gives up much of
 what delegation saves. Look instead at what the decision depends on and
 how the report supports it.

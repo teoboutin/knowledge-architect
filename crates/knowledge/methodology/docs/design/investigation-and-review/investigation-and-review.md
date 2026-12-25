@@ -286,8 +286,9 @@ choice to search for some and record them. Up to 0.12 our skills also asked for 
 of every claim. The owner suspected both of producing inventions. We
 have shown it for one entry so far, the ranking in `design@knowledge@rules-that-work-against-their-purpose`.
 
-The owner required that projects migrating to 0.13 learn this together
-with the reason. A changelog entry alone would be read once. Projects written
+Projects migrating to 0.13 need to learn this together with the reason,
+because converting an old record keeps such inventions and makes them look
+current. A changelog entry alone would be read once. Projects written
 under other rigid instructions can have the same problem, so the page describes
 how to recognise it and gives our old rules as the example.
 See `design@knowledge@agents-stretch-rigid-rules`.
@@ -493,11 +494,10 @@ The two searches answer different questions.
 ### What brings a reader to the connection?
 
 A writer thinking only of justification can miss a reader looking for
-an application. The owner endorsed using justification, explanation,
-discovery, application, maintenance and scrutiny to prompt questions
-about who might benefit. Several
-can apply to one citation. Requiring a label would add work with no
-corresponding selection we currently need. Try removing the pointer
+an application. Justification, explanation, discovery, application,
+maintenance and scrutiny can each prompt a question about who might
+benefit. Several can apply to one citation. Requiring a label would add
+work with no corresponding selection we currently need. Try removing the pointer
 from either reader's perspective, as in `design@knowledge@citation-purpose`.
 
 A call already connects code to a function. What ordinary navigation

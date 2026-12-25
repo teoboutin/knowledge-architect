@@ -254,7 +254,8 @@ only one way to name each entry.
 
 ### What else was considered?
 
-The owner chose this form among several that would have worked.
+The owner picked this form among several that would have worked. It costs the
+grammar a special case, a citation without an anchor. The others had costs too.
 
 - The generic `*` could have stood for the root. Under `path` it means every
   component's own copy, so one sign would have carried two readings.

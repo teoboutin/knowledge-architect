@@ -36,8 +36,7 @@ depend on their checkout are built again.
 ## What does `worktree feature` do that `git worktree add` does not? `subject:feature-worktree-verb`
 
 One Git command makes a worktree on a new branch. We first planned to put that
-command in the instructions, and the owner agreed that it did "not look like this needs
-much of a command at all".
+command in the instructions and to write none of our own.
 
 ### It knows where the worktree goes
 

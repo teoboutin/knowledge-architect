@@ -10,7 +10,7 @@ retire see `design@methodology@plan-lifetime` and
 
 A plan is one thing a working document can hold. An assessment often
 starts with a question and ends with a plan, in the same document. The
-owner therefore named the directory after the work. The identifiers of
+directory is therefore named after the work. The identifiers of
 the subjects below still say `plan`, from the time when the directory
 was docs/plans/.
 
@@ -35,9 +35,8 @@ into branches and steps cannot always be known in advance.
 One kind of working document serves both. When the execution needs separate
 documents, they sit beside the same README. The team can still talk
 about milestones and slices without the tool having to know. Nor does a
-document declare whether it is a survey, an assessment or a plan. The
-owner wants to keep the organisation inside free, and where a document
-started says little about what a reader will need from it later.
+document declare whether it is a survey, an assessment or a plan. Its
+authors stay free to organise it, and where a document started says little about what a reader will need from it later.
 
 ### Show the whole set in one listing
 
@@ -175,7 +174,7 @@ them. The reading of an undertaking starts at its README.
 
 Working documents belong to the project as a whole, as goals do. Both are
 cited with a word and an identifier, `goal@<id>` and `work@<id>`, and listed
-with `register@goal` and `register@work`. The owner settled on the same
+with `register@goal` and `register@work`. They share a
 form because neither belongs to a component. A reader who knows one can also
 guess the other. The earlier form named an anchor `plans` between the two, which repeated the word and told the
 reader nothing.

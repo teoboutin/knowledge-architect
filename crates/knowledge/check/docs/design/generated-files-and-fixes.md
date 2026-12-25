@@ -262,8 +262,8 @@ the check without the option, so that CI judges what was committed.
 
 `--fix` cannot be combined with `--staged`. The combination would bind every
 future kind of fix to writing in the index, which may suit some of them
-badly. The owner agreed to keep them apart and did not consider the argument
-final. `CheckMode` holds one or the other, so the code after the parse cannot
+badly. This argues from fixes that do not exist yet, so a real one can reopen
+the question. `CheckMode` holds one or the other, so the code after the parse cannot
 ask for both. See `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 
 ## Repairing the working tree must not spoil a partial commit `subject:fix-refusal-mixed-state`

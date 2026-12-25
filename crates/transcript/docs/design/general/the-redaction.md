@@ -103,9 +103,9 @@ Someone who hides an employer's directory should list its name as a term too.
 warning printed it. An unknown key is now refused before anything is printed, like a file that cannot be read. The message quotes nothing
 from the file.
 
-The owner had accepted the warning in November 2026. The reason was that a key added for a newer version should not stop a project
+We had chosen the warning in November 2026, so that a key added for a newer version would not stop a project
 still on an older one. No key has been added since. If we add one, such a project will refuse the file until it
-updates. On 24 December 2026 the owner was told of the reversal and agreed (Q1523).
+updates.
 
 We cannot notice two names in one string, or a file in the wrong place. `terms 0` and the last line are the only signs.
 

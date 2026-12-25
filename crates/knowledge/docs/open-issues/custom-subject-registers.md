@@ -6,9 +6,8 @@ kind: opportunity
 A project can still declare a register with `shape = "heading"`. For
 a collection of explanations it offers less than the subject shape. Its
 entries cannot carry a warning or a declared reliance, and it has no areas
-to introduce a topic. The owner agreed on 21 December 2026 to
-retire it for this use step by step, and to keep file registers for
-independent documents such as issues. See `design@knowledge@custom-registers`.
+to introduce a topic. So we plan to retire it for this use step by step,
+and to keep file registers for independent documents such as issues. See `design@knowledge@custom-registers`.
 
 ## What a project hears today
 

@@ -47,7 +47,7 @@ habits of cargo init", and "It is probably best to mimic cargo init as much as p
 as an example of a reason "likely worth recording". When something about `init` is open, look at what Cargo does
 first. `grounding@knowledge-architect@cargo-init-behaviour` has what we tried.
 
-- The name `init`. The owner had proposed `bootstrap` and agreed that "init is a better name".
+- The name `init`. The first idea was `bootstrap`.
 - An optional PATH, created if missing. The project is named after its last part, unless `--name` says otherwise.
 - No question before writing. See `design@cli@init-asks-no-confirmation`.
 - A repository where there is none, and `--vcs` to decide.
@@ -76,7 +76,7 @@ docs/assumptions.md are not written and no check runs. `init` prints how to fini
   the old ones are then all untracked, so `git clean` would delete both. We know of no such accident.
   The owner's first idea was wider: "Maybe it can just error out if ran from a place that is not a git repo root." That
   would also refuse a project in a subdirectory of a repository, which works, and a new directory, where nothing
-  can be lost. The owner then chose the present rule, and later accepted that it replaced their first idea.
+  can be lost.
 - **`--vcs` knows Git alone**, since the checker reads nothing else.
 - **It refuses a Cargo.toml above PATH.** See `design@cli@rust-scaffold`.
 
@@ -88,8 +88,8 @@ beside the link.
 ## What stops `init`, and what does a stopped run leave? `subject:init-asks-no-confirmation`
 
 The owner first thought of a confirmation before so many files are written. An agent's shell has no
-terminal. A question would block it, or every agent would learn to pass the option that skips it. The owner
-accepted that, and Cargo asks nothing either. So a mistake has to be caught before the first write.
+terminal. A question would block it, or every agent would learn to pass the option that skips it. Cargo asks
+nothing either. So a mistake has to be caught before the first write.
 
 ### Everything that can be judged beforehand is
 
@@ -146,8 +146,8 @@ A failure after the first write exits 1, since 2 promises an untouched tree. A c
 
 ## What happens to files the project already has? `subject:setup-ownership`
 
-The owner approved keeping existing documents because `init` "can serve an existing project that I would want to migrate for
-example". No real project has used it that way yet. How each kind of file is
+`init` keeps existing documents because it "can serve an existing project that I would want to migrate for
+example", in the owner's words. No real project has used it that way yet. How each kind of file is
 treated was worked out by agents.
 
 | What is there | What `init` does |
@@ -164,12 +164,11 @@ A kept document still has to satisfy the check. The project then exists, and the
 ### A name does not make a file ours
 
 A project may have adapted something we installed, or added a file with a similar name. An early installer could delete
-such a file without a word, as a reviewer showed. The owner agreed that generated directories belong to us as a whole and that what the project wrote
-stays. They later chose separate directories for our agent definitions as "cleaner".
+such a file without a word, as a reviewer showed. So a directory that we generate belongs to us as a whole, and what the project wrote elsewhere
+stays. Our agent definitions have directories of their own for this reason.
 
-What version 0.12 installed under .claude/ is left where it is. In the owner's words, "Everything that is related to a potential
-conflict with what we shipped in v0.12 should not be handled by code or instructions in shipped methods and roles, instead it
-should be reached in changelogs." An option that recognised the old files and moved them lasted six days.
+What version 0.12 installed under .claude/ is left where it is, and the changelog explains the cleanup by hand. An option
+that recognised the old files and moved them lasted six days. Every later version would have carried it for one upgrade.
 
 ### A CLAUDE.md gets a note and no refusal
 
@@ -211,19 +210,19 @@ everyone runs the same checks.
 
 Ventus was started without the option that wrote these files. Its first session needed them, created another project
 to one side and copied them over. Three weeks later the owner proposed to make Rust the default, since our goals are about
-"serving project that are primarily Rust". They agreed to the explicit `--docs-only`. Otherwise someone could take a project
+"serving project that are primarily Rust". Leaving Rust out takes the explicit `--docs-only`. Otherwise someone could take a project
 without gates for a complete one.
 
 So `init` in a Python project writes a Cargo workspace unless told otherwise. The owner has said that a project without
 Rust is no longer something "we officially support and cater to", and is free to use the tools "at its own risk". Setup
-gives no route for it. The owner confirmed that on 24 December 2026.
+gives no route for it.
 
 ### Only the checker is tied to its checkout
 
 Two checkouts that share a target directory can run each other's programs, as
 `grounding@knowledge-architect@shared-target-directory` shows. That misled us with the checker. We know of no one it happened to with a
 program of their own, so `init` ties `xtask` alone and .cargo/config.toml says how to tie the rest. Until 17 December 2026
-our setup text asked every project to do that for each library. We told the owner of the present choice and have no answer yet.
+our setup text asked every project to do that for each library.
 
 ### It refuses to join an existing workspace
 
@@ -236,7 +235,7 @@ roots. The setup reference has the steps by hand, and
 ### The gates compare with local `main`
 
 A new project often has no remote. Ventus could not pass its first gates because they compared with `origin/main`, and
-another project had already set `main` by hand. Sessions that share a checkout also merge into local `main` first. The owner agreed (Q938, Q939). A
+another project had already set `main` by hand. Sessions that share a checkout also merge into local `main` first. A
 project that integrates on a host changes `base` in its manifest.
 
 In an existing repository `init` takes the default branch that a clone knows from `origin`, or else `main` or `master`, here or on `origin`, or else the current branch, and says so if it is not `main`.
@@ -254,7 +253,7 @@ since the check could not see it.
 
 ### No CI is set up
 
-A workflow assumes a host. The owner said no to it in October. In December they gave "setting up CI from the start is
+A workflow assumes a host. In December 2026 the owner gave "setting up CI from the start is
 bothersome" as a reason for merging locally by default, which fits here as well. They do want CI explained in a reference, parked for now, in `issue@methodology@explain-ci-setup-and-tradeoffs`.
 `path@cli@src/create/scaffold/ci.yml` is a tested example for it. No command writes it, and no
 page we ship points to it yet.
@@ -263,17 +262,17 @@ page we ship points to it yet.
 
 The files are templates beside the code that writes them. The gates here do not look inside them. A line that
 `cargo fmt` would change reached us that way, and every new project would have failed its first gate. `path@testing@tests/scaffold.rs`
-formats, builds and checks a new project. It does not run all the gates, because the owner accepted it in the ordinary suite below 60 seconds.
-We ran them by hand on 24 December 2026. An existing workspace that had received these files passed all of them after its commit, and
+formats, builds and checks a new project. It does not run all the gates, to stay below the time limit in
+`design@testing@new-project-built-by-a-test`. We ran them by hand on 24 December 2026. An existing workspace that had received these files passed all of them after its commit, and
 so did a new project in a repository on `master`.
 
 - `relies-on` `design@worktree-pool@build-output-is-ignored`
 
 ## What does `new-component` decide, and what is left to people? `subject:component-command`
 
-It adds a line to the manifest and writes the documents that the check requires of a component. The owner proposed
-it, and agreed that what a component is for and what belongs in it are another matter than "just basic structure". See
-`design@methodology@component-cut-grounds` for that. Five components of this repository were created with it.
+It adds a line to the manifest and writes the documents that the check requires of a component. That is "just basic
+structure", in the owner's words. What a component is for and what belongs in it are another matter, see
+`design@methodology@component-cut-grounds`. Five components of this repository were created with it.
 
 The documents come from the same declarations as for `init`, and the same check follows. The new line also changes the
 project map in AGENTS.md.
@@ -301,7 +300,8 @@ the top of a file, per `grounding@harnesses@native-agent-definitions`. A README 
 ### `init` has no options for the rest of the manifest
 
 It takes components, since a project may know them at the start. For anything else, edit the manifest. An
-option for the project's command went in December 2026 with the owner's agreement (Q1514). In two months nobody had needed it.
+option for the project's command, which the handbook shows in its instructions, went in December 2026. In two months we found
+about five uses, all in trials. Setting `command` in the manifest and running `generate` does the same.
 
 A program with its own extensions offers `init` too, and nothing adds the extension's tables. The first check then
 fails and names them. The owner said that a project with an extension would not need to run it anyway. Thaum's program is such a case.

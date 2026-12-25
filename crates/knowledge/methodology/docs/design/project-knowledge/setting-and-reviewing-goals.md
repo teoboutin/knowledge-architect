@@ -215,9 +215,8 @@ findings on unchanged wording helped us see that. It left alone the
 question that produced them. Almost any substantial sentence can be read
 in more than one way.
 
-The owner agreed that this kind of review encourages ever more precise
-specification. A goal can pass every round and lose the freedom that
-made it useful.
+This kind of review encourages ever more precise specification. A goal
+can pass every round and lose the freedom that made it useful.
 
 ### What can a second reader add?
 

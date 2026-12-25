@@ -11,8 +11,8 @@ left for the next contributor. The owner wants more. Nobody has designed it yet.
 On 17 December 2026: "In particular I'd imagine a way to store recorded mutations with the tests that are
 epected to fail in a project so that mutate can test them all autonomously, in an occasional long job."
 
-They had mentioned "a list of recorded ones" already when they agreed to take the tool in. An agent proposed to wait for a second
-real use, and the owner approved. Six in ten of the calls we counted since are a loop or a script over several mutations, so
+They had mentioned "a list of recorded ones" already when the tool was taken in. We then waited for a second
+real use. Six in ten of the calls we counted since are a loop or a script over several mutations, so
 the wait is over.
 
 ## What the loops ran into

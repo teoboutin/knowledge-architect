@@ -20,7 +20,8 @@ does. A rule can be right about a piece of text and still never reach the file.
 | The program without a mock, such as `klarch init` | In `cli`, where Cargo hands a test the program |
 | `gates` and `mutate` | In those crates. Their tests need nothing of `klarch`. |
 
-The second row is the owner's request. They asked on 7 December 2026 that a test look "at the list of Findings", and
+The second row holds because a finding is a value that says what was raised, where and about what, while its wording may change, per
+`design@knowledge-architect@cause-text-by-fragment-unless-absence`. The owner asked on 7 December 2026 that a test look "at the list of Findings", and
 "not to capture an stdout or similar". They drew the limit on the other side too, as our plan of November 2026 quotes them. A test of "an
 internal that would have no observable effect to a public consumer" does not belong here.
 
@@ -93,7 +94,7 @@ On 14 December 2026 the owner called the present state "a significant architectu
 a run that prints nothing, the program would be "a shim around those functions". We could then trust it, or "just do a few smoke tests" of it. They expected
 this to "save a bit of test time already". Starting processes takes much of the time on Windows.
 
-On 24 December they agreed to make it the direction for most tests, with a few that start the program, and to carry it out after the release. The commands of the checker, of `query`, of the worktree pool and of `transcript` already return what they found, so a new test can call
+So most tests should move, with a few that start the program. This is planned for after the release of 0.13. The commands of the checker, of `query`, of the worktree pool and of `transcript` already return what they found, so a new test can call
 the library. The other commands still print, and what goes to stdout cannot be read from inside the test.
 `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary` has the figures and what is in the way.
 
@@ -152,8 +153,8 @@ optimisation, which more than halves the wait. We ran it twice each way on 24 De
 
 A reviewer measured about the same. On GitHub's Windows machines the test program took 24 to 40 s on that day.
 
-It stays in the ordinary suite while it takes at most 60 seconds on the owner's workstation, a limit they accepted. Beyond that, ask
-them. The one improvement they saw was "running it only at release".
+It stays in the ordinary suite while it takes at most 60 seconds on the owner's workstation. When that limit was set, the test took 36 to 42
+seconds there. We found no reason for the figure. Beyond it, ask the owner where the test should run. The one improvement they saw was "running it only at release".
 
 ### It uses our Cargo.lock
 
@@ -184,7 +185,7 @@ A review in December 2026 found several. When you remove or rename a subject, se
 
 ## What does the author of an extension need from us? `subject:testing-an-extension`
 
-A project can add checks of its own to the checker, and the owner wanted the means to test them published. The crate documentation has
+A project can add checks of its own to the checker, and testing them needs the same tools as testing ours. So these are published. The crate documentation has
 the example and the advice. We know of one project that uses it.
 
 ### Their tests should fail for their own mistakes
