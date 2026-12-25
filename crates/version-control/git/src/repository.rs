@@ -186,6 +186,30 @@ pub fn untracked_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
         .collect())
 }
 
+/// What git would have to replace on disk to write `path`, spelled from `root`. It is the file or
+/// link that stands where `path` needs a directory, or else whatever is at `path` itself. `None` if
+/// nothing is there. It can be tracked, untracked or a directory.
+///
+/// # Errors
+///
+/// The file system cannot be read.
+pub fn standing_at(root: &Path, path: &[u8]) -> io::Result<Option<Vec<u8>>> {
+    let parents = (0..path.len()).filter(|at| path[*at] == b'/');
+    for end in parents.chain([path.len()]) {
+        // From the top down, since a link would lead further lookups out of the worktree.
+        match root
+            .join(crate::invocation::as_path(&path[..end]))
+            .symlink_metadata()
+        {
+            Ok(found) if found.is_dir() && end < path.len() => {}
+            Ok(_) => return Ok(Some(path[..end].to_vec())),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(None)
+}
+
 /// The paths in the output of `git status --porcelain -z`. An entry is two letters, a space and a
 /// path. After a rename or a copy the old path follows as a field of its own, which is skipped.
 /// Either letter can say so. A file renamed on disk and announced with `git add -N` sets the
@@ -417,6 +441,7 @@ pub fn rev_parse(root: &Path, expression: &str) -> io::Result<Option<ObjectId>> 
 mod tests {
     use super::*;
     use crate::invocation::tests::{commit_all, isolated_repository, scratch_repository, write};
+    use crate::snapshot::tests::link_file;
 
     /// Either letter can announce a rename, and the field after it is the old path and not an
     /// entry.
@@ -434,6 +459,18 @@ mod tests {
         );
         assert!(status_paths(b"").expect("none").is_empty());
         assert!(status_paths(b"M\0").is_err());
+    }
+
+    /// Followed, a link such as an ignored `target` would seem to be a directory or nothing, and
+    /// git would replace it without a word.
+    #[test]
+    fn a_link_stands_where_a_path_needs_a_directory() {
+        let scratch = tempfile::TempDir::with_prefix("klarch-git-standing-").expect("a directory");
+        link_file("elsewhere", scratch.path().join("local"));
+        assert_eq!(
+            standing_at(scratch.path(), b"local/x").expect("read"),
+            Some(b"local".to_vec())
+        );
     }
 
     #[test]

@@ -113,6 +113,9 @@
   parent, for example because its manifest is older than the checker, the line of the commit names the parent and the
   reason. The citation may be right, since it may name something that the commit removed. If Git cannot list the tree
   of that parent, the run now stops with Git's reason and exit 2.
+- patch: `history move-commits` refuses when the new base has a file where you have a directory of ignored
+  files. Git would delete the directory, and the command did so without a word. A new file beside your ignored files is
+  no longer refused, and a refusal names the file in the way instead of the whole directory.
 
 ### Workflow
 

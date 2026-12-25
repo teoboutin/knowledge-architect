@@ -596,7 +596,7 @@ pub(crate) fn tagged_entries(out: &[u8]) -> io::Result<Vec<(u8, &[u8])>> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::invocation::tests::{scratch_repository, write};
     use crate::repository::commit_of;
@@ -610,7 +610,7 @@ mod tests {
     ///
     /// Where the machine refuses the link.
     #[track_caller]
-    fn link_file(target: impl AsRef<Path>, link: impl AsRef<Path>) {
+    pub(crate) fn link_file(target: impl AsRef<Path>, link: impl AsRef<Path>) {
         let target: PathBuf = target.as_ref().components().collect();
         #[cfg(unix)]
         let made = std::os::unix::fs::symlink(target, link);

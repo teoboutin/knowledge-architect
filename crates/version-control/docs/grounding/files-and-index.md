@@ -36,7 +36,8 @@ those. It treats two other kinds differently.
 | Command | An ignored file | An untracked file that is not ignored |
 | --- | --- | --- |
 | `git read-tree -u -m <old> <new>`, where `<new>` tracks the path | Overwritten, exit 0 | Refused |
-| `git checkout <branch>`, in the same case | Overwritten, exit 0 | Not tried |
+| `git read-tree -u -m <old> <new>`, where `<new>` has a file in place of the directory it is in | Deleted, exit 0 (2.53.0). `git rebase` does the same. | Not tried |
+| `git checkout <branch>`, in the first case | Overwritten, exit 0 | Not tried |
 | `git worktree remove` | Deleted with the worktree | Refused, unless `status.showUntrackedFiles` is `no`. Then it is deleted without a word (2.53.0). |
 | `git clean -xdf` | Deleted. A linked worktree inside an ignored directory is skipped, and `-ffdx` deletes it too. | Deleted |
 
