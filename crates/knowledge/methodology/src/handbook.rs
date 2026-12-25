@@ -591,6 +591,7 @@ pub fn bundled() -> Sources {
         "condition.md",
         "contribute.md",
         "concurrent-work.md",
+        "branch-shape.md",
         "integration.md",
         "presentation.md",
         "prose.md",

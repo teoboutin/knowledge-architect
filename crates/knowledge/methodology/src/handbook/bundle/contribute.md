@@ -37,30 +37,36 @@ when the choice itself needs reconsideration.
 %% See `design@methodology@execution-boundaries`.
 ## Prepare a history others can follow
 
-Your **working history** can include frequent checkpoints. Read the
-**contribution history** as someone trying to understand why the
-changes belong together. Can they follow a refactor separately from
-the behaviour change it enables? Keep useful divisions. Where project
-rules permit a rewrite, consider regrouping changes that only make
-sense together.
+Commit often while you work, and commit each repair by itself, so that a reviewer can see what you
+repaired. A later reader wants to know what the contribution brings to the project, and seldom how it got there.
+This section says what shape the branch should have for them.
+
+{{fragment:branch-shape}}
+
+### Rewrite without losing anything
 
 %% These commands were written because `git rebase -i` needs an editor. See `design@history@changing-past-commits`.
-`git rebase -i` is hard to use without an editor. `{{command}} history`
-does the usual steps in one call each. `reword` replaces or edits messages,
-`squash-scattered` gathers commits or folds fixups, and `move-commits`
-changes their order. Each prints its plan first and changes something
-only with `--apply`. Before you push, `list-large-paths` shows large files the
-branch would leave in the history. Plain Git works too.
+| Tool | What it helps with |
+| --- | --- |
+| `{{command}} history squash-scattered` | Gather commits that you name into one, at the place of the oldest or, with `--anchor newest`, of the newest. Or fold each `fixup!` commit into its target. The others keep their content. |
+| `{{command}} history move-commits` | Change the order of commits, or move the branch onto a new base. |
+| `{{command}} history reword` | Replace or edit messages. |
+| `{{command}} history list-large-paths` | See the large files that the branch would leave in the history. |
+| `git reset --soft <commit>` | Undo the commits after one and keep their files, to divide them anew. |
 
-Preserve historical work documents through integration. A plan and
-its reports can disappear if you combine the commits that introduced
-and retired them. Comparing the final trees would miss that loss.
+The first three print their plan and change something only with `--apply`. They check the files and keep the old
+head. `git rebase -i` is hard to use without an editor.
 
-Before giving up the original history, try retrieving those documents
-from the proposed history. Follow the pointers given to reviewers and
-successors. Update handoffs if the revisions they name will disappear.
-If the integration procedure itself squashes commits, arrange for
-the documents to survive first. See [retiring a plan](handbook:methods/plan.md).
+Even when the files at the end are the same, a rewrite can lose something.
+
+- **A plan, a report or a saved discussion that the branch retires.** Its last text exists only in the middle of the branch,
+  also when main had an earlier version. Keep the commits that hold it apart. Afterwards, try to retrieve it the way its pointers say, for example by the subject of a
+  commit. See [retiring a plan](handbook:methods/plan.md).
+- **Good divisions.** Regrouping by path merges a refactor or a move with a change of the same files.
+- **What a message explained.** Read the messages of the commits that go, and keep what a later reader needs.
+- **Revisions named in a handoff or given to a reviewer.** Update them if they will disappear.
+
+If the integration procedure itself squashes commits, arrange for the documents to survive first.
 
 %% See `goal@branch-work-shaped-for-review`.
 ### Show the owner where to look first
@@ -83,8 +89,8 @@ own work created.
 
 - **A backup from a history rewrite.** Do this as soon as you have checked the
   rewrite, while the old branch is still there to compare. Check the files and
-  the [historical documents](#prepare-a-history-others-can-follow). Then run the
-  command the rewrite printed to drop its backup.
+  the [historical documents](#rewrite-without-losing-anything). Then run the
+  command the rewrite printed to drop its backup. If you kept the old head on a branch, delete that.
 - **A backup you missed.** `{{command}} history backups` lists those of every
   session in this clone. Each name contains its branch. Drop your own by name,
   since an age alone would take other people's too.

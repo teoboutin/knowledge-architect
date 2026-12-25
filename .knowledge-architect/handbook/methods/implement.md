@@ -579,15 +579,15 @@ repairs. The implementer owns mechanical verification.
 
 ## Present the changes for a reader
 
-Preserve progress as you work. Shape the proposed history around what
+Preserve progress as you work, and commit code and records separately. Shape the proposed history around what
 a reviewer or later investigator needs to understand. For example, put
 a regression test beside its fix when reading them together explains the
 defect. Put equivalence checks before a refactor when running them on the
 original helps establish what must survive.
 
-In the [contribution history](../methods/contribute.md), strongly
-prefer usable intermediate commits, especially buildable states
-for investigation. Decide separately when the whole suite should pass.
+[Contribute](../methods/contribute.md#prepare-a-history-others-can-follow) describes the final
+shape of the branch. Prefer commits that build, which help someone who looks for the origin of a defect, unless that
+makes the division hard to follow. Decide separately when the whole suite should pass.
 A failing reproducer before a fix can be instructive. Follow the
 [plan](../methods/plan.md) and project rules for shared history and
 integration. Explain motivation and how to assess the change. Preserve

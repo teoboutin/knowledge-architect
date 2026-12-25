@@ -35,29 +35,53 @@ exception, for the case at hand or as a standing one recorded with its scope.
 
 ## Prepare a history others can follow
 
-Your **working history** can include frequent checkpoints. Read the
-**contribution history** as someone trying to understand why the
-changes belong together. Can they follow a refactor separately from
-the behaviour change it enables? Keep useful divisions. Where project
-rules permit a rewrite, consider regrouping changes that only make
-sense together.
+Commit often while you work, and commit each repair by itself, so that a reviewer can see what you
+repaired. A later reader wants to know what the contribution brings to the project, and seldom how it got there.
+This section says what shape the branch should have for them.
 
-`git rebase -i` is hard to use without an editor. `cargo klarch history`
-does the usual steps in one call each. `reword` replaces or edits messages,
-`squash-scattered` gathers commits or folds fixups, and `move-commits`
-changes their order. Each prints its plan first and changes something
-only with `--apply`. Before you push, `list-large-paths` shows large files the
-branch would leave in the history. Plain Git works too.
+### Focused commits for the code, one commit for the records
 
-Preserve historical work documents through integration. A plan and
-its reports can disappear if you combine the commits that introduced
-and retired them. Comparing the final trees would miss that loss.
+| Commits | What goes in |
+| --- | --- |
+| The code | Each commit holds one change that a reader can follow by itself, with its tests and comments. A refactor stays apart from the change it enables, and so does a move. It can help to divide by the parts of the project that have a responsibility of their own. |
+| The records, last | One commit with the final text of designs, grounding, issues, guides and changelogs, and with the pages generated from them. |
 
-Before giving up the original history, try retrieving those documents
-from the proposed history. Follow the pointers given to reviewers and
-successors. Update handoffs if the revisions they name will disappear.
-If the integration procedure itself squashes commits, arrange for
-the documents to survive first. See [retiring a plan](../methods/plan.md).
+Someone who searches the history later, often an agent, takes the text of an old commit for valid. Gathered in one commit,
+the records show their final text and no version that a review corrected. That commit is large, so its message can say little about each
+line. Keep the reasons in the designs themselves.
+
+A commit of code can cite a design that arrives with the records. Prefer commits that build, unless that would blur
+the division.
+
+This is a default and not worth much effort. If the branch already reads well, or the rewrite meets conflicts,
+leave it as it is. No reviewer needs to ask for it.
+
+It is easier if you commit code and records separately while you work. Then only the commits of records have to be gathered, once,
+after the last review and before you integrate or open a pull request. How to do that depends on the branch. The tools below can help.
+
+### Rewrite without losing anything
+
+| Tool | What it helps with |
+| --- | --- |
+| `cargo klarch history squash-scattered` | Gather commits that you name into one, at the place of the oldest or, with `--anchor newest`, of the newest. Or fold each `fixup!` commit into its target. The others keep their content. |
+| `cargo klarch history move-commits` | Change the order of commits, or move the branch onto a new base. |
+| `cargo klarch history reword` | Replace or edit messages. |
+| `cargo klarch history list-large-paths` | See the large files that the branch would leave in the history. |
+| `git reset --soft <commit>` | Undo the commits after one and keep their files, to divide them anew. |
+
+The first three print their plan and change something only with `--apply`. They check the files and keep the old
+head. `git rebase -i` is hard to use without an editor.
+
+Even when the files at the end are the same, a rewrite can lose something.
+
+- **A plan, a report or a saved discussion that the branch retires.** Its last text exists only in the middle of the branch,
+  also when main had an earlier version. Keep the commits that hold it apart. Afterwards, try to retrieve it the way its pointers say, for example by the subject of a
+  commit. See [retiring a plan](../methods/plan.md).
+- **Good divisions.** Regrouping by path merges a refactor or a move with a change of the same files.
+- **What a message explained.** Read the messages of the commits that go, and keep what a later reader needs.
+- **Revisions named in a handoff or given to a reviewer.** Update them if they will disappear.
+
+If the integration procedure itself squashes commits, arrange for the documents to survive first.
 
 ### Show the owner where to look first
 
@@ -90,6 +114,8 @@ asking for a review. Run it again after repairs.
   why. Never present silence as approval.
 - Once the branch is ready and those conditions are met, proceed through
   the merge without asking again. Publication requires separate authority.
+
+Give the branch its shape first, as described above. A rewrite after the pull request is open costs another run of CI.
 
 Open the pull request with `gh pr create --title <title> --body <body>`, or `--fill`. This starts CI, and so
 does every later push. If the branch touches paths, processes or line endings, you can open it before the
@@ -166,8 +192,8 @@ own work created.
 
 - **A backup from a history rewrite.** Do this as soon as you have checked the
   rewrite, while the old branch is still there to compare. Check the files and
-  the [historical documents](#prepare-a-history-others-can-follow). Then run the
-  command the rewrite printed to drop its backup.
+  the [historical documents](#rewrite-without-losing-anything). Then run the
+  command the rewrite printed to drop its backup. If you kept the old head on a branch, delete that.
 - **A backup you missed.** `cargo klarch history backups` lists those of every
   session in this clone. Each name contains its branch. Drop your own by name,
   since an age alone would take other people's too.

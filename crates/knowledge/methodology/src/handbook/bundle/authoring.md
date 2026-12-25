@@ -267,9 +267,10 @@ before the host accepts the contribution.
 | Name | Where it appears | What to provide |
 | --- | --- | --- |
 | concurrent-work | AGENTS.md before the first edit | Explain where to work, how to start or resume a task and how another session can use the principal checkout independently. |
+| branch-shape | [Contribute](handbook:methods/contribute.md) before integration | Say how the commits of a finished branch should be divided and when to rewrite them, or that they stay as they are. |
 | integration | [Contribute](handbook:methods/contribute.md) before final review | Identify the receiving branch, checks and review conditions, how to integrate the verified result and how to confirm success before cleanup. |
 
-These are the two procedures the bundle exposes. Replace either one
+These are the procedures the bundle exposes. Replace one
 in full. For example, keep linked worktrees and change integration
 by adding this table to .knowledge-architect/handbook-src/methodology.toml.
 

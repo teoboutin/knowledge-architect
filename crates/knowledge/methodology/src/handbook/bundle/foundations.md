@@ -326,4 +326,4 @@ their citations still resolve.
 A newly approved goal can precede its implementation. Make the gaps
 visible in issues or a plan. For substantial reconsideration, retain
 a short account of context, examination, rulings and where displaced
-knowledge went in the branch history.
+knowledge went in the branch history, in the message of a commit of its own.

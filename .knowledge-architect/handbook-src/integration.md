@@ -23,6 +23,8 @@ asking for a review. Run it again after repairs.
 - Once the branch is ready and those conditions are met, proceed through
   the merge without asking again. Publication requires separate authority.
 
+Give the branch its shape first, as described above. A rewrite after the pull request is open costs another run of CI.
+
 Open the pull request with `gh pr create --title <title> --body <body>`, or `--fill`. This starts CI, and so
 does every later push. If the branch touches paths, processes or line endings, you can open it before the
 review ends. Windows runs only there and often finds that kind of defect.

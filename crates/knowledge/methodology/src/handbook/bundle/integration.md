@@ -40,6 +40,10 @@ Another session may have integrated changes during review. Check
 ancestry again. If your branch lacks a new contribution, return to
 preparation and reassess the combined result.
 
+If the base is a local branch that the project also publishes, look for work whose push failed. The commits
+that `git fetch origin && git log --oneline origin/main..main` lists are not on the remote, and your push would send them too. Find
+out why they are there before you go on.
+
 Substitute the commit you verified for REVISION.
 
 **If the base is a local branch**, fast-forward it from the clean principal
