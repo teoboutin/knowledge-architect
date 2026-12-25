@@ -27,6 +27,7 @@ pub(crate) mod apply;
 mod render;
 pub use render::render;
 
+use crate::build_origin::canonical;
 use crate::check::Report;
 use crate::extension::{Extension, Prepared, Purpose, Tree};
 use crate::model::changelog::Refused;
@@ -224,11 +225,6 @@ fn refuse_another_version_built_at(
              checker built from this tree; in any other project, {repair}"
         )),
     }
-}
-
-/// The path with its links resolved, or as written if that fails.
-fn canonical(path: &Path) -> PathBuf {
-    path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
 }
 
 /// Whether the project is a test project inside a library that the binary links.

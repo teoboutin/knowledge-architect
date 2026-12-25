@@ -151,10 +151,7 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     if matches!(fix, Fix::Remove { .. }) && listed.retired.iter().any(|rel| rel == path) {
         return Ok(());
     }
-    let expected = listed
-        .generated
-        .iter()
-        .find(|(rel, _)| rel.components().eq(path.components()));
+    let expected = listed.generated.iter().find(|(rel, _)| rel == path);
     if let (Fix::Write { text, .. }, Some((_, expected))) = (fix, expected) {
         if expected == text {
             return Ok(());

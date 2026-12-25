@@ -27,7 +27,6 @@ pub struct Library {
 /// A crate that moved within the repository, or that is the repository's root, is not found. An
 /// unrelated package with the same name at the same place counts as a copy.
 pub(crate) fn foreign_copy(root: &Path, libraries: &[Library]) -> Option<(Library, PathBuf)> {
-    let canonical = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     let root = canonical(root);
     for library in libraries {
         let compiled = canonical(&library.crate_dir);
@@ -52,6 +51,11 @@ pub(crate) fn foreign_copy(root: &Path, libraries: &[Library]) -> Option<(Librar
         }
     }
     None
+}
+
+/// The path with its links resolved, or as written if that fails.
+pub(crate) fn canonical(path: &Path) -> PathBuf {
+    path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
 }
 
 /// Refuse to run when the tree holds another copy of a library the binary links.

@@ -8,9 +8,7 @@ mod bump;
 pub(crate) mod finding;
 mod include;
 
-use crate::model::changelog::{
-    no_place, parse, Changelog, Class, Crate, Heading, GENERATED_HEADER,
-};
+use crate::model::changelog::{hand_written, no_place, parse, Changelog, Class, Crate, Heading};
 use crate::model::declared::ChangelogTable;
 use crate::model::{Found, Manifest, Model};
 use crate::Finding;
@@ -121,9 +119,7 @@ fn stale_assembled(table: &ChangelogTable, crates: &[Crate], model: &Model) -> O
         return None;
     }
     let doc = model.documents().iter().find(|d| d.rel == path)?;
-    doc.text
-        .trim_start_matches('\u{feff}')
-        .starts_with(GENERATED_HEADER)
+    (!hand_written(&doc.text))
         .then(|| Found::in_file(ChangelogFinding::StaleAssembled, path).into())
 }
 
@@ -198,7 +194,7 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::changelog::{CargoTrouble, Version};
+    use crate::model::changelog::{CargoTrouble, Version, GENERATED_HEADER};
     use crate::model::{WalkList, WalkRow};
     use std::collections::{HashMap, HashSet};
     use std::path::PathBuf;

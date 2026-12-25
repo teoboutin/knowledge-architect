@@ -12,8 +12,8 @@ shape and now carries typed causes; the refusal does not.
 
 Raised by the code-shape reviewer of the review before the merge of the branch that made a finding
 an enum of kinds. `fix_then_check` in `path@check@src/commands/mod.rs` builds the refusal as a
-`String` at two sites: a refusal of `apply` before any write, and a failure after some files were
-written. The tests read it with `contains`: `path@testing@tests/check_outcome/generated.rs` for a
+`String` at each place where it stops: before any write, as when the staged tree needs other files, when a
+destination cannot be written or when `apply` refuses, and after a failure once some files were written. The tests read it with `contains`: `path@testing@tests/check_outcome/generated.rs` for a
 symbolic link, for the files that differ between the staged tree and the working tree and for both
 repairs, and `path@testing@tests/extension_api.rs` for an index path. `CheckEnd::NotJudged(String)` has the same
 shape.
