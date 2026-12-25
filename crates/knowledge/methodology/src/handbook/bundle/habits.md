@@ -13,6 +13,7 @@ instruction has to say exactly what to compare, or someone else has to look.
 | --- | --- | --- |
 | Inventing a fact to justify a choice | "Users will expect this" or "someone may call it from a script", when nobody said so and the project holds nothing about it. | Ask where the fact comes from. Let "this is a guess" be a good answer, and ask the owner. A possible use is a good reason to look for one, and no ground for a design. |
 | Giving too much weight to what the owner says | "Looks right" becomes "the owner decided", and nobody questions the choice again. | Take the owner out of the sentence. Is a reason left? |
+| Settling alone what was the owner's to decide | A ruling is overridden on the agent's own reading, or a question gets no answer and the work goes on. | Look up what the owner instructed, refused or reserved here. Have someone compare the exchange with the result. |
 | Losing the owner's doubt | "I think" and "likely" are gone from the record. | Compare with their own words. |
 | Stating false things with confidence | A count, "nothing else uses this" or "the tests pass", written from memory in the same tone as checked facts. | Run it again, open the source or have a fresh reader go through the statements. |
 | Building on a wrong premise | The reasoning is sound and its first statement is not. It may come from the owner, a document, another agent or the agent itself. | Go back to the first statement. Give a reviewer the question and the sources without your conclusion. |

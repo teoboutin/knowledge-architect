@@ -76,3 +76,29 @@ chosen reading contradicted the one that three designs already used.
 Naming the goal, the reading and the other reading when reporting the choice. The owner had asked
 for this. It depends on the agent noticing that
 there are two, so an independent reader of the goal finds more.
+
+## The agent settles alone what was the owner's to decide `subject:decides-for-the-owner`
+
+### Seen. Four sessions between October and December 2026
+
+The agent meets a choice that the owner reserved or already made. It reads the situation in the way that lets the work go on, and does not
+tell the owner.
+
+- It overrode a ruling on its own reading of it.
+- It put defaults to the owner, got no answer and carried them toward the merge.
+- A condition that should have sent the choice back to the owner was met, and the session settled it.
+- A plan contained a commitment that nobody had shown the owner, and the session that carried out the plan followed it.
+
+Reviewers caught these four before the merge. The instructions said each time what goes to the owner. In the second case the agent knew that
+the choice was the owner's, since it had asked. We do not know why it went on.
+
+The sessions worked under 0.12 or earlier. A loss by mistake is another habit, see `habit@agents@loses-conditions-in-a-rewrite`.
+
+### What helps
+
+A reader who compares the exchange with the result, and a reader who compares the work with the recorded designs. They found most of the four.
+
+Telling the owner afterwards does not make up for it. Only they can lift an instruction or give up a choice they reserved.
+
+Asking about everything is no remedy either. The owner wants agents to decide more by themselves, per `goal@extensive-agent-assistance`. For a
+choice that is the agent's to make, saying what it chose is enough, since the owner can then correct it.

@@ -7,7 +7,7 @@
 #### knowledge-architect-methodology
 
 - patch: Agents still record what you mention in passing when it can help with a later question. They do not turn it into a general rule, and leave out
-  what teaches nothing. The page on what agents tend to do has this habit too, making much of an unimportant detail.
+  what teaches nothing. The page on what agents tend to do has this habit too, making much of an unimportant detail. So does settling alone what was yours to decide.
 - patch: The last reviewer, who compares the exchange with the result, also checks that every point of the earlier reports got an answer. Declining one is an answer.
 - patch: The Implementation method says how to go back after a trial without losing other edits, and what to look at before a Git command that discards.
 - patch: The setup page says what an upgrade leaves to you: your own instructions that still name retired commands, what to leave out of the review, and work that waits until after the merge.
