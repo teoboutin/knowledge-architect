@@ -358,6 +358,13 @@ fn a_message_citing_an_ignored_target_no_document_cites_passes() {
     let outcome = commits_since(&history, &base);
     assert_eq!(outcome.findings, []);
     assert!(!outcome.failed());
+
+    // Clones on macOS and Windows are usually configured to fold case. They must report what Linux
+    // reports, for the document and for the message.
+    history.git(&["config", "core.ignorecase", "true"]);
+    history.write("notes.md", "# Notes\n\nRead `path@tiny@Build/a.txt`.\n");
+    history.commit("Another subject line\n\nIt reads `path@tiny@Build/out.txt`.\n");
+    assert_eq!(commits_since(&history, &base).findings.len(), 2);
 }
 
 /// The commit renames the project. The old name is an anchor in the parent's tree alone, and the

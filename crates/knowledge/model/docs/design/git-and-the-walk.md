@@ -76,7 +76,8 @@ instruction files that the tool installed at the time. They are left out under
 
 Each clone has a private exclude file, `.git/info/exclude`. Git applies it and
 offers no option to turn it off. A line there can hide a new document on one
-machine while another machine reads it, and both runs can pass. A
+machine while another machine reads it, and both runs can pass. A rule in another
+letter case does the same on a disk that ignores case, per `design@git@ignore-rules-by-exact-case`. A
 different version of Git could conceivably list files differently too.
 
 Compare the file counts described in

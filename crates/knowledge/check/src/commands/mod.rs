@@ -660,6 +660,7 @@ pub(in crate::commands) fn refuse_ignored(
         .filter(|(rel, _)| apply::owned(manifest, rel))
         .map(|(rel, _)| crate::git::ignore_query(rel, false))
         .collect();
+    // Not by exact case, since the listing that lacks the page follows this clone's setting too.
     let ignored = crate::git::ignored(manifest.root(), &owned)
         .map_err(|e| (e.to_string(), "repair what Git reports, and run again"))?;
     match owned.iter().find(|path| ignored.contains(*path)) {

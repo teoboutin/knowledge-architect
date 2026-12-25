@@ -197,7 +197,8 @@ impl Gathered {
         // be a process per pointer in the project.
         let anchors = crate::entity::Anchors::of(manifest, model.listing());
         let queries = crate::resolver::ignore_queries(model, &anchors);
-        let ignored = crate::git::ignored(manifest.root(), &queries).map_err(|e| e.to_string())?;
+        let ignored = crate::git::ignored_by_exact_case(manifest.root(), &queries)
+            .map_err(|e| e.to_string())?;
         let tracked_and_ignored =
             crate::git::tracked_and_ignored(manifest.root()).map_err(|e| e.to_string())?;
         let local_document_ignored = local_document_ignored(manifest)?;

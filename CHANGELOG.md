@@ -10,6 +10,11 @@
   the handbook, its sources and our agent definitions with mode 0600, so only their owner could read them. New
   files now follow the umask. If other accounts read a checkout where 0.13.0 created these files, run
   `chmod a+r` on them there. Git does not record the difference, so a clone is not affected.
+- patch: where Git is configured to ignore letter case, as is usual on macOS and
+  Windows, `check` and `commits` accept a citation of an ignored path only in the letter case
+  of the ignore rule, as they did on Linux. With a rule `build/`, a citation of the
+  untracked `Build/out.txt` passed there and is now reported. Write it as the rule does. A tracked file that a rule
+  covers only in another case is no longer reported.
 
 ### New features
 

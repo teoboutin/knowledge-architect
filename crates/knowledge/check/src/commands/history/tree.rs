@@ -451,8 +451,10 @@ pub(super) fn commit_tree(
     // is judged, since Git cannot ask them of a commit. A changed rule can then cause a finding in
     // an old commit or hide one. See `design@check@a-commit-message-is-a-document`.
     let queries = crate::model::resolve::ignore_queries(&model, &anchors);
-    let ignored = crate::git::ignored(root, &queries).map_err(|e| Unloadable::IgnoreUnasked {
-        reason: e.to_string(),
+    let ignored = crate::git::ignored_by_exact_case(root, &queries).map_err(|e| {
+        Unloadable::IgnoreUnasked {
+            reason: e.to_string(),
+        }
     })?;
     let worktrees_ignored = crate::model::foundation::worktrees_ignored(&manifest)
         .map_err(|e| Unloadable::git(GitRead::WorktreesIgnored, e))?;
