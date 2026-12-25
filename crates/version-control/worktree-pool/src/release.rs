@@ -64,7 +64,12 @@ pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, S
     }
     let ended = ended?;
     if ended.is_empty() {
-        outln!("no lease was ended: the slots named are free");
+        match args {
+            ReleaseArgs::Take { take, slots } if slots.is_empty() => {
+                outln!("no lease was ended: take {take} holds no slot");
+            }
+            _ => outln!("no lease was ended: the slots named are free"),
+        }
         return Ok(ExitCode::from(1));
     }
     for e in &ended {
