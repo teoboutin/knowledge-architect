@@ -203,9 +203,11 @@ can mean that nobody left a pointer or that the file lies outside
 the scan.
 
 The built-in scan reads Markdown and Rust files (`.md` and `.rs`)
-and skips excluded paths. A CI workflow or Cargo configuration can
-mention the same design without appearing in the results. Search
-the tree for the literal identifier too. For example, try
+and skips excluded paths. `cargo klarch show` ends with the places in
+other files that hold the citation, such as a CI workflow or a Cargo
+configuration. No check resolves those. It leaves out excluded paths,
+and the material of working documents. To see these too, search the tree for
+the literal identifier. For example, try
 `git grep -F 'design@parser@invalid-input'` for tracked files.
 
 Look for consumers of a changed contract as well as definitions.

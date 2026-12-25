@@ -614,8 +614,8 @@ Removing the issue leaves a dangling citation that `{{command}} check`
 can report. Revisit the workaround before removing the pointer.
 
 The built-in scan covers `.md` and `.rs` files subject to exclusions.
-A citation in a shell script can help its reader, but removing the
-target gives no such warning there.
+A citation in a shell script can help its reader, and `{{command}} show`
+lists it last. Removing the target gives no such warning there.
 
 For examples near code or instructions, see
 [implementation](handbook:methods/implement.md) and
@@ -672,8 +672,9 @@ Start with any declared applications. Read the other references
 too. Which passages draw a conclusion from what changed?
 A comparison may still be useful, a workaround may
 need a different explanation, and a test may now protect the wrong
-behaviour. Search for the literal identifier in files outside the
-scan. Search by concept too. Tests and other callers can rely on a
+behaviour. The places listed last are in files that no check reads, so
+nothing else will remind you of them. Search for the literal identifier in excluded
+paths. Search by concept too. Tests and other callers can rely on a
 premise without citing it.
 
 If the importer can obtain a reliable timestamp another way, its

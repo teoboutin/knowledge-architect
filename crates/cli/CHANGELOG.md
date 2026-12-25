@@ -61,6 +61,9 @@ Versions with no category and no class: 0.1.0.
   so you can see which explanations cite an entry before opening a file. Several places in one entry share a line, as
   `design@parser@empty-field  docs/design/input.md:12, :30`. A script that takes the path from the start of a line, or
   expects one place on each, has to change.
+- New features, minor: `klarch show` also lists the places that cite the entry in files `check` does not read, such as a CI
+  workflow, a `Cargo.toml` or a script. They come last, under `In files whose citations no check resolves:`. Look at them
+  when you change or rename the entry, since no finding will.
 - Migration, patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
   The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
   under it only their line. A script that reads a path on every line has to remember the last one.

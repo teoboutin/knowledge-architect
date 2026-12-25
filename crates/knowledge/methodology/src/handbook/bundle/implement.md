@@ -238,8 +238,8 @@ When you write a comment, or your change makes one outdated, ask
 A test for the distinction can cite that same subject. Someone changing
 the policy can then find the test even if it lives in another component.
 The built-in scan covers Markdown and Rust subject to project exclusions.
-A comment in a shell script gives its reader a lead, but it will be
-absent from reverse lookup.
+A comment in a shell script gives its reader a lead, and reverse lookup
+lists it. No check notices when its target is renamed.
 
 Cite the issue that explains a workaround. When resolving it, check
 which cases still need the workaround before removing either the code

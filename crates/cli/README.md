@@ -182,7 +182,9 @@ with `file:line` locations. For subjects of design, of grounding and of a regist
 declared applications appear separately with the source identity and any explanation.
 Other references can still lead to dependencies. Each comes after the citation of the subject, issue or other entry
 that holds it, and several places in one entry share a line, as `parser.md:12, :30`. A place in no entry, such as a Rust
-comment, stands alone.
+comment, stands alone. The places in files that `check` does not read, such as a CI workflow, a `Cargo.toml` or a script, come
+last under a heading of their own. No finding tells you when one of those cites something that is gone. Files that a
+`[walk]` row excludes and the material of working documents are not searched.
 If nothing has the citation, `show` exits `1` and names the entries that have the same `<id>` elsewhere.
 
 - a file register's entry is printed **whole**, frontmatter included;
@@ -195,7 +197,7 @@ If nothing has the citation, `show` exits `1` and names the entries that have th
   every component with `*`.
 - `klarch show 'path@*@<path>'` lists the components that have the file and the passages that
   cite it in this form.
-- `path@elsewhere@<path>` names a file outside the project. `show` lists the passages that cite it, and exits `1` if there are none.
+- `path@elsewhere@<path>` names a file outside the project. `show` lists the places that cite it, and exits `1` if there are none.
 - `work@<id>` prints the README.md of a working document. Its references include those
   to its headings from other working documents, so that you can revisit them before you
   retire it.

@@ -12,8 +12,9 @@ use std::path::{Path, PathBuf};
 
 use crate::entity::{candidate, Anchors, Candidate, Entities, Kind, Site};
 use crate::manifest::{Shape, ISSUE_REGISTER, WORK_DIR, WORK_HEADING, WORK_REGISTER};
-use crate::model::{Document, Model};
+use crate::model::{historical_excerpt, work_material, Document, Model};
 use crate::scan::Observation;
+use crate::survey::Outside;
 
 /// How an issue starts. The introduction is given by its lines, so that a caller can take it from
 /// the document's text.
@@ -281,34 +282,59 @@ pub struct Inbound(BTreeMap<(Kind, String, String), Vec<Site>>);
 impl Inbound {
     /// Every reference span of every document of the model, keyed by what it names.
     pub fn build(model: &Model, anchors: &Anchors) -> Inbound {
-        let mut by_entity: BTreeMap<(Kind, String, String), Vec<Site>> = BTreeMap::new();
+        let mut out = Inbound(BTreeMap::new());
         for doc in model.documents() {
             for l in &doc.observations {
-                let Observation::Span(span) = &l.what else {
-                    continue;
-                };
-                let (kind, anchor, id) = match candidate(span, anchors) {
-                    Candidate::Harness { kind, owner, id } => (kind, owner, id),
-                    Candidate::Reference { kind, anchor, id } => {
-                        let id = if kind.takes_a_path() {
-                            id.trim_end_matches('/')
-                        } else {
-                            id
-                        };
-                        (kind, anchor, id)
-                    }
-                    _ => continue,
-                };
-                by_entity
-                    .entry((kind, anchor.to_string(), id.to_string()))
-                    .or_default()
-                    .push(Site {
-                        file: doc.rel.clone(),
-                        line: l.line,
-                    });
+                if let Observation::Span(span) = &l.what {
+                    out.add(span, &doc.rel, l.line, anchors);
+                }
             }
         }
-        Inbound(by_entity)
+        out
+    }
+
+    /// The references in files that the walk does not read, such as a CI workflow. Material and
+    /// historical excerpts are left out, since they tell of the past and nobody updates them.
+    ///
+    /// Nothing here knows the language of a file. Any word that reads as a reference counts, with
+    /// or without backticks, in a string as in a comment.
+    pub fn outside(files: &[(PathBuf, Outside)], anchors: &Anchors) -> Inbound {
+        let mut out = Inbound(BTreeMap::new());
+        for (rel, read) in files {
+            if work_material(rel) || historical_excerpt(rel) {
+                continue;
+            }
+            for (line, text) in (1..).zip(read.text().unwrap_or_default().lines()) {
+                for word in text.split(|c: char| c.is_whitespace() || "`'\"()[]{}<>,;".contains(c))
+                {
+                    out.add(word.trim_end_matches(['.', ':']), rel, line, anchors);
+                }
+            }
+        }
+        out
+    }
+
+    /// Add the site under what `text` names, if it is a reference.
+    fn add(&mut self, text: &str, file: &Path, line: u32, anchors: &Anchors) {
+        let (kind, anchor, id) = match candidate(text, anchors) {
+            Candidate::Harness { kind, owner, id } => (kind, owner, id),
+            Candidate::Reference { kind, anchor, id } => {
+                let id = if kind.takes_a_path() {
+                    id.trim_end_matches('/')
+                } else {
+                    id
+                };
+                (kind, anchor, id)
+            }
+            _ => return,
+        };
+        self.0
+            .entry((kind, anchor.to_string(), id.to_string()))
+            .or_default()
+            .push(Site {
+                file: file.to_path_buf(),
+                line,
+            });
     }
 
     /// Every site that references the entity, in document and line order.

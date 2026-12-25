@@ -53,6 +53,9 @@ handed to nobody. The page size inside a PDF was once mistaken for a rule number
 A file that is missing or cannot be opened is still reported, because the
 extension's answer would otherwise cover less than it appears to.
 
+`klarch show` also looks for citations in these files, per `design@query@reverse-lookup`. It gives no answer when one
+cannot be opened, since a citation in that file would be missing from the list.
+
 ### Stop before the answer is used
 
 An empty text is safe to hold only if whoever uses the model looks at the

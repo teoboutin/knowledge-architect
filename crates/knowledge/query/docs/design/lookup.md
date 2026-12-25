@@ -191,9 +191,9 @@ list, and the comparison stays visible in the second.
 
 ### Read an empty answer as a limit of the search
 
-“Referenced by nothing” means that no scanned passage names the entry.
-A configuration file outside the scan can still cite it, and an argument
-can depend on it in words alone.
+“Referenced by nothing” means that we found no citation of the entry.
+A file that a `[walk]` row excludes can still hold one, and an argument
+can depend on the entry in words alone.
 
 A citation written for every component counts for each of them. Someone
 moving one README.md would otherwise be told that nothing mentions
@@ -201,6 +201,21 @@ it, while an instruction about every component's README does. Both the
 homes of registers and the paths of files are found this way. A file that
 belongs to a nested component counts for that component alone, as
 `design@model@generic-anchor-names-every-component-copy` has it.
+
+### List the files that no check reads apart
+
+The walk reads Markdown and Rust. When the gates moved to other systems, a list of the texts to
+revise was taken from `show`, and it missed comments in `ci.yml` and `rust-toolchain.toml` that the work had
+made false. Four reviewers found them with `grep`. So the answer ends with the places in other files that hold the citation.
+
+They have a heading of their own because `check` does not resolve them. After a rename it says nothing, so
+whoever changes the entry has to look at them now. We do not know the language of such a file, so any word that has
+the form of a citation counts, also inside a string. A wrong match costs a glance.
+
+Material of working documents and saved discussions are left out. They hold dozens of old citations, and nobody
+updates them. Files under a `[walk]` row are left out as well, because a project excludes them on purpose. Ours
+hold the tests and their mock projects. Whether the checker should resolve such citations is
+`issue@model@references-are-read-in-markdown-and-rust-only`.
 
 ### Keep the answer usable by another display
 
