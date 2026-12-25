@@ -1,4 +1,4 @@
-//! `list`: the titles of a register, to find what exists.
+//! `list` with a register: its titles, to find what exists.
 
 use std::collections::BTreeSet;
 use std::io::Write;
@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::model::declared::{Register, Shape};
-use crate::model::table::{spelled, Anchor, RegisterInventory};
+use crate::model::table::{spelled, Anchor, Anchors, Entities, RegisterInventory};
 use crate::output::outln;
 use crate::Manifest;
 
@@ -25,7 +25,8 @@ pub struct ListFilter {
 }
 
 /// Print the entries of the register `register`, one row each. A row begins with the citation that
-/// [`show`](crate::show()) takes. Entries with a `kind` stand under it.
+/// [`show`](crate::show()) takes. Entries with a `kind` stand under it. With a component, the first
+/// line says where it keeps the register.
 ///
 /// The list of a project or of one component can be empty and exits 0. With a kind, a group or words
 /// this is a search, and exits 1 if it finds nothing. See `design@cli@exit-code-ladder`. If a word is
@@ -63,29 +64,13 @@ pub fn list(
         }
     }
 
-    let mut rows = Vec::new();
-    for anchor in anchors.all() {
-        if !anchor.registers.contains(&register.name) {
-            continue;
-        }
-        if register.shape == Shape::Subject {
-            let subjects = crate::subjects::rows(checked.entities(), &anchor.name, &register.name);
-            rows.extend(subjects.into_iter().filter(|r| r.body.is_some()).map(|r| {
-                let headings = r.landmarks.iter().map(|h| h.title.to_string()).collect();
-                Row {
-                    headings,
-                    ..Row::new(anchor, register, Some(r.id), Some(r.title))
-                }
-            }));
-        } else {
-            let inventory = RegisterInventory::read(&model, anchors, anchor, register);
-            rows.extend(inventory.entries.into_iter().map(|e| Row {
-                kind: e.metadata.get(KIND).cloned(),
-                group: e.group,
-                ..Row::new(anchor, register, e.id.as_deref(), e.title.as_deref())
-            }));
-        }
-    }
+    let holders = anchors
+        .all()
+        .iter()
+        .filter(|a| a.registers.contains(&register.name));
+    let mut rows: Vec<Row<'_>> = holders
+        .flat_map(|anchor| rows(&model, anchors, checked.entities(), anchor, register))
+        .collect();
     if let Some(group) = &filter.group {
         let groups: BTreeSet<&str> = rows.iter().filter_map(|r| r.group.as_deref()).collect();
         if !groups.contains(group.as_str()) {
@@ -114,6 +99,18 @@ pub fn list(
     // A stable sort, so that one kind stays in the order of the components.
     rows.sort_by(|a, b| a.kind.cmp(&b.kind));
 
+    // An empty register can lack its directory, and somebody about to write its first entry has to know
+    // where that goes.
+    if let Some(component) = filter
+        .component
+        .as_deref()
+        .and_then(|name| anchors.by_name(name))
+    {
+        outln!(
+            "in {}",
+            crate::components::home(&model, component, register)
+        );
+    }
     let mut kind = None;
     for row in &rows {
         if kinds.is_some() && kind != Some(&row.kind) {
@@ -154,7 +151,37 @@ pub fn list(
 /// The metadata key that sorts a listing.
 const KIND: &str = "kind";
 
-struct Row<'a> {
+/// Every entry of one register of one component or location, in reading order.
+pub(crate) fn rows<'a>(
+    model: &crate::Model,
+    anchors: &Anchors,
+    entities: &Entities,
+    anchor: &'a Anchor,
+    register: &Register,
+) -> Vec<Row<'a>> {
+    if register.shape == Shape::Subject {
+        crate::subjects::rows(entities, &anchor.name, &register.name)
+            .into_iter()
+            .filter(|r| r.body.is_some())
+            .map(|r| Row {
+                headings: r.landmarks.iter().map(|h| h.title.to_string()).collect(),
+                ..Row::new(anchor, register, Some(r.id), Some(r.title))
+            })
+            .collect()
+    } else {
+        RegisterInventory::read(model, anchors, anchor, register)
+            .entries
+            .into_iter()
+            .map(|e| Row {
+                kind: e.metadata.get(KIND).cloned(),
+                group: e.group,
+                ..Row::new(anchor, register, e.id.as_deref(), e.title.as_deref())
+            })
+            .collect()
+    }
+}
+
+pub(crate) struct Row<'a> {
     anchor: &'a str,
     citation: String,
     id: String,

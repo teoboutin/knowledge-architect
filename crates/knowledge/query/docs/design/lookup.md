@@ -92,7 +92,7 @@ text, so take it as an order of magnitude.
 `klarch list` serves every register. It prints titles and nothing of the text, and each row begins with the citation that
 `show` takes. The outline that `show` gives of one register is for a reader who wants its order and its introductions.
 
-The owner thought of these two commands in December 2026, with `issues` moved below `list`. We could have
+The owner thought of these two commands in December 2026, with `anchors` and `issues` moved below them. We could have
 repaired the search of `issues` alone, which left design without one. Listing through `show` would have made
 its answer sometimes a text and sometimes an inventory. The layout of the rows is our choice, made while the owner was away.
 
@@ -366,7 +366,7 @@ names are still answered. The exit is then 1, as for a name in use. Someone
 who pastes a complete citation is told to give only its last part. See
 `design@cli@exit-code-ladder`.
 
-## Where does each component keep its records? `subject:anchors-listing-command`
+## Where does each component keep its records? `subject:where-each-component-keeps-its-records`
 
 The map in AGENTS.md tells a newcomer what each component is for. It
 describes the tree it was generated from. After moving a component, or on
@@ -377,24 +377,34 @@ accept here and where each register is kept.
 
 - `relies-on` `principle@one-computation-per-answer`
 
-`klarch anchors` works out the components, locations and plans from the
+`klarch list` without a register works out the components and locations from the
 manifest and the files with the same code as the checker. A name it lists
 is therefore one that a citation can use. It keeps the order and the
 descriptions of the map, which `design@knowledge@project-map` explains, so
-that a reader can move from one to the other.
+that a reader can move from one to the other. Working documents are entries of
+a register, and `klarch list work` gives them.
+
+### Say once what holds for every component
+
+The command was called `anchors`, our own word for what a reader calls a component. It gave the path of every
+register of every component, 79 lines for 19 names here, though each component keeps them at the same
+places. The register lines also cut through the drawn tree. Of some 400 recorded uses, by a rough
+count, about 170 went straight to `grep` to find one component.
+
+There is now one line for each, and the last lines give the places of the registers that every component carries. A line gives
+the path of any other register, such as the working documents of the root, and of one kept elsewhere. The number of entries tells a reader where there is something to read. `list` took this over so that one
+command answers what exists, as `design@query@list-finds-what-show-reads` explains.
 
 ### Show where a first entry would go
 
 A component without open issues may have no issue directory, because Git
 keeps no empty ones. Reporting nothing would suggest that issues have no
-place there. The command prints the declared destination.
+place there. `klarch list issue --in <component>` begins with the declared
+destination, also when the list is empty.
 
 When a home that must already exist is absent, such as a component's
 design, the command refuses like every lookup. The checker names
 the path where it expects the home.
-
-A plan has no line for its named items. They are spread over the plan's
-documents and have no home of their own to point to.
 
 The printed form may change between versions, as
 `design@knowledge-architect@printed-output-internal-unless-named` explains.

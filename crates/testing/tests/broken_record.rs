@@ -38,7 +38,7 @@ const LOOKUPS: [&[&str]; 14] = [
     &["show", "register@core-mock@design", "--tag", "warning"],
     &["list", "issue"],
     &["list", "issue", "--kind", "task"],
-    &["anchors"],
+    &["list"],
     &["id", "a-free-name"],
     &["partition", "design", "--anchor", "core-mock"],
     &["partition", "goal"],
@@ -126,7 +126,7 @@ fn the_refusal_names_the_repair_of_a_deletion_that_is_not_staged() {
 }
 
 /// A record can be read although the check has findings, here generated files that are missing or
-/// out of date. A component without issues needs no directory for them, and `anchors` says where
+/// out of date. A component without issues needs no directory for them, and `list` says where
 /// the first one goes.
 #[test]
 fn a_record_that_can_be_read_answers_despite_other_findings() {
@@ -142,8 +142,8 @@ fn a_record_that_can_be_read_answers_despite_other_findings() {
         let (out, err, code) = sandbox.run(lookup);
         assert_eq!(code, expected, "{lookup:?}: {out}{err}");
     }
-    let (out, _, _) = sandbox.run(&["anchors"]);
-    assert!(out.contains("  issue  part/docs/open-issues/\n"), "{out}");
+    let (out, _, _) = sandbox.run(&["list", "issue", "--in", "part"]);
+    assert_eq!(out, "in part/docs/open-issues/\n(no entry)\n");
     let (out, _, _) = sandbox.run(&["show", "design@core-mock@one-decision"]);
     assert!(
         out.contains("docs/open-issues/an-issue.md:6") && out.contains("notes.md:3"),

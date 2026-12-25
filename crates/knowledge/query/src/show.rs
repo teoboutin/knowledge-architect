@@ -334,7 +334,7 @@ fn show_entry(
         outln!("{reference}  the {id} register");
         outln!();
         for a in homes {
-            let held = crate::anchors::home(model, a, register);
+            let held = crate::components::home(model, a, register);
             let summary = |count: usize| {
                 let noun = if count == 1 { "entry" } else { "entries" };
                 outln!("{}: {held}  ({count} {noun})", a.name);

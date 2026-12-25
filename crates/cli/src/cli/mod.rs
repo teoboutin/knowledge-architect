@@ -83,19 +83,18 @@ pub enum Command {
     Show(ShowArgs),
     /// Say whether an id is free, or everything the project defines under it.
     Id(IdArgs),
-    /// List the titles of a register, such as `design` or `issue`, or search them for words.
+    /// List the components and what each keeps, or find entries of a register by their titles.
     ///
-    /// Each row begins with the citation to give to `show`. A whole register can be long, so add words
-    /// or `--in`. Exits 1 if a search finds nothing. An empty register exits 0, and a name that does
-    /// not exist exits 2.
+    /// Without a register, prints each component and location with the number of its entries. With one, such
+    /// as `list issue` or `list design exit code`, each row begins with the citation to give to `show`.
+    /// A whole register can be long, so add words or `--in`. Exits 1 if a search finds nothing. An empty
+    /// register exits 0, and a name that does not exist exits 2.
     List(ListArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),
     /// Print what the checker read in each file, such as headings and citations, to diagnose the
     /// checker itself.
     Model,
-    /// List the names citations use for components and locations, with the paths of their registers.
-    Anchors,
     /// Print what changed in a dependency between two versions.
     ///
     /// The text comes from the changelogs in the sources Cargo fetched, for the named package and
@@ -355,7 +354,7 @@ pub struct ShowArgs {
     /// `issue`. `goal@<id>`, `principle@<id>` and `assumption@<id>` need no component.
     /// `register@<component>@design` lists a register, and `register@*@design` counts its entries
     /// in every component. `principles` and `assumptions` print all of them. The command
-    /// `klarch anchors` lists the component names.
+    /// `klarch list` gives the component names.
     ///
     /// Several are answered in the order given, and the options apply to each. Exits 1 if one of
     /// them names nothing, after answering the others.
@@ -403,19 +402,19 @@ fn show_view(args: &ShowArgs) -> ShowView {
 #[derive(Args)]
 pub struct ListArgs {
     /// `design`, `grounding`, `issue`, `goal`, `work` or a register that the project declares.
-    pub register: String,
+    pub register: Option<String>,
     /// Words that all have to occur in the title or the identifier, in any order. A heading inside a
     /// subject can supply those that its title lacks, and is then printed under it.
     #[arg(value_name = "WORD")]
     pub words: Vec<String>,
     /// Only the entries of this component or location.
-    #[arg(long = "in", value_name = "COMPONENT")]
+    #[arg(long = "in", value_name = "COMPONENT", requires = "register")]
     pub component: Option<String>,
     /// Only the entries of this kind, such as `defect` for an issue.
-    #[arg(long, value_name = "KIND")]
+    #[arg(long, value_name = "KIND", requires = "register")]
     pub kind: Option<String>,
     /// Only the entries in this group, a subdirectory of a register of files.
-    #[arg(long, value_name = "GROUP")]
+    #[arg(long, value_name = "GROUP", requires = "register")]
     pub group: Option<String>,
 }
 
@@ -453,17 +452,18 @@ pub fn run(
             .map(|report| commands::render(&commands::Outcome::Registers(report))),
         Command::Show(args) => query::show(manifest, &args.references, show_view(&args), checker),
         Command::Id(args) => query::id(manifest, &args.ids, checker),
-        Command::List(args) => query::list(
-            manifest,
-            &args.register,
-            &ListFilter {
-                component: args.component,
-                kind: args.kind,
-                group: args.group,
-                words: args.words,
-            },
-            checker,
-        ),
+        Command::List(args) => match args.register {
+            None => query::components(manifest, checker),
+            Some(register) => {
+                let filter = ListFilter {
+                    component: args.component,
+                    kind: args.kind,
+                    group: args.group,
+                    words: args.words,
+                };
+                query::list(manifest, &register, &filter, checker)
+            }
+        },
         Command::Generate(args) => {
             let mode = if args.staged {
                 IndexMode::Staged
@@ -476,7 +476,6 @@ pub fn run(
         Command::Model => {
             commands::model(manifest, checker, extensions).map(|o| commands::render(&o.into()))
         }
-        Command::Anchors => query::anchors(manifest, checker),
         Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?),
         Command::Commits(args) => commands::commits(
             manifest,

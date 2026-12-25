@@ -945,13 +945,13 @@ fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
     run(&["check", "--staged"]);
     run(&["commits", "HEAD"]);
     run(&["generate"]);
-    let anchors = run(&["anchors"]);
-    for (reference, root) in [
-        ("register@work", "docs/work"),
-        ("register@core-mock@issue", "docs/open-issues"),
+    for (register, reference, root) in [
+        ("work", "register@work", "docs/work"),
+        ("issue", "register@core-mock@issue", "docs/open-issues"),
     ] {
         assert!(!project.path(root).exists());
-        assert!(anchors.contains(root), "{anchors}");
+        let list = run(&["list", register, "--in", "core-mock"]);
+        assert_eq!(list, format!("in {root}/\n(no entry)\n"));
         let listing = run(&["show", reference]);
         assert!(
             listing.contains(root) && listing.contains("0 entries"),
@@ -1003,7 +1003,7 @@ fn the_last_subject_can_take_the_location_itself_with_it() {
     for args in [
         &["check"][..],
         &["check", "--staged"],
-        &["anchors"],
+        &["list"],
         &["show", "register@gdd@game-design"],
     ] {
         let (out, err, code) = project.run(args);

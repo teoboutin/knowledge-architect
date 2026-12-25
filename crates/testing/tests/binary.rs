@@ -256,7 +256,10 @@ fn list_prints_one_row_per_issue_and_each_filter_keeps_what_it_names() {
     let searches = [
         (&[][..], format!("{two_kinds}{first}{second}3 in all\n")),
         (&["--kind", "task"], one(second)),
-        (&["--in", "notes"], one(two_kinds)),
+        (
+            &["--in", "notes"],
+            format!("in notes/open-issues/\n{}", one(two_kinds)),
+        ),
         // The words come in another order than in the title, and one is only in the identifier.
         (&["thing", "FIRST"], one(first)),
         (&["entry", "two-kinds"], one(two_kinds)),
@@ -367,60 +370,36 @@ fn list_searches_every_register_and_the_headings_inside_its_subjects() {
     }
 }
 
-/// `anchors` prints anchors of every kind, with the home of each register they carry. The mock
-/// `planted` has every kind of anchor.
+/// `list` alone prints each component and location with the number of its entries, and a path only
+/// for a register that is not at the same place in every component. The mock `planted` also has
+/// working documents, which are entries of `work`.
 #[test]
-fn anchors_lists_every_anchor_kind_with_its_homes() {
-    let (out, stderr, code) = run("planted", &["anchors"]);
+fn list_alone_prints_every_component_and_location_with_its_counts() {
+    let (out, stderr, code) = run("planted", &["list"]);
     assert_eq!(code, 0, "{out}{stderr}");
-    for (name, kind) in [
-        ("planted", "component"),
-        ("widget", "component"),
-        ("agent-config", "location"),
-        ("m-one", "working"),
-        ("a-spec", "working"),
-    ] {
-        assert!(
-            out.lines()
-                .any(|l| l.split_whitespace().take(2).eq([name, kind])),
-            "no line for the {kind} `{name}`:\n{out}"
-        );
-    }
-    assert!(
-        out.lines().any(|l| l
-            .split_whitespace()
-            .eq(["issue", "agent-config/open-issues/"])),
-        "{out}"
-    );
-    // The root is at `.` and lists the directory of working documents. A working document lists no
-    // register, since its headings live in its own files.
-    assert!(out.lines().any(|l| l == "planted  component  ."), "{out}");
-    let after = |head: &str| {
-        out.split('\n')
-            .skip_while(|l| !l.starts_with(head))
-            .skip(1)
-            .take_while(|l| l.starts_with("  "))
-            .map(str::trim)
-            .collect::<Vec<_>>()
+    let line = |name: &str| {
+        let start = format!("{name}  ");
+        out.lines()
+            .find(|l| l.starts_with(&start))
+            .unwrap_or_else(|| panic!("no line for {name}:\n{out}"))
     };
-    assert!(after("planted ").contains(&"work  docs/work/"), "{out}");
-    assert!(after("m-one ").is_empty(), "{out}");
-    assert!(after("a-spec ").is_empty(), "{out}");
-    // Each is listed at its directory. Its nested documents and its material are no anchors.
-    assert!(
-        out.lines()
-            .any(|l| l == "a-spec  working document  docs/work/a-spec"),
-        "{out}"
-    );
-    assert!(
-        out.lines()
-            .any(|l| l == "m-one  working document  docs/work/m-one"),
-        "{out}"
-    );
-    assert!(
-        !out.contains("a-step") && !out.contains("a-landed-step"),
-        "{out}"
-    );
+    let (work, _, _) = run("planted", &["list", "work"]);
+    let documents = work.lines().last().and_then(|l| l.strip_suffix(" in all"));
+    let documents = documents.expect("a count");
+    assert!(documents.parse::<usize>().is_ok_and(|n| n > 1), "{work}");
+    assert!(work.contains("work@m-one  ") && work.contains("work@a-spec  "));
+    let root = line("planted");
+    assert!(root.starts_with("planted  .  goal "), "{root}");
+    assert!(root.contains(" in docs/goals.md, "), "{root}");
+    let work = format!(", work {documents} in docs/work/");
+    assert!(root.ends_with(&work), "{root}");
+    assert!(line("widget").starts_with("widget  parts/widget  design "));
+    assert!(line("agent-config").contains(" in agent-config/open-issues/"));
+    assert!(!out.contains("m-one") && !out.contains("a-spec"), "{out}");
+    let places = "Places inside a component: design docs/design/, ";
+    assert!(out.contains(places) && out.contains(", issue docs/open-issues/"));
+    // Only the root carries `work`, so its place holds for no other component.
+    assert!(!out.contains(", work docs/work/"), "{out}");
 }
 
 /// A reader finds an item of a working document, and who cites it, in whichever file of the
@@ -460,17 +439,22 @@ fn show_prints_an_item_of_any_file_of_a_plan_s_directory_with_its_citers() {
     }
 }
 
+/// The first line of `list <register> --in <component>`, which says where the entries are kept.
+fn home_line(sandbox: &Sandbox, register: &str, component: &str) -> String {
+    let (out, stderr, code) = sandbox.run(&["list", register, "--in", component]);
+    assert_eq!(code, 0, "{out}{stderr}");
+    out.lines().next().expect("a line").to_string()
+}
+
 /// A home that is a directory is printed as that directory, for a subject register and for a
 /// heading register.
 #[test]
-fn anchors_prints_a_register_s_directory_home() {
-    let (out, stderr, code) = run("dirhome", &["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
+fn list_prints_a_register_s_directory_home() {
+    let sandbox = Sandbox::new("list-directory-home", "dirhome");
     for (register, home) in [("design", "docs/design/"), ("goal", "docs/goals/")] {
-        assert!(
-            out.lines()
-                .any(|l| l.split_whitespace().eq([register, home])),
-            "{out}"
+        assert_eq!(
+            home_line(&sandbox, register, "dirhome"),
+            format!("in {home}")
         );
     }
 }
@@ -478,20 +462,15 @@ fn anchors_prints_a_register_s_directory_home() {
 /// One entry in a group makes the directory the home of a file register. It needs no README, no
 /// register.toml and no entry directly in it.
 #[test]
-fn anchors_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
-    let sandbox = Sandbox::new("anchors-file-grouped-only", "dirhome");
+fn list_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
+    let sandbox = Sandbox::new("list-file-grouped-only", "dirhome");
     for file in ["README.md", "register.toml", "an-ungrouped-entry.md"] {
         std::fs::remove_file(sandbox.path(&format!("docs/open-issues/{file}")))
             .expect("the file is there");
     }
     sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["issue", "docs/open-issues/"])),
-        "{out}"
-    );
+    let home = home_line(&sandbox, "issue", "dirhome");
+    assert_eq!(home, "in docs/open-issues/");
 }
 
 /// Someone about to retire a working document finds in one lookup every other document that cites
@@ -513,23 +492,17 @@ fn show_of_a_working_document_lists_the_citations_of_its_headings() {
 
 /// The directory docs/work/ is a home without its README too.
 #[test]
-fn anchors_prints_the_directory_of_working_documents_without_its_readme() {
-    let sandbox = Sandbox::new("anchors-plans-no-readme", "dirhome");
+fn list_prints_the_directory_of_working_documents_without_its_readme() {
+    let sandbox = Sandbox::new("list-plans-no-readme", "dirhome");
     std::fs::remove_file(sandbox.path("docs/work/README.md")).expect("the file is there");
     sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["work", "docs/work/"])),
-        "{out}"
-    );
+    assert_eq!(home_line(&sandbox, "work", "dirhome"), "in docs/work/");
 }
 
 /// A directory that holds only its README is a home, although the register has no entry.
 #[test]
-fn anchors_prints_a_home_holding_only_its_readme() {
-    let sandbox = Sandbox::new("anchors-readme-only", "dirhome");
+fn list_prints_a_home_holding_only_its_readme() {
+    let sandbox = Sandbox::new("list-readme-only", "dirhome");
     for file in [
         "register.toml",
         "an-ungrouped-entry.md",
@@ -539,34 +512,24 @@ fn anchors_prints_a_home_holding_only_its_readme() {
             .expect("the file is there");
     }
     sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["issue", "docs/open-issues/"])),
-        "{out}"
-    );
+    let home = home_line(&sandbox, "issue", "dirhome");
+    assert_eq!(home, "in docs/open-issues/");
 }
 
 /// A directory whose name only begins with the home's name is not the home. The home of the issues
 /// is renamed here. An empty file register may lack its directory, so the expected one is printed.
 #[test]
-fn anchors_does_not_take_a_sibling_with_the_home_s_prefix_for_the_home() {
-    let sandbox = Sandbox::new("anchors-prefix-sibling", "dirhome");
+fn list_does_not_take_a_sibling_with_the_home_s_prefix_for_the_home() {
+    let sandbox = Sandbox::new("list-prefix-sibling", "dirhome");
     std::fs::rename(
         sandbox.path("docs/open-issues"),
         sandbox.path("docs/open-issues-old"),
     )
     .expect("the directory is there");
     sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
+    let (out, stderr, code) = sandbox.run(&["list", "issue", "--in", "dirhome"]);
     assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["issue", "docs/open-issues/"])),
-        "{out}"
-    );
-    assert!(!out.contains("docs/open-issues-old"), "{out}");
+    assert_eq!(out, "in docs/open-issues/\n(no entry)\n");
 }
 
 /// `--group` keeps the rows of the group it names. The grouped entry is looked for too, since a
@@ -1187,7 +1150,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
             &["list", "issue"][..],
             &["show", "register@goal"],
             &["id", "a-free-id"],
-            &["anchors"],
+            &["list"],
             &["partition", "design"],
             &["worktree", "list"],
             &["history", "backups"],
@@ -1677,7 +1640,7 @@ fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
     let (reader, writer) = std::io::pipe().expect("a pipe");
     drop(reader);
     let out = Command::new(klarch())
-        .args(["anchors"])
+        .args(["list"])
         .current_dir(&project.dir)
         .stdout(writer)
         .output()
@@ -2508,17 +2471,13 @@ fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
     ] {
         assert!(listing.contains(row), "no row `{row}`:\n{listing}");
     }
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
+    let (out, stderr, code) = sandbox.run(&["list"]);
     assert_eq!(code, 0, "{out}{stderr}");
-    for line in [
-        "gdd  location  game-design  — Test gdd records",
-        "  game-design  game-design/",
-    ] {
-        assert!(out.lines().any(|l| l == line), "no line `{line}`:\n{out}");
-    }
+    let line = "gdd  game-design  game-design 3 in game-design/  — Test gdd records";
+    assert!(out.lines().any(|l| l == line), "no line `{line}`:\n{out}");
     assert!(
         !out.contains("close-combat"),
-        "an area is no anchor:\n{out}"
+        "an area is no location:\n{out}"
     );
 
     let (out, stderr, code) = sandbox.run(&["show", "game-design@gdd@stamina-is-a-currency"]);
@@ -2537,10 +2496,8 @@ fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
     let sandbox = attached_game_sandbox("component-attached");
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    let line = "  game-design  docs/game-design/";
-    assert!(out.lines().any(|l| l == line), "no line `{line}`:\n{out}");
+    let home = home_line(&sandbox, "game-design", "core-mock");
+    assert_eq!(home, "in docs/game-design/");
     let (out, stderr, code) = sandbox.run(&["show", "game-design-area@core-mock@close-combat"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
@@ -2570,9 +2527,8 @@ fn each_home_of_a_subject_register_lists_its_own_subjects() {
     );
 
     let sandbox = component_subject_sandbox("subject-component-scope");
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(out.lines().any(|l| l == "  region  docs/regions/"), "{out}");
+    let home = home_line(&sandbox, "region", "core-mock");
+    assert_eq!(home, "in docs/regions/");
 }
 
 /// `id` answers `free` with exit 0, and 1 if an id is defined or is no identifier. Over an
@@ -2850,7 +2806,7 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
     // The shell enters the directory, removes it and starts the binary there.
     let out = Command::new("sh")
         .arg("-c")
-        .arg("cd \"$1\" && rmdir \"$1\" && exec \"$2\" anchors")
+        .arg("cd \"$1\" && rmdir \"$1\" && exec \"$2\" list")
         .arg("sh")
         .arg(&dir)
         .arg(klarch())
@@ -2868,23 +2824,17 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
 /// A file at the path of a home's other shape is no home: docs/work.md for a register kept in a
 /// directory, and a file docs/rules for one kept in docs/rules.md.
 #[test]
-fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
-    let sandbox = with_rules("anchors-other-shape");
+fn list_takes_no_file_at_a_home_s_other_path_for_the_home() {
+    let sandbox = with_rules("list-other-shape");
     sandbox.write("docs/work.md", "# Not the working documents\n");
     sandbox.write("docs/rules", "not the home of rules\n");
     sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["work", "docs/work/"])),
-        "{out}"
-    );
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["rule", "docs/rules.md"])),
-        "{out}"
-    );
+    for (register, home) in [("work", "docs/work/"), ("rule", "docs/rules.md")] {
+        assert_eq!(
+            home_line(&sandbox, register, "dirhome"),
+            format!("in {home}")
+        );
+    }
 }
 
 /// A reference can be pasted with its backticks. The citations of a register are listed by file and

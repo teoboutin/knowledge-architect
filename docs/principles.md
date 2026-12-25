@@ -230,7 +230,7 @@ correctly resolved citation can still disappear from a reverse lookup.
 - A fresh clone should pass before anyone edits it `design@check@generated-text-compared-without-line-endings`
 - What is `klarch init` for? `design@cli@init-command`
 - Is this name already taken? `design@query@id-lookup-command`
-- Where does each component keep its records? `design@query@anchors-listing-command`
+- Where does each component keep its records? `design@query@where-each-component-keeps-its-records`
 
 ### Protect project work when a tool changes state `principle@protect-project-work`
 
@@ -364,7 +364,7 @@ checker and inspect the files directly while the record is broken.
 
 #### A broken citation still leaves the record open to exploration `tag:implementation-gap`
 
-`show`, `list`, `anchors`, `id` and `partition` refuse a record in which
+`show`, `list`, `id` and `partition` refuse a record in which
 a source is unreadable, a part has no identity or two parts share one.
 They still answer when a citation, a declared reliance or a path
 leads nowhere, and the principles collection can still be regenerated.

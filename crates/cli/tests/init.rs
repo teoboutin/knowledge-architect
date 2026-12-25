@@ -2023,9 +2023,9 @@ fn the_map_follows_declared_ancestors_and_changes_with_their_purpose() {
     assert_eq!(code, 0, "{out}{err}");
     let root = scratch.path("p");
     let page = std::fs::read_to_string(root.join("AGENTS.md")).unwrap();
-    let (anchors, err, code) = klarch(&root, &["anchors"]);
-    assert_eq!(code, 0, "{anchors}{err}");
-    for text in [&page, &anchors] {
+    let (list, err, code) = klarch(&root, &["list"]);
+    assert_eq!(code, 0, "{list}{err}");
+    for text in [&page, &list] {
         assert!(
             text.contains("└─ io ") && text.contains("   └─ json "),
             "{text}"

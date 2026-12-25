@@ -1056,7 +1056,7 @@ fn a_clone_that_converts_line_endings_holds_current_generated_files() {
 }
 
 /// A register can occupy a location's own directory and be divided into areas. All its citations
-/// then use the name of that location. What `anchors` and `show` print about it is in the test of
+/// then use the name of that location. What `list` and `show` print about it is in the test of
 /// the same name in `path@testing@tests/binary.rs`.
 #[test]
 fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
@@ -1116,7 +1116,7 @@ fn every_path_to_a_home_at_its_carrier_s_path_names_the_register() {
 
 /// A register attached to a component lies under its docs/ and needs no location, per
 /// `design@model@a-component-carries-what-a-project-attaches`. The directory may be absent while
-/// there is no entry, but a file in its place is reported. What `anchors` and `show` print is in
+/// there is no entry, but a file in its place is reported. What `list` and `show` print is in
 /// the test of the same name in `path@testing@tests/binary.rs`.
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
@@ -1233,7 +1233,7 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
 }
 
 /// A register can have two homes, and one that every component carries can sit at the root. Neither
-/// raises a finding, and no listing is written for the homes. What `show` and `anchors` print about
+/// raises a finding, and no listing is written for the homes. What `show` and `list` print about
 /// them is in the test of the same name in `path@testing@tests/binary.rs`.
 #[test]
 fn each_home_of_a_subject_register_lists_its_own_subjects() {

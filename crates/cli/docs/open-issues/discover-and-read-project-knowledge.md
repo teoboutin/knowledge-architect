@@ -1,40 +1,30 @@
 ---
 kind: question
 ---
-# How should contributors discover and read project knowledge from the CLI?
-
-A contributor looking for an issue, a component or a design subject must
-first know which command offers that inventory. Asking to show a reference
-can give the whole text or just an inventory, depending on its kind.
-Adding a command for each new view makes the top-level help harder to scan.
+# Do `list` and `show` have the right shape, and is `id` still needed?
 
 The owner raised this on 20 December 2026. "I think we have accumulated two many direct subcommands of klarch", which
-makes the help hard to navigate. They added that a redesign "might be out of scope today". It was put off, not rejected.
+makes the help hard to navigate. They thought of two commands, `show` for the text and `list` for compact titles, and of moving
+`anchors` and `issues` below them. On 25 December, before leaving us to work alone, they
+included these shapes: "the design is not settled but there's not that many solution and any would be easy to check the output for me".
 
-## Lead
+`list` has replaced both, per `design@query@list-finds-what-show-reads` and `design@query@where-each-component-keeps-its-records`.
 
-The owner thought of two commands that take much the same arguments, and of moving `anchors` and `issues` below them.
+## What the owner has yet to judge
 
-- `klarch list` helps a reader discover what exists. Give compact titles,
-  usable identities and provenance. The
-  list of issues shows how fast titles alone fill a tool result, see
-  `design@query@inventory-before-validation`.
-- `klarch show` gives the complete selected text, provenance and relevant
-  applications. A reader should be able to take an identity straight from
-  a listing and ask to read it.
+These choices are ours. Show the output of a few real questions before a release announces it.
 
-Try ordinary checked citations where the reader already has one. Compare
-named selectors and subcommands for questions a citation cannot express.
-Test the distinction on a whole area, one subject and its warnings.
-A warning may help someone discover a subject worth reading. An alternative
-usually needs the problem and surrounding argument to make sense.
+- The rows of a register begin with the citation, and issues stand under their kind.
+- `klarch list` alone gives the number of entries of each register and no path that follows the common pattern.
+- They described `list` as "titles, slugs and provenance". A row has no file and line. Its citation names the component, and
+  `show` gives the place. Nobody weighed adding it.
+- They wanted `list` and `show` to "take overall the same shapes of arguments". `show` takes `register@query@issue`, and `list`
+  takes `issue --in query` and refuses that citation.
+- The option is `--in`, while `partition` calls the same thing `--anchor`.
 
-## What might be consolidated
+## What else might be consolidated
 
-Try discovering components and register homes through the same interface
-as issue discovery. Preserve useful restrictions by component, kind, group
-and search text when evaluating replacements for `anchors` and `issues`.
-Check whether contributors still need `id` to
-distinguish an invalid spelling, an available identifier and an identifier
-used in several places. A search returning no rows cannot alone answer
-that question. Revisit help, handbook directions and other callers together.
+- `id` distinguishes an invalid spelling, a free identifier and one used in several places. The owner doubted that it is still
+  useful. A search without a row cannot replace it, since `list` looks in one register.
+- `show register@<component>@<register>` prints the outline with introductions and headings, so an inventory comes from
+  either command. Watch whether people take the wrong one.

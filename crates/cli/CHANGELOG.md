@@ -50,15 +50,18 @@ Versions with no category and no class: 0.1.0.
   - `klarch issues <words>` is `klarch list issue <words>`. The words can now stand anywhere in the title or the identifier, in any order.
     Quote them to search for one phrase.
   - A component that does not exist gives exit 2. It used to be taken for a word to search for.
+- Migration, minor: `klarch anchors` is gone. `klarch list` without a register replaces it. It prints one line for each component and
+  location with the number of entries in each register, and says once where components keep them. `klarch list issue --in <component>` begins
+  with the exact path, and `klarch list work` gives the working documents. Replace it in your instructions and scripts.
 - New features, minor: `klarch list design exit code` finds the design subjects with these words in their title, their identifier or a heading
   inside them. `klarch list` does the same for goals, grounding, working documents and the registers your project declares.
-- Migration, minor: `klarch show`, `anchors`, `partition` and the list of issues refuse with exit 2 while the first three phases of `check` find
+- Migration, minor: `klarch show`, `partition` and the two listings that `klarch list` replaces refuse with exit 2 while the first three phases of `check` find
   something anywhere in the project, as `id` already did. Examples are a file that cannot be read, an entry without an
   identifier or two with the same one, a tracked file deleted without staging it, a symlink or another repository that
   is not ignored, and a manifest table that belongs to an extension the binary lacks. They used to answer, and a list of
   references could lack the file that nobody had read. The refusal gives the first finding with its repair, and `check`
   gives all of them. A script that read the listing of a damaged register, or
-  the `missing` and exit 1 of `anchors`, has to run `check` instead.
+  the `missing` and exit 1 of `klarch anchors`, has to run `check` instead.
 - New features, minor: `klarch show` takes several references and answers them in order, for example
   `klarch show goal@fast-imports design@parser@empty-field`. It reads the project once, where a loop over single
   lookups reads it each time.

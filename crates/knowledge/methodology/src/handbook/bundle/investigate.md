@@ -53,8 +53,8 @@ suspected that cause.
 
 %% See `design@knowledge@project-map`.
 Use the project map in AGENTS.md to choose a starting component.
-Run `{{command}} anchors` to locate its registers and see which
-other locations carry records. If a choice could reflect a shared
+Run `{{command}} list` to see how much each component and location
+records. If a choice could reflect a shared
 requirement, look in the enclosing component for the problem that
 led to it. Compare a sibling when that would distinguish a common
 constraint from a local workaround.
@@ -197,7 +197,7 @@ know which behaviour a repair must preserve. Try these starting points.
 | A design subject or issue | Give its citation to `{{command}} show`. Look among incoming references for code, tests or instructions that apply it and issues that call it into question. |
 | A file | Ask who names the file itself. For instance, in a component with anchor `parser`, try `{{command}} show path@parser@src/input.rs`. This can find an issue about the file even if the file never mentions it. |
 
-Use `{{command}} anchors` to find the component names and register
+Use `{{command}} list` to find the component names and register
 locations. For a design subject, substitute its component anchor and
 identifier in `design@<component>@<id>`. For example, a parser
 project might use `{{command}} show design@parser@invalid-input`.

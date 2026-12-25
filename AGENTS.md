@@ -130,7 +130,7 @@ or pass the register citation to `cargo klarch show`. For design, grounding and
 issues, start from the component or location in the project map.
 If you do not know which one, search the titles with
 `cargo klarch list design <words>`.
-Use `cargo klarch anchors` for exact register paths and custom locations.
+Use `cargo klarch list` for register paths and custom locations.
 Grounding, issue and work directories can be absent while empty.
 
 | Reader's question | Knowledge | Where to start | When to revisit it |

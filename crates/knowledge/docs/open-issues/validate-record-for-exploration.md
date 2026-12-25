@@ -9,7 +9,7 @@ limits are in `design@knowledge@validity-for-exploration`.
 
 ## What is built
 
-`show`, `list`, `anchors`, `id` and `partition` refuse while the first
+`show`, `list`, `id` and `partition` refuse while the first
 three phases of the check find something anywhere in the project. That
 covers unreadable sources, missing homes and broken or repeated
 definitions. `path@testing@tests/broken_record.rs` tries each damaged
@@ -25,8 +25,8 @@ three. The checker reports it in the last phase.
 - Rename a subject and look up the new name while a passage still cites
   the old one.
 - In a fresh docs-only project, a plan README cited a nonexistent
-  design subject. `id` reported an unused name free and `anchors` listed
-  the homes. After removing the generated principles file, `generate`
+  design subject. `id` reported an unused name free and `list`
+  answered too. After removing the generated principles file, `generate`
   recreated it and exited successfully despite the broken citation.
 - An issue with a missing or misspelled kind is absent from
   `list issue --kind`, although its file could be read. Decide whether a
