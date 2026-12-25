@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.14.0
+
 - Migration, major: `check`, `commits` and `klarch show` no longer read the instructions that 0.12 installed for Claude. In
   a project without the handbook, a citation of a skill, an agent, the primer or a section of the root CLAUDE.md
   used to resolve against them. It is now reported, as it already was in a project with the handbook, and `check` judges

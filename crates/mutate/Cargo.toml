@@ -15,7 +15,7 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/LICENSE-MIT", "/LICENSE-APA
 # them under a command of its own.
 clap = { version = "4", features = ["derive"] }
 # Every git call, per `principle@git-is-reached-through-the-shared-library`.
-knowledge-architect-git = { path = "../version-control/git", version = "=0.13.0" }
+knowledge-architect-git = { path = "../version-control/git", version = "=0.14.0" }
 # Puts the file back after Ctrl-C, which the standard library offers no way to notice.
 signal-hook = { version = "0.4", default-features = false }
 

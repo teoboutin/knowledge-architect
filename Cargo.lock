@@ -215,7 +215,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "knowledge-architect"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "clap",
  "knowledge-architect-cargo-reader",
@@ -235,7 +235,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-cargo-reader"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -245,7 +245,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-check"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "knowledge-architect-cargo-reader",
  "knowledge-architect-git",
@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-gates"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "clap",
  "knowledge-architect-git",
@@ -267,14 +267,14 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-git"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "knowledge-architect-history"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "knowledge-architect-git",
  "tempfile",
@@ -282,7 +282,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-methodology"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-model"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "knowledge-architect-cargo-reader",
  "knowledge-architect-git",
@@ -306,7 +306,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-mutate"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "clap",
  "knowledge-architect-git",
@@ -316,7 +316,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-query"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "knowledge-architect-cargo-reader",
  "knowledge-architect-model",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-testing"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "clap",
  "gethostname",
@@ -345,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-transcript"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "gethostname",
  "knowledge-architect-git",
@@ -358,7 +358,7 @@ dependencies = [
 
 [[package]]
 name = "knowledge-architect-worktree-pool"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "knowledge-architect-git",
  "serde_json",
@@ -732,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "clap",
  "knowledge-architect",

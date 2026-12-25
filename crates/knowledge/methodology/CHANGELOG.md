@@ -8,17 +8,20 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.14.0
+
 - Migration, patch: three headings of the handbook page methods/review.md are gone. For "When could an independent reading change
   the work?" see "When should you ask?", for "How could you divide the questions?" see "Choose useful perspectives", and for "Has the work received enough
   scrutiny?" see "What deserves a closer look?". Most headings in the shared part of AGENTS.md
   changed too. If your own files link to one of these headings, change the link. `check` does not notice.
+- Migration, patch: a design may no longer rest on the owner's agreement alone. Designs written under 0.13.0 may still do so, and `check`
+  does not notice. Ask an agent to look through them once.
 - Workflow, patch: When agents notice a task that your contributors or your users would repeat by hand, they ask whether it is worth a tool, and
   propose one if rebuilding it takes effort or can go wrong without a sign.
 - Workflow, patch: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
   words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them.
   Then agents ask you before a change that users would notice or that is costly to undo. They make any other change themselves and report it. They propose
   a lasting requirement as a goal if it concerns the whole project, and otherwise record it as yours. Your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
-  Designs written under 0.13.0 may still rest on your agreement alone. Ask an agent to look through them once.
 - Workflow, patch: Reviewers look for seven defects that agents easily miss in their own work. 0.13.0 asked about some of them only in passing. They
   are a contradiction with a recorded design, a case that an argument does not cover, a false statement, a condition lost in a rewrite, a doubt of yours that
   became a certainty, a goal read in only one way, and a fact about your users that nobody told them. Each reviewer also names a question that matters and lies outside its assignment.

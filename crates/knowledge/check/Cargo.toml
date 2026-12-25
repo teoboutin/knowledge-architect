@@ -12,18 +12,18 @@ keywords.workspace = true
 include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md"]
 
 [dependencies]
-knowledge-architect-methodology = { path = "../methodology", version = "=0.13.0" }
+knowledge-architect-methodology = { path = "../methodology", version = "=0.14.0" }
 serde = { version = "1", features = ["derive"] }
 toml = "1.1.4"
 # Every git invocation, per `principle@git-is-reached-through-the-shared-library`; pinned exactly, as
 # every crate of the workspace carries one version, per `design@knowledge-architect@version-lockstep`.
-knowledge-architect-git = { path = "../../version-control/git", version = "=0.13.0" }
+knowledge-architect-git = { path = "../../version-control/git", version = "=0.14.0" }
 # The package name a `Cargo.toml` declares, read through the one reader of a `Cargo.toml` and of
 # `cargo metadata`'s output, per `design@knowledge-architect@tools-read-cargo-through-the-crate`;
 # pinned exactly, for the same reason.
-knowledge-architect-cargo-reader = { path = "../../cargo-reader", version = "=0.13.0" }
+knowledge-architect-cargo-reader = { path = "../../cargo-reader", version = "=0.14.0" }
 # What phases 1 to 3 read and what they build; pinned exactly, for the same reason.
-knowledge-architect-model = { path = "../model", version = "=0.13.0" }
+knowledge-architect-model = { path = "../model", version = "=0.14.0" }
 
 [target.'cfg(windows)'.dependencies]
 # Count links before writing generated files.
