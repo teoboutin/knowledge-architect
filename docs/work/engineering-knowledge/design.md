@@ -346,9 +346,8 @@ Compare Q26–32, Q101–102, Q394–413, the exchange before Q623, Q623–630,
 Q653–664, Q857–863 and the owner's latest two design leads. Read the
 owner's replies with the proposals. The earlier plan is at
 3cf8078f3^ in docs/plans/project-foundations/design-engineering/README.md.
-Compare this plan's README section on problems for later stages,
-authoring.md on different readings and recording.md on who recognises
-knowledge. The question ranges locate conversations. Short assent establishes
+Compare authoring.md on different readings and recording.md on who
+recognises knowledge. The question ranges locate conversations. Short assent establishes
 less about motivation than the owner's own accounts at Q26, Q101–102
 and Q401. Independent challenge exposed how easily my first example
 mistook an expectation about harness behaviour for a preference.

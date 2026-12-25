@@ -151,10 +151,9 @@ is correct can supply an inference the intended reader could never make.
 Let the reviewer form a judgement first. Keep the explanations that
 the intended reader receives in the material they judge.
 
-Until Stage II the review method holds both preparation of the
-assignment and techniques for examining a passage. See the [stage II
-handoff](README.md) for the intended division between method and roles.
-The authoring method supplies the shared criteria and points to review.
+The review method teaches how to prepare the assignment, and the role
+pages teach how to examine a passage. The authoring method supplies the
+shared criteria and points to review.
 See `design@methodology@independent-judgement`.
 
 For subsequent correctness reviews, try using the actual delivered

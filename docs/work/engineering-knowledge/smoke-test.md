@@ -247,16 +247,20 @@ The [independent reconstruction](material/migration/smoke-evidence.md)
 and [review of the first draft](material/migration/smoke-review.md)
 preserve the evidence behind these corrections.
 
-## What to try next
+## What we decided not to try
 
-- Give a fresh contributor a larger task where a qualification inside
-  a principle changes the solution. Can they find and use it?
-- When a project's examples embody retired instructions, observe which
-  parts a new author treats as required. Try guidance on changing a
-  convention before assuming the corpus needs wholesale rewriting.
-- Compare a reviewer working from the actual short exchange with one
-  working from the author's summary. Which consequential discrepancy
-  could only the former see? Defer the wider orchestration question.
+This study proposed three trials with fresh sessions. We dropped them on
+25 December 2026, while the owner was away. They had accepted 0.13 with limited testing of how agents
+behave, and expected real work in consumer projects to tell more.
+
+- Would a contributor find a qualification inside a principle that changes the
+  solution?
+- When the examples of a project embody retired instructions, which parts does
+  a new author take as required? The comments of our own code, the examples that
+  raised this, have been revised.
+- What would a reviewer see in the actual short exchange that the author's
+  summary hides? `design@methodology@check-the-account-the-owner-received` has the
+  case from this session, and says why short exchanges are reviewed too.
 
 This exercise shows what happened under one harness in one project.
 The owner's judgement about acceptable discretion here does not settle

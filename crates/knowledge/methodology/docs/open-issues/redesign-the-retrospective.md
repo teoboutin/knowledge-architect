@@ -14,3 +14,7 @@ retrospectives was carried over. Its redesign was on the list of that work and d
 - Remember practices that helped, not only difficulties.
 - Do not ask for a separate report after every task.
 - Teach the signs that a method is failing here before making it a duty anywhere.
+- Say where a contributor sends an observation when no retrospective is planned.
+- Start the design from an observation that recurs in real work. Compare what could explain it, and say what
+  would count as an improvement. Reports that become more or less frequent show little until you know
+  who wrote them and what changed in the work.

@@ -621,7 +621,7 @@ changes would recreate the work we set out to remove.
 - R3. Try the response table on an expensive chain of findings. What
   coverage must remain recoverable for a later session?
 
-Read alongside the Stage II table in this plan's README, authoring.md on
+Read alongside authoring.md on
 shared criteria and independence, Q524–558, Q859–863 and the archived
 project-foundations/review-audit and agent-operations/workflow-integration
 chapters under docs/plans at 3cf8078f3^.
