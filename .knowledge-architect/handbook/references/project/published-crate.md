@@ -16,8 +16,9 @@ the sibling's purpose. Several inventories describe a crate without naming its p
    Inspect `cargo package --list -p <package> --allow-dirty` and the lockfile. Run
    `cargo test -p knowledge-architect-testing --test package_include`.
 3. If linked into the binary, trace `linked` in `path@cli@src/klarch.rs`, including how
-   each crate identifies its checkout. Find `cargo clean`, the checker directories,
-   counts and foreign builds under `path@testing@tests/` and run the affected tests.
+   each crate identifies its checkout, and add its row there. Run
+   `cargo test -p knowledge-architect-testing --test binary`, which compares the rows with
+   the dependencies of `cli`.
    Trace re-exports to consumer paths and back. Update the defining README's interface
    map, `path@cli@tests/public_paths.rs` and the downstream import test for new public paths.
 4. Add the crate to the list in the `publish` job of .github/workflows/release.yml, after the

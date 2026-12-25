@@ -1253,8 +1253,14 @@ fn a_range_without_a_start_is_refused() {
         let err = runner::commits_over(&history.dir, Some(range), None).expect_err(range);
         assert!(err.contains("give both ends"), "{err}");
     }
-    let err = runner::commits_over(&history.dir, Some("--stdin"), None).expect_err("an option");
-    assert!(err.contains("does not resolve"), "{err}");
+    for range in ["--stdin", "origin/nowhere..HEAD"] {
+        let err = runner::commits_over(&history.dir, Some(range), None).expect_err(range);
+        assert!(
+            err.contains("does not resolve")
+                && err.contains("fetch each revision the range names, or correct the name"),
+            "{err}"
+        );
+    }
 }
 
 /// If the base names nothing or shares no commit with HEAD, we cannot tell which commits are the

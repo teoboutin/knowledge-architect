@@ -58,12 +58,11 @@ pub fn parse<W: Into<OsString> + Clone>(
 ///
 /// As for [`cli::Embedding::dispatch`].
 pub fn run(command: cli::Command, dir: &Path) -> Result<ExitCode, String> {
-    // Every library this program links needs a row here, and nothing asks for the row of a new one.
-    // Without it a build from another checkout is not recognised by that library, per
-    // `design@check@a-foreign-build-is-refused`, and the strings in its source are read as claims, per
-    // `design@check@checker-directories-are-compiled-in`. Both names in a row are written by hand, so
-    // add the crate to the tests of `path@testing@tests/binary.rs` that list the libraries. The first row
-    // covers the program too, since it is in the same package.
+    // Every library this program links needs a row here. Without it a build from another checkout is
+    // not recognised by that library, per `design@check@a-foreign-build-is-refused`, and the strings in
+    // its source are read as claims, per `design@check@checker-directories-are-compiled-in`. Tests of
+    // `path@testing@tests/binary.rs` compare the rows with the dependencies of this crate. The first
+    // row covers the program too, since it is in the same package.
     let library = |crate_dir: &str, package| cli::Library {
         crate_dir: std::path::PathBuf::from(crate_dir),
         package,

@@ -355,8 +355,12 @@ fn a_symlink_at_a_generated_path_names_the_declared_command() {
 fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
     let sandbox = Sandbox::new("index-refuses", "unsound");
     let before = tree_bytes(&sandbox.dir);
-    let refused = runner::index(&sandbox.dir, IndexMode::Working);
-    assert!(refused.is_err(), "{refused:?}");
+    let refused = runner::index(&sandbox.dir, IndexMode::Working).expect_err("a refusal");
+    assert!(
+        refused.starts_with("the model is incomplete")
+            && refused.contains("Nothing was answered or written."),
+        "{refused}"
+    );
     assert!(
         tree_bytes(&sandbox.dir) == before,
         "generate changed the tree"
@@ -804,8 +808,16 @@ fn index_staged_refuses_with_the_index_unchanged() {
     std::fs::write(&lock, "").expect("a held lock");
     let before = index_lines(&sandbox);
     let outcome = runner::index(&sandbox.dir, IndexMode::Staged).expect("generate --staged runs");
-    assert!(outcome.failure.is_some(), "{outcome:?}");
-    assert!(!outcome.wrote(), "{outcome:?}");
+    let refused = refusal(Ok(outcome));
+    assert!(
+        refused
+            .ends_with(". Nothing was staged.\n       repair what the reason names, and run again"),
+        "{refused}"
+    );
+    assert!(
+        !refused.contains(".."),
+        "one period after Git's reason: {refused}"
+    );
     std::fs::remove_file(&lock).expect("the lock released");
     assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 
@@ -818,8 +830,11 @@ fn index_staged_refuses_with_the_index_unchanged() {
         &format!("160000,{head},docs/sub"),
     ]);
     let before = index_lines(&sandbox);
-    let refused = runner::index(&sandbox.dir, IndexMode::Staged);
-    assert!(refused.is_err(), "{refused:?}");
+    let refused = runner::index(&sandbox.dir, IndexMode::Staged).expect_err("a refusal");
+    assert!(
+        refused.starts_with("the staged model is incomplete"),
+        "{refused}"
+    );
     assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 }
 
@@ -1066,8 +1081,8 @@ fn a_clone_that_converts_line_endings_holds_current_generated_files() {
 }
 
 /// A register can occupy a location's own directory and be divided into areas. All its citations
-/// then use the name of that location. What `list` and `show` print about it is in the test of
-/// the same name in `path@testing@tests/binary.rs`.
+/// then use the name of that location. What `list` and `show` answer about it is in the test of
+/// the same name in `path@testing@tests/lookups.rs`.
 #[test]
 fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
     let sandbox = game_sandbox("subject-register");
@@ -1126,8 +1141,8 @@ fn every_path_to_a_home_at_its_carrier_s_path_names_the_register() {
 
 /// A register attached to a component lies under its docs/ and needs no location, per
 /// `design@model@a-component-carries-what-a-project-attaches`. The directory may be absent while
-/// there is no entry, but a file in its place is reported. What `list` and `show` print is in
-/// the test of the same name in `path@testing@tests/binary.rs`.
+/// there is no entry, but a file in its place is reported. What `list` and `show` answer is in
+/// the test of the same name in `path@testing@tests/lookups.rs`.
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
     let sandbox = attached_game_sandbox("component-attached");
@@ -1243,8 +1258,8 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
 }
 
 /// A register can have two homes, and one that every component carries can sit at the root. Neither
-/// raises a finding, and no listing is written for the homes. What `show` and `list` print about
-/// them is in the test of the same name in `path@testing@tests/binary.rs`.
+/// raises a finding, and no listing is written for the homes. What `show` and `list` answer about
+/// them is in the test of the same name in `path@testing@tests/lookups.rs`.
 #[test]
 fn each_home_of_a_subject_register_lists_its_own_subjects() {
     let sandbox = two_homes_sandbox("subject-two-homes");
