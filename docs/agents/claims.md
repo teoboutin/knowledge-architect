@@ -1,5 +1,42 @@
 # What agents state and what they take as true
 
+## A missing ground is filled with an invented fact `subject:invents-a-ground`
+
+### Seen. Two cases traced to their origin, and the owner's account of many more
+
+A choice needs a justification and the project holds none. The agent supplies a fact
+from outside the project, most often about people. Users will expect this, someone will call that from a script, a
+large team would need it. The sentence sounds like knowledge of the field. Nobody said it, and the
+design now rests on it. Later agents build on the invented user, add
+protections and options for them, and cite the design as evidence.
+
+It differs from `habit@agents@states-false-things-with-confidence`. There a source exists and the agent did not look. Here
+there is nothing to look at, so checking the project finds no contradiction.
+
+- A design defended a check in our library because other programs could call
+  it. Nobody could name one. See `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
+- The record gave the owner a reason for the name of a tool. They had given none. See
+  `design@knowledge@rules-that-work-against-their-purpose`.
+
+The owner sees this as a core habit and the source of many others. Correcting it was one aim of
+0.13. Operating assumptions exist for this. They hold such
+facts where the owner can see and deny them.
+
+### Our rules made it worse
+
+Up to 0.12 the instructions told an agent with no argument to search for some
+and record them, and asked for a rival and a cost for each decision. An agent
+that is asked for a reason gives one. So any instruction that demands a
+reason, a source or a test has to say what to do when there is none.
+
+### What helps
+
+- Asking of each fact about users, their environment or their wishes where it comes
+  from. A goal, an assumption, a finding, words of the owner and a use one can
+  point to are sources. That it is plausible is not.
+- Making "we do not know why" and "this is a guess" good answers.
+- Asking the owner. Often only they know, and one sentence settles it.
+
 ## False statements are made with full confidence `subject:states-false-things-with-confidence`
 
 ### Counted. In one period 36 of 46 sessions reported at least one

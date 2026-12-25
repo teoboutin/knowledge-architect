@@ -39,8 +39,8 @@ something.
 ### What helps
 
 Reading the argument again with only the new case in mind. Does it still
-lead to the conclusion? If not, the case needs reasons of its own, which
-may be a sentence. Agents also stretch rules in this way, per
+lead to the conclusion? If not, say what does, or that nobody knows. Asking for
+reasons here can feed `habit@agents@invents-a-ground`. Agents also stretch rules in this way, per
 `design@knowledge@agents-stretch-rigid-rules`.
 
 ## An outdated instruction wins over the code `subject:trusts-an-outdated-instruction`

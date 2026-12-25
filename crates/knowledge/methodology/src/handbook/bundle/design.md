@@ -194,6 +194,11 @@ their choice.
 | What does it depend on? | Premises to check, and the goal or expected use that decides. |
 | What would change our judgement? | An observation or a priority that could settle a disagreement. |
 
+%% See `habit@agents@invents-a-ground`.
+- An argument about who uses the project, how, or what they expect needs a
+  source. It can be a goal, an operating assumption, a finding, something the owner said or
+  a use you can point to. If you have none, it is your guess, even if it sounds obvious.
+  Ask the owner, or argue without it. A design may rest on a guess only if it says so.
 - What the owner proposes is an idea to test, even when they sound sure.
   If another approach serves the need better, argue for it, even when
   theirs would work.

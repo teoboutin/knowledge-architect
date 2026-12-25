@@ -418,7 +418,8 @@ applies the explanation, since the software falls short there.
 A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
 When you add a case to an existing subject, reread its reasons with only that
-case in mind. If they do not lead to it, give it reasons of its own.
+case in mind. If they do not lead to it, write the reason it really has, or say
+that it has none yet.
 Describing today's mechanism creates no promise to keep it.
 
 Use the design README opening before navigation to explain the scope

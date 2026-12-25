@@ -435,7 +435,8 @@ A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
 %% See `habit@agents@stretches-an-argument`.
 When you add a case to an existing subject, reread its reasons with only that
-case in mind. If they do not lead to it, give it reasons of its own.
+case in mind. If they do not lead to it, write the reason it really has, or say
+that it has none yet.
 Describing today's mechanism creates no promise to keep it.
 
 %% See `design@methodology@partition-by-argument` and `design@query@register-partitions`.
