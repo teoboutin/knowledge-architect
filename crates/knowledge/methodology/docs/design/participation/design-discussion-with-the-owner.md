@@ -100,7 +100,7 @@ and any express limits so a future session can challenge the choice
 without casually reversing it on the next change of perspective.
 A false premise discovered during implementation can undermine an
 approval. Pause dependent work and reopen the affected choice. Obtain
-a new ruling where the owner's intent or a reservation is at stake.
+a new decision where the owner's intent or a reservation is at stake.
 Timing alone changes neither discretion nor authority.
 
 The correction can also leave the agreement standing. While preparing
@@ -127,13 +127,12 @@ The owner can act on that advice even if the agent changes no files.
 A reviewer can make the same mistake on encountering an approval
 in a saved exchange.
 
-Give the main session and workers the distinction between proposal,
-approval and explicit ruling before they choose a method. The question
-that elicited a short answer often establishes its scope. Requiring
-a particular formula for a ruling would miss ordinary exchanges.
+Give the main session and workers the distinction between a proposal, an
+approval and the other kinds before they choose a method. The question
+that elicited a short answer often establishes its scope.
 See `goal@design-with-agents-as-counterparts`.
 
-The table has a fourth kind since 0.13, a fact that the owner states. Version 0.12 asked agents to verify the owner's word, and the advice was lost
+One of the kinds is a fact that the owner states. Version 0.12 asked agents to verify the owner's word, and the advice was lost
 in two moves without a decision to drop it. An owner can remember wrongly like anyone else, and once recorded, their remark becomes a premise that nobody revisits. What only
 they can know, such as who their users are, is taken as their report.
 
@@ -158,6 +157,62 @@ designing a neighbouring operation can then follow it, provided the
 account says what callers get today. See
 `design@knowledge@design-ahead-of-implementation`. A promising
 alternative that nobody has agreed to still needs to look like one.
+
+## What may a design rest on? `subject:designs-rest-on-argument`
+
+An agent asks whether a proposal looks right, and the owner says yes. The
+design then says "the owner agreed". The next agent takes that for a decision that only the owner can undo,
+and stops asking whether the solution is any good. Designs resting on approvals "became a critical defect in the past", in the
+owner's words.
+
+### Facts and arguments, never agreement
+
+A design holds as long as its argument does, whoever brought it. In the owner's description of 0.12, "I could only bring facts
+from outside (which are usually valid arguments to defend a shape above another) or a choice at a fork".
+
+An owner approves on the strength of what the agent showed them. If the design then cites the approval, the
+agent's own argument comes back looking like independent support. The approval still matters, since it lets the work go
+ahead. The commit message and the plan are where that is told.
+
+A lasting requirement becomes a goal, where the owner sees it in their own words and
+can change it. It binds before that too. Some are too narrow for a goal, or the owner declines one, as they did for the oldest
+Git version we support. Those stay in the design as theirs. `issue@methodology@owner-knowledge-without-a-good-home` collects such cases.
+
+A pick between ways that would all do has to hold somehow, or each session would reopen it with its own taste.
+So it holds until something new separates the ways. The reasons weighed then are recorded so that nobody mistakes them for new.
+
+This leaves the owner's authority where it was. They set the goals, reserve choices, and say what to do and what to leave alone. These
+settle who decides and what happens. They do not tell a later reader why a design is good. What the owner tells agents about users and priorities is still worth
+recording, per `design@methodology@autonomy-builds-on-recorded-answers`.
+
+### When a new argument speaks against the owner's choice
+
+Bringing each one to the owner would freeze the record around small choices. Never telling them
+could undo something they care about. So the agent asks first if users would notice or the change is costly to undo, and
+otherwise makes the change and reports it. This is about choices and approvals. An instruction, a requirement or a reserved
+choice stays until the owner lifts it. Our first wording left that out, and a reader found that it let an agent
+override "don't touch that file".
+
+### Why a test on the sentence
+
+Release 0.13 explained the difference between an approval and an "explicit ruling", which settled a choice. Agents
+then had to judge which of the owner's sentences were rulings. We suspect that this invites the mistake, and cannot prove it. On 25 December 2026 the
+owner said "That looks right for the behaviours". The agent answered as if that settled the matter, then applied it to a consequence it had
+not told them about.
+
+The same day we read eleven passages of our designs that said the owner had agreed or chosen. Most had a reason beside it. A few had
+nothing else. The owner had the impression that this happens more often than under 0.12. Our designs named them with a verb of agreeing, choosing
+or ruling 3.9 times in 10,000 words then, and 5.9 times before we went through them. That agrees with the impression. It does not tell which passages had a
+reason, and most of the record was rewritten in between.
+
+The test on the sentence is easy to apply. It still leaves a judgement, since someone who has just heard "yes" can write that the owner
+"preferred" a way. So a pick is recorded with both ways named. The reviewers of the record and of the exchange apply the test too.
+
+### The rule of 0.12 also did harm
+
+It asked for an argument, a rival and a cost for each decision. Agents who had none made them up, see
+`principle@rules-serve-quality`. That is why "we do not know why" is a good answer here, and "nobody weighed this" where we know it. An invented reason
+hides better than "the owner agreed", so a search for this defect has to look for those too.
 
 ## Who notices that the whole approach is wrong? `subject:owner-changes-the-direction`
 
@@ -435,8 +490,7 @@ The owner might bring an observation and a tentative solution while
 the agent has already explored several refinements of its own proposal.
 Comparing those versions directly rewards the attention given to one
 side. Develop a workable version of each, including adaptations that
-would answer objections. Treat an explicit ruling as a decision within
-its scope. Agreement needs no invented disagreement.
+would answer objections. Agreement needs no invented disagreement.
 
 Discuss the criteria as well as the solutions. For example, asking
 which procedure ensures every review step happened would have hidden
@@ -586,8 +640,8 @@ For example, in the worktree pool planning retrospective of 5 December
 2026 (W2, analysed under docs/retrospective-reports at 1c59b37d8^),
 the session reported that a reader trying to implement the
 plan identified eleven gaps. The command properties had been discussed
-but the flags and output remained illustrations. The owner endorsed
-stating agreed interfaces explicitly in the design.
+but the flags and output remained illustrations. A design should state
+agreed interfaces explicitly.
 
 State the consequential properties beside the example while participants
 can clarify them. Carry that distinction into the plan, and into the

@@ -214,12 +214,19 @@ their choice.
   overturn the comparison. A preference of the owner can decide while the
   comparison still holds.
 
-An explicit ruling of the owner settles the choice within its scope. Follow
-it, and bring back new evidence that undermines its grounds. When evidence
-undermines something you agreed on, check what depended on the mistaken premise. The choice may still be sound. If it
-changes what the owner could reasonably expect, explain the consequences
-and reopen the choice with them. If a reserved choice arises during
-autonomous work, pause what depends on it and continue the rest.
+%% See `design@methodology@designs-rest-on-argument`.
+When the owner chooses between ways that remain open, or against your advice, take
+that way. The choice holds until a new fact or argument separates the ways. Repeating
+what was already weighed reopens nothing.
+
+When new evidence undermines something you agreed on, check what depended on the
+mistaken premise. The choice may still be sound. If it is not, explain the
+consequences and reopen it with the owner when it changes what they could
+reasonably expect, when users would notice, or when it is costly to undo. Otherwise make
+the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
+
+If a reserved choice arises during autonomous work, pause what depends on it
+and continue the rest.
 
 ### Show the owner enough to judge
 

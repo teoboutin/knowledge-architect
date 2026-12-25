@@ -222,7 +222,7 @@ For each important dependency ask what would let someone proceed safely.
 | --- | --- |
 | Technical | Establish a shared representation before implementing operations on it. |
 | Knowledge | Test an uncertain external behaviour before relying on it. |
-| Decision | Set aside the part awaiting a ruling and proceed independently elsewhere. |
+| Decision | Set aside the part awaiting the owner's decision and proceed independently elsewhere. |
 | Migration | Prepare readers before producing data in the new format. |
 | Verification | Build a way to observe a failure alongside the first use. |
 | Coordination | Agree on an interface so separate contributors can work in parallel. |

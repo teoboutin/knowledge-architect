@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
+  words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them. Lasting
+  requirements become goals, and your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
 - Workflow, patch: For a large branch, agents tell you which few places
   deserve your attention first, and why.
 
