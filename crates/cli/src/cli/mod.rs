@@ -172,8 +172,9 @@ pub struct ChangelogArgs {
     pub packages: Vec<String>,
 }
 
-/// What clap declares for [`ChangelogArgs`]. clap has no rule between two values, so the conversion
-/// refuses the range, per `design@cli@arguments-parse-through-clap`.
+// What clap declares for `ChangelogArgs`. clap has no rule between two values, so the conversion
+// refuses the range, per `design@cli@arguments-parse-through-clap`. With `///` clap would put this
+// into the program.
 #[derive(Args)]
 struct ChangelogDeclared {
     /// The package whose changelog to read first, as the project's resolved dependency graph
