@@ -179,7 +179,7 @@ adopt in an existing one, and again when a changelog names a new requirement.
 | --- | --- | --- |
 | Git 2.43 or newer | Every command | An older Git can fail with a message of its own |
 | A first commit | `worktree`, `commits`, `history` and the gates | They refuse or fail |
-| knowledge-architect.toml, with `checker-version` equal to the version you run | Every command except `init` and `mutate`. `history` also works in a repository with no such file. | They refuse and say how to move the pin |
+| knowledge-architect.toml, with `checker-version` equal to the version you run | Every command except `init` and `mutate`. `history` and `transcript` also work where there is no such file. | They refuse and say how to move the pin |
 | `base` under `[project]`, the branch your work merges into, such as `main`. Choose `origin/main` when several clones share it. If a host merges for you, also replace the integration procedure. | `history`, the gates, `commits` with `refuse-branch-shas`, and the commands printed in AGENTS.md and Contribute | They compare with `main`, and `history` asks for `--base` |
 | The same name for that remote in every clone | The same | The base is not found in the clone that differs |
 | Git ignores `target/`, also in a project without Cargo | `worktree`, the gate `clean`, rewriting history | They refuse. Add `/target` to .gitignore. |

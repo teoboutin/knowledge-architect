@@ -8,22 +8,30 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: three headings of the handbook page methods/review.md are gone. For "When could an independent reading change
+  the work?" see "When should you ask?", for "How could you divide the questions?" see "Choose useful perspectives", and for "Has the work received enough
+  scrutiny?" see "What deserves a closer look?". Most headings in the shared part of AGENTS.md
+  changed too. If your own files link to one of these headings, change the link. `check` does not notice.
 - Workflow, patch: When agents notice a task that your contributors or your users would repeat by hand, they ask whether it is worth a tool, and
   propose one if rebuilding it takes effort or can go wrong without a sign.
-- Workflow, minor: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
-  words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them. Lasting
-  requirements become goals, and your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
+- Workflow, patch: A design rests on facts and arguments, and never on your agreement. Agents no longer have to tell which of your
+  words are a ruling. If you pick between ways that would all do, the pick holds until something new separates them.
+  Then agents ask you before a change that users would notice or that is costly to undo. They make any other change themselves and report it. They propose
+  a lasting requirement as a goal if it concerns the whole project, and otherwise record it as yours. Your instructions and reserved choices are followed as before. The reviewers of the record and of the exchange look for designs that only say you agreed.
   Designs written under 0.13.0 may still rest on your agreement alone. Ask an agent to look through them once.
-- Workflow, minor: Reviewers look for seven defects that agents easily miss in their own work. 0.13.0 no longer asked them directly about the first six. They
+- Workflow, patch: Reviewers look for seven defects that agents easily miss in their own work. 0.13.0 asked about some of them only in passing. They
   are a contradiction with a recorded design, a case that an argument does not cover, a false statement, a condition lost in a rewrite, a doubt of yours that
   became a certainty, a goal read in only one way, and a fact about your users that nobody told them. Each reviewer also names a question that matters and lies outside its assignment.
 - Workflow, patch: Before agents keep an old function, name or format beside the new one, they name who still needs it or which promise covers it.
   Reviewers report one that has neither.
-- Workflow, minor: A new handbook page, `references/habits.md`, lists what agents tend to do and what helps. Use it when you write instructions for them.
+- Workflow, patch: A new handbook page, `references/habits.md`, lists what agents tend to do and what helps. Use it when you write instructions for them.
 - Workflow, patch: The shared part of AGENTS.md is almost a third shorter and says each thing once. It lists the essential responsibilities in nine lines, with a
-  section on each, and explains the methods beside their list. Most of its headings changed. If you link to a section of AGENTS.md, check the link, since `check` does not notice.
+  section on each, and explains the methods beside their list.
 - Workflow, patch: For a large branch, agents tell you which few places
   deserve your attention first, and why.
+- Workflow, patch: Before you settle a choice, agents tell you if their proposal contradicts a recorded design, and which reading of a goal
+  they took if another would change the choice. They ask you what your users do and expect, or say that they guess. For a wide change they may send several
+  readers of the record.
 
 ## 0.13.0
 

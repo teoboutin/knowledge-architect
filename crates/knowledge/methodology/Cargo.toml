@@ -1,7 +1,7 @@
 [package]
 name = "knowledge-architect-methodology"
 readme = "CRATES-IO.md"
-description = "Guidance assembly and bounded delivery for knowledge-architect."
+description = "The handbook of knowledge-architect and the code that assembles it"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
