@@ -88,7 +88,7 @@ mod planted {
     use km::resolve::Cause;
     use knowledge_architect_check::{
         ChangelogFinding, CitationFreeRepair, EntriesRefusal, Fix, Found, GeneratedFinding,
-        GeneratedRepair, IdForm, Label, LevelRefusal, LevelRepair, ListsFinding, Members, Position,
+        GeneratedRepair, IdForm, Label, LevelRefusal, LevelRepair, ListsFinding, Position,
         Preamble, ReferencesFinding, Region, RegistersFinding, Source,
     };
 
@@ -831,7 +831,6 @@ mod planted {
                         RegistersFinding::UndeclaredGroup {
                             name: s("an-undeclared-group"),
                             register: s("issue"),
-                            members: Members::Entries,
                         },
                         "docs/open-issues/an-undeclared-group",
                     ),

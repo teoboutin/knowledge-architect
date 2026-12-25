@@ -80,8 +80,8 @@ pub struct Report {
     /// The names of the last phase's checks, those in `not_run` included. The built-in ones come
     /// first, then each extension's.
     pub checks: Vec<&'static str>,
-    /// The checks that had nothing to read. They are printed as not run, since a count of zero
-    /// would look like a clean result.
+    /// The checks of extensions that had nothing to read. They are printed as not run, since a
+    /// count of zero would look like a clean result.
     pub not_run: Vec<&'static str>,
     /// Each extension's part of the summary, in the order the extensions were registered.
     pub summaries: Vec<String>,
@@ -264,13 +264,7 @@ pub(crate) fn run(
                 _ => true,
             })
             .collect(),
-        // In a commit made before the handbook, by a project that serves no harness, `agents` can
-        // only ask for the worktree rule.
-        not_run: if manifest.handbook() || manifest.installed_suite() || inputs.compare_entry {
-            Vec::new()
-        } else {
-            vec!["agents"]
-        },
+        not_run: Vec::new(),
         summaries: Vec::new(),
         long_instructions: long_instructions(manifest, inputs.committed),
     }

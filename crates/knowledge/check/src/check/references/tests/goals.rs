@@ -24,7 +24,7 @@ fn goals_home_findings(docs: Vec<(&str, &str)>) -> Vec<String> {
         .collect();
     all.extend(docs.into_iter().map(|(p, t)| (p, t.to_string())));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
+    let (found, _) = checked_docs(&manifest(), borrowed, &[]);
     found
         .into_iter()
         .filter(|f| f.contains("is cited in the goals home"))
@@ -135,7 +135,7 @@ fn an_id_lint_in_a_goals_home_names_the_goals_home_repair() {
         "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `a-decision`.\n".to_string(),
     ));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
+    let (found, _) = checked_docs(&manifest(), borrowed, &[]);
     let lint: Vec<&String> = found
         .iter()
         .filter(|f| f.contains("`a-decision`"))
@@ -178,7 +178,7 @@ fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
             .to_string(),
     ));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
+    let (found, _) = checked_docs(&manifest(), borrowed, &[]);
     let lint: Vec<&String> = found.iter().filter(|f| f.contains("`shared-id`")).collect();
     assert_eq!(lint.len(), 1, "{found:#?}");
     assert!(lint[0].contains("`goal@shared-id`"), "{lint:#?}");
@@ -230,7 +230,7 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
             "docs/work/a-plan/README.md".to_string(),
         ];
         let tree: Vec<PathBuf> = present.iter().map(PathBuf::from).collect();
-        let anchors = Anchors::of(&root_and_part_manifest(), &tree);
+        let anchors = Anchors::of(&manifest(), &tree);
         checked_under(borrowed, &present, &anchors).0
     };
     let in_home: Vec<&String> = found
@@ -275,7 +275,7 @@ fn a_goals_home_finding_keeps_a_repair_the_citation_check_admits() {
             .to_string(),
     ));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
+    let (found, _) = checked_docs(&manifest(), borrowed, &[]);
     let in_home: Vec<&String> = found
         .iter()
         .filter(|f| f.starts_with("docs/goals.md"))
@@ -308,11 +308,7 @@ fn a_goals_home_finding_keeps_a_repair_the_citation_check_admits() {
 fn a_malformed_principle_span_in_a_goals_home_gets_the_goals_home_s_repair() {
     let goals = "# Goals\n\n### The root goal `##root-goal`\n\n\
                  It follows `principle@a-project@a-rule`.\n";
-    let (found, _) = checked_docs(
-        &root_and_part_manifest(),
-        vec![("docs/goals.md", goals)],
-        &[],
-    );
+    let (found, _) = checked_docs(&manifest(), vec![("docs/goals.md", goals)], &[]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(found[0].contains("is malformed"), "{found:#?}");
     assert!(found[0].ends_with(GOALS_HOME_REPAIR), "{found:#?}");
@@ -334,7 +330,7 @@ fn a_suffixed_reference_the_goals_home_admits_is_told_to_drop_its_suffix() {
             .to_string(),
     ));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
+    let (found, _) = checked_docs(&manifest(), borrowed, &[]);
     let action = |span: &str| {
         found
             .iter()
@@ -372,7 +368,7 @@ fn a_planned_path_in_a_goals_home_gets_the_citation_finding_alone() {
         .1
         .push_str("\nIt plans `planned@a-project@code/new.rs`.\n");
     let borrowed: Vec<(&str, &str)> = docs.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let (found, _) = checked_docs(&root_and_part_manifest(), borrowed, &[]);
+    let (found, _) = checked_docs(&manifest(), borrowed, &[]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
         found[0].contains("is cited in the goals home"),

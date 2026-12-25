@@ -101,7 +101,7 @@ fn a_navigation_link_with_an_upward_segment_is_refused() {
 /// the directory itself, and an empty link would be no repair.
 #[test]
 fn a_refused_link_is_repaired_as_where_its_target_lands() {
-    let m = root_and_part_manifest();
+    let m = manifest();
     let present = vec![
         "notes".to_string(),
         "notes/a.md".to_string(),
@@ -168,12 +168,7 @@ fn a_refused_link_is_repaired_as_where_its_target_lands() {
 #[test]
 fn a_refused_link_climbing_past_the_root_names_the_path_reference() {
     let present = vec!["notes".to_string(), "notes/a.md".to_string()];
-    let (found, _) = checked_in(
-        &root_and_part_manifest(),
-        "README.md",
-        "[a](../notes/a.md)\n",
-        &present,
-    );
+    let (found, _) = checked_in(&manifest(), "README.md", "[a](../notes/a.md)\n", &present);
     let refused: Vec<&String> = found.iter().filter(|f| f.contains("is refused")).collect();
     assert_eq!(refused.len(), 1, "{found:#?}");
     assert!(

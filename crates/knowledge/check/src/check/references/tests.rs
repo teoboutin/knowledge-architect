@@ -311,14 +311,6 @@ fn head() -> &'static str {
     "# Decisions\n\n## The decision `subject:a-decision`\n\n### Why\n\nIt holds.\n"
 }
 
-/// Another manifest without a handbook, with the root and one component.
-fn root_and_part_manifest() -> Manifest {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
-             components = [\"parts/a-part\"]\n\n\
-             [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
-}
-
 /// An area may be named with ordinary words, so its name alone must not count as a pointer.
 #[test]
 fn an_area_name_only_points_when_explicitly_cited() {

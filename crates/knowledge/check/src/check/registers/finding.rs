@@ -35,8 +35,6 @@ pub enum RegistersFinding {
         name: String,
         /// The register.
         register: String,
-        /// What the home's groups hold.
-        members: Members,
     },
     /// A group a register.toml declares, with no directory.
     AbsentGroup {
@@ -46,8 +44,6 @@ pub enum RegistersFinding {
         dir: PathBuf,
         /// The register.
         register: String,
-        /// What the home's groups hold.
-        members: Members,
     },
     /// A directory at the path of a file or `work` register's optional introduction.
     ReadmeIsDirectory {
@@ -181,13 +177,6 @@ pub enum RegistersFinding {
     },
 }
 
-/// What a home's groups hold: the entries of a file register.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Members {
-    /// Entries of a file register.
-    Entries,
-}
-
 /// The one shape of a frontmatter block that is read.
 const SUBSET: &str = "a block opened and closed by a line holding only `---`, at the very top of \
                       the file, of `key: value` lines with scalar values, each key once";
@@ -217,28 +206,23 @@ impl RegistersFinding {
             RegistersFinding::UndeclaredGroup {
                 name,
                 register,
-                members,
             } => (
                 format!("`{name}` is a subdirectory of the {register} register and is no declared group"),
-                format!(
-                    "declare it in the instance's register.toml, or move its {} up; a grouping \
-                     nobody announced is one nobody reviewed",
-                    members.plural()
-                ),
+                "declare it in the instance's register.toml, or move its entries up; a grouping \
+                 nobody announced is one nobody reviewed"
+                    .to_string(),
             ),
             RegistersFinding::AbsentGroup {
                 group,
                 dir,
                 register,
-                members,
             } => (
                 format!("the {register} register declares the group `{group}` and there is no directory"),
                 // Git lists no empty directory, so a group exists once it holds an entry.
                 format!(
-                    "move or write the group's first {} under `{}/`, or remove the group from \
+                    "move or write the group's first entry under `{}/`, or remove the group from \
                      the instance's register.toml; the declaration is the grouping, so changing \
                      it is its own decision",
-                    members.singular(),
                     s(dir)
                 ),
             ),
@@ -426,20 +410,6 @@ impl RegistersFinding {
                  the entry up to that heading alone, so what follows it is cut with it"
                     .to_string(),
             ),
-        }
-    }
-}
-
-impl Members {
-    fn singular(self) -> &'static str {
-        match self {
-            Members::Entries => "entry",
-        }
-    }
-
-    fn plural(self) -> &'static str {
-        match self {
-            Members::Entries => "entries",
         }
     }
 }

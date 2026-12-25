@@ -124,7 +124,6 @@ struct FromTree {
 fn read_tree(
     root: &Path,
     source: Source,
-    generated_extra: &[PathBuf],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<FromTree, Unloadable> {
     // Ask this before listing. The listing would fail on the same paths and name only the first.
@@ -194,11 +193,6 @@ fn read_tree(
         .filter(|rel| !crate::model::listing::skipped(rel, walk) && !walk.skip_files.contains(rel))
         .cloned()
         .collect();
-    for rel in generated_extra {
-        if listing.contains(rel) {
-            wanted.push(rel.clone());
-        }
-    }
     // The definitions that old versions installed are read even where the walk excludes them.
     wanted.extend(
         files
@@ -275,7 +269,7 @@ pub(super) fn commit_tree(
     depth: Depth,
     purpose: Purpose,
 ) -> Result<Assembly, Unloadable> {
-    let read = read_tree(root, source, &[], extensions)?;
+    let read = read_tree(root, source, extensions)?;
     let judging = matches!(depth, Depth::Judged | Depth::Gated);
     let manifest = read.manifest;
     if !manifest.complaints().is_empty() {
@@ -1008,7 +1002,7 @@ mod tests {
         };
         run(&["rm", "-q", "--cached", MANIFEST_NAME]);
         run(&["add", "-N", MANIFEST_NAME]);
-        let refused = read_tree(repo, Source::Index, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, &mut [])
             .err()
             .expect("no manifest is staged");
         assert_eq!(refused, Unloadable::ManifestAbsent);
@@ -1053,7 +1047,7 @@ mod tests {
         run(&["commit", "-qm", "base"]);
         let head = crate::git::commit_of(repo, "HEAD").expect("a commit");
 
-        let staged = read_tree(repo, Source::Index, &[], &mut [])
+        let staged = read_tree(repo, Source::Index, &mut [])
             .err()
             .expect("a linked manifest is refused");
         assert_eq!(
@@ -1070,7 +1064,7 @@ mod tests {
             staged.repair(check::Judged::Index),
             "replace the link with the manifest file itself, and stage it"
         );
-        let committed = read_tree(repo, Source::Commit(&head), &[], &mut [])
+        let committed = read_tree(repo, Source::Commit(&head), &mut [])
             .err()
             .expect("a linked manifest is refused");
         assert_eq!(committed, staged);
@@ -1086,7 +1080,7 @@ mod tests {
         run(&["rm", "-q", "--cached", MANIFEST_NAME]);
         let gitlink = format!("160000,{head},{MANIFEST_NAME}");
         run(&["update-index", "--add", "--cacheinfo", &gitlink]);
-        let submodule = read_tree(repo, Source::Index, &[], &mut [])
+        let submodule = read_tree(repo, Source::Index, &mut [])
             .err()
             .expect("a gitlink manifest is refused");
         assert_eq!(
@@ -1111,7 +1105,7 @@ mod tests {
             .args(["add", MANIFEST_NAME])
             .output()
             .expect("git");
-        let refused = read_tree(repo, Source::Index, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, &mut [])
             .err()
             .expect("the manifest is refused");
         assert!(
@@ -1441,7 +1435,7 @@ mod tests {
             run(&["commit", "-qm", text.trim()]);
         }
         run(&["merge", "-q", "side"]);
-        let refused = read_tree(repo, Source::Index, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, &mut [])
             .err()
             .expect("an unmerged index is refused");
         assert_eq!(
