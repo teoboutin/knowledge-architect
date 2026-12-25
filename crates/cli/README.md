@@ -649,7 +649,7 @@ versions.** The command goes on when it meets something it does not know. The he
 
 | The header | What to do |
 | --- | --- |
-| `unrecognised`, `unlabelled lines` or `not JSON`, followed by a request to report it | A message or its author could be hidden there. Report it as a finding on the checker in the retrospective. |
+| `unrecognised`, `unlabelled lines` or `not JSON`, followed by a request to report it | A message or its author could be hidden there. Tell the owner, who can report it to knowledge-architect. |
 | `new kinds of line without a text` | Nothing. They hold no message. |
 | `could not be read` | That file or history is missing from the answer. The others were read. |
 | `another file of the same thread` | Codex kept two files of one thread. Both are in the answer, the second under a name that ends in `#2`. They can hold the same messages. |

@@ -21,4 +21,3 @@ or move". It left the tree with the plan it belonged to. Its line numbers are th
 
 - Move about 3,100 words out of the three methods read before every change, into references. That needs its
   own review.
-- Say in the retrospective page where to send a report.

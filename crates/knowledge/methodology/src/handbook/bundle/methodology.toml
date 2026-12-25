@@ -96,7 +96,7 @@ source = "oracles.md"
 
 [[reference]]
 id = "retrospective"
-description = "Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports."
+description = "Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports."
 source = "retrospective.md"
 
 [[reference]]

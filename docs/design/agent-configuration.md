@@ -61,12 +61,12 @@ Elsewhere, someone who finds a defect in our methods reports it to this project.
 ### Repair it here or open an issue here
 
 Repair shared instructions at their source. A finding that is already repaired or recorded needs no second copy, and sending ourselves a
-report would split the list of what is open. The owner's other projects are on the same machine, so their reports arrive as local files too.
+report would split the list of what is open. A session report may still mention it, since it tells how the work went and tracks nothing. The owner's other projects are on the same machine, so their reports arrive as local files too.
 
 ### Reports are kept as received
 
-The owner proposed "to store them frozen when received, then handle a bit more freely, over time". Before, each merge
-produced a report by a fixed questionnaire. That made them "excessively numerous and led to expensive audits to handle them".
+The owner proposed "to store them frozen when received, then handle a bit more freely, over time". Reports are short now and nobody owes them an answer. `design@methodology@session-reports` tells
+what went wrong with the earlier ones.
 
 So keep a selected report unchanged and write what you conclude from it elsewhere. Look at several together when a question
 calls for it. `design@knowledge@interpreting-reports` says how to use them and `path@agent-config@intake.md` how to select them. A private

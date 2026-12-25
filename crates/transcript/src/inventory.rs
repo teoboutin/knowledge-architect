@@ -418,8 +418,8 @@ impl Inventory {
         if self.has_gap() {
             let gap =
                 "each unrecognised value, unlabelled line and line that is no JSON above is a gap \
-                 of this command, which could hide a message: report it as a finding on the checker \
-                 in the retrospective";
+                 of this command, which could hide a message: tell the owner, who can report it to \
+                 knowledge-architect";
             lines.push((json!({"header": "gap", "text": gap}), format!("# {gap}")));
         }
         for ((category, value), met) in of(Weight::Named) {

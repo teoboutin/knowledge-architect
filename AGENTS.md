@@ -247,6 +247,10 @@ issue. Whether to pursue it now is a separate decision.
 Tell the owner what you decided yourself, why and with what effect. Say what you could not
 check and what stays open.
 
+If the project or the owner names a directory for session reports, leave a
+[short report](.knowledge-architect/handbook/references/retrospective.md#leave-a-short-report) there after substantial work and tell the owner
+what it says in a few lines. Elsewhere those lines are welcome, and nobody requires them.
+
 ## When a rule makes the work worse
 
 You may notice that you do something only because a rule asks for it, such as writing a reason
@@ -326,7 +330,7 @@ A reference goes deeper into one question. The methods point to most of them.
 - [oracles](.knowledge-architect/handbook/references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - [project/published-crate](.knowledge-architect/handbook/references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
-- [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports.
+- [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports.
 - [setup](.knowledge-architect/handbook/references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.
 
 ## Tools and agents
