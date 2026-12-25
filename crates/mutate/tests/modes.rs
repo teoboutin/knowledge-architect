@@ -1281,6 +1281,86 @@ fn an_edit_saved_during_the_baseline_is_kept() {
     assert!(!s.record().exists(), "{out}");
 }
 
+/// The line that holds the verdict.
+fn verdict(out: &str) -> &str {
+    out.lines()
+        .find(|line| line.starts_with("src/f.rs: "))
+        .unwrap_or_else(|| panic!("no verdict: {out}"))
+}
+
+/// A lock file that a build rewrote stays rewritten, and its owner would find the change later without
+/// knowing where it came from.
+#[test]
+fn a_verdict_names_the_other_tracked_files_that_changed() {
+    let s = Sandbox::new("others");
+    s.write(FILE, BODY);
+    for name in ["committed", "edited", "untouched", "reverted", "deleted"] {
+        s.write(name, "committed\n");
+    }
+    let git = |args: &[&str]| {
+        let done = Command::new("git")
+            .args(["-c", "user.name=t", "-c", "user.email=t@example.org"])
+            .args(["-c", "core.autocrlf=false"])
+            .args(args)
+            .current_dir(s.root())
+            .status();
+        assert!(done.expect("git runs").success(), "{args:?}");
+    };
+    git(&["add", "."]);
+    git(&["commit", "-q", "--no-verify", "-m", "c"]);
+    // Uncommitted work from before the run is no news. The mutated file has some too.
+    s.write(FILE, &format!("{BODY}mine\n"));
+    for name in ["edited", "untouched", "reverted"] {
+        s.write(name, "mine\n");
+    }
+
+    let (ok, out) = s.run(&args(&["--", "touch", "committed", "new"]));
+    assert!(ok, "{out}");
+    assert!(!verdict(&out).contains("changed"), "{out}");
+
+    let changes = |script: &str| {
+        let (ok, out) = s.run(&args(&["--no-baseline", "--", "sh", "-c", script]));
+        assert!(ok, "{out}");
+        let (_, names) = verdict(&out)
+            .split_once(". Also changed during the run, and not put back: ")
+            .unwrap_or_else(|| panic!("{out}"));
+        names.to_string()
+    };
+    assert_eq!(changes("echo lock > committed"), "committed");
+    // Git lists the first both before and after the run, and `reverted` only before.
+    assert_eq!(changes("echo again > edited"), "edited");
+    assert_eq!(
+        changes("echo committed > reverted; rm deleted"),
+        "deleted, reverted"
+    );
+    assert_eq!(s.read("committed"), "lock\n", "nothing else is put back");
+
+    let all = "for f in committed edited reverted untouched; do echo all > $f; done";
+    assert_eq!(changes(all), "committed, edited, reverted and 1 more");
+}
+
+/// A workspace can keep its lock file above the project.
+#[test]
+fn a_changed_file_above_the_project_is_named_too() {
+    let s = Sandbox::new("others-above");
+    s.write("sub/src/f.rs", BODY);
+    s.write("lock", "a\n");
+    s.write("sub/own", "a\n");
+    let added = Command::new("git")
+        .args(["add", "."])
+        .current_dir(s.root())
+        .status();
+    assert!(added.expect("git runs").success());
+    let script = "echo b > ../lock; echo b > own";
+    let run = args(&["--no-baseline", "--", "sh", "-c", script]);
+    let out = child(&s.root().join("sub"), &run).output().expect("a run");
+    let out = String::from_utf8_lossy(&out.stdout);
+    let above = s.root().canonicalize().expect("the root").join("lock");
+    let above = above.display().to_string().replace('\\', "/");
+    let end = format!("not put back: {above}, own");
+    assert!(verdict(&out).replace('\\', "/").ends_with(&end), "{out}");
+}
+
 // Each is refused before the baseline, which can take minutes.
 #[test]
 fn a_patch_naming_another_file_not_applying_or_changing_nothing_is_refused() {

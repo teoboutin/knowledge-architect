@@ -144,7 +144,12 @@ A slot of the pool is the exception. Its release gives up everything in it, the 
 ### What stays behind
 
 The program built from the mutant stays in the build directory until the next build. A reviewer once started it directly and took what it did for the
-behaviour of the restored code. Other files that the command wrote stay too, see `issue@mutate@a-mutation-of-a-manifest-leaves-the-lock-file-rewritten`.
+behaviour of the restored code.
+
+Other files that the command wrote stay too. The usual one is `Cargo.lock`, which the build rewrites after a mutation of a dependency in `Cargo.toml`. People found the
+change later and did not know where it came from. So the verdict names the tracked files whose content differs from the start of the run, the first three of them,
+and counts the others. After a run that was killed nothing names them. The tool puts none of them back and does not say that the command wrote them, since another session can work in the same checkout. New untracked files are left out, because
+many tests and builds leave some. What a mutation of a build file can do besides is in `issue@mutate@a-mutation-of-a-manifest-leaves-the-lock-file-rewritten`.
 
 - `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `relies-on` `grounding@version-control@applying-a-patch`

@@ -62,7 +62,10 @@ crates/mutate/src/harness.rs: caught, 1 of 32 tests failed: plan_replace_refuses
   commands that take out the mutation and keep the edit.
 - **After a run that was killed**, `klarch mutate restore` puts it back. The original is in Git's directory, where
   `git rev-parse --git-path knowledge-architect-mutate` points. The next run is refused until you do this. If you repaired the file yourself, use `--discard`.
-- **Only this file comes back.** Other files that the command wrote stay as they are. After a mutation of `Cargo.toml`, look at `Cargo.lock`.
+- **Only this file comes back.** If other files that Git tracks changed during the run, the verdict ends with their names, as in
+  `Also changed during the run, and not put back: Cargo.lock`. That is usual after a mutation of `Cargo.toml`. The tool cannot know who wrote them,
+  so look with `git diff` before you undo anything. New files that Git does not track are not named.
+  A run that was killed prints no verdict, and `restore` names no other file, so look at `git status` after it.
 - **The built program is still the mutant's** until the next build. Do not start it directly after a run.
 - **One run at a time** in each worktree.
 

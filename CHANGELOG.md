@@ -52,6 +52,12 @@
 
 ### New features
 
+#### knowledge-architect-mutate
+
+- minor: the line of a verdict ends with the names of other files that Git tracks and whose content
+  changed during the run, such as a `Cargo.lock` that the build rewrote after a mutation of `Cargo.toml`. They are
+  not put back.
+
 #### knowledge-architect
 
 - patch: the plan of `history reword` counts the lines removed and added below the first line of a

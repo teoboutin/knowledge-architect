@@ -39,6 +39,7 @@ pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 mod command;
 mod harness;
 mod interrupt;
+mod others;
 mod output;
 mod print;
 mod run;

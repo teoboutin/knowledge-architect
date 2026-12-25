@@ -2,6 +2,7 @@
 //! was killed. The exit codes are the table of the crate's documentation.
 
 use std::fs;
+use std::io;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -13,7 +14,8 @@ use crate::harness::{
     PlanError, Record, RestoreVerdict,
 };
 use crate::interrupt::Interrupt;
-use crate::output::runs_rust_tests;
+use crate::others::Before;
+use crate::output::{first_of, runs_rust_tests};
 use crate::print::{complain, say};
 use crate::RunArgs;
 
@@ -37,6 +39,7 @@ fn locate_record(root: &Path) -> Option<Record> {
 struct Planned {
     pre_image: String,
     mutant: String,
+    others: io::Result<Before>,
 }
 
 pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
@@ -80,7 +83,11 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
     }
 
     let planned = prepare(root, args, probe.as_deref(), &target, &record, &interrupt);
-    let Planned { pre_image, mutant } = match planned {
+    let Planned {
+        pre_image,
+        mutant,
+        others,
+    } = match planned {
         Ok(planned) => planned,
         Err(reason) => {
             complain!("{reason}");
@@ -124,7 +131,8 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
             "{file} could not be put back, for the reason above. It needs a look"
         )),
     };
-    say!("{file}: {verdict}");
+    // On the line of the verdict, since many callers keep that line alone.
+    say!("{file}: {verdict}{}", others_changed(root, file, &others));
     interrupt.end_if_received();
     // A new verdict that answers nothing has to be listed here, or the run counts as completed.
     match (verdict, left) {
@@ -151,6 +159,8 @@ fn prepare(
         .map_err(|e| format!("cannot identify the mutation root: {e}"))?;
     let pre_image = fs::read_to_string(target).map_err(|e| format!("cannot read {file}: {e}"))?;
     let (mutant, patch) = plan(root, args, record, &pre_image)?;
+    // Before the baseline, which can write other files too.
+    let others = Before::look(root);
 
     if !args.no_baseline {
         baseline(root, args, probe, interrupt)?;
@@ -169,7 +179,11 @@ fn prepare(
     if interrupt.received() {
         return Err(INTERRUPTED.to_string());
     }
-    Ok(Planned { pre_image, mutant })
+    Ok(Planned {
+        pre_image,
+        mutant,
+        others,
+    })
 }
 
 const INTERRUPTED: &str = "interrupted before the mutation was applied; no file was changed";
@@ -309,6 +323,30 @@ fn succeeded(finished: &Finished) -> Result<(), String> {
         End::Signal(status) => Err(format!("it was ended by {status}")),
         End::Interrupted => Err(INTERRUPTED.to_string()),
     }
+}
+
+/// What a verdict adds about other files than `file`. It does not say who wrote them, since another
+/// session can work in the same checkout.
+fn others_changed(root: &Path, file: &str, before: &io::Result<Before>) -> String {
+    let changed = match before.as_ref().map(Before::changed_since) {
+        Ok(Ok(changed)) => changed,
+        _ => return ". Git could not tell whether other files changed".to_string(),
+    };
+    // `changed` holds paths without symlinks.
+    let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
+    let names: Vec<String> = changed
+        .iter()
+        .map(|path| path.strip_prefix(&root).unwrap_or(path))
+        .map(|path| as_git_spells_it(&path.to_string_lossy()))
+        .filter(|name| name != file)
+        .collect();
+    if names.is_empty() {
+        return String::new();
+    }
+    format!(
+        ". Also changed during the run, and not put back: {}",
+        first_of(&names)
+    )
 }
 
 /// What a run found out, and the evidence shown beside it.
