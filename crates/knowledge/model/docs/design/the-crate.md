@@ -246,9 +246,7 @@ written once and used for the working tree and for history.
 Git can fail before any file is known. Such a finding has no source. If an
 extension returns one while judging a commit message, `commits` attributes
 it to the whole message. The same finding raised over the files of a
-commit still loses its commit. An extension author can avoid that by
-naming a file. See
-`issue@check@a-placeless-finding-of-a-commit-s-tree-names-no-commit`.
+commit names no commit. It can only be the newest of the range.
 
 - `relies-on` `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
 
@@ -353,12 +351,9 @@ project's checks while every run still passed. The executable decides
 which extensions apply, and the manifest configures them. This follows
 from `design@check@the-regime-has-no-opt-out`.
 
-This has a consequence for history. `commits` reads each commit's own
-manifest with the current executable. A commit made before the table was
-added stops in its first phase. When introducing an extension on a branch,
-add its table in the first commit of that branch. The same reasoning
-applies to any change of the manifest's format, as in
-`design@check@every-commit-judged-by-the-tip-checker`.
+A commit made before the table was added therefore stops in its first phase if someone
+judges its files. Earlier commits of a range are spared that,
+`design@check@only-the-newest-files-are-judged`.
 
 ### Extensions share the names at the top level
 

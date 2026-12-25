@@ -490,11 +490,11 @@ cargo klarch commits origin/main..HEAD   # the branch's own commits
 `commits` reads everything from each commit's own tree through git objects — the manifest, the
 documents, the generated files, every file an extension reads — so a message is judged against the tree it
 was written against, byte for byte and cleaned of nothing, per
-`design@check@a-commit-message-is-a-document`. **A commit whose tree does not load or carries findings
-fails the run**, the range's last commit included, with its tree's findings named by the commit and
-the file, and its message is still judged where its tree reached the last phase, per
-`design@check@every-commit-judged-by-the-tip-checker`. The summary block counts the commits, how many passed and how many failed, and a commit
-fails on any finding of its tree, of its message or of a citation by SHA.
+`design@check@a-commit-message-is-a-document`. **The files of the newest commit get the checks of `check`,
+except the comparison with the current edition of the handbook, and those of earlier commits get none**, per `design@check@only-the-newest-files-are-judged`. So a branch can bring its code first and
+the design that explains it later. A file that belongs to one machine is reported in any commit, since every clone receives
+it. The summary block counts the commits, how many passed and how many failed, and names the one whose files were judged. If the record of the newest commit cannot be
+read, no message is judged, and the block says so. A range with several ends has no newest commit and is refused, as `main...HEAD` with three dots once main has moved.
 
 Reviewers judge changes to evidence in a plan's material/ directory.
 See `design@check@a-frozen-file-is-guarded-by-the-review`.
@@ -506,22 +506,12 @@ commits in origin/main..HEAD: 2 commits, 1 passed, 1 failed
   <sha> failed: its tree fails 1 finding(s); its message carries 2 finding(s)
 ```
 
-A generated file that two or more commits of the range fail on gets one more line in the block,
-naming the file and the repair that reaches each of them, since `generate` at the tip rewrites the
-last commit's file alone:
-
-```
-  CHANGELOG.md: 3 commits fail on this generated file; regenerate it at each of them and fold each regeneration into its commit
-```
-
-The checker built from the working tree judges the whole range. If a
-project requires every commit to pass a new checker, put the upgrade and
-its repairs first. See `design@check@every-commit-judged-by-the-tip-checker`.
+The checker built from the working tree judges the whole range.
 A message's references resolve against its
-commit's tree **or its first parent's**, which is what lets a commit that closes an issue name it; a
-parent whose manifest is missing or refused serves as no parent, per
-`design@check@message-references-resolve-in-either-tree`. If the parent has a manifest but could not be read, and a citation then does
-not resolve, the line of the commit names the parent and the reason, since the citation may be right. No hook judges a message before the
+commit's tree, **its first parent's or that of the newest commit judged**. So a commit that closes an issue can name it, and a commit of code can
+name a design that a later one brings. A tree whose manifest is missing or refused serves for none of these, per
+`design@check@message-references-resolve-in-either-tree`. An extension judges a message against the files of its commit, or the newest ones if those could not be read in full. Whenever something that was not read could show that
+the message is right after all, the line of the commit names the tree and the reason. No hook judges a message before the
 commit exists: `commits` with no range, which judges HEAD alone, is run after each commit, and a
 finding in the newest commit is repaired by an amend, per
 `design@check@one-command-judges-messages-after-the-commit`. `commits HEAD`, one revision, is
@@ -529,10 +519,10 @@ every ancestor of HEAD, as git reads it.
 
 **A project whose merges rewrite SHAs refuses citations of its branch's own commits.** Under
 `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex digits
-that prefixes the SHA of a commit of the branch, `<base>..<tip>`, `<tip>` the newest commit judged, whatever range it judges, in a message or in a document of a judged commit's tree: a rebase merge gives those
+that prefixes the SHA of a commit of the branch, `<base>..<tip>`, `<tip>` the newest commit judged, whatever range it judges, in a message or in a document of the newest commit: a rebase merge gives those
 commits new SHAs, and the citation would then name nothing. Name such a commit by its subject. A
-SHA already on the main branch may be cited. The option is off when absent, and is read from each
-commit's own manifest, with the base, `[project] base`, which `--base <rev>` overrides:
+SHA already on the main branch may be cited. The option is off when absent, and is read from the
+newest commit's manifest, with the base, `[project] base`, which `--base <rev>` overrides:
 
 ```toml
 [project]
@@ -550,11 +540,9 @@ The argument is `design@check@branch-shas-are-refused`.
 
 `check` reads no range of history, and `commits` judges the range it is given, or HEAD alone, per
 `design@check@check-reads-no-range-of-history`. The recommended Rust gates include
-`commits origin/main..HEAD`. This repository makes a local exception
-under `design@xtask@checking-contribution-history`.
+`commits origin/main..HEAD`.
 
-**The range need not end at the checkout.** Any range `git rev-list` resolves is judged, commit by
-commit, and where HEAD sits changes nothing. The uses a range serves:
+**The range need not end at the checkout.** Any range `git rev-list` resolves is judged if it has one newest commit, and where HEAD sits changes nothing. The uses a range serves:
 
 | use | range |
 | --- | --- |
@@ -563,12 +551,12 @@ commit, and where HEAD sits changes nothing. The uses a range serves:
 | CI over a pull request, which checks out the branch's head | `<base>..HEAD` |
 | a pre-push hook: git gives it, per pushed ref, the local and the remote sha, and with `git push origin other-branch` the local sha is not HEAD | `<remote sha>..<local sha>` |
 | a branch that is not checked out, reviewed locally | `<base>..<branch>` |
-| an audit of old history, such as the commits made before a manifest migration | `<first>^..<last>` |
+| the messages of old history | `<first>^..<last>` |
 
 `<base>` is the branch the work merges into, as the remote holds it.
 
 Two things are still read from the working tree, whatever the range: the binary that judges, per
-`design@check@every-commit-judged-by-the-tip-checker`, and git's ignore rules, which `git check-ignore` answers for the files on disk only, per
+`design@check@only-the-newest-files-are-judged`, and git's ignore rules, which `git check-ignore` answers for the files on disk only, per
 `design@check@a-commit-message-is-a-document`.
 
 ## What to respect

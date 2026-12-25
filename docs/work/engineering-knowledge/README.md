@@ -13,7 +13,8 @@ it addresses, challenge the reasoning and carry forward what still matters.
 Use this undertaking to try that approach on the methodology itself.
 
 Most of it is done. The record is migrated and the new handbook shipped with 0.13 on 24 December 2026.
-Three subjects still have to be discussed with the owner, and a few smaller questions are left.
+Two subjects still have to be discussed with the owner, and a few smaller questions are left.
+Contribute was discussed on 25 December, `design@methodology@one-commit-for-the-records`.
 
 ## What is still open
 
@@ -23,7 +24,6 @@ has not discussed the order of the rest. The table keeps that order, without the
 | Subject | What is left | Who can go on |
 | --- | --- | --- |
 | How knowledge reaches readers | Whether queries of the record should also be offered through MCP. The first server is gone. See `issue@query@record-queries-through-mcp`. | Anyone can measure whether it helps. |
-| Contribute | The method now teaches how to prepare a history, and most of the Git precautions the owner wanted gone are gone. We have not discussed the result with them. Ask whether anything is missing. `issue@methodology@when-should-a-refactor-share-one-branch` belongs to the same discussion. | The owner |
 | Setup as a method | That it becomes a method is agreed, with instructions for a particular host kept as references. What goes where is not designed. See `design@methodology@guidance-selection`. | The owner takes part in the design. |
 
 The shape of the goal register is for the long term, in `issue@knowledge@shape-of-the-goal-register`.
@@ -32,10 +32,6 @@ of citations that name nothing. See `design@knowledge@validity-for-exploration`.
 
 ### Smaller questions that only this plan holds
 
-- **An interrupted publication.** A project integrates into its local main and then pushes. If the push
-  of one contribution failed, the next session could push it along with its own work before anyone notices.
-  Contribute says what to do in the session where the push failed. It does not tell the next one to look. Take this with
-  Contribute. It comes from the [first review trial](first-contact.md#follow-up-from-the-first-review-trial).
 - **A reliance that almost has the right form.** On 25 December 2026 `check` still accepted
   a `relies-on` line in a numbered list, and a bullet with `Relies-on`. Both declare
   nothing. Decide which such lines are clear enough to report. See

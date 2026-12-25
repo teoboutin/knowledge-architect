@@ -78,8 +78,9 @@ contributor to the checker that is a sign that the binary was built somewhere
 else or that a crate moved after the build.
 
 Old commits show the limit. They may hold the same crates under earlier paths.
-Today's binary does not recognise those and reads the test strings as claims. See
-`issue@check@moved-checker-sources-in-history`.
+Today's binary does not recognise those and reads the test strings as claims. It matters only when such a commit is the newest one
+judged, as in `commits '<rev>^!'`. After a move on 21 December 2026 that gave 174 findings on the commit before. Build the
+checker of that commit to judge it.
 
 - `relies-on` `design@check@checker-source-literals-are-data`
 - `relies-on` `design@check@the-regime-has-no-opt-out`
@@ -191,7 +192,7 @@ It compares the program that runs. The other tools a project builds are the subj
 
 It reads the manifest on disk. `check --staged` and `commits` do not compare a
 version stored in the tree they judge, so changing the pin does not invalidate
-earlier commits. See `design@check@every-commit-judged-by-the-tip-checker`.
+earlier commits. See `design@check@only-the-newest-files-are-judged`.
 
 Two different builds can carry the same version, as happens throughout the
 development of the tool. `design@check@a-foreign-build-is-refused` addresses

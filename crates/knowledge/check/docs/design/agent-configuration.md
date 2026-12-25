@@ -235,8 +235,8 @@ checks that destination separately.
 
 Someone can force a private file into one commit and untrack it in the next.
 The tip looks clean, and every clone receives the file with the history.
-`commits` therefore looks for these paths in each tree it judges, whatever
-the ignore rules say. The rule for tracked files that are also ignored,
+`commits` therefore looks for these paths in every commit of the range, whatever
+the ignore rules say, while it judges other files at the newest alone. The rule for tracked files that are also ignored,
 `design@model@tracked-and-ignored-is-a-finding`, needs an index and cannot
 see this case.
 
@@ -286,9 +286,9 @@ and the default stands.
 
 The handbook depends on two things, the project's sources and the methods
 bundled with the tool. Upgrading the tool changes pages in a project
-that has edited nothing. If `commits` compared old trees with today's edition,
-every commit before the upgrade would fail, and no change to the current
-tree could repair them.
+that has edited nothing. If `commits` compared a commit with today's edition, one from
+before the upgrade would fail, and no change to the current
+tree could repair it.
 
 ### Compare only what is still being written
 
@@ -300,9 +300,9 @@ It accepts older wording. This keeps the instructions people could read at
 that revision, which is part of the reason for committing them.
 
 The judge of the commit is still today's checker, as explained in
-`design@check@every-commit-judged-by-the-tip-checker`.
+`design@check@only-the-newest-files-are-judged`.
 
-- `relies-on` `design@check@every-commit-judged-by-the-tip-checker`
+- `relies-on` `design@check@only-the-newest-files-are-judged`
 
 ### A wrong page inside a branch can go unnoticed
 
@@ -311,6 +311,6 @@ An edit made directly to a published page passes `commits`. The next
 commit regenerated the page, only a reader of the history will see it.
 
 Collections such as docs/principles.md are different. Their content comes
-from the record in the same commit, so `commits` compares them. A change to
-the way the tool renders them would still fail older commits, just as
+from the record in the same commit, so `commits` compares them in the newest commit. A change to
+the way the tool renders them would still fail an older commit judged by itself, just as
 a stricter rule does.

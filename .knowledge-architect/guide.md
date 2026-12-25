@@ -125,10 +125,8 @@ would run the same suite recursively.
 Check changes to CI or delivered instructions directly. Passing the Rust
 suite alone cannot establish what a workflow runs or a reader receives.
 
-Run `cargo klarch commits` after each commit, while it is still HEAD.
-This checks that commit's tree and message before pushing. The gates
-omit the range check because the checker itself evolves on a branch.
-See `design@xtask@checking-contribution-history`.
+The gate `commits` checks each message of the branch and the files of the newest commit. After a commit,
+`cargo klarch commits` does it for that commit alone. See `design@xtask@checking-contribution-history`.
 
 ## Working on the workflow
 
@@ -158,8 +156,8 @@ section applies except the last part.
 - **Push the branch once it has a commit**, with `git push -u origin <branch>`. Until then your
   checkout is the only copy. Open the pull request when the work is ready, as
   Contribute describes.
-- **Run `cargo klarch commits` after each commit and before the push.** It checks the newest commit
-  and its message, and CI does not repeat it. Keep the push in a command of its own or behind `&&`
+- **Run `cargo klarch commits` before the push.** It checks the newest commit, whose message an amend still repairs.
+  Give it `origin/main..HEAD` after several commits or a rewrite. The gates and CI check that range too, later. Keep the push in a command of its own or behind `&&`
   on the plain check. After `;`, or when the check goes through `tail`, a failed check does not stop the push.
 - **Name a commit of your own branch by its subject.** The merge gives every commit a new SHA. One
   that is already on main can be cited.
@@ -190,6 +188,7 @@ committed, and note `git rev-parse HEAD`, so that you can compare the result wit
 | Repair the newest commit | `git commit --amend`, with nothing open except what you staged for it |
 | Change a message further back | Write it to a file. Run `cargo klarch history reword --message-for <commit> <file>`, read its plan, then add `--apply`. It touches no file, so other edits can stay open. For one word in several messages, name the commits and give `--replace '<old>' '<new>'`. |
 | Repair an older commit | Commit the repair with `git commit --fixup <commit>`, then fold it with `cargo klarch history squash-scattered --fixups`. If that is refused because a later commit touched the same lines, give the repair an ordinary message and leave it as a commit of its own. |
+| Gather the commits of records | `cargo klarch history squash-scattered`, as .knowledge-architect/handbook/methods/contribute.md describes. |
 | Move onto a newer main | `cargo klarch history move-commits --onto origin/main`, see below |
 
 Compare afterwards. With the same base, `git diff <old-head> HEAD` is empty, or shows what you staged for an amend. With a new base,
@@ -198,11 +197,10 @@ tells you that a plan or a report disappeared from the middle of the branch, whi
 The `history` commands keep the old head and print how to drop it. Drop it once you have checked. Look for a forgotten
 `fixup!` in `git log`, since no check reports one.
 
-Check the new commits before pushing. After a move, use `cargo klarch commits origin/main..HEAD`, because an
-older message can cite something main has removed since. After a smaller rewrite, start at the last commit that
-did not change. If the checker itself changed on the way, check each part in a checkout of its last commit.
+Check the messages again before pushing, because an
+older one can cite something main has removed since.
 
-After a rebase by hand, every commit can fail because of a generated file that Git merged without a conflict. See
+After a rebase by hand, a generated file can be wrong although Git merged it without a conflict. See
 `design@history@when-a-rewrite-stops` for the way out. Push the rewritten branch with `git push --force-with-lease`.
 
 ### Bring the branch up to date before the review

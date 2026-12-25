@@ -78,7 +78,7 @@ serve both.
 | `resolve` | Before the documents are read | Complaints about its own tables, paths that must exist and the paths of files it generates |
 | `prepare` | After the first three phases find nothing | The external material its checks need for this tree, or the reason the run cannot continue |
 | `check` | In the last phase | Its findings, the names of checks that did not run and its lines of the summary |
-| `check_message` | For each commit under `commits` | Findings about the message, judged against that commit's tree |
+| `check_message` | For each commit under `commits` | Findings about the message, judged against that commit's tree, or the newest one if that tree cannot be read |
 | `generated` | When files are written, and in the last phase to compare them | The contents of its generated files |
 | `dump` | For the `model` command | Its own observations, even when the project does not pass |
 
@@ -109,7 +109,7 @@ A cache keyed by content is safe. thaum's extension keeps parsed editions
 of the rulebook by the identity of the file that holds them.
 
 A tree read only to look up what a message cites prepares no extension,
-since nothing there will be judged.
+since nothing there will be judged. An earlier commit of a range does prepare it, for its message alone.
 
 - `relies-on` `design@check@phases-gate-the-report`
 

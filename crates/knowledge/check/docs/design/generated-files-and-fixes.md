@@ -57,7 +57,7 @@ the whole new edition could be assembled.
 Someone reorders two commits that each changed a different crate's
 changelog. The sources merge cleanly, but the assembled changelog conflicts at both
 steps. Even without a conflict, the merged text can differ from what the
-sources of that commit produce, and `commits` would reject it. The history commands
+sources of that commit produce, and whoever opens it finds a wrong file. The history commands
 need to know what each new commit should contain.
 
 ### The answer has to come from the checker

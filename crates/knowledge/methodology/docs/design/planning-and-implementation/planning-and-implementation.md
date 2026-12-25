@@ -247,14 +247,28 @@ milestones. Tying review to the merge made separate merges the way to
 get feedback sooner, and the arguments for their order were often weak.
 The executable methodology trial kept an old installation
 available while developing its successor. A live search exposed report
-formatting problems before integration. See the observations in
-`issue@methodology@when-should-a-refactor-share-one-branch`.
-The trial shows that early scrutiny and a shared branch can coexist.
+formatting problems before integration. The trial shows that early scrutiny and a shared branch can coexist.
 It also left over 7.5 million bytes of changes for integration,
 with stale references still surfacing during the final reading.
 Plan how to divide that reading and examine interactions while
 the range is still manageable. The trial gives no general estimate
 of the cost saved.
+
+### A long branch for a whole refactor is an exception
+
+Usually each step merges on its own. For some refactors a usable state at every merge costs more than the work itself. We used one long
+branch three times.
+
+| Branch | What it gained | What it cost |
+| --- | --- | --- |
+| The executable methodology, fourteen slices, approved by the owner as an experiment | The old installation guided the work until the new one had its callers. Nothing had to be shipped in between. | The difference to review at the end exceeded 7.5 million bytes. A last reading still found old counts and references to removed interfaces. Two defects would have shown earlier if someone had tried the result as a user. |
+| The project foundations and the handbook | The checker and the record crossed the change together. The owner could go back to earlier answers. | Several reviewers could not reach evidence with the instructions they had. A combination of two features failed that each worked alone. |
+| The migration of our record in December 2026 | Each part was read by someone else soon after it was written. | `check` failed until the end, and generated files conflicted between parts. We had agreed to merge one commit per part and merged about 40, so those in the middle still fail `check` on main. The comparison with the owner's words was left out for a day, since the work never seemed to conclude. |
+
+We measured no saving against separate branches. The handbook gives no advice on when to choose one. The owner sees these as "exceptional cases that require
+exceptional methods adapted per case", and three cases that went so differently support no rule. Whoever plans another can start from the table. Trying the result as a user at each step, and
+deciding early how to divide the last review, might have avoided some of these costs. See also `issue@methodology@review-input-can-exceed-a-workers-context`
+and `grounding@methodology@searches-overtaken-by-the-work`.
 
 ### Which history serves the reader?
 
@@ -267,8 +281,8 @@ A committed checkpoint gives a reviewer in another checkout that object and lets
 another reader recover what was examined. Waiting for a polished
 sequence before committing delays both recovery and early scrutiny.
 
-For contribution, a reader may benefit from seeing a change alongside
-its correction. Preserve the work documents that explain the path to
+The reviewer of a repair needs to see it beside what it corrects, and a later reader seldom does.
+`design@methodology@one-commit-for-the-records` gives the branch another shape for them. Preserve the work documents that explain the path to
 the result. A rewrite can leave the final tree unchanged and erase
 every version of a retired plan. Retrieving the documents checks
 preservation. Following the handoff separately checks whether the next
@@ -295,6 +309,59 @@ Someone might switch a writer too early to match a reader that
 already accepts a new format. Explain who needs the interval and
 what would make the switch safe. Otherwise even a contributor who
 preserves the discrepancy can miss when it stops serving its purpose.
+
+## What should a finished branch look like? `subject:one-commit-for-the-records`
+
+On 25 December 2026 a branch of a project that uses these tools added a design subject, corrected it after a review and corrected it again after a
+last one, within an hour. The first commit said that the owner had agreed to something, and the third that they had not spoken of it. Each
+commit was sound work. Whoever follows the branch reads the wrong statement first.
+
+### The owner reads commits, and agents search them
+
+The owner looks at the difference of the whole branch when rounds of repairs make its commits impossible to follow. They
+prefer focused commits that later ones do not touch much again. For documentation they usually want to see the final record at once,
+"without going through incorrect texts in the meantime". Agents explore the history of these projects, and each uncorrected
+version is one more text they can mistake for valid.
+
+They want a strong preference for commits that build, with room for exceptions. In some projects they favour focused commits
+even over that. So Contribute prefers commits that build and lets a clear division come first. A commit that does not build costs whoever
+bisects through it, and nobody has measured how often that happens here.
+
+In projects that use knowledge-architect they would still have liked `check` and `commits` to pass on each commit. That gave way when we saw that neither order of
+code and records allows it, as shown below.
+
+### Why one commit for all the records?
+
+| Way | What decides |
+| --- | --- |
+| Fold each repair of a record into the commit it corrects | Someone has to match each repair with its commit, and a later change of the same lines makes the fold conflict. |
+| Squash the whole branch | It loses the division of the code, which helps a reader follow independent changes. |
+| Undo all commits and commit again by path | We tried it first. It merged a removal and a pure move into one commit, since both touched the same files, and it lost a plan retired on the branch unless someone restored it. |
+| **Keep the commits of code and gather those of records** | It takes few decisions and leaves good commits alone. `squash-scattered` checks that the files do not change. |
+
+Contribute describes the shape, the tools that help and what a rewrite can lose. It gives no sequence of commands. The owner asked for that, because we
+cannot foresee every situation, and the session can work out the steps. A reviewer tried our own first sequence on three branches, and on two of them it made good commits of code worse.
+
+`git blame` on a line of a design then leads to one large commit, so the design has to hold its reasons. We ask for that anyway.
+
+It works only if code and records were committed separately. On 25 December 2026, 24 of the 51 commits of one project held both. Splitting
+such a commit by path is one of the commands that `work@history-commands` describes.
+
+### Neither order keeps every commit sound
+
+On 25 December 2026 we took the nine merges to main of one day in a project that uses 0.14.0, all that held both code and
+documents, and split each into a commit of all Markdown files and one of the rest. `commits` passed on all nine as wholes. With
+the code first, seven failed at the commit of code, and with the records first eight failed at the commit of records. A comment cited a design that
+arrived later, or a design named a file that did not exist yet. So the order does not matter for the checker. We put the records last because they
+are finished last.
+
+`commits` therefore judges the files of the newest commit alone, `design@check@only-the-newest-files-are-judged`.
+
+### Why a default that a project can replace
+
+The owner wants no strict requirement, since the shape may not repay much effort, and wants projects to keep rules of their
+own. It is therefore a replaceable part of Contribute, `design@methodology@procedure-replacement`, and no reviewer asks for it. We have not
+tried yet whether agents do it well, or whether owners then find branches easier to follow.
 
 ## What can someone rely on while work is incomplete? `subject:unfinished-behaviour`
 

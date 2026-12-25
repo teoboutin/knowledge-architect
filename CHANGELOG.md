@@ -9,11 +9,23 @@
 - major: for an extension, TOML and YAML files moved from `Inputs::outside` to `Model::documents`. If yours looks through
   `outside` for something that nothing else checks, it no longer sees these files, and passes. Search the `text` of those documents too. `Trouble` has the new variants
   `TomlString` and `YamlSyntax`, so add an arm for each where you match on it. The comments in the `knowledge-architect.toml` of a mock project are read now.
+- major: `commits` judges the files of the newest commit alone, and still the message of every commit. A message may also cite what a later commit of the range brings.
+  So a branch can bring its code first and the design later, and an upgrade of the checker need not come first on a branch. Nothing reports a broken citation in the middle of a branch that the end repairs. A file of
+  one machine, such as .knowledge-architect/local.md, is still reported in any commit. If you want the files of each commit judged, run `git rebase -x 'klarch check' <base>`, which stops at the first that fails and leaves the rebase under way. It also fails on commits from before an upgrade. A range that ends at several commits is refused, as `main...HEAD` with three dots
+  once main has moved. Use two dots. `[commits] refuse-branch-shas` and its base are read
+  from the newest manifest. For an extension that reads the outcome, `CommitsOutcome::shared_generated` is gone, `CommitCause::ParentUnread` is `TreeUnread`, `CommitCause` also has the new variant `MessageNotJudged`,
+  and `CommitVerdict` the new variant `NotJudged`. Let `prepare` or `check_message` refuse a file that a message check needs and cannot read. For an earlier commit nothing calls `check`.
 - minor: `check` reads the comments of TOML and YAML files and judges them as it judges those of Rust files. For example, a comment in
   a `Cargo.toml` or a CI workflow that cites an entry which is gone is now a finding, and so is a path in backticks without its anchor. Repair the comment, or
   name the file under `[walk]`. Strings are not checked, except by `refuse-branch-shas`, which reads the whole file. A YAML file that could hold a comment and does not parse, a TOML string that never closes and
   a file of either kind that is not UTF-8 stop the run, so a YAML template may need a `[walk]` row.
   `show` lists the citations in their strings last, under a heading that now reads `In places that no check reads:`.
+
+### New features
+
+#### knowledge-architect-methodology
+
+- minor: the part of Contribute on the shape of a branch can be replaced, with `branch-shape` under `[replace]`.
 
 ### Workflow
 
@@ -26,6 +38,9 @@
 - patch: The setup page says what an upgrade leaves to you: your own instructions that still name retired commands, what to leave out of the review, and work that waits until after the merge.
 - patch: If you name a directory for session reports, in the project introduction or in your
   personal instructions, agents leave a short report there after a substantial piece of work and tell you in a few lines what it says. You can browse them and notice trends. Nobody owes a report an answer. The retrospective page is new, and also says how to ask a collection of reports a question.
+- patch: after the last review, agents gather the commits that hold only records into one, with their final text, and keep focused commits for the code.
+  So you meet fewer texts that a review corrected. Agents skip it where it takes much effort. If you prefer another shape, replace this part of Contribute.
+- patch: where main is local and also published, agents look for commits of others whose push failed before they push.
 
 ## 0.14.0
 

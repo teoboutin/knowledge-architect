@@ -95,8 +95,8 @@ A list of references can omit that file even if every reported site
 is real. The lookups therefore require the same three phases, and warn of citations that name nothing. See
 `design@query@reverse-lookup`.
 
-When a commit's tree stops early, the command cannot judge message
-references against it. Searching the message for identifiers of
+When the newest commit's tree stops early, `commits` cannot judge message
+references against it, and judges no message of the range. For an earlier commit the newest tree stands in. Searching the message for identifiers of
 commits on the branch needs no entity table and can still proceed
 after a phase two or three stop. A phase one stop prevents that scan.
 See `design@check@branch-shas-are-refused`.
@@ -127,8 +127,6 @@ first, then follow commit order from oldest to newest, with the
 message before its files. The command's own family follows built-in
 tree checks and precedes extensions.
 
-Grouping by commit instead could help someone fixing one revision at
-a time. Even within a commit a missing definition in the tree can
-explain the message's broken citation. We have no strong reason for
-message first. Revisit both choices with
-`issue@check@commits-stops-at-the-first-failing-commit`.
+A missing definition in the files can
+explain the message's broken citation. The owner found it most natural to see the findings of the files first,
+and asked to keep the order as built for now. We have no strong reason for message first.

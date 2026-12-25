@@ -82,7 +82,7 @@ So we give instructions for moving a plan by hand.
 ### Some old commits of ours need an old program
 
 Many commits of our main branch from December 2026 have the key `legacy-records` in their
-manifest. The current program refuses it, so `commits` cannot judge them. Build the
+manifest. The current program refuses it, so `commits` cannot judge the files of one. Build the
 program from such a commit to examine it.
 
 ## An old pointer must not find a new meaning `subject:harness-kinds`

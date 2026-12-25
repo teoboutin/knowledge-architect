@@ -161,8 +161,7 @@ specifically asking to watch this case". And a released text may be changed when
   branch started.
 - Someone who investigates can read as far back as they like. This is about what runs every time.
 
-Whether judging each commit of a branch is worth it is a separate doubt of the owner, in
-`issue@check@which-historical-checks-justify-their-cost`.
+Which of their files it judges is a separate question, `design@check@only-the-newest-files-are-judged`.
 
 ## What may a tool replace in a project? `subject:a-tool-s-writes-lose-nothing-the-project-wrote`
 
