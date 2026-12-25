@@ -112,9 +112,15 @@ A project can keep a `.toml` file with placeholders that a program fills in late
 and its comments are still easy to find. A first version refused such a file and stopped the
 whole run. Now only a string that never closes is reported, since it can swallow the comments
 after it. YAML gives us no such tokens, so there a file that does not parse is reported, unless no `#` begins a line or follows white
-space, since it then has no comment. Another YAML template may have to go under `[walk]`.
+space, since it then has no comment.
 
-### Limits of the YAML grammar
+### YAML is read for the sake of CI workflows
+
+The owner said in December 2026 that YAML support is meant for CI scripts, and that supporting exotic YAML would be far
+too much effort. So a file that could hold a comment and that the grammar refuses, such as many a Helm template, stops the run until a `[walk]` row names it. We considered letting such a file
+pass when it cites nothing. The other checks on its comments would then be skipped, and nobody would know.
+
+The grammar has these limits that we know of:
 
 - It refuses a file of more than 32,767 lines, since it counts rows in 16 bits. One without a
   comment is spared by the rule above, unless a string in it looks like one.

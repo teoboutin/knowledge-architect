@@ -14,8 +14,8 @@ pub(crate) struct ReverseLookup<'a> {
     pub(crate) applications: Vec<Application<'a>>,
     /// The other citations.
     pub(crate) references: Vec<Reference>,
-    /// The citations that the walk does not read, such as one in a shell script or in a string of a
-    /// TOML file. No check resolves them.
+    /// The citations that the walk does not read, such as one in a shell script or in the script of a
+    /// CI step. No check resolves them.
     pub(crate) unread: Vec<Site>,
 }
 
