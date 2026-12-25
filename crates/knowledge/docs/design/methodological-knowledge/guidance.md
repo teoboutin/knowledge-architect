@@ -303,8 +303,8 @@ rule makes the work worse.
 
 Reviews show both sides. With light instructions, agents skip them or keep them
 superficial. With the old rule they never stopped. So one part is now mandatory and has an
-end. Before integration, each question the work raises is answered once by someone independent. Who
-answers, when before that, and whether a repair is read again is left to the agent. See
+end. Before integration, each question the work raises is answered once by someone independent, and by a reviewer of its
+own unless the change is very small, per `design@methodology@review-axes`. When before that, and whether a repair is read again, is left to the agent. See
 `design@methodology@review-repair-appended-or-folded`.
 
 If agents keep skipping something that a method only recommends, find out first whether

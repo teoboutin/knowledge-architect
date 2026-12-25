@@ -317,6 +317,9 @@ Use 30 KB of published text as an occasion to look for a useful split.
 A fixed limit would reject readable chapters and give false confidence
 about others.
 
+On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them, in
+`issue@methodology@passages-that-say-the-same-thing-twice`. Nobody has judged a split, so their length is no decision.
+
 - `relies-on` `grounding@methodology@handbook-file-reads`
   The observed Claude Bash preview threshold motivates the size at
   which to investigate. The same text can fit in a direct read.
@@ -659,7 +662,12 @@ essential responsibilities in the method where they apply. Say there and
 at entry that they are mandatory and that only the owner can make an
 exception. An exception can cover the case at hand or stand, with its
 scope recorded. The owner doubted that “essential” alone made this
-plain. An addition
+plain.
+
+Plan and Implement have no such heading, and that is on purpose. They teach techniques, and a heading waiting to be filled invites
+someone to turn an example into a duty. Add one when you find an obligation that belongs there.
+
+An addition
 can group its own requirements separately because it follows the shared
 text. An explicit requirement retains its force outside such a heading.
 For instance, keep independent review as a direct instruction at entry.

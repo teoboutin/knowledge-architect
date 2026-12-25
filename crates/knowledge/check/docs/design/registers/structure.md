@@ -75,3 +75,5 @@ A well-formed claim can still be mistaken, and a premise can go
 undeclared. The check also reads claims only in subject registers.
 A bullet copied into an issue looks the same to a person and counts there
 as an ordinary citation.
+
+A bullet whose marker is spelled another way passes too, `issue@check@a-near-miss-of-a-reliance-passes`.

@@ -6,5 +6,6 @@
 - `grounding-area@methodology@handbook-reads` — What reaches a reader opening a handbook file
 - `grounding-area@methodology@module-split` — Module splits: one project's threshold of lines, and its cut by scope of review
 - `grounding-area@methodology@rust-compatibility-policy` — Rust's compatibility policy: semver for every public item, with documented exceptions
+- `grounding-area@methodology@saved-exchanges` — Where the exchanges with the owner of December 2026 are saved
 - `grounding-area@methodology@studies-of-agents` — Published studies: agents and a wrong user, their own reports, an outdated instruction file
 - `grounding-area@methodology@workflow-experience` — Historical measurements of the workflow in use

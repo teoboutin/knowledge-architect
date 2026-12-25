@@ -99,9 +99,9 @@ grounds nor a permanent reservation. Preserve the reason, the scope
 and any express limits so a future session can challenge the choice
 without casually reversing it on the next change of perspective.
 A false premise discovered during implementation can undermine an
-approval. Pause dependent work and reopen the affected choice. Obtain
-a new decision where the owner's intent or a reservation is at stake.
-Timing alone changes neither discretion nor authority.
+approval. Pause the work that depends on it and look at the choice again.
+`design@methodology@designs-rest-on-argument` says when the owner has to be asked first and when the agent
+makes the change and reports it. Timing alone changes neither discretion nor authority.
 
 The correction can also leave the agreement standing. While preparing
 fecf832ea the author proposed refusing certain operations and told the
@@ -473,7 +473,7 @@ the same. Answer an idea that the owner sends while you work. One of theirs wait
 
 Thread states, a table of changes each round, rules for closing a thread and a search of the record before anything could close.
 They made each round long, and some questions hard to follow. The owner compared the two ways on 24 December. "I think the current numbered questions are better than the old threads and summary tables
-overall, especially for iterative design. The old structure was noisy and too much rigid" (Q1533). The paths by which work left a discussion went with the skills they led to. The duty to
+overall, especially for iterative design. The old structure was noisy and too much rigid" (Q1533, in `grounding@methodology@exchanges-with-the-owner`). The paths by which work left a discussion went with the skills they led to. The duty to
 record the rival of each decision stays out as well. It invited invented arguments, see
 `design@knowledge@rules-that-work-against-their-purpose`.
 

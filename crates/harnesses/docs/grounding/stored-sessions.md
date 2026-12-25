@@ -149,7 +149,7 @@ Codex encrypts what one agent writes to another. A reader sees the answer and no
 ### Some progress messages are stored as thinking
 
 Claude Code stores short texts between tool calls in blocks of type `thinking`. Among 26,149 such blocks of top-level sessions, 2,549 held a
-text, nearly all under 400 characters. The rest were empty. The owner sees some of these messages on screen and not others (Q1477). Nobody has compared a screen with its file.
+text, nearly all under 400 characters. The rest were empty. The owner sees some of these messages on screen and not others (Q1477, in `grounding@methodology@exchanges-with-the-owner`). Nobody has compared a screen with its file.
 
 ## What does the interface of Codex leave out? `subject:codex-history-discovery`
 

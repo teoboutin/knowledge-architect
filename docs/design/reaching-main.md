@@ -327,6 +327,13 @@ stricter one than this, had been in place in every such case but one. The except
 edits by restoring a file after a trial. Only this repository's guide had it. The
 Implementation method now gives it, and the Recording method points there for edits of documentation. It still lets an agent discard its own draft.
 
+### After a loss, look in the transcript first
+
+`cargo klarch transcript show SESSION --tools --full` prints the edits of a session and the scripts it ran, so an agent's work can often be rebuilt from there.
+In December 2026 the owner deleted a file by mistake that a session and its agents had built over several days, and recovered exactly that file by
+reapplying the recorded writes, edits and commands (L34440 in the first row of `grounding@methodology@exchanges-with-the-owner`). Work done outside the session is not in it.
+`design@worktree-pool@release-relinquishes-the-slot` counts on the same way back.
+
 ### Rewrite history from a clean tree
 
 Then the result can be compared with the old head, and an edit that was there before cannot be mistaken for

@@ -742,7 +742,8 @@ can supply evidence that further readings alone cannot.
 
 ### When does earlier scrutiny still cover a repaired result?
 
-Both reviews of the encoding work examined a revision that was then
+In December 2026 a session changed how `squash-scattered` handles the text encoding of messages, the case that
+`design@methodology@review-axes` describes. Both of its reviews examined a revision that was then
 repaired. The author reran the faults the second reviewer had found,
 followed the corrected workaround and told the owner that no further
 review was planned, with the reason. The repairs changed tests and prose.

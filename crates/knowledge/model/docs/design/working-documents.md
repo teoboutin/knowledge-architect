@@ -237,6 +237,10 @@ redesign of the other at a moment that might suit nobody. That cost
 is real, because the citation dangles when its target leaves. We accept
 it where the order of work depends on the distinction.
 
+This is provisional. The owner said in December 2026 that they were "increasingly doubtful citation across plans is of much use". We have one known
+use, the one above. Finding no other says little, since the tools refused such citations up to version 0.12. If you simplify working documents,
+ask again whether anyone uses it.
+
 Before retiring a heading, inspect the documents that cite it and establish
 whether their premise still holds. Any redesign can wait for the people
 carrying that work. See `design@methodology@retiring-plans`.

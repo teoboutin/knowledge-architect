@@ -358,7 +358,9 @@ An admitted citation is resolved like any other. A refused one is not, since
 correcting its target would only lead to the refusal.
 
 The level was introduced for the instructions we used to install, whose
-parts usefully cited one another.
+parts usefully cited one another. Those are gone. On 25 December 2026 we found no use of it in this project or in
+three others. The checkout of one of them was older than the level, and we don't know about further adopters. Ask who needs it before you
+extend it, and consider removing it.
 
 ### How can such a file explain a citation?
 
