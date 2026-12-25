@@ -283,8 +283,8 @@ and does not need this. Rebasing the branch before integration still replaces th
 The author normally checks one commit at a time. Looking only for identifiers within the
 range under examination would then find nothing, and the citation would surface when the
 whole branch is examined, perhaps after others have built on it. An earlier version had
-that hole. The comparison now covers every commit from the point where the branch left
-its base to the newest one examined.
+that hole. The comparison now covers every commit up to the newest one examined that
+the base does not have.
 
 The project names that base in its manifest. See
 `design@knowledge-architect@the-branch-base-is-one-project-key`. Without a base we

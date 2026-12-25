@@ -89,11 +89,8 @@ pub fn merge_base(root: &Path, a: &ObjectId, b: &ObjectId) -> io::Result<Option<
     printed_id(&out, "`git merge-base`").map(Some)
 }
 
-/// The commits after the merge base of `base` and `tip` up to `tip`, oldest first, or `None` where
-/// the two have no merge base.
-///
-/// After merges in both directions there can be several merge bases. Git picks one, and the list
-/// can then hold commits that `base` already has.
+/// The commits of `tip` that `base` does not have, oldest first, or `None` where the two have no
+/// merge base.
 ///
 /// # Errors
 ///
@@ -103,10 +100,12 @@ pub fn branch_commits(
     base: &ObjectId,
     tip: &ObjectId,
 ) -> io::Result<Option<Vec<ObjectId>>> {
-    let Some(start) = merge_base(root, base, tip)? else {
+    if merge_base(root, base, tip)?.is_none() {
         return Ok(None);
-    };
-    rev_list(root, &format!("{start}..{tip}")).map(Some)
+    }
+    // Do not start at the merge base. After merges in both directions there are several, and the
+    // range from one of them holds commits that `base` has.
+    rev_list(root, &format!("{base}..{tip}")).map(Some)
 }
 
 /// One blob a range adds.
@@ -453,8 +452,6 @@ mod tests {
         );
     }
 
-    /// This linear range comes out oldest first without `--topo-order` too. The test of
-    /// [`commits_with_parents`] with odd dates shows what the option is for.
     #[test]
     fn a_range_walks_the_parent_chain_and_each_message_comes_back_whole() {
         let scratch =
@@ -778,6 +775,10 @@ mod tests {
             at(&b) < at(&a) && at(&b) < at(&c) && at(&m) == 3,
             "{listed:?}"
         );
+        assert_eq!(
+            rev_list(repo, &format!("{base}..{m}")).expect("the range"),
+            listed
+        );
     }
 
     /// A file is moved here so that rename detection, which would name only its new path, shows.
@@ -838,10 +839,9 @@ mod tests {
     }
 
     /// The branch excludes what came after the fork on main, and is `None`, not empty, for
-    /// unrelated histories. The merge base is asked for because of the second. In this repository
-    /// `main..side` would list the same commits.
+    /// unrelated histories. After each branch has merged the other, there are two merge bases.
     #[test]
-    fn a_branch_is_the_commits_after_the_merge_base_up_to_the_tip() {
+    fn a_branch_is_the_commits_that_its_base_does_not_have() {
         let scratch = isolated_repository("branch-commits");
         let repo = scratch.path();
         write(repo, "a.md", "a\n");
@@ -859,6 +859,13 @@ mod tests {
         assert_eq!(
             branch_commits(repo, &main, &two).expect("a branch"),
             Some(vec![one, two.clone()])
+        );
+        let tree = write_tree(repo, None, &[]).expect("the empty tree");
+        let main_merged = raw_commit(repo, &tree, &[&main, &two], 100);
+        let side_merged = raw_commit(repo, &tree, &[&two, &main], 100);
+        assert_eq!(
+            branch_commits(repo, &main_merged, &side_merged).expect("a branch"),
+            Some(vec![side_merged])
         );
         git(repo)
             .args(["checkout", "-q", "--orphan", "other"])

@@ -526,8 +526,7 @@ every ancestor of HEAD, as git reads it.
 
 **A project whose merges rewrite SHAs refuses citations of its branch's own commits.** Under
 `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex digits
-that prefixes the SHA of a commit of the branch, `merge-base(<base>, <tip>)..<tip>`, `<tip>` the
-newest commit judged, whatever range it judges, in a message or in a document of a judged commit's tree: a rebase merge gives those
+that prefixes the SHA of a commit of the branch, `<base>..<tip>`, `<tip>` the newest commit judged, whatever range it judges, in a message or in a document of a judged commit's tree: a rebase merge gives those
 commits new SHAs, and the citation would then name nothing. Name such a commit by its subject. A
 SHA already on the main branch may be cited. The option is off when absent, and is read from each
 commit's own manifest, with the base, `[project] base`, which `--base <rev>` overrides:

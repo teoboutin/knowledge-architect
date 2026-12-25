@@ -790,7 +790,7 @@ impl ManifestFinding {
             ),
             ManifestFinding::BranchShasWithoutBase => (
                 "[commits] refuse-branch-shas is on, and [project] base is absent: `commits` \
-                 refuses the SHAs of the branch, merge-base(<base>, HEAD)..HEAD, and has no base"
+                 refuses the SHAs of the branch, <base>..HEAD, and has no base"
                     .into(),
                 "declare [project] base, the revision the project's branches merge into, such as \
                  \"origin/main\", named alike in every clone; or turn the option off"
