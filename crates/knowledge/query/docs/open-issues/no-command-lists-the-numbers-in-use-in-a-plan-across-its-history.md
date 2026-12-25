@@ -4,40 +4,34 @@ kind: opportunity
 # No command lists the item and label numbers in use in a plan
 
 Numbered questions help a contributor find the exchange behind a
-choice. Reusing a number can make that search ambiguous. The older
-workflow also required sequences for plan items and labels.
+choice. When a discussion reuses a number for another question, a later
+reader can attribute the owner's answer to the wrong one. The Plan method
+prescribes no numbering, and asks to say which conversation a number
+belongs to if it repeats across sessions. That does not help when it
+repeats within one. A list of earlier uses would help a contributor choose
+a fresh number.
 
-## Earlier observations
+## What sessions reported
 
-- The instance, from before slices were kept under harvested/: a session in rootpoint found the
-  next argument number, the next criterion id and the next numbers of five label prefixes by
-  searching `git log -p` over the milestone's directory.
-  Reported in that session's retrospective, analysed at the intake of 2026-10-24. `cargo klarch
-  --help` lists no such command.
-- A further instance, in this repository's port of the gates to Windows and macOS: the session's
-  questions to the owner took `Q1` and `Q2` more than once, for different items, across messages
-  of the design discussion that all reached the plan's record, per the standing answers of the
-  retrospective file 2026-11-25-knowledge-architect-windows-and-macos-gates-klarch-workflow. The
-  labels were given in the conversation before the plan document existed, so a command over the
-  plan's files would list them only once its transcript is committed.
-- A further instance: 2026-11-27-knowledge-architect-changelog-command-slice-klarch-workflow,
-  v0.10.0-424-g863ad964, names under session guidance Q1 to Q3 reused beside D15 to D17 in a
-  milestone whose record already held Q1 and Q2; the self-consistency review caught it before the
-  merge.
-- A further instance, in ventus: 2026-12-04-ventus-shared-service-rescope-klarch-workflow, version
-  0.11.0, names under session guidance a label number reused, caught before the merge.
+These are from October to December 2026, when the workflow still required
+sequences for plan items and labels.
 
-## Why it matters
-
-When a discussion reuses the same label for two questions, a later
-reader can attribute the owner's answer to the wrong one. Looking only
-at the active plan can miss a number used in material since removed.
-A list of earlier uses would help a contributor choose a fresh number.
+- One session found the next argument number, the next criterion and the
+  next numbers of five label prefixes by searching `git log -p` over the
+  directory of its plan.
+- In our port of the gates to Windows and macOS, `Q1` and `Q2` stood for
+  different items in several messages to the owner. The labels were given
+  before the plan document existed, so a command over the files of the plan
+  would have seen them only once the transcript was committed.
+- Two more sessions, one here and one in another project, reused a number.
+  Here a plan that already held Q1 and Q2 got them again. Both were caught before
+  the merge, ours by a review.
 
 ## Leads
 
 Compare searching by hand with listing the highest number used for
-each prefix. A check for duplicates in the current plan answers a
-different question. Neither operation over the current files can see
+each prefix. Looking only at the active plan can miss a number used in
+material since removed. A check for duplicates in the current plan answers
+a different question. Neither operation over the current files can see
 questions that exist only in the conversation. Establish which record
 would need to be available before deciding whether a tool would help.

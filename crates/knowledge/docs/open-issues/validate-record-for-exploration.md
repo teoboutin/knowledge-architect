@@ -4,8 +4,9 @@ kind: task
 # Establish a valid project record before exploration
 
 Apply `principle@validate-before-exploration` to current readers,
-including the selections handed to workers. The reasoning and
-limits are in `design@knowledge@validity-for-exploration`.
+including the selections handed to workers. The reasoning, the limits
+and what belongs in the common verdict are in
+`design@knowledge@validity-for-exploration`.
 
 ## What is built
 
@@ -22,8 +23,8 @@ three. The checker reports it in the last phase.
 
 - Point a reliance at a missing subject. Try a tag selection without
   a matching tag too. An ordinary empty result conceals the damage.
-- Rename a subject and look up the new name while a passage still cites
-  the old one.
+- Rename a subject and look up the new name while a passage, such as a
+  Rust comment, still cites the old one.
 - In a fresh docs-only project, a plan README cited a nonexistent
   design subject. `id` reported an unused name free and `list`
   answered too. After removing the generated principles file, `generate`
@@ -41,10 +42,6 @@ set of files represented by the model. See
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 
 ## Settle the boundary once for all readers
-
-Include ordinary checked citations in prose and comments and checked
-paths. Try renaming a subject while leaving an old citation in Rust.
-The missing connection matters even if today's commands never follow it.
 
 Try a forward citation before asking `id` whether a name is free.
 
@@ -88,24 +85,13 @@ inferred from how the current outputs are assembled.
 The lookups call `complete_working_tree` in Model. `generate` and
 `new-component` call it too, so extending it changes what a writer accepts.
 Settle the recovery trials above first, or give the lookups a function of
-their own that adds the relations. Leave the requested operation and
-selection out of its inputs. Keep the underlying observations available
-for diagnostics.
-
-A reader making several queries against one immutable model could
-cache the boolean result there. Compute it only after collecting all
-inputs and resolving relationships. A new snapshot needs its own
-verdict. Retain the observations for diagnostics even if the answer
-is a single bit. A caller selecting a different area of the same model
-has no reason to repeat validation.
+their own that adds the relations.
 
 Try the same damaged record with a lookup of an unrelated subject,
 a full inventory and a partition. They should all reject that record
 on the same grounds, even when the answer locally looks unambiguous.
 
-Review which checks belong in the common verdict. Preserve the checker’s
-ability to explain the repair. Keep policies over an intelligible record
-in Check. Try a readable record with stale generated output to detect
+Try a readable record with stale generated output to detect
 accidental dependence on unrelated checks.
 
 Consider `issue@model@the-structural-findings-might-be-checked-at-scan-time`

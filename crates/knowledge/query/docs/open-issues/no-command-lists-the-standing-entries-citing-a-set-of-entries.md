@@ -7,19 +7,8 @@ A changed premise can make a citing sentence false even when all references stil
 entries and names the entry that holds each reference, but the reader has to work out which entries a branch
 changed and then give their citations. A text that cites several of them appears once under each.
 
-## Experience with earlier tools
-
-The owner-authority milestone had two routing reviews find a citing
-sentence made false by a change that kept its slug. The retired worklist
-command marked entries citing a seed during search. That helped one
-consumer of this information. A maintainer asking what a change affects
-can still use the same relationship independently of search.
-
-In the 2026-11-02 component split retrospective, C1 reported running `show` on 19 decisions in a loop and
-grouping the files by hand. `show` has since learned to answer for all of them in one call. The
-grouping across answers is still by hand.
-
-## Why it matters
+Two reviews found such a sentence in one milestone here, after a change that kept the slug of the entry it cited. In November 2026
+a session looked up 19 decisions and grouped the files that cite them by hand.
 
 A contributor can overlook an affected explanation if they forget one of the entries they changed. A
 method source or Rust comment may have no enclosing entry. Its file and line still matter.
