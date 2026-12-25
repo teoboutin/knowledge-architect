@@ -29,8 +29,7 @@ checker's own messages is therefore checked by nothing. When we last looked,
 those messages built their citations from parts and contained no fixed one.
 Limiting the exemption to test modules would mean recognising them, to protect
 a case we had not found. A contributor who wants a citation checked should put
-it in a comment. How to make this known is open in
-`issue@check@checker-source-citations`.
+it in a comment. `path@agent-config@guide.md` tells contributors so.
 
 ### Alternatives to a rule by directory
 
