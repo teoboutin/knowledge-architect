@@ -134,10 +134,12 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
     // On the line of the verdict, since many callers keep that line alone.
     say!("{file}: {verdict}{}", others_changed(root, file, &others));
     interrupt.end_if_received();
-    // A new verdict that answers nothing has to be listed here, or the run counts as completed.
     match (verdict, left) {
         (Verdict::None(_), _) | (_, Left::Unrestored) => ExitCode::FAILURE,
-        _ => ExitCode::SUCCESS,
+        (
+            Verdict::Caught(_) | Verdict::Survived(_) | Verdict::Unmutatable(_),
+            Left::Mutant | Left::Other,
+        ) => ExitCode::SUCCESS,
     }
 }
 

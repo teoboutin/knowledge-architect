@@ -8,6 +8,9 @@ use std::sync::Arc;
 
 use signal_hook::consts::{SIGINT, SIGTERM};
 
+/// The signals after which the file is put back.
+const WATCHED: [i32; 2] = [SIGINT, SIGTERM];
+
 pub(crate) struct Interrupt(Arc<AtomicUsize>);
 
 impl Interrupt {
@@ -15,7 +18,7 @@ impl Interrupt {
     /// usual effect, and `mutate restore` is the way back.
     pub(crate) fn watch() -> Self {
         let received = Arc::new(AtomicUsize::new(0));
-        for signal in [SIGINT, SIGTERM] {
+        for signal in WATCHED {
             let _ = signal_hook::flag::register_usize(
                 signal,
                 Arc::clone(&received),
@@ -33,11 +36,12 @@ impl Interrupt {
     /// loop after a program that exits by itself on Ctrl-C, whatever its exit code, and stops after
     /// one that the signal ended.
     pub(crate) fn end_if_received(&self) {
-        let signal = match self.0.load(Ordering::SeqCst) {
-            0 => return,
-            signal if signal == SIGINT.unsigned_abs() as usize => SIGINT,
-            // A signal added to `watch` needs an arm here, or the process ends as by SIGTERM.
-            _ => SIGTERM,
+        let received = self.0.load(Ordering::SeqCst);
+        let Some(signal) = WATCHED
+            .into_iter()
+            .find(|signal| signal.unsigned_abs() as usize == received)
+        else {
+            return;
         };
         if cfg!(windows) {
             // The code Windows gives a program that Ctrl-C ended, STATUS_CONTROL_C_EXIT.

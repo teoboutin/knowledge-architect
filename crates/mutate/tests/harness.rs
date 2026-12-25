@@ -325,9 +325,8 @@ fn a_half_written_record_does_not_read_as_present() {
 }
 
 #[test]
-fn the_record_holds_the_pre_image_before_it_is_complete() {
-    // This sees what is there after `write`, and not in which order it was written.
-    let scratch = temp_dir("order");
+fn a_written_record_is_complete() {
+    let scratch = temp_dir("written");
     let dir = scratch.path();
     let record = Record::at(dir.join("current"));
     record.claim().expect("claiming the record");
