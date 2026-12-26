@@ -189,6 +189,20 @@ pub(crate) fn rows<'a>(
     }
 }
 
+/// The title of each entry that `list` prints, by its citation.
+pub(crate) fn titles(
+    model: &crate::Model,
+    anchors: &Anchors,
+    entities: &Entities,
+) -> std::collections::HashMap<String, String> {
+    anchors
+        .instances()
+        .into_iter()
+        .flat_map(|(anchor, register, _)| rows(model, anchors, entities, anchor, register))
+        .map(|row| (row.citation, row.title))
+        .collect()
+}
+
 pub(crate) struct Row<'a> {
     anchor: &'a str,
     citation: String,

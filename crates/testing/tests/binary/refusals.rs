@@ -72,6 +72,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
             &["show", "register@goal"],
             &["id", "a-free-id"],
             &["list"],
+            &["search", "goal"],
             &["partition", "design"],
             &["worktree", "list"],
             &["history", "backups"],

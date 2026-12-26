@@ -28,7 +28,7 @@ fn sound(tag: &str) -> Sandbox {
 
 /// Every command that answers from the record, most of them about something the damage below does
 /// not touch.
-const LOOKUPS: [&[&str]; 14] = [
+const LOOKUPS: [&[&str]; 16] = [
     &["show", "design@core-mock@one-decision"],
     &["show", "path@core-mock@README.md"],
     &["show", "path@core-mock@notes.md"],
@@ -40,6 +40,8 @@ const LOOKUPS: [&[&str]; 14] = [
     &["list", "issue"],
     &["list", "issue", "--kind", "task"],
     &["list"],
+    &["search", "choice"],
+    &["search", "--phrase", "a choice"],
     &["id", "a-free-name"],
     &["partition", "design", "--anchor", "core-mock"],
     &["partition", "goal"],

@@ -258,6 +258,27 @@ fn the_lookups_print_their_answers_and_exit_by_them() {
             && !cited.contains("A body."),
         "{cited}"
     );
+    // The words can come in one argument or in several.
+    for words in [&["long", "material"][..], &["long material"]] {
+        let (found, err, code) = sandbox.run(&[&["search", "--limit", "1", "--"], words].concat());
+        assert_eq!((code, err.as_str()), (0, ""), "{found}");
+        assert!(
+            found.contains("the closest 1 of ")
+                && found.contains("\n  issue@dirhome@a-long-thing  A long thing\n"),
+            "{found}"
+        );
+    }
+    let (found, err, code) = sandbox.run(&["search", "--phrase", "it", "is long"]);
+    assert_eq!((code, err.as_str()), (0, ""), "{found}");
+    assert!(
+        found.starts_with("docs/open-issues/a-long-thing.md:6  issue@dirhome@a-long-thing\n"),
+        "{found}"
+    );
+    for args in [&["search", "qqqq"][..], &["search", "--phrase", "qqqq"]] {
+        let (none, err, code) = sandbox.run(args);
+        assert_eq!((code, err.as_str()), (1, ""), "{none}");
+        assert!(!none.is_empty());
+    }
     let tagged = ["show", "register@dirhome@design", "--tag", "warning"];
     let (headings, err, code) = sandbox.run(&tagged);
     assert_eq!((code, err.as_str()), (0, ""), "{headings}");

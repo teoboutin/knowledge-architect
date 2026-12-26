@@ -30,6 +30,9 @@ Versions with no category and no class: 0.1.0.
 - Migration, minor: `check` accepts one citation for the directory of a component or a location that lies inside another component, through the closest one above it. It used to accept every one above. The finding gives the citation to write.
 - New features, minor: `klarch show --references-only` prints where an entry or a file is and what cites it, without the text. Several references can be given, such as the files of a change.
 - New features, patch: `klarch show` of a design subject also lists what cites the principles and assumptions that the subject defines. It used to leave them out without saying so.
+- New features, minor: `klarch search` finds what a project says about a subject. Give it ten to twenty words, with synonyms, and it ranks the entries of the record,
+  then the comments, tests and other documents, with the sentence that fits best. `klarch search --phrase` finds every place that has a sentence, also where a line breaks or a mark stands
+  between two words. If your instructions explain how to search the record or keep a script for it, these may replace that.
 
 ## 0.14.0
 

@@ -1,6 +1,6 @@
 # knowledge-architect-query
 
-Find explanations and their uses, list issues and register locations,
+Find explanations and their uses, search the text of a project, list issues and register locations,
 check whether a name is taken or divide a register among readers.
 For upgrades, follow the dependency graph into published changelogs.
 
