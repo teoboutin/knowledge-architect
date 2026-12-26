@@ -29,6 +29,7 @@ Versions with no category and no class: 0.1.0.
   `commits` over 20 commits 3.6 s in place of 9.7 s, on a machine with 32 threads.
 - Migration, minor: `check` accepts one citation for the directory of a component or a location that lies inside another component, through the closest one above it. It used to accept every one above. The finding gives the citation to write.
 - New features, minor: `klarch show --references-only` prints where an entry or a file is and what cites it, without the text. Several references can be given, such as the files of a change.
+- New features, patch: `klarch show` of a design subject also lists what cites the principles and assumptions that the subject defines. It used to leave them out without saying so.
 
 ## 0.14.0
 

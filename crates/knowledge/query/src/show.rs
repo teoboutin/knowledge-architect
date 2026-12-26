@@ -8,8 +8,8 @@ use crate::model::foundation::TreeInputs;
 use crate::model::resolve::Target;
 use crate::model::slashed;
 use crate::model::table::{
-    spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, EntryKey, Kind,
-    RegisterInventory, Site, EVERY_ANCHOR,
+    spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, EntryKey, Explanations,
+    Kind, RegisterInventory, Site, EVERY_ANCHOR,
 };
 use crate::output::line;
 use crate::partition::{collection, Item};
@@ -50,7 +50,8 @@ pub struct Shown {
 /// project is read once. See `design@query@show-several-references`.
 ///
 /// An entry comes after the introductions that apply to it, and a subject brings the known limits
-/// of its premises. A register gives the titles of its entries in reading order. With `*` for the
+/// of its premises. What cites the principles and assumptions that a design subject defines follows its
+/// own references. A register gives the titles of its entries in reading order. With `*` for the
 /// anchor, a register gives the number of entries of each component, and a path the components that
 /// have it. In place of a reference, `principles` or `assumptions` gives all of them without the
 /// citations.
@@ -465,7 +466,39 @@ fn show_entry(
 
     let incoming = index.lookup(&key);
     line!(text, "\n{}", crate::reverse::render(&incoming));
+    // A change of the subject can change a principle inside it, and the uses of that cite the
+    // principle and not the subject. See `design@query@reverse-lookup`.
+    for reference in declared_inside(entities, &key) {
+        let Candidate::Reference { kind, anchor, id } =
+            crate::model::table::candidate(&reference, anchors)
+        else {
+            unreachable!("phase 3 accepted the identifier of {reference}");
+        };
+        let incoming = index.lookup(&(kind, anchor.to_owned(), id.to_owned()));
+        line!(text, "\nIt defines {reference}. What cites that:");
+        line!(text, "\n{}", crate::reverse::render(&incoming));
+    }
     true
+}
+
+/// The citations of the principles and assumptions that a design subject defines, in reading order.
+/// Empty for anything else.
+fn declared_inside(entities: &Entities, (kind, anchor, id): &EntryKey) -> Vec<String> {
+    let register = entities
+        .subjects(anchor, kind.name())
+        .and_then(|inspection| inspection.register.as_ref().ok());
+    let Some(Explanations::Design(register)) = register else {
+        return Vec::new();
+    };
+    let mut subjects = register.subjects().into_iter();
+    let Some((_, subject)) = subjects.find(|(_, subject)| subject.id == *id) else {
+        return Vec::new();
+    };
+    let headings = subject.headings.iter();
+    headings
+        .filter_map(|h| h.declaration())
+        .map(|d| format!("{}@{}", d.kind.name(), d.id))
+        .collect()
 }
 
 /// The line that says what a reference names and where it is. Most answers open with it. The reading

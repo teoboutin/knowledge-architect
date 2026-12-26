@@ -179,7 +179,7 @@ While a citation in backticks names nothing, for example because its entry was r
 It gives the number of such citations in the whole record and the first three places. Each of them could be
 a reference to the entry you ask for, and is missing from its list. After a rename, `check` gives the places in Markdown and Rust files and in the
 comments of TOML and YAML files that still cite the old name, and `show` opens the entries that hold them. For other places, such as a shell script or the script of a CI step,
-nothing warns you. Run `show` on the old name before the rename, which lists them last. A citation without backticks is missing too, and only `check` reports it.
+nothing warns you. Run `show` on the old name before the rename, which lists them after the other references. A citation without backticks is missing too, and only `check` reports it.
 Even a passing check leaves the grounds of each claim to the reader.
 
 `show` takes several references of any form below, and its options apply to each. It answers in the order given, with
@@ -191,8 +191,9 @@ declared applications appear separately with the source identity and any explana
 Other references can still lead to dependencies. Each comes after the citation of the subject, issue or other entry
 that holds it, and several places in one entry share a line, as `parser.md:12, :30`. A place in no entry, such as a Rust
 comment, stands alone. The places that `check` does not read, such as a shell script or the script of a CI step, come
-last under a heading of their own. No finding tells you when one of those cites something that is gone. Files that a
+at the end of the references, under a heading of their own. No finding tells you when one of those cites something that is gone. Files that a
 `[walk]` row excludes and the material of working documents are not searched.
+For a design subject, the references of each principle and assumption that it defines follow, since they cite that by its own name.
 If nothing has the citation, `show` exits `1` and names the entries that have the same `<id>` elsewhere.
 
 - a file register's entry is printed **whole**, frontmatter included;

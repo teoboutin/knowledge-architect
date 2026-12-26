@@ -697,7 +697,7 @@ Start with any declared applications. Read the other references
 too. Which passages draw a conclusion from what changed?
 A comparison may still be useful, a workaround may
 need a different explanation, and a test may now protect the wrong
-behaviour. The places listed last are read by no check, so
+behaviour. No check reads the places listed under “In places that no check reads”, so
 nothing else will remind you of them. Search for the literal identifier in excluded
 paths. Search by concept too. Tests and other callers can rely on a
 premise without citing it.
