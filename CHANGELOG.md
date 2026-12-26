@@ -34,6 +34,11 @@
 
 ### New features
 
+#### knowledge-architect-gates
+
+- minor: what a failed gate printed stays in target/gates/failed/ after the next run, for the last five failures of each gate, and the report names the file. A run
+  removes the logs of the one before, so running the gates again after a surprising failure used to delete its only trace.
+
 #### knowledge-architect
 
 - patch: every command that reads the project does so on up to eight threads. In our repository, `check` takes 0.18 s in place of 0.46 s, `list` 0.10 s in place of 0.38 s, and

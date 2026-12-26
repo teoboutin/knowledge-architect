@@ -12,10 +12,10 @@ interface is at <https://docs.rs/knowledge-architect-gates>, with an example of 
 
 ```text
 fmt        ok        0.6s
-clippy     FAILED    12.3s, exit status: 101, full log: target/gates/clippy.log
+clippy     FAILED    12.3s, exit status: 101, full log: target/gates/failed/clippy-1.log
 test       ok        41.0s
 
-── clippy ── full log: target/gates/clippy.log
+── clippy ── full log: target/gates/failed/clippy-1.log
 error: unused variable: `x`
 ...
 
@@ -26,6 +26,8 @@ gates FAILED: clippy
   stopped before its end.
 - **`target/gates/<gate>.log`** holds everything a gate printed. Read it when the report does not explain a failure. Logs of an
   earlier run are removed at the start.
+- **`target/gates/failed/`** keeps what a failed gate printed, for the last five failures of each gate, so that you can still look
+  after another run. The report names the file.
 - **A line on slow tests** names those that ran over 60 seconds.
 - **The exit code** is 0 when every gate ran and passed, 1 when one failed or could not be started, and 2 when nothing ran, for example outside a
   project. If Cargo cannot build your program, the code is Cargo's own 101.

@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: what a failed gate printed stays in target/gates/failed/ after the next run, for the last five failures of each gate, and the report names the file. A run
+  removes the logs of the one before, so running the gates again after a surprising failure used to delete its only trace.
+
 ## 0.13.0
 
 - Migration, major: the option `--ci`, the field `ci` of `GatesArgs` and the constant `CI_VAR` are removed. Remove `--ci`

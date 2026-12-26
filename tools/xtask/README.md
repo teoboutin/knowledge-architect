@@ -88,7 +88,8 @@ mkdir -p target/gates && cargo x gates > target/gates/run.txt 2>&1; tail -n 1 ta
 ```
 
 It says `gates ok` or `gates FAILED` and names what failed. If the line is missing, the run was stopped. The part above it shows why a gate
-failed, and `target/gates/<gate>.log` has everything that gate printed.
+failed, and names the file that has everything the gate printed. After a surprising failure, read it before you change anything. It is
+still in `target/gates/failed/` when you have run the gates again.
 
 The exit code is 0 when all gates passed, 1 when one failed and 2 when nothing ran. In a script use it, and not the text.
 After `;` as above, the shell reports the code of `tail`, and

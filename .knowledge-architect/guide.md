@@ -107,7 +107,8 @@ the same without `--merge-ready` and holds nothing, and macOS runs each week and
 
 Every gate runs, even after a failure, unless you pass `--fail-fast`. The last line of the report says
 `gates ok` or `gates FAILED` and names what failed. If it is missing, the run was stopped. When the report does not explain a
-failure, read the complete output in `path@knowledge-architect@target/gates/`.
+failure, read the complete output in `path@knowledge-architect@target/gates/`. The next run removes it, except for
+what failed gates printed, which stays in failed/ below it.
 
 Redirect the report to a file under the ignored `target/` or outside the tree, as `path@xtask@README.md` shows. The gate
 `clean` counts a new file anywhere else. After a pipe the exit code is usually that of the reader, so keep a push or a merge
