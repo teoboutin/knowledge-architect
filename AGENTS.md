@@ -301,7 +301,7 @@ cuts the output of commands more often. A cut can fall in the middle, so check f
 
 Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
 methods you are using. A summary can keep the owner's "yes" without the question, so
-[find the exchange](.knowledge-architect/handbook/methods/record.md#save-the-discussion-while-you-have-it) before you rely on it.
+[find the exchange](.knowledge-architect/handbook/references/knowledge/recovery.md#find-the-session) before you rely on it.
 
 The files in this list are under .knowledge-architect/handbook/methods/.
 
@@ -326,11 +326,11 @@ The files in this list are under .knowledge-architect/handbook/references/.
 - assessment/methodology.md — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
 - foundations.md — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
 - habits.md — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
-- handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions of your project.
+- handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions or a register of your project.
 - knowledge/design-examples.md — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - knowledge/grounding.md — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - knowledge/organisation.md — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
-- knowledge/recovery.md — Use when a reason is missing, and before migrating a record written under earlier instructions.
+- knowledge/recovery.md — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.
 - oracles.md — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - project/published-crate.md — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - prose.md — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.

@@ -3,6 +3,8 @@
 Use [authoring guidance](../methods/author.md) when deciding what
 to teach and where readers need it. Use [review](../methods/review.md)
 to prepare or carry out a review of the result.
+This page also helps you decide whether some knowledge of your project deserves
+[a register of its own](#would-readers-use-this-knowledge-as-a-collection-of-its-own).
 
 The generator owns the root AGENTS.md and everything in the handbook
 directory and in the two directories of agent definitions,
@@ -57,11 +59,40 @@ versions with the policy so the introduction stays useful as it evolves.
 Regenerate and try the change starting from AGENTS.md. Can the reader now
 recognise the concern and find the policy before deciding what to do?
 
+## Would readers use this knowledge as a collection of its own?
+
+Imagine replacing the implementation. What would people still read,
+discuss and maintain together? Who would come for that account even
+if they never worked on the software?
+
+A collection can state what the project intends even while the
+software falls short of it. Ask whether readers would still maintain
+that account if the current implementation plan were abandoned.
+
+| Collection | What its readers share | What to keep distinct |
+| --- | --- | --- |
+| Numerical methods | A scientist choosing a method and a developer implementing it can use the same equations, assumptions and limits. | In that shared account, tell users where a release departs from the ideal method and how to interpret the results. Explain why the solver makes that tradeoff in design. Keep the convergence study in grounding. |
+| Game design | Writers, artists and developers can describe the game's identity, systems, visual direction and intended player experience while implementation catches up. | Distinguish the experience you want from observations during playtesting and from what players can do in the current release. |
+
+A concern shared by several components can still be an engineering
+problem that belongs in a parent's design area. Try explaining the
+purpose to a reader. If they would expect a reference work with its
+own topics and audience, consider a custom subject register. Cite it
+where it informs the implementation so that readers can find the
+shared explanation without having to reconcile two versions.
+
+Use the same [arrangement of maps, area files and subjects](../methods/record.md#organise-subjects-for-readers) as for
+grounding. Choose where to keep the collection and
+[help newcomers discover it](#help-readers-find-a-custom-register)
+before they know its name. A design can declare that it relies on one of
+these explanations. If they need a status, such as a reading nobody has
+settled, see [how to show it](#how-far-can-a-reader-rely-on-an-explanation).
+
 ## Help readers find a custom register
 
 A newcomer might look for a movement rule in the physics code and
 never suspect that the designers have described how it should feel.
-When [choosing a home](../methods/record.md) for a collection,
+When [choosing a home](../methods/record.md#where-does-it-belong) for a collection,
 try writing a question that would bring the reader to it.
 
 For example, add these tables to knowledge-architect.toml to keep

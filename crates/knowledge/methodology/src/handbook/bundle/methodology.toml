@@ -127,7 +127,7 @@ source = "habits.md"
 
 [[reference]]
 id = "handbook"
-description = "Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions of your project."
+description = "Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions or a register of your project."
 source = "authoring.md"
 
 [[role]]
@@ -203,5 +203,5 @@ source = "contribute.md"
 
 [[reference]]
 id = "knowledge/recovery"
-description = "Use when a reason is missing, and before migrating a record written under earlier instructions."
+description = "Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions."
 source = "recovery.md"
