@@ -280,6 +280,9 @@ sources, from 3.0 to 4.7 MB of Rust, and half of a check is spent parsing
 those. So the proportion can also pass 10% because someone made the rest
 faster.
 
+Since 26 December the documents are read on several threads, per `design@model@documents-read-on-several-threads`, and a check takes about 180 ms.
+Most of the work of the lints is done while a document is read, so it is shared out too. A reviewer's quick trial that day gave 3 to 5%, on a busy machine.
+
 Take a proportion as a prompt to investigate. Time that people notice while
 working would be stronger evidence than a small ratio of a fast command.
 

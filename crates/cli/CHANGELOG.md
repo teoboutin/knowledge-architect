@@ -25,6 +25,8 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: `klarch show` refuses the path of an existing file or directory if `check` refuses it as a citation, and exits 1 with the form to use. Examples are a file named through a component further up than the closest one,
   a directory without its slash, docs/goals.md and the README.md of a working document. It used to print the file, or that it is outside the walk, and could say that nothing refers to it although something did.
   If a script asks for such paths, use the form that the answer gives. The finding of `check` gives it too.
+- New features, patch: every command that reads the project does so on up to eight threads. In our repository, `check` takes 0.18 s in place of 0.46 s, `list` 0.10 s in place of 0.38 s, and
+  `commits` over 20 commits 3.6 s in place of 9.7 s, on a machine with 32 threads.
 
 ## 0.14.0
 

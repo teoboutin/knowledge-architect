@@ -33,6 +33,11 @@
 
 ### New features
 
+#### knowledge-architect
+
+- patch: every command that reads the project does so on up to eight threads. In our repository, `check` takes 0.18 s in place of 0.46 s, `list` 0.10 s in place of 0.38 s, and
+  `commits` over 20 commits 3.6 s in place of 9.7 s, on a machine with 32 threads.
+
 #### knowledge-architect-methodology
 
 - minor: the part of Contribute on the shape of a branch can be replaced, with `branch-shape` under `[replace]`.

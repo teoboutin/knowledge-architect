@@ -300,3 +300,28 @@ when the staged rules differ. The contradiction therefore has to be found before
 commit or in a checkout of it.
 
 - `relies-on` `design@check@phases-gate-the-report`
+
+## Read the documents on several threads `subject:documents-read-on-several-threads`
+
+Every command reads and parses the whole project before it answers, and `commits` does so again for each commit of a range. In this repository
+that was 0.33 of the 0.42 seconds of a commit, most of it in the Rust parser.
+
+### Each document is read by itself
+
+What is found in a document depends on its path and its text alone. So threads can share the documents out, and the results go back in the order
+of the walk. No finding or list changes. On 26 December 2026 we compared the output of ten calls before and after, and they were the same.
+
+| On a machine with 32 threads | One thread | Eight |
+| --- | --- | --- |
+| `check` | 0.46 s | 0.18 s |
+| `list` | 0.38 s | 0.10 s |
+| `commits` over 20 commits | 9.7 s | 3.6 s |
+
+Two threads gave 6.3 s for the last row and four gave 4.5 s. Sixteen gave 3.2 s for 16% more processor time than eight, so eight is the
+most we start. Eight threads use 10 to 20% more processor time than one. Several agents often run these commands at once on one machine. A project of a few documents is read on one thread.
+
+### Keeping what did not change between commits
+
+Two neighbouring commits share nearly every file, so `commits` could keep a parsed document by the id of its content. That would save processor
+time, where threads cost some. We took the threads first since they help every command, and with them each further commit costs about 0.17 s here.
+Consider it if someone waits for `commits` over a long branch.

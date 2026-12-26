@@ -48,7 +48,7 @@ from a few long sessions in this repository.
   executable are those the server started with. A rebuild or a replaced clone
   keeps the same path.
 - Reject an oversized request whole. Its end can be a valid request.
-- Loading the record takes about 0.4 seconds here. A server that keeps it has to
+- Loading the record takes about 0.1 seconds here on eight threads. A server that keeps it has to
   notice edits.
 - Label each page with its span, the total and what comes next at both ends.
   Either end can arrive without the other. So an answer
