@@ -1,19 +1,23 @@
-//! `search`: the passages closest to some words, or every place that has a phrase.
+//! `search`: the passages closest to some words, every place that has a phrase, or what a change may
+//! affect.
 //!
 //! [`search`] ranks, so it answers from what the walk reads and promises nothing about what it leaves
 //! out. [`find_phrase`] has to be complete, so it reads every file it can and counts the others.
 
+mod change;
 mod passages;
 mod phrase;
 mod rank;
 mod words;
 
+use std::collections::HashSet;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use crate::model::listing::{historical_excerpt, work_material, Outside};
 use crate::model::table::{spelled, Holders, Site};
 use crate::{Answer, Manifest};
+pub use change::{affected, Affected, Cited, Use, Used};
 use passages::{Cut, Passage};
 use rank::{Index, Question};
 
@@ -87,11 +91,16 @@ pub fn search(
         ));
     }
     let holders = Holders::build(&model, checked.anchors(), checked.entities());
-    let Cut {
-        units, passages, ..
-    } = Cut::of(&model, checked.anchors(), checked.entities(), &holders);
+    let cut = Cut::of(&model, checked.anchors(), checked.entities(), &holders);
+    let found = ranked(&cut, &asked, limit, &HashSet::new());
+    Ok(Answer::new(found, manifest, &checked, &gathered.inputs()))
+}
+
+/// The units closest to a question, apart from those whose positions are in `without`.
+fn ranked(cut: &Cut, asked: &Question, limit: usize, without: &HashSet<usize>) -> Closest {
+    let (units, passages) = (&cut.units, &cut.passages);
     let mut index = Index::default();
-    for passage in &passages {
+    for passage in passages {
         index.add(&[
             (&units[passage.unit].title, 2.0),
             (&passage.heading, 1.0),
@@ -101,9 +110,12 @@ pub fn search(
 
     // The closest passage speaks for its unit. Adding them up would favour what is long.
     let mut best: Vec<Option<(f64, usize)>> = vec![None; units.len()];
-    for (at, score) in index.scores(&asked).into_iter().enumerate() {
+    for (at, score) in index.scores(asked).into_iter().enumerate() {
         let of_unit = &mut best[passages[at].unit];
-        if score > 0.0 && of_unit.is_none_or(|(b, _)| score > b) {
+        if score > 0.0
+            && !without.contains(&passages[at].unit)
+            && of_unit.is_none_or(|(b, _)| score > b)
+        {
             *of_unit = Some((score, at));
         }
     }
@@ -115,7 +127,7 @@ pub fn search(
         record: Matches::default(),
         elsewhere: Matches::default(),
         missing: index
-            .missing(question)
+            .missing(asked.text())
             .into_iter()
             .map(Into::into)
             .collect(),
@@ -129,7 +141,7 @@ pub fn search(
         };
         list.total += 1;
         if list.shown.len() < limit {
-            let (line, excerpt) = excerpt(&index, &asked, passage);
+            let (line, excerpt) = excerpt(&index, asked, passage);
             list.shown.push(Match {
                 citation: unit.citation.clone(),
                 title: unit.title.clone(),
@@ -141,7 +153,7 @@ pub fn search(
             });
         }
     }
-    Ok(Answer::new(found, manifest, &checked, &gathered.inputs()))
+    found
 }
 
 /// How many characters of a sentence are shown.
@@ -170,6 +182,15 @@ fn shortened(text: &str) -> String {
 
 /// How many characters are shown before a phrase that stands far inside a long line.
 const BEFORE: usize = 60;
+
+/// A sentence, shortened so that `place` is still in it.
+fn with_in_sight(sentence: &str, place: &Range<usize>) -> String {
+    if sentence[..place.end].chars().count() <= EXCERPT {
+        shortened(sentence)
+    } else {
+        around(sentence, place)
+    }
+}
 
 /// The lines that hold a place, joined, shortened and with the place in sight.
 fn around(text: &str, place: &Range<usize>) -> String {

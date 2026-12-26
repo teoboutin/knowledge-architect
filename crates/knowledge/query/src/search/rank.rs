@@ -26,6 +26,7 @@ struct Counted {
 
 /// What somebody looks for.
 pub(super) struct Question {
+    text: String,
     /// Each word with its weight, in order, so that the sums below come out the same in every run.
     words: Vec<(String, f64)>,
 }
@@ -38,8 +39,14 @@ impl Question {
             *count.entry(word).or_default() += 1.0;
         }
         Self {
+            text: text.to_string(),
             words: count.into_iter().map(|(w, n)| (w, n.sqrt())).collect(),
         }
+    }
+
+    /// As it was written.
+    pub(super) fn text(&self) -> &str {
+        &self.text
     }
 
     pub(super) fn is_empty(&self) -> bool {

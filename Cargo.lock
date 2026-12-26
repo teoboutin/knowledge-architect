@@ -321,6 +321,7 @@ name = "knowledge-architect-query"
 version = "0.14.0"
 dependencies = [
  "knowledge-architect-cargo-reader",
+ "knowledge-architect-git",
  "knowledge-architect-model",
  "tempfile",
 ]

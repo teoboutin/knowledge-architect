@@ -10,8 +10,8 @@ use std::process::ExitCode;
 
 use crate::output::{line, write};
 use crate::{
-    Answer, ChangesInRange, Closest, IdLookup, IdState, Listing, Match, Matches, Partitions,
-    Places, ProjectMap, Shown,
+    Affected, Answer, ChangesInRange, Cited, Closest, IdLookup, IdState, Listing, Match, Matches,
+    Partitions, Places, ProjectMap, Shown,
 };
 
 /// 1 for a negative answer.
@@ -128,6 +128,96 @@ fn closest_text(found: &Closest) -> String {
     line!(
         text,
         "Something that matters can be missing. Try other words too."
+    );
+    text
+}
+
+/// Print what cites something that was changed, what is cited beside the change, and what shares its
+/// words. Returns exit 1 if there is nothing.
+pub fn affected(answer: &Answer<Affected>) -> ExitCode {
+    warn_of_broken_citations(answer);
+    write(&affected_text(&answer.found));
+    exit(answer.found.found_nothing())
+}
+
+fn affected_text(found: &Affected) -> String {
+    let mut text = String::new();
+    if found.files == 0 {
+        line!(
+            text,
+            "No file differs from {}, generated files and changelogs apart.",
+            found.since
+        );
+        return text;
+    }
+    let places: usize = found.used.iter().map(|u| u.places.len()).sum();
+    // A harness can cut a long answer, so the first lines say what follows.
+    line!(
+        text,
+        "What the changes since {} may make false: {places} places that cite what you changed, {} entries \
+         cited in it or beside it, and what only shares its words. Most of it will still be true.",
+        found.since,
+        found.cited.len()
+    );
+    line!(text);
+    if places > 0 {
+        line!(
+            text,
+            "Places that cite what you changed. A * marks an entry that you also edited."
+        );
+        for used in &found.used {
+            line!(text, "\n{}", used.changed);
+            for place in &used.places {
+                let mark = if place.edited { '*' } else { ' ' };
+                let citation = match &place.citation {
+                    Some(citation) => format!("{citation}  {}", place.site),
+                    None => place.site.to_string(),
+                };
+                let relies = if place.relies { "  relies on it" } else { "" };
+                line!(text, "  {mark} {citation}{relies}");
+                if !place.sentence.is_empty() {
+                    line!(text, "        {}", place.sentence);
+                }
+            }
+        }
+        line!(text);
+    }
+    if found.unused > 0 {
+        line!(
+            text,
+            "Changed entries that nothing else cites: {}\n",
+            found.unused
+        );
+    }
+    if !found.cited.is_empty() {
+        line!(text, "Entries cited in what you changed or beside it");
+        for Cited {
+            citation,
+            title,
+            site,
+        } in &found.cited
+        {
+            let site = match site {
+                Some(site) => site.to_string(),
+                None => "in a line you removed".to_string(),
+            };
+            line!(text, "  {citation}  {title}\n      {site}");
+        }
+        line!(text);
+    }
+    append_matches(
+        &mut text,
+        "Not linked, in the record",
+        &found.closest.record,
+    );
+    append_matches(
+        &mut text,
+        "Not linked, in code and other documents",
+        &found.closest.elsewhere,
+    );
+    line!(
+        text,
+        "Something that your change makes false can be missing here."
     );
     text
 }
@@ -359,7 +449,7 @@ fn changes_text(changes: &ChangesInRange) -> String {
 mod tests {
     use super::*;
     use crate::model::foundation::BrokenCitation;
-    use crate::{Held, Listed, Mapped, Partition};
+    use crate::{Held, Listed, Mapped, Partition, Use, Used};
 
     /// The answer over a record without a broken citation.
     fn sound<T>(found: T) -> Answer<T> {
@@ -489,6 +579,76 @@ mod tests {
         assert_eq!(
             closest_text(&found),
             "No passage has: blank\nSomething that matters can be missing. Try other words too.\n"
+        );
+    }
+
+    #[test]
+    fn a_change_prints_what_to_judge_first_and_what_is_only_alike_last() {
+        let place = |citation: Option<&str>, site, relies, edited| Use {
+            citation: citation.map(str::to_string),
+            site,
+            sentence: "A gap counts.".to_string(),
+            relies,
+            edited,
+        };
+        let mut found = Affected {
+            since: "0123456789ab".to_string(),
+            files: 2,
+            used: vec![Used {
+                changed: "design@core@a-gap".to_string(),
+                places: vec![
+                    place(Some("design@core@b"), found_at("b.md", 7), true, true),
+                    place(None, found_at("src/a.rs", 3), false, false),
+                ],
+            }],
+            unused: 1,
+            cited: vec![
+                Cited {
+                    citation: "design@core@c".to_string(),
+                    title: "Why c?".to_string(),
+                    site: Some(found_at("src/a.rs", 5)),
+                },
+                Cited {
+                    citation: "design@core@d".to_string(),
+                    title: "Why d?".to_string(),
+                    site: None,
+                },
+            ],
+            closest: Closest {
+                record: Matches {
+                    shown: vec![Match {
+                        citation: Some("issue@core@e".to_string()),
+                        title: "E".to_string(),
+                        site: found_at("e.md", 4),
+                        excerpt: "A gap.".to_string(),
+                    }],
+                    total: 1,
+                },
+                elsewhere: Matches::default(),
+                missing: Vec::new(),
+            },
+        };
+        assert_eq!(
+            affected_text(&found),
+            "What the changes since 0123456789ab may make false: 2 places that cite what you changed, \
+             2 entries cited in it or beside it, and what only shares its words. Most of it will still be \
+             true.\n\n\
+             Places that cite what you changed. A * marks an entry that you also edited.\n\n\
+             design@core@a-gap\n  \
+             * design@core@b  b.md:7  relies on it\n        A gap counts.\n    \
+             src/a.rs:3\n        A gap counts.\n\n\
+             Changed entries that nothing else cites: 1\n\n\
+             Entries cited in what you changed or beside it\n  \
+             design@core@c  Why c?\n      src/a.rs:5\n  \
+             design@core@d  Why d?\n      in a line you removed\n\n\
+             Not linked, in the record, the closest 1 of 1 with any of the words\n  \
+             issue@core@e  E\n      e.md:4  A gap.\n\n\
+             Something that your change makes false can be missing here.\n"
+        );
+        found.files = 0;
+        assert_eq!(
+            affected_text(&found),
+            "No file differs from 0123456789ab, generated files and changelogs apart.\n"
         );
     }
 

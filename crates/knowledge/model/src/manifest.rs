@@ -620,8 +620,8 @@ impl Manifest {
         self.changelog.as_ref()
     }
 
-    /// `[project] base`: the revision that the history commands and `commits` take as the base
-    /// where no `--base` is given. `None` where the manifest declares none.
+    /// `[project] base`: the revision that the history commands, `commits` and `search --change` take
+    /// as the base where no `--base` is given. `None` where the manifest declares none.
     pub fn base(&self) -> Option<&str> {
         self.declared.project.base.as_deref()
     }

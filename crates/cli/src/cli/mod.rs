@@ -91,7 +91,8 @@ pub enum Command {
     /// A whole register can be long, so add words or `--in`. Exits 1 if a search finds nothing. An empty
     /// register exits 0, and a name that does not exist exits 2.
     List(ListArgs),
-    /// Find what the project says about something, or every place that has a phrase.
+    /// Find what the project says about something, every place that has a phrase, or what a change may
+    /// make false.
     ///
     /// Give the words that matter, with synonyms and the words that the author may have used
     /// instead. Ten to twenty find more than three do. A sentence or a draft works too, less well. The entries of
@@ -102,7 +103,14 @@ pub enum Command {
     /// With `--phrase`, prints every place that has exactly these words, whatever line breaks, punctuation
     /// or marks stand between them. It reads code and strings too, and says how many files it left out. Use it
     /// to find every copy of a sentence. The same statement in other words needs a search without the option.
-    /// Leave backticks out, since a shell runs what is between them. Exits 1 if nothing is found.
+    /// Leave backticks out, since a shell runs what is between them.
+    ///
+    /// With `--change`, compares the working tree with the base of the branch, uncommitted edits included. It
+    /// prints each sentence that cites an entry or a file you changed, then the entries cited beside your
+    /// change, then what only shares its words. Judge whether each is still true. This option is
+    /// experimental, and a release can change or remove it.
+    ///
+    /// Exits 1 if nothing is found.
     Search(SearchArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),
@@ -444,11 +452,18 @@ pub struct ListArgs {
 #[derive(Args)]
 pub struct SearchArgs {
     /// The words, in one argument or several. Put `--` before a text that begins with a dash.
-    #[arg(required = true, value_name = "WORD")]
+    #[arg(required_unless_present = "change", value_name = "WORD")]
     pub words: Vec<String>,
     /// Find every place that has the words in this order, in any case, and rank nothing.
     #[arg(long)]
     pub phrase: bool,
+    /// Experimental. Find what the changes of this branch may make false elsewhere. Takes no words.
+    #[arg(long, conflicts_with_all = ["words", "phrase"])]
+    pub change: bool,
+    /// The revision the branch was cut from, in place of `base` in the manifest.
+    // The conflict too, per `grounding@knowledge-architect@clap-waives-requires`.
+    #[arg(long, value_name = "REV", requires = "change", conflicts_with_all = ["words", "phrase"])]
+    pub base: Option<String>,
     /// How many entries of the record to print, and how many other passages.
     #[arg(
         long,
@@ -511,7 +526,10 @@ pub fn run(
         },
         Command::Search(args) => {
             let words = args.words.join(" ");
-            if args.phrase {
+            if args.change {
+                query::affected(manifest, args.base.as_deref(), args.limit.get(), checker)
+                    .map(|affected| query::render::affected(&affected))
+            } else if args.phrase {
                 query::find_phrase(manifest, &words, checker)
                     .map(|places| query::render::places(&places))
             } else {

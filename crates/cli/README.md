@@ -55,6 +55,7 @@ cargo klarch list <register> [<word>…] [--in <component>] [--kind k] [--group 
 cargo klarch search <word>… [--limit <n>]
                                        the entries, comments and documents closest to the words
 cargo klarch search --phrase <words>      every place that has the words, wherever a line breaks
+cargo klarch search --change              what the changes of a branch may make false elsewhere
 cargo klarch generate                     refresh the handbook, changelog and extension outputs
 cargo klarch generate --staged            stage the generated files the tree git's index would commit needs
 cargo klarch model                     every observation the walk produced
@@ -301,6 +302,18 @@ in other words needs a search without the option.
   Those are generated files, binary files, text that is not UTF-8, links, submodules, the material of working documents and saved discussions.
 - If no other file has the words, it looks in the generated ones, such as AGENTS.md, and says so. Their source can name a command by a placeholder, or belong to a dependency.
 - A text that a program puts together is not found as it is printed. Search for a part without a number, an escape such as `\u{2014}` or an HTML entity.
+
+**`search --change`** lists what the changes of a branch may make false elsewhere. It is experimental, so a release can change or remove it. It compares the working tree with the merge base of HEAD and `base` in the
+manifest, or `--base <rev>`. Edits that are not committed count, and new documents and source files too.
+
+- The first lines say how many places and entries follow.
+- First come the sentences that cite an entry or a file you changed, below what they cite. A `*` marks one in an entry that you also edited. `relies on it` marks a declared reliance.
+  A citation that your change added is left out.
+- Then come the entries that are cited in a changed entry, in a changed section of another document, by a comment within 30 lines of changed code, or in a line you removed. Comments of files that `check` does not
+  read, such as shell scripts, are not looked at here.
+- Last come the closest entries and passages that are not linked, compared by the commit messages and the changed text. `--limit` changes how many.
+- It judges nothing, so most rows will still be true. A branch that rewrites much gives hundreds. What is false and in no list needs a search in your own words.
+- Generated files and changelogs do not count as changed. Nothing says that an entry was deleted, and `check` reports the citations left behind.
 
 Put `--` before a text that begins with a dash.
 

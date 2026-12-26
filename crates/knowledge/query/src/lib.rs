@@ -71,7 +71,10 @@ pub use components::{components, Held, Mapped, ProjectMap};
 pub use id::{id, IdLookup, IdState};
 pub use list::{list, ListFilter, Listed, Listing};
 pub use partition::{partitions, Partition, Partitions};
-pub use search::{find_phrase, search, Closest, Match, Matches, Place, Places, Unread};
+pub use search::{
+    affected, find_phrase, search, Affected, Cited, Closest, Match, Matches, Place, Places, Unread,
+    Use, Used,
+};
 pub use show::{show, ShowView, Shown};
 /// The directory this crate was compiled from.
 ///
