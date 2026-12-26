@@ -31,8 +31,8 @@ spends effort on.
 %% See `design@methodology@root-introduction`.
 A **register** collects one kind of knowledge. A **citation** names an entry,
 or a whole register such as `register@goal`. `{{command}} show <citation>` prints it
-with the introductions that govern it. Search the titles with `{{command}} list design <words>` or
-`{{command}} list issue <words>`. `{{command}} list` shows what each part of the
+with the introductions that govern it. `{{command}} search <words>` finds what the project
+says about a subject. Give it ten to twenty words, with synonyms. With `--phrase` it finds every place that has a sentence. `{{command}} list` shows what each part of the
 project keeps. An empty register can have no directory.
 
 | Question | Knowledge | Where it is and how to cite it | When to revisit it |

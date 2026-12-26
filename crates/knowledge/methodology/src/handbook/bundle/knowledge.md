@@ -13,8 +13,8 @@ something expensive that the project already established?
 
 Start with a change in what a contributor can rely on. Find who used
 the old understanding, including in material the author left untouched.
-Follow citations in both revisions. Search by behaviour and earlier
-names to find dependencies nobody linked.
+Follow citations in both revisions. Search by behaviour with `{{command}} search`, and for
+earlier names and sentences with its option `--phrase`, to find dependencies nobody linked.
 
 For example, if missing readings become valid inputs, an untouched
 calibration method may still divide by the number of input rows.

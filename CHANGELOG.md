@@ -65,6 +65,7 @@
   personal instructions, agents leave a short report there after a substantial piece of work and tell you in a few lines what it says. You can browse them and notice trends. Nobody owes a report an answer. The retrospective page is new, and also says how to ask a collection of reports a question.
 - patch: after the last review, agents gather the commits that hold only records into one, with their final text, and keep focused commits for the code.
   So you meet fewer texts that a review corrected. Agents skip it where it takes much effort. If you prefer another shape, replace this part of Contribute.
+- patch: agents search the project with `klarch search`, giving it synonyms, and check with `--phrase` that a corrected sentence is gone.
 - patch: where main is local and also published, agents look for commits of others whose push failed before they push.
 
 ## 0.14.0
