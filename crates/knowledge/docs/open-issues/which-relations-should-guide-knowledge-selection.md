@@ -42,7 +42,7 @@ present links give when somebody follows them. About half of the cases were two 
   looking, so leaving out an undated status can help more.
 - **Whatever we add has to be written.** Agents forget to declare a relationship, and in another project an optional field that no instruction mentioned stayed nearly empty. The owner does not take that as a reason against one. It means that reviewers have to check whether links
   and declared relationships are there where they belong, as they do for `relies-on`.
-- **A command that starts from a change** can use the links that exist. It is tried first with the reviewer of the record, per `issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`.
+- **A command that starts from a change** can use the links that exist. `klarch search --change` does, and we try it in our own reviews first, per `issue@query@does-a-list-of-affected-places-help`.
 
 ## What to try
 

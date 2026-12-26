@@ -174,8 +174,7 @@ back to `git grep`. That finds a citation as it is written, and misses one writt
 which stays as it was: someone who opens an entry to read it must not miss the text, as in
 `design@query@show-prints-whole-unless-asked-without-supplement`.
 
-The option takes citations. Finding which entries a branch changed is
-`issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`.
+The option takes citations. For the uses of everything that a branch changed, see `design@query@search-starts-from-a-change`.
 
 ### Printing the uses first would hide the text
 

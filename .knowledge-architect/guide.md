@@ -72,6 +72,17 @@ alongside the issue search described in the investigation method.
 ls docs/retrospective-reports/    # selected historical reports
 ```
 
+### See what your change may make false elsewhere
+
+`cargo klarch search --change` lists the places to look at, uncommitted edits included. We are trying it out.
+
+- Consider it once the first draft of a change to the code or the record stands. Read every sentence it prints, since the first of our own that was false was overlooked.
+  With `--base <rev>` it starts from another branch than main.
+- Name it in the assignment of the project-record reviewer. Ask them to search on their own first, then to say which false statements the lists would have
+  given them and which they lack.
+- After the review, compare the false statements that any reviewer found with the lists. Add a row to `issue@query@does-a-list-of-affected-places-help` in the same
+  branch, and say there why the lists lacked one.
+
 ## Verify mechanically
 
 When creating a temporary directory in a test, follow

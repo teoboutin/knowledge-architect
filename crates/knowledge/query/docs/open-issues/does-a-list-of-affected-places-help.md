@@ -1,0 +1,54 @@
+---
+kind: question
+---
+# Does the list of places that a change may affect help its reader?
+
+`klarch search --change` lists what cites a change, what is cited beside it and what shares its words, per `design@query@search-starts-from-a-change`. On known cases the lists led to the entry with the false statement for 23 of 37.
+That does not show that a reader would have noticed it.
+
+## Why it might not help
+
+- The list can be long. The median change of `grounding@knowledge@what-a-change-makes-false` had about 50 rows in the first two lists, and one had 936.
+- False lines stayed although a tool had printed them to the author's session. We do not know whether they were read.
+- Few changes make anything false elsewhere, so nearly every row is still true. That teaches a reader to skim.
+- A reviewer who has the list may stop searching for what it lacks.
+
+## The trial
+
+The owner wants to try it in our next record reviews, and would also consider it for grounding our own changes. We do not mention it in the methods until we know more, so other projects meet it only in `--help` and the changelog,
+which call it experimental. .knowledge-architect/guide.md asks for it here. After about five reviews, decide whether the methods should recommend it, to whom, or whether to remove it. We have not settled which result would speak for
+either. All five would come from this repository, so a trial in another project should come before a recommendation to all.
+
+For each use, add a row. Count a statement only if the change made it false. After a review, the session that asked for it compares what all its reviewers found with the lists, also those who
+did not run the command.
+
+| Change | Used by | Rows in the first two lists, and what they cost | False statements in the lists | Were they noticed? | Found outside the lists, and why they lacked it |
+| --- | --- | --- | --- | --- | --- |
+| The command itself, December 2026 | Its author | 32 and 42. Printed with most sentences filtered out. | 1, the map of the design area, which named two uses of `search` where there are now three. It was the first row. | No. The author told the owner that there was none. | |
+| The same | The reviewer of the record, after a search of their own | One reading of about 4,000 tokens. The first list row by row, the second skimmed. | The same one | Yes, and their own search had found it before | 1, the doc of `Manifest::base`, which lists who uses the key. The new code calls it, and no citation connects them. A search for `base` finds it. |
+
+The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
+
+## What the misses can teach
+
+The owner expects this comparison to suggest improvements, and what usage to recommend. So say for each statement found outside the lists what connected it with the change, and how it was found.
+
+| Why the lists lacked it | What it may suggest |
+| --- | --- |
+| It was linked in a way that the command does not follow | Another link to follow |
+| It should have cited what changed | A question for the author or the reviewer, or a new relationship |
+| It uses other words for the same thing | A search in one's own words beside the command |
+| It stands in the page that was edited | Reading the page again, which no list replaces |
+| The code calls what the statement describes, and no citation says so | Looking at who describes a changed or newly used function |
+| Nothing could have connected them | A limit to state |
+
+A statement that was in the lists and that a reader passed over matters as much. It speaks about the length, the order or the sentence shown.
+
+## What else to watch
+
+- The role of the reviewer of the record tells them to look for the edited designs and files among the open issues with `git grep`. If the command is recommended, it could replace that.
+- Would one entry or one function at a time serve an author better?
+- When an entry that only shared words turns out to matter, its reader knows why. Is that a good moment to write the citation or the reliance that was missing?
+- Does a mark for a changed claim, given by the author, shorten the list enough to be worth writing?
+
+See `issue@knowledge@which-relations-should-guide-knowledge-selection` for what new relationships could add.
