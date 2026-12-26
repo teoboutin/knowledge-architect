@@ -11,7 +11,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::entity::{self, Anchors, Candidate, Entities, Kind, Resolution, ESCAPE_ANCHOR};
+use crate::entity::{self, Anchor, Anchors, Candidate, Entities, Kind, Resolution, ESCAPE_ANCHOR};
 use crate::finding::slashed;
 use crate::manifest::{Scope, Shape, COMPONENT_DOCUMENTS, WORK_DIR, WORK_HEADING, WORK_REGISTER};
 use crate::model::Model;
@@ -473,15 +473,7 @@ fn path_written(
             let form = match document_form(&target) {
                 Some(form) => form,
                 None => {
-                    // The deepest anchor above the target that can hold a path, per
-                    // `design@check@deepest-anchor-wins`. A working document cannot, and an
-                    // anchor's own directory is named from the anchor above it.
-                    let mut owner = anchors.owning(&target);
-                    while owner.is_working_document
-                        || (owner.path == target && !target.as_os_str().is_empty())
-                    {
-                        owner = anchors.owning(owner.path.parent().unwrap_or(Path::new("")));
-                    }
+                    let owner = closest_above(anchors, &target);
                     let under = target.strip_prefix(&owner.path).unwrap_or(&target);
                     let slash = if tree.directories.contains(&target) {
                         "/"
@@ -571,6 +563,17 @@ fn path_written(
     }
 }
 
+/// The deepest anchor above `target` that can hold a path, per `design@check@deepest-anchor-wins`. A
+/// working document cannot. An anchor's own directory is named from the anchor above it, since no path
+/// under its own name spells it.
+fn closest_above<'a>(anchors: &'a Anchors, target: &Path) -> &'a Anchor {
+    let mut owner = anchors.owning(target);
+    while owner.is_working_document || (owner.path == target && !target.as_os_str().is_empty()) {
+        owner = anchors.owning(owner.path.parent().unwrap_or(Path::new("")));
+    }
+    owner
+}
+
 /// The target of a `path` or `planned` reference at a named anchor.
 ///
 /// Both kinds follow these rules, except that a planned path to a register's home passes.
@@ -637,11 +640,9 @@ fn anchored_target(
             });
         }
     }
-    // A reference reaching inside another anchor breaks when that anchor moves. The anchor's own
-    // directory is no target inside it: no path under its own name spells it, so an anchor above
-    // has to.
-    let owner = anchors.owning(&target);
-    if owner.path != a.path && target != owner.path {
+    // A reference reaching inside another anchor breaks when that anchor moves.
+    let owner = closest_above(anchors, &target);
+    if owner.path != a.path {
         let kind = if planned { "planned" } else { "path" };
         let under = target.strip_prefix(&owner.path).unwrap_or(&target);
         // For a `path` that exists, the repair has to pass the next run, whatever slash the reader

@@ -91,6 +91,26 @@ fn a_root_reference_reaching_inside_a_component_is_reported() {
     );
 }
 
+/// The directory of a component nested in another lies below two anchors. One form for it lets a
+/// search for its citation find every use.
+#[test]
+fn a_nested_components_directory_is_named_from_the_closest_ancestor() {
+    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+                components = [\"parts/a-part\", \"parts/a-part/inner\"]\n\n\
+                [walk]\nskip-dirs = []\nskip-files = []\n[agents]\nharness = []\n";
+    let m = Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration");
+    let mut present = tree();
+    present.extend(["parts/a-part/inner/a.md", "parts/a-part/inner"].map(String::from));
+    let (found, _) = checked(&m, "See `path@a-part@inner/`.\n", &present);
+    assert_eq!(found, Vec::<String>::new());
+    let (found, _) = checked(&m, "See `path@a-project@parts/a-part/inner/`.\n", &present);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        found[0].contains("write `path@a-part@inner/`"),
+        "{found:#?}"
+    );
+}
+
 #[test]
 fn a_components_own_directory_is_named_from_an_ancestor() {
     let m = manifest();
