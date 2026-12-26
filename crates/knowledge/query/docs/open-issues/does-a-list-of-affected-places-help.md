@@ -34,6 +34,8 @@ did not run the command.
 | The same | The reviewer of the record, after a search of their own | 52, with 4,000 to 5,000 tokens for the whole output. Five came from the edit of the roadmap. | None | | 2. The migration note of 0.14.0 sends readers to two headings that are gone. It names them in words, and `git grep` for the old headings finds it. The opening of the reference that received a section no longer covered it, which reading the edited page shows. |
 | The gates keep what a failed gate printed, December 2026 | Its author | 33, all read | None | | |
 | The same | The reviewer of the record, after a search of their own | 33, about 2,000 tokens. Of little use, they said. | None | | 1, "Everything in it can be made again" about target/, a few lines above a table row that the author had edited. The lists named that entry through another sentence, which is true. The reviewer found it by reading the page around the edit. |
+| The Record method gathered by subject, December 2026 | Its author, on the pages alone before the records were edited | 40, all read by title, and four of the entries opened | None | | |
+| The same | The reviewer of the record, after a search of their own | 61, about 2,700 tokens. It named nothing new to them. | None | | 2, both in the Plan method, which sent its reader to Record for what had moved to a reference. They link to Record with a `handbook:` link, which the command does not follow. `git grep` for the name of the page finds them. |
 
 The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
 
@@ -48,6 +50,7 @@ The owner expects this comparison to suggest improvements, and what usage to rec
 | It uses other words for the same thing | A search in one's own words beside the command |
 | It stands in the page that was edited | Reading the page again, which no list replaces |
 | The code calls what the statement describes, and no citation says so | Looking at who describes a changed or newly used function |
+| It sends the reader to the changed page by a `handbook:` link, for something that is no longer there | The command could follow these links, narrowed to the sections that changed |
 | It names a heading that the change removed or renamed | The command could search for the old headings |
 | It speaks of a page by name and does not cite it, as records do of our methods | A search for the name |
 | Nothing could have connected them | A limit to state |
