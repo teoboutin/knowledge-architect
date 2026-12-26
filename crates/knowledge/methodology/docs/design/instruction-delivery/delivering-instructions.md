@@ -51,6 +51,34 @@ shared text may use the word goal and never rely on what the list says.
 Nearly every rule stayed, since many of them hold back a habit in `register@agents@habit`. What went is the second telling, most examples, and
 details that a method gives when they are needed. Before you add to this text, look for the section that has the subject. If a method can say it in time, say it there.
 
+### The methods are being gathered by subject too
+
+In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We begin with Review, then take Record, Design and Investigate.
+Review is of middle length and its subjects were scattered, so it was a safer page to learn on. The other three are read before every change, so they gain the most.
+The owner thinks the methods in general would probably gain. Nobody has looked yet at what the remaining ones need. When a transcript review is mandatory stood in three places, and what deserves a closer look in
+three sections. The responsibilities now form a list with links to the sections, and each subject has one section.
+
+A method differs from AGENTS.md in what can go. AGENTS.md could drop examples because the methods hold the details, and a reference holds only some of what a method says. So such
+a rewrite removes only what is said twice, and is not meant to make the page shorter. The owner wants the removals in it kept minimal. What else looks removable goes into
+`issue@methodology@passages-that-say-the-same-thing-twice` and is discussed on its own. A removal hidden in a rewrite is hard to notice.
+
+As `design@methodology@guidance-selection` asks for what only some work needs, what helps only when something goes wrong can move to a reference, with a pointer at the step where it goes wrong. Things go well in most cases, and the owner does not want
+the routine case to pay for the rare one. The pointer has to stand where the reader notices the trouble. If they would notice nothing, say what to look for in the method
+itself. A reviewer with an outdated role is such a case.
+
+To see what the rewrite of Review lost, we listed each sentence of the old page that was no longer in the new one word for word, and found for each the place that says it now.
+That was not enough. A sentence can stay word for word and lose its effect because it stands elsewhere. Two did. The advice to have a long report saved in parts had moved to the page that a
+caller opens once an agent has stopped. "Look back at all the tables" stood below another table, far from the ones it meant. A reviewer who compared the editions passage by passage found
+both, and one who tried the page on real cases found that the list forbade what a later section allows. So ask one fresh reader for each.
+
+The owner thinks that such cleanups are probably worth doing routinely, on the methods of other projects and perhaps on references and roles too. They suggested documenting the
+process in the handbook, maybe in a reference, at the end of this work. These points are for it.
+
+- **What shows that a page needs it.** A subject stands in several places, each return has to introduce it again, or the responsibilities are spread through the text.
+- **A role differs from a method.** An agent may receive only its role, so what it needs cannot move to a page that it cannot open.
+- **What should prompt it is open.** We proposed the signs above, looked for during an assessment, and no fixed schedule. A schedule could have agents rewrite pages that are fine, and
+  each rewrite risks a loss. The owner has not answered yet.
+
 ### Why the lists have no links
 
 A line of the lists used to repeat the long path of the handbook as a link. The directory now stands once above each list, and a line has the
@@ -206,7 +234,7 @@ A reviewer should judge a change by the guidance of the revision under
 review. The owner called reviews with the edition on main a recurring
 issue. Claude Code
 takes the definition from the directory where the session started, whatever
-checkout the reviewer is given, and says nothing. The method asks for a
+checkout the reviewer is given, and says nothing. Review warns of this, and the reference on harnesses asks for a
 session started in the feature worktree when a branch changes a role.
 Nothing detects the mistake. See `issue@methodology@a-reviewer-can-run-the-old-edition-of-its-role`.
 

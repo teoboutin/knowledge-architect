@@ -30,6 +30,8 @@ did not run the command.
 | The same | The reviewer of the record, after a search of their own | One reading of the same 38. Little was new. | The same one | They had found it before, by the citation at the top of the `render` module. With the list alone they would probably have passed over it. | None. The reviewer of the code found the same contradiction without the command. |
 | `worktree take` names a lease it could not end, December 2026 | Its author, who also opened the entries that seemed most affected | 19, all read | None | | |
 | The same | The reviewer of the record, after a search of their own | 19, about 1,000 tokens. Eight of them came from the edit of this issue. | None | | None. The mistakes that both reviewers found were in the new statements, which the command does not look for. |
+| The Review method gathered by subject, December 2026 | Its author, on the page alone before the records were edited | 17, all read | None | | |
+| The same | The reviewer of the record, after a search of their own | 52, with 4,000 to 5,000 tokens for the whole output. Five came from the edit of the roadmap. | None | | 2. The migration note of 0.14.0 sends readers to two headings that are gone. It names them in words, and `git grep` for the old headings finds it. The opening of the reference that received a section no longer covered it, which reading the edited page shows. |
 
 The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
 
@@ -44,6 +46,8 @@ The owner expects this comparison to suggest improvements, and what usage to rec
 | It uses other words for the same thing | A search in one's own words beside the command |
 | It stands in the page that was edited | Reading the page again, which no list replaces |
 | The code calls what the statement describes, and no citation says so | Looking at who describes a changed or newly used function |
+| It names a heading that the change removed or renamed | The command could search for the old headings |
+| It speaks of a page by name and does not cite it, as records do of our methods | A search for the name |
 | Nothing could have connected them | A limit to state |
 
 A statement that was in the lists and that a reader passed over matters as much. It speaks about the length, the order or the sentence shown.

@@ -1,7 +1,11 @@
 ---
 kind: question
 ---
-# Should Design teach architecture itself, or send its reader to the reference?
+# What in the methods is said twice, or could move to a reference?
+
+Settle this apart from any rewrite that gathers a method by subject, per `design@methodology@root-introduction`.
+
+## Should Design teach architecture itself?
 
 Design explains how to separate responsibilities and when to split a module. The architecture reference
 teaches both at greater length. The owner wants architecture discussed in design, so ask them before moving
@@ -21,3 +25,25 @@ or move". It left the tree with the plan it belonged to. Its line numbers are th
 
 - Move about 3,100 words out of the three methods read before every change, into references. That needs its
   own review.
+
+## What stays unclear in Review
+
+A reviewer found these in both editions on 26 December 2026.
+
+- The second table asks for a cold reader of a plan that someone will carry out without the discussion. “When should you ask?” leaves the review of a plan to the
+  session. Which holds for a plan handed over on the same branch?
+- A reviewer can examine a draft that is not committed, and nothing says how it receives the draft.
+
+## What could leave Review
+
+Seen while Review was gathered by subject in December 2026, and left in place. Nobody has judged these yet.
+
+| Passage | Why it might go | What it does for its reader |
+| --- | --- | --- |
+| “When would independent derivation help?” | The specification-first role teaches the technique to the reader who uses it most. | It tells the caller to leave the answer out of the assignment. The role reaches the reader too late for that. |
+| In “Repair what you accept”, the part on a new choice | Implement has a longer section, “What else could a repair change?” | It reaches someone who answers a finding and does not think of the work as implementing. |
+| The table under “What would resolve the remaining uncertainty?” | Several rows give advice that would hold for any question, such as to measure performance. | It says when another reader is not what the question needs. |
+| In “Collect the report before releasing the checkout”, the part on programs that outlive an agent | The release names most of them itself. | It says what the warning misses and what to do with a program that is not yours. |
+| In “Launch a reviewer”, the advice to build in the slots first | It concerns heavy projects only. | Many first builds at once can exhaust the memory. |
+| In “Who should answer them?”, the advice on several readers of the record | It is rare, and the way to divide the reading is untried. | A wide change gets more than one reader, and is not divided by file. |
+| In “Launch a reviewer”, “Launch readers together unless one needs another's report” | “Who should answer them?” says to launch them together. | It reaches a reader who follows the steps alone. |
