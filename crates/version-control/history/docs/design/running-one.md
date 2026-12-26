@@ -170,7 +170,7 @@ Otherwise the new commits would not pass the project's own checks.
 
 After each merge the generated files are computed from the rest of that commit's files. A
 conflict that touches nothing else is settled. It has worked in at least three real rewrites.
-It takes about half a second per commit here, and prints nothing until the end.
+It prints nothing until the end.
 
 A file counts as generated only if this commit's own configuration generates
 it. Another commit's list could cover a file that is written by hand here.
