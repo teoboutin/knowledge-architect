@@ -28,6 +28,8 @@ items below can show what to change in them.
 
 ## Unordered
 
+- Gather the methods by subject, one at a time, as `design@methodology@root-introduction` explains. Review is done. Record, Design and Investigate follow, in this order.
+  Then look at what the other methods need. At the end, write down for other projects how to do it, perhaps as a reference.
 - `issue@gates@rework-how-the-gates-are-started`. The owner has other
   ideas to describe first.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`

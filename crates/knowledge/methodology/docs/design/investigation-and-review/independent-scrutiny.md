@@ -271,7 +271,8 @@ could have challenged from a sketch would be a reason to reconsider.
 
 The instructions single out one moment. They tell a contributor to have a
 plan examined before building on it. The owner asked for this, and a fault found there costs
-least to repair. It is strong advice and no duty. Nothing at integration requires it.
+least to repair. It is strong advice and no duty. Nothing at integration requires it. That holds too when another agent carries out the plan on the same branch. The table of
+questions in Review once asked for a cold reader of every such plan, which contradicted this. A plan merged on its own is the work itself and gets its review.
 
 ### What does an early reading leave open?
 

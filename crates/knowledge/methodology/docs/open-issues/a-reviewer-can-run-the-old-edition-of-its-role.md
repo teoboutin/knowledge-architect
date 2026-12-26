@@ -6,7 +6,7 @@ kind: defect
 Claude Code takes a role from the directory where the session started, and says nothing when the checkout under review has another
 edition. `design@methodology@agent-definitions` explains it. So a new standard goes untried on the branch that introduces it. We know of no harm so far.
 
-The Review method warns about it and asks for a session started in the feature worktree, which a session that is already running cannot do.
+The Review method warns about it and points to the reference on harnesses, which asks for a session started in the feature worktree, which a session that is already running cannot do.
 It happened in two sessions on 7 December 2026 and in one on 25 December, where three of five reviewers of a branch that changed every role
 were not told. An instruction was in place each time. This repository meets it most, since other projects rarely change a role except in an upgrade.
 
