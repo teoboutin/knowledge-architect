@@ -81,7 +81,8 @@ all the same. So look for each one, even when nothing seems wrong.
   source. Someone who reads only the new version cannot see it.
 - **Did an open issue become false?** Read the titles with `cargo klarch list issue` and open those about what changed. A title may not show the
   connection, so search the issues for the designs and files that the work edited too, as in
-  `git grep -n -e 'design@parser@invalid-input' -e 'path@parser@src/input.rs' -- '*open-issues*'`. The path starts at the component. Report an issue that now says something
+  `git grep -n -e 'design@parser@invalid-input' -e 'path@parser@src/input.rs' -- '*open-issues*'`. The path starts at the component. Without the
+  last part, the pattern for a design finds the issues that cite any design of that component. Report an issue that now says something
   false, that the work settled or whose awaited event has come. Do not ask the work to do what an issue proposes.
 
 ## Does the structure help the reader reach the right conclusion?
