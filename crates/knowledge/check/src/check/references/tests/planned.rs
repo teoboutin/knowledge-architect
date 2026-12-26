@@ -90,6 +90,17 @@ fn a_planned_path_takes_a_named_anchor_under_the_rules_of_a_path() {
 }
 
 #[test]
+fn a_planned_path_into_a_component_is_told_its_form_at_that_component() {
+    let m = manifest();
+    for rest in ["x.md", "new/"] {
+        let text = format!("Reaching inside `planned@a-project@parts/a-part/{rest}`.\n");
+        let (found, _) = checked_in(&m, IN_WORK, &text, &tree());
+        let form = format!("write `planned@a-part@{rest}`");
+        assert!(found[0].contains(&form), "{found:#?}");
+    }
+}
+
+#[test]
 fn an_existing_planned_target_s_repair_carries_the_target_s_kind() {
     // The repair must not lead to a finding about the slash, so its slash follows what is on disk.
     let m = manifest();

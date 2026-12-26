@@ -274,6 +274,19 @@ fn show_entry(
         };
         let rel = a.path.join(id.trim_end_matches('/'));
         let present = tree.present.contains(&rel);
+        // Refuse what `check` refuses, with the same explanation. No passage cites the file this way,
+        // so its references would be missing without a word. See
+        // `design@query@show-refuses-what-check-refuses`.
+        if present && !kind.is_planned() {
+            if let Err(cause) =
+                crate::model::resolve::path(Path::new(""), anchor, id, anchors, tree)
+            {
+                let (what, action) = cause.texts(reference);
+                line!(text, "{what}");
+                line!(text, "  → {action}");
+                return false;
+            }
+        }
         if kind.is_planned() {
             // A planned path resolves while it is absent. The passages that cite it are worth
             // listing, since they have to change once the file exists. The listing holds no ignored

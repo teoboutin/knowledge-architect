@@ -85,7 +85,8 @@ fn a_root_reference_reaching_inside_a_component_is_reported() {
     );
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found[0].contains("reaches inside the anchor") && found[0].contains("a-part"),
+        found[0].contains("reaches inside the anchor")
+            && found[0].contains("write `path@a-part@notes/real/a.md`"),
         "{found:#?}"
     );
 }

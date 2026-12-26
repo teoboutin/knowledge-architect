@@ -194,6 +194,8 @@ pub enum Cause {
     InsideDeeperAnchor {
         /// The name of the deepest anchor that holds the target.
         owner: String,
+        /// The reference at that anchor.
+        form: String,
     },
     /// A `planned` reference at `*` or at the escape anchor.
     PlannedAtReserved {
@@ -516,10 +518,10 @@ impl Cause {
                     link_clause(link, site)
                 ),
             ),
-            InsideDeeperAnchor { owner } => (
+            InsideDeeperAnchor { owner, form } => (
                 format!("`{span}` reaches inside the anchor `{owner}`"),
                 format!(
-                    "anchor at the deepest anchor holding the target, so a move edits \
+                    "write `{form}`, at the deepest anchor holding the target, so a move edits \
                      {MANIFEST_NAME} and no document"
                 ),
             ),

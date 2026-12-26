@@ -532,7 +532,10 @@ mod planted {
                     ),
                     unresolved(
                         "path@planted@parts/widget/README.md",
-                        Cause::InsideDeeperAnchor { owner: s("widget") },
+                        Cause::InsideDeeperAnchor {
+                            owner: s("widget"),
+                            form: s("path@widget@README.md"),
+                        },
                         "notes/structure.md",
                         33,
                         kept,

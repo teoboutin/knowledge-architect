@@ -564,7 +564,7 @@ fn path_written(
             }
         }
         name => {
-            let target = anchored_target(name, path, anchors, false)?;
+            let target = anchored_target(name, path, anchors, Some(tree))?;
             assert_target(&target, claims_dir, tree)?;
             Ok(Target::Path(target))
         }
@@ -575,12 +575,15 @@ fn path_written(
 ///
 /// Both kinds follow these rules, except that a planned path to a register's home passes.
 /// [`converted`] names its `register` form once the home exists.
+///
+/// A `path` passes the listing, and a planned path passes none.
 fn anchored_target(
     name: &str,
     path: &str,
     anchors: &Anchors,
-    planned: bool,
+    listing: Option<&TreeInputs>,
 ) -> Result<PathBuf, Cause> {
+    let planned = listing.is_none();
     let trimmed = path.trim_end_matches('/');
     let Some(a) = anchors.by_name(name) else {
         // A planned path sits at a declared anchor, so its cause offers no reserved word.
@@ -639,8 +642,18 @@ fn anchored_target(
     // has to.
     let owner = anchors.owning(&target);
     if owner.path != a.path && target != owner.path {
+        let kind = if planned { "planned" } else { "path" };
+        let under = target.strip_prefix(&owner.path).unwrap_or(&target);
+        // For a `path` that exists, the repair has to pass the next run, whatever slash the reader
+        // wrote.
+        let is_directory = match listing.filter(|tree| tree.present.contains(&target)) {
+            Some(tree) => tree.directories.contains(&target),
+            None => bare.ends_with('/'),
+        };
+        let slash = if is_directory { "/" } else { "" };
         return Err(Cause::InsideDeeperAnchor {
             owner: owner.name.to_string(),
+            form: format!("{kind}@{}@{}{slash}", owner.name, slashed(under)),
         });
     }
     Ok(target)
@@ -759,7 +772,7 @@ pub fn planned_target(anchor: &str, path: &str, anchors: &Anchors) -> Result<Pat
             anchor: anchor.to_string(),
         });
     }
-    anchored_target(anchor, path, anchors, true)
+    anchored_target(anchor, path, anchors, None)
 }
 
 /// Whether a file lies in docs/work/, where a planned path is legal.

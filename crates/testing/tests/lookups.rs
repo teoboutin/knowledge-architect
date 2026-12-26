@@ -739,6 +739,30 @@ fn show_connects_a_path_of_every_component_with_each_copy() {
     assert!(none.contains("resolves in no component"), "{none}");
 }
 
+/// Git prints a path from the root. No passage can cite a file by a form that the check refuses, so
+/// `show` would print the file and say that nothing refers to it.
+#[test]
+fn show_gives_the_citation_of_a_file_named_by_a_refused_path() {
+    let sandbox = Sandbox::new("show-refused-path", "minimal");
+    sandbox.write("docs/notes.md", "# Notes\n\nSee `path@notes@a.md`.\n");
+    sandbox.write("notes/drafts/c.md", "# C draft\n\nNothing yet.\n");
+    sandbox.stage();
+    for (longer, closest) in [
+        ("notes/a.md", "path@notes@a.md"),
+        ("notes/drafts/", "path@notes@drafts/"),
+        ("notes/drafts", "path@notes@drafts/"),
+        ("docs/goals.md", "register@goal"),
+        ("docs/design/README.md", "register@minimal@design"),
+    ] {
+        let out = sandbox.show_nothing(&format!("path@minimal@{longer}"));
+        assert!(out.contains(&format!("write `{closest}`")), "{out}");
+    }
+    let cited = sandbox.show("path@notes@a.md");
+    assert!(cited.contains("docs/notes.md:3"), "{cited}");
+    // The directory of the component has no path under its own name.
+    sandbox.show("path@minimal@notes/");
+}
+
 /// Someone checking what the project says about a file of another one has to find the passages. The
 /// third path is in this project, where the check refuses the citation.
 #[test]

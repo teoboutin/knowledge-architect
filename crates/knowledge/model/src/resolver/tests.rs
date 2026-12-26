@@ -771,8 +771,11 @@ fn two_documents(m: &Manifest) -> Anchors {
 fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
     let m = manifest();
     let anchors = two_documents(&m);
+    let (none, ignored) = (HashSet::new(), HashSet::new());
+    let tree = tree_of(&none, &none, &ignored);
     let repair = |name: &str, path: &str, planned: bool, site: Option<&str>| {
-        let cause = anchored_target(name, path, &anchors, planned).expect_err("refused");
+        let cause = anchored_target(name, path, &anchors, (!planned).then_some(&tree))
+            .expect_err("refused");
         cause.texts_at("span", site.map(Path::new)).1
     };
     let link = |rel: &str| {
@@ -801,7 +804,7 @@ fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
     assert!(repair("a-project", "docs/work/p-one/", false, nested).contains(&link("../")));
     // `Cause::Suffixed` has to pass the site on to the cause it wraps.
     let suffixed = Cause::Suffixed(Box::new(
-        anchored_target("p-one", "notes.md", &anchors, false).expect_err("refused"),
+        anchored_target("p-one", "notes.md", &anchors, Some(&tree)).expect_err("refused"),
     ));
     assert!(suffixed
         .texts_at("span", readme.map(Path::new))
