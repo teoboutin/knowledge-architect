@@ -289,7 +289,8 @@ impl Outcome<'_> {
 ///
 /// The last line of the report says `gates ok` or `gates FAILED` and names the gates that failed. A
 /// report without it comes from a run that was stopped. The run first removes the logs that an
-/// earlier run left for these gates, so a log that exists is its own.
+/// earlier run left for these gates, so a log that exists is its own. What a failed gate printed is
+/// kept in `<root>/target/gates/failed/` as well, where later runs leave the last five of each gate.
 pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     let actions = under_actions();
     let log_dir = root.join("target/gates");
@@ -303,6 +304,7 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     }
 
     let started = Instant::now();
+    let mut logs = Vec::new();
     let selected = selected(gates, args.merge_ready);
     let locked = locked(args);
     let outcomes = execute(
@@ -371,14 +373,26 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
                     outcome.name()
                 ));
             }
+            // Name the copy at once, since a run can be stopped before the next gate ends.
+            let mut shown = format!("{}.log", outcome.name());
+            if matches!(outcome.end, End::Failed(_)) && !outcome.output.is_empty() {
+                match keep_failure(&log_dir, outcome.name(), &outcome.output) {
+                    Ok(file) => shown = format!("{FAILED}/{file}"),
+                    Err(error) => complain(&format!(
+                        "gates: could not keep the output of {} for later: {error}",
+                        outcome.name()
+                    )),
+                }
+            }
             // End the group first, or GitHub would fold the verdict away with it.
             if actions {
                 say("::endgroup::\n");
             }
-            say(&printed_verdict(outcome));
+            say(&printed_verdict(outcome, &shown));
             if actions && !outcome.passed() {
-                say(&error_annotation(outcome.name()));
+                say(&error_annotation(outcome.name(), &shown));
             }
+            logs.push(shown);
         },
     );
 
@@ -399,9 +413,9 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
         }
     }
 
-    for outcome in &outcomes {
+    for (outcome, log) in outcomes.iter().zip(&logs) {
         if matches!(outcome.end, End::Failed(_)) {
-            say(&extract(outcome));
+            say(&extract(outcome, log));
         }
     }
 
@@ -469,8 +483,8 @@ fn seconds(took: Duration) -> String {
 }
 
 /// The error that GitHub Actions lists in the summary of the job.
-fn error_annotation(name: &str) -> String {
-    format!("::error title={name}::{name} FAILED; its full log is target/gates/{name}.log\n")
+fn error_annotation(name: &str, log: &str) -> String {
+    format!("::error title={name}::{name} FAILED; its full log is target/gates/{log}\n")
 }
 
 /// Runs the gates in order and reports each as it ends. A gate that cannot be started counts as
@@ -507,13 +521,15 @@ fn verdict(outcomes: &[Outcome]) -> bool {
     outcomes.iter().all(Outcome::passed)
 }
 
-fn verdict_line(outcome: &Outcome) -> String {
+/// `log` is where everything the gate printed is, below target/gates/. For a failed gate it is the
+/// copy, so that the name is still right after the next run.
+fn verdict_line(outcome: &Outcome, log: &str) -> String {
     let (name, took) = (outcome.name(), seconds(outcome.took));
     match &outcome.end {
         End::Passed => format!("{name:<10} ok        {took}"),
         End::Failed(status) => {
             let status = status.map_or(String::new(), |status| format!(", {status}"));
-            format!("{name:<10} FAILED    {took}{status}, full log: target/gates/{name}.log")
+            format!("{name:<10} FAILED    {took}{status}, full log: target/gates/{log}")
         }
         End::NotStarted(error) => format!("{name:<10} could not run: {error}"),
     }
@@ -521,13 +537,13 @@ fn verdict_line(outcome: &Outcome) -> String {
 
 /// The verdict line, long enough to cover the line that announced the gate, whatever the length of
 /// its name.
-fn printed_verdict(outcome: &Outcome) -> String {
+fn printed_verdict(outcome: &Outcome, log: &str) -> String {
     let width = announcement(outcome.name()).chars().count();
-    format!("{:<width$}\n", verdict_line(outcome))
+    format!("{:<width$}\n", verdict_line(outcome, log))
 }
 
 /// What the report shows of a failed gate. It only chooses what to print.
-fn extract(outcome: &Outcome) -> String {
+fn extract(outcome: &Outcome, log: &str) -> String {
     let text = plain(&String::from_utf8_lossy(&outcome.output));
     let distilled = match &outcome.gate.distiller {
         Distiller::WithoutProgress => without_progress(&text),
@@ -538,11 +554,49 @@ fn extract(outcome: &Outcome) -> String {
         _ => text,
     };
     format!(
-        "\n\u{2500}\u{2500} {} \u{2500}\u{2500} full log: target/gates/{}.log\n{}",
+        "\n\u{2500}\u{2500} {} \u{2500}\u{2500} full log: target/gates/{log}\n{distilled}",
         outcome.name(),
-        outcome.name(),
-        distilled,
     )
+}
+
+/// The directory in the log directory where the output of failed gates is kept.
+const FAILED: &str = "failed";
+
+/// How many failures of one gate are kept. A test that fails at random is followed by other
+/// failures before anyone looks for its output, so one would be too few.
+const KEPT_FAILURES: u64 = 5;
+
+/// Keep what a failed gate printed where the next run does not remove it, per
+/// `design@gates@distill-over-full-logs`, and return the name of the file, `<gate>-<number>.log`.
+/// A number is not used again while a later one is there. Older files of the gate go.
+fn keep_failure(log_dir: &Path, name: &str, output: &[u8]) -> std::io::Result<String> {
+    let dir = log_dir.join(FAILED);
+    std::fs::create_dir_all(&dir)?;
+    let mut numbers = Vec::new();
+    for entry in std::fs::read_dir(&dir)? {
+        let file = entry?.file_name();
+        let number = file
+            .to_str()
+            .and_then(|file| {
+                file.strip_prefix(name)?
+                    .strip_prefix('-')?
+                    .strip_suffix(".log")
+            })
+            .and_then(|number| number.parse::<u64>().ok());
+        numbers.extend(number);
+    }
+    let next = numbers.iter().max().map_or(1, |last| last + 1);
+    let file = |number: u64| format!("{name}-{number}.log");
+    if let Err(error) = std::fs::write(dir.join(file(next)), output) {
+        // A part of the output would push out a whole copy later.
+        let _ = std::fs::remove_file(dir.join(file(next)));
+        return Err(error);
+    }
+    for old in numbers.iter().filter(|old| *old + KEPT_FAILURES <= next) {
+        // One that stays costs only its space.
+        let _ = std::fs::remove_file(dir.join(file(*old)));
+    }
+    Ok(file(next))
 }
 
 fn log_path(log_dir: &Path, name: &str) -> std::path::PathBuf {
@@ -619,7 +673,7 @@ mod tests {
     fn a_printed_verdict_covers_the_announce_line() {
         for name in ["fmt", "clippy-x86_64-pc-windows-gnu"] {
             let gate = gate(name, Distiller::Whole);
-            let printed = printed_verdict(&fake(&gate, true, ""));
+            let printed = printed_verdict(&fake(&gate, true, ""), "a.log");
             let line = printed.strip_suffix('\n').expect("a line");
             assert!(line.starts_with(&format!("{name:<10} ok")), "{printed:?}");
             assert!(line.len() >= announcement(name).len(), "{printed:?}");
@@ -864,16 +918,21 @@ mod tests {
     fn a_failed_gate_names_its_log_in_both_lines() {
         let clippy = gate("clippy", Distiller::WithoutProgress);
         let outcome = fake(&clippy, false, "error: something\n");
-        assert!(verdict_line(&outcome).contains("target/gates/clippy.log"));
-        assert!(extract(&outcome).contains("target/gates/clippy.log"));
-        assert!(extract(&outcome).contains("error: something"));
+        let log = "failed/clippy-3.log";
+        assert!(verdict_line(&outcome, log).contains("target/gates/failed/clippy-3.log"));
+        let shown = extract(&outcome, log);
+        assert!(
+            shown.contains("target/gates/failed/clippy-3.log"),
+            "{shown}"
+        );
+        assert!(shown.contains("error: something"));
     }
 
     #[test]
     fn a_passing_gate_prints_ok_and_no_log_pointer() {
         let fmt = gate("fmt", Distiller::Whole);
         let outcome = fake(&fmt, true, "");
-        let line = verdict_line(&outcome);
+        let line = verdict_line(&outcome, "fmt.log");
         assert!(line.contains("ok"));
         assert!(!line.contains(".log"));
     }
@@ -882,7 +941,7 @@ mod tests {
     fn fmt_and_check_extracts_pass_through_whole() {
         let check = gate("check", Distiller::Whole);
         let outcome = fake(&check, false, "some finding\nFAILED: 1 findings above\n");
-        let shown = extract(&outcome);
+        let shown = extract(&outcome, "check.log");
         assert!(shown.contains("some finding"));
         assert!(shown.contains("FAILED: 1 findings above"));
     }
@@ -895,7 +954,7 @@ mod tests {
                 base: "upstream/trunk".to_owned(),
             },
         );
-        let shown = extract(&fake(&rebased, false, ""));
+        let shown = extract(&fake(&rebased, false, ""), "rebased.log");
         assert!(
             shown.contains("HEAD does not contain upstream/trunk"),
             "{shown}"

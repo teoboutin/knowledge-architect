@@ -152,6 +152,52 @@ fn a_failing_gate_fails_the_run_and_the_rest_still_log() {
     );
 }
 
+/// A test fails at random. Whoever sees it runs the gates again, which removes the log, and then other
+/// failures follow. The output of the first has to be there still, under the name that the report
+/// gave. The name of the Clippy gate for Windows begins with `clippy-` too. It fails with the other here, and each keeps
+/// files of its own.
+#[test]
+fn the_output_of_a_failed_gate_outlives_the_next_runs() {
+    let scratch = fake_project("kept");
+    let project = scratch.path();
+    let failed = project.join("target/gates/failed");
+    let names = || {
+        let mut names: Vec<String> = std::fs::read_dir(&failed)
+            .expect("the kept logs")
+            .map(|entry| {
+                entry
+                    .expect("an entry")
+                    .file_name()
+                    .into_string()
+                    .expect("UTF-8")
+            })
+            .collect();
+        names.sort();
+        names
+    };
+    let (_, stdout, _) = gates_output(project, "clippy");
+    assert!(
+        stdout.contains("target/gates/failed/clippy-1.log"),
+        "{stdout}"
+    );
+    let (status, stdout, _) = gates_output(project, "");
+    assert!(status.success(), "{stdout}");
+    assert!(!stdout.contains("failed/"), "{stdout}");
+    let first = std::fs::read_to_string(failed.join("clippy-1.log")).expect("the first");
+    assert!(first.contains("induced failure"), "{first}");
+    for n in 2..=6 {
+        let (_, stdout, _) = gates_output(project, "clippy");
+        // Once as the gate ends and once above what it printed.
+        let named = format!("full log: target/gates/failed/clippy-{n}.log");
+        assert_eq!(stdout.matches(&named).count(), 2, "{stdout}");
+    }
+    let expected: Vec<String> = ["clippy", "clippy-x86_64-pc-windows-gnu"]
+        .iter()
+        .flat_map(|gate| (2..=6).map(move |n| format!("{gate}-{n}.log")))
+        .collect();
+    assert_eq!(names(), expected);
+}
+
 /// Without its program a gate has no exit code to fail with, and the run must not pass for that.
 #[test]
 fn a_gate_whose_program_is_missing_fails_the_run() {
