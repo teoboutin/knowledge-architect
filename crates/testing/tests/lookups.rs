@@ -844,6 +844,54 @@ fn show_lists_the_strings_of_toml_and_yaml_apart_from_their_comments() {
     );
 }
 
+/// Whoever asks what cites a file or an entry needs the places, and a long text before them can push
+/// them out of what a harness shows. The references have to be those of the whole answer.
+#[test]
+fn show_leaves_out_the_text_when_only_the_references_are_asked() {
+    let sandbox = with_rules("show-references");
+    sandbox.write(
+        "docs/notes.md",
+        "# Notes\n\nSee `path@dirhome@README.md`, `design@dirhome@dir-anchor` and \
+         `register@dirhome@design`.\n",
+    );
+    sandbox.stage();
+    for (reference, place) in [
+        ("path@dirhome@README.md", "README.md"),
+        ("design@dirhome@dir-anchor", "docs/design/"),
+        ("register@dirhome@design", "the design register"),
+    ] {
+        let whole = sandbox.show(reference);
+        let short = sandbox.shown(reference, ShowView::References);
+        assert!(short.found, "{}", short.text);
+        let (first, rest) = short.text.split_once('\n').expect("two parts");
+        assert!(
+            first.starts_with(&format!("{reference}  {place}")),
+            "{first}"
+        );
+        assert!(rest.contains("docs/notes.md:3"), "{rest}");
+        assert!(
+            whole.ends_with(rest) && whole.len() > short.text.len(),
+            "{whole}"
+        );
+    }
+    // The reading of a principle does not open with its citation.
+    let entities = sandbox.show("principles");
+    let principle = entities
+        .split('`')
+        .find(|span| span.starts_with("principle@"))
+        .expect("the project holds a principle");
+    let short = sandbox.shown(principle, ShowView::References).text;
+    assert!(
+        short.starts_with(&format!("{principle}  docs/design/")),
+        "{short}"
+    );
+    let missing = sandbox.shown("design@dirhome@not-there", ShowView::References);
+    assert!(!missing.found, "{}", missing.text);
+    let all = ["principles".to_string()];
+    let refused = query::show(&sandbox.manifest(), &all, ShowView::References, &[]);
+    assert!(refused.unwrap_err().contains("principle@<id>"));
+}
+
 /// `show --without-supplement` stops at `## Supplement` and says how much it left out and what that
 /// part cites, since such a citation may be why the issue came up in a search. See
 /// `design@query@show-prints-whole-unless-asked-without-supplement`.

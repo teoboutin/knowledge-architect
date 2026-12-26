@@ -245,6 +245,19 @@ fn the_lookups_print_their_answers_and_exit_by_them() {
         cut.contains("omitted: 1 words") && !cut.contains("Material."),
         "{cut}"
     );
+    let (cited, err, code) = sandbox.run(&[
+        "show",
+        "--references-only",
+        "issue@dirhome@a-long-thing",
+        "design@dirhome@one-marked",
+    ]);
+    assert_eq!((code, err.as_str()), (0, ""), "{cited}");
+    assert!(
+        cited.contains("issue@dirhome@a-long-thing  docs/open-issues/")
+            && cited.contains("design@dirhome@one-marked  docs/design/marked.md:3")
+            && !cited.contains("A body."),
+        "{cited}"
+    );
     let tagged = ["show", "register@dirhome@design", "--tag", "warning"];
     let (headings, err, code) = sandbox.run(&tagged);
     assert_eq!((code, err.as_str()), (0, ""), "{headings}");
