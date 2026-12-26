@@ -355,6 +355,8 @@ fn every_ordered_pair_of_kinds_may_rely() {
     }
     for target in targets {
         let out = project.show(target);
+        // The uses of a principle inside the subject come after its own.
+        let out = out.split("\nIt defines ").next().expect("a first part");
         let bullet = format!("- `relies-on` `{target}`");
         let mut sites = 0;
         for (file, text) in [

@@ -205,7 +205,7 @@ can mean that nobody left a pointer or that the file lies outside
 the scan.
 
 The built-in scan reads Markdown, Rust, and the comments of TOML and YAML files,
-and skips excluded paths. `cargo klarch show` ends with the other places
+and skips excluded paths. The references that `cargo klarch show` gives end with the other places
 that hold the citation, such as a shell script or the script of a CI step. No check resolves those. It leaves out excluded paths,
 and the material of working documents. To see these too, search the tree for
 the literal identifier. For example, try

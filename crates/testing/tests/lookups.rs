@@ -804,6 +804,8 @@ fn show_lists_the_citations_in_files_that_no_check_reads() {
     );
     sandbox.stage();
     let out = sandbox.show("design@dirhome@dir-anchor");
+    // The uses of the principle and the assumption inside it follow.
+    let out = out.split("\nIt defines ").next().expect("a first part");
     assert!(
         out.ends_with(
             "\n\nIn places that no check reads:\n  \
@@ -834,6 +836,7 @@ fn show_lists_the_strings_of_toml_and_yaml_apart_from_their_comments() {
     );
     sandbox.stage();
     let out = sandbox.show("design@dirhome@dir-anchor");
+    let out = out.split("\nIt defines ").next().expect("a first part");
     let (read, unread) = out.split_once("In places that no check reads:").unwrap();
     assert!(read.contains("  .github/workflows/ci.yml:1\n"), "{out}");
     assert!(read.contains("  tools/a.toml:1\n"), "{out}");
@@ -842,6 +845,35 @@ fn show_lists_the_strings_of_toml_and_yaml_apart_from_their_comments() {
         "\n  .github/workflows/ci.yml:3\n  tools/a.toml:2",
         "{out}"
     );
+}
+
+/// Whoever changes a subject can change the principle inside it, and those who rely on that cite the
+/// principle alone. A lookup of the principle itself says nothing about the subject.
+#[test]
+fn show_of_a_subject_lists_the_uses_of_what_it_defines() {
+    let sandbox = Sandbox::new("uses-inside", "dirhome");
+    let map = "# Map\n\n- `design-area@dirhome@one-subject`\n- `design-area@dirhome@rules`\n";
+    sandbox.write("docs/design/README.md", map);
+    sandbox.write(
+        "docs/design/rules.md",
+        "# Rules\n\n## Host `subject:the-host`\n\n### A rule `principle:a-rule`\n\nIt.\n\n\
+         ### A premise `assumption:a-premise`\n\nIt.\n\n\
+         ## User `subject:the-user`\n\n### Why\n\n- `relies-on` `principle@a-rule`\n",
+    );
+    sandbox.stage();
+    let use_of_rule =
+        "**Declared applications**\n\n- User `design@dirhome@the-user`\n  docs/design/rules.md:17";
+    for view in [ShowView::Whole, ShowView::References] {
+        let host = sandbox.shown("design@dirhome@the-host", view).text;
+        let expected = format!(
+            "\nreferenced by nothing\n\nIt defines principle@a-rule. What cites that:\n\n{use_of_rule}\n\n\
+             It defines assumption@a-premise. What cites that:\n\nreferenced by nothing\n"
+        );
+        assert!(host.ends_with(&expected), "{host}");
+    }
+    let rule = sandbox.show("principle@a-rule");
+    assert!(rule.contains(use_of_rule), "{rule}");
+    assert!(!rule.contains("It defines"), "{rule}");
 }
 
 /// Whoever asks what cites a file or an entry needs the places, and a long text before them can push

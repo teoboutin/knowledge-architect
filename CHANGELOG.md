@@ -39,6 +39,7 @@
 - patch: every command that reads the project does so on up to eight threads. In our repository, `check` takes 0.18 s in place of 0.46 s, `list` 0.10 s in place of 0.38 s, and
   `commits` over 20 commits 3.6 s in place of 9.7 s, on a machine with 32 threads.
 - minor: `klarch show --references-only` prints where an entry or a file is and what cites it, without the text. Several references can be given, such as the files of a change.
+- patch: `klarch show` of a design subject also lists what cites the principles and assumptions that the subject defines. It used to leave them out without saying so.
 
 #### knowledge-architect-methodology
 
