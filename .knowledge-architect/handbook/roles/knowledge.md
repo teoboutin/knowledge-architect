@@ -101,6 +101,9 @@ The following examples suggest questions to try.
   its limits? Would marking a condition on the finding or declaring
   reliance in the argument reveal a limit the reader could miss?
   Does an existing declaration mistake an illustration for a premise?
+- Were the links used, and are any missing? Read each sentence that cites a changed entry or changed code. Is it still true?
+  Does a sentence that repeats a fact cite the entry that explains it?
+  Does an argument declare its reliance on a premise whose loss would reopen it?
 - Would a reader consulting the operating assumptions discover the
   conditions the project counts on? Has a local premise been given
   project-wide reach?

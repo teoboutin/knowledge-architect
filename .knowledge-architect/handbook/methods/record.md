@@ -152,6 +152,9 @@ who relies on it. If the discrepancy is clear but the remedy is
 uncertain, open an issue. The finding matters even if you abandon
 the proposed work.
 
+A result can also end a status that others recorded, such as “nobody has
+measured this” or “waits for the trial”. Search for these.
+
 If the claim still holds and only the planned change would invalidate
 it, keep it as the account of what callers get today. You can record
 an agreed replacement beside it as an implementation gap. Otherwise
@@ -529,6 +532,9 @@ can illustrate its reasoning with a particular implementation. Avoid
 maintaining a second inventory of callers in the design. It can look
 complete long after a new caller arrives elsewhere.
 
+When a sentence says in passing how another part behaves, cite the entry or the code that explains it, or leave the
+sentence out. Whoever changes that behaviour can then find your sentence.
+
 Cite the particular explanation, constraint or evidence. Keep the
 local reasoning a reader needs even when they can follow the link.
 
@@ -655,6 +661,9 @@ declare A's reliance on C when it also matters independently. Silence
 leaves the question open.
 
 ### What depends on the passage you are editing?
+
+After the edit, read the whole file again if it is short, and otherwise the entry with its tables and headings. In code, read
+the comments around the edit. A sentence you did not touch is easy to overlook.
 
 Compare what a reader could conclude before and after the edit. A
 spelling correction may leave every conclusion intact. Replacing
