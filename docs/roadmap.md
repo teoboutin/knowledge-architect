@@ -11,7 +11,7 @@ The owner released 0.13 with limited trials of how agents behave, to "fine
 tune the instructions over the next version". The numbered
 items below can show what to change in them.
 
-1. Try a command that starts from a change with the reviewer of the record, per `issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`.
+1. Try `klarch search --change` in our record reviews, consider it for the first draft of our own changes, and count what it finds, per `issue@query@does-a-list-of-affected-places-help`.
    Then return to `issue@knowledge@which-relations-should-guide-knowledge-selection` with what the reviewers still miss.
    Then try the Assessment method on a few subjects at a time. Prune obsolete claims,
    investigate the remainder and iterate on both the record and the method.

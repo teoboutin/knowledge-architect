@@ -79,6 +79,23 @@ The 67 late statements are harder, probably because the author had already corre
 | Both of these | 43 | |
 | Ranking by the changed lines, first 20 | 13 of 63 | 19 or more |
 
+### What the finished command reached
+
+On 26 December 2026 we ran `klarch search --change` on the same late statements, each at the revision that its reviewer had read. 13 of the 52 statements of this project lie in revisions with an older
+layout that the command refuses, and for 2 the base was newer than the branch. For 23 of the other 37, one of the lists had a place in the entry that holds the statement, or that entry's title. In code and in
+documents that are no entry, a place had to be within 30 lines of the statement.
+
+| List | Statements |
+| --- | ---: |
+| Places that cite what was changed | 9 |
+| Entries cited in the change or near it | 8 |
+| The ten closest by words, in the record and elsewhere | 6 |
+| None | 14 |
+
+The statement itself was shown less often. In a slightly earlier version, the line or one within eight lines of it was among the rows for 11. The second list shows titles only. With twenty rows in place of ten, the third list had 8.
+
+The median change had 23 places in the first list and 27 entries in the second, and the largest 750 and 186. We did not choose the settings of the command by these cases.
+
 ### Declared reliance led to little, because few declare it
 
 We looked at the 171 commits made since `relies-on` came into use that changed 2 to 15 entries, one of them clearly. From that one, which other changed entries does each way reach? There were 619.

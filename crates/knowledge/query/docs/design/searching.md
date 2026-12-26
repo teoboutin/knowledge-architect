@@ -1,8 +1,8 @@
 # Searching the text of a project
 
-`klarch search` looks through the texts themselves, where `list` looks at the titles of one register. It answers two
+`klarch search` looks through the texts themselves, where `list` looks at the titles of one register. It answers three
 questions that need different promises. What does the project say about this? The answer is a short list, and may miss something. Is this
-sentence gone? The answer has to be complete.
+sentence gone? The answer has to be complete. What may my change make false elsewhere? The answer is a list to judge, and most of it will still be true.
 
 ## What does the project say about a subject? `subject:search-ranks-by-words`
 
@@ -98,13 +98,68 @@ A project in such a language would need that repaired.
 It finds one wording. A statement in other words needs the ranked search and a reader. It takes no paths and no revision, which
 an earlier issue asked for along with the commit messages of a range. We left these out of the first version, and somebody who misses one can add it.
 
-### Why one command for both, and why not `list`
+### Why one command, and why not `list`
 
 An agent learns the tools of a project from its instructions at the start of every session, so each further command costs all sessions
-something, and the owner wants to avoid many commands with a similar purpose. One line that says that `search` finds records about a subject
-or an exact sentence is enough, and `--help` has the rest. The option names the promise that changes.
+something, and the owner wants to avoid many commands with a similar purpose. One line that says that `search` finds records about a subject,
+an exact sentence or what a change may affect is enough, and `--help` has the rest. The option names the promise that changes.
 
 `list` stays apart. It gives the titles of one register, all that have the words, while a ranked answer crosses the registers and is never
 complete. In one command the reader could take one for the other.
 
-The two modes of `search` share little code. Ranking cuts the parsed documents into passages, and a phrase is looked for in the whole text of each file.
+The modes share little code, except that a change is compared by the same ranking. Ranking cuts the parsed documents into passages, and a phrase is looked for in the whole text of each file.
+
+## What may a change make false elsewhere? `subject:search-starts-from-a-change`
+
+- `relies-on` `grounding@knowledge@what-a-change-makes-false`
+
+Somebody changes what a command does. A design, a comment and an issue can still describe the old behaviour while all their citations resolve.
+Of 67 such statements that reviewers found late, about half were linked with the change. To follow the links by hand one has to work out which
+entries a branch changed, give each to `show`, open every place that cites it, and look into the code for the designs that comments cite. In November 2026 a session
+looked up 19 decisions and grouped the files that cite them by hand.
+
+`klarch search --change` does this for the difference between the working tree and the base of the branch.
+
+### Three lists, from the most telling to the least
+
+| List | Why it can matter |
+| --- | --- |
+| The sentences that cite an entry or a file which was changed | They were written about what it said before. |
+| The entries cited in a changed entry, in a changed section of a guide, or by a comment near changed code | They explain the behaviour that changed. A removed comment counts, since its design may still say the same. |
+| What is not linked and shares the most words with the change | Nobody wrote the link. |
+
+Of 37 late cases, the first list led to the entry of 9, the second to 8 and the third to 6. The finding has the conditions.
+
+### Show the sentence, and leave out what the change wrote
+
+A list of citations makes a reader open each place, and long lists get skimmed. The sentence is often enough to see that nothing changed for it. The first reviewer who used the command had to open
+one place of 32. "See X." alone is shown with the sentence that it speaks of. A sentence that cites several changed entries appears once.
+
+A citation that the change itself added is left out, since its author has just thought about it. One that stood there before stays, even if another part of the line was edited. At first we left out every edited line. Two reviewers
+showed that this hid the sentence beside an edit, which authors overlook, and lines here hold several sentences. An entry that the change edits in another place is marked.
+
+Entries come before files, and those that few places cite come first. What many places cite is often something general, such as a README. The first lines say how many rows follow, because a harness can cut a long answer
+and a reader would not know that two more lists existed.
+
+### Compare with the working tree
+
+Uncommitted edits count, and so do new documents and source files. So somebody can ask while the draft is open and not only when the branch is ready. Without any edit there is nothing to start from, and whoever still investigates
+needs a search by words. The base is that of the project, with `--base` for another, as in the history commands. Generated files and changelogs do not count as changed.
+
+### What counts as beside a change
+
+In code, a comment within 30 lines. It is the distance that the scripts behind the finding used, and nobody compared others. The comment at the head of a long module is missed, although it often cites the design of all of it.
+
+In a guide or a roadmap, the section that was edited. With 30 lines, the first use of the command listed 12 entries from other sections of one guide, and none mattered. On the late cases the section lost one that the 30 lines had found.
+
+A citation written `path@*@README.md` is left out, since it speaks of every README. A citation in a shell script is in the first list and not in the second, since nothing here knows its comments.
+
+The words come from the messages of the commits, the changed lines of documents and comments, and the removed ones. With the words of the code too, the examples in our documentation
+of the libraries came first.
+
+### It lists, and judges nothing
+
+The command cannot know whether a claim changed or only its wording, so a change of a comma lists every place that cites the entry. A branch that rewrites much gives hundreds of places. We set no limit, because a cut list
+would look complete. Whether readers judge such a list or skim it is open, and we try that in our own work first, per `issue@query@does-a-list-of-affected-places-help`.
+Until then the help calls the option experimental, since a project can otherwise rely on every option of `klarch`, per `design@knowledge-architect@this-repository-s-consumer-interface`. The introduction in AGENTS.md
+does not name it either.
