@@ -16,4 +16,4 @@ We know of no second branch that needed it. The proposal to the owner is to wait
 - A build of each commit without the tests, such as `cargo check --workspace --all-targets`, would find most broken commits. Nobody has
   measured what it costs.
 - A run has to happen in a checkout of its own. The worktree pool has some.
-- `cargo klarch commits` already goes through a range. See `design@xtask@checking-contribution-history`.
+- `cargo klarch commits` already goes through a range, and judges little more than the messages, except for the newest commit. See `design@xtask@checking-contribution-history`.

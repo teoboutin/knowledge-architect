@@ -20,7 +20,8 @@ the parser of one particular rulebook. Yet
 
 An extension supplies checks, the manifest tables that configure them and
 any files it generates. Its findings appear beside ours in `check`, for
-the staged tree and for each commit of a branch. Its files are written by
+the staged tree and in `commits`, which judges each message of a branch
+and the files of the newest commit. Its files are written by
 `generate` and kept current when history is rewritten. Contributors have
 one command to run and one verdict to read.
 

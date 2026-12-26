@@ -10,6 +10,9 @@ changed and then give their citations. A text that cites several of them appears
 Two reviews found such a sentence in one milestone here, after a change that kept the slug of the entry it cited. In November 2026
 a session looked up 19 decisions and grouped the files that cite them by hand.
 
+On 25 December 2026 a change left three issues with false statements, and two of them name a file it edited. See `habit@agents@leaves-an-issue-behind`. The reviewer of
+the record is now told to search for the edited designs and files with `git grep`, and collects them by hand. A command that starts from the range could cover both.
+
 A contributor can overlook an affected explanation if they forget one of the entries they changed. A
 method source or Rust comment may have no enclosing entry. Its file and line still matter.
 

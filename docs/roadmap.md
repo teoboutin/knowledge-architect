@@ -26,10 +26,14 @@ items below can show what to change in them.
    register review. Look at missed dependencies, false leads and cost
    before investing in ranking or semantic search.
 
+## After more polish
+
+- A powerful generic search, which the owner will describe. In December 2026 they called it a large piece of work. `issue@query@no-command-searches-a-phrase-across-line-breaks` waits for it.
+
 ## Unordered
 
-- `issue@gates@rework-how-the-gates-are-started`. The owner intends this for the
-  version after 0.13 and has other ideas to describe first.
+- `issue@gates@rework-how-the-gates-are-started`. The owner has other
+  ideas to describe first.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
 - `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`
 - `issue@mutate@a-mutation-of-several-files`

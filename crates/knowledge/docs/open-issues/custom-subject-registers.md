@@ -29,8 +29,8 @@ declared such a register. Others may.
 
 ## Would subjects need metadata of their own?
 
-Thaum's file register checks a status against four words. Its subjects
-would carry that status in a heading, as the design explains. Look again once
+Thaum's file register checked a status against four words. Since 24 December 2026 it is a register of
+subjects that carry the status in a heading, as the design explains. Look again once
 Thaum has worked with that for a while. Did a wrong or a missing status mislead anyone?
 Did someone need a list of all readings with one status, and was searching
 the inventory enough? Keep the vocabulary local to the project.

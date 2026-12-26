@@ -44,6 +44,7 @@
 - patch: Agents still record what you mention in passing when it can help with a later question. They do not turn it into a general rule, and leave out
   what teaches nothing. The page on what agents tend to do has this habit too, making much of an unimportant detail. So does settling alone what was yours to decide.
 - patch: The last reviewer, who compares the exchange with the result, also checks that every point of the earlier reports got an answer. Declining one is an answer.
+- patch: The reviewer of the project record also looks for open issues that the work made false or settled, or whose awaited event has come. The general reviewer asks the same questions of a change to code alone, if no reviewer of the record was sent.
 - patch: The Implementation method says how to go back after a trial without losing other edits, and what to look at before a Git command that discards. If edits are lost all the same, agents look for them in the transcript of the session before they write them again.
 - patch: The method for setup says what an upgrade leaves to you: your own instructions that still name retired commands, what to leave out of the review, and work that waits until after the merge.
 - patch: If you name a directory for session reports, in the project introduction or in your

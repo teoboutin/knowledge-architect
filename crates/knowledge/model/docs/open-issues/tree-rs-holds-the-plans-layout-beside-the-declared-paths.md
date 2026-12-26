@@ -10,7 +10,7 @@ meets both in the file. Would a module for the layout make the next change easie
 
 - Keep `declarations` whole. It is one process over the declared paths, and what was added to it so far belongs to that process.
 - Size is no reason here. The tests have a file of their own, and one read shows the whole of `tree.rs`.
-- Four pieces of work changed this file or its tests in November and December 2026, and none made the split. One left it out because a move would have hidden
+- The file changed often in November and December 2026, and no change made the split. One left it out because a move would have hidden
   the conversion of each finding, which it was about.
 
 ## Lead

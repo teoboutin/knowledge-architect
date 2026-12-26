@@ -44,8 +44,8 @@ the same authority.
   need not judge it.
 
 That project now names both people in its own guide, with what each brings,
-and asks for the name of whoever made a decision. We have not yet seen how
-well this works.
+and at first asked for the name of whoever made a decision. It has changed that
+rule since, so this account no longer says how it works there.
 
 ## Which questions remain separate?
 

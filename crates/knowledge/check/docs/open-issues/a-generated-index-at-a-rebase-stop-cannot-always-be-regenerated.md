@@ -9,7 +9,8 @@ contributor then has to choose a side by hand, and can lose content without noti
 
 That happened here on 5 December 2026. The commits of a branch cited entries that main had renamed or split. At the second stop
 the generator refused with 78 findings. The session resolved a register index by hand and took the wrong side of its count, 29 entries where
-26 were listed. `cargo klarch commits` found it afterwards, in eight commits. We no longer generate those indexes. The assembled changelog and the
+26 were listed. `cargo klarch commits` found it afterwards, in eight commits. Today it would
+find such a mistake only if the newest commit still has it. We no longer generate those indexes. The assembled changelog and the
 lists of principles and assumptions can still conflict.
 
 In another project four side branches were rebased, and a generated index conflicted at several commits. There the session regenerated it at each stop. It then ran

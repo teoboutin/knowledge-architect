@@ -256,8 +256,7 @@ hand and their meaning is what needs repair.
 ## Keep the lints on ids cheap enough to run every time `subject:id-lints-cost-bound`
 
 Looking for ids in prose means examining nearly every word of the project.
-Contributors run the check many times a day and the gates run it for every
-commit of a branch. A lint that made this noticeably slower would weigh
+Contributors run the check many times a day and the gates run it on each merge. A lint that made this noticeably slower would weigh
 against its own usefulness.
 
 The first implementation was measured before it was accepted. Lines without

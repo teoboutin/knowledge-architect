@@ -45,6 +45,24 @@ Reading the argument again with only the new case in mind. Does it still
 lead to the conclusion? If not, say what does, or that nobody knows. Asking for
 reasons here can feed `habit@agents@invents-a-ground`.
 
+## A change leaves an open issue false `subject:leaves-an-issue-behind`
+
+### Seen. Several issues in two days of December 2026
+
+The work changes what an open issue describes, settles it or brings about the event it waited for, and nobody looks at the issue. Whoever takes it up later starts from a wrong account.
+
+On 25 December 2026 a change to `klarch commits` made statements in three issues false and weakened a lead in two more. Two of the three name a file that the change edited, and in one of the files a
+comment cites the issue. Three reviewers read that change, and it merged with none of the five updated. Issues that are settled and still open were rarer. A pass over 118 of
+them the next day found none, but another pass had ended the day before. For at least three the event they waited for had come. Some issues go out of date through events elsewhere, which no reviewer of a branch can see.
+
+### What helps
+
+Searching the open issues for the files and the designs that the work edited. For the change above, the files lead to two of the three issues it made false, and the designs to the
+two it weakened. The third shows only to someone who looks through the titles. Reading all issues of a project now and then finds the rest.
+
+Noticing is enough. The owner found that an issue whose awaited event comes often pulls unrelated work into a change, at a bad moment. That does not speak against
+taking up an issue that fits the work.
+
 ## A rule is applied where it was never meant to go `subject:applies-a-rule-too-far`
 
 ### Seen. Reviews without end and tests nobody needed

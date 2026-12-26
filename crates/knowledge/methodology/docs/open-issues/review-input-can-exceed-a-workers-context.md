@@ -19,6 +19,8 @@ patch was read. See `grounding@methodology@unread-work-lists`.
 
 ## Leads
 
+Review now suggests for a wide change that each reader takes one area of the record and looks through the whole change. Nobody has tried that.
+
 Try grouping by subject with an explicit inventory of commits and paths,
 some overlap for changes that cut across, and a separate check of
 interactions. Account for deleted files, moves and later repairs. Show on a
