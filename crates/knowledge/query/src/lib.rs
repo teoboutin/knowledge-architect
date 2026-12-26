@@ -1,6 +1,6 @@
 //! Look things up in a project's record and in the changelogs of its dependencies. These functions
-//! are behind the commands `show`, `list`, `id`, `partition` and `changelog` of
-//! `klarch`. They do without the checker, as `design@query@query-depends-on-no-check` explains.
+//! are behind the commands `show`, `list`, `search`, `id`, `partition` and
+//! `changelog` of `klarch`. They do without the checker, as `design@query@query-depends-on-no-check` explains.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! elsewhere. Its API may change in any release without an entry in its changelog, except for what
@@ -60,6 +60,7 @@ mod partition;
 mod premises;
 pub mod render;
 mod reverse;
+mod search;
 mod show;
 mod subjects;
 mod tagged;
@@ -70,6 +71,7 @@ pub use components::{components, Held, Mapped, ProjectMap};
 pub use id::{id, IdLookup, IdState};
 pub use list::{list, ListFilter, Listed, Listing};
 pub use partition::{partitions, Partition, Partitions};
+pub use search::{find_phrase, search, Closest, Match, Matches, Place, Places, Unread};
 pub use show::{show, ShowView, Shown};
 /// The directory this crate was compiled from.
 ///

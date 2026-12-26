@@ -91,6 +91,19 @@ pub enum Command {
     /// A whole register can be long, so add words or `--in`. Exits 1 if a search finds nothing. An empty
     /// register exits 0, and a name that does not exist exits 2.
     List(ListArgs),
+    /// Find what the project says about something, or every place that has a phrase.
+    ///
+    /// Give the words that matter, with synonyms and the words that the author may have used
+    /// instead. Ten to twenty find more than three do. A sentence or a draft works too, less well. The entries of
+    /// the record that share the most telling words come first, then code comments, tests and other
+    /// documents, each with the sentence that fits best. No entry needs all the words, and one that
+    /// matters can be missing.
+    ///
+    /// With `--phrase`, prints every place that has exactly these words, whatever line breaks, punctuation
+    /// or marks stand between them. It reads code and strings too, and says how many files it left out. Use it
+    /// to find every copy of a sentence. The same statement in other words needs a search without the option.
+    /// Leave backticks out, since a shell runs what is between them. Exits 1 if nothing is found.
+    Search(SearchArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),
     /// Print what the checker read in each file, such as headings and citations, to diagnose the
@@ -427,6 +440,25 @@ pub struct ListArgs {
     pub group: Option<String>,
 }
 
+/// The arguments of `search`.
+#[derive(Args)]
+pub struct SearchArgs {
+    /// The words, in one argument or several. Put `--` before a text that begins with a dash.
+    #[arg(required = true, value_name = "WORD")]
+    pub words: Vec<String>,
+    /// Find every place that has the words in this order, in any case, and rank nothing.
+    #[arg(long)]
+    pub phrase: bool,
+    /// How many entries of the record to print, and how many other passages.
+    #[arg(
+        long,
+        value_name = "N",
+        default_value = "10",
+        conflicts_with = "phrase"
+    )]
+    pub limit: std::num::NonZeroUsize,
+}
+
 /// Run a command over the project at `manifest`. This makes none of the checks of
 /// [`Embedding::dispatch`], which finds the project and refuses a wrong build or version first.
 ///
@@ -477,6 +509,16 @@ pub fn run(
                     .map(|listing| query::render::list(&listing))
             }
         },
+        Command::Search(args) => {
+            let words = args.words.join(" ");
+            if args.phrase {
+                query::find_phrase(manifest, &words, checker)
+                    .map(|places| query::render::places(&places))
+            } else {
+                query::search(manifest, &words, args.limit.get(), checker)
+                    .map(|closest| query::render::search(&closest))
+            }
+        }
         Command::Generate(args) => {
             let mode = if args.staged {
                 IndexMode::Staged

@@ -52,6 +52,9 @@ cargo klarch id <id>…                  whether each id is free, or every entit
 cargo klarch list                      every component and location, and how much each keeps
 cargo klarch list <register> [<word>…] [--in <component>] [--kind k] [--group g]
                                        the titles of a register, or those that have every word
+cargo klarch search <word>… [--limit <n>]
+                                       the entries, comments and documents closest to the words
+cargo klarch search --phrase <words>      every place that has the words, wherever a line breaks
 cargo klarch generate                     refresh the handbook, changelog and extension outputs
 cargo klarch generate --staged            stage the generated files the tree git's index would commit needs
 cargo klarch model                     every observation the walk produced
@@ -132,14 +135,14 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 - A command that **searches** gives `0` if it found something and `1` if not, like `grep`.
 - A command that **lists a whole collection**, or has **nothing to do**, gives `0`.
-- `show`, `list`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
+- `show`, `list`, `search`, `id` and `partition` give `2` and print no answer while the first three phases of `check` find
   something, such as a file that cannot be read. The message gives the first finding, and `check` all of them.
   A citation that names nothing brings a warning on stderr and leaves the code as it is.
 
 | Command | Code |
 | --- | ---: |
 | `list <register>` with words, `--kind` or `--group` | `1` |
-| `transcript search`, `show <register> --tag <tag>` | `1` |
+| `search`, `transcript search`, `show <register> --tag <tag>` | `1` |
 | `show` with a reference that names nothing, or with a `path@elsewhere@<path>` that nothing cites | `1` |
 | `history list-large-paths` when the branch adds no large file | `1` |
 | `list`, `list <register>` and `partition <register>`, alone or for one component | `0` |
@@ -274,6 +277,32 @@ output is internal, per `design@knowledge-architect@printed-output-internal-unle
 - The name of a component among the words is looked for in the titles like any other. A note on stderr then points to `--in`.
 - With `--in`, the first line says where the component keeps the register, even if it is empty. A first entry goes there.
 - The last line gives the number of rows. Without it, your harness has cut the list. A whole register can be long, so add words or `--in`.
+
+### `search`
+
+**`search <word>…`** finds what the project says about a subject. Give it ten to twenty words, synonyms included. A sentence or the text of a draft works too, less well.
+
+    klarch search stale outdated obsolete statement sentence update rewrite remove delete
+
+- No entry needs all the words. The ones that share the most come first, and a rare word counts more than a common one. `removed` finds `removing`.
+  The command knows no synonyms, so give the words that the author may have used.
+- The ten closest entries of the record come first, with the citation to give to `show`. Then come ten functions, tests, comments or sections of other documents. `--limit`
+  changes both numbers. Below each stands the sentence that fits best, and its line.
+- `No passage has:` names the words that occur in none of the texts it reads. Code outside a comment can still have one.
+- It reads what `check` reads, except changelogs. A name in code is found faster and completely with `grep`.
+- Something that matters can be missing. An empty or a poor answer is no proof that the project says nothing.
+
+**`search --phrase <words>`** gives every place that has the words in this order, in any case. Use it to find every copy of a sentence. The same statement
+in other words needs a search without the option.
+
+- Only the words are compared. Line breaks, the signs of a comment, punctuation and emphasis do not matter. An underscore inside a name does.
+  Leave backticks out, since a shell runs what is between them.
+- It reads the whole text of every file that Git lists, code and strings included, and also those below a `[walk]` row. The last line says how many files it read and how many it left out.
+  Those are generated files, binary files, text that is not UTF-8, links, submodules, the material of working documents and saved discussions.
+- If no other file has the words, it looks in the generated ones, such as AGENTS.md, and says so. Their source can name a command by a placeholder, or belong to a dependency.
+- A text that a program puts together is not found as it is printed. Search for a part without a number, an escape such as `\u{2014}` or an HTML entity.
+
+Put `--` before a text that begins with a dash.
 
 ### Organising an explanatory register
 

@@ -9,7 +9,10 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 use crate::output::{line, write};
-use crate::{Answer, ChangesInRange, IdLookup, IdState, Listing, Partitions, ProjectMap, Shown};
+use crate::{
+    Answer, ChangesInRange, Closest, IdLookup, IdState, Listing, Match, Matches, Partitions,
+    Places, ProjectMap, Shown,
+};
 
 /// 1 for a negative answer.
 fn exit(negative: bool) -> ExitCode {
@@ -103,6 +106,108 @@ fn listing_text(listing: &Listing) -> String {
     } else {
         line!(text, "{} in all", listing.entries.len());
     }
+    text
+}
+
+/// Print the closest entries of the record, then the closest passages elsewhere, two lines for each.
+/// Returns exit 1 if nothing has any of the words.
+pub fn search(answer: &Answer<Closest>) -> ExitCode {
+    warn_of_broken_citations(answer);
+    write(&closest_text(&answer.found));
+    exit(answer.found.found_nothing())
+}
+
+fn closest_text(found: &Closest) -> String {
+    let mut text = String::new();
+    append_matches(&mut text, "In the record", &found.record);
+    append_matches(&mut text, "In code and other documents", &found.elsewhere);
+    if !found.missing.is_empty() {
+        line!(text, "No passage has: {}", found.missing.join(" "));
+    }
+    // A reader who stops at the last row could take the list for everything that matters.
+    line!(
+        text,
+        "Something that matters can be missing. Try other words too."
+    );
+    text
+}
+
+/// Two lines for each match. Nothing if there is none.
+fn append_matches(text: &mut String, place: &str, matches: &Matches) {
+    if matches.total == 0 {
+        return;
+    }
+    line!(
+        text,
+        "{place}, the closest {} of {} with any of the words",
+        matches.shown.len(),
+        matches.total
+    );
+    for found in &matches.shown {
+        let Match {
+            citation,
+            title,
+            site,
+            excerpt,
+        } = found;
+        let (first, second) = match citation {
+            Some(citation) => (format!("{citation}  {title}"), format!("{site}  {excerpt}")),
+            None => (format!("{site}  {title}"), excerpt.clone()),
+        };
+        line!(text, "  {}", first.trim_end());
+        if !second.is_empty() {
+            line!(text, "      {}", second.trim_end());
+        }
+    }
+    line!(text);
+}
+
+/// Print a line for each place that has the phrase, with the entry around it and the text below, then
+/// what was read. Returns exit 1 if there is none.
+pub fn places(answer: &Answer<Places>) -> ExitCode {
+    warn_of_broken_citations(answer);
+    write(&places_text(&answer.found));
+    exit(answer.found.places.is_empty())
+}
+
+fn places_text(found: &Places) -> String {
+    let mut text = String::new();
+    for place in &found.places {
+        let citation = place.citation.as_deref().unwrap_or_default();
+        line!(text, "{}", format!("{}  {citation}", place.site).trim_end());
+        line!(text, "    {}", place.excerpt);
+    }
+    let count = match found.places.len() {
+        0 => "nowhere".to_string(),
+        1 => "1 place".to_string(),
+        n => format!("{n} places"),
+    };
+    if found.only_generated {
+        line!(
+            text,
+            "Only generated files have it. Their source can word it differently, or belong to a dependency."
+        );
+    }
+    let left_out = &found.unread;
+    let left_out: Vec<String> = [
+        (left_out.generated, "generated"),
+        (
+            left_out.historical,
+            "in the material of working documents or in saved discussions",
+        ),
+        (left_out.binary, "binary or not UTF-8"),
+        (left_out.linked, "links or other repositories"),
+    ]
+    .iter()
+    .filter(|(n, _)| *n > 0)
+    .map(|(n, what)| format!("{n} {what}"))
+    .collect();
+    let left_out = if left_out.is_empty() {
+        String::new()
+    } else {
+        format!(". Not read: {}", left_out.join(", "))
+    };
+    line!(text, "{count}, in {} files read{left_out}", found.read);
     text
 }
 
@@ -329,6 +434,102 @@ mod tests {
             "## 0.2.0\n\n#### a\n\n- one\n\nNot printed, since the layout has no place for \
              it:\n/r/a:3: x\n/r/b: y\n"
         );
+    }
+
+    fn found_at(file: &str, line: u32) -> crate::model::table::Site {
+        crate::model::table::Site {
+            file: file.into(),
+            line,
+        }
+    }
+
+    /// A reader decides from these lines which entry to open, and has to see that there are more.
+    #[test]
+    fn a_search_prints_the_record_apart_and_says_what_can_be_missing() {
+        let matched = |citation: Option<&str>, title: &str, site, excerpt: &str| Match {
+            citation: citation.map(str::to_string),
+            title: title.to_string(),
+            site,
+            excerpt: excerpt.to_string(),
+        };
+        let mut found = Closest {
+            record: Matches {
+                shown: vec![matched(
+                    Some("design@core@a-gap"),
+                    "Why keep a gap?",
+                    found_at("docs/design/a.md", 7),
+                    "A gap is a reading nobody took.",
+                )],
+                total: 12,
+            },
+            elsewhere: Matches {
+                shown: vec![
+                    matched(None, "parse", found_at("src/a.rs", 3), "A gap is kept."),
+                    matched(None, "", found_at("a.toml", 1), "Why the gap."),
+                    matched(None, "a_gap_is_kept", found_at("src/a.rs", 9), ""),
+                ],
+                total: 3,
+            },
+            missing: vec!["blank".to_string()],
+        };
+        assert_eq!(
+            closest_text(&found),
+            "In the record, the closest 1 of 12 with any of the words\n  \
+             design@core@a-gap  Why keep a gap?\n      \
+             docs/design/a.md:7  A gap is a reading nobody took.\n\n\
+             In code and other documents, the closest 3 of 3 with any of the words\n  \
+             src/a.rs:3  parse\n      A gap is kept.\n  \
+             a.toml:1\n      Why the gap.\n  \
+             src/a.rs:9  a_gap_is_kept\n\n\
+             No passage has: blank\n\
+             Something that matters can be missing. Try other words too.\n"
+        );
+        found.record = Matches::default();
+        found.elsewhere = Matches::default();
+        assert_eq!(
+            closest_text(&found),
+            "No passage has: blank\nSomething that matters can be missing. Try other words too.\n"
+        );
+    }
+
+    /// Somebody who claims that a statement is gone relies on the last line.
+    #[test]
+    fn the_places_of_a_phrase_end_with_what_was_read() {
+        let mut found = Places {
+            places: vec![
+                crate::Place {
+                    citation: Some("design@core@a-gap".to_string()),
+                    site: found_at("docs/design/a.md", 7),
+                    excerpt: "a gap is kept".to_string(),
+                },
+                crate::Place {
+                    citation: None,
+                    site: found_at("src/a.rs", 3),
+                    excerpt: "// a gap is kept".to_string(),
+                },
+            ],
+            only_generated: false,
+            read: 9,
+            unread: crate::Unread {
+                generated: 2,
+                historical: 0,
+                binary: 1,
+                linked: 1,
+            },
+        };
+        assert_eq!(
+            places_text(&found),
+            "docs/design/a.md:7  design@core@a-gap\n    a gap is kept\n\
+             src/a.rs:3\n    // a gap is kept\n\
+             2 places, in 9 files read. Not read: 2 generated, 1 binary or not UTF-8, 1 links or other repositories\n"
+        );
+        found.places.truncate(1);
+        found.only_generated = true;
+        assert!(places_text(&found).contains("\nOnly generated files have it. "));
+        found.only_generated = false;
+        found.places.clear();
+        found.unread = crate::Unread::default();
+        assert_eq!(places_text(&found), "nowhere, in 9 files read\n");
     }
 
     fn listed(id: &str, kind: Option<&str>, headings: &[&str]) -> Listed {
