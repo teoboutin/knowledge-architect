@@ -23,6 +23,7 @@
 - major: `klarch show` refuses the path of an existing file or directory if `check` refuses it as a citation, and exits 1 with the form to use. Examples are a file named through a component further up than the closest one,
   a directory without its slash, docs/goals.md and the README.md of a working document. It used to print the file, or that it is outside the walk, and could say that nothing refers to it although something did.
   If a script asks for such paths, use the form that the answer gives. The finding of `check` gives it too.
+- minor: `check` accepts one citation for the directory of a component or a location that lies inside another component, through the closest one above it. It used to accept every one above. The finding gives the citation to write.
 
 #### knowledge-architect-methodology
 
@@ -37,6 +38,7 @@
 
 - patch: every command that reads the project does so on up to eight threads. In our repository, `check` takes 0.18 s in place of 0.46 s, `list` 0.10 s in place of 0.38 s, and
   `commits` over 20 commits 3.6 s in place of 9.7 s, on a machine with 32 threads.
+- minor: `klarch show --references-only` prints where an entry or a file is and what cites it, without the text. Several references can be given, such as the files of a change.
 
 #### knowledge-architect-methodology
 

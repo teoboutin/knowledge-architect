@@ -5,7 +5,7 @@ kind: opportunity
 
 A changed premise can make a citing sentence false even when all references still resolve. `show` takes several
 entries and names the entry that holds each reference, but the reader has to work out which entries a branch
-changed and then give their citations. A text that cites several of them appears once under each.
+changed and then give their citations. `show --references-only` then lists the uses without the texts. A text that cites several of them appears once under each.
 
 Two reviews found such a sentence in one milestone here, after a change that kept the slug of the entry it cited. In November 2026
 a session looked up 19 decisions and grouped the files that cite them by hand.

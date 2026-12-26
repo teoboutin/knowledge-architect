@@ -161,6 +161,26 @@ without the option. So does an issue opened by its path, which is a request
 for the file. What an author can safely put there is explained in
 `design@methodology@an-issue-supplement-holds-what-no-verdict-needs`.
 
+## What if the reader wants the uses and not the text? `subject:show-references-without-the-text`
+
+On 26 December 2026 a reviewer asked what cites each of the 48 files of a change. `show` answered with about a megabyte, since it prints a file
+before the places that cite it. A harness that shortens long output drops the end, which was the part they wanted. They went
+back to `git grep`. That finds a citation as it is written, and misses one written with `*` for every component.
+
+### Leave the text out when asked, and give the same uses
+
+`show --references-only` prints for each reference the first line of its ordinary answer, which for an entry or a file says where it is, and what cites it. The references are those of the ordinary answer,
+which stays as it was: someone who opens an entry to read it must not miss the text, as in
+`design@query@show-prints-whole-unless-asked-without-supplement`.
+
+The option takes citations. Finding which entries a branch changed is
+`issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`.
+
+### Printing the uses first would hide the text
+
+That would serve both readers with one form. It would put a list of places before the explanation that
+most lookups are for.
+
 ## Can one lookup answer for several entries? `subject:show-several-references`
 
 Someone reading into a change often holds three or four citations at once. `show` used to take one, so agents
@@ -348,11 +368,6 @@ call finds the file and its references.
 
 Printing the file under the right citation would save that call. The answer would then be headed by another name than the one asked for, and
 a register would be printed as a file or as a list, depending on how the reader spelled it.
-
-### The directory of a nested component has two citations
-
-`check` accepts such a directory through any component above it, and `show` of one form does not list the uses of the other. See
-`issue@check@a-nested-component-s-directory-has-several-citations`.
 
 ## Is this name already taken? `subject:id-lookup-command`
 
