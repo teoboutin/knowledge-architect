@@ -180,7 +180,8 @@ retained 49 of the disputed additions (7518385be). Both passes started
 from citations already present. Even complete agreement could have
 missed an uncited dependence. See
 `issue@knowledge@which-relations-should-guide-knowledge-selection`
-for the open question of using these declarations to narrow a search.
+for the open question of using these declarations to narrow a search. What they reached in later
+corrections is in `grounding@knowledge@what-a-change-makes-false`.
 
 ### What the author can tell the reader
 

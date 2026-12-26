@@ -467,20 +467,25 @@ Bringing the old reviewers back would restore the guarantee too, at the cost tha
 turns out to skim these questions because it has too many, give them to a reader of their own. For a very small change one general
 reviewer may stand in for the others, so its role points to the same questions.
 
-### Six habits got no answer of their own
+### Four habits got no answer of their own
 
 0.12 answered these too. We looked at each on 26 December 2026.
 
 | Habit | Why we added nothing |
 | --- | --- |
-| The finished work contradicts itself in two places. | 0.12 had a reader for this alone. The day before, a reviewer of the record found such a contradiction without being asked. That is one case, and today only the reviewer of instructions is asked. |
-| A reason is copied, and one copy is corrected later. | The author is taught to point, and `habit@agents@copies-instead-of-pointing` has the cases. 0.12 also had a reviewer count the homes of each argument, since a correction that misses one leaves it false. Nobody recorded why that question went. We expect the reviewer who checks whether statements are true to meet such a copy when it is wrong, and have not tested it. |
 | Modules grow, logic is mixed with effects, and the author does not say so. | 0.12 sent a reviewer of the shape of code for every change to code. The author is still taught, and the architecture reviewer comes when others rely on what changed. In this repository about 17 source files had more than 800 lines at 0.12, not counting tests, and about 7 have now, partly because crates were reorganised. This says nothing about the mixing, or about other projects. |
 | Backticks are removed to silence the checker. | Every session read the rule against it, and it happened all the same. Whether a check should look is in `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`. |
 | A path that runs often gets slower and nobody measures. | The old rule covered paths that a project had declared, and we know of none declared. See `issue@methodology@improving-performance-has-no-activity`. |
 | Implementation is handed to agents that lack the design. | We have no measurement to base advice on. See `issue@methodology@cost-of-implementation-delegation`. |
 
-If one of them returns in several reports, look here before writing the old rule again.
+Two more were on this list for a few hours. Then we examined statements that changes had made false, in `grounding@knowledge@what-a-change-makes-false`, and each got a few lines.
+
+| Habit | What we added | What 0.12 had |
+| --- | --- | --- |
+| The finished work contradicts itself in two places. | The author reads the edited page again. No reviewer but the one of instructions is asked, though reviewers of the record find such contradictions without it. | A reader for this alone |
+| A reason is copied, and one copy is corrected later. | The author cites what explains it, and the reviewer of the record asks for that citation. The cases were repeated facts, so a copied reason may escape. `habit@agents@copies-instead-of-pointing` has cases of copies. We expect the reviewer who checks whether statements are true to meet such a copy when it is wrong, and have not tested it. | A reviewer counted the homes of each argument, since a correction that misses one leaves it false. Nobody recorded why that question went. |
+
+If one of these six returns in several reports, look here before writing the old rule again.
 
 ### Do the questions make a difference?
 
