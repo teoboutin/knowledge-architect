@@ -53,10 +53,10 @@ details that a method gives when they are needed. Before you add to this text, l
 
 ### The methods are being gathered by subject too
 
-In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We begin with Review, then take Record, Design and Investigate.
+In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We began with Review and then took Record. Design and Investigate follow.
 Review is of middle length and its subjects were scattered, so it was a safer page to learn on. The other three are read before every change, so they gain the most.
 The owner thinks the methods in general would probably gain. Nobody has looked yet at what the remaining ones need. When a transcript review is mandatory stood in three places, and what deserves a closer look in
-three sections. The responsibilities now form a list with links to the sections, and each subject has one section.
+three sections. In Record, two tables and the text around them told where knowledge goes, and one table does now. A table of what the owner may have told an agent stays apart, because it helps to notice such a remark. The responsibilities now form a list with links to the sections, and each subject has one section.
 
 A method differs from AGENTS.md in what can go. AGENTS.md could drop examples because the methods hold the details, and a reference holds only some of what a method says. So such
 a rewrite removes only what is said twice, and is not meant to make the page shorter. The owner wants the removals in it kept minimal. What else looks removable goes into
@@ -66,10 +66,21 @@ As `design@methodology@guidance-selection` asks for what only some work needs, w
 the routine case to pay for the rare one. The pointer has to stand where the reader notices the trouble. If they would notice nothing, say what to look for in the method
 itself. A reviewer with an outdated role is such a case.
 
+Two parts left Record in this way. The commands that save an exchange are now in `path@methodology@src/handbook/bundle/recovery.md`, since they are needed once at the end of a discussion. The duty to save it stays in the method, where
+someone reads it while the exchange can still be saved. Whether some knowledge deserves a register of its own is a question that few pieces of work raise. It is now in `path@methodology@src/handbook/bundle/authoring.md`, which already
+said how to set one up. Where one subject should end and the next begin stays in the method. Every new entry raises the question, and agents often get it wrong without noticing, so they would not know to open a reference.
+
 To see what the rewrite of Review lost, we listed each sentence of the old page that was no longer in the new one word for word, and found for each the place that says it now.
 That was not enough. A sentence can stay word for word and lose its effect because it stands elsewhere. Two did. The advice to have a long report saved in parts had moved to the page that a
 caller opens once an agent has stopped. "Look back at all the tables" stood below another table, far from the ones it meant. A reviewer who compared the editions passage by passage found
 both, and one who tried the page on real cases found that the list forbade what a later section allows. So ask one fresh reader for each.
+
+Record taught us three more things to look at.
+
+- **A merged table can turn a suggestion into a rule.** The heading "Possible response" became "Where it goes", and "These are examples" was gone. The page then sent every record that conflicts with reality to an issue, even when it is
+  plain which side is wrong.
+- **What moves takes its cautions along.** AGENTS.md pointed to the part that finds an exchange, and the caution about what the command leaves out stood in the next part. Follow each link that you moved to its end.
+- **A `%%` citation can already stand above the wrong passage**, because someone once inserted a section below it. Look at the commit that wrote it.
 
 The owner thinks that such cleanups are probably worth doing routinely, on the methods of other projects and perhaps on references and roles too. They suggested documenting the
 process in the handbook, maybe in a reference, at the end of this work. These points are for it.
