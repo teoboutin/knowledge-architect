@@ -33,7 +33,7 @@ We proposed these. The owner has not discussed them as a set. Each comes from so
 | Which output may change freely, and what do scripts need to be stable? | `design@knowledge-architect@printed-output-internal-unless-named`, `design@cli@exit-code-ladder` |
 | What goes in the help, and what in the instructions? | `design@cli@what-belongs-in-the-help` |
 | What if the agent's shell hides a failure or leaves a command running? | `grounding@harnesses@bash-tool-shell`, `grounding@harnesses@commands-outliving-an-agent` |
-| When should one call answer several questions? | `design@query@show-several-references` |
+| When should one call answer several questions, or one command several needs? | `design@query@show-several-references`, `design@query@search-finds-a-phrase` |
 | How do we learn which tools agents misuse? | Counts from saved sessions, as in `issue@query@record-queries-through-mcp` |
 
 ## What to decide

@@ -23,12 +23,8 @@ items below can show what to change in them.
    These offer different tests of judgement and independent review.
    A smoke test before the assessment can help identify what to examine.
 3. Use the resulting experience to compare lighter exploration with whole
-   register review. Look at missed dependencies, false leads and cost
-   before investing in ranking or semantic search.
-
-## After more polish
-
-- A powerful generic search, which the owner will describe. In December 2026 they called it a large piece of work. `issue@query@no-command-searches-a-phrase-across-line-breaks` waits for it.
+   register review. Look at missed dependencies, false leads and cost, and at what `klarch search` changes.
+   See `design@query@search-ranks-by-words`.
 
 ## Unordered
 

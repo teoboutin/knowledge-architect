@@ -105,7 +105,8 @@ beyond the author's starting points.
 
 Citations lead to known connections. The outline of a register can reveal a related
 subject elsewhere, especially if its internal headings name premises
-that the title leaves implicit. Neither route proves completeness.
+that the title leaves implicit. A search by words, `design@query@search-ranks-by-words`, reaches entries that nobody has linked,
+if the reader can name the subject. No route proves completeness.
 See `grounding@methodology@record-search-coverage` for the limits of
 the earlier searches. When the reading itself went unrecorded, as in
 `design@knowledge@custom-registers`, improving retrieval alone cannot help.
