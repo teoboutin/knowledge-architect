@@ -90,8 +90,8 @@ introductions that govern it.
 
 A **register** collects one kind of knowledge. A **citation** names an entry,
 or a whole register such as `register@goal`. `cargo klarch show <citation>` prints it
-with the introductions that govern it. Search the titles with `cargo klarch list design <words>` or
-`cargo klarch list issue <words>`. `cargo klarch list` shows what each part of the
+with the introductions that govern it. `cargo klarch search <words>` finds what the project
+says about a subject. Give it ten to twenty words, with synonyms. With `--phrase` it finds every place that has a sentence. `cargo klarch list` shows what each part of the
 project keeps. An empty register can have no directory.
 
 | Question | Knowledge | Where it is and how to cite it | When to revisit it |

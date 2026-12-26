@@ -178,12 +178,11 @@ Before treating a problem as new, look for earlier measurements,
 causes already ruled out and reasons a repair might have to wait.
 The symptom and its cause can belong to different components.
 
-Try `{{command}} list issue missing reading` to find the issues with both
-words in the title or identifier, across the project. Add
-`--in <component>` to search one component. The same command
-searches the titles and headings of explanations, as in
-`{{command}} list design missing reading`. Try other words, or search the
-text of the files, if titles miss the symptom.
+Try `{{command}} search` with synonyms and the words that the author may have used instead, such as
+`{{command}} search missing reading empty blank field gap corrupt parser`.
+An entry that matters can be missing, so try again in other words before you conclude that nobody
+met the problem. To go through the titles of one kind, use `{{command}} list issue` or
+`{{command}} list design`, with `--in <component>` for one component.
 
 %% See `design@methodology@code-change-reads-its-record`.
 ### Follow a connection in either direction

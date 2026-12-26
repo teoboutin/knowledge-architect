@@ -671,7 +671,7 @@ A comparison may still be useful, a workaround may
 need a different explanation, and a test may now protect the wrong
 behaviour. No check reads the places listed under “In places that no check reads”, so
 nothing else will remind you of them. Search for the literal identifier in excluded
-paths. Search by concept too. Tests and other callers can rely on a
+paths. Search by concept too, with `cargo klarch search`, and for other copies of the old sentence with `cargo klarch search --phrase`. Tests and other callers can rely on a
 premise without citing it.
 
 If the importer can obtain a reliable timestamp another way, its
