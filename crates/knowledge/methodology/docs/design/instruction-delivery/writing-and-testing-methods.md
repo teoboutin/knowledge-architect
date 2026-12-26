@@ -505,6 +505,9 @@ several readers an area of the record each, is our judgement and nobody has trie
 splits a question when its scope would overwhelm one reader. Dividing by area and not by file
 keeps someone looking for a contradiction between a change here and a design there. `issue@methodology@review-input-can-exceed-a-workers-context` has more on dividing.
 
+The question on open issues was tried once, on 26 December 2026, by a reviewer of a small change to `show`, who had been told that it was new. Reading the 118 titles took one call. The
+work had made no issue false. One title led the reviewer to an issue that understated a problem they had just met.
+
 The other questions are untested. Nobody tried the one on invented facts, which came later, nor those of the reader of the exchange, on the owner's doubts and on goals.
 The last row of the table shows only what a reader of the record noticed without being asked. The reports were not kept, so the table cannot be checked again.
 

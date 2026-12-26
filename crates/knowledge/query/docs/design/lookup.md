@@ -332,6 +332,28 @@ about another project wants the passages that cite its file. They are the
 whole answer. If there are none, the exit is 1, since nothing here can
 tell whether the path is right.
 
+## What does `show` answer for a path that `check` refuses? `subject:show-refuses-what-check-refuses`
+
+A file has one citation, through the closest component above it, per `design@check@deepest-anchor-wins`. A register or a working document is cited as such and
+not by its path. Git prints paths from the root of the repository, so someone who looks a file up from there often names it in a form that `check` refuses.
+
+### Give the same refusal, with the citation to use
+
+Until 26 December 2026 `show` printed the file and said that nothing referred to it, with exit status 0. In a project that passes the check no
+citation that `check` reads has that form, so the answer was wrong for every file that something cites. A reviewer met it with a file that an open issue
+names.
+
+The answer now comes from the resolver of the checker, with its words, as for a path at `*`. See `design@model@cause-words-in-the-resolver`. The refusal gives the citation, so a second
+call finds the file and its references.
+
+Printing the file under the right citation would save that call. The answer would then be headed by another name than the one asked for, and
+a register would be printed as a file or as a list, depending on how the reader spelled it.
+
+### The directory of a nested component has two citations
+
+`check` accepts such a directory through any component above it, and `show` of one form does not list the uses of the other. See
+`issue@check@a-nested-component-s-directory-has-several-citations`.
+
 ## Is this name already taken? `subject:id-lookup-command`
 
 A contributor wants to call a new subject `stale-cache-entry`. `show` can
