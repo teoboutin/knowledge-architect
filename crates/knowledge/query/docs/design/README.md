@@ -9,6 +9,7 @@ The upgrade command reads a different collection. It follows Cargo's
 resolved dependencies into the changelogs that their authors published.
 
 - `design-area@query@lookup` — Open registers, find homes and names, read entries and trace their uses
+- `design-area@query@searching` — Find what the project says about a subject, or every place that has a sentence
 - `design-area@query@selection` — Share a search, select marked passages and carry the limits of premises
 - `design-area@query@interface` — Decide what Query can ask of Model and what callers must supply
 - `design-area@query@upgrades` — Find which changes an upgrade crosses and recognise incomplete results

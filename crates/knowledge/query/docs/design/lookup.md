@@ -93,7 +93,7 @@ text, so take it as an order of magnitude.
 `show` takes. The outline that `show` gives of one register is for a reader who wants its order and its introductions.
 
 `klarch list` replaces `klarch anchors` and `klarch issues`. Klarch had gathered many direct subcommands, which made its
-help hard to navigate, so one command finds and one reads. We could have repaired the search of `issues` alone, which
+help hard to navigate, so one command finds titles and one reads. We could have repaired the search of `issues` alone, which
 left design without one. Listing through `show` would have made
 its answer sometimes a text and sometimes an inventory.
 
@@ -108,7 +108,8 @@ reads as "nobody has reported this". Each word now has to occur somewhere in the
 
 In a register of subjects a heading can reveal what the title does not say, as the outline explains above. So a heading can supply the words
 that the title lacks. It is printed under its subject, or the row would look like a mistake. One heading has to have
-them all, because words spread over a long subject say little. The text below the headings is not searched.
+them all, because words spread over a long subject say little. The text below the headings is not searched. For a question about a subject,
+rather than about titles, there is `design@query@search-ranks-by-words`.
 
 ### Refuse a name that does not exist
 

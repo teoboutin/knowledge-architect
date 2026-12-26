@@ -111,7 +111,7 @@ depends on the build stops, names both directories and says how to rebuild.
 | `check`, `commits`, `model` | Refuses | They judge the project, or show what the checker read in it, by the rules of the build. |
 | `generate`, `check --fix`, `setup`, `migration`, `new-component`, `init` | Refuses | They write texts and templates that the build contains. |
 | `history move-commits` and `squash-scattered`, in a project | Refuses | They write the generated files of each commit again. |
-| `show`, `id`, `list`, `partition`, `changelog` | Runs | They read. A build that parses differently can give an incomplete answer, which `check` would not. In this repository all of them but `changelog` still refuse, because the text of the checker's own sources then counts as citations. |
+| `show`, `id`, `list`, `search`, `partition`, `changelog` | Runs | They read. A build that parses differently can give an incomplete answer, which `check` would not. In this repository all of them but `changelog` still refuse, because the text of the checker's own sources then counts as citations. |
 | `transcript`, `worktree`, `mutate`, the other `history` commands | Runs | What they work on does not belong to one checkout, or is named by the caller. |
 
 Until December 2026 every command refused. The owner doubted that this was "truly useful" and wondered whether
