@@ -335,7 +335,7 @@ The files in this list are under .knowledge-architect/handbook/references/.
 - project/published-crate.md — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - prose.md — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - retrospective.md — Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports.
-- setup/harnesses.md — Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write, or a failed check looks like a success.
+- setup/harnesses.md — Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write or stops without a report, or a failed check looks like a success.
 - setup/tools.md — Use when installing the tools in a workspace, when a project command does not start or when builds and tests feel slow.
 
 ## Tools and agents

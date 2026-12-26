@@ -112,7 +112,7 @@ source = "setup-tools.md"
 
 [[reference]]
 id = "setup/harnesses"
-description = "Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write, or a failed check looks like a success."
+description = "Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write or stops without a report, or a failed check looks like a success."
 source = "setup-harnesses.md"
 
 [[reference]]
