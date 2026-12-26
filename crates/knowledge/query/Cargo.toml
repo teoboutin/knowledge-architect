@@ -1,7 +1,7 @@
 [package]
 name = "knowledge-architect-query"
 readme = "CRATES-IO.md"
-description = "Tools that read a project's record, or the changelogs of its dependencies, and run no check: one entry and what cites it, the entries of a register, a search of the whole text, the components and what each keeps, whether an id is free, and the changelogs of the dependencies."
+description = "Tools that read a project's record, or the changelogs of its dependencies, and run no check: one entry and what cites it, the entries of a register, a search of the whole text, what a change may affect, the components and what each keeps, whether an id is free, and the changelogs of the dependencies."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,6 +15,7 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MI
 # Pinned exactly, as every crate of the workspace carries one version, per
 # `design@knowledge-architect@version-lockstep`.
 knowledge-architect-cargo-reader = { path = "../../cargo-reader", version = "=0.14.0" }
+knowledge-architect-git = { path = "../../version-control/git", version = "=0.14.0" }
 knowledge-architect-model = { path = "../model", version = "=0.14.0" }
 
 [dev-dependencies]

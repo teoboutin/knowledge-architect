@@ -33,6 +33,8 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `klarch search` finds what a project says about a subject. Give it ten to twenty words, with synonyms, and it ranks the entries of the record,
   then the comments, tests and other documents, with the sentence that fits best. `klarch search --phrase` finds every place that has a sentence, also where a line breaks or a mark stands
   between two words. If your instructions explain how to search the record or keep a script for it, these may replace that.
+- New features, minor: `klarch search --change` lists what the changes of a branch may make false elsewhere: the sentences that cite what you edited, the entries cited beside it, and what
+  only shares its words. The option is experimental. We are still finding out whether it helps, so a later release can change or remove it, and the methods do not mention it.
 
 ## 0.14.0
 

@@ -591,13 +591,18 @@ impl Holders {
     /// The narrowest entry around the line, such as a principle inside a subject. `None` for source
     /// code, and for a document or a passage that belongs to no entry.
     pub fn of(&self, site: &Site) -> Option<&EntryKey> {
-        self.0
-            .get(&site.file)?
-            .iter()
+        self.around(site).into_iter().next()
+    }
+
+    /// Every entry around the line, the narrowest first.
+    pub fn around(&self, site: &Site) -> Vec<&EntryKey> {
+        let held = self.0.get(&site.file).into_iter().flatten();
+        let mut held: Vec<&Held> = held
             .filter(|held| (held.from..=held.to).contains(&site.line))
-            // The key settles a tie, since the entries come in no fixed order.
-            .min_by_key(|held| (held.to - held.from, &held.entry))
-            .map(|held| &held.entry)
+            .collect();
+        // The key settles a tie, since the entries come in no fixed order.
+        held.sort_by_key(|held| (held.to - held.from, &held.entry));
+        held.into_iter().map(|held| &held.entry).collect()
     }
 }
 

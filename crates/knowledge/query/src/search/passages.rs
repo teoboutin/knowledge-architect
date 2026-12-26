@@ -140,6 +140,58 @@ impl Cut {
         cut
     }
 
+    /// The unit that a line belongs to.
+    pub(super) fn unit_at(&self, doc: &Document, holders: &Holders, line: u32) -> Option<usize> {
+        let site = Site {
+            file: doc.rel.clone(),
+            line,
+        };
+        let key = match (holders.of(&site), doc.parsed.scope_at(line)) {
+            (Some(entry), _) => Key::Entry(entry.clone()),
+            (None, Some(scope)) => Key::At(site.file, scope.first),
+            (None, None) => {
+                let mut regions = doc.parsed.prose.iter();
+                let comment = regions.find(|r| !doc.is_markdown() && r.lines.contains(&line));
+                Key::At(site.file, comment.map_or(1, |r| r.lines[0]))
+            }
+        };
+        self.known.get(&key).copied()
+    }
+
+    /// The title of an entry, by its citation.
+    pub(super) fn title(&self, citation: &str) -> Option<&str> {
+        let mut units = self.units.iter();
+        let unit = units.find(|u| u.citation.as_deref() == Some(citation))?;
+        Some(&unit.title)
+    }
+
+    /// The sentence on a line that has `word`, shortened.
+    pub(super) fn sentence_at(&self, site: &Site, word: &str) -> Option<String> {
+        self.passages.iter().find_map(|passage| {
+            if passage.site.file != site.file {
+                return None;
+            }
+            let &(start, _) = passage.starts.iter().find(|(_, n)| *n == site.line)?;
+            let at = passage.text[start..]
+                .find(word)
+                .map_or(start, |i| start + i);
+            let sentences = passage.sentences();
+            let here = sentences.iter().position(|r| r.contains(&at))?;
+            let text = |i: usize| passage.text[sentences[i].clone()].trim();
+            // "See X." alone does not tell what could be false. It speaks of what stands before it. A
+            // maintenance comment in a handbook source, which begins with `%%`, speaks of what follows.
+            let shown = match (is_pointer(text(here)), text(here).starts_with("%%")) {
+                (true, true) if here + 1 < sentences.len() => here..=here + 1,
+                (true, false) if here > 0 => here - 1..=here,
+                _ => here..=here,
+            };
+            let shown: Vec<&str> = shown.map(text).collect();
+            let shown = shown.join(" ");
+            let place = shown.find(word).map_or(0..0, |i| i..i + word.len());
+            Some(super::with_in_sight(&shown, &place))
+        })
+    }
+
     fn unit(&mut self, key: Key, unit: impl FnOnce() -> Unit) -> usize {
         *self.known.entry(key).or_insert_with(|| {
             self.units.push(unit());
@@ -270,6 +322,12 @@ impl Cut {
     }
 }
 
+/// Whether a sentence says hardly more than what to look up.
+fn is_pointer(sentence: &str) -> bool {
+    let outside = sentence.split('`').step_by(2);
+    outside.map(|part| words(part).len()).sum::<usize>() < SENTENCE
+}
+
 /// The name of the innermost item around a line, and the line where the item begins.
 fn item_at(doc: &Document, line: u32) -> Option<(&str, u32)> {
     let scope = doc.parsed.scope_at(line)?;
@@ -293,4 +351,4 @@ fn heading_on(doc: &Document, line: u32) -> Option<String> {
 }
 
 /// What begins the identifier or the tag at the end of a heading.
-const MARKERS: [&str; 5] = ["subject:", "principle:", "assumption:", "tag:", "##"];
+pub(super) const MARKERS: [&str; 5] = ["subject:", "principle:", "assumption:", "tag:", "##"];

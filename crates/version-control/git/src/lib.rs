@@ -47,6 +47,7 @@
 // from crates.io.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+mod changes;
 mod history;
 mod invocation;
 mod listing;
@@ -57,6 +58,7 @@ mod rewrite;
 mod snapshot;
 mod worktree;
 
+pub use changes::{changed_lines, ChangedFile, Hunk};
 pub use history::{
     added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents,
     has_other_tips, is_cut_short, merge_base, rev_list, AddedBlob, AddedPath,

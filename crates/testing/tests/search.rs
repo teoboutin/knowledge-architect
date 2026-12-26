@@ -204,3 +204,388 @@ fn a_file_that_cannot_be_read_stops_the_search_for_a_phrase() {
     let refused = refused.expect_err("an unread file");
     assert!(refused.contains("tools/ci.sh"), "{refused}");
 }
+
+/// A branch of [`readings`] that changes the design of gaps, removes a rule from a comment, adds a
+/// function and leaves part of that uncommitted.
+fn branch(tag: &str) -> Sandbox {
+    let sandbox = readings(tag);
+    sandbox.write(
+        "docs/design/README.md",
+        "# Design\n\nHow it works.\n\n- `design-area@dirhome@one-subject`\n- `design-area@dirhome@gaps`\n",
+    );
+    sandbox.write(
+        "docs/design/gaps.md",
+        "# Gaps\n\n## Why keep a gap? `subject:keep-a-gap`\n\n### It is a reading\n\nA gap counts as a reading.\n\n\
+         ## How is a gap drawn? `subject:draw-a-gap`\n\n### As a break\n\n\
+         The curve stops there. It can stop, because a gap counts as a reading, per `design@dirhome@keep-a-gap`.\n\n\
+         ## Which file holds it? `subject:gap-file`\n\n### One file\n\nThere is one per series, unlike zebra crossings.\n",
+    );
+    sandbox.write(
+        "src/plot.rs",
+        "/// Break the curve.\n/// See `design@dirhome@keep-a-gap`.\nfn curve() {}\n",
+    );
+    sandbox.write("tools/plot.sh", "# as in design@dirhome@keep-a-gap\n");
+    sandbox.write(
+        "src/store.rs",
+        "// One file, per `design@dirhome@gap-file`.\nfn store() {}\n",
+    );
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "The base"]);
+    sandbox.git(&["branch", "cut-here"]);
+
+    let gaps = std::fs::read_to_string(sandbox.path("docs/design/gaps.md")).expect("the design");
+    sandbox.write(
+        "docs/design/gaps.md",
+        &gaps.replace("A gap counts as a reading.", "A gap is no reading at all."),
+    );
+    sandbox.stage();
+    sandbox.git(&[
+        "commit",
+        "-q",
+        "-m",
+        "Count no gap\n\nAn instrument samples nothing there.",
+    ]);
+    sandbox.write(
+        "src/store.rs",
+        "fn store() {}\n// New, per `design@dirhome@keep-a-gap`.\nfn other() {}\n",
+    );
+    sandbox
+}
+
+fn affected(sandbox: &Sandbox) -> query::Affected {
+    query::affected(&sandbox.manifest(), Some("cut-here"), 10, &[])
+        .expect("an answer")
+        .found
+}
+
+/// Somebody who changed a premise gets each sentence that rests on it, and none that they wrote.
+#[test]
+fn a_change_gives_the_sentences_that_cite_what_it_edits() {
+    let sandbox = branch("search-change");
+    let found = affected(&sandbox);
+    let [used] = found.used.as_slice() else {
+        panic!("{:?}", found.used)
+    };
+    assert_eq!(used.changed, "design@dirhome@keep-a-gap");
+    let places: Vec<String> = used
+        .places
+        .iter()
+        .map(|p| {
+            let citation = p.citation.as_deref().unwrap_or("-");
+            format!("{} {citation} {}", p.site, p.sentence)
+        })
+        .collect();
+    assert_eq!(
+        places,
+        [
+            "docs/design/gaps.md:13 design@dirhome@draw-a-gap It can stop, because a gap counts as a \
+             reading, per `design@dirhome@keep-a-gap`.",
+            "src/plot.rs:2 - Break the curve. See `design@dirhome@keep-a-gap`.",
+            "tools/plot.sh:1 - # as in design@dirhome@keep-a-gap",
+        ]
+    );
+    assert!(used.places.iter().all(|p| !p.edited && !p.relies));
+    assert_eq!((found.files, found.unused), (2, 0));
+}
+
+/// The removed comment stated a rule that the design it cites may still give.
+#[test]
+fn a_change_gives_the_entries_cited_beside_it_and_those_that_share_its_words() {
+    let sandbox = branch("search-beside");
+    let found = affected(&sandbox);
+    let cited: Vec<_> = found
+        .cited
+        .iter()
+        .map(|c| (c.citation.as_str(), c.title.as_str(), c.site.is_some()))
+        .collect();
+    assert_eq!(
+        cited,
+        [("design@dirhome@gap-file", "Which file holds it?", false)]
+    );
+    let near: Vec<_> = found
+        .closest
+        .record
+        .shown
+        .iter()
+        .map(|m| m.citation.as_deref())
+        .collect();
+    assert!(
+        near.contains(&Some("issue@dirhome@empty-fields")),
+        "{near:?}"
+    );
+    // What the lists above have is not repeated, and neither is the change itself.
+    assert!(
+        !near.iter().flatten().any(|c| c.starts_with("design@")),
+        "{near:?}"
+    );
+    let elsewhere = rows(&found.closest.elsewhere.shown);
+    assert!(
+        elsewhere.iter().any(|r| r.starts_with("guide.md:7 ")),
+        "{elsewhere:?}"
+    );
+    assert!(
+        !elsewhere
+            .iter()
+            .any(|r| r.contains("plot.rs") || r.contains("store.rs")),
+        "{elsewhere:?}"
+    );
+}
+
+/// An entry that the change edits elsewhere is marked, since its author was there and may have
+/// overlooked the sentence. A declared reliance is marked too.
+#[test]
+fn a_place_in_an_edited_entry_and_a_reliance_are_marked() {
+    let sandbox = branch("search-marks");
+    let gaps = std::fs::read_to_string(sandbox.path("docs/design/gaps.md")).expect("the design");
+    let gaps = gaps.replace("### As a break\n", "### As a break in the curve\n");
+    sandbox.write("docs/design/gaps.md", &gaps);
+    sandbox.write(
+        "docs/design/gaps.md",
+        &gaps.replace(
+            "unlike zebra crossings.",
+            "unlike zebra crossings.\n\n- `relies-on` `design@dirhome@draw-a-gap`",
+        ),
+    );
+    let found = affected(&sandbox);
+    let of = |id: &str| found.used.iter().find(|u| u.changed.ends_with(id));
+    let kept = of("@keep-a-gap").expect("a use");
+    assert_eq!(
+        kept.places.iter().map(|p| p.edited).collect::<Vec<_>>(),
+        [true, false, false]
+    );
+    // The change wrote this reliance itself. Only the third subject has no citation at all.
+    assert!(of("@draw-a-gap").is_none());
+    assert_eq!(found.unused, 1);
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Rely"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    let gaps = std::fs::read_to_string(sandbox.path("docs/design/gaps.md")).expect("the design");
+    sandbox.write(
+        "docs/design/gaps.md",
+        &gaps.replace("The curve stops there.", "The curve goes on."),
+    );
+    let found = affected(&sandbox);
+    let [used] = found.used.as_slice() else {
+        panic!("{:?}", found.used)
+    };
+    assert!(used.places[0].relies && !used.places[0].edited, "{used:?}");
+}
+
+#[test]
+fn a_change_needs_a_base_and_may_be_empty() {
+    let sandbox = branch("search-base");
+    let of = |base| query::affected(&sandbox.manifest(), base, 10, &[]);
+    assert!(of(Some("nowhere"))
+        .unwrap_err()
+        .contains("`nowhere` names no commit"));
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "All"]);
+    let found = of(Some("HEAD")).expect("an answer").found;
+    assert!(found.found_nothing() && found.files == 0);
+}
+
+/// A comment some lines away can state what the changed code does. One far away in a long file is
+/// about something else.
+#[test]
+fn a_citation_near_changed_code_counts_and_a_distant_one_does_not() {
+    let sandbox = branch("search-near");
+    let filler = "\n".repeat(20);
+    let code = |body: &str| {
+        format!(
+            "// Far, per `design@dirhome@gap-file`.\n{filler}{filler}\
+             // Near, per `design@dirhome@draw-a-gap`.\n{filler}fn long() {{{body}}}\n"
+        )
+    };
+    sandbox.write("src/store.rs", "fn store() {}\n");
+    sandbox.write("src/long.rs", &code(""));
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Long"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    sandbox.write("src/long.rs", &code(" 1 "));
+    let cited = affected(&sandbox).cited;
+    let cited: Vec<&str> = cited.iter().map(|c| c.citation.as_str()).collect();
+    assert_eq!(cited, ["design@dirhome@draw-a-gap"]);
+}
+
+/// The reason of a change is often in its message, and what it used to be only in the lines it removed.
+#[test]
+fn a_change_is_compared_by_its_messages_and_removed_lines_too() {
+    let sandbox = branch("search-words");
+    for word in ["barometer", "thermometer"] {
+        sandbox.write(
+            &format!("docs/open-issues/a-{word}.md"),
+            &format!("---\nkind: question\n---\n# Another device\n\nWho reads the {word}?\n"),
+        );
+    }
+    sandbox.write("src/store.rs", "// Fed by a thermometer.\nfn store() {}\n");
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Issues"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    sandbox.write("src/store.rs", "fn store() {}\n");
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Simplify\n\nThe barometer is gone."]);
+    let near = affected(&sandbox).closest.record.shown;
+    let near: Vec<_> = near.into_iter().filter_map(|m| m.citation).collect();
+    for id in ["issue@dirhome@a-barometer", "issue@dirhome@a-thermometer"] {
+        assert!(near.iter().any(|c| c == id), "{near:?}");
+    }
+}
+
+/// The text of a principle belongs to the subject around it too, and somebody can cite either.
+#[test]
+fn a_changed_principle_changes_the_subject_around_it() {
+    let sandbox = branch("search-principle");
+    let with = |rule: &str| {
+        format!(
+            "# Gaps\n\n## Why keep a gap? `subject:keep-a-gap`\n\n\
+             ### Lose no reading `principle:lose-no-reading`\n\n{rule}\n\n\
+             ## How is a gap drawn? `subject:draw-a-gap`\n\n### As a break\n\n\
+             See `principle@lose-no-reading` before you smooth a curve.\n\n\
+             ## Which file holds it? `subject:gap-file`\n\n### One file\n\nPer series.\n"
+        )
+    };
+    sandbox.write("docs/design/gaps.md", &with("Say what is missing."));
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "A principle"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    sandbox.write("docs/design/gaps.md", &with("Guess what is missing."));
+    let used = affected(&sandbox).used;
+    let used: Vec<&str> = used.iter().map(|u| u.changed.as_str()).collect();
+    assert_eq!(
+        used,
+        ["principle@lose-no-reading", "design@dirhome@keep-a-gap"]
+    );
+}
+
+/// Their text follows from another file, which the change has too.
+#[test]
+fn a_generated_file_and_a_changelog_do_not_count_as_changed() {
+    let sandbox = branch("search-written");
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "All"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    let page = std::fs::read_to_string(sandbox.path("AGENTS.md")).expect("the introduction");
+    sandbox.write("AGENTS.md", &format!("{page}\nMore.\n"));
+    sandbox.write("CHANGELOG.md", "# Changelog\n");
+    let found = affected(&sandbox);
+    assert!(found.files == 0 && found.found_nothing(), "{found:?}");
+}
+
+/// Several sentences can stand on one line, and only one of them was edited.
+#[test]
+fn a_citation_that_stood_on_an_edited_line_stays() {
+    let sandbox = branch("search-line");
+    let path = "docs/design/gaps.md";
+    let gaps = std::fs::read_to_string(sandbox.path(path)).expect("the design");
+    sandbox.write(path, &gaps.replace("The curve stops there.", "It ends."));
+    let used = affected(&sandbox).used;
+    let place = &used[0].places[0];
+    assert_eq!(place.site.to_string(), "docs/design/gaps.md:13");
+    assert!(place.edited);
+}
+
+/// A page of a guide speaks of many things, and a changed section says little about the others.
+#[test]
+fn only_the_changed_section_of_a_guide_is_read_for_its_citations() {
+    let sandbox = branch("search-section");
+    let page = |step: &str| {
+        format!(
+            "# Guide\n\n## Draw\n\n{step} See `design@dirhome@draw-a-gap`.\n\n\
+             ## Keep\n\nSee `design@dirhome@gap-file`.\n"
+        )
+    };
+    sandbox.write("src/store.rs", "fn store() {}\n");
+    sandbox.write("guide.md", &page("Pick a scale."));
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Guide"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    sandbox.write("guide.md", &page("Pick a colour."));
+    let cited = affected(&sandbox).cited;
+    let cited: Vec<&str> = cited.iter().map(|c| c.citation.as_str()).collect();
+    assert_eq!(cited, ["design@dirhome@draw-a-gap"]);
+}
+
+/// A comment can name a file that is no entry. An entry can lose a paragraph and gain nothing, and a
+/// new document is part of the change before anybody adds it to Git.
+#[test]
+fn a_changed_file_a_deletion_and_a_new_document_all_count() {
+    let sandbox = branch("search-kinds");
+    sandbox.write(
+        "docs/open-issues/an-old-plot.md",
+        "---\nkind: question\n---\n# Old\n\n`path@dirhome@src/plot.rs` draws it.\n",
+    );
+    sandbox.write("src/store.rs", "fn store() {}\n");
+    let gaps = std::fs::read_to_string(sandbox.path("docs/design/gaps.md")).expect("the design");
+    let gaps = gaps.replace("no reading at all.", "no reading at all.\n\nIt never was.");
+    sandbox.write("docs/design/gaps.md", &gaps);
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "More"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    sandbox.write(
+        "docs/design/gaps.md",
+        &gaps.replace("\n\nIt never was.", ""),
+    );
+    sandbox.write(
+        "src/plot.rs",
+        "/// See `design@dirhome@keep-a-gap`.\nfn curve() {}\nfn more() {}\n",
+    );
+    sandbox.write("notes.md", "# Notes\n\nPer `design@dirhome@gap-file`.\n");
+    let found = affected(&sandbox);
+    let used: Vec<&str> = found.used.iter().map(|u| u.changed.as_str()).collect();
+    assert_eq!(
+        used,
+        ["design@dirhome@keep-a-gap", "path@dirhome@src/plot.rs"]
+    );
+    let cited: Vec<&str> = found.cited.iter().map(|c| c.citation.as_str()).collect();
+    assert_eq!(cited, ["design@dirhome@gap-file"]);
+}
+
+/// Splitting a subject takes its last part away from it.
+#[test]
+fn an_entry_whose_end_becomes_a_new_entry_is_changed_too() {
+    let sandbox = branch("search-split");
+    let path = "docs/design/gaps.md";
+    let gaps = std::fs::read_to_string(sandbox.path(path)).expect("the design");
+    let split = gaps.replace(
+        "A gap is no reading at all.",
+        "## What is a reading? `subject:a-reading`\n\n### A sample\n\nA value.",
+    );
+    assert_ne!(split, gaps);
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "More"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    sandbox.write(path, &split);
+    let used = affected(&sandbox).used;
+    let used: Vec<&str> = used.iter().map(|u| u.changed.as_str()).collect();
+    assert_eq!(used, ["design@dirhome@keep-a-gap"]);
+}
+
+/// Each sentence is judged, and an entry whose citation stands beside another is not called unused.
+#[test]
+fn two_sentences_on_one_line_are_two_places() {
+    let sandbox = branch("search-two");
+    let path = "docs/design/gaps.md";
+    sandbox.write(
+        "guide.md",
+        "# Guide\n\nA gap is kept, per `design@dirhome@keep-a-gap`. It has a file, per `design@dirhome@gap-file`.\n",
+    );
+    sandbox.write("src/store.rs", "fn store() {}\n");
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "More"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    let gaps = std::fs::read_to_string(sandbox.path(path)).expect("the design");
+    let gaps = gaps
+        .replace("no reading at all", "a hole")
+        .replace("one per series", "one for all");
+    sandbox.write(path, &gaps);
+    let found = affected(&sandbox);
+    let of_guide: Vec<&str> = found
+        .used
+        .iter()
+        .flat_map(|u| &u.places)
+        .filter(|p| p.site.file.ends_with("guide.md"))
+        .map(|p| p.sentence.as_str())
+        .collect();
+    assert_eq!(of_guide.len(), 2, "{of_guide:?}");
+    assert_eq!(found.unused, 0);
+}

@@ -61,6 +61,14 @@ impl<'a> ReverseIndex<'a> {
         &self.foundations
     }
 
+    /// The places that cite a file by its own component, read by the check or not. One that says `*` speaks
+    /// of the files of that name in every component, and seldom of what one of them says.
+    pub(crate) fn naming_file(&self, (kind, anchor, id): &EntryKey) -> Vec<Site> {
+        let mut sites = self.index.of(kind, anchor, id);
+        sites.extend(self.unread.of(kind, anchor, id));
+        sites
+    }
+
     pub(crate) fn lookup(&self, target: &EntryKey) -> ReverseLookup<'a> {
         let (kind, anchor, id) = target;
         let mut sites = cited_at(&self.index, self.anchors, kind, anchor, id);

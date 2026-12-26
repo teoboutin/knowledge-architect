@@ -10,6 +10,7 @@ names `knowledge-architect` and never this crate.
 | List what a project holds, or ask its ignore rules | `path@git@src/listing.rs` |
 | Read a commit's files or the staged ones, and stage generated files | `path@git@src/snapshot.rs` |
 | Ask about the repository, a revision or uncommitted work | `path@git@src/repository.rs` |
+| Find the lines that differ from a commit | `path@git@src/changes.rs` |
 | Read a range of history | `path@git@src/history.rs` |
 | Add, lock, clean and remove linked worktrees, and pool slots | `path@git@src/worktree.rs` |
 | Read and write commits and trees, with no index | `path@git@src/objects.rs` |
