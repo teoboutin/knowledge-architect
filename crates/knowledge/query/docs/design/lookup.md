@@ -248,6 +248,13 @@ A subject can declare its reliance in one place and cite the same entry in
 a comparison elsewhere. Only the declaration itself moves to the first
 list, and the comparison stays visible in the second.
 
+### Bring the uses of what a subject defines
+
+A subject can hold a principle or an assumption, and whoever relies on that cites it by its own name. `klarch show` of the subject used to leave
+these uses out without a word. In December 2026 our own study of past corrections took two designs for unlinked that way, although one declared its
+reliance on a principle of the other. The uses of each principle and assumption inside now follow those of the subject, under its citation. In the other
+direction nothing is added. Who changes only the principle can start from there.
+
 ### Read an empty answer as a limit of the search
 
 “Referenced by nothing” means that we found no citation of the entry.
@@ -266,7 +273,7 @@ belongs to a nested component counts for that component alone, as
 When the gates moved to other systems, a list of the texts to
 revise was taken from `show`. It missed comments in `ci.yml` and `rust-toolchain.toml` that the work had
 made false, and four reviewers found them with `grep`. The walk reads the comments of both formats now, per
-`design@model@comments-of-configuration-files`. A shell script or a `.gitattributes` can hold a citation too, so the answer ends with the places that the walk still does not read. The script of a CI step
+`design@model@comments-of-configuration-files`. A shell script or a `.gitattributes` can hold a citation too, so the references end with the places that the walk still does not read. The script of a CI step
 is one, since YAML holds it as a string. A comment in a TOML file is not, and stands among the ordinary references.
 
 They have a heading of their own because `check` does not resolve them. After a rename it says nothing, so
