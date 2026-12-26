@@ -191,7 +191,12 @@ fn the_output_of_a_failed_gate_outlives_the_next_runs() {
         let named = format!("full log: target/gates/failed/clippy-{n}.log");
         assert_eq!(stdout.matches(&named).count(), 2, "{stdout}");
     }
-    let expected: Vec<String> = ["clippy", "clippy-x86_64-pc-windows-gnu"]
+    // On Windows the ordinary Clippy gate covers that platform, so the second does not exist.
+    let mut gates = vec!["clippy"];
+    if !cfg!(windows) {
+        gates.push("clippy-x86_64-pc-windows-gnu");
+    }
+    let expected: Vec<String> = gates
         .iter()
         .flat_map(|gate| (2..=6).map(move |n| format!("{gate}-{n}.log")))
         .collect();
