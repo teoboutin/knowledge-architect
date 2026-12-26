@@ -27,15 +27,32 @@ We tried this on an earlier plan, at 0b9eb782. An investigator had suggested fou
 
 It compares with one investigation. It does not tell whether each suggestion applied.
 
+## What real misses showed
+
+In December 2026 we looked at 49 pairs of entries that one change had made us correct, and at 67 statements that a reviewer found false because of a change, in `grounding@knowledge@what-a-change-makes-false`. The owner looks for relationships
+that help agents see this while they investigate, implement and review. No single new one would have led to many of the cases, so we add none for now and first see what the
+present links give when somebody follows them. About half of the cases were two accounts of the same behaviour. A plain citation at the repeated fact would have fitted
+11 of the 26 pairs of one sample. In the other, no author could have foreseen 11 of 23. Of the 67 statements, 35 were linked and still missed.
+
+- **Two obvious candidates did badly.** "Describes this command" would mostly be absent where it was needed and crowded where it is easy to write. "States a fact that this entry owns" says no more than a citation there. The finding has
+  the counts. Links between code and entries exist already as citations in comments.
+- **Two candidates remain.** An author may know both while writing, more often than a reliance. "This is an exception to that rule" fitted two cases. In one the author had not thought of the rule, and
+  in the other the exception was discovered later. "This holds until that issue closes or that version arrives" fitted
+  14 statements. Six of them waited for an occasion that one could name, and four of those already cited an issue for it. Nearly all the others said something like "nobody has measured this". Whoever measures it later must still think of
+  looking, so leaving out an undated status can help more.
+- **Whatever we add has to be written.** Agents forget to declare a relationship, and in another project an optional field that no instruction mentioned stayed nearly empty. The owner does not take that as a reason against one. It means that reviewers have to check whether links
+  and declared relationships are there where they belong, as they do for `relies-on`.
+- **A command that starts from a change** can use the links that exist. It is tried first with the reviewer of the record, per `issue@query@no-command-lists-the-standing-entries-citing-a-set-of-entries`.
+
 ## What to try
 
 - Start from a real selection that missed something or grew too large. Look at what was missed as well as at the size, and at the cost of maintaining the relation.
 - Take two tools that rely on the same evidence, as in `design@knowledge@shared-premises`. Change one mechanism, then correct the evidence. Can a
   reader find both uses in the second case, and only one in the first?
 - A reader who wants to understand how several subjects fit together needs another selection than one who judges a change to one of them.
-- Follow declared reliance alone and compare it with following every citation. A pointer can cost attention without
-  uncovering a constraint. A dependence explained only in prose is missed if one follows declarations alone. The samples in `design@knowledge@direct-reliance` are older than the present
-  declarations, which were rewritten together with the record. Measure again before relying on them.
+- Following declared reliance alone reached far less than following every citation, in the finding above. That counts entries changed in the same commit, and few entries declare a reliance yet. Compare again on real misses once reviewers have looked
+  for missing declarations. A pointer can cost attention without uncovering a constraint, and a dependence explained only in prose is missed if one follows declarations alone. The samples in `design@knowledge@direct-reliance`
+  are older than the present declarations, which were rewritten together with the record.
 - An exact quotation, checked against the entry it comes from, could show drift. See
   `issue@check@citation-regime-over-any-pinned-text`. It can still match when an exception elsewhere changes whether it applies.
 - When may an earlier judgement be reused, and what makes it invalid?

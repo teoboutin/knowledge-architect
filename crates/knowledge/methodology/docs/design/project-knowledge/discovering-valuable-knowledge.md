@@ -115,6 +115,15 @@ checking the consequences a responsibility from the start of the
 recording method, before an author may have discarded the original
 passage or its identity. Teach the technique beside citation maintenance.
 
+### Look at the page itself first
+
+Authors look for consequences elsewhere and miss them beside the edit. Of 67 statements that reviewers found false in `grounding@knowledge@what-a-change-makes-false`,
+24 stood in a file that the author had edited, 6 of them in the same entry. Reading the page again needs no tool. For a long file it costs more than
+it is likely to bring, so there the method asks for the entry.
+
+A statement in passing about another part is the kind that goes false unnoticed. A citation lets whoever changes that part find it. The reviewer reads the citing sentences again, since 35 of the 67 were linked
+and stood uncorrected.
+
 ### Follow the inference
 
 Compare the conclusions warranted by the two accounts. If the change

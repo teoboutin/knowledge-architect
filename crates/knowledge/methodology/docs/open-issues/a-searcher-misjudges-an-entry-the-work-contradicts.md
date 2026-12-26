@@ -32,6 +32,11 @@ Every case, with its report, is in this file at the commit "[transcript] Say onc
 
     git show a5c70ed24:crates/knowledge/methodology/docs/open-issues/a-searcher-misjudges-an-entry-the-work-contradicts.md
 
+## False lines that had been on the screen
+
+In 14 of the 35 cases in `grounding@knowledge@what-a-change-makes-false` where a false statement was linked to the change, a tool had printed it to the author's session within ten hours before the review. We do not know whether it was read, or printed before the
+change made it false.
+
 ## A second pass over every result was tried once
 
 In one search, agents tried to refute each grade. They disputed 16 of 430. Three of these changed the design, and the reason for

@@ -16,6 +16,18 @@ the record is now told to search for the edited designs and files with `git grep
 A contributor can overlook an affected explanation if they forget one of the entries they changed. A
 method source or Rust comment may have no enclosing entry. Its file and line still matter.
 
+## What we agreed to try
+
+The owner agreed in December 2026 to try such a command with the reviewer of the record first. It takes a change and gives two lists: what is linked with anything the change touched, and
+what resembles it by its words, as `klarch search` ranks. `grounding@knowledge@what-a-change-makes-false` has what each list would have reached. Two things speak for a trial before a general recommendation. The first list has 66 entries for the median
+change, which invites skimming, and false lines stayed although a tool had printed them to the author's session, where we do not know whether they were read. The shape of the command is still to be shown to the owner. No new
+relationship comes with it, per `issue@knowledge@which-relations-should-guide-knowledge-selection`.
+
+- Show the sentence that cites, grouped by the changed entry, and mark the entries that the change edits already.
+- Start from the changed functions too, through the designs that comments near a changed line cite.
+- An author may be served better by one entry or one function at a time.
+- When an entry that only resembled the change turns out to matter, its reader knows why. See in the trial whether that is a good moment to write the citation or the reliance that was missing.
+
 ## Leads
 
 Derive the targets from the subjects that differ between two revisions, or merge the citing sites of targets
