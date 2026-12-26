@@ -37,6 +37,8 @@ Versions with no category and no class: 0.1.0.
   only shares its words. The option is experimental. We are still finding out whether it helps, so a later release can change or remove it, and the methods do not mention it.
 - New features, patch: `klarch worktree prune` and `klarch worktree release` go on after something they cannot remove, and print both what they did and what failed.
   They used to stop there and print only the error, so you could not see which slots were already gone. The exit code is then 1, where it was 2. A `release` that could end no lease still gives 2.
+- New features, patch: when `klarch worktree take` fails or skips a slot and cannot end a lease it made, it names the slot and the `release` that ends the lease.
+  The error of a failed take used to claim, without checking, that the leases were removed.
 
 ## 0.14.0
 

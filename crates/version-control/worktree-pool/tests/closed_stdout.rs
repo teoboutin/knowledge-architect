@@ -116,6 +116,36 @@ fn main() -> ExitCode {
     );
     println!("test a_take_whose_stdout_is_closed_ends_its_leases ... ok");
 
+    // The hook makes the slot's private directory read-only, so the lease cannot be ended. Root can
+    // end it all the same, and Windows has no Unix mode bits, per
+    // `design@knowledge-architect@platform-skips`.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = |path: &std::path::Path, mode| {
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode)).expect("a mode");
+        };
+        let private = root.join(".git/worktrees/1");
+        let hook = root.join(".git/hooks/post-checkout");
+        std::fs::create_dir_all(root.join(".git/hooks")).expect("the hooks");
+        let script = format!("#!/bin/sh\nchmod 555 '{}'\n", private.display());
+        std::fs::write(&hook, script).expect("a hook");
+        mode(&hook, 0o755);
+        let out = child("take");
+        mode(&private, 0o755);
+        std::fs::remove_file(&hook).expect("the hook removed");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");
+        let lease = knowledge_architect_git::worktree_lock_holder(&slot).expect("the lease");
+        assert_eq!(
+            stderr.contains("cannot end the lease of slot 1") && stderr.contains("`release "),
+            lease.is_some(),
+            "stderr: {stderr}"
+        );
+        knowledge_architect_git::unlock_worktree(&slot).expect("the lease ended");
+        println!("test a_lease_that_stays_when_stdout_is_closed_is_named ... ok");
+    }
+
     let out = child("feature");
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert_eq!(out.status.code(), Some(2), "stderr: {stderr}");

@@ -45,7 +45,7 @@ fn failures(failed: &[String]) {
 /// target directory and its scratch directory. With `json`, print one object, `{"take", "commit",
 /// "slots": [{"agent", "slot", "path", "target", "scratch"}]}`.
 ///
-/// If stdout cannot be written, the leases are ended. `root` is the one given to [`crate::take`].
+/// If stdout cannot be written, the leases are ended, and stderr says what is left. `root` is the one given to [`crate::take`].
 ///
 /// # Errors
 ///
@@ -60,11 +60,23 @@ pub fn take(root: &Path, outcome: Warned<Taken>, json: bool) -> Result<ExitCode,
     // One write for all of it, so that no caller has only a part.
     if let Err(e) = try_write(&text) {
         let ours = ReleaseArgs::Take {
-            slots: taken.slots.iter().map(|s| s.slot).collect(),
-            take: taken.take,
+            take: taken.take.clone(),
+            slots: Vec::new(),
         };
-        // `list` shows a lease that could not be ended.
-        let _ = crate::release(root, &ours);
+        // The warnings of the release are left out. They are about programs that an agent left in a
+        // slot, and no agent has been in these.
+        let left = match crate::release(root, &ours).result {
+            Ok(released) => released.failed,
+            Err(why) => vec![why],
+        };
+        failures(&left);
+        if !left.is_empty() {
+            let take = taken.take;
+            stderr(&format!(
+                "error: nobody received the take id. Once that is repaired, `release {take}` ends \
+                 the leases it still holds"
+            ));
+        }
         exit_on(&e);
     }
     Ok(ExitCode::SUCCESS)

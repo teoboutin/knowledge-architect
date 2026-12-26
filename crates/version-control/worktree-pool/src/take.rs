@@ -70,7 +70,8 @@ pub struct Taken {
 /// the principal checkout from it. A `cargo` command for a package of the project refuses there.
 ///
 /// There is a warning for each lease older than 24 hours, with its holder, and one for each slot
-/// that is skipped, with the reason. The reason of a failure can point to one of them.
+/// that is skipped, with the reason. Another warning says if the lease of such a slot stayed. The
+/// reason of a failure can point to one of them.
 ///
 /// # Errors
 ///
@@ -85,7 +86,8 @@ pub struct Taken {
 /// - the `.gitignore` of the principal checkout has no rule for the pool, or a file in the pool is
 ///   tracked or a directory of it is a link
 ///
-/// The take began and its leases were ended again if:
+/// The take began and its leases were ended again if the following happened. The error or a warning
+/// names each lease that stayed.
 ///
 /// - a new slot is skipped, for the reason in the warning
 /// - Git cannot add a slot, or a file of the pool cannot be read or written
@@ -160,8 +162,8 @@ pub(crate) fn take_slots(
     };
     let result = lease_all(&pool, &take, &to, &args.agents, now, &mut leased, warnings);
     if let Err(why) = result {
-        abandon(&pool, &take, &commit, &leased, now);
-        return Err(why);
+        let leases = abandon(&pool, &take, &commit, &leased, now);
+        return Err(format!("{why}{leases}"));
     }
 
     let finish = || -> Result<Vec<Leased>, String> {
@@ -215,8 +217,8 @@ pub(crate) fn take_slots(
             slots,
         }),
         Err(why) => {
-            abandon(&pool, &take, &commit, &leased, now);
-            Err(format!("{why}; the take's leases were removed"))
+            let leases = abandon(&pool, &take, &commit, &leased, now);
+            Err(format!("{why}{leases}"))
         }
     }
 }
@@ -225,12 +227,22 @@ pub(crate) fn take_slots(
 /// release time, since `prune` keeps a scratch directory without a record for ever. Nothing else is
 /// deleted.
 ///
-/// Failures here are ignored, since the take already has an error to report. `list` shows a lease
-/// that could not be removed.
-fn abandon(pool: &Pool, take: &str, commit: &ObjectId, leased: &[(String, u32)], now: u64) {
-    for (_, n) in leased {
-        let _ = unlock_worktree(&pool.slot_path(*n));
-    }
+/// Returns the leases that stay, to put after the error of the take, since its caller never got the
+/// take id. It must not say that all have ended. A slot that was skipped is not in `leased`, and its
+/// lease can have stayed, as a warning then says. That the record cannot be written is not said. It
+/// costs the disk space of an empty scratch directory.
+fn abandon(
+    pool: &Pool,
+    take: &str,
+    commit: &ObjectId,
+    leased: &[(String, u32)],
+    now: u64,
+) -> String {
+    let left = leased
+        .iter()
+        .filter_map(|(_, n)| end_own_lease(pool, *n, take).err())
+        .map(|why| format!("; {why}"))
+        .collect();
     let record = TakeRecord {
         time: now,
         commit: commit.to_string(),
@@ -238,6 +250,20 @@ fn abandon(pool: &Pool, take: &str, commit: &ObjectId, leased: &[(String, u32)],
         released: Some(now),
     };
     let _ = pool.write_take_record(take, &record);
+    left
+}
+
+/// End the lease that `take` has just made on slot `n`. The error says how to end it later. It names
+/// the slot, since the take can still succeed, and its id alone would end the leases in use.
+fn end_own_lease(pool: &Pool, n: u32, take: &str) -> Result<(), String> {
+    unlock_worktree(&pool.slot_path(n))
+        .map(|_| ())
+        .map_err(|e| {
+            format!(
+                "slot {n} is still leased: {e}. Once that is repaired, `release {take} {n}` ends \
+                 the lease"
+            )
+        })
 }
 
 /// Warn about each slot that no take can use, and about each lease older than
@@ -367,7 +393,8 @@ enum Reset {
     Taken,
     /// Someone else has a lease on it. Nothing was changed.
     Held,
-    /// Something is wrong with it, and a warning says what. It has no lease of ours.
+    /// Something is wrong with it, and a warning says what. It has no lease of ours, or a second
+    /// warning says that one stayed.
     Skipped,
 }
 
@@ -456,10 +483,19 @@ fn reset_slot(
         }
     }
     let mut skip = |why: String| {
-        if pool.lease(n).ok().flatten() == Some(Lease::Pool(holder.clone())) {
-            let _ = unlock_worktree(&path);
-        }
         warnings.push(format!("slot {n} is skipped: {why}"));
+        match pool.lease(n) {
+            Ok(Some(Lease::Pool(h))) if h == *holder => {
+                warnings.extend(end_own_lease(pool, n, &holder.take).err());
+            }
+            // A hook put another lease there, or ended ours.
+            Ok(_) => {}
+            Err(e) => warnings.push(format!(
+                "slot {n} may still be leased: {e}. Once that is repaired, `release {} {n}` ends \
+                 the lease",
+                holder.take
+            )),
+        }
         Ok(Reset::Skipped)
     };
     let prepare = || -> Result<(), String> {
@@ -943,6 +979,76 @@ mod tests {
         assert!(!made.path.join("big").exists());
     }
 
+    /// A hook makes the private directory of slot 1 read-only, so its lease cannot be ended. The take
+    /// skips the slot and succeeds with another, or fails, before or after all its leases are made.
+    /// Each time it has to name the slot, and a command that ends this lease and no other. Root can
+    /// end the lease all the same, and nothing may then be said. Windows has no Unix mode bits, per
+    /// `design@knowledge-architect@platform-skips`.
+    #[cfg(unix)]
+    #[test]
+    fn a_lease_that_stays_is_named_with_the_command_that_ends_it() {
+        use std::os::unix::fs::PermissionsExt;
+        // What the hook does in slot 1 and in the others, the agents, and whether the take succeeds.
+        for (in_first, in_others, agents, succeeds) in [
+            ("echo keep >README.md", ":", &["b"][..], true),
+            ("echo keep >README.md", "exit 1", &["b"], false),
+            (":", "exit 1", &["b", "c"], false),
+            (":", ":", &["b"], false),
+        ] {
+            let repo = Repo::new("lease-stays");
+            let first = repo.take(&["a"], NOW).unwrap();
+            repo.release_all(&first);
+            let slot = &first.slots[0].path;
+            let private = knowledge_architect_git::git_path(slot, "locked").unwrap();
+            let private = private.parent().unwrap();
+            if (in_first, in_others) == (":", ":") {
+                // The take fails at the end, since it cannot write the state.
+                let state = repo.pool_dir().join("slots/1");
+                std::fs::remove_file(&state).unwrap();
+                std::fs::create_dir(&state).unwrap();
+            }
+            let hook = format!(
+                "if test \"$PWD\" -ef '{}'; then chmod 555 '{}'; {in_first}; else {in_others}; fi",
+                slot.display(),
+                private.display()
+            );
+            checkout_hook(&repo, &hook);
+            let mut said = Vec::new();
+            let result = repo.take_warned(agents, NOW + 10, &mut said);
+            let stays = holder(slot);
+            std::fs::set_permissions(private, std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert_eq!(result.is_ok(), succeeds, "{result:?}");
+            said.extend(result.err());
+            let said = said.join("\n");
+            let named = said.contains("slot 1 is still leased");
+            assert_eq!(named, stays.is_some(), "{said}");
+            if let Some(stays) = stays {
+                let command = format!("`release {} 1` ends the lease", stays.take);
+                assert!(said.contains(&command), "{said}");
+            }
+        }
+    }
+
+    /// A hook deletes the `.git` file of a new slot. Git no longer finds the lease from there, so
+    /// nobody can tell whether it is ours, and the take says that it may have stayed.
+    #[test]
+    fn a_lease_that_cannot_be_read_after_a_skip_is_named() {
+        let repo = Repo::new("lease-unread");
+        let first = repo.take(&["a"], NOW).unwrap();
+        repo.release_all(&first);
+        // Only the first run deletes it.
+        checkout_hook(
+            &repo,
+            "if mkdir \"$(git rev-parse --git-common-dir)/once\"; then rm .git; fi",
+        );
+        let mut warnings = Vec::new();
+        let taken = repo.take_warned(&["b"], NOW + 10, &mut warnings).unwrap();
+        assert_eq!(slot_numbers(&taken), [2]);
+        let command = format!("`release {} 1`", taken.take);
+        let named = |w: &String| w.contains("slot 1 may still be leased") && w.contains(&command);
+        assert!(warnings.iter().any(named), "{warnings:?}");
+    }
+
     /// The state of the slot cannot be written, since a directory is in its place. The leases must
     /// end, and the record must say so, or `prune` never removes the scratch directory.
     #[test]
@@ -956,7 +1062,7 @@ mod tests {
         let why = repo
             .take(&["b"], NOW + 10)
             .expect_err("the state cannot be written");
-        assert!(why.contains("the take's leases were removed"), "{why}");
+        assert!(!why.contains("lease"), "{why}");
         assert!(
             holder(&first.slots[0].path).is_none(),
             "the lease is removed"
