@@ -4,7 +4,7 @@
 //! It prints its arguments and the variables that a test looks at. It waits a little, so that a
 //! test can act while gates still run. `FAIL_ON` makes it fail if its arguments hold that text.
 //! `ALTERNATE` asks for that many pairs of lines, one on each stream. `CARGO_TERM_COLOR=always`
-//! colours the failure.
+//! colours the failure. `SLOW` makes it warn of a slow test, as libtest does.
 
 // Ties this target to its checkout, per
 // `design@knowledge-architect@a-build-is-tied-to-its-checkout`. This package has no library that
@@ -31,6 +31,9 @@ fn main() -> ExitCode {
     for i in 0..var("ALTERNATE").parse().unwrap_or(0) {
         println!("line {i} out");
         let _ = writeln!(std::io::stderr(), "line {i} err");
+    }
+    if !var("SLOW").is_empty() {
+        println!("test soak::long has been running for over 60 seconds");
     }
     let fail_on = var("FAIL_ON");
     if !fail_on.is_empty() && args.contains(&fail_on) {

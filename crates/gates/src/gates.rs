@@ -397,18 +397,18 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
     );
 
     // Nothing below can change an outcome, per `design@gates@verdict-from-each-gate-s-own-result`.
-    for test_outcome in outcomes
+    for (test_outcome, log) in outcomes
         .iter()
-        .filter(|outcome| outcome.gate.distiller == Distiller::Tests)
+        .zip(&logs)
+        .filter(|(outcome, _)| outcome.gate.distiller == Distiller::Tests)
     {
         let text = String::from_utf8_lossy(&test_outcome.output);
         let slow = slow_tests(&text);
         if !slow.is_empty() {
             say(&format!(
-                "slow tests {} over 60s: {} (full log: target/gates/{}.log)\n",
+                "slow tests {} over 60s: {} (full log: target/gates/{log})\n",
                 slow.len(),
                 slow.join(", "),
-                test_outcome.name(),
             ));
         }
     }

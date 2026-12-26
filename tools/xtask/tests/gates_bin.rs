@@ -198,6 +198,20 @@ fn the_output_of_a_failed_gate_outlives_the_next_runs() {
     assert_eq!(names(), expected);
 }
 
+/// The next run replaces `test.log`, so a report that names it beside a failure would come to lead to
+/// the output of another run.
+#[test]
+fn the_line_on_slow_tests_names_the_kept_log_of_a_failed_gate() {
+    let scratch = fake_project("slow");
+    let (_, stdout, _) = gates_output_with(scratch.path(), "test", &[], &[("SLOW", "1")]);
+    let line = stdout
+        .lines()
+        .find(|line| line.starts_with("slow tests"))
+        .expect("the line on slow tests");
+    assert!(line.contains("soak::long"), "{line}");
+    assert!(line.contains("target/gates/failed/test-1.log"), "{line}");
+}
+
 /// Without its program a gate has no exit code to fail with, and the run must not pass for that.
 #[test]
 fn a_gate_whose_program_is_missing_fails_the_run() {
