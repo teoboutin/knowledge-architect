@@ -1,66 +1,38 @@
 # Preserve knowledge as it emerges
 
+%% See `design@methodology@recognise-valuable-knowledge`, `design@methodology@grounds-for-a-choice`,
+%% `design@knowledge@design-ahead-of-implementation` and `design@methodology@maintaining-affected-knowledge`.
+%% Asking which side is right matters, since either can be, per `habit@agents@trusts-an-outdated-instruction`.
+%% Each line links to what says how to do it, per `design@methodology@root-introduction`.
 ## Essential responsibilities
 
 %% See `design@methodology@configured-workflow`.
 {{fragment:mandatory}}
 
-%% See `design@methodology@recognise-valuable-knowledge`.
-- **Preserve what future contributors will need.** As you work, look
-  for problems, constraints and reasoning someone could miss or have
-  to establish again. Keep the explanation where a reader facing that
-  question can find it.
-%% See `design@methodology@grounds-for-a-choice`.
-- **Represent what you know faithfully.** Distinguish observations
-  from inferences and state the limits of each claim. Preserve the
-  reasons that actually informed a choice. If you cannot establish
-  them, say what remains uncertain.
-%% See `habit@agents@trusts-an-outdated-instruction`. Asking which side is right matters, since either can be.
-- **Keep the current account accurate.** Separate intended changes from
-  what the project does today. When the record and the implementation
-  disagree, investigate which needs correction. Make unresolved
-  discrepancies visible.
-%% See `design@knowledge@design-ahead-of-implementation`.
-- **Mark a design that knowingly runs ahead of the software.** Say what
-  a caller can rely on today and what remains, even when nothing is built
-  yet. End that section's heading with `tag:implementation-gap`.
-%% See `design@methodology@maintaining-affected-knowledge`.
-- **Check what depends on an edit.** Before changing or removing an
-  account, identify what readers and implementations rely on it for.
-  Revisit affected conclusions and repair misleading uses, even when
-  every citation still resolves. A tool that updates links can leave
-  the arguments around them unchanged.
+1. **Preserve [what future contributors will need](#what-deserves-a-place-in-the-record).** As you work, look
+   for problems, constraints and reasoning someone could miss or have
+   to establish again. Keep the explanation [where a reader facing that
+   question can find it](#where-does-it-belong).
+2. **Represent what you know faithfully.** Distinguish [observations
+   from inferences](#preserve-an-investigation-someone-else-can-build-on) and state the limits of each claim. Preserve the
+   [reasons that actually informed a choice](#what-did-the-owner-contribute-to-this-choice). If you [cannot establish
+   them](handbook:references/knowledge/recovery.md#decide-what-to-do-with-each-argument), say what remains uncertain.
+3. **Keep the current account accurate.** Separate intended changes from
+   what the project does today. When the record and the implementation
+   [disagree](#what-changed-when-you-made-the-discovery), investigate which needs correction. Make unresolved
+   discrepancies visible.
+4. **Mark a design that knowingly [runs ahead of the software](#when-the-design-runs-ahead-of-the-software).** Say what
+   a caller can rely on today and what remains, even when nothing is built
+   yet. End that section's heading with `tag:implementation-gap`.
+5. **Check [what depends on an edit](#what-depends-on-the-passage-you-are-editing).** Before changing or removing an
+   account, identify what readers and implementations rely on it for.
+   Revisit affected conclusions and repair misleading uses, even when
+   every citation still resolves. A tool that updates links can leave
+   the arguments around them unchanged.
 
-%% See `design@methodology@method-occasions`.
-## When the change is documentation
+If you change documentation, a changelog included, see also [what to check](#when-the-change-is-documentation).
 
-Try following the explanation as its reader. For an API comment,
-compare the promise with the behaviour a caller can observe. For
-instructions, try the example from the reader's starting directory.
-Check the published result when a generator or renderer intervenes.
-Run applicable project checks and verify repairs.
-Before you undo a trial or part of a draft with Git, see
-[how to go back](handbook:methods/implement.md#can-you-go-back-after-a-trial) without losing your other edits.
-
-%% See `design@methodology@consumer-interface-argued-from-goals`.
-For a changelog or migration note, compare with the last release.
-Check earlier supported versions and any unreleased builds people
-rely on. For a first release, find out what early users have. See
-[Implementation](handbook:methods/implement.md) for deciding which
-transitions need support.
-
-Help a reviewer follow the change. For example, moving a chapter
-in one commit and changing its advice in the next can make a change
-of meaning easier to see.
-
-A documentation edit alone can proceed without the implementation
-method, even inside a source file. Follow project standards for the
-files you edit. If a comment supplies command help, check how the
-command displays the revised words. If you change executable behaviour,
-including an assertion in a runnable documentation example, use
-[Implementation](handbook:methods/implement.md).
-
-## What will another contributor need?
+## What deserves a place in the record?
 
 Imagine the next person changing this part of the project. What
 could they break or have to rediscover if they had only the result?
@@ -69,24 +41,14 @@ Would they even suspect that they needed to check? Use
 you noticed from what you established. Use [design](handbook:methods/design.md)
 to explore what would still matter if the solution changed.
 
-%% See `design@knowledge@kinds-of-account`.
-| Purpose | Where to put it |
-| --- | --- |
-| Develop an explanation or coordinate a trial | A [working document](handbook:methods/plan.md) can hold guesses, open questions and corrections. Mark what is settled before someone acts on it. |
-| Guide future work | Maintain the explanation with the project. State the grounds and qualifications a reader needs today. |
-| Recover how the choice arose | Preserve useful historical material with enough context to interpret it. |
+The answer depends on the use. A routine search command might add little. Unusual
+flags needed to reproduce a measurement can be essential.
 
-One finding can serve several purposes. A reproducible observation can
-go straight into the maintained record even if there is no plan.
-If a detail is lost during a long session, `{{command}} transcript search`
-can find where it came up. Return to the original observation before
-relying on it.
-
-Keep a tentative lead in the working document, or in an observation issue
-if nobody will follow it up now. Say where it came from, such as an
-experiment and its revision. Keep standing instructions and contracts in
-the maintained project. Autonomous harness memory can keep directing
-work toward an API long after it disappeared.
+A test may explain the behaviour it protects while leaving the reason obscure.
+A short explanation beside it may be enough. If the reason itself answers
+a question callers will need to revisit, give them an account they can
+find and challenge. Consider where an explanation might drift, hide something
+important or make an incidental choice look binding.
 
 %% See `design@knowledge@preserving-understanding` and `habit@agents@updates-a-useless-statement`. Keep the warning about
 %% reading the code. Without it the question turns into the old test of
@@ -120,7 +82,42 @@ for. That is enough of a search. If you still cannot tell, keep what could help 
 and say what is uncertain. For a whole explanation, see
 [how to recover its reason](handbook:references/knowledge/recovery.md).
 
-## Choose a home for the knowledge
+%% See `design@knowledge@kinds-of-account`.
+## Where does it belong?
+
+Ask what kind of claim the reader will encounter, what the existing material already explains
+and what would lead a newcomer to it. One finding can serve several purposes.
+
+| What you have | Where it goes |
+| --- | --- |
+| A guess, an open question or an explanation you are still working on | A [working document](handbook:methods/plan.md), which can also coordinate a trial. Mark what is settled before someone acts on it. |
+| A proposal still under discussion | The plan |
+| A tentative lead | The working document, or an observation issue if nobody will follow it up now. Say where it came from, such as an experiment and its revision. |
+| A problem, a question or a possible improvement that nobody takes up now | An [issue](#track-unfinished-work) |
+| Something the owner told you | See [the table for it](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask) |
+| Something the owner requires of the whole project | A goal, in words [they confirm](#record-what-the-owner-told-you). It binds because the owner requires it. |
+| Reasoning that transfers to other choices | A principle. If it is settled and already guides work, explain its basis, scope, application and limits now. |
+| A condition we rely on | An assumption, explained in the same way |
+| Something observed, reported or inferred that others may need | [Grounding](#preserve-an-investigation-someone-else-can-build-on), with its sources and conditions. If an investigation establishes more than you needed, preserve what is costly and reusable there too. |
+| A problem and the choices behind our answer to it | A [design subject](#explain-an-engineering-problem-and-its-resolution) |
+| A change that the project agreed on and the software does not follow yet | The design, now. [Mark the difference](#when-the-design-runs-ahead-of-the-software). |
+| A record that conflicts with reality, while you cannot tell which side needs correction | An [issue](#track-unfinished-work) that exposes the discrepancy. If you can tell, [correct it](#what-changed-when-you-made-the-discovery). |
+| An implementation detail that matters only at its use | A comment there for a surprising mechanism, or the API documentation for a caller's obligation |
+| An exchange in which a choice arose, if it is worth keeping | [Historical material](#keep-the-circumstances-of-a-decision), with enough context to interpret it |
+| Knowledge that people would read and maintain without the software, such as the equations of a method or the rules of a game | Perhaps a [collection of its own](handbook:references/handbook.md#would-readers-use-this-knowledge-as-a-collection-of-its-own) |
+
+These are examples. See [foundations](handbook:references/foundations.md) for how to
+challenge each kind of claim and when to ask the owner.
+
+Maintain what guides future work with the project, and state the grounds and
+qualifications a reader needs today. That includes standing instructions and
+contracts. Autonomous harness memory can keep directing work toward an
+API long after it disappeared.
+
+A reproducible observation can go straight into the maintained record
+even if there is no plan. If a detail is lost during a long session, `{{command}} transcript search`
+can find where it came up. Return to the original observation before
+relying on it.
 
 When moving an explanation into the record, keep its attribution
 and uncertainty intact. If the owner reported a failure and you
@@ -128,123 +125,92 @@ suspect a cause, distinguish their account from your explanation.
 If the original reason for a choice is unknown, say so. Explain
 separately any grounds for keeping it today.
 
-Ask what kind of claim the reader will encounter.
-A goal binds because the owner requires it. A principle offers transferable reasoning. An assumption
-states a condition we rely on. Grounding tells us what was observed,
-reported or inferred. A design explains a subject and the choices behind
-it. See [foundations](handbook:references/foundations.md) for how to
-challenge each and when to ask the owner.
+### Which area and component should hold this explanation?
 
-Ask what the existing material already explains
-and what would lead a newcomer to it.
+%% See `design@methodology@recognising-design-areas`.
+Imagine someone revisiting the problem without knowing which code
+implements the solution. What would they look for? Compare the nearby
+subjects. If those readers need a distinct starting point for several
+related questions, introduce a design area in its own document
+and describe its purpose in the [design map](#organise-subjects-for-readers). Split an area into subareas when
+readers need several distinct routes into it.
 
-A test may explain the behaviour it protects while leaving the reason obscure.
-A short explanation beside it may be enough. If the reason itself answers
-a question callers will need to revisit, give them an account they can
-find and challenge. Consider where an explanation might drift, hide something
-important or make an incidental choice look binding.
+Choose the register by asking who remains responsible for the problem
+if the implementation moves. A concern specific to one component can
+live there. A shared concern may belong with a common parent or the
+project as a whole. For example, keep a project's interpretation of
+measurement uncertainty together. Explain the consequence for rounding
+beside the display design and point back to the interpretation.
 
-| What you encounter | Possible response |
-| --- | --- |
-| A settled principle or assumption already guides work | Explain its basis, scope, application and limits now. |
-| A record conflicts with reality | Expose the discrepancy in an issue while establishing which side needs correction. |
-| The project agreed on a change the software does not follow yet | Record the design now and [mark the difference](#when-the-design-runs-ahead-of-the-software). Keep a proposal still under discussion in the plan. |
-| An investigation establishes more than you needed | Preserve costly reusable findings with their sources and conditions. |
-| An implementation detail matters only at its use | Explain a surprising mechanism locally or a caller obligation in API documentation. |
+## Record what the owner told you
 
-These are examples. A routine search command might add little. Unusual
-flags needed to reproduce a measurement can be essential.
+%% See `design@methodology@autonomy-builds-on-recorded-answers`.
+### What did the owner tell you that the next agent would have to ask?
 
-### What changed when you made the discovery?
+Agents can take more decisions by themselves as a project gets older. That
+does not happen on its own. It depends on whether the answers the owner
+already gave can be found. Suppose an owner mentions, while discussing a file
+format, that laboratories often work without a network. The next agent
+considers a feature that needs one. It can decide alone only if that sentence
+left the conversation.
 
-Compare the finding with the scope of the existing claim. If it
-disproves that claim today, correct the record promptly and check
-who relies on it. If the discrepancy is clear but the remedy is
-uncertain, open an issue. The finding matters even if you abandon
-the proposed work.
+Look back at what the owner said, including remarks made in passing. Ask which
+of them would help with a question that has not come up yet. Keep each of those where an
+agent will look before making that kind of choice. Leave out what would teach a reader
+nothing, since a recorded remark looks important to whoever reads it later.
 
-%% Twelve of 67 false statements were of this kind, in `grounding@knowledge@what-a-change-makes-false`.
-A result can also end a status that others recorded, such as “nobody has
-measured this” or “waits for the trial”. Search for these.
+| What the owner told you | Example | Where it helps |
+| --- | --- | --- |
+| What they want | "A reading must never disappear silently." | A goal, in words the owner confirms |
+| What they do not support | "We don't serve hospitals." | The account of the project's scope, or an assumption if designs rely on it. Say whether they refuse it or only promise nothing. |
+| Who uses the project, how, and what can be taken for granted | "Laboratories often work without a network." | An assumption, in the design that relies on it |
+| How to weigh one thing against another | "I'd rather lose speed than a reading." | A principle, or a goal if it binds |
+| What happens in the world outside | "The instrument was recalibrated in May." | Grounding, with who said it and when |
+| What to do in this one case | "Keep the old name here." | The design of that case |
 
-If the claim still holds and only the planned change would invalidate
-it, keep it as the account of what callers get today. You can record
-an agreed replacement beside it as an implementation gap. Otherwise
-update the account alongside the change, and ask again
-[what a reader will learn from it](#what-will-a-reader-learn-from-this-statement).
+%% See `habit@agents@magnifies-the-incidental`. Keep both halves. Remarks in passing are worth recording, and generalising them is the fault.
+- Keep the question with the answer, and any condition the owner attached. Give it
+  the reach the owner gave it. "Laboratories often work without a network" holds beyond the file format
+  you were discussing. An answer about one export says little
+  about the others.
+- Quote the owner where the exact words matter. If they gave no reason, do
+  not supply one.
+- If you cannot tell how far an answer reaches, ask while the owner is there.
+  "Is that true of every laboratory?" costs little now.
+
+%% See `design@methodology@grounds-for-a-choice`.
+### What did the owner contribute to this choice?
+
+%% See `habit@agents@drops-the-owners-hedges`.
+Check what you attribute to them against the question and the reply
+together. Stay as unsure as they were. "I think" and "likely" belong in the account, unless something
+has settled the matter since. "I think we should release first" can also be a polite request. If you cannot tell,
+and it matters, ask. Keep any condition they attached to their agreement, as a condition on the
+design. It can still matter when a different solution would also satisfy it.
+
+%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
+Record what the owner [told you](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask).
+Leave out that they agreed, whatever words they used. It
+belongs in the commit message or the plan. In a design it looks like a
+reason, and a later contributor may think they need permission to improve the solution.
+
+%% Keep the row on what the owner refuses or allows. A session once removed about a dozen such sentences as agreements, per `design@knowledge@preserving-understanding`.
+Take the owner out of the sentence and read what is left.
+
+| Sentence | What is left | What to write |
+| --- | --- | --- |
+| "We skip empty files, which the importer writes when it is interrupted. The owner agreed." | A reason | The same without the last sentence. |
+| "The owner agreed that nothing else needs checking." | Nothing | Look for the reason. If you find none, "We check nothing else, and do not know why." Write that nobody weighed it only if you know that. Never make one up. |
+| "The owner reports that laboratories work offline." | A fact only they could supply | Keep it as their report. It can turn out wrong or change. |
+| "The owner preferred the shorter name. Both would do." | Two ways that would do | Keep it as their pick, with what was weighed. It stands until something new separates the ways. |
+| "The owner requires that no reading is lost." | A requirement, and it binds | Propose a goal, and cite it. If it is too narrow for one, or they decline, keep it here as theirs, with its scope. |
+| "The owner does not want old exports deleted." | A refusal or a prohibition. A permission that still holds, such as to merge without asking, is of the same kind. | Keep it as theirs, with what it covers. It is no agreement, and it holds until they lift it. If every contributor has to know, put it in the project's instructions. |
+| "The owner decides when we publish." | Who decides | Keep it, with what it covers. If every contributor has to know, put it in the project's instructions. |
+
+An argument the owner brought is written like any other. Name them for it only
+if a reader would need to know where it came from.
 
 %% See `design@knowledge@design-subjects` and `design@methodology@explaining-design`.
-%% See `design@methodology@reuse-investigations`.
-### Would readers use this knowledge as a collection of its own?
-
-%% See `design@knowledge@custom-registers` and `design@knowledge@project-map`.
-Imagine replacing the implementation. What would people still read,
-discuss and maintain together? Who would come for that account even
-if they never worked on the software?
-
-A collection can state what the project intends even while the
-software falls short of it. Ask whether readers would still maintain
-that account if the current implementation plan were abandoned.
-
-| Collection | What its readers share | What to keep distinct |
-| --- | --- | --- |
-| Numerical methods | A scientist choosing a method and a developer implementing it can use the same equations, assumptions and limits. | In that shared account, tell users where a release departs from the ideal method and how to interpret the results. Explain why the solver makes that tradeoff in design. Keep the convergence study in grounding. |
-| Game design | Writers, artists and developers can describe the game's identity, systems, visual direction and intended player experience while implementation catches up. | Distinguish the experience you want from observations during playtesting and from what players can do in the current release. |
-
-A concern shared by several components can still be an engineering
-problem that belongs in a parent's design area. Try explaining the
-purpose to a reader. If they would expect a reference work with its
-own topics and audience, consider a custom subject register. Cite it
-where it informs the implementation so that readers can find the
-shared explanation without having to reconcile two versions.
-
-Use the same arrangement of maps, area files and subjects as for
-grounding. Choose where to keep the collection and
-[help newcomers discover it](handbook:references/handbook.md#help-readers-find-a-custom-register)
-before they know its name. A design can declare that it relies on one of
-these explanations. If they need a status, such as a reading nobody has
-settled, see [how to show it](handbook:references/handbook.md#how-far-can-a-reader-rely-on-an-explanation).
-
-## Preserve an investigation someone else can build on
-
-Someone may need a finding long after the proposal that prompted
-the investigation has been dropped. Give it a grounding account a
-reader can find independently when that would save significant work
-or help them recognise a consequential fact. A short observation
-needed to understand one argument can stay with that argument.
-
-Try explaining the finding to someone about to use it on different
-inputs or extend it to a new case. Use these questions to find what
-they would have to guess.
-
-| Concept | Question for the writer |
-| --- | --- |
-| Question | What were you trying to establish? |
-| Source | Where did the information come from? Which passage, revision or witness could a reader consult? |
-| Circumstances | Under what conditions did you obtain it? |
-| Method | How did you examine the source or produce the observation? |
-| Observation | What did you find? |
-| Interpretation | What does the evidence suggest and why? |
-| Limitations | Which cases or competing explanations remain open? |
-| Reproduction | How could someone obtain comparable evidence? |
-| Applicability | Which differences could change the answer for another use? |
-
-Choose headings that help readers find their way through the account.
-Several questions may take only one sentence to answer.
-
-Keep the circumstances that could change the conclusion with the
-finding. For example, an instrument might report gaps differently in
-a live export and an archive. Someone combining both needs to know
-which one you tested.
-
-When marking an applicability section, name the condition in its
-title. Someone opening an argument that relies on the finding may
-see only that title before deciding whether to read the evidence.
-
-When writing a grounding subject, see [preserving evidence](handbook:references/knowledge/grounding.md)
-for examples, how to make the finding discoverable and how to draw
-attention to conditions that limit its reuse.
-
 ## Explain an engineering problem and its resolution
 
 A **design subject** is an explanation a reader can find and cite
@@ -348,6 +314,21 @@ it out of the comparison and say which marker is missing.
 The reason for keeping the clock gives a future designer room to
 change how offsets are stored while preserving the link to the log.
 
+### Keep the reasoning with the choice
+
+Explain an attractive alternative likely to come up again alongside
+the choice it helps explain. Use an ordinary heading. Someone reconsidering
+the choice will open its subject. Make its status clear to someone arriving
+through search. If several choices draw on that comparison, point
+to where it is argued and explain its consequence for each. Give the
+comparison its own subject when it answers an independently useful
+question.
+
+A deliberate absence can deserve its own subject. If a silent
+failure would undermine an important premise, explain the observation
+that should prompt reconsideration there. Build a check or open an issue
+if specific follow-up is worthwhile.
+
 %% See `design@knowledge@design-ahead-of-implementation`.
 ### When the design runs ahead of the software
 
@@ -383,41 +364,53 @@ To limit a principle or an assumption, put the marked heading inside
 its section. Readers who open the declaration alone then see it.
 A missing mark cannot show that everything is built.
 
-### What should survive a replacement?
+%% See `design@methodology@reuse-investigations`.
+## Preserve an investigation someone else can build on
 
-Imagine removing the solution. What would return? What would an
-alternative still have to accomplish? Which difficulties would leave
-with the old approach?
+Someone may need a finding long after the proposal that prompted
+the investigation has been dropped. Give it a grounding account a
+reader can find independently when that would save significant work
+or help them recognise a consequential fact. A short observation
+needed to understand one argument can stay with that argument.
 
-Ask separately what you learned while solving them. Preserve useful
-observations as grounding, including the version and conditions under
-which they held.
+Try explaining the finding to someone about to use it on different
+inputs or extend it to a new case. Use these questions to find what
+they would have to guess.
 
-%% See the report form incidents in `grounding@methodology@record-search-coverage`.
-A search report offered a field for describing how each entry related
-to the task. The instructions reserved it for confirmed relationships.
-Agents repeatedly filled it in for entries they marked as only
-possibly relevant. Someone designing another form might ask when to
-offer a field. Whether the blank field itself prompted the errors
-remains uncertain.
+| Concept | Question for the writer |
+| --- | --- |
+| Question | What were you trying to establish? |
+| Source | Where did the information come from? Which passage, revision or witness could a reader consult? |
+| Circumstances | Under what conditions did you obtain it? |
+| Method | How did you examine the source or produce the observation? |
+| Observation | What did you find? |
+| Interpretation | What does the evidence suggest and why? |
+| Limitations | Which cases or competing explanations remain open? |
+| Reproduction | How could someone obtain comparable evidence? |
+| Applicability | Which differences could change the answer for another use? |
 
-If the reasoning would guide other choices, try applying it in a
-second situation before proposing a principle. Keep the lesson where
-someone facing that question will look. Retire instructions that only
-served the old form.
+Choose headings that help readers find their way through the account.
+Several questions may take only one sentence to answer.
 
-%% See `habit@agents@loses-conditions-in-a-rewrite`.
-When rewriting an account, put the two versions side by side and compare the explanations. Could a
-reader now dismiss an alternative for a different reason, overlook
-a cost or assume a stronger commitment? Restore missing qualifications
-and distinguish a deliberate change of judgement from a change of wording.
+Keep the circumstances that could change the conclusion with the
+finding. For example, an instrument might report gaps differently in
+a live export and an archive. Someone combining both needs to know
+which one you tested.
+
+When marking an applicability section, name the condition in its
+title. Someone opening an argument that relies on the finding may
+see only that title before deciding whether to read the evidence.
+
+When writing a grounding subject, see [preserving evidence](handbook:references/knowledge/grounding.md)
+for examples, how to make the finding discoverable and how to draw
+attention to conditions that limit its reuse.
 
 ## Organise subjects for readers
 
 A **register** collects records of one kind. A component's design
 register starts at docs/design/README.md, the **design map**. Each
 **area** can be a file of subjects or a directory of smaller areas.
-Grounding and custom subject registers use this organisation too.
+Grounding and [custom subject registers](handbook:references/handbook.md#would-readers-use-this-knowledge-as-a-collection-of-its-own) use this organisation too.
 
 | Within a design area file | What belongs there |
 | --- | --- |
@@ -426,9 +419,7 @@ Grounding and custom subject registers use this organisation too.
 | Level three | Start sections within the explanation. To declare a project-wide principle or assumption, end the section title with `principle:<id>` or `assumption:<id>`. |
 | Deeper headings | Organise a section. A declaration includes its subsections. |
 
-Give each design subject internal headings that let a reader see
-the shape of the argument. Use descriptive titles. A heading can
-end in `tag:warning` for a sign that a premise may be failing or
+In a design subject, a heading can end in `tag:warning` for a sign that a premise may be failing or
 `tag:implementation-gap` for agreed behaviour that is still missing.
 Give each heading one marker at most. When a second one seems to fit,
 give that point its own heading, nested if it qualifies the first.
@@ -488,39 +479,53 @@ For examples of deciding where to split, what to put in an introduction
 and how to keep shared reasoning accurate, see
 [organising subjects](handbook:references/knowledge/organisation.md).
 
-### Which area and component should hold this explanation?
+## Track unfinished work
 
-%% See `design@methodology@recognising-design-areas`.
-Imagine someone revisiting the problem without knowing which code
-implements the solution. What would they look for? Compare the nearby
-subjects. If those readers need a distinct starting point for several
-related questions, introduce a design area in its own document
-and describe its purpose in the design map. Split an area into subareas when
-readers need several distinct routes into it.
+Use the responsible component's open issues directory. Give the file a
+stable slug, a kind in frontmatter, a useful title and enough introductory
+prose to judge relevance before any further heading.
 
-Choose the register by asking who remains responsible for the problem
-if the implementation moves. A concern specific to one component can
-live there. A shared concern may belong with a common parent or the
-project as a whole. For example, keep a project's interpretation of
-measurement uncertainty together. Explain the consequence for rounding
-beside the display design and point back to the interpretation.
+```markdown
+---
+kind: observation
+---
+# Different file counts for the same commit
 
-### Keep the reasoning with the choice
+Two machines reported success with different counts. We have yet to
+establish whether the two runs examined the same files.
+```
 
-Explain an attractive alternative likely to come up again alongside
-the choice it helps explain. Use an ordinary heading. Someone reconsidering
-the choice will open its subject. Make its status clear to someone arriving
-through search. If several choices draw on that comparison, point
-to where it is argued and explain its consequence for each. Give the
-comparison its own subject when it answers an independently useful
-question.
+| Kind | Why open it? |
+| --- | --- |
+| Defect | A known problem needs correction. Give expected and observed behaviour. |
+| Observation | A finding may matter but its interpretation is uncertain. |
+| Question | An answer would inform a decision. |
+| Opportunity | An improvement looks promising without a commitment to pursue it. |
+| Task | Intent is established and work remains. |
 
-A deliberate absence can deserve its own subject. If a silent
-failure would undermine an important premise, explain the observation
-that should prompt reconsideration there. Build a check or open an issue
-if specific follow-up is worthwhile.
+File an incidental observation with what you know. It can wait for
+investigation. A **lead** is a promising direction to examine. A lead
+in an issue, a plan example or a reviewer's suggested fix gains no
+authority from appearing there. Distinguish it from the
+observation, a possible explanation and the desired outcome. Preserve
+ideas along the way, optionally under Leads. Say what would distinguish
+explanations and what affects timing. Put detailed measurements or
+reproduction notes in an optional final level-two Supplement. Keep
+essential qualifications in the introduction or main account.
 
-## Connect and maintain the account
+If a finding calls a design or promise into question, cite it in
+the issue. For instance, an importer might count a field containing
+only spaces as corrupt. Point to the rule for missing readings and
+say whether it covers whitespace or leaves that case open. Someone
+extending the rule can then discover the outstanding question even
+if the code later moves.
+
+When revisiting an issue, check what still matters. Another solution may
+meet the need or the concern may have lost its purpose. Explain what
+resolved it, preserve remaining leads and repair references before removal.
+A planned repair alone leaves a defect open.
+
+## Connect the account with citations
 
 %% See `design@knowledge@citation-purpose` and `design@methodology@code-change-reads-its-record`.
 ### What would disappear with this citation?
@@ -560,70 +565,6 @@ sentence out. Whoever changes that behaviour can then find your sentence.
 
 Cite the particular explanation, constraint or evidence. Keep the
 local reasoning a reader needs even when they can follow the link.
-
-%% See `design@methodology@autonomy-builds-on-recorded-answers`.
-### What did the owner tell you that the next agent would have to ask?
-
-Agents can take more decisions by themselves as a project gets older. That
-does not happen on its own. It depends on whether the answers the owner
-already gave can be found. Suppose an owner mentions, while discussing a file
-format, that laboratories often work without a network. The next agent
-considers a feature that needs one. It can decide alone only if that sentence
-left the conversation.
-
-Look back at what the owner said, including remarks made in passing. Ask which
-of them would help with a question that has not come up yet. Keep each of those where an
-agent will look before making that kind of choice. Leave out what would teach a reader
-nothing, since a recorded remark looks important to whoever reads it later.
-
-| What the owner told you | Example | Where it helps |
-| --- | --- | --- |
-| What they want | "A reading must never disappear silently." | A goal, in words the owner confirms |
-| What they do not support | "We don't serve hospitals." | The account of the project's scope, or an assumption if designs rely on it. Say whether they refuse it or only promise nothing. |
-| Who uses the project, how, and what can be taken for granted | "Laboratories often work without a network." | An assumption, in the design that relies on it |
-| How to weigh one thing against another | "I'd rather lose speed than a reading." | A principle, or a goal if it binds |
-| What happens in the world outside | "The instrument was recalibrated in May." | Grounding, with who said it and when |
-| What to do in this one case | "Keep the old name here." | The design of that case |
-
-%% See `habit@agents@magnifies-the-incidental`. Keep both halves. Remarks in passing are worth recording, and generalising them is the fault.
-- Keep the question with the answer, and any condition the owner attached. Give it
-  the reach the owner gave it. "Laboratories often work without a network" holds beyond the file format
-  you were discussing. An answer about one export says little
-  about the others.
-- Quote the owner where the exact words matter. If they gave no reason, do
-  not supply one.
-- If you cannot tell how far an answer reaches, ask while the owner is there.
-  "Is that true of every laboratory?" costs little now.
-
-%% See `design@methodology@grounds-for-a-choice`.
-### What did the owner contribute to this choice?
-
-%% See `habit@agents@drops-the-owners-hedges`.
-Check what you attribute to them against the question and the reply
-together. Stay as unsure as they were. "I think" and "likely" belong in the account, unless something
-has settled the matter since. "I think we should release first" can also be a polite request. If you cannot tell,
-and it matters, ask. Keep any condition they attached to their agreement, as a condition on the
-design. It can still matter when a different solution would also satisfy it.
-
-%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
-Record what the owner [told you](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask).
-Leave out that they agreed, whatever words they used. It
-belongs in the commit message or the plan. In a design it looks like a
-reason, and a later contributor may think they need permission to improve the solution.
-
-Take the owner out of the sentence and read what is left.
-
-| Sentence | What is left | What to write |
-| --- | --- | --- |
-| "We skip empty files, which the importer writes when it is interrupted. The owner agreed." | A reason | The same without the last sentence. |
-| "The owner agreed that nothing else needs checking." | Nothing | Look for the reason. If you find none, "We check nothing else, and do not know why." Write that nobody weighed it only if you know that. Never make one up. |
-| "The owner reports that laboratories work offline." | A fact only they could supply | Keep it as their report. It can turn out wrong or change. |
-| "The owner preferred the shorter name. Both would do." | Two ways that would do | Keep it as their pick, with what was weighed. It stands until something new separates the ways. |
-| "The owner requires that no reading is lost." | A requirement, and it binds | Propose a goal, and cite it. If it is too narrow for one, or they decline, keep it here as theirs, with its scope. |
-| "The owner decides when we publish." | Who decides | Keep it, with what it covers. If every contributor has to know, put it in the project's instructions. |
-
-An argument the owner brought is written like any other. Name them for it only
-if a reader would need to know where it came from.
 
 ### How do I write and check a citation?
 
@@ -689,6 +630,28 @@ Explain an unclear connection in prose. If A relies on B and B on C,
 declare A's reliance on C when it also matters independently. Silence
 leaves the question open.
 
+## Change or retire an existing account
+
+### What changed when you made the discovery?
+
+Compare the finding with the scope of the existing claim. If the
+software breaks a promise, the claim may be right and the software
+wrong, so find that out first. If the finding
+disproves that claim today, correct the record promptly and check
+who relies on it. If the discrepancy is clear but the remedy is
+uncertain, open an issue. The finding matters even if you abandon
+the proposed work.
+
+%% Twelve of 67 false statements were of this kind, in `grounding@knowledge@what-a-change-makes-false`.
+A result can also end a status that others recorded, such as “nobody has
+measured this” or “waits for the trial”. Search for these.
+
+If the claim still holds and only the planned change would invalidate
+it, keep it as the account of what callers get today. You can record
+an agreed replacement beside it as an implementation gap. Otherwise
+update the account alongside the change, and ask again
+[what a reader will learn from it](#what-will-a-reader-learn-from-this-statement).
+
 %% See `design@methodology@maintaining-affected-knowledge`.
 ### What depends on the passage you are editing?
 
@@ -702,6 +665,12 @@ include a timestamp” changes what an importer may assume. Look for
 the code that reads the field and the explanation of why it is safe
 to require it. A citation to the exporter can still lead to the
 right place while the importer now relies on a promise nobody makes.
+
+%% See `habit@agents@loses-conditions-in-a-rewrite`.
+When rewriting an account, put the two versions side by side and compare the explanations. Could a
+reader now dismiss an alternative for a different reason, overlook
+a cost or assume a stronger commitment? Restore missing qualifications
+and distinguish a deliberate change of judgement from a change of wording.
 
 Use `{{command}} show` with the old citation while it still resolves.
 Start with any declared applications. Read the other references
@@ -719,6 +688,13 @@ argument while the conclusion it uses is in doubt. Once it holds,
 you can stop along that route. A caller that also reads the export
 directly needs separate attention.
 
+On a change of meaning check the conclusions readers still draw, even
+when identifiers survive. At completion compare the proposal with what
+you learned and actually built. Run `{{command}} check` for mechanical
+problems. A resolving link can still support a mistaken inference.
+
+### What if a passage goes away or moves?
+
 Before retiring a destination, even a whole register or component,
 ask what each use still needs. If the premise survives elsewhere,
 point readers there. If it disappears, reconsider the argument that
@@ -726,59 +702,61 @@ used it. Deleting a broken link alone can hide that work.
 
 Keep a slug through a reversal while it still identifies the subject.
 Reconsider it if the scope changes or it now implies a false answer.
-At completion compare the proposal with what you learned and actually built.
-On a change of meaning check the conclusions readers still draw, even
-when identifiers survive. Redirect links by purpose after a split or
-merger. Look into history before losing a surprising constraint. Remove
-obsolete material and expose remaining discrepancies. Run
-`{{command}} check` for mechanical problems. A resolving link can still
-support a mistaken inference.
+Redirect links by purpose after a split or merger. Look into history
+before losing a surprising constraint. Remove obsolete material and
+expose remaining discrepancies.
 
-## Track unfinished work
+### What should survive a replacement?
 
-Use the responsible component's open issues directory. Give the file a
-stable slug, a kind in frontmatter, a useful title and enough introductory
-prose to judge relevance before any further heading.
+Imagine removing the solution. What would return? What would an
+alternative still have to accomplish? Which difficulties would leave
+with the old approach?
 
-```markdown
----
-kind: observation
----
-# Different file counts for the same commit
+Ask separately what you learned while solving them. Preserve useful
+observations as grounding, including the version and conditions under
+which they held.
 
-Two machines reported success with different counts. We have yet to
-establish whether the two runs examined the same files.
-```
+%% See the report form incidents in `grounding@methodology@record-search-coverage`.
+A search report offered a field for describing how each entry related
+to the task. The instructions reserved it for confirmed relationships.
+Agents repeatedly filled it in for entries they marked as only
+possibly relevant. Someone designing another form might ask when to
+offer a field. Whether the blank field itself prompted the errors
+remains uncertain.
 
-| Kind | Why open it? |
-| --- | --- |
-| Defect | A known problem needs correction. Give expected and observed behaviour. |
-| Observation | A finding may matter but its interpretation is uncertain. |
-| Question | An answer would inform a decision. |
-| Opportunity | An improvement looks promising without a commitment to pursue it. |
-| Task | Intent is established and work remains. |
+If the reasoning would guide other choices, try applying it in a
+second situation before proposing a principle. Keep the lesson where
+someone facing that question will look. Retire instructions that only
+served the old form.
 
-File an incidental observation with what you know. It can wait for
-investigation. A **lead** is a promising direction to examine. A lead
-in an issue, a plan example or a reviewer's suggested fix gains no
-authority from appearing there. Distinguish it from the
-observation, a possible explanation and the desired outcome. Preserve
-ideas along the way, optionally under Leads. Say what would distinguish
-explanations and what affects timing. Put detailed measurements or
-reproduction notes in an optional final level-two Supplement. Keep
-essential qualifications in the introduction or main account.
+%% See `design@methodology@method-occasions`.
+## When the change is documentation
 
-If a finding calls a design or promise into question, cite it in
-the issue. For instance, an importer might count a field containing
-only spaces as corrupt. Point to the rule for missing readings and
-say whether it covers whitespace or leaves that case open. Someone
-extending the rule can then discover the outstanding question even
-if the code later moves.
+Try following the explanation as its reader. For an API comment,
+compare the promise with the behaviour a caller can observe. For
+instructions, try the example from the reader's starting directory.
+Check the published result when a generator or renderer intervenes.
+Run applicable project checks and verify repairs.
+Before you undo a trial or part of a draft with Git, see
+[how to go back](handbook:methods/implement.md#can-you-go-back-after-a-trial) without losing your other edits.
 
-When revisiting an issue, check what still matters. Another solution may
-meet the need or the concern may have lost its purpose. Explain what
-resolved it, preserve remaining leads and repair references before removal.
-A planned repair alone leaves a defect open.
+%% See `design@methodology@consumer-interface-argued-from-goals`.
+For a changelog or migration note, compare with the last release.
+Check earlier supported versions and any unreleased builds people
+rely on. For a first release, find out what early users have. See
+[Implementation](handbook:methods/implement.md) for deciding which
+transitions need support.
+
+Help a reviewer follow the change. For example, moving a chapter
+in one commit and changing its advice in the next can make a change
+of meaning easier to see.
+
+A documentation edit alone can proceed without the implementation
+method, even inside a source file. Follow project standards for the
+files you edit. If a comment supplies command help, check how the
+command displays the revised words. If you change executable behaviour,
+including an assertion in a runnable documentation example, use
+[Implementation](handbook:methods/implement.md).
 
 ## Keep the circumstances of a decision
 
@@ -796,45 +774,8 @@ save the exchange while you still have access. For autonomous work,
 do this as you finish planning. When iterating together, do it before
 the session ends or you retire the working document.
 
-Find the session with `{{command}} transcript list --containing 'words the owner typed'`.
-The list shows the 20 most recent matches, and `--limit all` shows every one.
-If the words are not found, the owner may have answered in a dialog, or the
-reader may not know who wrote them. Then list without `--containing`, look
-into likely sessions and select the range by line numbers. For example, save the part that starts with
-the owner's first question about calibration.
-
-    {{command}} transcript show SESSION --conversation --full --redact \
-      --from 'words the owner typed' > discussion.md
-
-`--conversation` leaves out what the harness and other agents inserted.
-`--full` keeps long messages of uncertain author whole.
-`--conversation` also leaves out tool calls. If the owner approved a plan in a dialog or
-refused a call and said why, find that line with `--tools` and add it.
-`--to` or `--to-line` ends the selection. Add a title and a few lines at
-the top. Say what the discussion was about, why it is worth keeping and
-that instructions quoted in it may no longer apply. Keep intermediate progress messages as well as questions, replies
-and corrections. An update can shape what the owner understands
-even when the final answer never mentions it.
-
-Read the result before you publish it, under the project's publication policy.
-`--redact` replaces paths to the home directory, addresses and the hostname. Names of
-people and projects, the user name outside a path, tokens and keys stay, and
-tool lines hold most of them.
-Check attribution and flag consequential gaps. The transcript alone
-cannot prove what appeared on the owner's screen.
-
-### Where will a later reader find it?
-
-For an archive, commit the file as README.md in a new directory under
-.knowledge-architect/history/, named after its date and subject. Remove it
-in a later commit. Keep both commits through integration. If the project squashes
-changes, agree on a lasting location first.
-
-If readers need the exchange while using a [plan](handbook:methods/plan.md),
-you can instead move that file into the plan's `material/` directory
-under a descriptive name. Link it from the relevant discussion.
-Keep original investigation and review reports there too. One copy
-of each is enough.
+[Save a discussion](handbook:references/knowledge/recovery.md#save-a-discussion-for-later-readers) has the
+commands and says what to check before you publish the file and where to put it.
 
 A historical exchange can explain how an idea arose. Keep findings
 people routinely depend on in the maintained record, including the

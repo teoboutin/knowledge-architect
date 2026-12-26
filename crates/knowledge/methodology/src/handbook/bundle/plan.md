@@ -365,8 +365,7 @@ Give a later transcript reviewer a route to the design exchange.
 The implementation session's transcript may contain only the handoff
 and what followed. Identify the archived selection and where to find
 it in history, or link the conversation in `material/`. See
-[Recording](handbook:methods/record.md#save-the-discussion-while-you-have-it)
-for saving the exchange.
+[how to save the exchange](handbook:references/knowledge/recovery.md#save-a-discussion-for-later-readers).
 
 ### What does the next step depend on?
 
@@ -489,8 +488,8 @@ A history rewrite can invalidate a reviewer's pointer to a deleted version.
 Before removing the files, make sure the revision containing the
 reports will survive integration. If squashing would erase them,
 arrange where to retain them first. For example, integrate the plan
-with its reports before retiring it in a later contribution. See [recording](handbook:methods/record.md)
-for preserving historical material.
+with its reports before retiring it in a later contribution. See
+[where a later reader will find it](handbook:references/knowledge/recovery.md#where-will-a-later-reader-find-it).
 
 Repair incoming references when removing the plan. Check that the
 surviving explanations still answer the questions those readers had.

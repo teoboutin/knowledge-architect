@@ -34,6 +34,10 @@ Versions with no category and no class: 0.1.0.
   What to do when a reviewer cannot be launched or stops without a report is now in references/setup/harnesses.md. Five headings of
   methods/review.md are gone. For "Choose useful perspectives" see "Where should a reader dig?", for "What deserves a closer look?" see that and "Has the work been examined enough?", for "What should happen
   after the findings?" see "Repair what you accept", and for the two on a role that cannot be launched and an agent without a report see references/setup/harnesses.md. If your own files link to one of these headings, change the link. `check` does not notice.
+- Workflow, patch: The Record method lists its responsibilities with links too, and treats each subject in one place. One table says where knowledge goes, in place of two tables and the text around them. What agents owe has not changed. It now also reminds them that the software, and not the record, may be
+  the side that is wrong, and to keep what you refused, prohibited or allowed. Two parts moved to references. How to save a discussion is now in references/knowledge/recovery.md, which also says how to read an earlier exchange with the question that an answer of yours replied to, and whether some knowledge of your project deserves a register of its own is in references/handbook.md.
+  Five headings of methods/record.md are gone. For "What will another contributor need?" see "What deserves a place in the record?", for "Choose a home for the knowledge" see "Where does it belong?", for "Connect and maintain the
+  account" see "Connect the account with citations" and "Change or retire an existing account", and for "Would readers use this knowledge as a collection of its own?" and "Where will a later reader find it?" see the two references. If your own files link to one of these headings, change the link. `check` does not notice.
 
 ## 0.14.0
 
