@@ -329,3 +329,20 @@ only its HEAD reached go with the slot.
 If a directory in the slot cannot be deleted, Git forgets the slot all the
 same, per `grounding@version-control@worktree-records`. `prune` then says what is left to delete by hand. It asks
 Git whether the slot is forgotten, because a `.git` file can be left in the directory too.
+
+### One thing it cannot remove stops nothing
+
+`prune` and `release` work through several slots and takes. Once they have begun, they go on after a failure and name it.
+If `prune` stopped at a directory it cannot delete, each later run would stop there too, and what comes after it would never go.
+The slots of a `release` do not depend on one another.
+
+Both used to stop at the failure and print only the error. In December 2026 a reviewer pruned with a read-only directory in an old
+scratch directory, and was not told which slots were already gone. Nothing brings those back, and `list` shows only what is left. For
+`release` we knew it from the code alone.
+
+- A slot that is left is a `skipped` line on standard output. Every other failure goes to standard error.
+- A `prune` with a failure exits 1 even if it removed nothing else, since part of a directory can be gone. A `release` that
+  ended no lease has changed nothing and exits 2, per `design@cli@exit-code-ladder`.
+- After a scratch directory that cannot be deleted whole, the record of its take stays, so a later `prune` tries again.
+- If `release` cannot record its time, the lease still ends. `prune` may then count the age from the take and delete the
+  scratch directories too early. On a full disk the record can be left empty, and `prune` then leaves them for good. The message says both.
