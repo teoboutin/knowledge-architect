@@ -27,6 +27,8 @@ Versions with no category and no class: 0.1.0.
   So you meet fewer texts that a review corrected. Agents skip it where it takes much effort. If you prefer another shape, replace this part of Contribute.
 - New features, minor: the part of Contribute on the shape of a branch can be replaced, with `branch-shape` under `[replace]`.
 - Workflow, patch: agents search the project with `klarch search`, giving it synonyms, and check with `--phrase` that a corrected sentence is gone.
+- Workflow, patch: agents read a page or entry again after they edited a part of it, cite what explains a behaviour they mention in passing, and look for recorded statuses that a new result ends. The
+  reviewer of the record reads the sentences that cite what changed, and asks whether citations and declared reliance are missing.
 - Workflow, patch: where main is local and also published, agents look for commits of others whose push failed before they push.
 
 ## 0.14.0
