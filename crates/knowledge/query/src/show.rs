@@ -23,6 +23,8 @@ pub enum ShowView {
     Whole,
     /// An issue up to its supplement, and anything else whole.
     WithoutSupplement,
+    /// Where the entry or the file is, without its text, and what cites it.
+    References,
     /// The headings that carry a tag in a register of subjects or an area.
     Tagged {
         /// The tag to look for.
@@ -60,6 +62,10 @@ pub struct Shown {
 /// number of words left out, the references they hold and the command that prints everything. An
 /// issue opened by its path is printed whole.
 ///
+/// [`ShowView::References`] leaves out the text of what was asked. A path at `*` or at `elsewhere` has
+/// none and is answered as usual. `principles` and `assumptions` are refused, since their answer has
+/// no citations.
+///
 /// [`ShowView::Tagged`] lists headings and no citations. It takes `register@<component>@design`,
 /// `register@*@design` or `design-area@<component>@<path>`. A subject register that the project
 /// declares can be named in the same ways, for `tag:warning` alone.
@@ -76,6 +82,7 @@ pub struct Shown {
 ///   wherever it is.
 /// - One of `references` is malformed or is no reference.
 /// - The headings of what was named cannot carry the tag.
+/// - The citations of `principles` or `assumptions` were asked for.
 ///
 /// # Panics
 ///
@@ -187,6 +194,12 @@ fn asked<'a>(
         if let ShowView::Tagged { tag, .. } = view {
             return Err(unsupported_selection(reference, tag));
         }
+        if view == ShowView::References {
+            return Err(format!(
+                "{reference} prints every {0} and no citations: name one, as {0}@<id>",
+                collection.name()
+            ));
+        }
         return Ok(Asked::Collection(collection));
     }
     let (kind, anchor, id) = match crate::model::table::candidate(reference, anchors) {
@@ -250,6 +263,7 @@ fn show_entry(
     } = project;
     let key = (kind.clone(), anchor.to_owned(), id.to_owned());
     let mut found = false;
+    let start = text.len();
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
         if let Some(mut reading) = index.foundations().passage(declaration, id) {
             if let Some(site) = entities.sites(&kind, anchor, id).first() {
@@ -443,10 +457,29 @@ fn show_entry(
         line!(text, "{}", nothing_there(project, &key, reference));
         return false;
     }
+    if view == ShowView::References {
+        let place = place(&text[start..], entities, &key, reference);
+        text.truncate(start);
+        line!(text, "{place}");
+    }
 
     let incoming = index.lookup(&key);
     line!(text, "\n{}", crate::reverse::render(&incoming));
     true
+}
+
+/// The line that says what a reference names and where it is. Most answers open with it. The reading
+/// of a principle or an assumption opens with its introduction.
+fn place(answer: &str, entities: &Entities, key: &EntryKey, reference: &str) -> String {
+    let first = answer.lines().next().unwrap_or_default();
+    if first.starts_with(reference) {
+        return first.to_string();
+    }
+    let (kind, anchor, id) = key;
+    match entities.sites(kind, anchor, id).first() {
+        Some(site) => format!("{reference}  {site}"),
+        None => reference.to_string(),
+    }
 }
 
 /// The answer for a reference that names nothing. An old citation often has the right identifier under

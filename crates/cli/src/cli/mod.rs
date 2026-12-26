@@ -371,6 +371,9 @@ pub struct ShowArgs {
     /// `path`, `register` or `planned` reference print as without the option.
     #[arg(long)]
     pub without_supplement: bool,
+    /// Leave out the text, and print where the entry or the file is and what cites it.
+    #[arg(long, conflicts_with_all = ["without_supplement", "tag"])]
+    pub references_only: bool,
     /// List the headings carrying this tag, with their subjects. Give a design register, such as
     /// `register@*@design` for every component, or a design area, which includes the areas nested
     /// in it. With `warning`, a register your project declares with the subject shape works too.
@@ -380,7 +383,7 @@ pub struct ShowArgs {
     /// Follow the outline with each matching subject whole, once, and the introductions it needs.
     // clap ignores `requires` beside an option that conflicts with `--tag`, so the conflict is
     // declared here too. See `grounding@knowledge-architect@clap-waives-requires`.
-    #[arg(long, requires = "tag", conflicts_with = "without_supplement")]
+    #[arg(long, requires = "tag", conflicts_with_all = ["without_supplement", "references_only"])]
     pub bodies: bool,
 }
 
@@ -393,13 +396,14 @@ fn design_tag() -> impl clap::builder::TypedValueParser<Value = DesignTag> {
 
 /// What `show` delivers. The declaration has refused the options that this would ignore.
 fn show_view(args: &ShowArgs) -> ShowView {
-    match (args.tag, args.without_supplement) {
-        (Some(tag), _) => ShowView::Tagged {
+    match args.tag {
+        Some(tag) => ShowView::Tagged {
             tag,
             bodies: args.bodies,
         },
-        (None, true) => ShowView::WithoutSupplement,
-        (None, false) => ShowView::Whole,
+        None if args.references_only => ShowView::References,
+        None if args.without_supplement => ShowView::WithoutSupplement,
+        None => ShowView::Whole,
     }
 }
 
