@@ -1,7 +1,9 @@
 //! The model: every live document, read once, scanned once.
 
 use std::collections::HashSet;
+use std::num::NonZero;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::finding::slashed;
 use crate::manifest::Manifest;
@@ -222,7 +224,6 @@ impl Model {
         let (inside, checker_sources) = snapshot_checker_dirs(root, checker_sources)?;
         let checker: Vec<_> = inside.iter().map(PathBuf::as_path).collect();
         let walk_config = manifest.walk();
-        let mut docs = Vec::new();
         // Without Git, or outside a worktree, this is an error. An empty listing would let a run
         // that checked nothing report a clean project.
         let (entries, untracked) = crate::git::entries(root)?;
@@ -265,21 +266,18 @@ impl Model {
                 .filter(|f| work_material(f) || historical_excerpt(f))
                 .cloned(),
         );
-        for path in walk::live_files(root, walk_config, &files, &generated) {
-            let rel = path.strip_prefix(root).unwrap_or(&path).to_path_buf();
-            let text = match std::fs::read_to_string(&path) {
-                Ok(t) => t,
+        let live = walk::live_files(root, walk_config, &files, &generated);
+        let docs = on_several_threads(&live, |path| {
+            let rel = path.strip_prefix(root).unwrap_or(path).to_path_buf();
+            match std::fs::read_to_string(path) {
+                Ok(text) => Document::scanned(rel, text, &checker),
                 // Keep a file that cannot be read, empty and carrying the reason. If it were
                 // dropped, its citations would be checked by nothing and the run would still pass.
                 // One byte of Windows-1252, such as a pasted dash, is enough. So is a tracked file
                 // deleted and not yet staged.
-                Err(e) => {
-                    docs.push(Document::unreadable(rel, unread(&e)));
-                    continue;
-                }
-            };
-            docs.push(Document::scanned(rel, text, &checker));
-        }
+                Err(e) => Document::unreadable(rel, unread(&e)),
+            }
+        });
         Ok(Self {
             root: root.to_path_buf(),
             docs,
@@ -342,12 +340,13 @@ impl Model {
     /// data. `commits` needs this, since it would otherwise read the tool's own test strings as
     /// citations in every commit.
     pub fn from_documents_under(docs: Vec<(PathBuf, String)>, checker: &[&Path]) -> Self {
-        let docs = docs
+        let docs: Vec<_> = docs
             .into_iter()
-            .filter(|(rel, _)| !historical_excerpt(rel))
-            .filter(|(rel, _)| !work_material(rel))
-            .map(|(rel, text)| Document::scanned(rel, text, checker))
+            .filter(|(rel, _)| !historical_excerpt(rel) && !work_material(rel))
             .collect();
+        let docs = on_several_threads(&docs, |(rel, text)| {
+            Document::scanned(rel.clone(), text.clone(), checker)
+        });
         Self {
             root: PathBuf::new(),
             docs,
@@ -436,6 +435,55 @@ impl Model {
     }
 }
 
+/// The most threads that read documents. More gained little and used more processor time, per
+/// `design@model@documents-read-on-several-threads`.
+const MOST_THREADS: usize = 8;
+
+/// How many documents make another thread worth starting. Most mock projects have fewer.
+const DOCUMENTS_FOR_A_THREAD: usize = 16;
+
+/// `read` of each item, in the order of the items. It may run on several threads at once, so its
+/// result has to depend on its item alone.
+///
+/// # Panics
+///
+/// If `read` panics, with the same message.
+fn on_several_threads<T: Sync, R: Send>(items: &[T], read: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let threads = std::thread::available_parallelism()
+        .map_or(1, NonZero::get)
+        .min(MOST_THREADS)
+        .min(items.len() / DOCUMENTS_FOR_A_THREAD);
+    if threads < 2 {
+        return items.iter().map(read).collect();
+    }
+    // Each thread takes the next item that nobody has taken. A fixed share would leave some waiting
+    // for the one with the largest files.
+    let next = AtomicUsize::new(0);
+    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let work = || {
+            let mut own = Vec::new();
+            loop {
+                let index = next.fetch_add(1, Ordering::Relaxed);
+                let Some(item) = items.get(index) else {
+                    return own;
+                };
+                own.push((index, read(item)));
+            }
+        };
+        let started: Vec<_> = (0..threads).map(|_| scope.spawn(work)).collect();
+        started
+            .into_iter()
+            .flat_map(|thread| {
+                thread
+                    .join()
+                    .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+            })
+            .collect()
+    });
+    done.sort_unstable_by_key(|(index, _)| *index);
+    done.into_iter().map(|(_, result)| result).collect()
+}
+
 /// Why a walked file could not be read. Each cause needs its own repair, per
 /// `design@check@finding-names-the-repair`. `Missing` is a tracked file deleted and not yet staged,
 /// and `DirectoryInPlace` one replaced by a directory.
@@ -511,6 +559,50 @@ mod project;
 mod tests {
     use super::project::Project;
     use super::*;
+
+    /// Findings and dumps come in the order of the documents, so a result in another place would make
+    /// a report differ from run to run. The first items take longest, so a thread that took one
+    /// finishes after those that took later ones.
+    #[test]
+    fn several_threads_give_each_result_at_the_place_of_its_item() {
+        let items: Vec<u64> = (0..200).collect();
+        let read = |&item: &u64| {
+            std::thread::sleep(std::time::Duration::from_millis(20u64.saturating_sub(item)));
+            item * 2
+        };
+        let expected: Vec<u64> = items.iter().map(|item| item * 2).collect();
+        assert_eq!(on_several_threads(&items, read), expected);
+        assert_eq!(on_several_threads(&items[..3], read), expected[..3]);
+        assert_eq!(on_several_threads(&items[..0], read), Vec::<u64>::new());
+    }
+
+    /// A file whose text is lost has to keep its own reason among documents that several threads read.
+    #[test]
+    fn a_large_project_keeps_each_document_with_its_own_text() {
+        let dir = tempfile::TempDir::with_prefix("klarch-threads-").unwrap();
+        let root = dir.path();
+        crate::git::init_repository(root).unwrap();
+        let manifest = Manifest::parse(
+            root,
+            "[project]\nhandbook = 'v1'\nchecker-version = 'fixture'\nname = 'a-project'\n\
+             components = []\n[agents]\nharness = []\n[walk]\nskip-dirs = []\nskip-files = []\n",
+        )
+        .unwrap();
+        for i in 0..100 {
+            std::fs::write(root.join(format!("f{i}.rs")), format!("// text {i}\n")).unwrap();
+        }
+        std::fs::write(root.join("f50.rs"), b"// \x96\n").unwrap();
+        let model = Model::build(&manifest, &[]).unwrap();
+        for i in 0..100 {
+            let rel = PathBuf::from(format!("f{i}.rs"));
+            let doc = model.documents().iter().find(|d| d.rel == rel).unwrap();
+            if i == 50 {
+                assert!(matches!(doc.parsed.trouble, Some(Trouble::NotText { .. })));
+            } else {
+                assert_eq!(doc.parsed.prose[0].text.trim(), format!("text {i}"));
+            }
+        }
+    }
 
     /// The checkout, the index and a model in memory must agree on definitions and links. Both
     /// components define the same id, so a key without its anchor would merge the two. The string
