@@ -75,7 +75,7 @@ pub use agent::parse_agent;
 pub use feature::{feature, feature_path, FeatureArgs, Made};
 pub use list::{list, LeaseShown, Listing, SlotRow, TakeRow};
 pub use prune::{prune, Planned, PruneArgs, Pruned};
-pub use release::{release, Ended, ReleaseArgs};
+pub use release::{release, Ended, ReleaseArgs, Released};
 pub use take::{take, Leased, TakeArgs, Taken};
 pub use time::parse_take_id;
 

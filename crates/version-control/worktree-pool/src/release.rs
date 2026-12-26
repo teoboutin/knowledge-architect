@@ -36,7 +36,16 @@ pub struct Ended {
     pub holder: String,
 }
 
-/// End the leases that `args` names. The result is empty if the slots were free already. The slots,
+/// What a release did.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Released {
+    /// The leases that were ended. Empty if the slots were free already.
+    pub ended: Vec<Ended>,
+    /// What could not be done, a sentence for each. The rest was still tried.
+    pub failed: Vec<String>,
+}
+
+/// End the leases that `args` names. The slots,
 /// their builds and the scratch directories stay. The state of each slot, and the record of each
 /// take that holds nothing any more, get the time of the release, from which `prune` counts.
 ///
@@ -45,7 +54,8 @@ pub struct Ended {
 ///
 /// # Errors
 ///
-/// Nothing was changed if:
+/// A lease that cannot be ended is named in [`Released::failed`], and the others end. Nothing was
+/// changed if:
 ///
 /// - the pool holds no take with this id, or it is no take id
 /// - a named slot does not exist, or is held by someone else and [`ReleaseArgs::Force`] was not
@@ -53,10 +63,7 @@ pub struct Ended {
 /// - [`ReleaseArgs::Force`] names no slot
 /// - a lease cannot be read and may be one of those to end
 /// - `root` lies in no repository, `GIT_INDEX_FILE` is set, or a directory of the pool is a link
-///
-/// Some leases may have ended if a lease cannot be removed, or a file of the pool cannot be read or
-/// written after that.
-pub fn release(root: &Path, args: &ReleaseArgs) -> Warned<Vec<Ended>> {
+pub fn release(root: &Path, args: &ReleaseArgs) -> Warned<Released> {
     Warned::collect(|warnings| release_leases(root, args, now(), warnings))
 }
 
@@ -66,7 +73,7 @@ pub(crate) fn release_leases(
     args: &ReleaseArgs,
     now: u64,
     warnings: &mut Vec<String>,
-) -> Result<Vec<Ended>, String> {
+) -> Result<Released, String> {
     // `..` would otherwise name a directory that exists, and pass for a take.
     if let ReleaseArgs::Take { take, .. } = args {
         parse_take_id(take)?;
@@ -155,32 +162,49 @@ pub(crate) fn release_leases(
         }
         warnings.extend(search.blind.map(str::to_string));
     }
-    let mut ended = Vec::new();
+    // From here on nothing returns early, or the caller would not learn which leases have ended.
+    let mut released = Released::default();
     let mut takes = Vec::new();
     for (n, lease, holder) in to_end {
-        unlock_worktree(&pool.slot_path(n))
-            .map_err(|e| format!("cannot end the lease of slot {n}: {e}"))?;
+        if let Err(e) = unlock_worktree(&pool.slot_path(n)) {
+            let left = format!("cannot end the lease of slot {n}: {e}");
+            released.failed.push(left);
+            continue;
+        }
         if let Some(mut state) = pool.state(n) {
             state.released = Some(now);
-            pool.write_state(n, &state)?;
+            if let Err(why) = pool.write_state(n, &state) {
+                released.failed.push(format!(
+                    "slot {n} is free, but the time of its release could not be recorded, so `prune` \
+                     may count its age from the take or leave it: {why}"
+                ));
+            }
         }
         if let Lease::Pool(h) = lease {
             if !takes.contains(&h.take) {
                 takes.push(h.take);
             }
         }
-        ended.push(Ended { slot: n, holder });
+        released.ended.push(Ended { slot: n, holder });
     }
     for id in takes {
-        if pool.take_holds_a_lease(&id)? {
-            continue;
-        }
-        if let Some(mut record) = pool.take_record(&id) {
-            record.released = Some(now);
-            pool.write_take_record(&id, &record)?;
+        let recorded = pool.take_holds_a_lease(&id).and_then(|held| {
+            match pool.take_record(&id).filter(|_| !held) {
+                Some(mut record) => {
+                    record.released = Some(now);
+                    pool.write_take_record(&id, &record)
+                }
+                None => Ok(()),
+            }
+        });
+        if let Err(why) = recorded {
+            released.failed.push(format!(
+                "the end of take {id} could not be recorded, so `prune` may delete its scratch \
+                 directories too early or leave them for good: {why}"
+            ));
         }
     }
-    Ok(ended)
+    Ok(released)
 }
 
 #[cfg(test)]
@@ -188,7 +212,9 @@ mod tests {
     use super::*;
 
     fn release_leases(root: &Path, args: &ReleaseArgs, now: u64) -> Result<Vec<Ended>, String> {
-        super::release_leases(root, args, now, &mut Vec::new())
+        let released = super::release_leases(root, args, now, &mut Vec::new())?;
+        assert!(released.failed.is_empty(), "{:?}", released.failed);
+        Ok(released.ended)
     }
     use crate::test_support::*;
 
@@ -326,13 +352,59 @@ mod tests {
         let mut warnings = Vec::new();
         let args = by_take(&taken.take, &[]);
         let ended = super::release_leases(&repo.root(), &args, NOW + 60, &mut warnings);
-        assert_eq!(ended.expect("released").len(), 2);
+        assert_eq!(ended.expect("released").ended.len(), 2);
         let named: Vec<_> = warnings.iter().filter(|w| w.contains("in slot")).collect();
         assert_eq!(named.len(), 1, "{warnings:?}");
         assert!(named[0].contains("in slot 2 "), "{warnings:?}");
         assert!(named[0].contains(&left.shown()), "{warnings:?}");
         warnings.clear();
         let again = super::release_leases(&repo.root(), &args, NOW + 90, &mut warnings);
-        assert_eq!((again, warnings), (Ok(vec![]), vec![]));
+        assert_eq!((again, warnings), (Ok(Released::default()), vec![]));
+    }
+
+    /// One lease cannot be ended. The other slot is free and may be taken at once, so the caller has
+    /// to hear of it. The take still holds a slot, so its age does not begin.
+    #[cfg(unix)]
+    #[test]
+    fn a_lease_that_stays_hides_no_other_that_ended() {
+        let repo = Repo::new("release-stuck");
+        let taken = repo.take(&["a", "b"], NOW).unwrap();
+        let lock = knowledge_architect_git::git_path(&taken.slots[0].path, "locked").unwrap();
+        let args = by_take(&taken.take, &[]);
+        let run = || super::release_leases(&repo.root(), &args, NOW + 60, &mut Vec::new());
+        let Some(released) = with_mode(0o555, &[lock.parent().unwrap()], run) else {
+            return;
+        };
+        let released = released.unwrap();
+        assert!(
+            matches!(released.ended[..], [Ended { slot: 2, .. }]),
+            "{released:?}"
+        );
+        assert_eq!(released.failed.len(), 1, "{released:?}");
+        assert!(released.failed[0].contains("slot 1"), "{released:?}");
+        assert!(holder(&taken.slots[1].path).is_none());
+        let record = Pool::open(&repo.root()).unwrap().take_record(&taken.take);
+        assert_eq!(record.unwrap().released, None);
+    }
+
+    /// The time of the release cannot be written. The slot is free all the same, and the caller
+    /// hears that `prune` may delete the reports too early.
+    #[cfg(unix)]
+    #[test]
+    fn a_release_whose_time_cannot_be_written_says_so() {
+        let repo = Repo::new("release-unwritten");
+        let taken = repo.take(&["a"], NOW).unwrap();
+        let state = repo.pool_dir().join("slots").join("1");
+        let record = repo.pool_dir().join("takes").join(&taken.take);
+        let args = by_take(&taken.take, &[]);
+        let run = || super::release_leases(&repo.root(), &args, NOW + 60, &mut Vec::new());
+        let Some(released) = with_mode(0o555, &[&state, &record], run) else {
+            return;
+        };
+        let released = released.unwrap();
+        assert_eq!(released.ended.len(), 1);
+        assert_eq!(released.failed.len(), 2, "{released:?}");
+        assert!(released.failed[1].contains("too early"), "{released:?}");
+        assert!(holder(&taken.slots[0].path).is_none());
     }
 }

@@ -35,6 +35,8 @@ Versions with no category and no class: 0.1.0.
   between two words. If your instructions explain how to search the record or keep a script for it, these may replace that.
 - New features, minor: `klarch search --change` lists what the changes of a branch may make false elsewhere: the sentences that cite what you edited, the entries cited beside it, and what
   only shares its words. The option is experimental. We are still finding out whether it helps, so a later release can change or remove it, and the methods do not mention it.
+- New features, patch: `klarch worktree prune` and `klarch worktree release` go on after something they cannot remove, and print both what they did and what failed.
+  They used to stop there and print only the error, so you could not see which slots were already gone. The exit code is then 1, where it was 2. A `release` that could end no lease still gives 2.
 
 ## 0.14.0
 
