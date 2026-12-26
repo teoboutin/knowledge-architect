@@ -221,6 +221,36 @@ pub(crate) fn dir_names(path: &Path) -> Vec<String> {
     names
 }
 
+/// Call `run` while `paths` have the permissions `mode`, which must not allow to write. `None` if the tests run as root, who can write all the same, so that there is nothing to test.
+/// Windows has no Unix mode bits, per `design@knowledge-architect@platform-skips`.
+#[cfg(unix)]
+pub(crate) fn with_mode<T>(mode: u32, paths: &[&Path], run: impl FnOnce() -> T) -> Option<T> {
+    use std::os::unix::fs::PermissionsExt;
+    // Given back also when an assertion fails, or the directory of the test could not be removed.
+    struct Restore(Vec<(PathBuf, std::fs::Permissions)>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            for (path, mode) in self.0.drain(..) {
+                let _ = std::fs::set_permissions(path, mode);
+            }
+        }
+    }
+    let mut before = Restore(Vec::new());
+    let mut root = false;
+    for path in paths {
+        let meta = path.metadata().expect("a path to protect");
+        before.0.push((path.to_path_buf(), meta.permissions()));
+        std::fs::set_permissions(path, PermissionsExt::from_mode(mode)).expect("a mode");
+        let probe = path.join("probe");
+        let file = if meta.is_dir() { &probe } else { *path };
+        let mut options = std::fs::OpenOptions::new();
+        root |= options.append(true).create(true).open(file).is_ok();
+        let _ = std::fs::remove_file(&probe);
+    }
+    let result = run();
+    (!root).then_some(result)
+}
+
 pub(crate) fn write(dir: &Path, rel: &str, text: &str) {
     let path = dir.join(rel);
     std::fs::create_dir_all(path.parent().expect("a parent")).expect("its directory");

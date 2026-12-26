@@ -12,7 +12,7 @@ use crate::feature::{undo, Made};
 use crate::list::{LeaseShown, Listing};
 use crate::output::{exit_on, try_write, write};
 use crate::prune::{Planned, PruneArgs, Pruned};
-use crate::release::{Ended, ReleaseArgs};
+use crate::release::{ReleaseArgs, Released};
 use crate::take::Taken;
 use crate::time::{age, utc_time};
 use crate::Warned;
@@ -32,6 +32,13 @@ fn warned<T>(outcome: Warned<T>) -> Result<T, String> {
         stderr(&format!("warning: {warning}"));
     }
     outcome.result
+}
+
+/// Print what a command could not do while the rest of it went on.
+fn failures(failed: &[String]) {
+    for why in failed {
+        stderr(&format!("error: {why}"));
+    }
 }
 
 /// Print the take id and the commit, then a line for each agent with its slot, the slot's path, its
@@ -95,20 +102,23 @@ fn taken_json(taken: &Taken) -> Value {
     json!({"take": taken.take, "commit": taken.commit.as_str(), "slots": slots})
 }
 
-/// Print a line for each lease that ended. Returns exit 1 if there was none. `args` are those given
-/// to [`crate::release`].
+/// Print a line for each lease that ended, and on stderr what could not be done. Returns exit 1 if
+/// there was no lease to end or only a part was done, and exit 2 if every lease is still held. `args` are those given to [`crate::release`].
 ///
 /// # Errors
 ///
-/// The release failed.
-pub fn release(args: &ReleaseArgs, outcome: Warned<Vec<Ended>>) -> Result<ExitCode, String> {
-    let (text, code) = released_text(args, &warned(outcome)?);
+/// The release was refused, and nothing was changed.
+pub fn release(args: &ReleaseArgs, outcome: Warned<Released>) -> Result<ExitCode, String> {
+    let released = warned(outcome)?;
+    failures(&released.failed);
+    let (text, code) = released_text(args, &released);
     write(&text);
     Ok(ExitCode::from(code))
 }
 
-fn released_text(args: &ReleaseArgs, ended: &[Ended]) -> (String, u8) {
-    if ended.is_empty() {
+fn released_text(args: &ReleaseArgs, released: &Released) -> (String, u8) {
+    let Released { ended, failed } = released;
+    if ended.is_empty() && failed.is_empty() {
         let text = match args {
             ReleaseArgs::Take { take, slots } if slots.is_empty() => {
                 format!("no lease was ended: take {take} holds no slot\n")
@@ -121,7 +131,13 @@ fn released_text(args: &ReleaseArgs, ended: &[Ended]) -> (String, u8) {
         .iter()
         .map(|e| format!("released slot {}, held by {}\n", e.slot, e.holder))
         .collect();
-    (text, 0)
+    let code = match (ended.is_empty(), failed.is_empty()) {
+        (_, true) => 0,
+        (false, false) => 1,
+        // Nothing has changed.
+        (true, false) => 2,
+    };
+    (text, code)
 }
 
 /// Print the directory of the pool. Then print for each slot its holder and the age of the lease,
@@ -220,12 +236,13 @@ fn listing_json(listing: &Listing) -> Value {
 }
 
 /// Print a line for each slot and each take that was removed or would be, and for each slot that was
-/// skipped, with the reason. Returns exit 1 if a slot was skipped. A warning on stderr says when some
-/// programs in the slots may not be visible. `args` are those given to [`crate::prune`].
+/// skipped, with the reason. What could not be removed goes to stderr. Returns exit 1 for either. A
+/// warning on stderr says when some programs in the slots may not be visible. `args` are those given to [`crate::prune`].
 pub fn prune(args: &PruneArgs, pruned: &Pruned) -> ExitCode {
     if let Some(blind) = pruned.blind {
         stderr(&format!("warning: {blind}"));
     }
+    failures(&pruned.failed);
     let (text, code) = pruned_text(args, pruned);
     write(&text);
     ExitCode::from(code)
@@ -257,7 +274,8 @@ fn pruned_text(args: &PruneArgs, pruned: &Pruned) -> (String, u8) {
     for take in &pruned.takes {
         text.push_str(&format!("removed take {take}\n"));
     }
-    if text.is_empty() {
+    let failed = !pruned.failed.is_empty();
+    if text.is_empty() && !failed {
         let what = if args.slots_only {
             "no free slot"
         } else {
@@ -266,7 +284,7 @@ fn pruned_text(args: &PruneArgs, pruned: &Pruned) -> (String, u8) {
         let days = args.unused_for_days;
         text = format!("{what} was unused for {days} days or more\n");
     }
-    (text, u8::from(!pruned.skipped.is_empty()))
+    (text, u8::from(failed || !pruned.skipped.is_empty()))
 }
 
 /// The size in KB below one MB, since a report is that small, and in MB above.
@@ -365,22 +383,32 @@ mod tests {
             take: "t1".to_string(),
             slots: slots.to_vec(),
         };
-        let ended = [Ended {
-            slot: 2,
-            holder: "take t1, agent a".to_string(),
-        }];
+        let ended = Released {
+            ended: vec![crate::release::Ended {
+                slot: 2,
+                holder: "take t1, agent a".to_string(),
+            }],
+            failed: Vec::new(),
+        };
         assert_eq!(
             released_text(&take(&[]), &ended),
             ("released slot 2, held by take t1, agent a\n".to_string(), 0)
         );
         assert_eq!(
-            released_text(&take(&[]), &[]),
+            released_text(&take(&[]), &Released::default()),
             ("no lease was ended: take t1 holds no slot\n".to_string(), 1)
         );
         let free = "no lease was ended: the slots named are free\n";
         for args in [take(&[2]), ReleaseArgs::Force { slots: vec![2] }] {
-            assert_eq!(released_text(&args, &[]), (free.to_string(), 1));
+            let text = released_text(&args, &Released::default());
+            assert_eq!(text, (free.to_string(), 1));
         }
+        let mut stuck = ended;
+        stuck.failed = vec!["a reason".to_string()];
+        assert_eq!(released_text(&take(&[]), &stuck).1, 1);
+        // The slot is still held, so the text must not say that it is free.
+        stuck.ended.clear();
+        assert_eq!(released_text(&take(&[2]), &stuck), (String::new(), 2));
     }
 
     /// Callers take the whole first line as the path.
@@ -548,6 +576,17 @@ mod tests {
             shown(&skipped),
             ("skipped slot 3: a reason\n".to_string(), 1)
         );
+        let failed = Pruned {
+            failed: vec!["a reason".to_string()],
+            ..removed
+        };
+        assert_eq!(shown(&failed).1, 1);
+        // Something was unused, so the text must not say that nothing was.
+        let failed = Pruned {
+            failed: failed.failed,
+            ..Pruned::default()
+        };
+        assert_eq!(shown(&failed), (String::new(), 1));
     }
 
     #[test]

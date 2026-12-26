@@ -30,6 +30,8 @@ pub struct Pruned {
     pub skipped: Vec<(u32, String)>,
     /// The takes whose scratch directories were removed.
     pub takes: Vec<String>,
+    /// What could not be done, a sentence for each. The rest was still tried.
+    pub failed: Vec<String>,
     /// What a dry run would remove. `slots` and `takes` are then empty.
     pub planned: Vec<Planned>,
     /// Why a program that works in a slot may have been missed.
@@ -56,18 +58,20 @@ pub enum Planned {
 /// record of its take stays too.
 ///
 /// A free slot is skipped if a program still works in it, if something is wrong with it, if its last
-/// use is not known, or if Git cannot remove it.
+/// use is not known, if its lease cannot be read, or if Git cannot remove it. A scratch directory or
+/// a file that cannot be removed is named in [`Pruned::failed`]. Neither stops the prune, since what
+/// it removed before cannot be brought back and the caller has to hear of it.
 ///
 /// With `dry_run`, nothing is removed. The removal itself can still fail, or a take can lease a slot
 /// before it.
 ///
 /// # Errors
 ///
-/// - `root` lies in no repository, or `GIT_INDEX_FILE` is set. Nothing was removed.
-/// - A directory of the pool is a link, or the principal checkout tracks a file in the pool.
-///   Nothing was removed.
-/// - A lease or a directory cannot be read, or a file or a scratch directory cannot be removed.
-///   What was removed before that is gone.
+/// Nothing was removed if:
+///
+/// - `root` lies in no repository, or `GIT_INDEX_FILE` is set
+/// - a directory of the pool is a link, or cannot be read
+/// - the principal checkout tracks a file in the pool
 pub fn prune(root: &Path, args: &PruneArgs) -> Result<Pruned, String> {
     prune_pool(root, args, now())
 }
@@ -87,9 +91,15 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
             pruned.skipped.push((n, why));
         }
     }
+    // From here on nothing returns early, or the caller would not learn what is gone.
     for n in slots.usable {
-        if pool.lease(n)?.is_some() {
-            continue;
+        match pool.lease(n) {
+            Ok(None) => {}
+            Ok(Some(_)) => continue,
+            Err(why) => {
+                pruned.skipped.push((n, why));
+                continue;
+            }
         }
         let Some(state) = pool.state(n) else {
             pruned.skipped.push((
@@ -138,8 +148,8 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
                 .push((n, format!("git could not remove it: {e}{next}")));
             continue;
         }
-        pool.remove_state(n)?;
         pruned.slots.push(n);
+        pruned.failed.extend(pool.remove_state(n).err());
     }
     if args.slots_only {
         return Ok(pruned);
@@ -150,23 +160,41 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
         };
         // Ask for the leases after reading the record. A take writes its record last, so once there
         // is one, all its leases can be seen.
-        if record.last_use() > cutoff || pool.take_holds_a_lease(&take)? {
+        if record.last_use() > cutoff {
             continue;
+        }
+        match pool.take_holds_a_lease(&take) {
+            Ok(false) => {}
+            Ok(true) => continue,
+            Err(why) => {
+                let left = format!("cannot tell whether take {take} still holds a slot: {why}");
+                pruned.failed.push(left);
+                continue;
+            }
         }
         let scratch = pool.scratch_of(&take);
         if args.dry_run {
-            let held = scratch.exists().then(|| {
+            let gone = matches!(scratch.try_exists(), Ok(false));
+            let held = (!gone).then(|| {
                 let bytes = size_of(&scratch);
                 (scratch, bytes)
             });
             pruned.planned.push(Planned::Take(take, held));
             continue;
         }
-        if scratch.exists() {
-            std::fs::remove_dir_all(&scratch)
-                .map_err(|e| format!("cannot remove {}: {e}", scratch.display()))?;
+        // Ask nothing first. `exists` also gives `false` for a directory that we may not look at.
+        match std::fs::remove_dir_all(&scratch) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                // The record stays, so that a later prune tries again.
+                pruned.failed.push(format!(
+                    "cannot remove all of {}, and part of it may be gone: {e}",
+                    scratch.display()
+                ));
+                continue;
+            }
+            _ => {}
         }
-        pool.remove_take_record(&take)?;
+        pruned.failed.extend(pool.remove_take_record(&take).err());
         pruned.takes.push(take);
     }
     Ok(pruned)
@@ -289,33 +317,87 @@ mod tests {
     }
 
     /// Git forgets the slot and then cannot delete a read-only directory. No command lists the slot
-    /// any more, so the message has to say where the rest is. Windows has no Unix mode bits, per
-    /// `design@knowledge-architect@platform-skips`.
+    /// any more, so the message has to say where the rest is.
     #[cfg(unix)]
     #[test]
     fn a_slot_git_forgot_but_could_not_delete_is_named() {
-        use std::os::unix::fs::PermissionsExt;
         let repo = Repo::new("prune-read-only");
         let taken = repo.take(&["a"], NOW).unwrap();
         let slot = &taken.slots[0].path;
         write(slot, "kept/file", "x");
-        let kept = slot.join("kept");
-        let mode = |m| std::fs::set_permissions(&kept, PermissionsExt::from_mode(m)).unwrap();
-        mode(0o555);
-        // Root can delete it all the same, and there is then nothing to test.
-        let root = std::fs::write(kept.join("probe"), "").is_ok();
         release(&repo, &taken.take, NOW);
-        let pruned = prune_pool(&repo.root(), &unused_for(1), NOW + 10 * DAY);
-        if kept.exists() {
-            mode(0o755);
-        }
-        let pruned = pruned.unwrap();
-        if root {
+        let run = || prune_pool(&repo.root(), &unused_for(1), NOW + 10 * DAY).unwrap();
+        let Some(pruned) = with_mode(0o555, &[&slot.join("kept")], run) else {
             return;
-        }
+        };
         assert_eq!(pruned.skipped.len(), 1, "{pruned:?}");
         let why = &pruned.skipped[0].1;
         assert!(why.contains("Delete what is left in"), "{why}");
+    }
+
+    /// One scratch directory cannot be deleted. What went before it is gone for good and is still
+    /// named, and the take after it is pruned. A later prune finds the directory again.
+    #[cfg(unix)]
+    #[test]
+    fn a_scratch_directory_that_stays_hides_nothing_and_stops_nothing() {
+        let repo = Repo::new("prune-read-only-scratch");
+        let stuck = repo.take(&["a"], NOW).unwrap();
+        let after = repo.take(&["b"], NOW + 1).unwrap();
+        let scratch = &stuck.slots[0].scratch;
+        write(scratch, "kept/file", "x");
+        release(&repo, &stuck.take, NOW);
+        release(&repo, &after.take, NOW);
+        let run = || prune_pool(&repo.root(), &unused_for(1), NOW + 10 * DAY).unwrap();
+        let Some(pruned) = with_mode(0o555, &[&scratch.join("kept")], run) else {
+            return;
+        };
+        assert_eq!(pruned.slots, [1, 2]);
+        assert_eq!(pruned.takes, [after.take]);
+        assert_eq!(pruned.failed.len(), 1, "{pruned:?}");
+        assert!(pruned.failed[0].contains(&stuck.take), "{pruned:?}");
+        let again = run();
+        assert_eq!((again.takes, again.failed), (vec![stuck.take], vec![]));
+    }
+
+    /// The directory that holds all scratch directories can be listed and not entered. Whether the
+    /// reports are there cannot be seen, so nothing may say that they are gone.
+    #[cfg(unix)]
+    #[test]
+    fn a_scratch_directory_that_cannot_be_seen_is_not_called_removed() {
+        let repo = Repo::new("prune-unseen-scratch");
+        let taken = repo.take(&["a"], NOW).unwrap();
+        release(&repo, &taken.take, NOW);
+        let root = repo.working_dir().join("scratch");
+        let mut args = unused_for(1);
+        let run = |args: &PruneArgs| prune_pool(&repo.root(), args, NOW + 10 * DAY).unwrap();
+        let Some(pruned) = with_mode(0o444, &[&root], || run(&args)) else {
+            return;
+        };
+        assert_eq!((pruned.takes, pruned.failed.len()), (vec![], 1));
+        args.dry_run = true;
+        let planned = with_mode(0o444, &[&root], || run(&args)).unwrap().planned;
+        assert!(
+            matches!(planned[..], [Planned::Take(_, Some(_))]),
+            "{planned:?}"
+        );
+    }
+
+    /// The pool cannot delete its own files about a slot and a take. The slot and the reports are
+    /// gone all the same, and are named.
+    #[cfg(unix)]
+    #[test]
+    fn what_is_gone_is_named_although_its_record_stays() {
+        let repo = Repo::new("prune-record-stays");
+        let taken = repo.take(&["a"], NOW).unwrap();
+        release(&repo, &taken.take, NOW);
+        let records = [repo.pool_dir().join("slots"), repo.pool_dir().join("takes")];
+        let run = || prune_pool(&repo.root(), &unused_for(1), NOW + 10 * DAY).unwrap();
+        let Some(pruned) = with_mode(0o555, &[&records[0], &records[1]], run) else {
+            return;
+        };
+        assert_eq!((pruned.slots, pruned.takes), (vec![1], vec![taken.take]));
+        assert_eq!(pruned.failed.len(), 2, "{:?}", pruned.failed);
+        assert!(!taken.slots[0].scratch.exists());
     }
 
     #[test]

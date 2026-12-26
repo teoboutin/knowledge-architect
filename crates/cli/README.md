@@ -832,6 +832,8 @@ released slot 1, held by take 20261224-112957, agent a, since 2026-12-24 11:29:5
 released slot 2, held by take 20261224-112957, agent b, since 2026-12-24 11:29:57 UTC
 ```
 
+If the lease of one slot cannot be ended, `release` still ends the others, names the failure and exits 1. It exits 2 if no lease ended.
+
 Without a warning something can still be running. The search cannot see an agent of Claude Code or
 Codex, a program that uses the slot from another directory, or one of another user. On another
 system, or in a sandbox or container, `release` says that it could not see everything.
@@ -845,7 +847,8 @@ they hold. With `--slots-only` every scratch directory stays, and an agent may d
 asking. Nearly all of the disk space is in the slots.
 
 `prune` acts at once. Look at `list` first, or add `--dry-run` to see what would go, with sizes. On
-Linux it leaves a slot where one of your programs still works, names the program and exits 1. A
+Linux it leaves a slot where one of your programs still works, names the program and exits 1. After
+something it cannot delete it goes on too, names it and exits 1. A
 scratch directory can hold the only copy of a report, so ask the owner before deleting one that
 another session made. The owner decides on `release --force`, which can free a
 slot while its holder still runs.

@@ -517,6 +517,7 @@ mod tests {
         assert_eq!(
             release_leases(&repo.root(), &args, NOW, &mut Vec::new())
                 .unwrap()
+                .ended
                 .len(),
             1
         );
@@ -654,7 +655,7 @@ mod tests {
             };
             release_leases(&repo.root(), &args, NOW + 3, &mut Vec::new())
         };
-        assert_eq!(release(&other.take).unwrap().len(), 1);
+        assert_eq!(release(&other.take).unwrap().ended.len(), 1);
         let why = release(&gone.take).unwrap_err();
         assert!(why.contains("git worktree remove -f -f"), "{why}");
 

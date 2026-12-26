@@ -169,6 +169,49 @@ fn the_program_takes_lists_releases_and_prunes() {
     assert!(out.starts_with("skipped slot 1: "), "{out}");
 }
 
+/// What cannot be removed is an error on stderr, beside what was done on stdout. Without the line the
+/// caller would get an exit code and no reason. Windows has no Unix mode bits, per
+/// `design@knowledge-architect@platform-skips`.
+#[cfg(unix)]
+#[test]
+fn a_release_and_a_prune_name_what_they_could_not_remove() {
+    use std::os::unix::fs::PermissionsExt;
+    let sandbox = committed("worktree-stuck");
+    let taken = take(&sandbox, "a", None);
+    let kept = taken.slots[0].scratch.join("kept");
+    std::fs::create_dir(&kept).expect("a directory");
+    std::fs::write(kept.join("report.md"), "a report\n").expect("a report");
+    // The permissions are given back before the first assertion, or the sandbox could not be removed.
+    let read_only = |dir: &Path, args: &[&str]| {
+        let mode = |m| {
+            std::fs::set_permissions(dir, PermissionsExt::from_mode(m)).expect("a mode");
+        };
+        mode(0o555);
+        // Root can write all the same, and there is then nothing to test.
+        let root = std::fs::write(dir.join("probe"), "").is_ok();
+        let ran = sandbox.run(args);
+        if dir.exists() {
+            mode(0o755);
+        }
+        (!root).then_some(ran)
+    };
+    let release = ["worktree", "release", &taken.take];
+    let Some((out, err, code)) = read_only(&sandbox.path(".git/worktrees/1"), &release) else {
+        return;
+    };
+    assert_eq!((out.as_str(), code), ("", 2), "{err}");
+    let why = "error: cannot end the lease of slot 1: ";
+    assert!(err.lines().any(|line| line.starts_with(why)), "{err}");
+
+    let (out, err, code) = sandbox.run(&release);
+    assert_eq!(code, 0, "{out}{err}");
+    let prune = ["worktree", "prune", "--unused-for", "0"];
+    let (out, err, code) = read_only(&kept, &prune).expect("no root");
+    assert_eq!((out.as_str(), code), ("removed slot 1\n", 1), "{err}");
+    let why = "error: cannot remove all of ";
+    assert!(err.lines().any(|line| line.starts_with(why)), "{err}");
+}
+
 /// A program outlives the agent that started it. The release names it on stderr and still frees the
 /// slot, exit 0. It finds the program in `/proc`, which Linux alone has, per
 /// `design@knowledge-architect@platform-skips`.
@@ -316,7 +359,7 @@ fn a_repository_inside_a_project_does_not_reach_its_pool() {
         slots: Vec::new(),
     };
     let released = pool_library::release(&sandbox.dir, &ours);
-    assert_eq!(released.result.map(|ended| ended.len()), Ok(1));
+    assert_eq!(released.result.map(|r| r.ended.len()), Ok(1));
 
     let trial = scratch.join("trial");
     let made = std::process::Command::new("git")
