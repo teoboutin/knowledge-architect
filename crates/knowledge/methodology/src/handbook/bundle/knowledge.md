@@ -38,9 +38,10 @@ Choose where deeper investigation could affect the judgement.
 %% See `design@methodology@observed-habits`. Each question answers a habit and looks superfluous when the work is good.
 %% See `habit@agents@contradicts-the-record-unsaid`, `habit@agents@stretches-an-argument`,
 %% `habit@agents@states-false-things-with-confidence` and `habit@agents@loses-conditions-in-a-rewrite`.
+%% The question on issues answers `habit@agents@leaves-an-issue-behind`. Its last sentence keeps unrelated work out.
 ## What would the author not notice?
 
-Agents make these five mistakes, often without noticing, and the text reads well
+Agents make these six mistakes, often without noticing, and the text reads well
 all the same. So look for each one, even when nothing seems wrong.
 
 - **Does the work contradict what the project already decided?** Start from the
@@ -65,6 +66,10 @@ all the same. So look for each one, even when nothing seems wrong.
 - **Did a condition disappear?** Where text was moved, merged or shortened, put the
   two versions side by side. Look for a lost limit, reason, number or
   source. Someone who reads only the new version cannot see it.
+- **Did an open issue become false?** Read the titles with `{{command}} list issue` and open those about what changed. A title may not show the
+  connection, so search the issues for the designs and files that the work edited too, as in
+  `git grep -n -e 'design@parser@invalid-input' -e 'path@parser@src/input.rs' -- '*open-issues*'`. The path starts at the component. Report an issue that now says something
+  false, that the work settled or whose awaited event has come. Do not ask the work to do what an issue proposes.
 
 %% See `design@methodology@review-axes` and `principle@structure-for-judgement`.
 ## Does the structure help the reader reach the right conclusion?
