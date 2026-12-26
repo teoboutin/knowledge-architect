@@ -100,6 +100,19 @@ takes are chosen the same way.
 wrong therefore cannot end someone else's lease. If any slot named with the id belongs to
 another take, nothing is released.
 
+### A take that fails ends its own leases, or names what stays
+
+The caller of a failed take never received its id. If a lease stayed and nobody said so, they would learn it only from `list` or
+from the warning after 24 hours. So the error names each lease that could not be ended and gives the `release` that ends it. The same holds
+when nobody receives the output of a take, whose leases are then ended.
+
+A take that leases a slot and then skips it can still succeed. Its caller gets the id, and does not expect it to hold a slot that no agent has.
+A warning says so if the lease stayed. The command in it names the slot too, since the id alone would also end the leases in use. The first
+version of the warning left the slot out, and in a trial the command then freed the slot of an agent too.
+
+The error does not say that the other leases have ended. It did once without checking, and again in our first repair, which
+forgot the skipped slots. We know of no project that met a lease left this way.
+
 ## What still runs in a slot when it is released? `subject:release-names-what-still-runs`
 
 A command can outlive the agent that started it. If its slot goes to someone else, it

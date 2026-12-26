@@ -183,6 +183,9 @@ command had finished and nobody read its output, as `design@knowledge-architect@
 write failed. `generate` and `check --fix` then leave the old file whole, as `design@check@fix-exit-code-after-a-write` explains.
 A failure after completed changes gives 1.
 
+`worktree take` departs from this. If it fails after it has leased slots, it ends the leases again and gives 2, also when one of them stays. We have
+not weighed whether 1 would serve better.
+
 A command that writes in several steps prints only after the last one. `new-component ... | true` once added the component and
 ended at the first line it printed, with AGENTS.md out of date.
 

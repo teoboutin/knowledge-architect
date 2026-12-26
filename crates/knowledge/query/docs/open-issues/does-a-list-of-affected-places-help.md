@@ -16,8 +16,8 @@ That does not show that a reader would have noticed it.
 ## The trial
 
 The owner wants to try it in our next record reviews, and would also consider it for grounding our own changes. We do not mention it in the methods until we know more, so other projects meet it only in `--help` and the changelog,
-which call it experimental. .knowledge-architect/guide.md asks for it here. After about five reviews, decide whether the methods should recommend it, to whom, or whether to remove it. We have not settled which result would speak for
-either. All five would come from this repository, so a trial in another project should come before a recommendation to all.
+which call it experimental. .knowledge-architect/guide.md asks for it here. After a few more pieces of work, decide whether the methods should recommend it, to whom, or whether to remove it. We have not settled which result would speak for
+either. Count pieces of work and not rows, since one change gives several. All of them would come from this repository, so a trial in another project should come before a recommendation to all.
 
 For each use, add a row. Count a statement only if the change made it false. After a review, the session that asked for it compares what all its reviewers found with the lists, also those who
 did not run the command.
@@ -28,6 +28,8 @@ did not run the command.
 | The same | The reviewer of the record, after a search of their own | One reading of about 4,000 tokens. The first list row by row, the second skimmed. | The same one | Yes, and their own search had found it before | 1, the doc of `Manifest::base`, which lists who uses the key. The new code calls it, and no citation connects them. A search for `base` finds it. |
 | `worktree prune` and `release` go on after a failure, December 2026 | Its author | 38, all read. About 2,000 tokens. | 1, by its entry only: `design@cli@exit-code-ladder`, which says that a failed first write gives 2. The rows gave its title and another sentence, which is true. | No. The author told the owner that there was none. | |
 | The same | The reviewer of the record, after a search of their own | One reading of the same 38. Little was new. | The same one | They had found it before, by the citation at the top of the `render` module. With the list alone they would probably have passed over it. | None. The reviewer of the code found the same contradiction without the command. |
+| `worktree take` names a lease it could not end, December 2026 | Its author, who also opened the entries that seemed most affected | 19, all read | None | | |
+| The same | The reviewer of the record, after a search of their own | 19, about 1,000 tokens. Eight of them came from the edit of this issue. | None | | None. The mistakes that both reviewers found were in the new statements, which the command does not look for. |
 
 The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
 
