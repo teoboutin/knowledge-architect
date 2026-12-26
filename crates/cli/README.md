@@ -200,7 +200,7 @@ If nothing has the citation, `show` exits `1` and names the entries that have th
   that govern the goal;
 - `path@<anchor>@<path>` prints the walked document's text, or says the path is outside the walk;
   its inbound list includes the `planned` citations of the same path, and those written for
-  every component with `*`.
+  every component with `*`. If the file exists and `check` refuses the path in a citation, the answer is that refusal, with the form to use, and the exit is `1`;
 - `klarch show 'path@*@<path>'` lists the components that have the file and the passages that
   cite it in this form.
 - `path@elsewhere@<path>` names a file outside the project. `show` lists the places that cite it, and exits `1` if there are none.

@@ -20,6 +20,9 @@
   name the file under `[walk]`. Strings are not checked, except by `refuse-branch-shas`, which reads the whole file. A YAML file that could hold a comment and does not parse, a TOML string that never closes and
   a file of either kind that is not UTF-8 stop the run, so a YAML template may need a `[walk]` row.
   `show` lists the citations in their strings last, under a heading that now reads `In places that no check reads:`.
+- major: `klarch show` refuses the path of an existing file or directory if `check` refuses it as a citation, and exits 1 with the form to use. Examples are a file named through a component further up than the closest one,
+  a directory without its slash, docs/goals.md and the README.md of a working document. It used to print the file, or that it is outside the walk, and could say that nothing refers to it although something did.
+  If a script asks for such paths, use the form that the answer gives. The finding of `check` gives it too.
 
 #### knowledge-architect-methodology
 

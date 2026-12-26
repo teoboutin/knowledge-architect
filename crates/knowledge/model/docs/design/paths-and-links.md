@@ -56,9 +56,8 @@ where that is.
 | An anchored path | One spelling per file, with the owner visible | A longer citation and a form specific to these tools |
 
 A single spelling also makes the reverse question answerable. `klarch show`
-on a path lists the citations of that path. It cannot list Markdown links, or
-uses written with the generic anchor of
-`design@model@generic-anchor-names-every-component-copy`.
+on a path lists the citations of that path, those written with the generic anchor of
+`design@model@generic-anchor-names-every-component-copy` included. It cannot list Markdown links.
 
 ### Which spellings are refused
 

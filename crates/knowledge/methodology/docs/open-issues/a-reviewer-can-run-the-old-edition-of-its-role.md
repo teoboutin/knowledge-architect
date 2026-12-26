@@ -10,6 +10,10 @@ The Review method warns about it and asks for a session started in the feature w
 It happened in two sessions on 7 December 2026 and in one on 25 December, where three of five reviewers of a branch that changed every role
 were not told. An instruction was in place each time. This repository meets it most, since other projects rarely change a role except in an upgrade.
 
+It can happen after the merge too. On 26 December 2026 a session updated the principal checkout, where it had started, and then launched a reviewer of the project
+record. The reviewer had the old text of its role in context, while the file on disk had the new one. We suspect that Claude Code reads the definitions when the
+session starts, and did not try it. So a long session goes on with the roles it began with.
+
 ## Leads
 
 - The role itself could tell the agent to compare it with the edition in the assigned checkout, and to follow that one if they differ. Then nothing depends on
