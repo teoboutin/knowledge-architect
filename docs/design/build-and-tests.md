@@ -291,7 +291,8 @@ was started, and can run the wrong program as before.
 
 ## What is in `target/`, and who may delete it? `subject:target-directory`
 
-Everything in it can be made again. That makes it safe to delete, and it can cost someone else a long build.
+Everything in it can be made again, except what a gate printed when it failed at random. That makes it safe to delete, and it can cost someone else a long build. Copy a log
+out of target/gates/failed/ first if you still need it.
 
 ### What puts something there
 
@@ -299,10 +300,10 @@ Everything in it can be made again. That makes it safe to delete, and it can cos
 | --- | --- |
 | target/debug and target/release | Cargo's builds. Tests and Clippy use the first, `cargo x` and `cargo klarch` the second. |
 | target/tmp | What tests build, up to about 220 MB while one runs. A killed run leaves it there. |
-| target/gates | The complete output of each gate, replaced at the next run |
+| target/gates | The complete output of each gate, replaced at the next run. In failed/ the last five failures of each gate. |
 | Anything else | Files that a session put there, since Git ignores the directory |
 
-Do not keep the only copy of anything there.
+Do not keep the only copy of anything there yourself.
 
 ### Each checkout has its own
 

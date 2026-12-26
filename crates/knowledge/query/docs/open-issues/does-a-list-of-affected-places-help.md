@@ -32,6 +32,8 @@ did not run the command.
 | The same | The reviewer of the record, after a search of their own | 19, about 1,000 tokens. Eight of them came from the edit of this issue. | None | | None. The mistakes that both reviewers found were in the new statements, which the command does not look for. |
 | The Review method gathered by subject, December 2026 | Its author, on the page alone before the records were edited | 17, all read | None | | |
 | The same | The reviewer of the record, after a search of their own | 52, with 4,000 to 5,000 tokens for the whole output. Five came from the edit of the roadmap. | None | | 2. The migration note of 0.14.0 sends readers to two headings that are gone. It names them in words, and `git grep` for the old headings finds it. The opening of the reference that received a section no longer covered it, which reading the edited page shows. |
+| The gates keep what a failed gate printed, December 2026 | Its author | 33, all read | None | | |
+| The same | The reviewer of the record, after a search of their own | 33, about 2,000 tokens. Of little use, they said. | None | | 1, "Everything in it can be made again" about target/, a few lines above a table row that the author had edited. The lists named that entry through another sentence, which is true. The reviewer found it by reading the page around the edit. |
 
 The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
 

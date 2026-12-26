@@ -178,8 +178,21 @@ Agents redirect the report to a file and read its end. Of 59 failed runs in our
 transcripts, 36 showed the agent no line that names a failed gate, because the lines were at the top. The last line now names what failed and what did not run.
 
 A report without that line comes from a run that was stopped, for example by a time limit. The gate that was
-running has no log then, and its command can still be running. A log that exists is always from the latest run,
+running has no log then, and its command can still be running. A log directly in target/gates/ is always from the latest run,
 which removes the older ones first.
+
+### What a failed gate printed outlives the next run
+
+The usual answer to a surprising failure is to run the gates again. That used to remove the only trace of it, and a test that fails at random may not fail again soon. On
+26 December 2026 a session lost such a failure that way, and could not make it happen again in 131 runs of the tests. See
+`issue@testing@a-test-can-run-a-file-that-is-still-held-open`. So what a failed gate printed is kept in `target/gates/failed/` as well. The report names only this copy, as soon as the gate ends, so
+the name holds after the next run and when the run is stopped. A
+rule to read the log first would depend on someone who does not know yet that the failure was rare.
+
+- The copies are numbered and lie apart, so that nobody takes one for the result of the latest run. A number is not used again while a later one is there.
+- The last five of each gate stay. With one, the next ordinary failure would replace the rare one. A log of our tests has about 300 KB. Nobody compared other numbers.
+- A gate that was stopped has no copy, as it has no log.
+- A slot of the worktree pool keeps its `target/`, so the copies there can come from an earlier holder at another commit. They go when the slot or the worktree is removed.
 
 ### Show what we do not recognise
 
