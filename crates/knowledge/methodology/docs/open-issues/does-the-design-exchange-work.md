@@ -4,7 +4,8 @@ kind: question
 # Do design discussions work as the owner wants with the 0.13 method?
 
 The Design method again asks for an argued exchange, recovered from the 0.12 skill that the owner found "very good
-at that". Nobody has tried it on real work. The owner wrote that it "will certainly require smoke test where I involve myself significantly to
+at that". The owner has since held design discussions with it in another project, from 25 December 2026, and
+has not said yet how they went. Before that they wrote that it "will certainly require smoke test where I involve myself significantly to
 measure whether it works as I want", and that they need "a bit more hands on experience to clarify my expectations". On reading the new section they said that it "looks right overall. I'll judge the details later on". They did not expect to have
 the time in the days around the release.
 

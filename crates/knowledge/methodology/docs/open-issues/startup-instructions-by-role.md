@@ -9,7 +9,7 @@ the caller. Whether the cost and the extra directions matter in use is still ope
 
 Every launch pays for text that addresses a main session choosing its work. An investigator pays
 for how to commit. On 25 December 2026 AGENTS.md had about 24,100 bytes here after it was shortened, and the role definitions
-between 6,705 and 17,521. The owner reported that agents of Claude Code can load the project
+between about 6,700 and 17,800. The owner reported that agents of Claude Code can load the project
 instructions a second time. `grounding@harnesses@second-agents-file` has one way in which that
 happens.
 

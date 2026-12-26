@@ -3,12 +3,12 @@ kind: question
 ---
 # A commit's tree and a range are read through replace refs, while its message is read as stored
 
-`klarch commits` judges a commit by its message and its tree. It reads the message with `--no-replace-objects`. The range, in `rev_list` of
+`klarch commits` judges the message of each commit and the files of the newest one, apart from private files, which it looks for in each. It reads a message with `--no-replace-objects`. The range, in `rev_list` of
 `path@git@src/history.rs`, and the tree, in `snapshot_entries` of `path@git@src/snapshot.rs`, are read without it. If a replace ref
-names a commit of the range, the stored message is judged beside the tree of the replacement, and the two can belong to
-different commits.
+names the newest commit, its stored message is judged beside the tree of the replacement, and the two can belong to
+different commits. The trees of earlier commits only serve to resolve what a message cites.
 
-To reproduce it, replace a clean commit with one whose tree has a finding, using `git replace`. `commits` then reports the finding under the stored
+To reproduce it, replace a clean newest commit with one whose tree has a finding, using `git replace`. `commits` then reports the finding under the stored
 commit. It no longer does with `core.useReplaceRefs=false`, so the answer also depends on the user's settings, against
 `design@git@git-output-read-in-a-form-no-configuration-changes`. (Git 2.53.0)
 

@@ -15,6 +15,10 @@ runs often, and no reviewer of code had read them. Section 4.7 of that report ha
 a question to the owner, whether the removal was discussed.
 
 - Thaum keeps a procedure of its own, a bench tool with recorded runs and workload fingerprints. It is a case to generalise from.
+- One change cost 84% on a benchmark, in a project that had declared no such path. A warning recorded there caught it.
 - A reviewer for performance was considered and withdrawn. One who judges speed by reading code cannot reproduce its findings.
 
-Whether to support this activity across projects is a product scope decision under `design@knowledge-architect@shared-product-scope`.
+Whether to support this activity across projects is a product scope decision under `design@knowledge-architect@shared-product-scope`. The owner is
+not sure how much of it belongs here. On 26 December 2026 they thought that it should "either go serious or let projects handle it on their own", and were
+considering a complete reference, since Thaum has experience that could generalise. That would be a larger piece of work, and Thaum
+covers its own need meanwhile. So bring them the scope of such a reference before adding a few sentences on measuring.

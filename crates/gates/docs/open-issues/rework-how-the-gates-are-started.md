@@ -3,8 +3,8 @@ kind: task
 ---
 # Rework how the gates are started, with a meaningful option for CI
 
-The owner intends to rework the entry points of the gates command during the version after 0.13. They have several ideas
-and have described one so far, on 24 December 2026.
+On 24 December 2026 the owner intended to rework the entry points of the gates command during the version after 0.13. That version was a quick release and
+left them alone, so the time is open again. They have several ideas and have described one so far.
 
 ## An option for what only CI needs
 

@@ -31,7 +31,8 @@ No checked form existed.
   component's own copy, and an anchored path names this repository's directory.
 - A file whose deletion a condition waits for. In Thaum about 60 warnings held until such a file was gone, and named it by a bare path. An upgrade moved
   twelve of these files into directories. The condition then seemed to be met, `check` passed, and a reviewer found it.
-- A goal that was drafted and not committed, named in a commit message. Each checked form failed in one of the two trees that a message is judged against.
+- A goal that was drafted and not committed, named in a commit message. Each checked form failed in one of the two trees that a message was then judged against. Now
+  `commits` over a branch accepts the citation if a later commit of the branch brings the goal. If none does, there is still no form.
 
 ## What to decide
 

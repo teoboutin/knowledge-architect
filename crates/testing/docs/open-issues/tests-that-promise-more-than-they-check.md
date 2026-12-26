@@ -26,8 +26,6 @@ helper for all of them would close this.
 
 ## Said twice
 
-- In `path@testing@tests/check_outcome/commits_trees.rs`, `a_tree_that_stops_early_fails_and_its_message_is_not_judged` covers almost all of two
-  others: the one of a blob that is not text, and the one of a last commit that stops early.
 - `check_fix_over_a_stopped_tree_writes_nothing` and `check_fix_writes_no_generated_file_over_an_incomplete_model` differ in
   which required document is missing.
-- Five files spell out the opening of a crate's changelog by hand.
+- Four files spell out the opening of a crate's changelog by hand.

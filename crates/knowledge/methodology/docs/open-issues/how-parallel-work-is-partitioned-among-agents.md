@@ -45,4 +45,8 @@ work out while carrying out a task.
     compare what a branch changes with the commit its files come from.
   - Two branches repaired the same problem in different ways, each right alone. Only a conflict in one line showed it.
 
+- On 25 December 2026 about 60 pull requests were merged from agents that worked at the same time, each in a worktree of its own, which is the other shape the owner named.
+  A script merged them one after another. Several agents hung on a tool call that got no answer, and six lines of work stood still for two to three hours before
+  the session noticed.
+
 This adds a capability and repairs nothing that is broken, so no event has to happen first.

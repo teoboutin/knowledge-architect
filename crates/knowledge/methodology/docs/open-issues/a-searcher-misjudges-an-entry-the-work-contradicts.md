@@ -40,7 +40,7 @@ result. It does not tell how often another reader would notice the problem. We r
 
 ## What remains open
 
-The grades and the search budget are gone. A reader can still dismiss a relevant entry because the
+The grades and the search budget are gone. The reviewer of the record is now told to start from the designs of the area and not from the change. A reader can still dismiss a relevant entry because the
 draft never names the premise it challenges. When revisiting selection or review, distinguish material that was never offered from
 material that was read and misjudged. Compare the cases above with current work before assuming the same causes or
 restoring a second pass. See `issue@knowledge@which-relations-should-guide-knowledge-selection`.

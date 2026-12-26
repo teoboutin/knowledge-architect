@@ -68,8 +68,9 @@ The virus scanner is not one of them. Its real-time protection is off on these m
 1. Put the temporary directory of the tests on the disk of the checkout, by setting `TEMP` and `TMP` to `runner.temp`. Eight slow programs, run in turn on both disks of one machine,
    took 388 and 382 s on C: and 346 and 326 s on D:, in run 51724385365. We left it out. The present directory has a shortened name in its path, `RUNNER~1`, and
    lies on another disk than the checkout. The tests cover both by accident, and nothing else does.
-2. Start fewer programs, for the transcript reader as well as for `klarch`, as the owner asked. 683 of the 1,299 starts of `git` in `transcript.rs` are
-   `git rev-parse`, since nearly every run of `klarch` there lists the worktrees and checks the main one. Running `klarch` inside the test process removes few starts by itself, since `check_outcome.rs` does so already and is among the slowest. See `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
+2. Start fewer programs, for the transcript reader as well as for `klarch`, as the owner asked. Since the count above, most tests in `transcript.rs` run inside the
+   test process, so count again first. At that count, 683 of the 1,299 starts of `git` in `transcript.rs` are
+   `git rev-parse`, since nearly every run of `klarch` there listed the worktrees and checked the main one. Running `klarch` inside the test process removes few starts by itself, since `check_outcome.rs` does so already and is among the slowest. See `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
 3. The owner suggests to "consider generating all file fixtures at once that provide enough to cover the whole suite, or something like that". Tests that write, or
    need an unusual environment, would keep their own copy.
 4. They believe the transcript tests can be simplified, and that this "can make use of a generalized driver with oracles over a corpus of inputs". Nobody has yet looked

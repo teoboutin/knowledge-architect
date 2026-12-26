@@ -76,7 +76,9 @@ cue could serve two other habits.
 | A commit hook | Our guidance cannot rely on one in another project. |
 | None | Review caught nearly all of them. |
 
-Discuss it with the owner when new reports show the lapse, or earlier if they want to.
+Four of seven session reports of 25 and 26 December 2026 tell of a claim to the owner that went beyond what was checked, and none of one in a commit message.
+Discuss it with the owner when new reports show the lapse there, or earlier if they want to. They do not want a tool that tries to judge whether
+what agents write is true, per `design@methodology@session-reports`.
 
 An earlier version of this issue lists what sessions got wrong in each group, and names the
 sessions of the last one.

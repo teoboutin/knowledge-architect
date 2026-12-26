@@ -31,10 +31,11 @@ the wait is over.
   The gates already tell the two apart, in `path@gates@src/distill.rs`. Nobody has met it and the verdict is right, so we left it until names are compared.
 - **How a stored mutation goes stale.** The text it replaces can change, move or occur twice, and the test can be renamed. None of these is
   a surviving mutation, and a report has to keep them apart.
-- **Where it is stored.** A mutation quoted in a comment of the same file makes its text occur twice, so the tool refuses it. That has happened.
+- **Where it is stored.** A mutation quoted in a comment of the same file makes its text occur twice, so the tool refuses it unless
+  `--line` says which one is meant. That has happened, and a stored line number goes stale with each edit above it.
 - **What is worth storing.** The owner does not want one test for each possible mutation, or coverage measured in mutations. They
   found that agents overused the tool. A long list of doubtful value would bring that back.
 
-An empty test selection no longer gives a verdict when the command is `cargo test` or nextest itself. Behind `sh -c` or `timeout` the tool cannot tell in advance. It then prints
+An empty test selection no longer gives a verdict when the command is `cargo test` or nextest itself. Behind `sh -c` the tool cannot tell in advance. It then prints
 `SURVIVED` with the remark that no test ran, and exits 0. An unattended list has to look for that remark, or it repeats the most frequent false result.
 See `design@mutate@report-not-gate`.

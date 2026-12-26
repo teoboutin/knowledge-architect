@@ -27,7 +27,15 @@ settled mechanically. It was to be discussed when they say so.
   `issue@methodology@a-target-project-collects-no-feedback-from-use`.
 
 A session added every open issue read against the project as it stands. A diagnosis can be out of date, or a condition to resume the work met without
-anyone noticing.
+anyone noticing. We did this three times in December 2026.
+
+- On the 24th, just after the handbook had been rewritten, investigators read about 200. Of the 19 closed, ten described something that was gone or answered. Most of the
+  others were repaired.
+- On the 25th agents compared 135 with the code, in the course of repairing them.
+- On the 26th three investigators read 118. None was settled. About a dozen had a statement that was outdated or incomplete. One commit had made
+  three of these wrong, and two could have been found from the names of the changed files. See `habit@agents@leaves-an-issue-behind`.
+
+The first pass, after a large change, found the most to close. We did not record what any of them cost.
 
 ## What earlier audits taught
 
