@@ -588,8 +588,8 @@ your own answer away.
 It replies with a summary and leaves the full report in its scratch
 directory. Collect the report before you release a slot. See
 [Review](handbook:methods/review.md#collect-the-report-before-releasing-the-checkout)
-for what to check first, and for what to do with an agent that stops without
-a report.
+for what to check first. If the agent stops without a report,
+[continue it](handbook:references/setup/harnesses.md#an-agent-stops-without-a-report).
 
 %% See `design@methodology@search-record-kept-per-occasion`.
 ### Keep useful reports with the work

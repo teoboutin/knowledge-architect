@@ -1,6 +1,6 @@
 # Get agents working in the project
 
-What Claude Code and Codex need in order to follow the handbook. [Setup](../../methods/setup.md) says when to check it. Try each point
+What Claude Code and Codex need in order to follow the handbook, and what to do when an agent cannot be launched or stops without a report. [Setup](../../methods/setup.md) says when to check it. Try each point
 from a feature worktree, since that is where agents work.
 
 ## Choose the harnesses
@@ -69,6 +69,30 @@ Verify each harness actually delivers AGENTS.md at startup.
 Once agents can write there, try it. Launch an investigator on a small question from a feature
 worktree. Check that it has its role and the project map, and that its
 report arrives.
+
+## What if an agent does not do its work?
+
+### A role cannot be launched, or is out of date
+
+| What you see | Likely cause | What to do |
+| --- | --- | --- |
+| Codex reports an unknown agent type | The project is untrusted, or `[agents] harness` leaves Codex out | Ask the owner to trust the project, or add `codex` and run `cargo klarch generate`. |
+| Claude Code offers no such agent | The directory where the session started has no definitions, or `[agents] harness` leaves Claude out | Add `claude` if it is missing and run `cargo klarch generate` there. The running session should notice them. Otherwise ask for a session started in a checkout that has them. |
+| Your branch changes the role | The harness uses the edition of the directory where the session started, with no warning | Ask for a session started in the feature worktree. |
+
+Until then, a general agent can read its role. Name the definition in its
+slot, such as .claude/agents/knowledge-architect/knowledge-architect-correctness-reviewer.md,
+and tell it to use the file reader and check that the end arrived.
+Delivery is less certain this way, so say so when you report the review.
+The review itself [stays mandatory](../../methods/review.md#launch-a-reviewer).
+
+### An agent stops without a report
+
+Look in its scratch directory first. Then continue the same agent and ask
+for the report. It still knows what it has read, and starting again would
+repeat that work. If it cannot continue, launch a fresh one and give it what
+the scratch directory holds. For a long assignment, ask for sections to be saved as
+they are ready.
 
 ## Can the harness see a failed check?
 

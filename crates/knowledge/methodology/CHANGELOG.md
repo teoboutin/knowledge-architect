@@ -30,6 +30,10 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: agents read a page or entry again after they edited a part of it, cite what explains a behaviour they mention in passing, and look for recorded statuses that a new result ends. The
   reviewer of the record reads the sentences that cite what changed, and asks whether citations and declared reliance are missing.
 - Workflow, patch: where main is local and also published, agents look for commits of others whose push failed before they push.
+- Workflow, patch: The Review method lists its responsibilities in short, with links to how to fulfil them, and treats each subject in one place. What agents owe has not changed.
+  What to do when a reviewer cannot be launched or stops without a report is now in references/setup/harnesses.md. Five headings of
+  methods/review.md are gone. For "Choose useful perspectives" see "Where should a reader dig?", for "What deserves a closer look?" see that and "Has the work been examined enough?", for "What should happen
+  after the findings?" see "Repair what you accept", and for the two on a role that cannot be launched and an agent without a report see references/setup/harnesses.md. If your own files link to one of these headings, change the link. `check` does not notice.
 
 ## 0.14.0
 
