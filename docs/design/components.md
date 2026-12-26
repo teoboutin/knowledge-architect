@@ -189,14 +189,13 @@ The owner asked that commands return data, so that a check can be a pure functio
 same result. A function that prints as it goes can only be tested by reading its text.
 
 The commands of the checker, of `query`, of the worktree pool and of `transcript` do it. They return what they found, wrote and refused, and a module `render`
-in the same crate prints that and chooses the exit code. In the checker and in `query` an `Err` means that nothing was done. Keep the order of the
+in the same crate prints that and chooses the exit code. In the checker, in `query` and for `prune` and `release` an `Err` means that nothing was done. Keep the order of the
 reported changes when you separate the two, since a writer can stop part way.
 
 How something is shown, such as `--json` or `partition --bodies`, is an argument of the renderer. `show` is the exception. It returns text for
 each reference, so its options are arguments of the lookup. A command that can fail after it has something to
 say returns the two side by side. `take` returns its warnings also when it fails, since one of them can be the reason.
-`prune` and `release` do not do this yet for what they had already removed or freed when they fail part way, per
-`issue@worktree-pool@a-prune-that-fails-part-way-hides-what-it-removed`.
+`prune` and `release` return what they did beside what they could not do, per `design@worktree-pool@slot-pruning`.
 
 What a command reads of the environment can be an argument too. Variables are shared by all tests of a process, so a test that
 sets one would disturb the others. `transcript` takes an `Environment`, which the program fills from its own variables. Under

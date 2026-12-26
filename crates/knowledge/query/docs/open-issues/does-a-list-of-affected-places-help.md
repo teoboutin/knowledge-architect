@@ -26,6 +26,8 @@ did not run the command.
 | --- | --- | --- | --- | --- | --- |
 | The command itself, December 2026 | Its author | 32 and 42. Printed with most sentences filtered out. | 1, the map of the design area, which named two uses of `search` where there are now three. It was the first row. | No. The author told the owner that there was none. | |
 | The same | The reviewer of the record, after a search of their own | One reading of about 4,000 tokens. The first list row by row, the second skimmed. | The same one | Yes, and their own search had found it before | 1, the doc of `Manifest::base`, which lists who uses the key. The new code calls it, and no citation connects them. A search for `base` finds it. |
+| `worktree prune` and `release` go on after a failure, December 2026 | Its author | 38, all read. About 2,000 tokens. | 1, by its entry only: `design@cli@exit-code-ladder`, which says that a failed first write gives 2. The rows gave its title and another sentence, which is true. | No. The author told the owner that there was none. | |
+| The same | The reviewer of the record, after a search of their own | One reading of the same 38. Little was new. | The same one | They had found it before, by the citation at the top of the `render` module. With the list alone they would probably have passed over it. | None. The reviewer of the code found the same contradiction without the command. |
 
 The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
 
