@@ -97,10 +97,12 @@ declaration. A path through the root contains its old directory and breaks.
 ### The directory of the component itself
 
 Closest means an anchor strictly above the target. A component's directory has
-no path below itself, so it is cited from the anchor that contains it. Such a
+no path below itself, so it is cited from the closest anchor that contains it. Such a
 citation speaks about where the component is, and moving the component breaks
 it. We know of nobody who had to repair one after a move. If that becomes
 a burden, the checker could accept a form under the component's own name.
+
+Until 26 December 2026 the check accepted this directory through any anchor above, and `show` of one form did not list the uses of the other.
 
 ### Targets with a more specific citation
 

@@ -27,6 +27,8 @@ Versions with no category and no class: 0.1.0.
   If a script asks for such paths, use the form that the answer gives. The finding of `check` gives it too.
 - New features, patch: every command that reads the project does so on up to eight threads. In our repository, `check` takes 0.18 s in place of 0.46 s, `list` 0.10 s in place of 0.38 s, and
   `commits` over 20 commits 3.6 s in place of 9.7 s, on a machine with 32 threads.
+- Migration, minor: `check` accepts one citation for the directory of a component or a location that lies inside another component, through the closest one above it. It used to accept every one above. The finding gives the citation to write.
+- New features, minor: `klarch show --references-only` prints where an entry or a file is and what cites it, without the text. Several references can be given, such as the files of a change.
 
 ## 0.14.0
 

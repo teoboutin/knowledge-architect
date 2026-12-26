@@ -44,6 +44,8 @@ cargo klarch show <kind>@<anchor>@<id>…
                                        each recorded entry, and every reference to it
                   [--without-supplement]
                                        an issue entry up to its `## Supplement`
+                  [--references-only]
+                                       where each is and what cites it, without the text
 cargo klarch show <register or area>… --tag <tag> [--bodies]
                                        the design headings marked as warnings or implementation gaps
 cargo klarch id <id>…                  whether each id is free, or every entity defined under it
@@ -224,6 +226,9 @@ If nothing has the citation, `show` exits `1` and names the entries that have th
 **`show --without-supplement <ref>`** prints an issue entry up to its `## Supplement`, then one line
 in its place: the words it omits, every reference they hold, and the command that prints the entry
 whole. An entry with no supplement, and an entry reached by its path, print whole.
+
+**`show --references-only <ref>…`** leaves the text out. It suits a question about uses, such as what cites each file of a
+change, where the texts could fill the screen before the places appear. `principles` and `assumptions` are refused with it.
 
 A lookup of a subject, a leaf area, a principle or an assumption ends with
 the limits of its direct premises. These are the applicability headings of a finding and
