@@ -423,7 +423,8 @@ what they agreed to. For a reserved choice, or one you had to
 [reopen with them](#what-if-new-evidence-undermines-an-agreement), pause what depends on it and
 continue the rest, also when it arises during autonomous work.
 Within your discretion you can adopt the proposal on its merits. If the choice
-matters, ask once more on its own and go on with your proposal meanwhile.
+matters, ask once more on its own and go on with your proposal meanwhile. Hold the merge until
+they answer if merging would reach users at once or be costly to undo.
 Say in your report who made the decision and why, and that the
 owner has not answered.
 

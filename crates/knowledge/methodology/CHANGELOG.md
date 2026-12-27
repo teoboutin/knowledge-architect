@@ -43,6 +43,7 @@ Versions with no category and no class: 0.1.0.
   discussion coherent" see "Talk it through with the owner", "What does the owner's answer settle?" and "Is the solution still right?". If your own files link to a heading that is gone, change the link. `check` does not notice.
 - Workflow, patch: When a fact behind a choice of yours turns out to be false, agents tell you even if the choice still holds. If the choice has to be reopened with you, the work that depends on it waits for your answer. When you leave an
   important question unanswered on a choice within their discretion, they ask once more, go on with their proposal meanwhile and say so in their report.
+  They hold the merge until you answer if merging would reach users at once or be costly to undo.
 
 ## 0.14.0
 

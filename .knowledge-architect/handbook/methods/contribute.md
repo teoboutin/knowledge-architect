@@ -29,7 +29,8 @@ exception, for the case at hand or as a standing one recorded with its scope.
   Work added since the review raises its own. Whether a repair or a rebase
   deserves another reading is a matter of judgement.
 - Establish what the owner has authorised you to integrate and publish.
-  A standing delegation may already answer either question.
+  A standing delegation may already answer either question. A choice they left
+  unanswered can [hold the merge](../methods/design.md#whose-choice-is-it).
 - Confirm the outcome before retiring working material. Preserve unrelated
   work and branches that still serve a purpose.
 
@@ -110,8 +111,9 @@ asking for a review. Run it again after repairs.
 - Wait if the owner asked to examine the result first or if the contribution
   still needs a decision reserved to the owner or reopened with them.
 - If the owner left a suggestion unanswered and the choice is within your
-  discretion, decide it on its merits, and ask once more if it matters. Tell
-  the owner what you decided and why, and that they have not answered. Never
+  discretion, decide it on its merits, and ask once more if it matters. If
+  merging would reach users at once or be costly to undo, wait for the answer.
+  Tell the owner what you decided and why, and that they have not answered. Never
   present silence as approval.
 - Once the branch is ready and those conditions are met, proceed through
   the merge without asking again. Publication requires separate authority.
