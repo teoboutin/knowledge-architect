@@ -242,7 +242,7 @@ contributor read it while the build is broken.
 %% See `design@methodology@record-searched-before-the-work`.
 %% See `design@methodology@learning-from-other-systems`.
 If the alternatives share a difficult constraint, ask who else has
-had to handle it. A [survey](handbook:methods/investigate.md) can reveal
+had to handle it. A [survey](handbook:references/outside-sources.md) can reveal
 a different way of framing the problem. When replacing a system, try
 a task its users already perform. Which distinctions must survive
 even if the mechanism changes completely?
@@ -259,7 +259,7 @@ new choice into the discussion.
 
 While alternatives are still open, notice arguments like “all callers
 can tolerate stale results”. How did we identify those callers?
-An [independent challenge](handbook:methods/investigate.md) can uncover
+An [independent challenge](handbook:methods/investigate.md#what-could-the-selection-have-hidden) can uncover
 a use the original search missed while it can still change the design.
 
 %% See `design@methodology@early-scrutiny`.

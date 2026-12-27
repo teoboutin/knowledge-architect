@@ -26,6 +26,7 @@
 - [knowledge/organisation](references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
 - [knowledge/recovery](references/knowledge/recovery.md) — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.
 - [oracles](references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
+- [outside-sources](references/outside-sources.md) — Use when a specification, a library, another system or the one you replace could answer your question or change the design.
 - [premortem](references/premortem.md) — Use when a design looks promising and much depends on it, to imagine how it could disappoint although it works.
 - [project/published-crate](references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.

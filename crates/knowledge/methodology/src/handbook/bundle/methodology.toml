@@ -96,6 +96,11 @@ description = "Use when splitting or combining subjects, writing shared introduc
 source = "organisation.md"
 
 [[reference]]
+id = "outside-sources"
+description = "Use when a specification, a library, another system or the one you replace could answer your question or change the design."
+source = "outside-sources.md"
+
+[[reference]]
 id = "premortem"
 description = "Use when a design looks promising and much depends on it, to imagine how it could disappoint although it works."
 source = "premortem.md"

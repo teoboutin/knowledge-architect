@@ -9,13 +9,13 @@ results. An assigned investigator reports to the caller, who decides how to use 
 These are mandatory whenever they apply. Only the owner can make an
 exception, for the case at hand or as a standing one recorded with its scope.
 
-- **Establish what the evidence supports.** Check consequential premises.
-  Distinguish what you observed, what someone reported and what you infer.
-- **Test the answer against its use.** Pursue plausible ways it could
-  mislead the person relying on it. Identify important limits and gaps.
-- **Notice discoveries worth preserving.** Keep enough of their grounds
-  for someone to understand and challenge them. On assignment, include
-  these discoveries in your report.
+1. **Establish what the evidence supports.** [Check consequential premises](#what-would-settle-the-question).
+   Distinguish what you [observed](#how-far-does-the-discovery-take-you), what someone reported and what you infer.
+2. **[Test the answer against its use](#what-could-make-a-convincing-answer-misleading).** Pursue plausible ways it could
+   mislead the person relying on it. Identify important [limits and gaps](#decide-when-you-know-enough).
+3. **[Notice discoveries](#notice-discoveries-while-the-question-is-open) worth preserving.** Keep enough of their grounds
+   for someone to understand and challenge them. On assignment, include
+   these discoveries in your report.
 
 ## What are you trying to establish?
 
@@ -33,6 +33,20 @@ reproduction or a clear explanation is the whole task.
 | Exploration | What alternatives might remove the limitation? |
 
 These purposes often overlap. Let the evidence change the question.
+
+## Choose a search approach
+
+| Approach | Use it to | Watch for |
+| --- | --- | --- |
+| Exploratory search | Follow promising leads and look for contrary evidence. | A distant dependency or a different vocabulary can hide an important connection. |
+| [Independent challenge](#what-could-the-selection-have-hidden) | Find what the original choice of evidence could have hidden. | Starting from the same list can reproduce the same omissions. |
+| Systematic examination | Answer a question across a stated corpus, such as every goal during a change of direction. | An exhaustive pass over a poor selection can miss the issue entirely. |
+
+Start with exploration for ordinary investigations. If coverage matters,
+define the corpus, including which project registers it spans. Separate the
+requested scope, assigned material and reported coverage. Receiving
+a report alone establishes little about what a reader understood. An
+inventory can help readers navigate without prescribing a verdict per item.
 
 ## Find the knowledge behind the answer
 
@@ -215,6 +229,37 @@ Follow callers and search for the behaviour in other words. When
 adding something new, look at comparable operations. There may be
 no local comment yet to tell you what matters.
 
+## When the answer depends on knowledge outside the project
+
+A project may know which results it needs to reproduce, and not why a routine loses precision. A specification,
+a library, a system that faced the same difficulty or a derivation can then establish more
+than another look at our own code. [Learn from outside the project](../references/outside-sources.md) says where
+to start for each and which ideas transfer. What works elsewhere depends on conditions that may not hold here,
+so look for them before you rely on it.
+
+For an external dependency, check the relevant version and preserve
+the source or a reproducible observation.
+
+### When you replace something
+
+A distinction that users of the old solution rely on can disappear unnoticed. This holds
+for a part of this project too, above all when a refactor moves a responsibility.
+[Compare with the old one](../references/outside-sources.md#when-replacing-an-existing-system) first.
+
+### How far to take a survey
+
+Checking an outside source can be part of ordinary investigation.
+If a survey would substantially extend the undertaking or consume
+significant resources, explain what you hope to learn, where you
+would look and the likely cost. The main session discusses expansion
+with the owner. An investigator brings the proposal to the caller.
+
+Bound the search by its purpose. If it also establishes a costly fact
+useful elsewhere, consider preserving it with its source and limits.
+That discovery need not extend the investigation.
+
+## Test the answer
+
 ### What would settle the question?
 
 Test a consequential premise before relying on it. Start by stating
@@ -251,9 +296,6 @@ itself can be the source of the error.
 When only the owner can establish intended uses or operating conditions,
 identify the question for them. An assigned investigator passes it to
 the caller.
-
-For an external dependency, check the relevant version and preserve
-the source or a reproducible observation.
 
 ### What could make a convincing answer misleading?
 
@@ -302,66 +344,33 @@ independent inventory or trace how each location enters the result.
 For an independent assessment, consider how the original method could
 have missed a case even if the conditions have stayed the same.
 
-## When the answer depends on knowledge outside the project
+### What could the selection have hidden?
 
-What could another source establish? A project may know which results
-it needs to reproduce. To understand why a numerical routine loses
-precision, you might need a description of the algorithm, the library
-version in use and a calculation on the project's own data.
+Consider an independent challenge when a consequential choice depends
+on finding no other users, constraints or contrary evidence. Even a
+careful reading of every selected file can miss the same thing.
 
-| Purpose | Where to start | What to watch for |
-| --- | --- | --- |
-| Establish an external fact | Compare a dependency's documentation with a run on the relevant version. | An observed behaviour can change without breaking a promise. |
-| Interpret an external requirement | Read the applicable edition of the specification, including definitions and exceptions. | Another implementation can illustrate a reading and still violate the specification. |
-| Survey prior art | Find another system facing the same engineering difficulty. Trace its solution through a difficult case. | A mechanism may depend on conditions we cannot assume. |
-| Explore available capabilities | Try a library or tool against an important use and a likely failure. | Similar feature names can conceal different guarantees. |
-| Understand a predecessor | Follow what users supplied, understood and relied on through the earlier system. | Copying the interface can still lose a distinction its users needed. |
-| Acquire technical understanding | Look for a derivation or worked example. Try a case near the limits of its assumptions. | A result for independent measurements may fail when two readings share a source of error. |
+For example, the team plans to drop an export column. Nobody using
+the importer reads it. What else might depend on that column?
 
-### Which ideas transfer?
+- **Give a second reader a fresh starting point.** Share the question,
+  proposed change and relevant operating conditions. Let the reader
+  form a view before showing them the first search or its conclusions.
+- **As that reader, try another way in.** Who receives the export?
+  Browse the project map and record titles, follow a sample file into
+  a plotting script or look for the quantity under its scientific
+  name. Open promising sources. A script that reads column seven
+  by position may never mention its name.
+- **Compare what the searches reached.** Explain which connection
+  changes the choice and why. A script reading the wrong quantity
+  after the change demonstrates an effect. A reference to an external
+  analysis is a lead. Say what would settle it. Identify any leads
+  you can now set aside and explain why.
 
-Name the difficulty in terms another field might recognise. Suppose
-you need to show which explanations depend on a disputed finding.
-A build system also has to find things affected by a change. Follow
-how it discovers dependencies and what happens when one goes undeclared.
-
-Try its approach here. Following incoming citations can identify
-explanations worth checking. An author may have relied on the same
-finding without citing it. What would let you claim that you found
-every use? The survey can suggest a useful search even when you cannot
-transfer the other system's guarantee.
-
-Look for the conditions that make a mechanism work. Compare an
-ordinary use with one where those conditions fail. Keep what you
-observed separate from what you infer would work here.
-
-### When replacing an existing system
-
-Try a task familiar to a user of the old system. Follow the input,
-choices, outputs and failures. Which distinctions does the user rely
-on? Where can they still make those distinctions in the replacement?
-
-Suppose a study produces many files but the researcher declares a
-subset for verification. A new tool lists every output. Can someone
-still tell which files must be checked? Try writing the verification
-command using the new interface.
-
-A missing distinction can expose a lost capability, a need now met
-elsewhere or a difficulty that disappeared with the old approach.
-Recover why it mattered before deciding which. Try this within a
-project too, especially when a refactor moves a responsibility.
-
-### How far to take a survey
-
-Checking an outside source can be part of ordinary investigation.
-If a survey would substantially extend the undertaking or consume
-significant resources, explain what you hope to learn, where you
-would look and the likely cost. The main session discusses expansion
-with the owner. An investigator brings the proposal to the caller.
-
-Bound the search by its purpose. If it also establishes a costly fact
-useful elsewhere, consider preserving it with its source and limits.
-That discovery need not extend the investigation.
+If a plan lists the affected consumers, ask the reader to look for
+consumers before opening the plan. Someone who has already read it
+can still find omissions. Their search may follow the same assumptions
+about where to look.
 
 ## What has become relevant since you started?
 
@@ -438,47 +447,9 @@ question would expand the undertaking, explain the risk to the person
 who asked and discuss the scope before proceeding. Keep the observation
 and the suspected consequence distinct when describing the risk.
 
-## Choose a search approach
-
-| Approach | Use it to | Watch for |
-| --- | --- | --- |
-| Exploratory search | Follow promising leads and look for contrary evidence. | A distant dependency or a different vocabulary can hide an important connection. |
-| Independent challenge | Find what the original choice of evidence could have hidden. | Starting from the same list can reproduce the same omissions. |
-| Systematic examination | Answer a question across a stated corpus, such as every goal during a change of direction. | An exhaustive pass over a poor selection can miss the issue entirely. |
-
-Start with exploration for ordinary investigations. If coverage matters,
-define the corpus, including which project registers it spans. Separate the
-requested scope, assigned material and reported coverage. Receiving
-a report alone establishes little about what a reader understood. An
-inventory can help readers navigate without prescribing a verdict per item.
-
-### What could the selection have hidden?
-
-Consider an independent challenge when a consequential choice depends
-on finding no other users, constraints or contrary evidence. Even a
-careful reading of every selected file can miss the same thing.
-
-For example, the team plans to drop an export column. Nobody using
-the importer reads it. What else might depend on that column?
-
-- **Give a second reader a fresh starting point.** Share the question,
-  proposed change and relevant operating conditions. Let the reader
-  form a view before showing them the first search or its conclusions.
-- **As that reader, try another way in.** Who receives the export?
-  Browse the project map and record titles, follow a sample file into
-  a plotting script or look for the quantity under its scientific
-  name. Open promising sources. A script that reads column seven
-  by position may never mention its name.
-- **Compare what the searches reached.** Explain which connection
-  changes the choice and why. A script reading the wrong quantity
-  after the change demonstrates an effect. A reference to an external
-  analysis is a lead. Say what would settle it. Identify any leads
-  you can now set aside and explain why.
-
-If a plan lists the affected consumers, ask the reader to look for
-consumers before opening the plan. Someone who has already read it
-can still find omissions. Their search may follow the same assumptions
-about where to look.
+As the main session, consult [recording](../methods/record.md) if a result surprises you, contradicts the record or took real effort
+to establish, while the evidence is available, even if the request was just for an explanation.
+A lead can stay tentative.
 
 ## Decide when you know enough
 
@@ -495,11 +466,6 @@ uses or a small check could settle a costly question.
   An assigned investigator brings that gap to the caller.
 
 ## For the main session
-
-If a result surprises you, contradicts the record or took real effort
-to establish, consult [recording](../methods/record.md) while
-the evidence is available, even if the request was just for an explanation.
-A lead can stay tentative.
 
 ### When should the main session delegate?
 
