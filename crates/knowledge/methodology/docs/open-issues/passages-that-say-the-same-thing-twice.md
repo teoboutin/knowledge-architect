@@ -52,18 +52,6 @@ A reviewer who tried the page on cases found these in both editions on 27 Decemb
 - The last responsibility names the case where a choice was settled with the owner. Review also asks for that reader after substantial work without them.
 - Earlier answers of the owner are looked up only before asking them something. Someone who does not think of asking does not look.
 
-## What could leave Design
-
-Seen while Design was gathered by subject in December 2026, and left in place. Nobody has judged these either. Its advice on architecture is not among them, per `design@methodology@what-a-method-keeps`.
-
-| Passage | Why it might go | What it does for its reader |
-| --- | --- | --- |
-| “Which methods belong alongside design?” | The introduction already asks to read Investigate and Record with it. | It says when Plan and Author join. |
-| The table of contributions under “What should another contributor inherit?” | Record asks what a reader could miss, and the two overlap. | It is meant for the discussion itself, while the people who know the reasons are there. |
-| One of the two dialogues, on rounding an export and on skipping malformed rows | Both show an exchange that brings out what the owner knows. | The first shows how the problem changes. The second shows how to present a proposal with its costs. Later advice on criteria uses the first, and `design@methodology@structure-the-flow` refers to it. |
-| The first paragraph of “What did the owner understand?” | It speaks to the reviewer of the exchange. | It tells the designer why that reader is worth having. |
-| The table under “What would help the owner judge the design?” | It lists what most design discussions cover anyway. | It reminds of verification and limits, which are easy to leave out. |
-
 ## What Investigate does not say
 
 A reviewer who tried the page on cases found this in both editions on 27 December 2026.

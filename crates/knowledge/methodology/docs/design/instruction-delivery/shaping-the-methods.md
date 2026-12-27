@@ -124,6 +124,20 @@ is no argument for a move, and that something is said twice is not enough to rem
 | The purposes of a citation | Stayed | The two examples below them show why a citation helps. They name reasons that a writer might not think of. |
 | The rest of the advice on organising subjects, which a reader proposed to move with the maps | Stayed | It holds the marks and headings that every entry needs, and the question where a subject ends. |
 
+### What left Design, and what stayed
+
+| Passage | What we did | Why |
+| --- | --- | --- |
+| The advice to read Investigate and Record beside it | Removed | AGENTS.md asks for all three before any change. When Plan and Author join stays, since nothing else says it at that moment. |
+| A table of six things that the next contributor gains, such as recognition and reuse | Removed | The questions above it ask what someone could miss, misunderstand or investigate again. The table named the same things in the abstract and said not to use them as labels. |
+| Why a reader compares the discussion with the result | Removed | It explained the work of a reviewer to the designer. Review has it, and the responsibility to send that reader stays. |
+| A small negative variance rounded up to zero | One general sentence | It needed knowledge of numerical analysis, and the table above it already names departures from the theory. |
+| A partial dataset after a failed import | Halved | The three possible reasons carry the point. |
+| Three short examples, on uncertain readings, the outcome of an attempt and guidance generated beforehand | Removed | The advice stands without them. The last named an event of ours in half a sentence, which nobody else can follow. |
+| The table of what helps the owner to judge a design | Stayed | Verification and limits are easy to leave out unnoticed. |
+| `report --attempt 42`, the interrupted simulation, uncertainty across three steps, and the command that became a handbook | Stayed | The first and the last show a mistake that looks right from inside. The simulation shows how to look for a failure in the middle of an operation, and uncertainty shows an area of knowledge that no single component reveals. |
+| The two dialogues | Left for later | The owner finds that the method does not deliver their involvement well, and thinks that "the example discussion is not the right delivery", per `issue@methodology@does-the-design-exchange-work`. The first, on rounding an export, shows how a question can change the problem. "In the export example" in the method and `design@methodology@structure-the-flow` rely on it. The second, on malformed rows, shows how to present a proposal with its costs. |
+
 ### Creating an area stays in Record
 
 Moving the map must not make agents "less prone to creating a new area", which was the owner's condition. See `habit@agents@extends-the-file-at-hand`. The old text gave the line for the map only in the long example and
