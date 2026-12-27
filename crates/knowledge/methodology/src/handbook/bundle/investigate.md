@@ -281,6 +281,8 @@ what you need to know about the tool or system.
   the documented operation without reading its implementation.
 - **Observed behaviour.** What happened with these inputs and settings?
   Try a case where competing explanations predict different results.
+  Save the output of a failure before you try again, since the next run
+  may replace it and the failure may not return.
 - **Implementation knowledge.** What explains the result? Trace the
   relevant path when a result surprises you or you need to rely on
   a property beyond what the documentation or an example establishes.
@@ -289,7 +291,7 @@ what you need to know about the tool or system.
 | --- | --- |
 | How do I write a citation? | Follow the documented syntax and examples. |
 | Did the scanner recognise this particular citation? | Run `{{command}} show` on the target. Look for this use among its incoming references. If the use is missing, check the revision and the scan boundaries. A use that cites an old name is missing from that list. The lookup then warns that some citations name nothing, and `{{command}} check` lists them all. A passing check alone can miss ignored text. |
-| Have I found every use? | Establish which files and forms the scanner covers. Search outside that scope and look for earlier spellings and uncited uses. |
+| Have I found every use? | Establish which files and forms the scanner covers. Search outside that scope and look for earlier spellings and uncited uses. A text search that finds nothing can have missed a phrase wrapped over two lines, which `{{command}} search --phrase` finds. |
 | Is the scanner correct? | Compare its recognition logic with the documented rules. Test cases where plausible interpretations differ. |
 
 **Follow the property to the point where it matters.** If the caller
@@ -574,11 +576,13 @@ Give enough context to identify the question, what the investigator
 examined and which revision or draft they saw. Keep later corrections
 distinct. A report can be useful before anyone has validated its claims.
 
+%% See `design@methodology@weighing-investigation-results`. A check of every report was dropped as too costly. For surprises, see `habit@agents@reasons-from-a-wrong-premise`.
 ### What can you rely on?
 
 Compare the scope of a report with the conclusion you need, as for
 [any earlier investigation](#can-you-use-an-earlier-investigation).
 If a disagreement turns on one test input, examine that case. Use the
 report directly where its evidence and limits already settle the question.
+If a claim in it surprises you, open the passage it rests on.
 For unresolved choices, take the evidence and
 its limits into [design](handbook:methods/design.md).

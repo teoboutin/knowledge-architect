@@ -73,7 +73,8 @@ as evidence of expectations at the time. Your current assignment
 determines what you may do.
 
 For a removed document, try `git log --diff-filter=D --name-status -- .`
-with a narrower path if you know it. Read the old file with
+with a narrower path if you know it. If a citation names a subject that is gone,
+`git log --name-status -S'subject:the-identifier'` lists the commits that added, moved or removed it. Read the old file with
 `git show COMMIT^:PATH` for a deletion relative to the first parent.
 Inspect the relevant parents separately at a merge. Check for shallow
 history or a missing branch before drawing conclusions from absence.
