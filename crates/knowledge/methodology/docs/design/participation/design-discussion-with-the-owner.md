@@ -128,7 +128,9 @@ it to the owner could turn an ordinary exercise of discretion into a
 constraint on later work. Waiting for an answer on every proposal
 would surrender the discretion the owner delegated. So for a choice that matters
 and lies within the agent's discretion, the agent asks once more and goes on meanwhile, and its report says that the owner has not answered.
-The owner may then find it already built and merged. If asking stopped the work, an agent would do better
+The owner may then find it already built and merged. Where merging would reach users at once or be costly to undo, the agent builds it and holds the merge. A finished branch
+can then wait while the owner is away, which costs less than undoing the merge.
+Not asking is no way around the wait, since Design asks to discuss a consequential choice in any case. If asking stopped the work, an agent would do better
 not to ask, as `design@knowledge-architect@owner-reservations` explains. Teach the agent
 to identify who can decide and to preserve the actual grounds.
 

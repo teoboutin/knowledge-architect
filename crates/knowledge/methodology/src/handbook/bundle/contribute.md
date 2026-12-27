@@ -30,7 +30,8 @@ when the choice itself needs reconsideration.
   Work added since the review raises its own. Whether a repair or a rebase
   deserves another reading is a matter of judgement.
 - Establish what the owner has authorised you to integrate and publish.
-  A standing delegation may already answer either question.
+  A standing delegation may already answer either question. A choice they left
+  unanswered can [hold the merge](handbook:methods/design.md#whose-choice-is-it).
 - Confirm the outcome before retiring working material. Preserve unrelated
   work and branches that still serve a purpose.
 

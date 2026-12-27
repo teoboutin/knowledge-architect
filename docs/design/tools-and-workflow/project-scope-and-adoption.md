@@ -359,7 +359,9 @@ result. If asking alone suspended delegation, a contributor could
 avoid a delay by withholding a useful question. Keep the distinction
 in `design@methodology@fork-choice-in-weak-form`. The agent can settle
 the choice and explain its reasons while the owner's view remains
-unknown.
+unknown. It holds the merge only where merging would reach users at once
+or be costly to undo. In this repository nothing reaches users before a release, per
+`design@knowledge-architect@blocking-jobs`.
 
 A reserved decision still needs the owner's answer. A request to see
 the result before integration also stands independently of who made
