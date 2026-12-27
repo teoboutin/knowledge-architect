@@ -109,6 +109,9 @@
 - patch: the methods and roles say to read a reference before a step that goes wrong without it, such as moving code to another module or replacing something. They offer the others by the difficulty that they help with, and link to the section that they mean. In AGENTS.md six references have a more precise occasion. If you wrote references of your own, give them an occasion that not all work has.
 - patch: in a project that has entries already, the Record method asks agents to open two before they write their first of a kind, for the form.
 - patch: The Design method is shorter where a passage said again what stands elsewhere, or used an example that few readers could follow. Two headings of methods/design.md are gone. For "Which methods belong alongside design?" see "Which other methods join in?", and for "What did the owner understand?" see "Keep the exchange" and, on the reader who compares the discussion with the result, methods/review.md. If your own files link to one of these headings, change the link. `check` does not notice.
+- minor: AGENTS.md has a section on the principles and operating assumptions, after the goals. Every agent reads docs/assumptions.md in full before it concludes anything from what it observes, and docs/principles.md before it takes a decision. Before, only Investigate asked for it, and only for project decisions. In a project with many principles each agent uses more tokens at the start.
+- patch: The Investigate method is shorter where a passage or an example did little for its reader.
+- patch: The Author method asks whether an agent would think of something, and not only whether it knows it, and helps to choose between a plain order, a choice left to the reader and an offer. The page on what agents tend to do has two new habits, not raising an idea that nothing suggests, and skipping what is worded as advice.
 
 ## 0.14.0
 

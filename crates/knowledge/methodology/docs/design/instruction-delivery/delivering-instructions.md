@@ -305,9 +305,12 @@ is easier to establish. A title states what a principle asks, while the
 condition that brings it to bear on this change, or excuses the change
 from it, may appear only in the body.
 
-For project decisions teach a complete reading of the goals, principles
-and assumptions, and selective consultation of the design subjects behind
-them. Recommend a separate file read for each collection. Combining
+So every agent reads the assumptions in full before it concludes anything from what it observes, and the principles before it takes a decision. The owner stated this on 27 December 2026. "Principles and assumptions are always needed to understand the project, and before taking any decision or reaching any conclusion about an observation."
+At least, they said, a conclusion about an observation needs the assumptions, and a decision needs the principles, and reading them is important, "it comes just after the goals, maybe at the same level".
+So AGENTS.md has a section for them after the goals. Until then only Investigate asked for it, and only for project decisions. An observation is read through assumptions too, so someone who only explains a behaviour needs them as much. AGENTS.md says it, since an agent with a role may never open Investigate. It costs every agent about 6,000 words here, and little in a young project.
+
+The goals are read in full before a choice that could change what the project does for its users, what they can rely on or what it spends effort on. This is the condition of AGENTS.md, and Investigate now has the same. The duty for the two other files is wider. Readers consult the design subjects behind the declarations
+as the question asks. Name the files and ask for a separate read of each. AGENTS.md once gave commands instead, and `show principles` prints more here than Claude Code shows of a command. Combining
 several commands can turn individually readable answers into a single
 preview. A project whose foundations no longer fit in a few reads would
 have to weigh this again. Reading everything would then compete with the
@@ -320,7 +323,7 @@ A fixed limit would reject readable chapters and give false confidence
 about others.
 
 On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them. Since
-then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of Record and of Design has been judged too, except the examples of Record and the two dialogues of Design. So most of their length is on purpose. For the others the list is in
+then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of Record, Design and Investigate has been judged too, except the examples of Record and the two dialogues of Design. So most of their length is on purpose. For the others the list is in
 `issue@methodology@passages-that-say-the-same-thing-twice`, so their length is no decision yet.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`

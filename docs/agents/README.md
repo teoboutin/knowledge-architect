@@ -32,5 +32,6 @@ better. `design@methodology@observed-habits` names others, most without an entry
 - `habit-area@agents@owner` — What agents do with the owner's words and goals
 - `habit-area@agents@claims` — What agents state, and what they take as true
 - `habit-area@agents@knowledge` — What agents do with the designs and texts a project already has
+- `habit-area@agents@instructions` — What agents do with the text they are given
 - `habit-area@agents@code` — What agents do when they write code
 - `habit-area@agents@attention` — What slips when attention lapses

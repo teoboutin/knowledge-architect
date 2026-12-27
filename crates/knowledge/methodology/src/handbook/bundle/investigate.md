@@ -25,6 +25,7 @@ Start with the uncertainty that matters. Ask what different answers would
 change for the reader, the proposed decision or the repair. Sometimes a
 reproduction or a clear explanation is the whole task.
 
+%% These are prompts. An agent knows each of them and may not think of it, per `habit@agents@waits-for-a-prompt`.
 | Purpose | A useful question |
 | --- | --- |
 | Understanding | How does this input become a result? |
@@ -61,11 +62,6 @@ Choose a starting point by the question you need to answer.
 | Maintained project record | What should guide work today, and why? | Identify the kind of claim, its grounds and whether it applies here. |
 | Historical material, including earlier revisions and saved exchanges | How did this understanding develop? | Recover the surrounding question, later corrections and the conditions at that revision. |
 
-A measurement can appear in all three. A plan may explore whether it
-explains a delay. A maintained account can give the limits under which
-the result holds. An earlier exchange can explain why the team first
-suspected that cause.
-
 %% See `design@knowledge@project-map`.
 Use the project map in AGENTS.md to choose a starting component.
 Run `{{command}} list` to see how much each component and location
@@ -88,37 +84,24 @@ ordinary change, the relevant subjects tell you about the gaps that
 matter, including those of premises they declare. Look across the project
 when the question itself is what remains to be done.
 
-| When you are | What the list can show |
-| --- | --- |
-| Planning work or ordering a roadmap | Agreed changes that could come first or that the work would build on |
-| [Assessing the record](handbook:methods/assessment.md) | Marks nobody narrowed after the work landed |
-| Preparing a release | Limitations users may need to hear about |
-
 Try `{{command}} show 'register@*@design' --tag implementation-gap`.
 Add `--bodies` to read the subjects, or name one component or area.
 A listed gap has no priority or owner by itself. Check for an issue or
 a plan. An unmarked limitation will be missing from the list.
+The list helps to plan work, to [assess the record](handbook:methods/assessment.md), where it shows marks that nobody narrowed, and to find
+limitations that the users of a release may need to hear about.
 
 For conventions shared across a collection, check its introductions.
-An area with no subjects contributes nothing to an entry count or
-a division of subjects among investigators.
 
 One matching implementation shows that an approach is possible.
 Before treating it as a convention, look for a use with different
 constraints or a deliberate exception.
 
-For a project decision, read the goals, principles and operating
-assumptions in full. A title can hide the condition that makes a rule
-relevant. Reuse complete, current readings already in context.
-
-- Read docs/goals.md or, for a split register, the files in docs/goals/.
-  Use your file reader, since a harness is more likely to shorten the
-  output of a command. `{{command}} show register@goal` gives the
-  introductions and an index of titles.
-- Read docs/principles.md and docs/assumptions.md separately. If the
-  generated copies are missing or stale, use `{{command}} show principles`
-  and `{{command}} show assumptions` in separate calls. Recover any
-  missing ranges if the harness truncates a result.
+%% See `design@methodology@guidance-selection`. The owner holds that these are always needed, and that the page needs no argument for it.
+Read docs/assumptions.md in full before you conclude anything from what you observe, and docs/principles.md before you take a decision.
+Before a choice that could change what the project does for its users, what they can rely on or what it
+spends effort on, read the goals too, in docs/goals.md or the files in docs/goals/. Use your
+file reader, one file at a time. Do not repeat a complete and current reading that you still have in context.
 
 Follow a declaration back to its design subject when its grounds matter.
 The listed applications give leads. Other work can depend on it too.
@@ -295,12 +278,8 @@ what you need to know about the tool or system.
 | Is the scanner correct? | Compare its recognition logic with the documented rules. Test cases where plausible interpretations differ. |
 
 **Follow the property to the point where it matters.** If the caller
-needs to retrieve a worker's report after cleanup, seeing the worker
-write the file settles only the first step. Try a disposable example.
-Once the report has been collected and the temporary directory is
-gone, can the caller retrieve the expected contents through the usual
-interface? Releasing a checkout can leave files in place until reuse.
-Reading a leftover file there could give false confidence.
+has to read a report after cleanup, seeing it written settles only the first step. Clean up, then retrieve it
+the way the caller will. A leftover file can give false confidence.
 
 When a test, a design entry and a run disagree, ask which evidence
 would distinguish a defect from an outdated expectation. The code
@@ -323,17 +302,12 @@ result where the next reader or operation will use it. A warning can
 accompany either preserving input or converting it. Compare the
 stored value with the input to distinguish those outcomes.
 
-Suppose you have only the file the importer received. A field is empty.
-
-| Question | What a first answer could miss | How to investigate |
-| --- | --- | --- |
-| Why did the import fail? | The instrument may have left the field empty, or the value may have been lost in transfer. | Obtain the original export and compare that field with the received copy. |
-| Would the proposed importer fit this project? | Accepting gaps could break a calculation that assumes one sample per second. | Follow a gap into a caller. Try a calculation spanning it and compare the result with what users expect. |
-| How does the instrument represent missing samples? | A live export and an archive might use different conventions. | Check which modes the manual covers and examine a sample from each mode the answer needs to cover. |
+Suppose an import failed on an empty field, and you have only the file that the importer received. The instrument may have left the field empty, or the
+value may have been lost in transfer. Obtain the original export and compare.
 
 If the field was already empty in the original export, you can rule
 out loss in transfer for that value. You still have little basis for
-a claim about every export mode. Match the reach of your conclusion
+a claim about every export. An archive might write gaps in another way than a live one. Match the reach of your conclusion
 to the cases you could examine.
 
 %% See `design@methodology@reuse-investigations`.
@@ -435,14 +409,10 @@ help with the work. They require no inventory of discoveries.
 
 | Occasion | Question to try | Example |
 | --- | --- | --- |
-| Surprise | What did I expect and why was it wrong here? | Git reported failure after registering a worktree. |
+| Surprise | What did I expect and why was it wrong here? | The import reported a failure, and half of the samples were in the dataset all the same. |
 | Context the owner supplies | What did they take for granted that the project alone could never tell me? | Operators run imports on a shared machine, even though the examples all show one user. |
 | Correction | What did we misunderstand? Did the project or its instructions lead us there? | The owner meant to discard edits in a checkout but reuse its build products. |
 | Difficulty | What did I have to piece together? | Understanding an obscure validation rule took a comparison of three versions of an import format. |
-| Disagreement | Which premises, priorities or readings differ? | A scientist wants the original samples preserved. An operator expects cleanup to remove all inputs. |
-| Distinction | Which apparently similar cases need different treatment? | A failed import can leave an empty reservation or a partially populated dataset. |
-| Compromise | Which desirable properties competed, and what decided the balance? | Operators accepted slower imports to keep the last complete dataset available. |
-| Generalisable reasoning | Where else would this argument help? Where would it mislead? | Retaining the last good input helps recovery but may violate a deletion commitment. |
 | Changed circumstances | Which conditions made the old solution reasonable? | A restriction dating from single-machine use now prevents shared access. |
 | Unexpected consequence | Who else might have to reconsider something? | A change to rounding also affects a downstream alert threshold. |
 
@@ -451,11 +421,9 @@ help with the work. They require no inventory of discoveries.
 Suppose a user asks whether a failed import could have left files behind. You find a partial dataset
 under the expected name. Separate three questions as you investigate.
 
-| Question | How the answer develops |
-| --- | --- |
-| **What have we noticed?** | The command failed and the directory contains some samples. A previous run might have left them there. |
-| **What have we established?** | Repeating the failure in an empty destination leaves newly written samples. This establishes that this importer can leave partial output under these conditions. We still do not know which run wrote the files the user found. |
-| **What should another contributor inherit?** | Someone adding retries needs to know what can survive failure, how to reproduce it and which assumptions about existing files still need checking. |
+- **What have we noticed?** The command failed and the directory contains some samples, which a previous run might have left.
+- **What have we established?** Repeating the failure in an empty destination leaves new samples. So this importer can leave partial output under these conditions, and we still do not know which run wrote the user's files.
+- **What should another contributor inherit?** Someone adding retries needs to know what can survive a failure and how to reproduce it.
 
 Choose separately how far to investigate, what to repair now and
 what to preserve. Reproducing the partial output may answer the request.
@@ -521,15 +489,8 @@ or handle that part yourself.
 For an independent reading, consider what seeing another investigator's
 conclusion would give away.
 
-Explain what you will use later. For example, two investigators might
-examine the same instrument export.
-
-- To preserve evidence about the format, ask for a finding someone
-  can reuse. Which version, settings, samples and observations support
-  it? Where can another reader check them?
-- To judge a proposed importer, ask which existing assumptions the
-  export would break. What input exposes the problem? What choices
-  remain open?
+Explain what you will use later. Evidence to preserve needs the version, settings, samples and observations. To judge a proposal, ask
+which existing assumptions it would break and what input shows it.
 
 For parallel searches, try complementary questions. One investigator
 could trace current callers while another looks for upgrade hazards.

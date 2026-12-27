@@ -86,6 +86,13 @@ introductions that govern it.
   - Support targeted mutation testing · `goal@targeted-mutation-testing`
   - Help people and agents examine and reshape Git history · `goal@git-history-tools`
 
+## Principles and operating assumptions
+
+Read both files in full at the start, each with your file reader.
+
+- **docs/assumptions.md** says what this project takes for granted. Never conclude anything from what you observe, or check such a conclusion, without it.
+- **docs/principles.md** says how it reasons about choices that recur. Never take a decision, or judge one, without it.
+
 ## Where knowledge goes
 
 A **register** collects one kind of knowledge. A **citation** names an entry,
@@ -97,8 +104,8 @@ project keeps. An empty register can have no directory.
 | Question | Knowledge | Where it is and how to cite it | When to revisit it |
 | --- | --- | --- | --- |
 | What must the project achieve, and for whom? | Goal | docs/goals.md or docs/goals/ · `goal@<id>` | A proposal puts it at risk. Bring that to the owner. |
-| How should we reason about a recurring choice? | Principle | In design subjects · `cargo klarch show principles` | An exception shows its limit. |
-| What do we take for granted? | Operating assumption | In design subjects · `cargo klarch show assumptions` | Experience contradicts it. Check which designs rely on it. |
+| How should we reason about a recurring choice? | Principle | In design subjects, collected in docs/principles.md | An exception shows its limit. |
+| What do we take for granted? | Operating assumption | In design subjects, collected in docs/assumptions.md | Experience contradicts it. Check which designs rely on it. |
 | What did someone observe, measure or report? | Grounding | docs/grounding/ of the component · `grounding@<component>@<id>` | The source or the conditions change. |
 | Why do we handle this problem this way? | Design subject | docs/design/ of the component · `design@<component>@<id>` | A premise, a use or the solution changes. |
 | What still needs attention? | Issue | docs/open-issues/ of the component · `issue@<component>@<id>` | Your work settles it or sheds light on it. |
@@ -165,8 +172,8 @@ what suits the work. If you use a tool, follow its operating conditions.
 
 Look for what depends on the thing you want to change and why it is as it is. Investigate
 again when the work brings a new choice that matters, such as another approach or the
-repair of a review finding. What you already know can be enough. Before any change, read the three methods
-named under [Methods](#methods).
+repair of a review finding. What you already know can be enough. Before any change, read the
+[principles and operating assumptions](#principles-and-operating-assumptions) and the three methods named under [Methods](#methods).
 
 ### Judge for yourself
 
@@ -300,7 +307,7 @@ Read a method whole, with the project's additions at its end. Prefer your file r
 cuts the output of commands more often. A cut can fall in the middle, so check for missing ranges.
 
 Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
-methods you are using. A summary can keep the owner's "yes" without the question, so
+principles, the assumptions and the methods you are using. A summary can keep the owner's "yes" without the question, so
 [find the exchange](.knowledge-architect/handbook/references/knowledge/recovery.md#find-the-session) before you rely on it.
 
 The files in this list are under .knowledge-architect/handbook/methods/.
