@@ -206,6 +206,15 @@ would lose the benefit of the earlier investigation. The active plan
 should carry what still governs and why, with the original exchange
 available to resolve doubts.
 
+### What must be settled before the owner leaves?
+
+Someone who hands a plan over opens the section on handing over. What to settle before the owner leaves stands there, because the
+contributor otherwise finds the gap when nobody can answer. Such a gap is a policy that the work depends on and that nobody chose, or the authority to integrate. An agreement on the design does not say whether the result may be integrated.
+
+The other side has a check too. A session once carried out a commitment that its plan contained and nobody had shown the owner, `habit@agents@decides-for-the-owner`.
+A plan reads as agreed, so whoever takes it over looks in the exchange whether the owner has seen the commitments that matter.
+One within an agent's discretion does not hold up the work, per `design@methodology@fork-choice-in-weak-form`.
+
 ### A premise can fail before the next session
 
 Earlier execution guidance (crates/methodology/src/guidance/execution.txt

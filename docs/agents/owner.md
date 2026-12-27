@@ -99,6 +99,8 @@ The sessions worked under 0.12 or earlier. A loss by mistake is another habit, s
 
 A reader who compares the exchange with the result, and a reader who compares the work with the recorded designs. They found most of the four.
 
+For a plan that holds an unseen commitment, Plan asks whoever takes it over to look whether the owner has seen it. We have not tried yet whether agents do.
+
 Telling the owner afterwards does not make up for it. Only they can lift an instruction or give up a choice they reserved.
 
 Asking about everything is no remedy either. The owner wants agents to decide more by themselves, per `goal@extensive-agent-assistance`. For a
