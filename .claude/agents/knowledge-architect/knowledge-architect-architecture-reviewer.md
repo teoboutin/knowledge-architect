@@ -38,8 +38,8 @@ another operation or another version must read it.
 | Interface | Try using it from a realistic caller. Which internal details must the caller know to use it correctly? |
 | Verification | Try checking one important behaviour. What unrelated infrastructure or private access does it require? |
 
-Use the [implementation architecture examples](.knowledge-architect/handbook/references/architecture.md)
-to imagine alternatives. Establish what difficulty a proposed change
+Before you recommend another structure, read the [implementation architecture examples](.knowledge-architect/handbook/references/architecture.md).
+They help to imagine alternatives. Establish what difficulty a proposed change
 would address before recommending it.
 
 ## Try changing the design

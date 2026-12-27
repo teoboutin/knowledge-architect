@@ -44,8 +44,8 @@ convincing to choose a challenge.
 
 Try a focused experiment if it would settle a doubt. For example, a
 test rejects an invalid reading. Would it catch rejecting the nearest
-valid reading too? Use [test oracles](../references/oracles.md)
-to look for an independent comparison or try a targeted mutation.
+valid reading too? [Test oracles](../references/oracles.md#find-a-comparison) helps to find an independent comparison.
+Before you try a targeted mutation, read [how to run and judge one](../references/oracles.md#when-targeted-mutation-helps).
 
 Before calling a surviving mutation a gap, establish that it builds,
 changes behaviour a user relies on and ran against the intended tests.

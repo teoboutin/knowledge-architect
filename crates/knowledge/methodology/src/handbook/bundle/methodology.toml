@@ -62,7 +62,7 @@ source = "setup.md"
 
 [[reference]]
 id = "foundations"
-description = "Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption."
+description = "Use when starting a project, changing direction, editing the goal register or proposing or questioning a goal, principle or operating assumption."
 source = "foundations.md"
 
 [[reference]]
@@ -77,12 +77,12 @@ source = "assess-methodology.md"
 
 [[reference]]
 id = "architecture"
-description = "Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose."
+description = "Use before creating a component or moving code to another module, and when a decision is hard to test because it is mixed with files, processes or output."
 source = "architecture.md"
 
 [[reference]]
 id = "knowledge/grounding"
-description = "Use before writing a grounding subject, when documenting evidence, organising a survey or relying on another finding with limits."
+description = "Use before writing a grounding subject, changing what one claims or organising a survey, and when a finding was made under other conditions than yours."
 source = "grounding.md"
 
 [[reference]]
@@ -102,12 +102,12 @@ source = "outside-sources.md"
 
 [[reference]]
 id = "premortem"
-description = "Use when a design looks promising and much depends on it, to imagine how it could disappoint although it works."
+description = "Use when a mistake in the direction would be costly and it can still change, to imagine how a design could disappoint although it works."
 source = "premortem.md"
 
 [[reference]]
 id = "oracles"
-description = "Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation."
+description = "Use when the expected value of a test comes from the code under test, when a change of behaviour left every test passing, and when a mutation survives."
 source = "oracles.md"
 
 [[reference]]
@@ -127,12 +127,12 @@ source = "setup-harnesses.md"
 
 [[reference]]
 id = "prose"
-description = "Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty."
+description = "Use when a longer explanation is hard to structure or to follow, or when a reader could take a guess in it for a fact."
 source = "prose.md"
 
 [[reference]]
 id = "habits"
-description = "Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back."
+description = "Use before settling or removing an instruction for agents, before you first assign a reviewer in a session, or when the same mistake keeps coming back."
 source = "habits.md"
 
 [[reference]]

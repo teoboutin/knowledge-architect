@@ -97,8 +97,8 @@ What would still disappoint them? Check whether you missed a known
 constraint. The owner may also be working out what they want as
 they see the consequences.
 
-Use [project foundations](../references/foundations.md) to
-explore a possible purpose together. You can do that within this
+Read [Discover the purpose](../references/foundations.md#discover-the-purpose) before you
+explore a possible one together. You can do that within this
 discussion while the design is still open.
 
 For a new project or a broad redirection, examine the foundations
@@ -534,10 +534,12 @@ the request as an Action, giving it to a Backend and returning the
 observation as an Event. Test the decision with constructed events
 and check the real interaction separately.
 
-See [architecture](../references/architecture.md) to work from a
+Before you settle a function that reads or runs something and also decides what the result means, and a test or a second caller
+needs that decision, read
+[how to separate them](../references/architecture.md#example--reconstruct-a-report-from-stored-observations). It works from a
 routine that mixes reporting and decisions to a design you can test
-without opening a file. See [test oracles](../references/oracles.md)
-for ways to distinguish a correct result from a plausible mistake.
+without opening a file. [Test oracles](../references/oracles.md#find-a-comparison) has ways
+to tell a correct result from a plausible mistake.
 
 ### Would a module split help with the change?
 
@@ -559,8 +561,7 @@ A line count alone cannot tell you whether to split a module.
 If a reader lost text, check for a preview
 limit before attributing the difficulty to the organisation of the code.
 
-See the [architecture example](../references/architecture.md)
-for two ways to move a parser. Decide which preparation would help
+The [example of a parser](../references/architecture.md#example--moving-a-rust-parser) compares two ways to move code and who can call it afterwards. Decide which preparation would help
 and schedule it in the [plan](../methods/plan.md).
 
 ## Recognise an emerging area of knowledge
@@ -585,9 +586,9 @@ a change through the code. What do maintainers have to understand
 together that the current record scatters or leaves implicit?
 
 Decide separately where to maintain that knowledge and which boundaries
-the code needs. Try a shared change and a local one as in the
-[architecture reference](../references/architecture.md) before
-committing to a new component or crate.
+the code needs. Before you commit to a new component or crate, read
+[the example of a component boundary](../references/architecture.md#example--when-knowledge-suggests-a-different-component-boundary)
+and try a shared change and a local one in the same way.
 
 ## Is the solution still right?
 
@@ -637,7 +638,7 @@ use does not always tell you about future use. Ask why nobody used it.
 | No document or instruction mentions it, or only its author knew | Tell the people it was meant for, then look again. |
 | It is for a rare event, such as a recovery | Judge it by what would happen without it on that day. |
 | Its need is gone, or something else meets it | Propose the removal and say what replaces it. |
-| Nobody can say what it was for | [Search its history](../references/knowledge/recovery.md), then ask the owner. |
+| Nobody can say what it was for | Read [how to recover a reason](../references/knowledge/recovery.md) and search its history, then ask the owner. |
 
 Weigh what it costs to keep as well. When you propose a removal to the owner,
 say what the thing was for and not only that you found no use. "Nobody uses

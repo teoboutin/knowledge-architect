@@ -144,7 +144,35 @@ and never to read one. Of about 63 links to references in the methods, 3 said "r
 - The pointers left behind in Record say to read the page before a given step, and what it gives.
 - Record keeps in a few sentences what every finding needs, such as its source, its conditions and the difference between what was observed and what was concluded. Someone who writes a short observation inside an argument needs these too, and has no reason to open the page.
 
-The other links wait in `issue@methodology@links-that-only-offer-a-reference`. We do not know yet whether the new instructions work.
+Then we went through the links in all methods, and the five offers in roles, and asked what goes wrong without the page.
+
+| The reader without the page | What the link says | Examples |
+| --- | --- | --- |
+| Makes a mistake and probably does not notice | Read it before that step | Moving code to another module, replacing something, a search for a lost reason, saving a discussion, a first mutation, wording or removing an instruction |
+| Notices the difficulty | Offers it, and names the difficulty | “If you cannot, the report example shows how to choose the level”, about a function that is hard to follow |
+| Misses nothing | No link | Architecture and test oracles as words in a table of Assessment |
+
+A link now points to the one section that it means, where there is one. An agent that is told to read has fewer lines to read then, and a page of 2,000 words for one example looks optional.
+
+The lines of the list in AGENTS.md name a difficulty or a step. Some named an activity that nearly all work has, such as communicating evidence, and so did not tell a reader when the page would help. Nearly all work assigns a reviewer, so the line for `habits` names that for the first time only, and Review now has the main advice itself, to leave one's own conclusion out.
+
+A reviewer traced the wording through eleven real tasks on paper, and three things to watch came out of the reviews.
+
+- **An offer to someone in doubt can reach nobody.** A first wording offered the page on test oracles to a reader who cannot say what a test would catch. An agent can nearly always name one fault, per `habit@agents@trusts-a-test-by-one-fault`. So Implement names what they can see, an expected value that comes from the code under test.
+- **The condition has to be an event.** "Code that mixes decisions with effects" fits nearly every function or reaches only those who already see the mixture. "A function that reads or runs something and also decides what the result means" can be checked, and the order holds only where a test or a second caller needs that decision.
+- **An order needs its limit.** Some edits of a grounding subject only repair a citation. So Record asks to read the page before one changes what the subject claims.
+
+Whether this works is open, per `issue@methodology@do-agents-read-the-references-now`.
 
 - `relies-on` `grounding@methodology@links-to-references`
   If agents followed an offer when the occasion arises, the wording would matter less.
+
+### Existing entries as examples
+
+The owner suggested to rely more on the entries that a project already has, since agents read well formed and reviewed ones all the time. An investigator who looked at the examples of the methods proposed how. Record tells a writer to open two before the first of a kind, to take their
+form and to judge their reasoning by the method. We expect that a record can hand on a bad habit too, as neighbouring tests did in `design@methodology@instruction-admission`. Whether two is enough, or whether agents pick good ones, has not been tried.
+
+### Which examples stay in a method
+
+One stays where a capable reader of the general sentence could make the mistake without noticing, or knows what the sentence asks for and could not see how to reach it, per `design@methodology@teaching-a-method`. The others go, or shrink to the condition that decides. An example that only shows how to write an entry can go
+to a reference for new projects. We judge each together with what else could leave its method. `issue@methodology@how-many-examples-do-the-methods-need` has what a survey found.

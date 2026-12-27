@@ -323,22 +323,22 @@ Otherwise judge from its line, or from what the method says, whether it would he
 question, and open the page at the part that answers it.
 The files in this list are under .knowledge-architect/handbook/references/.
 
-- architecture.md — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
+- architecture.md — Use before creating a component or moving code to another module, and when a decision is hard to test because it is mixed with files, processes or output.
 - assessment/knowledge.md — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration.
 - assessment/methodology.md — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
-- foundations.md — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
+- foundations.md — Use when starting a project, changing direction, editing the goal register or proposing or questioning a goal, principle or operating assumption.
 - gather-by-subject.md — Use when a page of instructions treats one subject in several places, or when the owner asks to put your project's methods, references or roles in order.
-- habits.md — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
+- habits.md — Use before settling or removing an instruction for agents, before you first assign a reviewer in a session, or when the same mistake keeps coming back.
 - handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions or a register of your project.
 - knowledge/design-examples.md — Use before writing the first design subject of a project, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
-- knowledge/grounding.md — Use before writing a grounding subject, when documenting evidence, organising a survey or relying on another finding with limits.
+- knowledge/grounding.md — Use before writing a grounding subject, changing what one claims or organising a survey, and when a finding was made under other conditions than yours.
 - knowledge/organisation.md — Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations.
 - knowledge/recovery.md — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.
-- oracles.md — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
+- oracles.md — Use when the expected value of a test comes from the code under test, when a change of behaviour left every test passing, and when a mutation survives.
 - outside-sources.md — Use when a specification, a library, another system or the one you replace could answer your question or change the design.
-- premortem.md — Use when a design looks promising and much depends on it, to imagine how it could disappoint although it works.
+- premortem.md — Use when a mistake in the direction would be costly and it can still change, to imagine how a design could disappoint although it works.
 - project/published-crate.md — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
-- prose.md — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
+- prose.md — Use when a longer explanation is hard to structure or to follow, or when a reader could take a guess in it for a fact.
 - retrospective.md — Use after a substantial piece of work to report how it went, when agents try a new method, or to look for trends in earlier reports.
 - setup/harnesses.md — Use when Claude Code or Codex does not deliver the instructions, an agent cannot start or write or stops without a report, or a failed check looks like a success.
 - setup/tools.md — Use when installing the tools in a workspace, when a project command does not start or when builds and tests feel slow.

@@ -3,7 +3,7 @@ kind: question
 ---
 # What in the methods is said twice, or could move to a reference?
 
-Settle this apart from any rewrite that gathers a method by subject, per `design@methodology@methods-gathered-by-subject`. How to judge a passage is in `design@methodology@what-a-method-keeps`.
+Settle this apart from any rewrite that gathers a method by subject, per `design@methodology@methods-gathered-by-subject`. How to judge a passage or an example is in `design@methodology@what-a-method-keeps`.
 
 ## What an earlier reader found
 
@@ -95,7 +95,7 @@ An investigator who surveyed the other methods proposed these on 27 December 202
 
 | Passage | Why it might go | What it does for its reader |
 | --- | --- | --- |
-| In Implement, under “Choose verification for a purpose”, how to mutate what builds or configures the tests | The reference on oracles explains mutation, and whoever mutates opens it for the command. | Someone who does not open it gets a misleading verdict and may not notice. A sentence would have to stay. |
+| In Implement, under “Choose verification for a purpose”, how to mutate what builds or configures the tests | The reference on oracles explains mutation, and Implement says to read it before the first one. | Someone who does not open it gets a misleading verdict and may not notice. A sentence would have to stay. |
 | In Plan, how to organise the contributions, and who will rely on an intermediate state | They serve plans that land in several parts. The investigator would keep them. | A mismatched reader and writer is noticed only when users are stranded. |
 | In Author, the syntax of `%%` comments | The handbook reference gives it too. | The advice to leave a comment has to stay, because whoever needs it notices nothing. |
 | In Author, what a new reviewer could establish | The handbook reference says how to declare a role, and neither passage names the other. | It asks whether the project needs the reviewer at all. |

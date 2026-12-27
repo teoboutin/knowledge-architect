@@ -79,8 +79,8 @@ the work, so everything in it looks obvious to you.
 
 For a sentence or a comment, the commit that wrote it usually shows what it was
 for. That is enough of a search. If you still cannot tell, keep what could help someone
-and say what is uncertain. For a whole explanation, see
-[how to recover its reason](handbook:references/knowledge/recovery.md).
+and say what is uncertain. Before you remove or rewrite a whole explanation that you
+cannot account for, read [how to recover its reason](handbook:references/knowledge/recovery.md).
 
 %% See `design@knowledge@kinds-of-account`.
 ## Where does it belong?
@@ -106,8 +106,10 @@ and what would lead a newcomer to it. One finding can serve several purposes.
 | An exchange in which a choice arose, if it is worth keeping | [Historical material](#keep-the-circumstances-of-a-decision), with enough context to interpret it |
 | Knowledge that people would read and maintain without the software, such as the equations of a method or the rules of a game | Perhaps a [collection of its own](handbook:references/handbook.md#would-readers-use-this-knowledge-as-a-collection-of-its-own) |
 
-These are examples. See [foundations](handbook:references/foundations.md) for how to
-challenge each kind of claim and when to ask the owner.
+These are examples. Before you propose a goal, a principle or an operating assumption, or change what one requires, read
+[what kind of knowledge it is](handbook:references/foundations.md#what-kind-of-knowledge-emerged) and [how far its wording reaches](handbook:references/foundations.md#how-far-does-the-wording-reach), and for a change
+[what the earlier wording protected](handbook:references/foundations.md#what-did-the-earlier-wording-protect). They say how
+to challenge each kind of claim and when to ask the owner.
 
 Maintain what guides future work with the project, and state the grounds and
 qualifications a reader needs today. That includes standing instructions and
@@ -294,6 +296,10 @@ If the project has no design subject yet, read
 [a first design subject](handbook:references/knowledge/design-examples.md#a-first-design-subject) before you write one. It shows
 the area, the headings and the identifier.
 
+%% See `design@methodology@what-a-method-keeps`. The second half guards against a bad precedent, per `design@methodology@instruction-admission`.
+In a project that has entries already, open two before you write your first of a kind in this session. Those you have read for the work count. Take one from another file if you can. `{{command}} list` finds them, for example
+`{{command}} list grounding`. Take their form, and judge their reasoning by this method, since older entries can have faults.
+
 ### Keep the reasoning with the choice
 
 Explain an attractive alternative likely to come up again alongside
@@ -365,7 +371,7 @@ When marking an applicability section with `tag:applicability`, name the conditi
 title. Someone opening an argument that relies on the finding may
 see only that title before deciding whether to read the evidence.
 
-Read [Preserve evidence](handbook:references/knowledge/grounding.md) before you write or change a grounding subject.
+Read [Preserve evidence](handbook:references/knowledge/grounding.md) before you write a grounding subject or change what one claims.
 It has the questions that a later reader will bring to your finding, and shows how
 they come to see the conditions that limit its reuse.
 
@@ -723,7 +729,7 @@ save the exchange while you still have access. For autonomous work,
 do this as you finish planning. When iterating together, do it before
 the session ends or you retire the working document.
 
-[Save a discussion](handbook:references/knowledge/recovery.md#save-a-discussion-for-later-readers) has the
+Read [Save a discussion](handbook:references/knowledge/recovery.md#save-a-discussion-for-later-readers) before you do. It has the
 commands and says what to check before you publish the file and where to put it.
 
 A historical exchange can explain how an idea arose. Keep findings

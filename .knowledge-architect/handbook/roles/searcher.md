@@ -30,8 +30,8 @@ suggested starting points. If asked to cover a whole collection, examine
 it or identify the gaps. Flag discoveries outside the original question
 that would change the caller's next decision.
 
-When the answer calls for historical reconstruction, see
-[.knowledge-architect/handbook/references/knowledge/recovery.md](../references/knowledge/recovery.md).
+When the answer calls for historical reconstruction, read
+[.knowledge-architect/handbook/references/knowledge/recovery.md](../references/knowledge/recovery.md) before you search.
 Check what led to the choice and what happened when people tried it.
 Look for later corrections before attributing a reason to someone.
 Treat earlier instructions as evidence of expectations at that time.

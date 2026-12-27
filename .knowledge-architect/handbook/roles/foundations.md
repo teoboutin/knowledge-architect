@@ -39,7 +39,7 @@ other commitments change that reading.
 If a goal includes a test of success, try to satisfy it while missing
 the purpose. Could a solution that serves the owner better fail the
 test? Check whether the owner independently requires the property
-being tested. See [Foundations](../references/foundations.md).
+being tested. Read [Foundations](../references/foundations.md) before you judge a wording.
 
 Report consequential differences. You need no catalogue of cases.
 For a disputed reading, give a case where a downstream decision would
