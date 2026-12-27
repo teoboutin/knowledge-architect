@@ -80,14 +80,25 @@ impl Phrase {
 
     /// From the first character of each place to its last, as bytes of `source`, in order.
     pub(super) fn places(&self, source: &str) -> Vec<Range<usize>> {
-        let mut found = BTreeSet::new();
+        Self::places_of(&[self], source).remove(0)
+    }
+
+    /// As [`Phrase::places`], for several phrases. It reads the text once for all of them.
+    pub(super) fn places_of(phrases: &[&Self], source: &str) -> Vec<Vec<Range<usize>>> {
+        let mut found = vec![BTreeSet::new(); phrases.len()];
+        if phrases.is_empty() {
+            return Vec::new();
+        }
         for targets in [false, true] {
             let plain = Plain::of(source, targets);
-            for (at, _) in plain.text.match_indices(&self.0) {
-                found.insert((plain.origins[at], plain.origins[at + self.0.len() - 1]));
+            for (phrase, found) in phrases.iter().zip(&mut found) {
+                for (at, _) in plain.text.match_indices(&phrase.0) {
+                    found.insert((plain.origins[at], plain.origins[at + phrase.0.len() - 1]));
+                }
             }
         }
-        found.into_iter().map(|(from, to)| from..to).collect()
+        let ranges = |places: BTreeSet<(usize, usize)>| places.into_iter().map(|(a, b)| a..b);
+        found.into_iter().map(|p| ranges(p).collect()).collect()
     }
 }
 

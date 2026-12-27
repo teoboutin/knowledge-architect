@@ -5,6 +5,7 @@
 //! out. [`find_phrase`] has to be complete, so it reads every file it can and counts the others.
 
 mod change;
+mod headings;
 mod passages;
 mod phrase;
 mod rank;

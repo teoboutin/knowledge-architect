@@ -106,9 +106,10 @@ pub enum Command {
     /// Leave backticks out, since a shell runs what is between them.
     ///
     /// With `--change`, compares the working tree with the base of the branch, uncommitted edits included. It
-    /// prints each sentence that cites an entry or a file you changed, then the entries cited beside your
-    /// change, then what only shares its words. Judge whether each is still true. This option is
-    /// experimental, and a release can change or remove it.
+    /// prints each sentence that cites an entry or a file you changed, links to a section you changed or names
+    /// a heading you removed, then the entries cited beside your change, then what only shares its words.
+    /// Judge whether each entry is still true, and not only the sentence shown. This option is experimental,
+    /// and a release can change or remove it.
     ///
     /// Exits 1 if nothing is found.
     Search(SearchArgs),

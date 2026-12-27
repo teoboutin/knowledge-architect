@@ -12,6 +12,8 @@ pub struct ChangedFile {
     /// Its path from the directory that was asked, as Git's bytes. For a deleted file the old path, and
     /// for a renamed one the new.
     pub path: Vec<u8>,
+    /// The path in the commit, for a file that git takes for renamed.
+    pub renamed_from: Option<Vec<u8>>,
     /// Its changes, from top to bottom.
     pub hunks: Vec<Hunk>,
 }
@@ -65,8 +67,11 @@ fn parse(patch: &[u8]) -> Option<Vec<ChangedFile>> {
         if let Some(name) = line.strip_prefix(b"--- ") {
             old = path(name, b"a/");
         } else if let Some(name) = line.strip_prefix(b"+++ ") {
+            let new = path(name, b"b/");
+            let old = old.take();
             files.push(ChangedFile {
-                path: path(name, b"b/").or(old.take())?,
+                renamed_from: old.clone().filter(|o| new.as_ref().is_some_and(|n| n != o)),
+                path: new.or(old)?,
                 hunks: Vec::new(),
             });
         } else if let Some(ranges) = line.strip_prefix(b"@@ -") {
@@ -194,6 +199,11 @@ mod tests {
                 .expect("configured");
         }
         let changed = changed_lines(repo, &base).expect("an answer");
+        let renamed: Vec<_> = changed
+            .iter()
+            .filter_map(|f| f.renamed_from.as_deref())
+            .collect();
+        assert_eq!(renamed, [b"sub/moved.md"]);
         let mut changed: Vec<(String, Vec<Hunk>)> = changed
             .into_iter()
             .map(|f| (String::from_utf8(f.path).expect("UTF-8"), f.hunks))
