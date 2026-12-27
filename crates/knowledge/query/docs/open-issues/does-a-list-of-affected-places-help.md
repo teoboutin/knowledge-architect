@@ -36,6 +36,8 @@ did not run the command.
 | The same | The reviewer of the record, after a search of their own | 33, about 2,000 tokens. Of little use, they said. | None | | 1, "Everything in it can be made again" about target/, a few lines above a table row that the author had edited. The lists named that entry through another sentence, which is true. The reviewer found it by reading the page around the edit. |
 | The Record method gathered by subject, December 2026 | Its author, on the pages alone before the records were edited | 40, all read by title, and four of the entries opened | None | | |
 | The same | The reviewer of the record, after a search of their own | 61, about 2,700 tokens. It named nothing new to them. | None | | 2, both in the Plan method, which sent its reader to Record for what had moved to a reference. They link to Record with a `handbook:` link, which the command does not follow. `git grep` for the name of the page finds them. |
+| The Design method gathered by subject, December 2026 | Its author | 52, all read | 2, by their entries only. `design@methodology@guidance-selection` said that nobody had judged what could leave the page, and the row showed the sentence before it. `issue@methodology@passages-that-say-the-same-thing-twice` still proposed what this change had settled. The author had edited another part of it. | No. The author told the owner that there was none. | |
+| The same | The reviewer of the record, after a search of their own | 52, about 2,500 tokens. It named nothing new to them. | The same two | They had found both before, one by `git grep` for the name of the method and one by opening a report that the issue points to. | 1, "In the export example", which now came before the example. Three readers found it by reading the page. |
 
 The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
 
@@ -55,10 +57,12 @@ The owner expects this comparison to suggest improvements, and what usage to rec
 | It speaks of a page by name and does not cite it, as records do of our methods | A search for the name |
 | Nothing could have connected them | A limit to state |
 
-A statement that was in the lists and that a reader passed over matters as much. It speaks about the length, the order or the sentence shown.
+A statement that was in the lists and that a reader passed over matters as much. It speaks about the length, the order or the sentence shown. Three authors passed over one by December 2026. In two of the three cases
+the row showed another sentence of the entry, and that one was true. So an author should open the entries that the change could concern, and the command could say that it shows one sentence of several.
 
 ## What else to watch
 
+- A `%%` citation in the handbook can end up above another passage when text moves. The command could show the citations whose next passage changed.
 - The role of the reviewer of the record tells them to look for the edited designs and files among the open issues with `git grep`. If the command is recommended, it could replace that.
 - Would one entry or one function at a time serve an author better?
 - When an entry that only shared words turns out to matter, its reader knows why. Is that a good moment to write the citation or the reliance that was missing?

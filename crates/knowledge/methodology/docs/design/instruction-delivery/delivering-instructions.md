@@ -53,7 +53,7 @@ details that a method gives when they are needed. Before you add to this text, l
 
 ### The methods are being gathered by subject too
 
-In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We began with Review and then took Record. Design and Investigate follow.
+In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We began with Review and then took Record and Design. Investigate follows.
 Review is of middle length and its subjects were scattered, so it was a safer page to learn on. The other three are read before every change, so they gain the most.
 The owner thinks the methods in general would probably gain. Nobody has looked yet at what the remaining ones need. When a transcript review is mandatory stood in three places, and what deserves a closer look in
 three sections. In Record, two tables and the text around them told where knowledge goes, and one table does now. A table of what the owner may have told an agent stays apart, because it helps to notice such a remark. The responsibilities now form a list with links to the sections, and each subject has one section.
@@ -70,6 +70,14 @@ Two parts left Record in this way. The commands that save an exchange are now in
 someone reads it while the exchange can still be saved. Whether some knowledge deserves a register of its own is a question that few pieces of work raise. It is now in `path@methodology@src/handbook/bundle/authoring.md`, which already
 said how to set one up. Where one subject should end and the next begin stays in the method. Every new entry raises the question, and agents often get it wrong without noticing, so they would not know to open a reference.
 
+From Design, the premortem became a reference, since the method itself says to use it only when the stakes warrant it. The method keeps the occasion for it and the question it asks, because someone
+in the middle of a discussion reads the method and not the list of references. Some agents will not follow the link. We accept that for an exercise that few designs need.
+
+The advice on architecture stays in Design although the architecture reference teaches it at greater length. On 17 December 2026 the owner explained why design has to
+reach that far. Design work "should leave as little as possible open to the implementer", and the instructions should ask to consider the architecture of the implementation and "probably give our methodological concepts intended at helping on this
+subject to the session as guidance". Agents who are only asked to consider a module split never
+make one, as the owner reports in `design@methodology@module-split-guidelines`. A pointer would probably be passed over in the same way, and here it would matter in most work on code.
+
 To see what the rewrite of Review lost, we listed each sentence of the old page that was no longer in the new one word for word, and found for each the place that says it now.
 That was not enough. A sentence can stay word for word and lose its effect because it stands elsewhere. Two did. The advice to have a long report saved in parts had moved to the page that a
 caller opens once an agent has stopped. "Look back at all the tables" stood below another table, far from the ones it meant. A reviewer who compared the editions passage by passage found
@@ -81,6 +89,13 @@ Record taught us three more things to look at.
   plain which side is wrong.
 - **What moves takes its cautions along.** AGENTS.md pointed to the part that finds an exchange, and the caution about what the command leaves out stood in the next part. Follow each link that you moved to its end.
 - **A `%%` citation can already stand above the wrong passage**, because someone once inserted a section below it. Look at the commit that wrote it.
+
+Design added three.
+
+- **A passage that moves up can use an example that now comes later.** "In the export example" ended up before the example. Search the page for each example that several sections share.
+- **A `%%` citation under a heading covers the sections below it.** They lose it when that heading goes or when they move away.
+- **Advice can come too late.** "Recover the purpose of an earlier choice" had moved from the section on what to discuss to one near the end, on whether a solution is still right. It reads there as something for
+  the day when somebody doubts the solution.
 
 The owner thinks that such cleanups are probably worth doing routinely, on the methods of other projects and perhaps on references and roles too. They suggested documenting the
 process in the handbook, maybe in a reference, at the end of this work. These points are for it.
@@ -356,8 +371,9 @@ Use 30 KB of published text as an occasion to look for a useful split.
 A fixed limit would reject readable chapters and give false confidence
 about others.
 
-On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them, in
-`issue@methodology@passages-that-say-the-same-thing-twice`. Nobody has judged a split, so their length is no decision.
+On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them. Since
+then some parts of Record and Design moved to references, and the advice on architecture was kept in Design, per `design@methodology@root-introduction`. Nobody has judged the rest, in
+`issue@methodology@passages-that-say-the-same-thing-twice`, so their length is no decision.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`
   The observed Claude Bash preview threshold motivates the size at
