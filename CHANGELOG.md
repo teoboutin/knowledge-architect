@@ -88,6 +88,9 @@
   the side that is wrong, and to keep what you refused, prohibited or allowed. Two parts moved to references. How to save a discussion is now in references/knowledge/recovery.md, which also says how to read an earlier exchange with the question that an answer of yours replied to, and whether some knowledge of your project deserves a register of its own is in references/handbook.md.
   Five headings of methods/record.md are gone. For "What will another contributor need?" see "What deserves a place in the record?", for "Choose a home for the knowledge" see "Where does it belong?", for "Connect and maintain the
   account" see "Connect the account with citations" and "Change or retire an existing account", and for "Would readers use this knowledge as a collection of its own?" and "Where will a later reader find it?" see the two references. If your own files link to one of these headings, change the link. `check` does not notice.
+- patch: The Design method lists its responsibilities with links too, and treats each subject in one place. What your answer settles is now one section, and so is how agents question a solution again. What agents owe has not changed.
+  The premortem is now a page of its own, references/premortem.md, and Design says when to use it. Two headings of methods/design.md are gone. For "Premortem · How could a sound implementation disappoint?" see that page, and for "Keep the
+  discussion coherent" see "Talk it through with the owner", "What does the owner's answer settle?" and "Is the solution still right?". If your own files link to a heading that is gone, change the link. `check` does not notice.
 
 ## 0.14.0
 

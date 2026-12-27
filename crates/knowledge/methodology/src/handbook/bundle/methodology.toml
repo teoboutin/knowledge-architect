@@ -96,6 +96,11 @@ description = "Use when splitting or combining subjects, writing shared introduc
 source = "organisation.md"
 
 [[reference]]
+id = "premortem"
+description = "Use when a design looks promising and much depends on it, to imagine how it could disappoint although it works."
+source = "premortem.md"
+
+[[reference]]
 id = "oracles"
 description = "Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation."
 source = "oracles.md"
