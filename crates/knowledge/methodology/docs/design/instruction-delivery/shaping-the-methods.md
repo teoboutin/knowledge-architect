@@ -138,6 +138,23 @@ is no argument for a move, and that something is said twice is not enough to rem
 | `report --attempt 42`, the interrupted simulation, uncertainty across three steps, and the command that became a handbook | Stayed | The first and the last show a mistake that looks right from inside. The simulation shows how to look for a failure in the middle of an operation, and uncertainty shows an area of knowledge that no single component reveals. |
 | The two dialogues | Left for later | The owner finds that the method does not deliver their involvement well, and thinks that "the example discussion is not the right delivery", per `issue@methodology@does-the-design-exchange-work`. The first, on rounding an export, shows how a question can change the problem. "In the export example" in the method and `design@methodology@structure-the-flow` rely on it. The second, on malformed rows, shows how to present a proposal with its costs. |
 
+### What left Investigate, and what stayed
+
+| Passage | What we did | Why |
+| --- | --- | --- |
+| The table of purposes, such as diagnosis and exploration | Stayed | We had proposed to remove it, since an agent knows these kinds of question. The owner answered that agents "are bad at coming up with something original if nothing in their context points to the idea", and that the table is small. |
+| When to list the implementation gaps | A table became a sentence | The command stays, since nobody would guess it. |
+| How to read the principles and assumptions | One paragraph, now an obligation | See `design@methodology@guidance-selection`. |
+| A measurement in three kinds of account, and a remark on areas without subjects | Removed | They did nothing for a reviewer who tried the page on fifteen cases. |
+| Four of ten occasions for a discovery, disagreement, distinction, compromise and generalisable reasoning | Removed | They belong to design. An investigator who reads neither Design nor Record loses them. |
+| Four examples, on an empty field, a failed import, a report after cleanup and two investigators | Shortened | One sentence or one case carries each point. The empty field had three cases that contrasted what each question needs, per `design@methodology@testing-an-answer`. The contrast is gone, and the limit of the answer stays. |
+| The example of a surprise, a failure after registering a worktree | Replaced | It did not say what was surprising. |
+| The commands that search transcripts, the questions about a citation, the ignored files, the dropped column and the data kept in memory | Stayed | Each answers an effort that was wasted before, or a mistake that looks right. |
+
+### Would the reader think of it?
+
+That an agent knows something is no reason to remove it, per `principle@would-it-think-of-it`. A list goes when the text beside it already asks the same.
+
 ### Creating an area stays in Record
 
 Moving the map must not make agents "less prone to creating a new area", which was the owner's condition. See `habit@agents@extends-the-file-at-hand`. The old text gave the line for the map only in the long example and

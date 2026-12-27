@@ -26,6 +26,14 @@ spends effort on.
 
 {{goals}}
 
+## Principles and operating assumptions
+
+%% The owner wants these at the level of the goals. See `design@methodology@guidance-selection`.
+Read both files in full at the start, each with your file reader.
+
+- **docs/assumptions.md** says what this project takes for granted. Never conclude anything from what you observe, or check such a conclusion, without it.
+- **docs/principles.md** says how it reasons about choices that recur. Never take a decision, or judge one, without it.
+
 ## Where knowledge goes
 
 %% See `design@methodology@root-introduction`.
@@ -38,8 +46,8 @@ project keeps. An empty register can have no directory.
 | Question | Knowledge | Where it is and how to cite it | When to revisit it |
 | --- | --- | --- | --- |
 | What must the project achieve, and for whom? | Goal | docs/goals.md or docs/goals/ · `goal@<id>` | A proposal puts it at risk. Bring that to the owner. |
-| How should we reason about a recurring choice? | Principle | In design subjects · `{{command}} show principles` | An exception shows its limit. |
-| What do we take for granted? | Operating assumption | In design subjects · `{{command}} show assumptions` | Experience contradicts it. Check which designs rely on it. |
+| How should we reason about a recurring choice? | Principle | In design subjects, collected in docs/principles.md | An exception shows its limit. |
+| What do we take for granted? | Operating assumption | In design subjects, collected in docs/assumptions.md | Experience contradicts it. Check which designs rely on it. |
 | What did someone observe, measure or report? | Grounding | docs/grounding/ of the component · `grounding@<component>@<id>` | The source or the conditions change. |
 | Why do we handle this problem this way? | Design subject | docs/design/ of the component · `design@<component>@<id>` | A premise, a use or the solution changes. |
 | What still needs attention? | Issue | docs/open-issues/ of the component · `issue@<component>@<id>` | Your work settles it or sheds light on it. |
@@ -86,8 +94,8 @@ what suits the work. If you use a tool, follow its operating conditions.
 %% See `design@methodology@record-searched-before-the-work`.
 Look for what depends on the thing you want to change and why it is as it is. Investigate
 again when the work brings a new choice that matters, such as another approach or the
-repair of a review finding. What you already know can be enough. Before any change, read the three methods
-named under [Methods](#methods).
+repair of a review finding. What you already know can be enough. Before any change, read the
+[principles and operating assumptions](#principles-and-operating-assumptions) and the three methods named under [Methods](#methods).
 
 ### Judge for yourself
 

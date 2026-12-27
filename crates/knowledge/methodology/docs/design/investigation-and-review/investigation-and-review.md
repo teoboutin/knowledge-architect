@@ -151,8 +151,8 @@ identify what the project expects other implementations to share.
 
 ### How much evidence is enough?
 
-Keep the three investigation questions together so a reader can see
-how the evidence needed changes with the question. Knowing what an
+The evidence needed changes with the question. Investigate once set three questions about an empty field side by side to show it. Since December 2026 it keeps one
+and the limit of its answer. Knowing what an
 instrument writes leaves open what happened to a particular file on
 its way to the importer. Comparing the original and received copies
 can settle that question without establishing how other export modes
@@ -406,7 +406,7 @@ still leaving them to repeat the reasoning. A conclusion alone can
 settle the immediate choice while leaving a future contributor unable
 to judge whether the result applies elsewhere. Teach usability and
 verifiability together in the role. Give the caller a way to ask for
-the balance they need. The same instrument example calls for conditions
+the balance they need. The role has an instrument export as its example. It calls for conditions
 and observations when preserving grounding, and the consequences of
 a particular input when judging whether a design fits.
 

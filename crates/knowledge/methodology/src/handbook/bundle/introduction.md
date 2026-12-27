@@ -30,7 +30,7 @@ Read a method whole, with the project's additions at its end. Prefer your file r
 cuts the output of commands more often. A cut can fall in the middle, so check for missing ranges.
 
 Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
-methods you are using. A summary can keep the owner's "yes" without the question, so
+principles, the assumptions and the methods you are using. A summary can keep the owner's "yes" without the question, so
 [find the exchange](handbook:references/knowledge/recovery.md#find-the-session) before you rely on it.
 
 %% See `design@methodology@root-introduction` for why a line has no link.

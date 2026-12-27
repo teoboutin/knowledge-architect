@@ -2,7 +2,7 @@
 
 Read this when you write instructions for agents, assign a reviewer or ask
 why a mistake keeps coming back. We saw most of these habits while several projects were
-developed with agents, some of them many times and some only twice. The one about outdated
+developed with agents, some of them many times and some only twice. That an idea is not raised unless something suggests it is an impression, which nobody has counted. The one about outdated
 instructions comes from a published study. Often the agent does not
 notice. Sometimes it does, and carries on. Either way the result looks fine. So an
 instruction has to say exactly what to compare, or someone else has to look.
@@ -19,6 +19,8 @@ instruction has to say exactly what to compare, or someone else has to look.
 | Settling a goal by one reading | "The goal requires this", when its words allow something else. | Say which reading you took and what the other one would lead to. |
 | Contradicting a recorded design without saying so | An alternative that was set aside comes back as a new idea. | Start from the designs of the area and ask of each whether the work still agrees. |
 | Stretching an argument to a new case | One more sentence in an existing design, which its reasons do not support. | Reread the argument with only the new case in mind. |
+| Skipping what is worded as advice | "Consider" and "see" are read as optional, and the step does not happen. | Write what you expect as a plain order, with its moment and its limit. Say it openly where the choice is theirs. |
+| Not raising an idea that nothing suggests | The agent may know of another way or another kind of question, and does not mention it. | Put a short list of prompts where the choice is made, or ask someone who has not seen the proposal. |
 | Adding to the file at hand | A subject or a function goes into the file that is open, though it barely relates to the rest. Nobody would look for it there. | Compare what is added with the title and opening of the file. Make a new area or module easy to start. |
 | Losing conditions in a rewrite | The shorter text reads better and has lost a limit. | Put both versions side by side. |
 | Making much of a detail | A remark in passing hides what matters more, or becomes the reason for a design. "37 tests added, 258 in all" goes into a document, and later agents keep it up to date because somebody found it worth recording. | Ask [what a reader will learn from it](../methods/record.md#what-will-a-reader-learn-from-this-statement), before you write it and before you update it. Often the answer is what the number means, or nothing. Give a remark the reach its author gave it. |

@@ -10,5 +10,5 @@ tell the caller and leave that part undone.
 You need the project map and the lists of methods and references in
 AGENTS.md. Your context can hold a copy that was cut short, or an older
 one than your checkout has. Read AGENTS.md in the checkout you were
-assigned if the map or a list is missing, or if your session started in
+assigned if the map, a list or the section on principles and operating assumptions is missing, or if your session started in
 another directory.

@@ -246,6 +246,32 @@ in context. Asking for an answer per clause would split contributions
 that depend on each other and demand paperwork even for a routine edit.
 Admission here means deciding what to offer, where and with what force.
 
+### Ask whether an agent would think of it, and not only whether it knows it `principle:would-it-think-of-it`
+
+An agent can explain most techniques of software engineering when asked. It seldom brings one up when nothing in its context points to it, per
+`habit@agents@waits-for-a-prompt`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
+considering. This nearly happened to a table of purposes in Investigate. The owner calls the distinction "something very important to consider whenever we write methodology for agents".
+
+So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
+the output of a tool. A prompt in a brief can hand over the author's own suspicion, so leave that out.
+
+It does not justify every reminder. Each prompt takes attention from the others, and a long list can end the search instead of starting it. The habit rests on the owner's
+impression. If agents of a later model raise such ideas unasked, prompts can go.
+
+### Why the form of a sentence is a choice
+
+Up to 0.12 our texts were mostly rules, and agents applied them where they did not belong. From 0.13 on they teach, and much of what we expect is worded as something to consider or try. The owner reports that agents act much less reliably on advice, per
+`habit@agents@treats-advice-as-optional`. The two habits pull in opposite directions, so neither form is right for everything. Author asks what is lost if every agent skips the sentence, and whether it would be right nearly every time. If both speak for it, it is an order with its moment and its limit.
+That is less than an essential responsibility, which only the owner can lift.
+
+The reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". A reader who has to judge a case still needs the reason that decides it. Where we want the agent to use discretion, the text says so openly.
+The strictness of 0.12 was "a major defect that lead to all sorts of problems", in the owner's words.
+
+`principle@teach-methods-before-rules` had only rules and free choice, so it now names the plain order between them. `principle@rules-serve-quality` asks to say what a rule is for. A plain order does so in a few words where a reader could apply it too far.
+
+The wording is not everything. The check of commit messages below was a plain order, and lapses were still reported after we repeated it, though we cannot tell which readers saw it. In our count of links, "use" was followed in 10 to 83 percent of cases and "see" in 22 to 86.
+The place, the author of the text and whether it seems to concern the reader matter as well.
+
 ### What can explain a missing action?
 
 A design subject left unchanged may still be accurate. Establish the

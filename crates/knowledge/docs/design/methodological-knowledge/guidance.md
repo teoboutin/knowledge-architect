@@ -291,7 +291,11 @@ reading, not the owner's words.
 | Its value is that everyone does the same | One worktree for each task |
 | The choice is the owner's | Asking before launching more than about ten agents at once |
 
-Then say what the rule is for, what is enough, and what stays open to judgement. Without
+Between a rule and free advice stands the plain order. Where nearly every reader should take a step, write one at the place of the choice,
+say what is enough, and add the purpose in a few words when a reader could apply it too far. Agents tend to skip what is worded as advice, per
+`habit@agents@treats-advice-as-optional`. Where the case decides, say that the choice is theirs. `design@methodology@instruction-admission` has the reasons.
+
+When you do write a rule, say what it is for, what is enough, and what stays open to judgement. Without
 the second, more always looks safer. That a tool could check something is no reason to require it. A line that names a
 mutation in each test is easy to check and would bring back invented ones.
 
@@ -308,7 +312,7 @@ own unless the change is very small, per `design@methodology@review-axes`. When 
 `design@methodology@review-repair-appended-or-folded`.
 
 If agents keep skipping something that a method only recommends, find out first whether
-they saw it and understood why it helps. That is often cheaper to repair than a rule is to live with.
+they saw it and understood why it helps. Then try a plain order where the choice is made, per `design@methodology@instruction-admission`. Both are often cheaper than a rule is to live with.
 
 A worker with less ability, or without the context, may need the choice made for it. The brief
 can do that for one task without making a rule of it.

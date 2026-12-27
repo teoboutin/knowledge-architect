@@ -47,6 +47,19 @@ understand, decide or accomplish with help? What would they otherwise
 have to establish again? You can offer a useful technique before anyone
 has failed for lack of it.
 
+%% See `principle@would-it-think-of-it`.
+**Ask whether an agent would think of it, and not only whether it knows it.** An agent knows most techniques and most
+kinds of question. It seems to raise few that nothing in its context points to, and nobody notices what it left out.
+
+| Does it know? | Would it think of it here? | What helps |
+| --- | --- | --- |
+| No | No | The fact, or how to do it, where the choice is made |
+| Yes | No | A short prompt where the choice is made, without the explanation |
+| Yes | Yes | Nothing |
+
+You have the subject in mind, so it looks obvious to you. Give a case to a fresh agent without the passage, or look in transcripts at what agents
+did there. Keep prompts few. Each takes attention from the others, and a reader can work through a long list and look for nothing else.
+
 These questions help with proposals, repairs and decisions about what
 to keep. Use them where the choice is difficult. They require no
 written assessment of each passage.
@@ -340,6 +353,24 @@ Group a method's essential responsibilities under a heading of their own.
 A project addition can give its own requirements a separate heading where
 it appears. If it replaces a suggested technique, say when the local
 approach applies and what it still has to accomplish.
+
+%% See `habit@agents@treats-advice-as-optional`. The next section holds the opposite failure, so change them together.
+### Did you mean an order, a choice or an offer?
+
+An essential responsibility binds, and only the owner can lift it. Keep it for an action that the project cannot do without. The rest of a text needs its form chosen too. Agents tend to skip what is worded as
+advice, and a plain order seems to work better than advice with a long explanation. Ask two questions of each instruction. What is lost if every
+agent skips it? Would it be right nearly every time?
+
+| Answer | How to write it | Example |
+| --- | --- | --- |
+| Something is lost, and it is right nearly every time | A plain order, where the choice is made. Say what is enough. If a reader could apply it too far, add its purpose in a few words. Leave the other reasons in a comment of the source. | Save the output of a failure before you try again. The next run may replace it. |
+| Something is lost, and the case decides | Say that the choice is theirs, and name what decides it. | Decide whether a second reader should derive the answer independently. It pays when nobody would notice an error. |
+| Nothing is lost | A few words, or no sentence at all | |
+
+An order can be wrong for a case, and the reader can then depart from it. Strictness where the case decides
+does more harm than a skipped piece of advice. The form is not everything either. Where a slip is costly, let a second reader or a tool look too.
+
+Read your draft for "consider", "try", "you can" and "see", and ask both questions there. Many of them can stay.
 
 %% See `design@knowledge@agents-stretch-rigid-rules` and `habit@agents@applies-a-rule-too-far`.
 ### What will agents do with a firm rule?

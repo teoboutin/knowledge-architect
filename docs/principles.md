@@ -467,7 +467,11 @@ reading, not the owner's words.
 | Its value is that everyone does the same | One worktree for each task |
 | The choice is the owner's | Asking before launching more than about ten agents at once |
 
-Then say what the rule is for, what is enough, and what stays open to judgement. Without
+Between a rule and free advice stands the plain order. Where nearly every reader should take a step, write one at the place of the choice,
+say what is enough, and add the purpose in a few words when a reader could apply it too far. Agents tend to skip what is worded as advice, per
+`habit@agents@treats-advice-as-optional`. Where the case decides, say that the choice is theirs. `design@methodology@instruction-admission` has the reasons.
+
+When you do write a rule, say what it is for, what is enough, and what stays open to judgement. Without
 the second, more always looks safer. That a tool could check something is no reason to require it. A line that names a
 mutation in each test is easy to check and would bring back invented ones.
 
@@ -527,6 +531,22 @@ when it checks the library or a command built on it, since a fault in the librar
 **Declared applications**
 
 - What does the run before a merge add? `design@gates@merge-checks-behind-one-flag`
+
+## `design-area@methodology@instruction-delivery/writing-and-testing-methods`
+
+### Ask whether an agent would think of it, and not only whether it knows it `principle@would-it-think-of-it`
+
+From How should authors decide what to teach? `design@methodology@instruction-admission`
+
+An agent can explain most techniques of software engineering when asked. It seldom brings one up when nothing in its context points to it, per
+`habit@agents@waits-for-a-prompt`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
+considering. This nearly happened to a table of purposes in Investigate. The owner calls the distinction "something very important to consider whenever we write methodology for agents".
+
+So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
+the output of a tool. A prompt in a brief can hand over the author's own suspicion, so leave that out.
+
+It does not justify every reminder. Each prompt takes attention from the others, and a long list can end the search instead of starting it. The habit rests on the owner's
+impression. If agents of a later model raise such ideas unasked, prompts can go.
 
 ## `design-area@methodology@participation/design-discussion-with-the-owner`
 
