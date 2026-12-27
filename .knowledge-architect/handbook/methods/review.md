@@ -64,18 +64,12 @@ You owe no written answer for each row.
   read by different people**, as in a change across several components, to
   look at how they fit together. If each reviewer examined the whole change,
   nobody else needs to.
-- **Consider several readers of the record for a wide change.** In a small trial, four of six
-  readers of a 66-file change missed a sentence that contradicted a recorded design.
-  We have not tried what follows. Give each reader one area of the record, and let it look through the whole change for
-  what touches the designs there. If you divide by changed file instead, nobody may
-  notice a contradiction with a design elsewhere.
-- **Consider several readers for the same question** when another route could
-  challenge a shared assumption. Independent work can also need expertise that
-  none of the roles teaches.
-
-For example, a fix changes how a command behaves, corrects its guide and closes
-an issue. Correctness, fitness and the project record each get a reviewer, and
-the transcript reviewer follows.
+- **Decide whether one reader is enough for a question.** Several pay when the change touches many areas of the record or the
+  code, or when a mistake would be costly and one reader could share your assumption. In a small trial, four of six readers of a 66-file change
+  missed a sentence that contradicted a recorded design. To divide the record, give each reader one area of it, and let it look
+  through the whole change for what touches the designs there. If you divide by changed file instead, nobody may
+  notice a contradiction with a design elsewhere. We have not tried dividing.
+- **Look for expertise that none of the roles teaches** when the work needs it.
 
 ### How much does a small change need?
 
@@ -103,15 +97,15 @@ costs less than a question nobody examined closely.
   heard that every reviewer examined the final revision. Only a comparison
   with the reports and messages can expose an overstatement like that.
 
-Clarifying where to find a sample file alone leaves transcript review
-to your judgement. If discussing the sample led to deciding which
-files the importer must accept, the reader needs that exchange.
+A talk that only located something, such as a sample file, leaves transcript review
+to your judgement. If it led to deciding which files the importer must accept, the reader needs that exchange.
 
 One review can cover all the choices behind a contribution, so you need no
 separate reading after each reply. A session that lasts for days never
 seems to conclude, so go by the integration and not by the end of the talk.
-Prefer a closing examination after consequential findings and repairs. Reuse earlier readings
-where their conclusions still hold. Additional reporting alone need not trigger another review.
+Reuse earlier readings where their conclusions still hold, and have the last one look at the consequential findings and repairs
+that followed them. A repair made after it is [judged like any other](#repair-what-you-accept). Telling the owner more afterwards
+needs no new review by itself.
 
 [What a transcript reader needs](#the-exchange-for-a-transcript-reader) is below.
 
@@ -121,12 +115,8 @@ Ask while the answer can still change what follows, once a reader has
 enough to challenge. A review left until just before a merge finds the
 expensive mistakes too late.
 
-For example, before building several importers on one representation,
-ask a reader to try describing the measurements users need to preserve.
-After the first importer works, another reader can test whether that
-representation actually makes verification easier. Both examinations
-can happen on the same branch. Neither requires a separately mergeable
-contribution.
+Before you build on something, decide whether to have it examined first. That pays when several parts will rest on it, such as one data
+format for several importers, or when it would be costly to undo. It can happen on your branch and needs no contribution of its own.
 
 For implementation review, run the applicable checks first. If asking
 about an unfinished design or experiment, explain what can already be
@@ -169,57 +159,37 @@ that lies outside the checkout, such as the log of an earlier run.
 
 ### Where should a reader dig?
 
-Find a choice others will rely on, a failure costly to discover late or a
-connection between parts developed separately. Draw on the work, discussions and
-reports you already have.
-
-Look inward at what the work was meant to satisfy and outward for what
-the original investigation could have missed. For example, check whether
-tests exercise the promised behaviour, then seek consequential mistakes
-those tests could miss. One person can do both.
+Tell the reader where a mistake would cost most, and leave out what you suspect there. Look for a choice others will rely on,
+a failure costly to discover late or a connection between parts developed separately. Draw on the work, discussions and
+reports you already have. Leave the place out for a cold reader, and for anyone who should find it unaided.
 
 For a substantial plan, give different readers the different
 [ways it could fail](../methods/plan.md#examine-the-plan-while-it-can-change).
 For problems that accumulated beyond the change, see
 [Assessment](../methods/assessment.md).
 
-Reviewers look for relevant methods and references in their own
-subjects. For a broader question, such as which established techniques
-could change the design, consider an independent investigation.
-A transcript reader can check a commitment to consult a source.
-Ask someone who understands the subject to assess what the source
-changes about the work.
-
 ### When would independent derivation help?
 
-Seeing an answer can influence how someone reads the question.
-Consider asking a reader to derive an answer independently when
-the difference could matter, seeing the proposed answer first could
-hide it, and a bounded comparison is possible.
-
-Choose the smallest intermediate result worth comparing.
+Seeing an answer can influence how someone reads the question. Decide whether a reader should derive one before
+seeing yours. It pays when yours could hide an error that nobody would notice, and a small result is enough to compare.
 
 | Question | What the reader could establish first |
 | --- | --- |
-| What might a replacement lose? | Recover the problems the old mechanism addressed before examining the replacement. |
-| Can we trust the calculation? | Derive likely failures and ways to recognise them before examining the tests. |
-| Did the investigation miss a dependency? | Identify likely consumers from the premise that changed before consulting the author's selection. |
-| Will an investigation report serve the caller? | Work out what the caller needs to decide before reading the proposed reporting instructions. |
+| What might a replacement lose? | The problems that the old mechanism addressed |
+| Can we trust the calculation? | Likely failures and ways to recognise them, before opening the tests |
 
 Give the reader the problem, constraints and primary sources. Check
-that the assignment and summary leave the answer open. Tell the reader
-when to consult the proposed solution. For instance, ask them to jot
-down a few decisive cases first, then compare them with the change.
+that the assignment and summary leave the answer open. Ask the reader to save what it derived in its scratch directory before it opens
+the solution, and then to compare the two.
 
 Use differences as leads. Two designs may both work, and a specification
-may leave the choice open. A comparison earns its cost when it can
-reveal a consequential gap without repeating the whole undertaking.
+may leave the choice open.
 
 ### Review a claim of conformance
 
 When a project claims to implement a specification or technical
 description, give a [specification-first reader](../roles/specification.md)
-the source, version and scope of the claim. Ask them to derive
+the source, version and scope of the claim. Ask them to derive and save
 expectations from the source before comparing them with the project's
 interpretation and implementation. Where possible, withhold that
 interpretation until they have formed their own.
@@ -230,12 +200,9 @@ scientific assessment from a qualified reader in the project.
 
 ### Reviewing instructions for agents
 
-Consider the [instructions reviewer](../roles/instructions.md) when
+Send the [instructions reviewer](../roles/instructions.md) when
 a change could affect how someone discovers, understands or applies
-instructions. The role also gives a direct reader techniques for
-examining ambiguous responsibilities and conflicting requirements.
-
-Give the reviewer access to these materials.
+instructions, and give it access to these materials.
 
 - The [authoring method](../methods/author.md) and any applicable
   project standards.
@@ -283,7 +250,8 @@ with its whole text already in context. The main session launches them.
 It needs no further permission for this.
 
 1. **Commit the work** you want examined and note the revision that
-   bounds it. A reviewer cannot see uncommitted edits.
+   bounds it. A reviewer cannot see uncommitted edits. If you do not want to commit a draft yet, copy it into
+   the scratch directory of each reader. Say in the assignment where it is and which file it replaces.
 2. **Take a slot of the worktree pool for each reviewer**, for example
    `cargo klarch worktree take --at HEAD --agent correctness --agent record`.
    It prints a take id, then a checkout, a build directory and a scratch
@@ -342,9 +310,7 @@ checkouts. The scratch directories stay.
 A command can outlive the agent that started it. On Linux the release warns
 about each program that still works in a slot, and frees the slot all the
 same. Stop those your agents started right away, before someone takes the slot.
-Ask about any other. The warning misses a program that uses the slot from
-another directory. If it says that it cannot see everything, as in the Codex
-sandbox, look outside the sandbox or in your system's process list.
+Ask about any other. The warning misses a program that uses the slot from another directory.
 
 Before you commit again, look at `git status --short` and the latest commits
 in your own worktree and in the principal checkout. An agent can write or
@@ -366,6 +332,7 @@ revision. Check what each reader covered and what supports the claim.
 | Response | Decide what warrants correction, investigation, communication or later work. Evaluate a suggested repair separately. |
 
 Look at the findings together before you repair one. Several apparently independent failures can suggest a common mistaken assumption.
+If readers disagree on the standard, try both readings on a concrete case and establish what governs before you change the work again.
 
 You owe each finding a judgement and not a change. A repair can cost more than
 the problem, for example a guard for a case nobody meets or an entry nobody
@@ -386,9 +353,9 @@ agreement within its usual authority. Follow project integration requirements.
 
 When a finding leads to an edit, distinguish the reported problem
 from its proposed explanation and remedy. Check which methods and
-project standards apply to the repair. For code changes,
-[Implementation](../methods/implement.md) shows how to follow
-the effects through other callers.
+project standards apply to the repair. Before you repair code, read
+[What else could a repair change?](../methods/implement.md#what-else-could-a-repair-change)
+It shows how to follow the effects through other callers.
 
 Before adopting a repair, ask what new choice it introduces.
 Moving a command to the right tool might require exporting a library
@@ -396,19 +363,12 @@ function. What has the project decided about widening that interface?
 The original investigation may have had good reason to set that
 question aside.
 
-Check your repairs yourself. Nothing obliges you to have them reviewed.
-Consider it when a repair makes a new consequential choice or touches
-what the reviewer had tested. The original reviewer often judges a
+Check your repairs yourself, and decide whether someone should read them. That pays when a repair makes a
+new consequential choice or touches what the reviewer had tested. Correcting one broken link needs no reader. Changing
+the generator that writes every link needs one. A fresh reader can question what the first one took for granted. The original reviewer often judges a
 subtle repair best, and can explain why they considered something a
 defect. If each round finds faults in the last repair, stop
 and reconsider the design or the standard being applied.
-
-For example, correcting a broken link can be as simple as opening it
-from the published page. Changing the generator to rewrite every link
-raises a wider question. Can readers still reach the right destination
-from pages at different depths? Someone who understands the original
-failure can check the repair while a fresh reader looks for other
-paths the change affects.
 
 To go back to a reviewer, continue the same agent, with `SendMessage` in
 Claude Code or `followup_task` in Codex. It keeps what it learnt. Take a
@@ -430,10 +390,8 @@ that reopened a choice can help a later reader understand why the plan
 changed. Explain the outcome of consequential findings in the plan.
 If someone reassessed a repair, link that report alongside the original.
 
-When handing work over, a pointer to an existing report or exchange
-can help the next contributor see which conclusions still apply.
-If the earlier examination is unclear, check what you can establish
-before relying on it. Focus any further reading on the remaining gaps.
+When you hand work over, say in the plan or the pull request what was examined, at which revision, and where the reports are.
+If you take over work and cannot tell what was examined, find out before you rely on it. What you cannot establish counts as unread. Have only that read.
 
 ## Has the work been examined enough?
 
@@ -448,7 +406,7 @@ below require no written answers or coverage ledger.
 | What has an independent reader already examined, and how well? | Look at the material they actually saw and the challenges they tried. Which conclusions did that support? A reader who accepted the author's account without inspecting the material it describes leaves the question open. |
 | What has changed since? | Follow a changed premise, a repair or a new caller to the conclusions it could invalidate. |
 | How were concerns addressed? | Look for a dismissal that rests on an uncertain claim, or a repair that introduces a consequential choice. |
-| What consequential uncertainty remains? | Identify the question that still needs attention and [what kind of examination could settle it](#what-would-resolve-the-remaining-uncertainty). |
+| What consequential uncertainty remains? | Identify the question that still needs attention, and what could settle it. |
 
 Aim for independent examination proportionate to the importance of
 each consequential aspect of the result. A reasoned rejection, an accepted
@@ -457,16 +415,5 @@ your authority. When the scrutiny still covers the result, rely on it.
 Follow [Contribute](../methods/contribute.md) and any project
 requirements for integration.
 
-### What would resolve the remaining uncertainty?
-
-Choose according to what you need to establish. Several approaches
-can help at different points in the same investigation.
-
-| Remaining question | A useful approach |
-| --- | --- |
-| Could we have overlooked a consequence of this design? | Seek an independent reading. A fresh reader can challenge an assumption the author and an earlier reviewer share. |
-| Do readers disagree on the standard? | Try both readings on a concrete case. Establish what governs before changing the work again. Seek a fresh perspective if the interpretation remains in doubt. |
-| What does an external tool do under these conditions? | [Investigate](../methods/investigate.md) or try an experiment. |
-| Will the implementation handle the anticipated workload? | Measure it under representative conditions. |
-| Which competing outcome matters more to the project? | Take a consequential choice of priorities to the owner. |
-| Will agents reliably discover these instructions? | Observe real use. One successful reading tells you what was possible on that occasion. |
+Another reader is not always what a question needs. Try or measure what a trial can settle, such as how a tool behaves or whether
+the result is fast enough. Watch real use to learn whether agents follow an instruction. Take a choice between priorities to the owner.

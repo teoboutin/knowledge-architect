@@ -151,6 +151,32 @@ is no argument for a move, and that something is said twice is not enough to rem
 | The example of a surprise, a failure after registering a worktree | Replaced | It did not say what was surprising. |
 | The commands that search transcripts, the questions about a citation, the ignored files, the dropped column and the data kept in memory | Stayed | Each answers an effort that was wasted before, or a mistake that looks right. |
 
+### What left Review, and what stayed
+
+We also asked of each piece of advice whether it is an order, a choice or neither, per `design@methodology@instruction-admission`. The steps and responsibilities were plain orders already.
+
+| Passage | What we did | Why |
+| --- | --- | --- |
+| "Consider" an instructions reviewer when instructions change | An order | The table of questions requires that reader, so the page contradicted itself. |
+| Where a reader should dig | An order to name where a mistake would cost most, without one's own suspicion | A reviewer may not know what is planned to rest on the work. A suspicion narrows what it looks for. |
+| An answer derived independently | A choice, with what decides it. If it is made, an order to save the result before opening ours | One reviewer reported that order of work and its transcript did not show it, per `design@methodology@review-axes`. |
+| How to follow a repair through other callers | An order to read that part of Implement first | Someone who answers a finding may not think of the work as implementing. |
+| A last look of the transcript reader at consequential findings and repairs | From "prefer" to an order | The page already sends that reader last. A later repair is judged like any other, so that readings do not go on without end. |
+| Expertise that none of the roles teaches | From "can need" to an order, when the work needs it | It is a prompt that an agent might not think of, and it was hidden at the end of another point. |
+| What a handover says about earlier reviews | An order, also in Plan | The successor cannot tell what was examined. |
+| How a reader gets a draft that is not committed | Added | Nothing said it. |
+| An early look, several readers for one question, the reading of a repair | Choices, with what decides each | `design@methodology@early-scrutiny`, `design@methodology@review-axes` and `design@methodology@review-repair-appended-or-folded` leave them to the contributor. |
+| The recommendation to have a plan reviewed | Left for later | See `issue@methodology@does-the-design-exchange-work`. |
+| Looking inward and outward, and who judges whether a reference was missed | Removed | The shared brief of the reviewers tells them to look both ways and to look through the references. The advice to have established techniques investigated went. The reference on outside sources offers a survey of prior art. That a transcript can show whether a promise to consult a source was kept is in `design@methodology@independent-judgement`. |
+| The table on remaining uncertainty | Three sentences | Most rows gave advice that holds for any question. The prompt stays, since `design@methodology@review-repair-appended-or-folded` asks to choose the next action by the question. What to do when readers disagree on the standard is now under "Judge findings". |
+| The table on independent derivation | Two rows of four | The one on a missed dependency is in Investigate, and the one on an investigation report served this project alone. |
+| Several importers on one format, a broken link, and a fix that closes an issue | One line each, and the last removed | The condition that decides now stands in the advice. |
+| Where to look when the release of a slot cannot see everything | Removed | The command says that it cannot, and an agent can work out where else to look. That it misses a program in another directory stays, since the warning does not say so and `design@methodology@worker-lifetime-delivery` asks for it. |
+| The new choice that a repair brings | Stayed | It is easy to miss from inside, per `design@methodology@record-searched-before-the-work`. |
+| The overstated report, and the sizes of a change | Stayed | Both show a mistake that looks right to whoever makes it. |
+| Building in the slots one after the other | Stayed | Exhausted memory affects everything on the machine. |
+| "Launch readers together", said twice | Stayed | The second reaches someone who follows the steps alone. |
+
 ### Would the reader think of it?
 
 That an agent knows something is no reason to remove it, per `principle@would-it-think-of-it`. A list goes when the text beside it already asks the same.
