@@ -3,7 +3,7 @@ kind: question
 ---
 # Does the list of places that a change may affect help its reader?
 
-`klarch search --change` lists what cites a change, what is cited beside it and what shares its words, per `design@query@search-starts-from-a-change`. On known cases the lists led to the entry with the false statement for 23 of 37.
+`klarch search --change` lists what cites a change, what is cited beside it and what shares its words, per `design@query@search-starts-from-a-change`. On known cases the lists led to the entry with the false statement for 23 of 37, before it followed links.
 That does not show that a reader would have noticed it.
 
 ## Why it might not help
@@ -13,14 +13,32 @@ That does not show that a reader would have noticed it.
 - Few changes make anything false elsewhere, so nearly every row is still true. That teaches a reader to skim.
 - A reviewer who has the list may stop searching for what it lacks.
 
-## The trial
+## The trial goes on with authors alone
 
-The owner wants to try it in our next record reviews, and would also consider it for grounding our own changes. We do not mention it in the methods until we know more, so other projects meet it only in `--help` and the changelog,
-which call it experimental. .knowledge-architect/guide.md asks for it here. After a few more pieces of work, decide whether the methods should recommend it, to whom, or whether to remove it. We have not settled which result would speak for
-either. Count pieces of work and not rows, since one change gives several. All of them would come from this repository, so a trial in another project should come before a recommendation to all.
+In December 2026 we used it on ten pieces of work, each time as the author and then in the review of the record. The table below has them. We counted pieces of work and not rows, since one change gives several.
 
-For each use, add a row. Count a statement only if the change made it false. After a review, the session that asked for it compares what all its reviewers found with the lists, also those who
-did not run the command.
+| | Result |
+| --- | --- |
+| False statements in the lists | 8, in 4 of the 10 pieces |
+| Noticed by the author from the lists | 3, all in one piece. Of the four pieces that had such a statement, it is the only one whose author opened the entries. One piece is little evidence that opening them helps. |
+| New to the reviewers | None. They always searched on their own first, and had found every false statement of the lists before |
+| False statements that the lists lacked | 8, in 6 of the 10 pieces |
+
+So the review of the record no longer runs it. Its reader is there to search for what a change made false, by any means, and a list from a tool adds little to that. We never tried a reviewer without a search of their own, so this does not say what the command
+could replace.
+
+An author has many duties at once, and that search is only one of them. The owner thinks that a tool which eases the burden a little is more useful there. After the ten pieces we changed the command in three ways, each from what it had missed.
+
+- It lists the links to a section that was changed or lost, handbook links included.
+- It lists what names a heading that is gone.
+- It says that each place shows one sentence, and that another of the same entry can be the false one.
+
+We replayed six of the ten pieces, all on the handbook. They have 6 of the 8 statements that the lists lacked, and the command now finds 3, a note naming lost headings and two handbook links. For the links we first put back the pages that the commit had already repaired. The other two statements, about `Manifest::base` and target/, come from pieces that we did not replay, and neither is a link or names a heading. In the rewrites of whole methods the links add 17 to 38 rows, and most of these are still true.
+
+We do not mention it in the methods, so other projects meet it only in `--help` and the changelog, which call it experimental. What counts is how many false statements an author repairs because of it before a review. If it still finds few after about ten more pieces of work, we propose to the owner to remove it.
+A trial in another project should come before a recommendation to all.
+
+For each use by an author, add a row. Count a statement only if the change made it false. After the review, compare what all the reviewers found with the lists.
 
 | Change | Used by | Rows in the first two lists, and what they cost | False statements in the lists | Were they noticed? | Found outside the lists, and why they lacked it |
 | --- | --- | --- | --- | --- | --- |
@@ -44,8 +62,9 @@ did not run the command.
 | The same | The reviewer of the record, after a search of their own | 57, about 4,500 tokens for the whole output. Five came from the edit of the roadmap. It named nothing new that mattered. | None | | 1, a row of a table in Plan about “the diagnostic”, whose example now came later. Another reader found it by reading the page. |
 | A part of the Author method gathered, and a reference on how to gather a page, December 2026 | Its author | 41, all read | None | | |
 | The same | The reviewer of the record, after a search of their own | 41, about 2,500 tokens. It named nothing new to them. | None | | None. It had lost one `%%` citation and put another above the wrong passage. The rows showed both and could not tell that something was wrong. |
+| Links and lost headings in the command itself, December 2026 | Its author, who opened the entries that cite the design and the issue | 37, all read | None | | 1, "Generated files and changelogs do not count as changed" in the README of the command line, which the author had edited a few lines above. The reviewer of the record found it by reading the page. |
 
-The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
+In the first piece the reviewer of the exchange read all 32 sentences and found the same one. In that first piece the reviewer of the record wanted the command after their own search, as a check that nothing is missing. In the nine later ones it named nothing new to them.
 
 ## What the misses can teach
 
@@ -58,18 +77,17 @@ The owner expects this comparison to suggest improvements, and what usage to rec
 | It uses other words for the same thing | A search in one's own words beside the command |
 | It stands in the page that was edited | Reading the page again, which no list replaces |
 | The code calls what the statement describes, and no citation says so | Looking at who describes a changed or newly used function |
-| It sends the reader to the changed page by a `handbook:` link, for something that is no longer there | The command could follow these links, narrowed to the sections that changed |
-| It names a heading that the change removed or renamed | The command could search for the old headings |
 | It speaks of a page by name and does not cite it, as records do of our methods | A search for the name |
 | Nothing could have connected them | A limit to state |
 
 A statement that was in the lists and that a reader passed over matters as much. It speaks about the length, the order or the sentence shown. Four authors passed over one by December 2026. In three of the four cases
-the row showed another sentence of the entry, and that one was true. So an author should open the entries that the change could concern, and the command could say that it shows one sentence of several.
+the row showed another sentence of the entry, and that one was true. So an author should open the entries that the change could concern.
 
 ## What else to watch
 
 - A `%%` citation in the handbook can end up above another passage when text moves. The command could show the citations whose next passage changed.
-- The role of the reviewer of the record tells them to look for the edited designs and files among the open issues with `git grep`. If the command is recommended, it could replace that.
+- Does an author open the entries now that the first lines ask for it?
+- A link to a whole page is listed whenever the page lost a heading, whatever the link is about. Do these rows get read?
 - Would one entry or one function at a time serve an author better?
 - When an entry that only shared words turns out to matter, its reader knows why. Is that a good moment to write the citation or the reliance that was missing?
 - Does a mark for a changed claim, given by the author, shorten the list enough to be worth writing?
