@@ -28,8 +28,9 @@ items below can show what to change in them.
 
 ## Unordered
 
-- Gather the methods by subject, one at a time, as `design@methodology@root-introduction` explains. Review, Record, Design and Investigate are done, and Plan, Implement and Contribute got small repairs. Plan may still need a rewrite.
-  Author comes next, for how to change or remove an instruction. With it, write down for other projects how to do it, in a reference.
+- Look again at the methods that were not gathered by subject, per `design@methodology@root-introduction`. Assessment and Setup wait until they have been used. Plan got
+  small repairs and is still partly scattered. The account of this work fills more than a third of that subject, and could become one of its own.
+- Judge the lists of what could leave the methods, in `issue@methodology@passages-that-say-the-same-thing-twice`.
 - `issue@gates@rework-how-the-gates-are-started`. The owner has other
   ideas to describe first.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`

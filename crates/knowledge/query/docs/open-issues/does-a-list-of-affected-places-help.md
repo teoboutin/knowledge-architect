@@ -42,6 +42,8 @@ did not run the command.
 | The same | The reviewer of the record, after a search of their own | 84, about 4,500 tokens. It named nothing new to them. | 1, the link that the author had passed over. The author had repaired the others. | Yes, and `git grep` for the name of the page had found it before. From the row alone they might have passed over it. | None |
 | Small repairs of the Plan, Implement and Contribute methods, December 2026 | Its author, on the pages alone, who opened eight of the entries | 17, all read | None | | |
 | The same | The reviewer of the record, after a search of their own | 57, about 4,500 tokens for the whole output. Five came from the edit of the roadmap. It named nothing new that mattered. | None | | 1, a row of a table in Plan about “the diagnostic”, whose example now came later. Another reader found it by reading the page. |
+| A part of the Author method gathered, and a reference on how to gather a page, December 2026 | Its author | 41, all read | None | | |
+| The same | The reviewer of the record, after a search of their own | 41, about 2,500 tokens. It named nothing new to them. | None | | None. It had lost one `%%` citation and put another above the wrong passage. The rows showed both and could not tell that something was wrong. |
 
 The reviewer of the exchange read all 32 sentences and found the same one. The reviewer of the record would want the command after their own search, as a check that nothing is missing.
 

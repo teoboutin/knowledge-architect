@@ -108,12 +108,14 @@ Seen while Investigate was gathered by subject in December 2026, and left in pla
 A reviewer who tried the page on cases found this in both editions on 27 December 2026. “Can you go back after a trial?” does not say what to do when one file holds both your own edits and the trial.
 Its table says to commit your own work first, and that commit would take the trial along.
 
-## What could leave Implement, Author and Assessment
+## What could leave Plan, Implement, Author and Assessment
 
 An investigator who surveyed the other methods proposed these on 27 December 2026. Nobody has judged them.
 
 | Passage | Why it might go | What it does for its reader |
 | --- | --- | --- |
 | In Implement, under “Choose verification for a purpose”, how to mutate what builds or configures the tests | The reference on oracles explains mutation, and whoever mutates opens it for the command. | Someone who does not open it gets a misleading verdict and may not notice. A sentence would have to stay. |
+| In Plan, how to organise the contributions, and who will rely on an intermediate state | They serve plans that land in several parts. The investigator would keep them. | A mismatched reader and writer is noticed only when users are stranded. |
+| In Author, the syntax of `%%` comments | The handbook reference gives it too. | The advice to leave a comment has to stay, because whoever needs it notices nothing. |
 | In Author, what a new reviewer could establish | The handbook reference says how to declare a role, and neither passage names the other. | It asks whether the project needs the reviewer at all. |
 | In Assessment, under “What keeps producing the problem?”, the advice on assessing the record | It speaks to the reader of the reference on assessing knowledge, which does not repeat it. | It asks what depends on a passage, and about gaps that are out of date. |
