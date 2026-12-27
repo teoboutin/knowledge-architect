@@ -100,6 +100,9 @@
 - patch: The Implementation method opens with a table that leads from what someone is doing to the part that helps. Its heading "What can a test establish?" is now "What can a test show of unfinished code?".
   Contribute opens with the usual order of the steps, and where you should look first has a section of its own. If your own files link to the renamed heading, change the link. `check` does not notice.
 - patch: Agents save the output of a failure before they try again, search with `klarch search --phrase` where a text search may miss a wrapped phrase, and open the passage behind a claim that surprises them in a report. The page on recovering knowledge says how to find the commit that removed a subject.
+- patch: The new page references/gather-by-subject.md says how to put a page of instructions in order when one subject stands in several places. It has the signs, what goes wrong in such a rewrite and how to check the result. You can ask for it for the methods, references and roles of your project.
+  When an agent adds much to a page or changes much of what it says, the Author method asks it to look for the signs and to tell you if it sees them.
+- patch: In the Author method, one part now holds what to look at before an instruction is shortened, moved or removed. No heading is gone.
 
 ## 0.14.0
 

@@ -136,6 +136,11 @@ description = "Use when writing instructions for agents, assigning a reviewer or
 source = "habits.md"
 
 [[reference]]
+id = "gather-by-subject"
+description = "Use when a page of instructions treats one subject in several places, or when the owner asks to put your project's methods, references or roles in order."
+source = "gather-by-subject.md"
+
+[[reference]]
 id = "handbook"
 description = "Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions or a register of your project."
 source = "authoring.md"
