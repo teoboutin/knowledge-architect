@@ -86,14 +86,8 @@ Seen while Design was gathered by subject in December 2026, and left in place. N
 
 ## What Investigate does not say
 
-A reviewer who tried the page on cases found these in both editions on 27 December 2026.
+A reviewer who tried the page on cases found this in both editions on 27 December 2026.
 
-- Save the output of a failure before you try again, since the next run may replace it. A session here lost one, per `issue@testing@a-test-can-run-a-file-that-is-still-held-open`.
-  Our gates keep it since, and other tools may not. If the failure does not return, its cause is still unknown.
-- A text search that finds nothing can have missed a phrase that is wrapped over two lines. `klarch search --phrase` finds it, and only the introduction and Record name it. Trying the search on something known to be there shows what it can match.
-- When a report surprises its reader, open the passage it rests on. The page says only to record the surprise. `habit@agents@reasons-from-a-wrong-premise` has a wrong count that reached two commit messages.
-  The assignment can also have suggested the answer. `design@methodology@weighing-investigation-results` explains why we do not ask to check every report, and this would not.
-- A citation that names nothing is a dead end. `git log -S'subject:<id>'` finds the commit that removed or renamed the entry. The reader notices this one, so the reference on recovering knowledge may be the better place.
 - “Try reading the record as if the change had shipped” stands under the occasion of a new choice. It would help on the first reading too, per
   `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`.
 
