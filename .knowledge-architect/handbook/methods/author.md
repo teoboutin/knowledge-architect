@@ -15,15 +15,15 @@ search, [Review](../methods/review.md) for independent scrutiny and
 These are mandatory whenever they apply. Only the owner can make an
 exception, for the case at hand or as a standing one recorded with its scope.
 
-- **Identify the occasion.** Tell the intended reader how to recognise
+- [**Identify the occasion.**](#how-will-readers-know-when-to-use-the-guidance) Tell the intended reader how to recognise
   when the instruction applies, early enough to act on it.
-- **Make the obligation clear.** Say what the reader must achieve,
+- [**Make the obligation clear.**](#what-must-the-reader-do) Say what the reader must achieve,
   which actions are essential in their own right and which choices
   remain open.
-- **Give the reader a way to succeed.** Supply a way to reach the result
+- [**Give the reader a way to succeed.**](#how-can-the-reader-reach-the-result) Supply a way to reach the result
   and to tell whether it serves the purpose. Account for what the reader
   can reasonably be expected to know.
-- **Preserve the meaning in the presentation.** Keep conditions with
+- [**Preserve the meaning in the presentation.**](#which-instructions-belong-together) Keep conditions with
   the actions they govern. Separate independent instructions so a reader
   can find and apply each one on its own.
 - **Resolve conflicts with existing responsibilities.** Surface the
@@ -31,6 +31,10 @@ exception, for the case at hand or as a standing one recorded with its scope.
   If the owner decides on a standing departure,
   identify the affected responsibility, the owner's decision and its scope where
   future readers will encounter the conflict.
+
+To change, shorten, move or remove an instruction, or to reorder a page, see
+[When you change or remove an instruction](#when-you-change-or-remove-an-instruction). When you add much to
+a page, read the opening of that part too.
 
 ## What would help the reader?
 
@@ -55,31 +59,8 @@ explains a workaround, describe the affected behaviour in the relevant
 design subject. Explain how to tell when it is safe to remove the
 workaround. Point to the subject from the code.
 
-### What would the reader lose without this passage?
-
-Try reading what the intended reader receives with the passage removed.
-Compare each affected route. A second copy in your project introduction
-can hide a loss for workers who receive only a brief or for projects
-without that addition. A different action is one possible consequence.
-Here are other contributions to look for.
-
-| Contribution | What the passage can give the reader |
-| --- | --- |
-| Knowledge | Where the project stores its operating assumptions |
-| Recognition | Signs that a small repair reopens a design question |
-| Understanding | Why an independent reviewer should first form their own judgement |
-| Judgement | Which consequences make a mutation test worth running |
-| Capability | How to construct a test oracle independent of the implementation |
-| Orientation | Which method can help and where to find it |
-| Interpretation | An example distinguishing two similar kinds of knowledge |
-| Coordination | What another participant needs before starting work |
-
-Read a list without its introductory sentence. Can you still tell
-who should take the actions and when?
-
-Consider the effort involved too. Two people can arrive at the same
-answer even though one spent an hour rediscovering what the other
-could read in a paragraph.
+If you cannot tell what a passage contributes, try
+[what its reader would lose without it](#what-would-the-reader-lose-without-this-passage).
 
 ### What explains a difficulty?
 
@@ -141,7 +122,8 @@ individual cases, look for a common decision you could teach instead.
 
 Use these arguments when discussing the choice. [Record](../methods/record.md)
 reasoning that future contributors will need. Include in the instructions
-the reasons their readers need to exercise judgement.
+the reasons their readers need to exercise judgement. Leave a comment in the source too, so that
+[a later editor](#what-could-a-later-editor-remove-by-mistake) does not remove by mistake what you add.
 
 ### What does it cost to follow the guidance?
 
@@ -168,7 +150,8 @@ of work. A detailed explanation can save every new reader a search.
 Try shortening last. A reader who misses a qualification may have
 no reason to look for the longer explanation. Keep separate steps
 or a table when combining them would hide a choice or suggest that
-one condition governs several unrelated actions.
+one condition governs several unrelated actions. See [what survives an edit](#what-survives-an-edit)
+for how to check the result.
 
 If a better approach would change a commitment, bring the tradeoff to
 the owner. Keep the commitment in force until the owner changes it.
@@ -184,11 +167,6 @@ doubt the tests” assumes the reader already suspects a problem.
 “A deliberate change in behaviour left every test passing” gives
 them a reason to examine what those tests can detect. Leave the
 choice of how to investigate open.
-
-When moving instructions, trace both routes from the same starting
-point. A worker may receive its brief without the method that dispatched
-it. Moving a responsibility from the brief into that method can make it
-disappear for the person who needs to fulfil it.
 
 For a project addition, read the assembled method. An addition comes
 at the end. If it changes an earlier choice, give readers a reason to
@@ -371,8 +349,8 @@ you did not think of. A rule tends to earn its place in cases like these.
 
 Agents have other habits that can turn an instruction against its purpose.
 [What agents tend to do](../references/habits.md) lists them. Try your
-wording on those that could meet it. Before you remove an instruction, ask whether it
-held one of them back. If you find none, say so and judge the removal on its merits.
+wording on those that could meet it. They matter too
+[when you remove an instruction](#did-it-hold-a-habit-back).
 
 When you do write a rule, say what it is for, what is enough and what stays open. If you
 leave out what is enough, doing more always looks safer. That a tool could check something
@@ -561,6 +539,92 @@ If the report is always due, separate the obligations.
 - If a check fails, save its log before cleaning up.
 - Report what was verified to the owner, including any gaps.
 
+## When you change or remove an instruction
+
+You know the old text, so you will not notice what the new one lacks. Its reader
+will not notice either. Look for what the passage did before you
+change, shorten, move, reorder or remove it.
+
+When you add much to a page or change much of what it says, look at the whole page too. Additions scatter a subject over several places.
+[Gather a page by subject](../references/gather-by-subject.md#does-the-page-need-it) lists the signs and says how to put
+it in order. Tell the owner if you see them. Whether to do it now is a separate decision.
+
+### What would the reader lose without this passage?
+
+This helps where the choice is difficult. It requires no written assessment of each passage.
+Try reading what the intended reader receives with the passage removed.
+Compare each affected route. A second copy in your project introduction
+can hide a loss for workers who receive only a brief or for projects
+without that addition. A different action is one possible consequence.
+Here are other contributions to look for.
+
+| Contribution | What the passage can give the reader |
+| --- | --- |
+| Knowledge | Where the project stores its operating assumptions |
+| Recognition | Signs that a small repair reopens a design question |
+| Understanding | Why an independent reviewer should first form their own judgement |
+| Judgement | Which consequences make a mutation test worth running |
+| Capability | How to construct a test oracle independent of the implementation |
+| Orientation | Which method can help and where to find it |
+| Interpretation | An example distinguishing two similar kinds of knowledge |
+| Coordination | What another participant needs before starting work |
+
+Read a list without its introductory sentence. Can you still tell
+who should take the actions and when?
+
+Consider the effort involved too. Two people can arrive at the same
+answer even though one spent an hour rediscovering what the other
+could read in a paragraph.
+
+### Did it hold a habit back?
+
+Before you remove an instruction, ask whether it held one of the
+[habits of agents](../references/habits.md) back. If you find none, say so and judge the removal on its merits.
+
+### Does it still reach its reader after a move?
+
+When moving instructions, trace both routes from the same starting
+point. A worker may receive its brief without the method that dispatched
+it. Moving a responsibility from the brief into that method can make it
+disappear for the person who needs to fulfil it.
+
+### What survives an edit?
+
+Before replacing a procedure, recover what it helped someone do.
+A step can carry several things at once.
+
+| What might disappear? | How to check the replacement |
+| --- | --- |
+| A responsibility | Can the reader tell what they still owe, even if they choose a different technique? |
+| A way of reasoning | Try an unfamiliar case. What would help the reader recognise the risk and choose a response? |
+| Knowledge of a capability | Start with the problem alone. Would the reader discover the tool in time to use it? |
+
+For example, retiring a sequence of Git commands can also remove the
+only warning that two sessions editing the same checkout can commit
+each other's work. Try starting a second session. Does the new method
+still explain how both can work concurrently?
+
+Some problems disappear with the procedure. Decide which needs remain
+and where readers will meet them. If readers would owe less than the owner agreed to, ask the owner.
+Explain a deliberate change in what readers owe in the design account.
+
+When retiring a requirement, look at examples a newcomer is likely
+to copy. Could they still suggest that the old procedure is expected?
+Explain which part remains useful where the reader makes that choice.
+
+When editing a permission, try a case just inside its original
+limits and another just outside. Compare both editions. What could
+someone now do without asking that used to need approval? What
+could they previously decide for themselves that they now have
+to bring back? Check that whoever can grant that authority intended
+each change.
+
+Read a shortened passage without the original. Can a reader still
+recognise the occasion, apply the exceptions and understand why the
+order matters? Restore the lead that identifies who needs a list or
+the example that makes a distinction usable, even if neither adds
+another action.
+
 ### What could a later editor remove by mistake?
 
 An instruction can be easy to delete precisely because it has been
@@ -603,43 +667,6 @@ clearer rewrite. An editor can change the expected words as easily
 as the instruction. Test mechanical promises such as whether an
 addition reaches the intended role. Judge what the reader can
 understand and do from the resulting text.
-
-### What survives an edit?
-
-Before replacing a procedure, recover what it helped someone do.
-A step can carry several things at once.
-
-| What might disappear? | How to check the replacement |
-| --- | --- |
-| A responsibility | Can the reader tell what they still owe, even if they choose a different technique? |
-| A way of reasoning | Try an unfamiliar case. What would help the reader recognise the risk and choose a response? |
-| Knowledge of a capability | Start with the problem alone. Would the reader discover the tool in time to use it? |
-
-For example, retiring a sequence of Git commands can also remove the
-only warning that two sessions editing the same checkout can commit
-each other's work. Try starting a second session. Does the new method
-still explain how both can work concurrently?
-
-Some problems disappear with the procedure. Decide which needs remain
-and where readers will meet them. Explain a deliberate change in what
-readers owe in the design account.
-
-When retiring a requirement, look at examples a newcomer is likely
-to copy. Could they still suggest that the old procedure is expected?
-Explain which part remains useful where the reader makes that choice.
-
-When editing a permission, try a case just inside its original
-limits and another just outside. Compare both editions. What could
-someone now do without asking that used to need approval? What
-could they previously decide for themselves that they now have
-to bring back? Check that whoever can grant that authority intended
-each change.
-
-Read a shortened passage without the original. Can a reader still
-recognise the occasion, apply the exceptions and understand why the
-order matters? Restore the lead that identifies who needs a list or
-the example that makes a distinction usable, even if neither adds
-another action.
 
 For more help editing explanations, presenting an argument or expressing
 uncertainty, see [working prose](../references/prose.md).
