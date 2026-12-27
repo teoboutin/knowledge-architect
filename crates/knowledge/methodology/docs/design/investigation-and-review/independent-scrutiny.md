@@ -731,8 +731,8 @@ examined the right things. Requiring authors to reconstruct every
 conclusion in a coverage report would add a second account to keep
 current. Use the discussion, actual work and reports already available.
 Saving a substantive report for later use serves a separate purpose.
-A pointer to existing evidence can help a later session judge what
-remains covered without duplicating that evidence.
+A pointer to existing evidence lets a later session judge what
+remains covered without duplicating that evidence, so Review and Plan ask for one at a handover.
 
 Choose the next action by the question. The original reviewer may
 understand a subtle failure best. A fresh reader can challenge a

@@ -310,6 +310,7 @@ Give the next contributor a starting point they can actually open.
 Commit a plan that another checkout needs. Name the branch or revision
 containing it and make sure the contributor has access. A new worktree
 created from main cannot see a plan that exists only on a feature branch.
+Say too [what was already reviewed](../methods/review.md#keep-what-the-findings-taught).
 
 Before handing over, try finding each consequential commitment from
 the active plan. Suppose the owner chose a particular version of an
