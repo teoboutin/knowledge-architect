@@ -55,7 +55,7 @@ details that a method gives when they are needed. Before you add to this text, l
 
 In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We began with Review and then took Record, Design and Investigate.
 Review is of middle length and its subjects were scattered, so it was a safer page to learn on. The other three are read before every change, so they gain the most.
-The owner thinks the methods in general would probably gain. Nobody has looked yet at what the remaining ones need. When a transcript review is mandatory stood in three places, and what deserves a closer look in
+The owner thinks the methods in general would probably gain. When a transcript review is mandatory stood in three places, and what deserves a closer look in
 three sections. In Record, two tables and the text around them told where knowledge goes, and one table does now. A table of what the owner may have told an agent stays apart, because it helps to notice such a remark. The responsibilities now form a list with links to the sections, and each subject has one section.
 In Investigate, how far to go still stands in three, for a survey, for a discovery and at the end. Each meets its reader when that question comes up.
 
@@ -82,6 +82,24 @@ make one, as the owner reports in `design@methodology@module-split-guidelines`. 
 From Investigate, how to learn from sources outside the project became a reference, since only some work needs it. Two mistakes here go unnoticed, copying an approach whose conditions do not hold and losing a distinction of what one replaces. So the method warns of both, beside the occasion and the rule that a survey which would extend the work much is discussed with the
 owner. How to delegate an investigation stays in the method, although it speaks to the main session. An agent that writes a poor assignment does not notice it, so it would not know to open a reference. The owner sees another gain. An
 investigator that reads this part gets a chance to notice that its own assignment is poor, "even if we do not word it asking for this self verification", which they find "quite positive".
+
+The other six got a survey first, on 27 December 2026. An investigator read them whole and followed two or three tasks through each. No fresh reader tried them, so what a reader misses there is a judgement.
+
+| Method | What the survey found | What we do |
+| --- | --- | --- |
+| Plan | Someone who opens “Hand work over” would miss the advice to settle the open policy and the authority to integrate before the owner leaves. It stood in an earlier section, without a link. How to hand over, and how to keep the plan true, each stand in five places or more. The survey recommended a bounded rewrite. | Repairs only. Move that part, and join two places that say to keep the plan true. |
+| Implement | One subject for each section already. The investigator expects that readers come back for the part that fits their change, and was unsure whether they would use a table. | A table of occasions with links, one table moved and one heading renamed. |
+| Contribute | The page begins with what is done near the end. Where the owner should look first stood under the history of the branch, away from the pull request. | One sentence with the usual order, and a section of its own for the owner. |
+| Author | Changing or removing an instruction stands in six places, from “What would the reader lose without this passage?” to “What survives an edit?”. The rest is in order. | Gather that subject, together with the text on how to do such a cleanup. |
+| Assessment and Setup | Short, with one subject for each section. Few have used them. | Leave them until they have been used. |
+
+Each of the four rewrites broke something that had to be repaired. For Plan we therefore repaired what a reader would miss with a consequence and left the rest scattered. The survey thought that this is enough if agents who hand
+over read the page whole, and could not tell whether they do.
+
+Four fresh agents then prepared the same made-up plan for an absence of the owner, two with each edition. All asked the owner about the open policy and about who may merge. Both with the old edition read the page whole, so it did not
+mislead them. One with the new edition read two parts that it chose from the headings, and the moved section was in one of them. Four agents on one easy plan do not show how often such a passage is missed. If someone misses one in Plan, take up the rewrite.
+
+Plan and Implement still have no list of responsibilities, per `design@methodology@configured-workflow`.
 
 To see what the rewrite of Review lost, we listed each sentence of the old page that was no longer in the new one word for word, and found for each the place that says it now.
 That was not enough. A sentence can stay word for word and lose its effect because it stands elsewhere. Two did. The advice to have a long report saved in parts had moved to the page that a
@@ -119,8 +137,8 @@ process in the handbook, maybe in a reference, at the end of this work. These po
 
 - **What shows that a page needs it.** A subject stands in several places, each return has to introduce it again, or the responsibilities are spread through the text.
 - **A role differs from a method.** An agent may receive only its role, so what it needs cannot move to a page that it cannot open.
-- **What should prompt it is open.** We proposed the signs above, looked for during an assessment, and no fixed schedule. A schedule could have agents rewrite pages that are fine, and
-  each rewrite risks a loss. The owner has not answered yet.
+- **What should prompt it.** The owner expects "project owners to mostly be the ones prompting such a task". The reference can also describe the signs, and Author can ask to check a method against them when the content of the handbook changes substantially.
+  We propose no fixed schedule. It could have agents rewrite pages that are fine, and each rewrite risks a loss.
 
 ### Why the lists have no links
 

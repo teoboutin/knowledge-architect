@@ -69,7 +69,6 @@ Seen while Record was gathered by subject in December 2026, and left in place. N
 A reviewer who tried the page on cases found these in both editions on 27 December 2026.
 
 - The last responsibility names the case where a choice was settled with the owner. Review also asks for that reader after substantial work without them.
-- An agent that takes over a plan is not told to check whether the owner has seen its commitments. That would belong in Plan.
 - Earlier answers of the owner are looked up only before asking them something. Someone who does not think of asking does not look.
 
 ## What could leave Design
@@ -103,3 +102,18 @@ Seen while Investigate was gathered by subject in December 2026, and left in pla
 | The table of purposes under “What are you trying to establish?” | It names kinds of questions that an investigator knows. | It reminds that the evidence can change the question. |
 | In “Find the knowledge behind the answer”, the paragraph on a measurement that appears in three places, and the one on conventions shared across a collection | They did nothing for a reader who tried the page on fifteen cases. | The first shows how the three kinds of account differ. The second warns that an area without subjects can still hold an introduction. |
 | Some rows of the table of occasions under “Notice discoveries while the question is open” | Ten rows are many, and some are close to each other. | Each has an example of a moment that is easy to miss. |
+
+## What Implement does not say
+
+A reviewer who tried the page on cases found this in both editions on 27 December 2026. “Can you go back after a trial?” does not say what to do when one file holds both your own edits and the trial.
+Its table says to commit your own work first, and that commit would take the trial along.
+
+## What could leave Implement, Author and Assessment
+
+An investigator who surveyed the other methods proposed these on 27 December 2026. Nobody has judged them.
+
+| Passage | Why it might go | What it does for its reader |
+| --- | --- | --- |
+| In Implement, under “Choose verification for a purpose”, how to mutate what builds or configures the tests | The reference on oracles explains mutation, and whoever mutates opens it for the command. | Someone who does not open it gets a misleading verdict and may not notice. A sentence would have to stay. |
+| In Author, what a new reviewer could establish | The handbook reference says how to declare a role, and neither passage names the other. | It asks whether the project needs the reviewer at all. |
+| In Assessment, under “What keeps producing the problem?”, the advice on assessing the record | It speaks to the reader of the reference on assessing knowledge, which does not repeat it. | It asks what depends on a passage, and about gaps that are out of date. |
