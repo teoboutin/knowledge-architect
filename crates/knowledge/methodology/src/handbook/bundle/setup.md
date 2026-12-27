@@ -29,7 +29,7 @@ Agents will weigh their choices against the goals for as long as the project liv
 misleads them each time, and nobody sees it in the tools, which work just as well with an empty page. So give
 this discussion more time than the installation. You can have it before, after or while the tools go in.
 
-[Foundations](handbook:references/foundations.md) teaches how to lead it. Begin with someone who uses the project successfully,
+Read [Foundations](handbook:references/foundations.md) before you lead it. Begin with someone who uses the project successfully,
 and ask about the long term, beyond the next feature. Show the owner the words you propose to keep, and
 let them read the goals together before you commit them in docs/goals.md.
 
@@ -125,8 +125,8 @@ say in the project's instructions which way holds. A way that departs from an es
 If the project has steps of its own for an upgrade, make them an [addition](handbook:references/handbook.md#add-to-the-handbook) to this method.
 
 Tell a conversion apart from a judgement. A tool can rename a field in every record. Whether an old reason
-still holds, or was ever anybody's reason, takes a reader. See
-[whether the record itself could have been invented](handbook:references/knowledge/recovery.md#could-the-record-itself-have-been-invented).
+still holds, or was ever anybody's reason, takes a reader. Before you convert the record, read
+[whether it could have been invented](handbook:references/knowledge/recovery.md#could-the-record-itself-have-been-invented).
 
 ### What does the generator leave to you?
 

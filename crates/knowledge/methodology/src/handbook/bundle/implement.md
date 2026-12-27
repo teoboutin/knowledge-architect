@@ -21,6 +21,7 @@ accurate. For a documentation-only edit, use
 | Write a script or a helper that someone may need again | [Will someone have to devise this operation again?](#will-someone-have-to-devise-this-operation-again) |
 | Move or divide code | [What should a move preserve?](#what-should-a-move-preserve) |
 | Add code to a file | [Adapt the design to the real code](#adapt-the-design-to-the-real-code), on whether it belongs there |
+| Write a function that reads or runs something and decides what the result means | [Try separating responsibilities](handbook:methods/design.md#try-separating-responsibilities) |
 | Write or restructure a function | [Make the operation easy to follow](#make-the-operation-easy-to-follow) |
 | Change what others call or read | [Who relies on this interface?](#who-relies-on-this-interface) |
 | Write a comment or cite a design | [Leave a route from the code to its reasons](#leave-a-route-from-the-code-to-its-reasons) |
@@ -138,8 +139,8 @@ another caller gains access to an operation it should never use.
 Strongly prefer preserving reach during a move. If a new caller needs
 access, decide what it should be able to do. Try a narrower operation
 before exposing the underlying helper. Explain consequential changes
-where a future editor will need the reason. See the [Rust module
-example](handbook:references/architecture.md).
+where a future editor will need the reason. Before you move code to another module, read the
+[example of a parser](handbook:references/architecture.md#example--moving-a-rust-parser). It shows how a move can let new callers bypass a check.
 
 ## Make the operation easy to follow
 
@@ -148,7 +149,7 @@ Read the body of a function as an explanation of what it does.
 Can you follow the main operation without switching repeatedly
 between the purpose of a step and the mechanics of carrying it out?
 Try naming the step at the same level of detail as its neighbours.
-See the [report example](handbook:references/architecture.md).
+If you cannot, the [report example](handbook:references/architecture.md#at-what-level-should-the-caller-describe-the-work) shows how to choose the level.
 
 ### Which decisions are entangled?
 
@@ -208,8 +209,8 @@ questions. Try them on commands and file formats too.
 
 A search of the workspace can miss external callers. A project may
 promise compatibility for every public item. Check that policy even
-if the only callers you find are internal. See the
-[architecture reference](handbook:references/architecture.md) for a Rust re-export
+if the only callers you find are internal. If callers outside the workspace
+could depend on it, the [example across crates](handbook:references/architecture.md#example--an-interface-across-rust-crates) shows a Rust re-export
 and two different decisions about supporting old files.
 
 ### Which version will people upgrade from?
@@ -390,7 +391,7 @@ with `git checkout`. An edit you made an hour ago in the same file goes with it,
 command asked.
 
 - **Commit before you try something on a file.** Then undoing the trial brings you back to your
-  own work. For a mutation, [`mutate run`](handbook:references/oracles.md) restores the
+  own work. For a mutation, [`mutate run`](handbook:references/oracles.md#when-targeted-mutation-helps) restores the
   text itself.
 - **Look before a Git command that discards.** `git checkout`, `git restore` and `git reset` on a path,
   `git reset --hard`, `git clean` and `git rm -f` ask nothing. Run `git status` and `git diff HEAD -- <path>` first.
@@ -431,8 +432,8 @@ already catch.
 If you deliberately change observable behaviour and every existing
 test still passes, ask what those tests would notice. A test can
 correctly check a rule for any configured value and accept a mistake
-in the value itself. See [test oracles](handbook:references/oracles.md)
-for how to check each independently.
+in the value itself. [Does the test check the value or the rule?](handbook:references/oracles.md#does-the-test-check-the-value-or-the-rule)
+says how to check each independently.
 
 ### Where could a test observe the mistake?
 
@@ -468,12 +469,18 @@ in reverse. Did any test exercise the failing situation? If so, why
 did it accept the result? Adding the reported input alone can leave
 the original blind spot intact.
 
+%% See `habit@agents@trusts-a-test-by-one-fault`. An offer to someone who doubts the test would reach nobody, so this names what they can see.
+If the expected value of a test comes from the code under test, or the test only reads back what that code wrote, read
+[Find a comparison](handbook:references/oracles.md#find-a-comparison) before you rely on it. That it catches the one fault you thought of says little about others.
+
 When adding a test, check that it reaches the relevant path and
 would fail for the intended reason. Following the input through to
 the assertion can be enough. You can also try a known bad result.
 If you still doubt whether the test would notice a mistake inside
 the implementation, try introducing that mistake temporarily.
-This is **targeted mutation**.
+This is **targeted mutation**. Before your first one in this session, read
+[how to run and judge it](handbook:references/oracles.md#when-targeted-mutation-helps). A mutation that never reached the
+intended test looks like a result.
 
 %% See `design@methodology@reasoning-behind-tests`.
 If nearby tests describe exact mutations, ask what the next maintainer
@@ -497,8 +504,8 @@ relies on? Another test may already catch it. Several useful scenarios
 can detect the same fault. Keep inputs for the situations they exercise
 even when you cannot name a mutation unique to each one.
 
-See [test oracles](handbook:references/oracles.md) for reusing a check
-across scenarios, running a mutation and interpreting the result.
+If you cannot tell, [test oracles](handbook:references/oracles.md) helps you to find a comparison, reuse a check
+across scenarios and interpret the result.
 
 %% See `design@methodology@testing-sensitivity` for the parser case.
 ### What makes a failure unreachable?

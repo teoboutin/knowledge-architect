@@ -127,7 +127,7 @@ Look for knowledge the work established even where no entry changed.
 When an issue closes or a plan retires, try the next task without it.
 What will disappear with the temporary material?
 
-For a surprising removal, [recover the reasoning](../references/knowledge/recovery.md)
+Before you judge a surprising removal, read [how to recover a reason](../references/knowledge/recovery.md) and follow the reasoning
 from the introduction and subsequent corrections. The problem might
 have disappeared with the old design. It might still matter but have
 another solution, or the project might have good reason to accept the

@@ -314,7 +314,8 @@ It needs no further permission for this.
    and also if the harness does not offer or know the role.
 4. **Name in the assignment** its checkout, build and scratch directories,
    the revision, what to compare it with, such as `{{base}}`, and the
-   questions to answer. Copy the paths from what `worktree take` printed. Mistakes slip into paths
+   questions to answer. Leave out what you concluded yourself, for example that a change is safe, since the
+   reader may reason from it. Copy the paths from what `worktree take` printed. Mistakes slip into paths
    retyped for each reader.
    Say that the checkout is a pool slot and that it writes only there and
    in its scratch directory. A cold reader needs the document

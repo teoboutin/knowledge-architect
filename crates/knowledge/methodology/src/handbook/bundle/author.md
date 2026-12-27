@@ -8,7 +8,8 @@ search, [Review](handbook:methods/review.md) for independent scrutiny and
 [Planning](handbook:methods/plan.md) for an implementation handoff.
 
 %% The timing matters. See `design@methodology@authoring-occasion`.
-- To edit sources or publish an addition, see [maintaining the handbook](handbook:references/handbook.md).
+- Before you edit sources or publish an addition, read the opening of [Maintain the handbook](handbook:references/handbook.md) and
+  [how to add to it](handbook:references/handbook.md#add-to-the-handbook).
 - Use the [instructions role](handbook:roles/instructions.md) to examine the delivered text against the criteria here.
 
 ## Essential responsibilities
@@ -362,8 +363,8 @@ you did not think of. A rule tends to earn its place in cases like these.
 | The choice belongs to the owner. | Ask before adding a paid service. |
 
 Agents have other habits that can turn an instruction against its purpose.
-[What agents tend to do](handbook:references/habits.md) lists them. Try your
-wording on those that could meet it. They matter too
+Before you settle the wording, read [What agents tend to do](handbook:references/habits.md) and try it
+on those that could meet it. They matter too
 [when you remove an instruction](#did-it-hold-a-habit-back).
 
 When you do write a rule, say what it is for, what is enough and what stays open. If you
@@ -450,8 +451,7 @@ effects in code.
 
 The criterion can help someone reject a design while still leaving them
 unable to construct a better one. The method gives them a design to try.
-The example shows where to look for evidence that it worked. See
-[implementation architecture](handbook:references/architecture.md) for a fuller treatment.
+The example shows where to look for evidence that it worked.
 
 ### Match the help to the task
 
@@ -551,8 +551,8 @@ change, shorten, move, reorder or remove it.
 
 %% A large change is an occasion that the editor notices. See `design@methodology@methods-gathered-by-subject`.
 When you add much to a page or change much of what it says, look at the whole page too. Additions scatter a subject over several places.
-[Gather a page by subject](handbook:references/gather-by-subject.md#does-the-page-need-it) lists the signs and says how to put
-it in order. Tell the owner if you see them. Whether to do it now is a separate decision.
+Read [the signs](handbook:references/gather-by-subject.md#does-the-page-need-it) and compare the page with them. The same page says how to put
+it in order. Tell the owner if you see the signs. Whether to do it now is a separate decision.
 
 %% See `design@knowledge@value-of-guidance` and `design@methodology@instruction-admission`.
 ### What would the reader lose without this passage?
@@ -585,8 +585,8 @@ could read in a paragraph.
 %% See `design@methodology@observed-habits`.
 ### Did it hold a habit back?
 
-Before you remove an instruction, ask whether it held one of the
-[habits of agents](handbook:references/habits.md) back. If you find none, say so and judge the removal on its merits.
+Before you remove an instruction, read the
+[habits of agents](handbook:references/habits.md) and ask whether it held one of them back. If you find none, say so and judge the removal on its merits.
 
 %% See `design@knowledge@learning-from-our-own-use`.
 ### Does it still reach its reader after a move?
@@ -680,5 +680,5 @@ as the instruction. Test mechanical promises such as whether an
 addition reaches the intended role. Judge what the reader can
 understand and do from the resulting text.
 
-For more help editing explanations, presenting an argument or expressing
-uncertainty, see [working prose](handbook:references/prose.md).
+If an explanation is hard to structure or its uncertainty could be misread,
+[working prose](handbook:references/prose.md) helps.

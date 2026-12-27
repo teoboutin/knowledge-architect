@@ -183,8 +183,8 @@ repair reveal? For a substantial search the main session can usually
 delegate to an [investigator](handbook:roles/searcher.md). Ask for the
 evidence behind consequential conclusions, contrary indications and
 limits.
-See [recovering knowledge](handbook:references/knowledge/recovery.md)
-for an example assignment and ways to follow changing terminology,
+Before you assign one, read the
+[example assignment](handbook:references/knowledge/recovery.md#give-a-substantial-search-to-an-investigator). If you carry out a substantial search through history yourself, read the whole page first. It has ways to follow changing terminology,
 deleted records and conflicting accounts.
 
 ### Has someone already investigated this symptom?
@@ -243,7 +243,7 @@ no local comment yet to tell you what matters.
 
 A project may know which results it needs to reproduce, and not why a routine loses precision. A specification,
 a library, a system that faced the same difficulty or a derivation can then establish more
-than another look at our own code. [Learn from outside the project](handbook:references/outside-sources.md) says where
+than another look at our own code. Unless you only look up a detail, read [Learn from outside the project](handbook:references/outside-sources.md) before you search them. It says where
 to start for each and which ideas transfer. What works elsewhere depends on conditions that may not hold here,
 so look for them before you rely on it.
 
@@ -254,7 +254,7 @@ the source or a reproducible observation.
 
 A distinction that users of the old solution rely on can disappear unnoticed. This holds
 for a part of this project too, above all when a refactor moves a responsibility.
-[Compare with the old one](handbook:references/outside-sources.md#when-replacing-an-existing-system) first.
+Before you replace it, read [how to compare with the old one](handbook:references/outside-sources.md#when-replacing-an-existing-system).
 
 ### How far to take a survey
 
