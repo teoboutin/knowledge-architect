@@ -8,6 +8,7 @@ guidance that helps the next contributor exercise judgement?
 
 The Author method now teaches much of this. It says how to find what explains a difficulty, when another remedy than text
 fits, whom to reach and when, and how to read the assembled result. The handbook reference says how to install an addition.
+The reference on gathering a page by subject says how to put a page in order that has grown over time. No other project has tried it.
 Setup asks a project that adopts or upgrades to compare its own instructions with our methods.
 
 Thaum put its own instructions in this form on 24 December 2026, with two methods, two roles, a reference and four additions
