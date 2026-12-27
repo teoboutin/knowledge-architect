@@ -112,10 +112,24 @@ telling the owner was enough. Had the owner accepted the refusal only
 because no other route existed, the choice itself would have been open
 again.
 
+So the method asks for that sentence even when the choice stands. An owner who
+hears nothing keeps deciding on something that is wrong. It costs them a line to read.
+
+When the choice does have to be reopened with the owner, the work that depends
+on it waits. They had weighed it, and going on would undo what they settled
+before they could answer. The cost is that this part stops while they are away.
+
+How far that discretion reaches was asked on 17 December 2026. Of three positions the owner "was aiming for" the middle one "overall", which covers
+technical design choices within established intentions and acceptable consequences. They did not take the widest, any choice that they have not explicitly reserved.
+They added that "such decisions reach me at some moment". So that a choice was not reserved does not alone make it the agent's.
+
 An unanswered proposal leaves the owner's position open. Attributing
 it to the owner could turn an ordinary exercise of discretion into a
 constraint on later work. Waiting for an answer on every proposal
-would surrender the discretion the owner delegated. Teach the agent
+would surrender the discretion the owner delegated. So for a choice that matters
+and lies within the agent's discretion, the agent asks once more and goes on meanwhile, and its report says that the owner has not answered.
+The owner may then find it already built and merged. If asking stopped the work, an agent would do better
+not to ask, as `design@knowledge-architect@owner-reservations` explains. Teach the agent
 to identify who can decide and to preserve the actual grounds.
 
 ### Why teach the distinction on arrival?
