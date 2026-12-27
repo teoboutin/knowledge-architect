@@ -28,9 +28,10 @@ items below can show what to change in them.
 
 ## Unordered
 
-- Look again at the methods that were not gathered by subject, per `design@methodology@root-introduction`. Assessment and Setup wait until they have been used. Plan got
-  small repairs and is still partly scattered. The account of this work fills more than a third of that subject, and could become one of its own.
-- Judge the lists of what could leave the methods, in `issue@methodology@passages-that-say-the-same-thing-twice`.
+- Look again at the methods that were not gathered by subject, per `design@methodology@methods-gathered-by-subject`. Assessment and Setup wait until they have been used. Plan got
+  small repairs and is still partly scattered.
+- Judge the lists of what could leave the methods, in `issue@methodology@passages-that-say-the-same-thing-twice`, one passage at a time. Record is done.
+- `issue@methodology@links-that-only-offer-a-reference`
 - `issue@gates@rework-how-the-gates-are-started`. The owner has other
   ideas to describe first.
 - `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
