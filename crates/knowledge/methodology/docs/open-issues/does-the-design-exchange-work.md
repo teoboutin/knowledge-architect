@@ -16,6 +16,8 @@ at that". It does not deliver that yet. The owner has held design discussions wi
 "To reintroduce a bit more of the structure and ceremony of the v0.12 design skill", which "worked very well for involving me". They want a deeper discussion of it first, and asked to leave all of it for later, investigations included. Some of that structure was left out on purpose, partly on their own judgement of 24 December, per
 `design@methodology@structure-the-flow`. So a discussion has to find out which part they miss.
 
+We suspect that the wording plays a part too, which the owner has not said. See `issue@methodology@advice-that-was-meant-as-an-instruction`.
+
 ## What came before
 
 Before those discussions they wrote that it "will certainly require smoke test where I involve myself significantly to

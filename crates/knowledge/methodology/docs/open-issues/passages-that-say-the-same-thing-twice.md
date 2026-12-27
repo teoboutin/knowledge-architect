@@ -59,19 +59,6 @@ A reviewer who tried the page on cases found this in both editions on 27 Decembe
 - “Try reading the record as if the change had shipped” stands under the occasion of a new choice. It would help on the first reading too, per
   `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`.
 
-## What could leave Investigate
-
-Seen while Investigate was gathered by subject in December 2026, and left in place. Nobody has judged these either.
-
-| Passage | Why it might go | What it does for its reader |
-| --- | --- | --- |
-| The part on listing implementation gaps, with its table | It serves someone who plans, assesses or prepares a release. | It shows a command that nobody would guess. |
-| How to read the goals, principles and assumptions in full | The introduction names the files and commands. | It says why a title is not enough and how to avoid a shortened result. |
-| The commands that search transcripts | The reference on recovering knowledge explains the same commands. | Someone who asks where else to look finds them without another page. |
-| The table of purposes under “What are you trying to establish?” | It names kinds of questions that an investigator knows. | It reminds that the evidence can change the question. |
-| In “Find the knowledge behind the answer”, the paragraph on a measurement that appears in three places, and the one on conventions shared across a collection | They did nothing for a reader who tried the page on fifteen cases. | The first shows how the three kinds of account differ. The second warns that an area without subjects can still hold an introduction. |
-| Some rows of the table of occasions under “Notice discoveries while the question is open” | Ten rows are many, and some are close to each other. | Each has an example of a moment that is easy to miss. |
-
 ## What Implement does not say
 
 A reviewer who tried the page on cases found this in both editions on 27 December 2026. “Can you go back after a trial?” does not say what to do when one file holds both your own edits and the trial.
