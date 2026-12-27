@@ -28,7 +28,8 @@ asking for a review. Run it again after repairs.
 Give the branch its shape first, as described above. A rewrite after the pull request is open costs another run of CI.
 
 Open the pull request with `gh pr create --title <title> --body <body>`, or `--fill`. This starts CI, and so
-does every later push. If the branch touches paths, processes or line endings, you can open it before the
+does every later push. The body is a good place to say
+[where the owner should look first](#show-the-owner-where-to-look-first), and `--fill` takes it from the commits. If the branch touches paths, processes or line endings, you can open it before the
 review ends. Windows runs only there and often finds that kind of defect.
 
 %% See `design@knowledge-architect@ci-trigger-shape`.
