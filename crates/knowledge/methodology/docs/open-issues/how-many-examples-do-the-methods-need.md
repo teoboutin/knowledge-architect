@@ -14,7 +14,7 @@ An investigator read the ten methods whole and sorted 164 examples, about a fift
 - **Stories that carry a distinction, and contrasts of wrong and right.** 68 examples, about 60% of the words. A record does not replace them. It shows what was kept and never the mistake, and someone who misses a distinction does not know to look for it.
 - **The rest** are mostly instances of a few words.
 
-Of the 83 longer ones they thought that the advice can be used without the example for 29, partly for 44 and not for 10. Seven confused them. Three are repaired or removed. The others are in Record, the row “Distinction” of the possible openings and the test that protects a behaviour while a technique changes, in Investigate, the failure after registering a worktree, and in Implement, the checker and the installer
+Of the 83 longer ones they thought that the advice can be used without the example for 29, partly for 44 and not for 10. Seven confused them. Four are repaired, replaced or removed. The others are in Record, the row “Distinction” of the possible openings and the test that protects a behaviour while a technique changes, and in Implement, the checker and the installer
 that share a policy on line endings.
 
 This was examined once before, on 21 December 2026, when the owner asked to use fewer examples. Five investigators favoured keeping most of the longer ones, and some were repaired. See `git show 5b897a23f:docs/plans/engineering-knowledge/examples.md`, with their reports in material/examples/ beside it.
