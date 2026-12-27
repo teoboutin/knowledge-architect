@@ -528,8 +528,8 @@ checked, although the skill forbade it. So the advice reduces such cases at best
 The owner added that this session "is not really representative of a real design session". It mixed a large migration, development and design, with
 observations of theirs "being injected in the middle, which is far from ordinary. It can still teach us a bit."
 
-Whether agents follow the new text is unknown. The owner wants to find out by taking part in real design work, and expects that to
-clarify what they want. See `issue@methodology@does-the-design-exchange-work`.
+On 27 December 2026 the owner reported from another project that agents with 0.14 do not reliably bring arguments and alternatives or question their words, and start to implement
+too soon. They propose to bring back some of the structure of the old skill, and want to discuss it first. See `issue@methodology@does-the-design-exchange-work`.
 
 ### Give proposals the same opportunity to improve
 

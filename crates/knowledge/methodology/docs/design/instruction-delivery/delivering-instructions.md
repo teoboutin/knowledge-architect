@@ -320,7 +320,7 @@ A fixed limit would reject readable chapters and give false confidence
 about others.
 
 On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them. Since
-then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of Record has been judged too, so it stays longer than this on purpose. For the others the list is in
+then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of Record and of Design has been judged too, except the examples of Record and the two dialogues of Design. So most of their length is on purpose. For the others the list is in
 `issue@methodology@passages-that-say-the-same-thing-twice`, so their length is no decision yet.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`

@@ -72,11 +72,12 @@ reading little to admit. An agreed design can now precede its
 implementation. The readers would still have had to choose between the
 two readings, and that choice decided the outcome.
 
+An explanation can help a later reader in several ways.
 Recognition and orientation can matter even before a reader knows
 which choice to question. Understanding and judgement can help them
 interpret an unfamiliar tradeoff. Reuse saves repeated investigation.
 Challenge lets them revisit the grounds when circumstances change.
-One well placed explanation may do all six. Use the distinctions to
+One well placed explanation may do all of this. Use the distinctions to
 improve what a reader can recover. Requiring one example per benefit
 would invite writers to invent applications or duplicate the account.
 

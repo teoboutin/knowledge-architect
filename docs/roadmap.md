@@ -30,7 +30,9 @@ items below can show what to change in them.
 
 - Look again at the methods that were not gathered by subject, per `design@methodology@methods-gathered-by-subject`. Assessment and Setup wait until they have been used. Plan got
   small repairs and is still partly scattered.
-- Judge the lists of what could leave the methods, in `issue@methodology@passages-that-say-the-same-thing-twice`, one passage at a time. Record is done except for its examples.
+- Judge the lists of what could leave the methods, in `issue@methodology@passages-that-say-the-same-thing-twice`, one passage at a time. Record is done except for its examples, and Design except for its two dialogues.
+- `issue@methodology@does-the-design-exchange-work`. The owner wants a discussion first, before any investigation or redesign.
+- `issue@methodology@report-what-a-piece-of-work-recorded`, also for that discussion
 - `issue@methodology@do-agents-read-the-references-now`, after some weeks of use
 - `issue@gates@rework-how-the-gates-are-started`. The owner has other
   ideas to describe first.

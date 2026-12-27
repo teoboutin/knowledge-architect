@@ -21,7 +21,7 @@ This was examined once before, on 21 December 2026, when the owner asked to use 
 
 ## What we do
 
-We judge the examples of each method together with what else could leave it, in `issue@methodology@passages-that-say-the-same-thing-twice`. `design@methodology@what-a-method-keeps` says which stay. Those of Record are still to be judged, since its list was settled before. We run no trial with invented tasks.
+We judge the examples of each method together with what else could leave it, in `issue@methodology@passages-that-say-the-same-thing-twice`. `design@methodology@what-a-method-keeps` says which stay. Those of Record are still to be judged, since its list was settled before. The two dialogues of Design wait for `issue@methodology@does-the-design-exchange-work`. We run no trial with invented tasks.
 
 ## What speaks for care
 
