@@ -3,7 +3,7 @@ kind: question
 ---
 # What in the methods is said twice, or could move to a reference?
 
-Settle this apart from any rewrite that gathers a method by subject, per `design@methodology@root-introduction`.
+Settle this apart from any rewrite that gathers a method by subject, per `design@methodology@methods-gathered-by-subject`. How to judge a passage is in `design@methodology@what-a-method-keeps`.
 
 ## What an earlier reader found
 
@@ -17,13 +17,7 @@ or move". It left the tree with the plan it belonged to. Its line numbers are th
 
     git show 99dd06096:docs/work/record-migration/material/review/assessment-first-read.md
 
-## Other suggestions of the same reader
-
-They proposed to move about 3,100 words out of the three methods read before every change, into references. Six of the eight parts are settled, per `design@methodology@root-introduction`. Saving a discussion,
-collections of a project's own, the premortem and sources outside the project moved. The advice on separating responsibilities stays in Design, and how to delegate stays in Investigate. These two are open.
-
-- From Record, how to organise subjects, except the table of heading levels, to the reference on organisation. About 650 words.
-- From Record, how to write a finding, to the reference on grounding. About 270 words.
+The same reader proposed to move about 3,100 words out of the three methods read before every change. All eight parts are settled, some by keeping them, per `design@methodology@what-a-method-keeps`.
 
 ## What stays unclear in Review
 
@@ -51,19 +45,6 @@ A reviewer who tried the page on cases from our history found this in both editi
 - Someone who closes an issue is told to explain what resolved it, and not where.
 - The form of a citation for an area of a register that the project declared itself is shown nowhere.
 
-## What could leave Record
-
-Seen while Record was gathered by subject in December 2026, and left in place. Nobody has judged these either.
-
-| Passage | Why it might go | What it does for its reader |
-| --- | --- | --- |
-| In “Organise subjects for readers”, how to open a design README and how to turn an area file into a directory | It is needed only when a register starts or an area grows. The references on grounding and on organisation could hold it. | `check` refuses a malformed map, and this says what a good one looks like. |
-| “An opportunity to do something new”, a worked example of about 40 lines | The reference with worked designs could hold it. | It is the only complete example of a design subject in the method, with its heading and identifier. |
-| The table under “What would disappear with this citation?” | The two examples below it already show why a citation helps. | It lists reasons that a writer might not think of. |
-| In “What should survive a replacement?”, the example of a search report with a blank field | It is hard to follow without knowing the report. | It shows a lesson that outlives the form that taught it. |
-| In “Where should one subject end?”, the paragraphs on trying a sentence and on correcting a premise | The reference on organisation makes both trials with examples. | They reach everyone who writes an entry. The reference reaches only those who follow the link. `design@methodology@partition-by-argument` says that the method asks for both. |
-| In “What did the owner contribute to this choice?”, the first two paragraphs | The table below them shows most of it. | They ask for the hedges and conditions of the owner, which the table does not. |
-
 ## What Design does not say
 
 A reviewer who tried the page on cases found these in both editions on 27 December 2026.
@@ -73,7 +54,7 @@ A reviewer who tried the page on cases found these in both editions on 27 Decemb
 
 ## What could leave Design
 
-Seen while Design was gathered by subject in December 2026, and left in place. Nobody has judged these either. Its advice on architecture is not among them, per `design@methodology@root-introduction`.
+Seen while Design was gathered by subject in December 2026, and left in place. Nobody has judged these either. Its advice on architecture is not among them, per `design@methodology@what-a-method-keeps`.
 
 | Passage | Why it might go | What it does for its reader |
 | --- | --- | --- |
