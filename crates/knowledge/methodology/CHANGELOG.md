@@ -44,6 +44,8 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: When a fact behind a choice of yours turns out to be false, agents tell you even if the choice still holds. If the choice has to be reopened with you, the work that depends on it waits for your answer. When you leave an
   important question unanswered on a choice within their discretion, they ask once more, go on with their proposal meanwhile and say so in their report.
   They hold the merge until you answer if merging would reach users at once or be costly to undo.
+- Workflow, patch: The Investigate method lists its responsibilities with links too. How to test an answer and have it challenged now stands in one place. What agents owe has not changed. How to learn from sources outside the project is now a page of its own,
+  references/outside-sources.md, and Investigate says when to open it. Two headings of methods/investigate.md are gone, "Which ideas transfer?" and "When replacing an existing system". Both are on that page. If your own files link to them, change the link. `check` does not notice.
 
 ## 0.14.0
 
