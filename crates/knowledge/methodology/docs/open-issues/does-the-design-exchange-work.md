@@ -16,6 +16,17 @@ at that". It does not deliver that yet. The owner has held design discussions wi
 "To reintroduce a bit more of the structure and ceremony of the v0.12 design skill", which "worked very well for involving me". They want a deeper discussion of it first, and asked to leave all of it for later, investigations included. Some of that structure was left out on purpose, partly on their own judgement of 24 December, per
 `design@methodology@structure-the-flow`. So a discussion has to find out which part they miss.
 
+### When is a plan worth writing first?
+
+On 27 December 2026 we proposed to make the review of a plan with substantial changes a plain order in Review. The owner answered that they had "not gone once through a design session followed by writing a clean plan, then autonomous implementation, with clean separation between each step, like the v0.12 workflow was organised". Their work had been "smaller iterations with a short discussion followed directly by a small branch", here and in another project.
+So "on this one instance, I can't tell actually. I think we can leave it like this for now until I have more ground to see how such a situation goes." Review therefore keeps its wording, which strongly recommends that review and leaves the decision to the agent. Take the question up again after such a cycle. `design@methodology@early-scrutiny`, `design@methodology@review-repair-appended-or-folded` and `design@methodology@plan-lifetime` have the present answer.
+
+They think that writing a plan the way 0.12 did "was quite good". The only issue was that it was "excessively strict on structure over content", and nearly mandatory. They find it "always difficult to determine a way by which an agent can choose between plan first, or direct implementation".
+
+One idea of theirs can go with the discussion above. They would "consider a shape where the agents tries to consider whether a reviewed plan before implementation is useful, and to leave the final decision to owner". Such a plan would be reviewed, since otherwise they see little point in writing it before the work.
+
+### Wording
+
 We suspect that the wording plays a part too, which the owner has not said. See `issue@methodology@advice-that-was-meant-as-an-instruction`.
 
 ## What came before
@@ -57,4 +68,4 @@ The owner also wants to try the whole loop on a new feature in a project whose r
 - We also proposed to try the same small tasks with and without the handbook, to see which parts change the result and which could go. The
   owner was to help choose such trials, and that has not been discussed again.
 
-The issue can close when the method has been repaired after that discussion, and the owner has held design discussions with it and says that it involves them as they want. The record, and if needed the goals, should then say what they expect.
+The issue can close when the method has been repaired after that discussion, the question of a plan first has been answered or has an issue of its own, and the owner has held design discussions with it and says that it involves them as they want. The record, and if needed the goals, should then say what they expect.
