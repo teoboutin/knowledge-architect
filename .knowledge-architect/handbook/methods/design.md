@@ -37,12 +37,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
    arrange independent [transcript review](../methods/review.md#protect-what-the-owner-understands).
    This applies even when the only change is to the record.
 
-## Which methods belong alongside design?
-
-[Investigate](../methods/investigate.md) what the decision depends
-on. Keep exploring as new questions arise.
-Read [recording](../methods/record.md) alongside this method
-to find where to keep what you learn and how to revise existing accounts.
+## Which other methods join in?
 
 Use [planning](../methods/plan.md) when the work needs
 coordination or a lasting account of how to proceed.
@@ -225,8 +220,7 @@ an assumption, change the representation or reuse a capability.
 
 Try moving a responsibility to a different participant or time, separating
 things that change independently, or removing a requirement to see what
-breaks. Generating guidance before consultation, for instance, lets a
-contributor read it while the build is broken.
+breaks.
 
 If the alternatives share a difficult constraint, ask who else has
 had to handle it. A [survey](../references/outside-sources.md) can reveal
@@ -333,11 +327,8 @@ to decide where to go deeper together.
 | Verification | What gives us confidence that the implementation actually delivers the intended behaviour. |
 | Limitations | Where the design can fail, what remains uncertain and what conditions it depends on. |
 
-For a scientific calculation, walk through the algorithm in pseudocode.
-If the implementation rounds a small negative variance up to zero,
-show when that happens. Could it conceal loss of precision? What
-independent calculation would reveal the difference? Decide with
-the owner what a scientist should learn from the reported value.
+For a calculation, walk through the algorithm in pseudocode, including where it departs from the theory.
+What would reveal a wrong result? Decide with the owner what a reader should learn from the result.
 
 ### Ask questions that let the owner think
 
@@ -476,7 +467,7 @@ never receives the answer. Where could the interruption have happened?
   twice? What can we safely offer the caller?
 
 Check which observations the real backend can supply after an
-interruption. A stand-in for it might tell you more than a real one.
+interruption. A stand-in written for a test can report things that the real one never will.
 
 The missing answer alone cannot settle whether to launch again.
 The interface might need separate operations for retrieving a result
@@ -513,9 +504,7 @@ What would you have to bring with you?
 | Render | How could we present or write that result in each required form? |
 
 These words describe roles relative to an operation. The same value
-can play several. For instance, the outcome of examining an attempt
-can be a model of its delivery status and an input to deciding
-whether to retry. Try representing uncertainty explicitly. Use types
+can play several. Try representing uncertainty explicitly. Use types
 to exclude inconsistent states where practical and check remaining
 invariants at runtime.
 
@@ -656,32 +645,14 @@ the problem after everyone involved has forgotten this discussion.
 Pick a plausible task. What might that person miss, misunderstand
 or needlessly investigate again?
 
-| Contribution | What the next contributor gains |
-| --- | --- |
-| Recognition | They know a problem exists and when to suspect it. |
-| Understanding | They can explain how it arises and what else it affects. |
-| Judgement | They know which considerations influence a choice here and why. |
-| Reuse | They can build on an investigation without having to repeat it. |
-| Challenge | They can see what would invalidate a conclusion and reconsider it on its actual grounds. |
-| Orientation | They know where to find the relevant explanation, implementation or evidence. |
-
-Use these ideas to find gaps. A single explanation can help in several
-ways. There is no need to label the record, work through every row or
-write an answer for each choice.
-
 ### Try changing the solution
 
 Suppose a failed import can leave a partial dataset. The team decides
 to keep the partial results. Ask what someone proposing automatic cleanup
 would need to know. Was the deciding concern the cost of reproducing a
 failure, a duty to retain original samples, or simply a preference
-between adequate solutions?
-
-A new diagnostic log might settle the first concern and leave the
-second untouched. Ask which reason actually mattered while the people
+between adequate solutions? Ask which reason actually mattered while the people
 who weighed it are present. The answer can change today's design too.
-If original samples must survive, find out whether the partial dataset
-contains the only copy.
 
 ### Keep the grounds of a choice clear
 
@@ -733,16 +704,11 @@ inform a choice the owner reserved. Ordinary implementation details
 such as local variable names need no such account.
 
 An implementer may know how to proceed while the owner still wants
-to understand how an algorithm handles uncertain readings. Walk
-through a case together before committing to that choice. If the
-owner is unavailable, continue work that leaves this choice open.
+to understand a part of the design. Walk
+through a case together before committing to a choice there. If the
+owner is unavailable, continue work that leaves it open.
 
-### What did the owner understand?
-
-A reader comparing the discussion with the result can catch a qualification
-lost from the plan or a claim about the result that the work cannot
-support. During a long discussion, give readers manageable portions
-and let them follow later corrections.
+### Keep the exchange
 
 When the owner signals that a substantial discussion is ending,
 [save the exchange](../methods/record.md#save-the-discussion-while-you-have-it).

@@ -58,6 +58,7 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: AGENTS.md tells agents that a reference which a method says to read before a step is part of the method for that step. The other links stay offers. Agents had seldom opened the references that a method only offered.
 - Workflow, patch: the methods and roles say to read a reference before a step that goes wrong without it, such as moving code to another module or replacing something. They offer the others by the difficulty that they help with, and link to the section that they mean. In AGENTS.md six references have a more precise occasion. If you wrote references of your own, give them an occasion that not all work has.
 - Workflow, patch: in a project that has entries already, the Record method asks agents to open two before they write their first of a kind, for the form.
+- Workflow, patch: The Design method is shorter where a passage said again what stands elsewhere, or used an example that few readers could follow. Two headings of methods/design.md are gone. For "Which methods belong alongside design?" see "Which other methods join in?", and for "What did the owner understand?" see "Keep the exchange" and, on the reader who compares the discussion with the result, methods/review.md. If your own files link to one of these headings, change the link. `check` does not notice.
 
 ## 0.14.0
 
