@@ -20,25 +20,26 @@ even when it is the source of the trouble. Try to question it yourself.
 Show the owner what all the alternatives take for granted, which
 difficulty keeps coming back and what a part costs to keep.
 
+%% See `design@methodology@check-the-account-the-owner-received`.
+%% Each line links to what says how to do it, per `design@methodology@root-introduction`.
 ## Essential responsibilities
 
 %% See `design@methodology@configured-workflow`.
 {{fragment:mandatory}}
 
-- Investigate the problem and its consequences before judging how much
-  discussion it needs. An ordinary correction can need none.
-- Involve the owner while they can still shape consequential behaviour
-  and implementation architecture. Respect their decisions, reservations
-  and delegation.
-- Bring your own engineering judgement. Develop and challenge proposals
-  from either participant. Before you ask the owner to agree to a choice
-  that matters, show what your proposal is for, what it costs and the
-  strongest other way you know, or say that you looked and found none
-  worth proposing. Check the facts it rests on first.
-%% See `design@methodology@check-the-account-the-owner-received`.
-- Before you integrate work that rests on choices settled with the owner,
-  arrange independent [transcript review](handbook:methods/review.md#protect-what-the-owner-understands).
-  This applies even when the only change is to the record.
+1. **[Investigate](handbook:methods/investigate.md) the problem and its consequences** before judging how much
+   discussion it needs. An ordinary correction can need none.
+2. **Involve the owner** while they can still shape [consequential](#decide-what-needs-discussion) behaviour
+   and implementation architecture. Respect their [decisions and reservations](#whose-choice-is-it)
+   and their [delegation](#decide-what-needs-discussion).
+3. **Bring your own engineering judgement.** [Develop and challenge](#argue-the-proposals-together) proposals
+   from either participant. Before you ask the owner to agree to a choice
+   that matters, [show](#show-the-owner-enough-to-judge) what your proposal is for, what it costs and the
+   strongest other way you know, or say that you looked and found none
+   worth proposing. Check the facts it rests on first.
+4. **Before you integrate work that rests on choices settled with the owner,**
+   arrange independent [transcript review](handbook:methods/review.md#protect-what-the-owner-understands).
+   This applies even when the only change is to the record.
 
 ## Which methods belong alongside design?
 
@@ -62,7 +63,8 @@ can still shape it.
 
 A local decision within an established approach can affect users
 enough to deserve an explanation and still be yours to make. Check
-separately whether the owner has reserved the decision.
+separately whether the owner has reserved the decision. Recover the purpose
+of an earlier choice, explicit reservations and commitments others now rely on.
 
 Several considerations can apply to the same decision.
 
@@ -73,7 +75,15 @@ Several considerations can apply to the same decision.
 | Visibility | Explain consequential uses of discretion, the reasons, effects and remaining doubts. | The owner hears about an edit and misses the guarantee it weakens. |
 | Discretion | Resolve ordinary engineering details and keep independent work moving. | Routine choices turn into a queue of approvals. |
 
-%% See `design@methodology@fork-choice-in-weak-form`.
+A large migration might follow an understood design. A tiny change in
+rounding can decide whether a scientific result is reliable. Ask what
+opportunity to influence the outcome would be lost by waiting. Check for
+lasting commitments, new representations, changes in responsibility and
+effects on correctness, performance or trust.
+
+If an existing commitment answers the question, explain it. Ask about
+reopening it when the consequences warrant that.
+
 %% See `design@methodology@autonomy-builds-on-recorded-answers`.
 Before asking the owner for a fact or a priority, look for an answer they
 already gave, in the record and then with `{{command}} transcript search`.
@@ -82,29 +92,6 @@ can correct it. If it covers only a similar case, ask about the difference.
 [Record](handbook:methods/record.md#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask)
 what you learn. This saves the owner from repeated questions. It is no
 reason to skip discussing a new choice with them.
-
-If the owner leaves a proposal unanswered, keep it distinct from
-what they agreed to. For a reserved choice, pause dependent work.
-Within your discretion you can adopt the proposal on its merits.
-When explaining the decision, say who made it and why.
-
-Check authority for irreversible actions separately. Permission to
-choose a solution need not include permission to publish it or
-discard someone’s work. If an existing commitment answers the question,
-explain it. Ask about reopening it when the consequences warrant that.
-
-A large migration might follow an understood design. A tiny change in
-rounding can decide whether a scientific result is reliable. Ask what
-opportunity to influence the outcome would be lost by waiting. Check for
-lasting commitments, new representations, changes in responsibility and
-effects on correctness, performance or trust.
-
-Recover the purpose of an earlier choice, explicit reservations
-and commitments others now rely on.
-Prior approval alone gives an existing design no extra merit. Compare
-solutions for the same uses and conditions. Then assess transition risks,
-costs and timing. Extensive documentation work may call for staging the
-change. Keep a better direction visible even if it must wait.
 
 %% See `design@methodology@forming-a-purpose`. The first clue may
 %% arise long before anyone thinks to question a goal.
@@ -221,19 +208,92 @@ their choice.
   overturn the comparison. A preference of the owner can decide while the
   comparison still holds.
 
-%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
-When the owner chooses between ways that remain open, or against your advice, take
-that way. The choice holds until a new fact or argument separates the ways. Repeating
-what was already weighed reopens nothing.
+%% See `design@methodology@structure-the-flow`.
+### Which distinctions matter?
 
-When new evidence undermines something you agreed on, check what depended on the
-mistaken premise. The choice may still be sound. If it is not, explain the
-consequences and reopen it with the owner when it changes what they could
-reasonably expect, when users would notice, or when it is costly to undo. Otherwise make
-the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
+Start with the words owners and users already use. Compare the project
+record with earlier tools and interfaces. A broad term that serves a
+goal can hide a distinction users need in a command. When one term
+covers cases that need different treatment, name what varies and try
+using the distinction to reason about another case.
 
-If a reserved choice arises during autonomous work, pause what depends on it
-and continue the rest.
+Before inventing a term, look for one used in software engineering or
+the application domain. For a public interface or document, ask what
+its intended readers will expect the name to mean. If audiences differ,
+try qualifying or defining a familiar term before replacing it. A phrase
+can fit better than a single word. Discuss what users would have to
+relearn if an established term changes.
+
+A shared vocabulary can be enough. Consider distinct types when confusing
+the concepts could admit an invalid state or operation. Use headings or
+question numbers when people just need to find their place in a discussion.
+
+### Find another way to frame the problem
+
+Compare like things in a table. Explain how unlike things relate in
+prose or a diagram. When the choices seem artificially narrow, reverse
+an assumption, change the representation or reuse a capability.
+
+Try moving a responsibility to a different participant or time, separating
+things that change independently, or removing a requirement to see what
+breaks. Generating guidance before consultation, for instance, lets a
+contributor read it while the build is broken.
+
+%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@learning-from-other-systems`.
+If the alternatives share a difficult constraint, ask who else has
+had to handle it. A [survey](handbook:methods/investigate.md) can reveal
+a different way of framing the problem. When replacing a system, try
+a task its users already perform. Which distinctions must survive
+even if the mechanism changes completely?
+
+### Who else could challenge the proposal?
+
+%% See `design@methodology@delegating-investigations`.
+If every proposal starts from the same assumption, consider asking
+an [investigator](handbook:roles/searcher.md) how else to approach
+the problem. Give them the intended use and settled constraints.
+Let them form a view before showing your preferred solution. Compare
+what each approach takes for granted and bring any consequential
+new choice into the discussion.
+
+While alternatives are still open, notice arguments like “all callers
+can tolerate stale results”. How did we identify those callers?
+An [independent challenge](handbook:methods/investigate.md) can uncover
+a use the original search missed while it can still change the design.
+
+%% See `design@methodology@early-scrutiny`.
+Before committing to a direction that would be costly to change,
+consider an [independent review](handbook:methods/review.md) of the
+choice itself. For instance, can a reader walk a real use through the
+proposed representation and expose something it cannot express?
+A sketch can be enough to ask that question, even without a plan.
+
+%% See `design@methodology@design-premortem`.
+If the proposal rests on accepting a consequential risk, consider
+an [independent review](handbook:methods/review.md) of that judgement.
+Give the reader the situation and what is at stake. Ask them to
+assess the consequences before hearing why you would accept them.
+Someone can spot a failure and still underestimate what it would cost.
+
+Involve the owner in consequential tradeoffs. A reviewer's agreement
+gives you no additional authority to accept a risk. If the owner
+accepts an occasional delay, what would change that judgement?
+Perhaps they start missing a publication deadline.
+Where a failure could go unnoticed and someone could act on the
+signal, consider [preserving a warning](handbook:methods/record.md)
+with the affected choice.
+
+%% See `design@methodology@design-premortem`. Keep the occasion here, since someone in a discussion reads this page and not the list of references.
+### How could a sound implementation disappoint?
+
+When the stakes warrant it, try a [premortem](handbook:references/premortem.md) once a direction looks
+promising and can still change. Suppose we implemented the design faithfully, it behaves as intended, and
+some time later the owner considers it a failure. What happened? This can help with a new capability,
+a replacement or several assumptions that have to hold together. The reference helps to trace such a failure
+and to judge whether it deserves action.
+
+## Talk it through with the owner
 
 ### Show the owner enough to judge
 
@@ -277,170 +337,110 @@ the ways you showed. A small choice needs only a recommendation and its reason.
 Nothing here asks you to record the options that lost. See
 [recording](handbook:methods/record.md) for what deserves a place there.
 
-%% See `design@methodology@structure-the-flow`.
-### Which distinctions matter?
+### What would help the owner judge the design?
 
-Start with the words owners and users already use. Compare the project
-record with earlier tools and interfaces. A broad term that serves a
-goal can hide a distinction users need in a command. When one term
-covers cases that need different treatment, name what varies and try
-using the distinction to reason about another case.
+[Follow an operation](#follow-an-operation-through-the-design) through the design, and use it
+to decide where to go deeper together.
 
-Before inventing a term, look for one used in software engineering or
-the application domain. For a public interface or document, ask what
-its intended readers will expect the name to mean. If audiences differ,
-try qualifying or defining a familiar term before replacing it. A phrase
-can fit better than a single word. Discuss what users would have to
-relearn if an established term changes.
-
-A shared vocabulary can be enough. Consider distinct types when confusing
-the concepts could admit an invalid state or operation. Use headings or
-question numbers when people just need to find their place in a discussion.
-
-### Find another way to frame the problem
-
-Compare like things in a table. Explain how unlike things relate in
-prose or a diagram. When the choices seem artificially narrow, reverse
-an assumption, change the representation or reuse a capability.
-
-Try moving a responsibility to a different participant or time, separating
-things that change independently, or removing a requirement to see what
-breaks. Generating guidance before consultation, for instance, lets a
-contributor read it while the build is broken.
-
-%% See `design@methodology@record-searched-before-the-work`.
-%% See `design@methodology@learning-from-other-systems`.
-If the alternatives share a difficult constraint, ask who else has
-had to handle it. A [survey](handbook:methods/investigate.md) can reveal
-a different way of framing the problem. When replacing a system, try
-a task its users already perform. Which distinctions must survive
-even if the mechanism changes completely?
-
-%% See `design@methodology@delegating-investigations`.
-If every proposal starts from the same assumption, consider asking
-an [investigator](handbook:roles/searcher.md) how else to approach
-the problem. Give them the intended use and settled constraints.
-Let them form a view before showing your preferred solution. Compare
-what each approach takes for granted and bring any consequential
-new choice into the discussion.
-
-When an alternative gains a new feature or becomes the preferred
-solution, ask which earlier conclusions depended on choosing differently.
-For example, sharing a cache across runs can introduce a question of
-freshness even while the discussion is still about speed.
-
-While alternatives are still open, notice arguments like “all callers
-can tolerate stale results”. How did we identify those callers?
-An [independent challenge](handbook:methods/investigate.md) can uncover
-a use the original search missed while it can still change the design.
-
-%% See `design@methodology@early-scrutiny`.
-Before committing to a direction that would be costly to change,
-consider an [independent review](handbook:methods/review.md) of the
-choice itself. For instance, can a reader walk a real use through the
-proposed representation and expose something it cannot express?
-A sketch can be enough to ask that question, even without a plan.
-
-Try the reason for a choice on another decision. Look for a case where
-it would mislead. If the reasoning transfers, propose a principle now,
-with a method for applying it and limits. [Preserve](handbook:methods/record.md)
-a useful local reason with the decision it explains.
-
-%% See `design@knowledge@preserving-understanding` and `design@methodology@recognise-valuable-knowledge`.
-## What should another contributor inherit?
-
-While the problem is still being understood, look back at the
-[discoveries made during investigation](handbook:methods/investigate.md#notice-discoveries-while-the-question-is-open),
-above all where the owner corrected your reading. What
-would lead another competent contributor to make the same mistake?
-
-For a discovery that may matter again, imagine someone revisiting
-the problem after everyone involved has forgotten this discussion.
-Pick a plausible task. What might that person miss, misunderstand
-or needlessly investigate again?
-
-| Contribution | What the next contributor gains |
+| Subject | Understanding worth developing together |
 | --- | --- |
-| Recognition | They know a problem exists and when to suspect it. |
-| Understanding | They can explain how it arises and what else it affects. |
-| Judgement | They know which considerations influence a choice here and why. |
-| Reuse | They can build on an investigation without having to repeat it. |
-| Challenge | They can see what would invalidate a conclusion and reconsider it on its actual grounds. |
-| Orientation | They know where to find the relevant explanation, implementation or evidence. |
+| Components | Their purposes, responsibilities and relationships. |
+| Interfaces | The important operations and guarantees, including between internal components. |
+| Models | What the representations mean, what they guarantee and where invalidity remains possible. |
+| Algorithms | How consequential computations work, including practical departures from the theoretical method. |
+| Verification | What gives us confidence that the implementation actually delivers the intended behaviour. |
+| Limitations | Where the design can fail, what remains uncertain and what conditions it depends on. |
 
-Use these ideas to find gaps. A single explanation can help in several
-ways. There is no need to label the record, work through every row or
-write an answer for each choice.
+For a scientific calculation, walk through the algorithm in pseudocode.
+If the implementation rounds a small negative variance up to zero,
+show when that happens. Could it conceal loss of precision? What
+independent calculation would reveal the difference? Decide with
+the owner what a scientist should learn from the reported value.
 
-### Try changing the solution
+%% See `design@methodology@structure-the-flow`.
+### Ask questions that let the owner think
 
-Suppose a failed import can leave a partial dataset. The team decides
-to keep the partial results. Ask what someone proposing automatic cleanup
-would need to know. Was the deciding concern the cost of reproducing a
-failure, a duty to retain original samples, or simply a preference
-between adequate solutions?
+Discuss a small batch of related questions at a time, in ordinary
+conversation, and settle it before you open the next. Explaining a choice
+well takes room, and a small batch leaves room for it. A complete list of
+everything open leaves each point too short to judge. Give the reasoning before the
+question. A selection dialog hides that reasoning and suggests that you
+already know every choice.
 
-A new diagnostic log might settle the first concern and leave the
-second untouched. Ask which reason actually mattered while the people
-who weighed it are present. The answer can change today's design too.
-If original samples must survive, find out whether the partial dataset
-contains the only copy.
+> "Do you agree to keep partial results?" asks for permission.
+>
+> "A failed import leaves samples nobody can date. Would you rather lose
+> them or have to judge them?" lets the owner tell you something new.
+
+Keep the few choices that shape the project apart from routine ones, which
+you can often decide and report. In a long list everything looks equally
+small, and the owner approves what they would have changed.
+
+%% See `design@methodology@plan-lifetime`.
+Number the questions when that helps to reply or to find a point again.
+Drop those that no longer matter.
+
+## What does the owner's answer settle?
+
+### Read the answer, then follow where it leads
+
+"Sounds good" may cover one part of a long message. Say what you now take
+as settled, so that the owner can correct you. A choice that matters and
+that the answer did not clearly reach stays open. Ask about it again on its
+own. A yes to a short list that names each choice covers the list.
+
+- An answer can change the problem. Follow it, even if your other
+  questions become pointless.
+- The owner may agree before anyone has seen all the consequences. Trace the
+  choice through what you had already agreed. If it breaks something, say
+  once what it breaks and what you would do about it. If they do not
+  respond, keep it among the open points and in your report.
+- After an informed decision, do not argue the same point again without
+  something new.
+- An idea the owner sends while you work deserves an answer, even if it is
+  only when you will come back to it.
+
+When you both keep repeating your positions, look for evidence instead, such
+as a prototype, a measurement or a failing test. Say beforehand which result would
+change your mind. If the options differ by less than it costs to tell them
+apart, say so and let the owner pick.
+
+%% See `design@methodology@plan-lifetime`.
+For substantial work, keep a shared working document up to date with the
+current proposal, the reasons, the alternatives and the open questions. When a
+correction changes a premise, update the conclusions that depended on it.
+
+%% See `design@methodology@fork-choice-in-weak-form`.
+### Whose choice is it?
+
+%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
+When the owner chooses between ways that remain open, or against your advice, take
+that way. The choice holds until a new fact or argument separates the ways. Repeating
+what was already weighed reopens nothing.
+
+If the owner leaves a proposal unanswered, keep it distinct from
+what they agreed to. For a reserved choice, pause what depends on it and
+continue the rest, also when it arises during autonomous work.
+Within your discretion you can adopt the proposal on its merits.
+When explaining the decision, say who made it and why.
+
+Check authority for irreversible actions separately. Permission to
+choose a solution need not include permission to publish it or
+discard someone’s work.
 
 %% See `design@methodology@grounds-for-a-choice`.
-### Keep the grounds of a choice clear
-
-Preserve what you established, including limits on the evidence.
-When a consequential choice falls to the implementer, examine a
-plausible alternative and check the premise that favours one over
-the other. If both would serve, a preference or a tie can be part
-of the explanation. If nobody weighed the alternatives, say so.
-
 Take care with [what you attribute to the owner](handbook:methods/record.md#what-did-the-owner-contribute-to-this-choice).
-Accepting your proposed default for a
-trial leaves open whether the owner shares your reasoning or wants
-the same default after the trial.
+Accepting your proposed default for a trial leaves open whether the
+owner shares your reasoning or wants the same default after the trial.
 
-During discussion, a [working document](handbook:methods/plan.md)
-can hold a tentative explanation so others can challenge it. Correct
-it as understanding develops.
+%% See `design@methodology@designs-rest-on-argument`.
+### What if new evidence undermines an agreement?
 
-Once you agree, [record](handbook:methods/record.md) the design while the
-reasons are fresh, even before anyone implements it, and
-[mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software).
-
-When the solution changes, trace a case through the replacement before
-retiring the explanation, and ask
-[what should survive](handbook:methods/record.md#what-should-survive-a-replacement).
-Even when the answer is to leave things alone, preserve discoveries
-that would save the next person from repeating the investigation.
-
-## Recognise an emerging area of knowledge
-
-%% See `design@methodology@recognising-design-areas`.
-When several questions keep bringing you back to the same concepts,
-try naming the concern they share. Imagine replacing the current
-solution. Which problems and distinctions would the next designer
-still need to understand together? Look for an existing account under
-that concern, including outside the components you expect to change.
-
-For example, importing measurements, combining them and displaying
-results can all raise questions about uncertainty. How errors correlate
-and what precision a reader can trust may deserve attention together
-even if one routine currently does all three jobs. Bring that wider
-question into the discussion while it can still change the design.
-
-%% See `design@methodology@component-cut-grounds`.
-Try the connection in both directions. If two kinds of work need
-different expertise and change independently, investigate a split.
-If several implementations keep solving the same problem, look for a
-shared responsibility and consider a parent component. In turn, trace
-a change through the code. What do maintainers have to understand
-together that the current record scatters or leaves implicit?
-
-Decide separately where to maintain that knowledge and which boundaries
-the code needs. Try a shared change and a local one as in the
-[architecture reference](handbook:references/architecture.md) before
-committing to a new component or crate.
+When new evidence undermines something you agreed on, check what depended on the
+mistaken premise. The choice may still be sound. If it is not, explain the
+consequences and reopen it with the owner when it changes what they could
+reasonably expect, when users would notice, or when it is costly to undo. Otherwise make
+the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
 
 ## Design behaviour and implementation together
 
@@ -520,25 +520,6 @@ the worker's status and any saved report. The caller still has to
 judge whether the report answers their question. What evidence
 would help them decide, and when will they see it?
 
-### What would help the owner judge the design?
-
-Use the operation you traced to decide where to go deeper together.
-
-| Subject | Understanding worth developing together |
-| --- | --- |
-| Components | Their purposes, responsibilities and relationships. |
-| Interfaces | The important operations and guarantees, including between internal components. |
-| Models | What the representations mean, what they guarantee and where invalidity remains possible. |
-| Algorithms | How consequential computations work, including practical departures from the theoretical method. |
-| Verification | What gives us confidence that the implementation actually delivers the intended behaviour. |
-| Limitations | Where the design can fail, what remains uncertain and what conditions it depends on. |
-
-For a scientific calculation, walk through the algorithm in pseudocode.
-If the implementation rounds a small negative variance up to zero,
-show when that happens. Could it conceal loss of precision? What
-independent calculation would reveal the difference? Decide with
-the owner what a scientist should learn from the reported value.
-
 ### Try separating responsibilities
 
 %% See `design@methodology@separating-responsibilities`.
@@ -606,57 +587,48 @@ See the [architecture example](handbook:references/architecture.md)
 for two ways to move a parser. Decide which preparation would help
 and schedule it in the [plan](handbook:methods/plan.md).
 
-## Keep the discussion coherent
+## Recognise an emerging area of knowledge
 
-%% See `design@methodology@structure-the-flow` and `design@methodology@plan-lifetime`.
-### Ask questions that let the owner think
+%% See `design@methodology@recognising-design-areas`.
+When several questions keep bringing you back to the same concepts,
+try naming the concern they share. Imagine replacing the current
+solution. Which problems and distinctions would the next designer
+still need to understand together? Look for an existing account under
+that concern, including outside the components you expect to change.
 
-Discuss a small batch of related questions at a time, in ordinary
-conversation, and settle it before you open the next. Explaining a choice
-well takes room, and a small batch leaves room for it. A complete list of
-everything open leaves each point too short to judge. Give the reasoning before the
-question. A selection dialog hides that reasoning and suggests that you
-already know every choice.
+For example, importing measurements, combining them and displaying
+results can all raise questions about uncertainty. How errors correlate
+and what precision a reader can trust may deserve attention together
+even if one routine currently does all three jobs. Bring that wider
+question into the discussion while it can still change the design.
 
-> "Do you agree to keep partial results?" asks for permission.
->
-> "A failed import leaves samples nobody can date. Would you rather lose
-> them or have to judge them?" lets the owner tell you something new.
+%% See `design@methodology@component-cut-grounds`.
+Try the connection in both directions. If two kinds of work need
+different expertise and change independently, investigate a split.
+If several implementations keep solving the same problem, look for a
+shared responsibility and consider a parent component. In turn, trace
+a change through the code. What do maintainers have to understand
+together that the current record scatters or leaves implicit?
 
-Keep the few choices that shape the project apart from routine ones, which
-you can often decide and report. In a long list everything looks equally
-small, and the owner approves what they would have changed.
+Decide separately where to maintain that knowledge and which boundaries
+the code needs. Try a shared change and a local one as in the
+[architecture reference](handbook:references/architecture.md) before
+committing to a new component or crate.
 
-Number the questions when that helps to reply or to find a point again.
-Drop those that no longer matter.
+## Is the solution still right?
 
-### Read the answer, then follow where it leads
+%% See `design@methodology@fork-choice-in-weak-form`.
+Prior approval alone gives an existing design no extra merit. Compare
+solutions for the same uses and conditions. Then assess transition risks,
+costs and timing. Extensive documentation work may call for staging the
+change. Keep a better direction visible even if it must wait.
 
-"Sounds good" may cover one part of a long message. Say what you now take
-as settled, so that the owner can correct you. A choice that matters and
-that the answer did not clearly reach stays open. Ask about it again on its
-own. A yes to a short list that names each choice covers the list.
+When an alternative gains a new feature or becomes the preferred
+solution, ask which earlier conclusions depended on choosing differently.
+For example, sharing a cache across runs can introduce a question of
+freshness even while the discussion is still about speed.
 
-- An answer can change the problem. Follow it, even if your other
-  questions become pointless.
-- The owner may agree before anyone has seen all the consequences. Trace the
-  choice through what you had already agreed. If it breaks something, say
-  once what it breaks and what you would do about it. If they do not
-  respond, keep it among the open points and in your report.
-- After an informed decision, do not argue the same point again without
-  something new.
-- An idea the owner sends while you work deserves an answer, even if it is
-  only when you will come back to it.
-
-When you both keep repeating your positions, look for evidence instead, such
-as a prototype, a measurement or a failing test. Say beforehand which result would
-change your mind. If the options differ by less than it costs to tell them
-apart, say so and let the owner pick.
-
-For substantial work, keep a shared working document up to date with the
-current proposal, the reasons, the alternatives and the open questions. When a
-correction changes a premise, update the conclusions that depended on it.
-
+%% See `design@methodology@structure-the-flow`.
 ### Would we still propose this solution?
 
 Return to the original problem when an important premise changes,
@@ -700,58 +672,73 @@ Weigh what it costs to keep as well. When you propose a removal to the owner,
 say what the thing was for and not only that you found no use. "Nobody uses
 this" invites a quick yes from someone who might have known better.
 
-## Premortem · How could a sound implementation disappoint?
+%% See `design@knowledge@preserving-understanding` and `design@methodology@recognise-valuable-knowledge`.
+## What should another contributor inherit?
 
-%% See `design@methodology@design-premortem`.
-When the stakes warrant it, try this thought experiment while a
-promising direction can still change. It can help with a new capability,
-a replacement or several assumptions that have to hold together.
+While the problem is still being understood, look back at the
+[discoveries made during investigation](handbook:methods/investigate.md#notice-discoveries-while-the-question-is-open),
+above all where the owner corrected your reading. What
+would lead another competent contributor to make the same mistake?
 
-> Suppose we implemented the design faithfully, verified that it
-> behaves as intended and put it into ordinary use. Some time later,
-> the owner considers it a failure. What happened?
+For a discovery that may matter again, imagine someone revisiting
+the problem after everyone involved has forgotten this discussion.
+Pick a plausible task. What might that person miss, misunderstand
+or needlessly investigate again?
 
-Start with someone trying to do something they care about. Describe
-what they encounter and trace how the proposed design could produce
-that result.
-
-Suppose a team divides an investigation among several readers. Each
-returns a thorough report. One person has to compare them all before
-a decision. As the team adds readers, the decision takes longer.
-Every assignment succeeded. The team overlooked how much work it
-was concentrating on the person making the comparison.
-
-Try combining two sample reports. Where does the time go? If most
-of it goes into reconciling overlapping accounts, dividing the questions
-differently could help more than shortening each report.
-
-| What the failure exposes | What to reconsider |
+| Contribution | What the next contributor gains |
 | --- | --- |
-| A misunderstood need | Return to the owner and examine the intended use. |
-| A false technical premise | Investigate what actually holds. |
-| An interaction between individually sound choices | Reconsider the architecture as a whole. |
-| An unacceptable cost in ordinary use | Compare alternatives under representative conditions. |
-| A possible implementation mistake | Design a way to detect or prevent it. Then ask what could still go wrong if the code were correct. |
-| A failure outside expected conditions | Examine whether those conditions deserve support. |
+| Recognition | They know a problem exists and when to suspect it. |
+| Understanding | They can explain how it arises and what else it affects. |
+| Judgement | They know which considerations influence a choice here and why. |
+| Reuse | They can build on an investigation without having to repeat it. |
+| Challenge | They can see what would invalidate a conclusion and reconsider it on its actual grounds. |
+| Orientation | They know where to find the relevant explanation, implementation or evidence. |
 
-An imagined failure gives you a lead. Decide whether it warrants
-action by examining how it could arise, who would bear the cost and
-what a precaution could itself compromise. There is no need to prevent,
-record or monitor every possibility.
+Use these ideas to find gaps. A single explanation can help in several
+ways. There is no need to label the record, work through every row or
+write an answer for each choice.
 
-If the proposal rests on accepting a consequential risk, consider
-an [independent review](handbook:methods/review.md) of that judgement.
-Give the reader the situation and what is at stake. Ask them to
-assess the consequences before hearing why you would accept them.
-Someone can spot a failure and still underestimate what it would cost.
+### Try changing the solution
 
-Involve the owner in consequential tradeoffs. A reviewer's agreement
-gives you no additional authority to accept a risk. If the owner
-accepts an occasional delay, what would change that judgement?
-Perhaps the comparison starts missing a publication deadline.
-Where a failure could go unnoticed and someone could act on the
-signal, consider [preserving a warning](handbook:methods/record.md)
-with the affected choice.
+Suppose a failed import can leave a partial dataset. The team decides
+to keep the partial results. Ask what someone proposing automatic cleanup
+would need to know. Was the deciding concern the cost of reproducing a
+failure, a duty to retain original samples, or simply a preference
+between adequate solutions?
+
+A new diagnostic log might settle the first concern and leave the
+second untouched. Ask which reason actually mattered while the people
+who weighed it are present. The answer can change today's design too.
+If original samples must survive, find out whether the partial dataset
+contains the only copy.
+
+%% See `design@methodology@grounds-for-a-choice`.
+### Keep the grounds of a choice clear
+
+Preserve what you established, including limits on the evidence.
+When a consequential choice falls to the implementer, examine a
+plausible alternative and check the premise that favours one over
+the other. If both would serve, a preference or a tie can be part
+of the explanation. If nobody weighed the alternatives, say so.
+
+Try the reason for a choice on another decision. Look for a case where
+it would mislead. If the reasoning transfers, propose a principle now,
+with a method for applying it and limits. [Preserve](handbook:methods/record.md)
+a useful local reason with the decision it explains.
+
+During discussion, a [working document](handbook:methods/plan.md)
+can hold a tentative explanation so others can challenge it. Correct
+it as understanding develops.
+
+Once you agree, [record](handbook:methods/record.md) the design while the
+reasons are fresh, even before anyone implements it, and
+[mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software).
+
+When the solution changes, trace a case through the replacement before
+retiring the explanation, and ask
+[what should survive](handbook:methods/record.md#what-should-survive-a-replacement).
+Even when the answer is to leave things alone, preserve discoveries
+that would save the next person from repeating the investigation.
 
 ## When can the discussion end?
 

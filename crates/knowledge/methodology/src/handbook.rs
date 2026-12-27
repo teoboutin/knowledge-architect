@@ -595,6 +595,7 @@ pub fn bundled() -> Sources {
         "methodology.toml",
         "oracles.md",
         "plan.md",
+        "premortem.md",
         "condition.md",
         "contribute.md",
         "concurrent-work.md",
