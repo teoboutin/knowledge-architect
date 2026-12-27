@@ -70,10 +70,6 @@ Seen while Record was gathered by subject in December 2026, and left in place. N
 
 A reviewer who tried the page on cases found these in both editions on 27 December 2026.
 
-- The owner approved a choice because of a fact that turns out to be false, and the choice is still sound. The page says to tell them only when the fact came from
-  them. `design@methodology@fork-choice-in-weak-form` has a case where the agent told them.
-- When a choice has to be reopened with the owner, the page says what to do until they answer only if they had reserved it. The same design says to pause the work that depends on it. The introduction only says to bring it to them before changing anything that users would notice or that is costly to undo.
-- The owner leaves a choice unanswered that matters and that they had not reserved. One passage keeps it open and asks again, another lets the agent adopt its proposal.
 - The last responsibility names the case where a choice was settled with the owner. Review also asks for that reader after substantial work without them.
 - An agent that takes over a plan is not told to check whether the owner has seen its commitments. That would belong in Plan.
 - Earlier answers of the owner are looked up only before asking them something. Someone who does not think of asking does not look.
