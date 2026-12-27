@@ -26,12 +26,6 @@ choose what to explain. A record of an experiment might help the
 owner decide what to try next and later help a reviewer understand
 why the team chose a particular approach.
 
-Revise the explanation as choices settle. Group related subjects and put
-corrections where the reader will need them. Keep alternatives and reasons
-that clarify the choice, including the limits of what the owner endorsed.
-Distinguish examples and leads from agreed requirements. A survey result
-may deserve preservation while its implications are still open.
-
 When a discussion uses numbered questions, note the relevant numbers
 where you explain each subject. This gives a reader a way back to
 the exchange if a qualification matters later. Group the explanation
@@ -70,37 +64,13 @@ adopting the new braking code, resolve the divergence and check
 replay again. Try the reversal with a controller before choosing
 a curve for both devices.
 
-### Prepare for work while the owner is away
-
-A project is migrating its documentation to a new format. The owner
-will be away during implementation. Give the next contributor an old
-record and try following the plan through the first conversion.
-An old link names two possible targets. Should the converter choose
-one, report the ambiguity or leave the link alone?
-
-Settle the policy before handing over work that depends on it.
-Explain which forms the parser must support during the transition,
-who will repair ambiguous records and how to check that each link
-still leads to the intended explanation. A sample parser can silently
-choose the first match. Make the agreement explicit.
-
-Before the owner leaves, check how far the contributor has authority
-to proceed. An agreement on the design alone leaves open whether
-someone can integrate the change or publish a release. Check standing permissions and settle any gaps that would
-block the intended work.
-
-Suppose the implementer finds forty ambiguous links.
-
-- If the agreement was to report ambiguity for manual repair, try the
-  diagnostic on those links and check that a reader can locate them.
-- If the plan assumed every link had a unique target, that premise
-  has failed. Show how the possible interpretations affect a reader.
-  Return to [design](../methods/design.md) for the missing choice.
-  Suppose the published collection must use one format. Pause
-  the conversion, including records that mix both kinds of link.
-  Continue testing unambiguous cases on copies.
-
 ### Change the plan where the work changes
+
+Revise the explanation as choices settle. Group related subjects and put
+corrections where the reader will need them. Keep alternatives and reasons
+that clarify the choice, including the limits of what the owner endorsed.
+Distinguish examples and leads from agreed requirements. A survey result
+may deserve preservation while its implications are still open.
 
 When a trial settles a question, replace the tentative proposal with
 the decision, its reasons and what someone can now do. When a discovery
@@ -171,8 +141,8 @@ the entry page to the passages someone would act on. Try this before
 a handoff, when the work changes direction or when participants have
 trouble finding what they agreed.
 
-Suppose the migration summary still says to build a converter. A
-later discussion settled on manual migration with diagnostics.
+Suppose a plan migrates documentation to a new format, and its summary
+still says to build a converter. A later discussion settled on manual migration with diagnostics.
 Correct the summary and the instructions someone would follow.
 Keep the earlier trials where a reader can find which mistakes the
 diagnostics need to catch. Label the superseded approach there too.
@@ -234,7 +204,7 @@ scrutiny while the answers can still change what happens next.
 | Learning | Try resuming an interrupted conversation before designing operations that depend on it. |
 | Dependency | Settle how to identify a run before building commands that select one. |
 | Coordination | Share sample files so another contributor can start building an importer. |
-| Review | Check how the diagnostic identifies ambiguous links before asking people to repair thousands of records. |
+| Review | In a migration, check how a diagnostic identifies ambiguous links before asking people to repair thousands of records. |
 | Comprehension | Separate a behaviour-preserving refactor from the change it enables so a reader can judge each. |
 | Integration | Make an independently useful query available while work on another consumer continues. |
 
@@ -324,10 +294,10 @@ how the plan could fail.
 | Unusable | Ask a cold reader to try the next meaningful step with only the plan and project. Where must they guess at a consequential choice? How would they judge the result? |
 | Unfaithful | Give a transcript reader the discussion. Which reasons, commitments, qualifications or open questions did the plan lose or misrepresent? |
 | Inconsistent with project knowledge | Ask a [fitness reader](../roles/fitness.md) to follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
-| Technically unsound | Try a case where an important premise could fail. Can the proposed parser distinguish two old links that look identical but have different targets, or report the ambiguity? |
+| Technically unsound | Try a case where an important premise could fail. Can the parser proposed for a migration distinguish two old links that look identical but have different targets, or report the ambiguity? |
 
 When practical, get findings back while the owner can still resolve
-choices that would block autonomous work. Start with the parts most
+choices that would block [autonomous work](#prepare-for-work-while-the-owner-is-away). Start with the parts most
 likely to need their judgement.
 
 [Review](../methods/review.md#when-should-you-ask) helps decide whether
@@ -354,7 +324,42 @@ and what followed. Identify the archived selection and where to find
 it in history, or link the conversation in `material/`. See
 [how to save the exchange](../references/knowledge/recovery.md#save-a-discussion-for-later-readers).
 
+### Prepare for work while the owner is away
+
+A project is migrating its documentation to a new format. The owner
+will be away during implementation. Give the next contributor an old
+record and try following the plan through the first conversion.
+An old link names two possible targets. Should the converter choose
+one, report the ambiguity or leave the link alone?
+
+Settle the policy before handing over work that depends on it.
+Explain which forms the parser must support during the transition,
+who will repair ambiguous records and how to check that each link
+still leads to the intended explanation. A sample parser can silently
+choose the first match. Make the agreement explicit.
+
+Before the owner leaves, check how far the contributor has authority
+to proceed. An agreement on the design alone leaves open whether
+someone can integrate the change or publish a release. Check standing permissions and settle any gaps that would
+block the intended work.
+
+Suppose the implementer finds forty ambiguous links.
+
+- If the agreement was to report ambiguity for manual repair, try the
+  diagnostic on those links and check that a reader can locate them.
+- If the plan assumed every link had a unique target, that premise
+  has failed. Show how the possible interpretations affect a reader.
+  Return to [design](../methods/design.md) for the missing choice.
+  Suppose the published collection must use one format. Pause
+  the conversion, including records that mix both kinds of link.
+  Continue testing unambiguous cases on copies.
+
 ### What does the next step depend on?
+
+When you take over a plan, check that the owner has seen the commitments
+that matter. That the plan calls something agreed does not show it, so look in the exchange.
+If you find nothing there, treat the commitment as not seen. Bring it to them before you build on it,
+unless the choice was [within an agent's discretion](../methods/design.md#whose-choice-is-it). Then go on, and say so in your report.
 
 Start with the intended outcome and the reasons for the chosen approach.
 Ask what has to be true for the next step to work. A survey might depend

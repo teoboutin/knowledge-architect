@@ -12,9 +12,25 @@ disagreements before forcing one to match another. These questions help
 choose the work. They need no written answer for every edit.
 
 When changing code, keep the documentation a caller relies on
-accurate. See “Leave a route from the code to its reasons” below
-for comments and citations. For a documentation-only edit, use
+accurate. For a documentation-only edit, use
 [Recording](handbook:methods/record.md).
+
+| When you | See |
+| --- | --- |
+| Carry out a design or a plan | [Adapt the design to the real code](#adapt-the-design-to-the-real-code) |
+| Write a script or a helper that someone may need again | [Will someone have to devise this operation again?](#will-someone-have-to-devise-this-operation-again) |
+| Move or divide code | [What should a move preserve?](#what-should-a-move-preserve) |
+| Write or restructure a function | [Make the operation easy to follow](#make-the-operation-easy-to-follow) |
+| Change what others call or read | [Who relies on this interface?](#who-relies-on-this-interface) |
+| Write a comment or cite a design | [Leave a route from the code to its reasons](#leave-a-route-from-the-code-to-its-reasons) |
+| Remove a check that looks needless | [What might the next editor preserve by mistake?](#what-might-the-next-editor-preserve-by-mistake) and [What makes a failure unreachable?](#what-makes-a-failure-unreachable) |
+| Remove something that nobody seems to use | [Nobody seems to use it. Should it go?](handbook:methods/design.md#nobody-seems-to-use-it-should-it-go) |
+| Repair a finding, a failed check or a conflict | [What else could a repair change?](#what-else-could-a-repair-change) |
+| Leave something unfinished | [What does unfinished code do today?](#what-does-unfinished-code-do-today) |
+| Try something on a file, or want to undo it | [Can you go back after a trial?](#can-you-go-back-after-a-trial) |
+| Write a test or judge one | [Choose verification for a purpose](#choose-verification-for-a-purpose) |
+| Think of adding a check for something that could go wrong | [Which adverse conditions deserve support?](#which-adverse-conditions-deserve-support) |
+| Have finished | [Before requesting review](#before-requesting-review) |
 
 ## Adapt the design to the real code
 
@@ -31,6 +47,8 @@ When working from a [plan](handbook:methods/plan.md), compare the next
 step with the interfaces and callers you actually find. A renamed
 function may be easy to follow. A lookup that now returns several
 matches can invalidate a conversion that assumes a unique target.
+If someone else wrote the plan, first check
+[what the owner has seen of it](handbook:methods/plan.md#what-does-the-next-step-depend-on).
 
 Trace the consequences before choosing a workaround. Which other
 conversions share the assumption?
@@ -167,17 +185,6 @@ Where would you maintain the shared rule? Check which callers would
 gain a dependency. If the code must stay in separate packages, try
 using common examples to detect disagreement between implementations.
 
-### Where should the explanation live?
-
-| Reader's question | Likely home |
-| --- | --- |
-| What does this operation do? | Names, types and structure, with a comment for what a reader could still miss |
-| What must a caller know? | API documentation |
-| Why does this mechanism work? | Nearby explanation |
-| Why was it chosen? | Local explanation or shared design record |
-| Which project-wide constraints matter? | Goals, principles and assumptions |
-| How did it evolve? | History, with a comment where an earlier attempt failed for a reason worth knowing |
-
 %% See `design@methodology@consumer-interface-argued-from-goals`.
 ## Who relies on this interface?
 
@@ -281,6 +288,17 @@ choice on a result whose meaning is easy to mistake.
 
 See [recording](handbook:methods/record.md) for choosing what to cite.
 
+### Where should the explanation live?
+
+| Reader's question | Likely home |
+| --- | --- |
+| What does this operation do? | Names, types and structure, with a comment for what a reader could still miss |
+| What must a caller know? | API documentation |
+| Why does this mechanism work? | Nearby explanation |
+| Why was it chosen? | Local explanation or shared design record |
+| Which project-wide constraints matter? | Goals, principles and assumptions |
+| How did it evolve? | History, with a comment where an earlier attempt failed for a reason worth knowing |
+
 ## What else could a repair change?
 
 %% See `design@methodology@repair-decisions`.
@@ -330,7 +348,7 @@ Check the promises in API documentation, command help and examples.
 If a converter skips tables, correct a claim that it converts every
 document. Explain what happens to tables today.
 
-### What can a test establish?
+### What can a test show of unfinished code?
 
 Suppose a game engine must run three stages in a fixed order.
 The middle stage has no effects yet. An internal trace can show

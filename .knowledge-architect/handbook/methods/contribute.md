@@ -5,6 +5,8 @@ discovered after review can change the very behaviour a reviewer examined.
 For [intermediate reviews](../methods/review.md), tell the reader
 which parts are ready and what remains open.
 
+Usually you bring the branch up to date and run the checks, have it reviewed, then give the history its shape and integrate.
+
 A failed check or conflict can leave you choosing between two
 different behaviours. For a code repair, use [Implementation](../methods/implement.md)
 to examine what the change affects. Reopen [design](../methods/design.md)
@@ -84,7 +86,7 @@ Even when the files at the end are the same, a rewrite can lose something.
 
 If the integration procedure itself squashes commits, arrange for the documents to survive first.
 
-### Show the owner where to look first
+## Show the owner where to look first
 
 An owner can rarely read a large branch from end to end. Tell them, in the
 report or the pull request, which few places deserve their attention and why.
@@ -121,7 +123,8 @@ asking for a review. Run it again after repairs.
 Give the branch its shape first, as described above. A rewrite after the pull request is open costs another run of CI.
 
 Open the pull request with `gh pr create --title <title> --body <body>`, or `--fill`. This starts CI, and so
-does every later push. If the branch touches paths, processes or line endings, you can open it before the
+does every later push. The body is a good place to say
+[where the owner should look first](#show-the-owner-where-to-look-first), and `--fill` takes it from the commits. If the branch touches paths, processes or line endings, you can open it before the
 review ends. Windows runs only there and often finds that kind of defect.
 
 After opening it and after each push, wait for the check of the commit you pushed. Run this as one

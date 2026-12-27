@@ -5,6 +5,9 @@ discovered after review can change the very behaviour a reviewer examined.
 For [intermediate reviews](handbook:methods/review.md), tell the reader
 which parts are ready and what remains open.
 
+%% Stages and no commands, per `design@methodology@one-commit-for-the-records`.
+Usually you bring the branch up to date and run the checks, have it reviewed, then give the history its shape and integrate.
+
 %% See `design@methodology@repair-decisions`.
 A failed check or conflict can leave you choosing between two
 different behaviours. For a code repair, use [Implementation](handbook:methods/implement.md)
@@ -70,7 +73,7 @@ Even when the files at the end are the same, a rewrite can lose something.
 If the integration procedure itself squashes commits, arrange for the documents to survive first.
 
 %% See `goal@branch-work-shaped-for-review`.
-### Show the owner where to look first
+## Show the owner where to look first
 
 An owner can rarely read a large branch from end to end. Tell them, in the
 report or the pull request, which few places deserve their attention and why.

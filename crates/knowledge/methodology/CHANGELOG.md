@@ -46,6 +46,9 @@ Versions with no category and no class: 0.1.0.
   They hold the merge until you answer if merging would reach users at once or be costly to undo.
 - Workflow, patch: The Investigate method lists its responsibilities with links too. How to test an answer and have it challenged now stands in one place. What agents owe has not changed. How to learn from sources outside the project is now a page of its own,
   references/outside-sources.md, and Investigate says when to open it. Two headings of methods/investigate.md are gone, "Which ideas transfer?" and "When replacing an existing system". Both are on that page. If your own files link to them, change the link. `check` does not notice.
+- Workflow, patch: Whoever takes over a plan checks that you have seen its important commitments, and brings you those you have not seen, unless an agent could decide them alone. In the Plan method, what to settle before you leave now stands with the advice on handing work over.
+- Workflow, patch: The Implementation method opens with a table that leads from what someone is doing to the part that helps. Its heading "What can a test establish?" is now "What can a test show of unfinished code?".
+  Contribute opens with the usual order of the steps, and where you should look first has a section of its own. If your own files link to the renamed heading, change the link. `check` does not notice.
 - Workflow, patch: Agents save the output of a failure before they try again, search with `klarch search --phrase` where a text search may miss a wrapped phrase, and open the passage behind a claim that surprises them in a report. The page on recovering knowledge says how to find the commit that removed a subject.
 
 ## 0.14.0
