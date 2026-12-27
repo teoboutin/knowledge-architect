@@ -5,11 +5,7 @@ kind: question
 
 Settle this apart from any rewrite that gathers a method by subject, per `design@methodology@root-introduction`.
 
-## Should Design teach architecture itself?
-
-Design explains how to separate responsibilities and when to split a module. The architecture reference
-teaches both at greater length. The owner wants architecture discussed in design, so ask them before moving
-these passages.
+## What an earlier reader found
 
 A reader of the whole handbook on 24 December 2026 estimated 1,900 repeated words in the methods. We removed
 the true repetitions in Review, Plan, Investigate, Design and Record, about 400 words. Most of the rest
@@ -23,8 +19,13 @@ or move". It left the tree with the plan it belonged to. Its line numbers are th
 
 ## Other suggestions of the same reader
 
-- Move about 3,100 words out of the three methods read before every change, into references. That needs its
-  own review.
+They proposed to move about 3,100 words out of the three methods read before every change, into references. Four of the eight parts are settled, per `design@methodology@root-introduction`. Saving a discussion,
+collections of a project's own and the premortem moved. The advice on separating responsibilities stays in Design. These four are open.
+
+- From Record, how to organise subjects, except the table of heading levels, to the reference on organisation. About 650 words.
+- From Record, how to write a finding, to the reference on grounding. About 270 words.
+- From Investigate, sources outside the project, to a new reference. About 550 words.
+- From Investigate, how to delegate, except when to do it and the launch, to a reference. About 350 words.
 
 ## What stays unclear in Review
 
@@ -64,3 +65,27 @@ Seen while Record was gathered by subject in December 2026, and left in place. N
 | In “What should survive a replacement?”, the example of a search report with a blank field | It is hard to follow without knowing the report. | It shows a lesson that outlives the form that taught it. |
 | In “Where should one subject end?”, the paragraphs on trying a sentence and on correcting a premise | The reference on organisation makes both trials with examples. | They reach everyone who writes an entry. The reference reaches only those who follow the link. `design@methodology@partition-by-argument` says that the method asks for both. |
 | In “What did the owner contribute to this choice?”, the first two paragraphs | The table below them shows most of it. | They ask for the hedges and conditions of the owner, which the table does not. |
+
+## What Design does not say
+
+A reviewer who tried the page on cases found these in both editions on 27 December 2026.
+
+- The owner approved a choice because of a fact that turns out to be false, and the choice is still sound. The page says to tell them only when the fact came from
+  them. `design@methodology@fork-choice-in-weak-form` has a case where the agent told them.
+- When a choice has to be reopened with the owner, the page says what to do until they answer only if they had reserved it. The same design says to pause the work that depends on it. The introduction only says to bring it to them before changing anything that users would notice or that is costly to undo.
+- The owner leaves a choice unanswered that matters and that they had not reserved. One passage keeps it open and asks again, another lets the agent adopt its proposal.
+- The last responsibility names the case where a choice was settled with the owner. Review also asks for that reader after substantial work without them.
+- An agent that takes over a plan is not told to check whether the owner has seen its commitments. That would belong in Plan.
+- Earlier answers of the owner are looked up only before asking them something. Someone who does not think of asking does not look.
+
+## What could leave Design
+
+Seen while Design was gathered by subject in December 2026, and left in place. Nobody has judged these either. Its advice on architecture is not among them, per `design@methodology@root-introduction`.
+
+| Passage | Why it might go | What it does for its reader |
+| --- | --- | --- |
+| “Which methods belong alongside design?” | The introduction already asks to read Investigate and Record with it. | It says when Plan and Author join. |
+| The table of contributions under “What should another contributor inherit?” | Record asks what a reader could miss, and the two overlap. | It is meant for the discussion itself, while the people who know the reasons are there. |
+| One of the two dialogues, on rounding an export and on skipping malformed rows | Both show an exchange that brings out what the owner knows. | The first shows how the problem changes. The second shows how to present a proposal with its costs. Later advice on criteria uses the first, and `design@methodology@structure-the-flow` refers to it. |
+| The first paragraph of “What did the owner understand?” | It speaks to the reviewer of the exchange. | It tells the designer why that reader is worth having. |
+| The table under “What would help the owner judge the design?” | It lists what most design discussions cover anyway. | It reminds of verification and limits, which are easy to leave out. |
