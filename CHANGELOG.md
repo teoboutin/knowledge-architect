@@ -96,6 +96,7 @@
   They hold the merge until you answer if merging would reach users at once or be costly to undo.
 - patch: The Investigate method lists its responsibilities with links too. How to test an answer and have it challenged now stands in one place. What agents owe has not changed. How to learn from sources outside the project is now a page of its own,
   references/outside-sources.md, and Investigate says when to open it. Two headings of methods/investigate.md are gone, "Which ideas transfer?" and "When replacing an existing system". Both are on that page. If your own files link to them, change the link. `check` does not notice.
+- patch: Agents save the output of a failure before they try again, search with `klarch search --phrase` where a text search may miss a wrapped phrase, and open the passage behind a claim that surprises them in a report. The page on recovering knowledge says how to find the commit that removed a subject.
 
 ## 0.14.0
 
