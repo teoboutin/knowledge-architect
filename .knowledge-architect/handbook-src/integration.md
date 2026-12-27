@@ -16,10 +16,11 @@ asking for a review. Run it again after repairs.
 - Verify findings against their sources. Check repairs and any new risks they introduce.
 %% See `design@knowledge-architect@owner-reservations`.
 - Wait if the owner asked to examine the result first or if the contribution
-  still needs a decision reserved to the owner.
+  still needs a decision reserved to the owner or reopened with them.
 - If the owner left a suggestion unanswered and the choice is within your
-  discretion, decide it on its merits. Tell the owner what you decided and
-  why. Never present silence as approval.
+  discretion, decide it on its merits, and ask once more if it matters. Tell
+  the owner what you decided and why, and that they have not answered. Never
+  present silence as approval.
 - Once the branch is ready and those conditions are met, proceed through
   the merge without asking again. Publication requires separate authority.
 

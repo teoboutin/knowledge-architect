@@ -419,10 +419,13 @@ that way. The choice holds until a new fact or argument separates the ways. Repe
 what was already weighed reopens nothing.
 
 If the owner leaves a proposal unanswered, keep it distinct from
-what they agreed to. For a reserved choice, pause what depends on it and
+what they agreed to. For a reserved choice, or one you had to
+[reopen with them](#what-if-new-evidence-undermines-an-agreement), pause what depends on it and
 continue the rest, also when it arises during autonomous work.
-Within your discretion you can adopt the proposal on its merits.
-When explaining the decision, say who made it and why.
+Within your discretion you can adopt the proposal on its merits. If the choice
+matters, ask once more on its own and go on with your proposal meanwhile.
+Say in your report who made the decision and why, and that the
+owner has not answered.
 
 Check authority for irreversible actions separately. Permission to
 choose a solution need not include permission to publish it or
@@ -437,10 +440,11 @@ owner shares your reasoning or wants the same default after the trial.
 ### What if new evidence undermines an agreement?
 
 When new evidence undermines something you agreed on, check what depended on the
-mistaken premise. The choice may still be sound. If it is not, explain the
+mistaken premise. The choice may still be sound. If it is, and the owner relied on that
+premise, tell them in a sentence that it was wrong. If it is not, explain the
 consequences and reopen it with the owner when it changes what they could
-reasonably expect, when users would notice, or when it is costly to undo. Otherwise make
-the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
+reasonably expect, when users would notice, or when it is costly to undo. The work that depends on it waits
+for their answer, and the rest goes on. In other cases make the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
 
 ## Design behaviour and implementation together
 
@@ -766,7 +770,7 @@ such as local variable names need no such account.
 An implementer may know how to proceed while the owner still wants
 to understand how an algorithm handles uncertain readings. Walk
 through a case together before committing to that choice. If the
-owner is unavailable, continue work that leaves the choice open.
+owner is unavailable, continue work that leaves this choice open.
 
 %% See `design@methodology@check-the-account-the-owner-received`.
 ### What did the owner understand?
