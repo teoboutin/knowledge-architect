@@ -76,11 +76,10 @@ ls docs/retrospective-reports/    # selected historical reports
 
 `cargo klarch search --change` lists the places to look at, uncommitted edits included. We are trying it out.
 
-- Consider it once the first draft of a change to the code or the record stands. Read every sentence it prints, since the first of our own that was false was overlooked.
+- Consider it once the first draft of a change to the code or the record stands. Open each entry that your change could concern. A row shows one sentence, and the false one often stood elsewhere in the entry.
   With `--base <rev>` it starts from another branch than main.
-- Name it in the assignment of the project-record reviewer. Ask them to search on their own first, then to say which false statements the lists would have
-  given them and which they lack.
-- After the review, compare the false statements that any reviewer found with the lists. Add a row to `issue@query@does-a-list-of-affected-places-help` in the same
+- Run `cargo klarch generate` before it, so that it sees what the published pages lost.
+- Leave it out of the assignments of reviewers. After the review, compare the false statements that they found with your lists. Add a row to `issue@query@does-a-list-of-affected-places-help` in the same
   branch, and say there why the lists lacked one.
 
 ## Verify mechanically

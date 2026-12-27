@@ -124,16 +124,16 @@ looked up 19 decisions and grouped the files that cite them by hand.
 
 | List | Why it can matter |
 | --- | --- |
-| The sentences that cite an entry or a file which was changed | They were written about what it said before. |
+| The sentences that cite an entry or a file which was changed, link to a changed section or name a lost heading | They were written about what it said before. |
 | The entries cited in a changed entry, in a changed section of a guide, or by a comment near changed code | They explain the behaviour that changed. A removed comment counts, since its design may still say the same. |
 | What is not linked and shares the most words with the change | Nobody wrote the link. |
 
-Of 37 late cases, the first list led to the entry of 9, the second to 8 and the third to 6. The finding has the conditions.
+Of 37 late cases, before the command followed links, the first list led to the entry of 9, the second to 8 and the third to 6. The finding has the conditions.
 
 ### Show the sentence, and leave out what the change wrote
 
 A list of citations makes a reader open each place, and long lists get skimmed. The sentence is often enough to see that nothing changed for it. The first reviewer who used the command had to open
-one place of 32. "See X." alone is shown with the sentence that it speaks of. A sentence that cites several changed entries appears once.
+one place of 32. But in five of eight cases an author passed over a false statement, mostly because the row showed another sentence of the entry, which was true. So the first lines ask to open the entries that the change could concern. "See X." alone is shown with the sentence that it speaks of. A sentence that cites several changed entries appears once.
 
 A citation that the change itself added is left out, since its author has just thought about it. One that stood there before stays, even if another part of the line was edited. At first we left out every edited line. Two reviewers
 showed that this hid the sentence beside an edit, which authors overlook, and lines here hold several sentences. An entry that the change edits in another place is marked.
@@ -141,10 +141,33 @@ showed that this hid the sentence beside an edit, which authors overlook, and li
 Entries come before files, and those that few places cite come first. What many places cite is often something general, such as a README. The first lines say how many rows follow, because a harness can cut a long answer
 and a reader would not know that two more lists existed.
 
+### Links and lost headings
+
+Someone gathers a chapter of a guide by subject, and half of its headings go. Another chapter still sends its reader there "for how to save the file", and an old migration note names two of the headings in words. Neither cites
+anything, and `check` does not notice an anchor that is gone. In the first ten pieces of work the command missed three such statements.
+
+| What is listed | When |
+| --- | --- |
+| A link with an anchor | The section has another text than before, one inside it included, or its heading is gone |
+| A link to a whole page | The page lost a heading |
+| A text that has the words of a lost heading | The heading has three words or more, no document has it as a heading any more, and the file had these words before. So a new note about it in a changelog that named it already is listed too |
+
+A link to a whole page says little about what in it matters, so most of these rows are still true. On two rewrites four of them were the ones to repair, so we list them, and after the more telling rows. Without the condition every correction of a comma in a much linked page would list all its links.
+
+A link such as `handbook:methods/x.md` leads to a published page, which is generated from sources that the command cannot know in every project. So it compares the published page, and the sources have to be generated first. An upgrade of the handbook
+that changes nothing else then lists the project's own links to headings that are gone. The changelogs are searched for lost headings too, since a migration note sends its reader somewhere today.
+
+Links inside the changed page, and those that the change wrote, count only if their heading is gone. A page can be renamed and a link get the new path with an anchor that is dead.
+
+Two kinds of dead link are missed, and we know of none here. In one the heading keeps its text and loses its anchor, for instance when the tag at its end changes or when one of two equal headings goes. In the other the anchor
+is written with `%` codes.
+
+Three words can still be common. A lost heading "What it did" gave 26 rows, such as "returns what it did". We saw that once, over 60 commits together, and left it.
+
 ### Compare with the working tree
 
 Uncommitted edits count, and so do new documents and source files. So somebody can ask while the draft is open and not only when the branch is ready. Without any edit there is nothing to start from, and whoever still investigates
-needs a search by words. The base is that of the project, with `--base` for another, as in the history commands. Generated files and changelogs do not count as changed.
+needs a search by words. The base is that of the project, with `--base` for another, as in the history commands. Generated files and changelogs do not count as changed, except that links to a changed or lost section of a generated page are listed.
 
 ### What counts as beside a change
 
@@ -160,6 +183,6 @@ of the libraries came first.
 ### It lists, and judges nothing
 
 The command cannot know whether a claim changed or only its wording, so a change of a comma lists every place that cites the entry. A branch that rewrites much gives hundreds of places. We set no limit, because a cut list
-would look complete. Whether readers judge such a list or skim it is open, and we try that in our own work first, per `issue@query@does-a-list-of-affected-places-help`.
+would look complete. Whether authors judge such a list or skim it is open, and we try that in our own work first, per `issue@query@does-a-list-of-affected-places-help`.
 Until then the help calls the option experimental, since a project can otherwise rely on every option of `klarch`, per `design@knowledge-architect@this-repository-s-consumer-interface`. The introduction in AGENTS.md
 does not name it either.

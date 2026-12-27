@@ -81,7 +81,7 @@ The 67 late statements are harder, probably because the author had already corre
 
 ### What the finished command reached
 
-On 26 December 2026 we ran `klarch search --change` on the same late statements, each at the revision that its reviewer had read. 13 of the 52 statements of this project lie in revisions with an older
+On 26 December 2026 we ran `klarch search --change` on the same late statements, each at the revision that its reviewer had read. The command did not follow links or look for lost headings then. 13 of the 52 statements of this project lie in revisions with an older
 layout that the command refuses, and for 2 the base was newer than the branch. For 23 of the other 37, one of the lists had a place in the entry that holds the statement, or that entry's title. In code and in
 documents that are no entry, a place had to be within 30 lines of the statement.
 
