@@ -19,13 +19,11 @@ or move". It left the tree with the plan it belonged to. Its line numbers are th
 
 ## Other suggestions of the same reader
 
-They proposed to move about 3,100 words out of the three methods read before every change, into references. Four of the eight parts are settled, per `design@methodology@root-introduction`. Saving a discussion,
-collections of a project's own and the premortem moved. The advice on separating responsibilities stays in Design. These four are open.
+They proposed to move about 3,100 words out of the three methods read before every change, into references. Six of the eight parts are settled, per `design@methodology@root-introduction`. Saving a discussion,
+collections of a project's own, the premortem and sources outside the project moved. The advice on separating responsibilities stays in Design, and how to delegate stays in Investigate. These two are open.
 
 - From Record, how to organise subjects, except the table of heading levels, to the reference on organisation. About 650 words.
 - From Record, how to write a finding, to the reference on grounding. About 270 words.
-- From Investigate, sources outside the project, to a new reference. About 550 words.
-- From Investigate, how to delegate, except when to do it and the launch, to a reference. About 350 words.
 
 ## What stays unclear in Review
 
@@ -85,3 +83,29 @@ Seen while Design was gathered by subject in December 2026, and left in place. N
 | One of the two dialogues, on rounding an export and on skipping malformed rows | Both show an exchange that brings out what the owner knows. | The first shows how the problem changes. The second shows how to present a proposal with its costs. Later advice on criteria uses the first, and `design@methodology@structure-the-flow` refers to it. |
 | The first paragraph of “What did the owner understand?” | It speaks to the reviewer of the exchange. | It tells the designer why that reader is worth having. |
 | The table under “What would help the owner judge the design?” | It lists what most design discussions cover anyway. | It reminds of verification and limits, which are easy to leave out. |
+
+## What Investigate does not say
+
+A reviewer who tried the page on cases found these in both editions on 27 December 2026.
+
+- Save the output of a failure before you try again, since the next run may replace it. A session here lost one, per `issue@testing@a-test-can-run-a-file-that-is-still-held-open`.
+  Our gates keep it since, and other tools may not. If the failure does not return, its cause is still unknown.
+- A text search that finds nothing can have missed a phrase that is wrapped over two lines. `klarch search --phrase` finds it, and only the introduction and Record name it. Trying the search on something known to be there shows what it can match.
+- When a report surprises its reader, open the passage it rests on. The page says only to record the surprise. `habit@agents@reasons-from-a-wrong-premise` has a wrong count that reached two commit messages.
+  The assignment can also have suggested the answer. `design@methodology@weighing-investigation-results` explains why we do not ask to check every report, and this would not.
+- A citation that names nothing is a dead end. `git log -S'subject:<id>'` finds the commit that removed or renamed the entry. The reader notices this one, so the reference on recovering knowledge may be the better place.
+- “Try reading the record as if the change had shipped” stands under the occasion of a new choice. It would help on the first reading too, per
+  `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`.
+
+## What could leave Investigate
+
+Seen while Investigate was gathered by subject in December 2026, and left in place. Nobody has judged these either.
+
+| Passage | Why it might go | What it does for its reader |
+| --- | --- | --- |
+| The part on listing implementation gaps, with its table | It serves someone who plans, assesses or prepares a release. | It shows a command that nobody would guess. |
+| How to read the goals, principles and assumptions in full | The introduction names the files and commands. | It says why a title is not enough and how to avoid a shortened result. |
+| The commands that search transcripts | The reference on recovering knowledge explains the same commands. | Someone who asks where else to look finds them without another page. |
+| The table of purposes under “What are you trying to establish?” | It names kinds of questions that an investigator knows. | It reminds that the evidence can change the question. |
+| In “Find the knowledge behind the answer”, the paragraph on a measurement that appears in three places, and the one on conventions shared across a collection | They did nothing for a reader who tried the page on fifteen cases. | The first shows how the three kinds of account differ. The second warns that an area without subjects can still hold an introduction. |
+| Some rows of the table of occasions under “Notice discoveries while the question is open” | Ten rows are many, and some are close to each other. | Each has an example of a moment that is easy to miss. |
