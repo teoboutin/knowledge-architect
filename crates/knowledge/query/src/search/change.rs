@@ -1,4 +1,4 @@
-//! What a change may affect: what cites something it touches, what is cited beside it, and what uses
+//! What a change may affect: what cites, links to or names something it touches, what is cited beside it, and what uses
 //! its words. See `design@query@search-starts-from-a-change`.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use knowledge_architect_git as git;
 
+use super::headings::{left_behind, Left, Named};
 use super::passages::{Cut, MARKERS};
 use super::rank::Question;
 use super::{ranked, shortened, Closest};
@@ -24,7 +25,8 @@ pub struct Affected {
     pub since: String,
     /// How many files differ, without the generated ones and the changelogs.
     pub files: usize,
-    /// Each entry and each file that was changed and is cited elsewhere. Entries come first, and the least cited first among them.
+    /// What was changed and is cited, linked or named elsewhere. Lost headings come first, then entries,
+    /// linked pages and files. Among each, the least used first.
     pub used: Vec<Used>,
     /// How many of the changed entries nothing else cites.
     pub unused: usize,
@@ -38,20 +40,22 @@ pub struct Affected {
 /// Something that was changed, with the places that cite it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Used {
-    /// The citation of the entry or the file.
+    /// The citation of the entry or the file, the link to a section, or the heading that is gone.
     pub changed: String,
     /// The places, in the order of the files.
     pub places: Vec<Use>,
 }
 
-/// One place that cites something that was changed, and was not written by the change itself.
+/// One place that cites, links to or names something that was changed, and did so before the
+/// change. A lost heading is the exception: a dead link counts whoever wrote it, and so does each mention in a
+/// file that named the heading before.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Use {
     /// The narrowest entry of the record around it.
     pub citation: Option<String>,
     /// Where it cites.
     pub site: Site,
-    /// The sentence that cites, shortened if it is long.
+    /// The sentence that does, shortened if it is long. Another sentence of the entry can be the false one.
     pub sentence: String,
     /// Whether it declares its reliance.
     pub relies: bool,
@@ -70,6 +74,17 @@ pub struct Cited {
     pub site: Option<Site>,
 }
 
+/// The order in which what was changed is listed, the most telling first.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Rank {
+    /// Whoever names a lost heading is wrong.
+    Gone,
+    Entry,
+    Linked,
+    /// A citation of a whole file says least about what in it matters.
+    File,
+}
+
 /// How far from a changed line of code a comment can stand to be read for its citations. See
 /// `design@query@search-starts-from-a-change`.
 const NEAR: u32 = 30;
@@ -79,18 +94,19 @@ impl Affected {
     pub fn found_nothing(&self) -> bool {
         let nothing = self.used.is_empty() && self.cited.is_empty() && self.closest.found_nothing();
         // The messages of the commits alone can still resemble something.
-        self.files == 0 || nothing
+        nothing || (self.files == 0 && self.used.is_empty())
     }
 }
 
 /// What the difference between the working tree and `base` may make false: every place that cites an
-/// entry or a file it changed, every entry cited beside it, and at most `limit` entries of the record
+/// entry or a file it changed, links to a section it changed or names a heading it removed, every entry cited beside it, and at most `limit` entries of the record
 /// and as many other passages that share the most telling words with it.
 ///
 /// The comparison starts at the merge base of `base` and HEAD. Uncommitted edits and untracked files
 /// count, so an answer can be had from a first draft. `base` replaces the one in the manifest.
 ///
-/// Generated files and changelogs do not count as changed.
+/// Generated files and changelogs do not count as changed. But links to a changed or lost
+/// section of a generated page are listed, since a link to the handbook leads to one.
 ///
 /// # Errors
 ///
@@ -193,16 +209,60 @@ pub fn affected(
         }
         places.sort_by(|a, b| (&a.site.file, a.site.line).cmp(&(&b.site.file, b.site.line)));
         if !places.is_empty() {
-            used.push(Used {
-                changed: citation(&key),
-                places,
-            });
+            let rank = if is_entry { Rank::Entry } else { Rank::File };
+            let changed = citation(&key);
+            used.push((rank, Used { changed, places }));
         } else if is_entry && !is_cited {
             unused += 1;
         }
     }
-    // A citation of a whole file says least about what in it matters.
-    used.sort_by_key(|u| (u.changed.starts_with("path@"), u.places.len()));
+    let texts: Vec<(PathBuf, String)> = outside
+        .iter()
+        .filter_map(|(rel, file)| Some((rel.clone(), file.text()?.to_string())))
+        .filter(|(rel, _)| !change.generated.contains(rel))
+        .collect();
+    let left = left_behind(manifest, &model, anchors, &texts, &since, &change)?;
+    let mut headings = Vec::new();
+    for Left {
+        is_gone,
+        what,
+        places,
+    } in left
+    {
+        let mut found = Vec::new();
+        for Named { site, words } in places {
+            let sentence = cut.sentence_at(&site, &words).or_else(|| {
+                let text = text_of(&site.file)?;
+                let line = text.lines().nth(site.line.checked_sub(1)? as usize)?;
+                let place = line.find(&words).map_or(0..0, |at| at..at + words.len());
+                Some(super::with_in_sight(line.trim_end(), &place))
+            });
+            let sentence = sentence.unwrap_or_default();
+            if !seen.insert((site.clone(), sentence.clone())) {
+                continue;
+            }
+            let holder = holders.of(&site);
+            let doc = documents.get(site.file.as_path());
+            units.extend(doc.and_then(|doc| cut.unit_at(doc, &holders, site.line)));
+            found.push(Use {
+                citation: holder.map(citation),
+                sentence,
+                relies: false,
+                edited: holder.is_some_and(|h| touched.contains(h)),
+                site,
+            });
+        }
+        if !found.is_empty() {
+            let used = Used {
+                changed: what,
+                places: found,
+            };
+            headings.push((if is_gone { Rank::Gone } else { Rank::Linked }, used));
+        }
+    }
+    used.extend(headings);
+    used.sort_by_key(|(rank, u)| (*rank, u.places.len()));
+    let used = used.into_iter().map(|(_, used)| used).collect();
 
     let mut cited = Vec::new();
     for (key, site) in change.cites(&documents, &holders, anchors, &touched) {
@@ -256,8 +316,14 @@ fn merge_base(manifest: &Manifest, base: Option<&str>) -> Result<git::ObjectId, 
 }
 
 /// The files that differ.
-struct Change {
+pub(super) struct Change {
     files: BTreeMap<PathBuf, File>,
+    /// The generated files and the changelogs that differ, which do not count as changed.
+    others: BTreeMap<PathBuf, File>,
+    /// The generated files of the project, whether they differ or not.
+    pub(super) generated: HashSet<PathBuf>,
+    /// The path that a renamed file had, by the one it has.
+    renamed: HashMap<PathBuf, PathBuf>,
     /// The words to look for elsewhere: the messages of the commits, and the changed lines of documents
     /// and comments.
     text: String,
@@ -294,6 +360,36 @@ impl File {
 }
 
 impl Change {
+    /// Whether the file differs, generated files and changelogs included.
+    pub(super) fn has(&self, rel: &Path) -> bool {
+        self.files.contains_key(rel) || self.others.contains_key(rel)
+    }
+
+    /// The text that every file which differs had in the commit, by the path it has now. What is new, and
+    /// what is not UTF-8, is left out.
+    pub(super) fn old_texts(
+        &self,
+        manifest: &Manifest,
+        since: &git::ObjectId,
+    ) -> Result<HashMap<PathBuf, String>, String> {
+        let before = |rel: &PathBuf| self.renamed.get(rel).unwrap_or(rel).clone();
+        let now: Vec<&PathBuf> = self.files.keys().chain(self.others.keys()).collect();
+        let paths: Vec<PathBuf> = now.iter().map(|rel| before(rel)).collect();
+        let texts = git::blobs(manifest.root(), git::Source::Commit(since), &paths)
+            .map_err(|e| format!("cannot read the files of {since}: {e}"))?;
+        Ok(now
+            .into_iter()
+            .filter_map(|rel| Some((rel.clone(), texts.get(&before(rel))?.clone())))
+            .collect())
+    }
+
+    /// Whether the change itself wrote these words on that line.
+    pub(super) fn wrote(&self, site: &Site, words: &str) -> bool {
+        let file = self.files.get(&site.file);
+        let file = file.or_else(|| self.others.get(&site.file));
+        file.is_some_and(|f| f.wrote(site.line, words))
+    }
+
     fn read(manifest: &Manifest, model: &Model, since: &git::ObjectId) -> Result<Self, String> {
         let generated = crate::model::generated::generated_paths(
             manifest,
@@ -310,6 +406,9 @@ impl Change {
         let ours = |rel: &Path| !generated.contains(rel) && !rel.ends_with(CHANGELOG_FILE);
         let mut change = Self {
             files: BTreeMap::new(),
+            others: BTreeMap::new(),
+            generated: HashSet::new(),
+            renamed: HashMap::new(),
             text: messages,
             removed: String::new(),
         };
@@ -325,14 +424,16 @@ impl Change {
             let Ok(rel) = String::from_utf8(one.path).map(PathBuf::from) else {
                 continue;
             };
-            if !ours(&rel) {
-                continue;
+            let old = one.renamed_from.and_then(|old| String::from_utf8(old).ok());
+            if let Some(old) = old {
+                change.renamed.insert(rel.clone(), old.into());
             }
+            let is_ours = ours(&rel);
             let mut file = File::default();
             for hunk in &one.hunks {
                 let before = String::from_utf8_lossy(&hunk.removed).into_owned();
                 for line in before.lines() {
-                    if is_prose(&rel, line) {
+                    if is_ours && is_prose(&rel, line) {
                         change.removed.push_str(line);
                         change.removed.push('\n');
                     }
@@ -347,6 +448,10 @@ impl Change {
                     let lines = hunk.first..=hunk.first + hunk.added - 1;
                     file.added.push((lines, before));
                 }
+            }
+            if !is_ours {
+                change.others.insert(rel, file);
+                continue;
             }
             if let Some(doc) = documents.get(rel.as_path()) {
                 change.add_text(doc, &file);
@@ -363,6 +468,7 @@ impl Change {
             }
         }
         change.text.push_str(&change.removed);
+        change.generated = generated;
         Ok(change)
     }
 

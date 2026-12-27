@@ -142,7 +142,7 @@ pub fn affected(answer: &Answer<Affected>) -> ExitCode {
 
 fn affected_text(found: &Affected) -> String {
     let mut text = String::new();
-    if found.files == 0 {
+    if found.files == 0 && found.used.is_empty() {
         line!(
             text,
             "No file differs from {}, generated files and changelogs apart.",
@@ -154,8 +154,10 @@ fn affected_text(found: &Affected) -> String {
     // A harness can cut a long answer, so the first lines say what follows.
     line!(
         text,
-        "What the changes since {} may make false: {places} places that cite what you changed, {} entries \
-         cited in it or beside it, and what only shares its words. Most of it will still be true.",
+        "What the changes since {} may make false: {places} places that cite, link to or name what you \
+         changed, {} entries cited in it or beside it, and what only shares its words. Most of it will still be \
+         true. Each place shows one sentence, and another one of the same entry can be the false one. So open \
+         the entries that your change could concern.",
         found.since,
         found.cited.len()
     );
@@ -163,7 +165,7 @@ fn affected_text(found: &Affected) -> String {
     if places > 0 {
         line!(
             text,
-            "Places that cite what you changed. A * marks an entry that you also edited."
+            "Places that cite, link to or name what you changed. A * marks an entry that you also edited."
         );
         for used in &found.used {
             line!(text, "\n{}", used.changed);
@@ -630,10 +632,11 @@ mod tests {
         };
         assert_eq!(
             affected_text(&found),
-            "What the changes since 0123456789ab may make false: 2 places that cite what you changed, \
-             2 entries cited in it or beside it, and what only shares its words. Most of it will still be \
-             true.\n\n\
-             Places that cite what you changed. A * marks an entry that you also edited.\n\n\
+            "What the changes since 0123456789ab may make false: 2 places that cite, link to or name what \
+             you changed, 2 entries cited in it or beside it, and what only shares its words. Most of it \
+             will still be true. Each place shows one sentence, and another one of the same entry can be \
+             the false one. So open the entries that your change could concern.\n\n\
+             Places that cite, link to or name what you changed. A * marks an entry that you also edited.\n\n\
              design@core@a-gap\n  \
              * design@core@b  b.md:7  relies on it\n        A gap counts.\n    \
              src/a.rs:3\n        A gap counts.\n\n\
@@ -646,6 +649,9 @@ mod tests {
              Something that your change makes false can be missing here.\n"
         );
         found.files = 0;
+        // An upgrade can change generated pages alone, and lose a heading that a link names.
+        assert!(affected_text(&found).starts_with("What the changes"));
+        found.used.clear();
         assert_eq!(
             affected_text(&found),
             "No file differs from 0123456789ab, generated files and changelogs apart.\n"

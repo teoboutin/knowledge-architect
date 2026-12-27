@@ -338,16 +338,17 @@ fn item_at(doc: &Document, line: u32) -> Option<(&str, u32)> {
 fn heading_on(doc: &Document, line: u32) -> Option<String> {
     let mut scopes = doc.parsed.scopes.iter();
     let scope = scopes.find(|s| s.first == line && matches!(s.kind, ScopeKind::Section(_)))?;
+    Some(without_marker(&scope.name).to_string())
+}
+
+/// The name of a section without the identifier or the tag that ends it.
+pub(super) fn without_marker(name: &str) -> &str {
     // The scan has removed the backticks around the marker.
-    let text = scope.name.trim();
+    let text = name.trim();
     let marked = text
         .rsplit_once(char::is_whitespace)
         .filter(|(_, last)| MARKERS.iter().any(|m| last.starts_with(m)));
-    Some(
-        marked
-            .map_or(text, |(title, _)| title.trim_end())
-            .to_string(),
-    )
+    marked.map_or(text, |(title, _)| title.trim_end())
 }
 
 /// What begins the identifier or the tag at the end of a heading.

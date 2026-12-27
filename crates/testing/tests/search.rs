@@ -589,3 +589,245 @@ fn two_sentences_on_one_line_are_two_places() {
     assert_eq!(of_guide.len(), 2, "{of_guide:?}");
     assert_eq!(found.unused, 0);
 }
+
+/// What was changed, with the site and the sentence of each place.
+fn uses(found: &query::Affected) -> Vec<(String, Vec<String>)> {
+    let place = |p: &query::Use| format!("{} {}", p.site, p.sentence);
+    let used = found.used.iter();
+    used.map(|u| (u.changed.clone(), u.places.iter().map(place).collect()))
+        .collect()
+}
+
+/// No citation connects a page with a link to one of its sections, or with a note that names a heading.
+/// Both are wrong once the heading is gone, and no check says so.
+#[test]
+fn a_lost_heading_gives_the_links_to_it_and_the_places_that_name_it() {
+    let sandbox = branch("search-heading");
+    let guide = |second: &str, step: &str| {
+        format!(
+            "# Guide\n\n## Pick a scale\n\nA scale.\n\n## {second}\n\nThe axis.\n\n\
+             ## Limits\n\n{step}\n\n## Print the plot\n\nOn paper.\n"
+        )
+    };
+    sandbox.write("src/store.rs", "fn store() {}\n");
+    sandbox.write("guide.md", &guide("Draw the zero line", "Ten curves."));
+    let notes = "# Notes\n\nSee [the axis](guide.md#draw-the-zero-line).\n\n\
+                 For more curves see [there](guide.md#limits).\n\n\
+                 On paper, see [printing](guide.md#print-the-plot).\n\n\
+                 All of it is in [the guide](guide.md).\n";
+    sandbox.write("notes.md", notes);
+    sandbox.write(
+        "CHANGELOG.md",
+        "# Changelog\n\nFor the axis, see \"Draw the\nzero line\" in the guide.\n",
+    );
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Guide"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    sandbox.write("guide.md", &guide("Show the axis", "Twelve curves."));
+    sandbox.write(
+        "notes.md",
+        &format!("{notes}\nNew, see [limits](guide.md#limits).\n"),
+    );
+    let expected = |changed: &str, places: &[&str]| {
+        let places = places.iter().map(ToString::to_string).collect();
+        (changed.to_string(), places)
+    };
+    assert_eq!(
+        uses(&affected(&sandbox)),
+        [
+            expected(
+                "the heading “Draw the zero line”, which is gone",
+                &[
+                    "notes.md:3 See [the axis](guide.md#draw-the-zero-line).",
+                    "CHANGELOG.md:3 For the axis, see \"Draw the",
+                ]
+            ),
+            expected(
+                "guide.md#limits",
+                &["notes.md:5 For more curves see [there](guide.md#limits)."]
+            ),
+            expected(
+                "guide.md, which lost a heading",
+                &["notes.md:9 All of it is in [the guide](guide.md)."]
+            ),
+        ]
+    );
+
+    // The heading is there again, so nobody has to look at what names it.
+    sandbox.write("guide.md", &guide("Draw the zero line", "Twelve curves."));
+    let changed: Vec<String> = uses(&affected(&sandbox)).into_iter().map(|u| u.0).collect();
+    assert_eq!(changed, ["guide.md#limits"]);
+}
+
+/// A link to the handbook names the published page. That page is generated, and an upgrade can change
+/// nothing else.
+#[test]
+fn a_link_to_a_changed_page_of_the_handbook_is_found() {
+    let sandbox = branch("search-handbook");
+    let page = ".knowledge-architect/handbook/methods/plot.md";
+    sandbox.write(page, "# Plot\n\n## Choose the colours\n\nBy hand.\n");
+    sandbox.write(
+        ".knowledge-architect/handbook-src/project.md",
+        "# Project\n\nFor a plot, [choose](handbook:methods/plot.md#choose-the-colours).\n",
+    );
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "All"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    assert!(affected(&sandbox).found_nothing());
+    sandbox.write(page, "# Plot\n\n## Take the palette\n\nBy hand.\n");
+    let found = affected(&sandbox);
+    assert!(found.files == 0 && !found.found_nothing(), "{found:?}");
+    assert_eq!(
+        uses(&found),
+        [(
+            "the heading “Choose the colours”, which is gone".to_string(),
+            vec![
+                ".knowledge-architect/handbook-src/project.md:3 For a plot, \
+                 [choose](handbook:methods/plot.md#choose-the-colours)."
+                    .to_string()
+            ]
+        )]
+    );
+
+    // The section is on another published page now, where its name still finds it.
+    let named = "# Notes\n\nIt is in \"Choose the colours\".\n";
+    sandbox.write("notes.md", named);
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Notes"]);
+    let places = |found: &query::Affected| found.used[0].places.len();
+    assert_eq!(places(&affected(&sandbox)), 1, "The change wrote the note.");
+    sandbox.git(&["branch", "-f", "cut-here", "HEAD"]);
+    sandbox.write(page, "# Plot\n\n## Choose the colours\n\nBy hand.\n");
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Back"]);
+    sandbox.git(&["branch", "-f", "cut-here", "HEAD"]);
+    sandbox.write(page, "# Plot\n\n## Take the palette\n\nBy hand.\n");
+    assert_eq!(places(&affected(&sandbox)), 2);
+    let other = ".knowledge-architect/handbook/methods/colours.md";
+    sandbox.write(other, "# Colours\n\n## Choose the colours\n\nBy hand.\n");
+    assert_eq!(places(&affected(&sandbox)), 1);
+}
+
+/// The rows for headings, after a change of these files. `None` deletes one, and a path that begins with
+/// `>` is where the first file moves to.
+fn heading_rows(tag: &str, base: &[(&str, &str)], change: &[(&str, Option<&str>)]) -> Vec<String> {
+    let sandbox = branch(tag);
+    sandbox.write("src/store.rs", "fn store() {}\n");
+    for (path, text) in base {
+        sandbox.write(path, text);
+    }
+    sandbox.stage();
+    sandbox.git(&["commit", "-q", "-m", "Pages"]);
+    sandbox.git(&["branch", "-f", "cut-here"]);
+    for (path, text) in change {
+        match (path.strip_prefix('>'), text) {
+            (Some(new), text) => {
+                sandbox.git(&["mv", base[0].0, new]);
+                sandbox.write(new, text.expect("a text"));
+            }
+            (None, Some(text)) => sandbox.write(path, text),
+            (None, None) => std::fs::remove_file(sandbox.path(path)).expect("removed"),
+        }
+    }
+    // The model refuses a deletion that is not staged.
+    sandbox.stage();
+    let rows = uses(&affected(&sandbox)).into_iter();
+    rows.filter(|(changed, _)| !changed.contains('@'))
+        .flat_map(|(changed, places)| places.into_iter().map(move |p| format!("{changed}: {p}")))
+        .collect()
+}
+
+const PAGE: &str = "# Guide\n\n## Pick a scale\n\nA scale fits the paper that the plot is for.\n\n\
+                    ## Draw the zero line\n\nThe axis.\n\n## Limits\n\nTen curves fit on one page.\n";
+
+/// The new path tells nothing of the old headings, and a repaired path can keep a dead anchor.
+#[test]
+fn a_page_that_is_moved_or_deleted_loses_headings_too() {
+    let notes = "# Notes\n\nSee [it](guide.md#draw-the-zero-line).\n";
+    let repaired = notes.replace("guide.md", "manual.md");
+    let edited = PAGE.replace("Draw the zero line", "Show the axis");
+    let gone = "the heading “Draw the zero line”, which is gone";
+    assert_eq!(
+        heading_rows(
+            "heading-moved",
+            &[("guide.md", PAGE), ("notes.md", notes)],
+            &[(">manual.md", Some(&edited)), ("notes.md", Some(&repaired))],
+        ),
+        [format!(
+            "{gone}: notes.md:3 See [it](manual.md#draw-the-zero-line)."
+        )]
+    );
+    assert_eq!(
+        heading_rows(
+            "heading-deleted",
+            &[
+                ("guide.md", PAGE),
+                ("notes.md", "# Notes\n\nIn \"Draw the zero line\".\n")
+            ],
+            &[("guide.md", None)],
+        ),
+        [format!("{gone}: notes.md:3 In \"Draw the zero line\".")]
+    );
+}
+
+/// What stood there before stays although its line was edited. What names a heading of today is no trace of
+/// the old one, and neither is a file that never named it before.
+#[test]
+fn a_name_counts_if_it_stood_there_before_and_no_heading_has_it_now() {
+    let edited = PAGE.replace("Draw the zero line", "Draw the zero line first");
+    let notes = "# Notes\n\nTo draw the zero line, use a ruler.\n\nIn \"Draw the zero line\". Its limits are few.\n";
+    let after = notes.replace("ruler", "pencil") + "\nNow in \"Draw the zero line first\".\n";
+    let gone = "the heading “Draw the zero line”, which is gone";
+    assert_eq!(
+        heading_rows(
+            "heading-name",
+            &[("guide.md", PAGE), ("notes.md", notes)],
+            &[
+                ("guide.md", Some(&edited)),
+                ("notes.md", Some(&after)),
+                (
+                    "news.md",
+                    Some("# News\n\n\"Draw the zero line\" is gone.\n")
+                ),
+            ],
+        ),
+        [
+            format!("{gone}: notes.md:3 To draw the zero line, use a pencil."),
+            format!("{gone}: notes.md:5 In \"Draw the zero line\"."),
+        ]
+    );
+    // One word says little, and a section that moved to another page is still there to find by its name.
+    let moved = PAGE.replace("## Draw the zero line\n\nThe axis.\n\n", "");
+    let moved = moved.replace("## Limits", "## Bounds");
+    assert_eq!(
+        heading_rows(
+            "heading-kept",
+            &[("guide.md", PAGE), ("notes.md", notes)],
+            &[
+                ("guide.md", Some(&moved)),
+                (
+                    "axes.md",
+                    Some("# Axes\n\n## Draw the zero line\n\nThe axis.\n")
+                ),
+            ],
+        ),
+        [""; 0]
+    );
+}
+
+/// The lines around a renamed heading belong to a section that did not change.
+#[test]
+fn a_renamed_heading_does_not_change_the_section_before_it() {
+    let notes = "# Notes\n\nSee [the scale](guide.md#pick-a-scale).\n";
+    assert_eq!(
+        heading_rows(
+            "heading-before",
+            &[("guide.md", PAGE), ("notes.md", notes)],
+            &[(
+                "guide.md",
+                Some(&PAGE.replace("Draw the zero line", "Show the axis"))
+            )],
+        ),
+        [""; 0]
+    );
+}

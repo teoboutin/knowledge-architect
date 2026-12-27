@@ -309,11 +309,13 @@ manifest, or `--base <rev>`. Edits that are not committed count, and new documen
 - The first lines say how many places and entries follow.
 - First come the sentences that cite an entry or a file you changed, below what they cite. A `*` marks one in an entry that you also edited. `relies on it` marks a declared reliance.
   A citation that your change added is left out.
+- Among them are links to a section you changed or removed, and text that names a heading you removed. A link to a whole page is listed if the page lost a heading. Run `generate` first if you edited a source of the handbook.
+- Each place shows one sentence. Another sentence of the same entry can be the one that is false now.
 - Then come the entries that are cited in a changed entry, in a changed section of another document, by a comment within 30 lines of changed code, or in a line you removed. Comments of files that `check` does not
   read, such as shell scripts, are not looked at here.
 - Last come the closest entries and passages that are not linked, compared by the commit messages and the changed text. `--limit` changes how many.
 - It judges nothing, so most rows will still be true. A branch that rewrites much gives hundreds. What is false and in no list needs a search in your own words.
-- Generated files and changelogs do not count as changed. Nothing says that an entry was deleted, and `check` reports the citations left behind.
+- Generated files and changelogs do not count as changed, but links to a changed or lost section of a generated page are listed. Nothing says that an entry was deleted, and `check` reports the citations left behind.
 
 Put `--` before a text that begins with a dash.
 
