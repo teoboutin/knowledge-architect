@@ -341,8 +341,8 @@ it in history, or link the conversation in `material/`. See
 
 A project is migrating its documentation to a new format. The owner
 will be away during implementation. Give the next contributor an old
-record and try following the plan through the first conversion.
-An old link names two possible targets. Should the converter choose
+record and try following the plan through the first document.
+An old link names two possible targets. Should they choose
 one, report the ambiguity or leave the link alone?
 
 Settle the policy before handing over work that depends on it.

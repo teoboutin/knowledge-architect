@@ -520,8 +520,8 @@ Which mistakes would each have to discover independently? How much
 of the operation depends on choices specific to one caller?
 
 Try separating predictable work from the judgement it supports.
-In the interrupted request above, the coordinator could collect
-the worker's status and any saved report. The caller still has to
+In the interrupted request above, the service could collect
+the state of the simulation and any saved report. The caller still has to
 judge whether the report answers their question. What evidence
 would help them decide, and when will they see it?
 
