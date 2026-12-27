@@ -51,103 +51,7 @@ shared text may use the word goal and never rely on what the list says.
 Nearly every rule stayed, since many of them hold back a habit in `register@agents@habit`. What went is the second telling, most examples, and
 details that a method gives when they are needed. Before you add to this text, look for the section that has the subject. If a method can say it in time, say it there.
 
-### The methods were gathered by subject too
-
-In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We began with Review and then took Record, Design and Investigate. The others needed less, as told below.
-Review is of middle length and its subjects were scattered, so it was a safer page to learn on. The other three are read before every change, so they gain the most.
-The owner thinks the methods in general would probably gain. When a transcript review is mandatory stood in three places, and what deserves a closer look in
-three sections. In Record, two tables and the text around them told where knowledge goes, and one table does now. A table of what the owner may have told an agent stays apart, because it helps to notice such a remark. The responsibilities now form a list with links to the sections, and each subject has one section.
-In Investigate, how far to go still stands in three, for a survey, for a discovery and at the end. Each meets its reader when that question comes up.
-
-A method differs from AGENTS.md in what can go. AGENTS.md could drop examples because the methods hold the details, and a reference holds only some of what a method says. So such
-a rewrite removes only what is said twice, and is not meant to make the page shorter. The owner wants the removals in it kept minimal. What else looks removable goes into
-`issue@methodology@passages-that-say-the-same-thing-twice` and is discussed on its own. A removal hidden in a rewrite is hard to notice.
-
-As `design@methodology@guidance-selection` asks for what only some work needs, what helps only when something goes wrong can move to a reference, with a pointer at the step where it goes wrong. Things go well in most cases, and the owner does not want
-the routine case to pay for the rare one. The pointer has to stand where the reader notices the trouble. If they would notice nothing, say what to look for in the method
-itself. A reviewer with an outdated role is such a case.
-
-Two parts left Record in this way. The commands that save an exchange are now in `path@methodology@src/handbook/bundle/recovery.md`, since they are needed once at the end of a discussion. The duty to save it stays in the method, where
-someone reads it while the exchange can still be saved. Whether some knowledge deserves a register of its own is a question that few pieces of work raise. It is now in `path@methodology@src/handbook/bundle/authoring.md`, which already
-said how to set one up. Where one subject should end and the next begin stays in the method. Every new entry raises the question, and agents often get it wrong without noticing, so they would not know to open a reference.
-
-From Design, the premortem became a reference, since the method itself says to use it only when the stakes warrant it. The method keeps the occasion for it and the question it asks, because someone
-in the middle of a discussion reads the method and not the list of references. Some agents will not follow the link. We accept that for an exercise that few designs need.
-
-The advice on architecture stays in Design although the architecture reference teaches it at greater length. On 17 December 2026 the owner explained why design has to
-reach that far. Design work "should leave as little as possible open to the implementer", and the instructions should ask to consider the architecture of the implementation and "probably give our methodological concepts intended at helping on this
-subject to the session as guidance". Agents who are only asked to consider a module split never
-make one, as the owner reports in `design@methodology@module-split-guidelines`. A pointer would probably be passed over in the same way, and here it would matter in most work on code.
-
-From Investigate, how to learn from sources outside the project became a reference, since only some work needs it. Two mistakes here go unnoticed, copying an approach whose conditions do not hold and losing a distinction of what one replaces. So the method warns of both, beside the occasion and the rule that a survey which would extend the work much is discussed with the
-owner. How to delegate an investigation stays in the method, although it speaks to the main session. An agent that writes a poor assignment does not notice it, so it would not know to open a reference. The owner sees another gain. An
-investigator that reads this part gets a chance to notice that its own assignment is poor, "even if we do not word it asking for this self verification", which they find "quite positive".
-
-The other six got a survey first, on 27 December 2026. An investigator read them whole and followed two or three tasks through each. No fresh reader tried them, so what a reader misses there is a judgement.
-
-| Method | What the survey found | What we do |
-| --- | --- | --- |
-| Plan | Someone who opens “Hand work over” would miss the advice to settle the open policy and the authority to integrate before the owner leaves. It stood in an earlier section, without a link. How to hand over, and how to keep the plan true, each stand in five places or more. The survey recommended a bounded rewrite. | Repairs only. Move that part, and join two places that say to keep the plan true. |
-| Implement | One subject for each section already. The investigator expects that readers come back for the part that fits their change, and was unsure whether they would use a table. | A table of occasions with links, one table moved and one heading renamed. |
-| Contribute | The page begins with what is done near the end. Where the owner should look first stood under the history of the branch, away from the pull request. | One sentence with the usual order, and a section of its own for the owner. |
-| Author | Changing or removing an instruction stood in six places, from “What would the reader lose without this passage?” to “What survives an edit?”. The rest is in order. | Gather that subject, together with the text on how to do such a cleanup. |
-| Assessment and Setup | Short, with one subject for each section. Few have used them. | Leave them until they have been used. |
-
-Each of the four rewrites broke something that had to be repaired. For Plan we therefore repaired what a reader would miss with a consequence and left the rest scattered. The survey thought that this is enough if agents who hand
-over read the page whole, and could not tell whether they do.
-
-Four fresh agents then prepared the same made-up plan for an absence of the owner, two with each edition. All asked the owner about the open policy and about who may merge. Both with the old edition read the page whole, so it did not
-mislead them. One with the new edition read two parts that it chose from the headings, and the moved section was in one of them. Four agents on one easy plan do not show how often such a passage is missed. If someone misses one in Plan, take up the rewrite.
-
-Plan and Implement still have no list of responsibilities, per `design@methodology@configured-workflow`.
-
-To see what the rewrite of Review lost, we listed each sentence of the old page that was no longer in the new one word for word, and found for each the place that says it now.
-That was not enough. A sentence can stay word for word and lose its effect because it stands elsewhere. Two did. The advice to have a long report saved in parts had moved to the page that a
-caller opens once an agent has stopped. "Look back at all the tables" stood below another table, far from the ones it meant. A reviewer who compared the editions passage by passage found
-both, and one who tried the page on real cases found that the list forbade what a later section allows. So ask one fresh reader for each.
-
-Record taught us three more things to look at.
-
-- **A merged table can turn a suggestion into a rule.** The heading "Possible response" became "Where it goes", and "These are examples" was gone. The page then sent every record that conflicts with reality to an issue, even when it is
-  plain which side is wrong.
-- **What moves takes its cautions along.** AGENTS.md pointed to the part that finds an exchange, and the caution about what the command leaves out stood in the next part. Follow each link that you moved to its end.
-- **A `%%` citation can already stand above the wrong passage**, because someone once inserted a section below it. Look at the commit that wrote it.
-
-Design added three.
-
-- **A passage that moves up can use an example that now comes later.** "In the export example" ended up before the example. Search the page for each example that several sections share.
-- **A `%%` citation under a heading covers the sections below it.** They lose it when that heading goes or when they move away.
-- **Advice can come too late.** "Recover the purpose of an earlier choice" had moved from the section on what to discuss to one near the end, on whether a solution is still right. It reads there as something for
-  the day when somebody doubts the solution.
-
-Investigate added one.
-
-- **What moves can serve a case that its new heading does not name.** Comparing with a system you replace went to the page on sources outside the project. It also helps someone who refactors a part of the project, and
-  that person would neither look there nor notice what they lost. So the method keeps that occasion under a heading of its own.
-
-Look at the pages around the method too. Each of these happened at least once.
-
-- Another page still links to the method for what has moved. Search for the name of the page.
-- A record speaks of the method by name and does not cite it, so no tool connects them.
-- An older migration note sends readers to a heading that is gone.
-- The opening and the description of the reference that receives a part no longer cover what it holds.
-
-### How to gather a page is written down for other projects
-
-On 26 December 2026 the owner said that such cleanups are probably worth doing routinely, on the methods of other projects and perhaps on references and roles too, and suggested to document the
-process, maybe in a reference. `path@methodology@src/handbook/bundle/gather-by-subject.md` does this. Its table of what goes wrong holds the lessons above without their events, since another project meets the same mistakes in other pages. Add there what a
-later rewrite teaches, and tell the event here.
-
-It is a reference because few pieces of work need it. Someone who edits a page a little at a time does not notice that its subjects scatter, so they would not open it. Author therefore names an occasion that they do notice, a large addition or change to a page. That does not reach a page that only ever grew by small edits. For it we count on an owner who asks.
-
-- **Who prompts it.** The owner expects "project owners to mostly be the ones prompting such a task". They added that "we can also describe the signs in the reference", and have Author ask for a check against them at substantial changes. Whoever makes such a change works on the whole page anyway, or should. An agent that sees them tells the owner.
-- **No fixed schedule.** It could have agents rewrite pages that are fine, and each rewrite risks a loss.
-- **Leaving the page is a result.** Of the six methods surveyed, two were left and three got small repairs. So the reference asks first for the smallest change that helps.
-- **A role differs from a method.** An agent may receive only its role, so what it needs cannot move to a page that it cannot open.
-
-We have used the process on our own methods only. No other project has tried the page.
-
-In Author, one part now holds what to look at when an instruction changes or goes. It stood in six places, under headings about need, occasion and firm rules. The question what a reader would lose also helps to judge a new passage, so a link to it remains where that is judged.
+The methods were then gathered in the same way, per `design@methodology@methods-gathered-by-subject`.
 
 ### Why the lists have no links
 
@@ -156,7 +60,7 @@ path below it, which an agent can join. This made our AGENTS.md 1.3 KB shorter, 
 link there and has it in the handbook index.
 
 We kept every reference in the list. The index has them all too, but that is one more file to open before a reader knows what exists.
-The methods lead to most references too, but only someone who has opened the right method meets them there. We have no count of what led readers to a reference.
+The methods lead to most references too, but only someone who has opened the right method meets them there. `grounding@methodology@links-to-references` tells how seldom such a link is followed.
 
 ### Who may change a published page?
 
@@ -416,8 +320,8 @@ A fixed limit would reject readable chapters and give false confidence
 about others.
 
 On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them. Since
-then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@root-introduction`. Nobody has judged the rest, in
-`issue@methodology@passages-that-say-the-same-thing-twice`, so their length is no decision.
+then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of Record has been judged too, so it stays longer than this on purpose. For the others the list is in
+`issue@methodology@passages-that-say-the-same-thing-twice`, so their length is no decision yet.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`
   The observed Claude Bash preview threshold motivates the size at

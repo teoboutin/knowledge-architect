@@ -4,6 +4,7 @@
 - `grounding-area@methodology@delegated-work` — What happened when work was delegated: unread lists, lost reports, stalled reviews
 - `grounding-area@methodology@goal-standard` — The goal standard: how other fields state and review high-level goals
 - `grounding-area@methodology@handbook-reads` — What reaches a reader opening a handbook file
+- `grounding-area@methodology@links-to-references` — Links to references: how seldom agents follow one, and when they read a page
 - `grounding-area@methodology@module-split` — Module splits: one project's threshold of lines, and its cut by scope of review
 - `grounding-area@methodology@rust-compatibility-policy` — Rust's compatibility policy: semver for every public item, with documented exceptions
 - `grounding-area@methodology@saved-exchanges` — Where the exchanges with the owner of December 2026 are saved

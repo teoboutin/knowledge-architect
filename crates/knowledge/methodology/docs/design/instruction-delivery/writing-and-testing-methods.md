@@ -467,13 +467,13 @@ Bringing the old reviewers back would restore the guarantee too, at the cost tha
 turns out to skim these questions because it has too many, give them to a reader of their own. For a very small change one general
 reviewer may stand in for the others, so its role points to the same questions.
 
-### Four habits got no answer of their own
+### Four habits got no answer of their own at first
 
 0.12 answered these too. We looked at each on 26 December 2026.
 
-| Habit | Why we added nothing |
+| Habit | Why we added nothing then |
 | --- | --- |
-| Modules grow, logic is mixed with effects, and the author does not say so. | 0.12 sent a reviewer of the shape of code for every change to code. The author is still taught, and the architecture reviewer comes when others rely on what changed. In this repository about 17 source files had more than 800 lines at 0.12, not counting tests, and about 7 have now, partly because crates were reorganised. This says nothing about the mixing, or about other projects. |
+| Modules grow, logic is mixed with effects, and the author does not say so. | 0.12 sent a reviewer of the shape of code for every change to code. The author is still taught, and the architecture reviewer comes when others rely on what changed. In this repository about 17 source files had more than 800 lines at 0.12, not counting tests, and about 7 have now, partly because crates were reorganised. This says nothing about the mixing, or about other projects. Since 27 December 2026 Implement asks whether an addition belongs in the file, for `habit@agents@extends-the-file-at-hand`. |
 | Backticks are removed to silence the checker. | Every session read the rule against it, and it happened all the same. Whether a check should look is in `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`. |
 | A path that runs often gets slower and nobody measures. | The old rule covered paths that a project had declared, and we know of none declared. See `issue@methodology@improving-performance-has-no-activity`. |
 | Implementation is handed to agents that lack the design. | We have no measurement to base advice on. See `issue@methodology@cost-of-implementation-delegation`. |

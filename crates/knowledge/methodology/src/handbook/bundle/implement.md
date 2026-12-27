@@ -20,6 +20,7 @@ accurate. For a documentation-only edit, use
 | Carry out a design or a plan | [Adapt the design to the real code](#adapt-the-design-to-the-real-code) |
 | Write a script or a helper that someone may need again | [Will someone have to devise this operation again?](#will-someone-have-to-devise-this-operation-again) |
 | Move or divide code | [What should a move preserve?](#what-should-a-move-preserve) |
+| Add code to a file | [Adapt the design to the real code](#adapt-the-design-to-the-real-code), on whether it belongs there |
 | Write or restructure a function | [Make the operation easy to follow](#make-the-operation-easy-to-follow) |
 | Change what others call or read | [Who relies on this interface?](#who-relies-on-this-interface) |
 | Write a comment or cite a design | [Leave a route from the code to its reasons](#leave-a-route-from-the-code-to-its-reasons) |
@@ -71,6 +72,12 @@ choices to you.
 [Preserve](handbook:methods/record.md) what actually informed the choice
 and what remains uncertain. A rationale supplied afterwards can make
 an unexamined choice look settled.
+
+%% See `habit@agents@extends-the-file-at-hand` and `design@methodology@module-split-guidelines`. This is about new code, and splitting what exists is decided in design.
+Before you add code to a file, ask whether someone who looks for it would open that file. Agents tend to
+extend the file they have open, even with something that hardly belongs there. Look for a module that already has
+the responsibility of what you add. If there is none, consider a new one. [What suggests a split](handbook:methods/design.md#would-a-module-split-help-with-the-change)
+helps to tell.
 
 %% See `design@methodology@module-split-guidelines`.
 Follow agreed structural preparation. If the change reveals new coupling,

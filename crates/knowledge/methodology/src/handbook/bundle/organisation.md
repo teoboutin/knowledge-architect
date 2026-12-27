@@ -4,7 +4,8 @@
 When a subject grows, try entering it from two different tasks.
 Would the readers need the same answer? See [recording](handbook:methods/record.md)
 for the distinction between an independently useful explanation
-and a landmark inside one.
+and a landmark inside one. The last section has the form of the maps, for a register that
+starts or an area that has grown.
 
 ## Which questions need to stay together?
 
@@ -108,3 +109,16 @@ If the reasoning behind an introductory statement answers a question
 readers would pursue independently, consider giving it its own subject.
 The introduction can still explain the conclusion readers need and
 point to the argument.
+
+## Open a register or divide an area
+
+%% See `design@knowledge@design-navigation` and `design@query@register-partitions`.
+Use the design README opening before navigation to explain the scope
+of the register and how to interpret it. End the opening with a level-two
+heading or start the navigation list directly. Begin exactly one bullet
+per immediate child with its full area citation in reading order.
+Suppose the area comparing.md grows. You can replace it with comparing/README.md
+and child files such as timing.md. Keep the parent map entry unchanged.
+In the new README, list the child as `design-area@<component>@comparing/timing`.
+Subject citations such as `design@<component>@<id>`
+continue to work wherever the subject moves in this register.

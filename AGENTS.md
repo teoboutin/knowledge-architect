@@ -318,7 +318,9 @@ The files in this list are under .knowledge-architect/handbook/methods/.
 
 ## References
 
-A reference goes deeper into one question. The methods point to most of them.
+A reference goes deeper into one question. Where a method says to read one before a step, it is part of the method for that step, so read it then.
+Otherwise judge from its line, or from what the method says, whether it would help. Look at the list again when your work raises a new
+question, and open the page at the part that answers it.
 The files in this list are under .knowledge-architect/handbook/references/.
 
 - architecture.md — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
@@ -328,9 +330,9 @@ The files in this list are under .knowledge-architect/handbook/references/.
 - gather-by-subject.md — Use when a page of instructions treats one subject in several places, or when the owner asks to put your project's methods, references or roles in order.
 - habits.md — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
 - handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions or a register of your project.
-- knowledge/design-examples.md — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
-- knowledge/grounding.md — Use when documenting evidence, organising a survey or relying on another finding with limits.
-- knowledge/organisation.md — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
+- knowledge/design-examples.md — Use before writing the first design subject of a project, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
+- knowledge/grounding.md — Use before writing a grounding subject, when documenting evidence, organising a survey or relying on another finding with limits.
+- knowledge/organisation.md — Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations.
 - knowledge/recovery.md — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.
 - oracles.md — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - outside-sources.md — Use when a specification, a library, another system or the one you replace could answer your question or change the design.

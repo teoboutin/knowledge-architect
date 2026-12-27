@@ -168,6 +168,9 @@ doubt the tests” assumes the reader already suspects a problem.
 them a reason to examine what those tests can detect. Leave the
 choice of how to investigate open.
 
+If a step goes wrong without another page, tell the reader to read that page before the step, and what it
+gives. “See” only offers it, and agents often pass over an offer.
+
 For a project addition, read the assembled method. An addition comes
 at the end. If it changes an earlier choice, give readers a reason to
 consult it before they act, for example in the project introduction.

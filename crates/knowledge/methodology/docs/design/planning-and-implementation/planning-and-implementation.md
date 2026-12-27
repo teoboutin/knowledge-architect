@@ -564,6 +564,10 @@ of scope, for good reasons. Postponement can make sense for each feature
 separately while leaving the same obstacle in place for every subsequent
 feature.
 
+Code that is being added is another matter. Putting it in a module of its own moves nothing that exists, so it is in
+the scope of whoever writes it, and often the need appears only then. So Implement asks where new code belongs, for
+`habit@agents@extends-the-file-at-hand`, and a split of existing code stays a question for design.
+
 Separate preparation from behaviour changes when that helps a reviewer
 tell which step introduced a regression. A pure move makes that
 comparison easy. Requiring one even when the new boundary needs a small

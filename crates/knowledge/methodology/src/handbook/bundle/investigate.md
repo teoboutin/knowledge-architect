@@ -5,7 +5,7 @@ Use the same investigation techniques in the main session and on an
 assignment. “For the main session” covers commissioning and using
 results. An assigned investigator reports to the caller, who decides how to use the result.
 
-%% Each line links to what says how to do it, per `design@methodology@root-introduction`.
+%% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
 %% See `design@methodology@configured-workflow`.
@@ -486,7 +486,7 @@ uses or a small check could settle a costly question.
 
 ## For the main session
 
-%% See `design@methodology@delegating-investigations`, and `design@methodology@root-introduction` for why this part stays in the method.
+%% See `design@methodology@delegating-investigations`, and `design@methodology@what-a-method-keeps` for why this part stays in the method.
 ### When should the main session delegate?
 
 Prefer delegating a substantial search when you can give someone

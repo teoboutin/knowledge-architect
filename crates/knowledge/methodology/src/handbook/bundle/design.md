@@ -21,7 +21,7 @@ Show the owner what all the alternatives take for granted, which
 difficulty keeps coming back and what a part costs to keep.
 
 %% See `design@methodology@check-the-account-the-owner-received`.
-%% Each line links to what says how to do it, per `design@methodology@root-introduction`.
+%% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
 %% See `design@methodology@configured-workflow`.
