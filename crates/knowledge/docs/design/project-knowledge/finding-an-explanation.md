@@ -224,7 +224,8 @@ the form without declaring an order.
 
 ### Why make room before the record grows?
 
-The owner observed that agents often keep extending a single file.
+The owner observed that agents often keep extending a single file, per
+`habit@agents@extends-the-file-at-hand`.
 Making room for a new area would first require reorganising the old
 material, work easily judged outside the task. Begin design in a
 directory so adding an area takes a new document and a map entry.

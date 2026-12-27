@@ -1,8 +1,8 @@
 # Explain the choices a maintainer might question
 
-Try changing the solution in thought. In the first example, keeping
+Try changing the solution in thought. In the example of the worktree pool, keeping
 every failed checkout would remove the need for cleanup. What would
-still go wrong? In the second, clearing every inherited Git setting
+still go wrong? In the one of the pre-commit check, clearing every inherited Git setting
 would simplify repository selection. Which result would change?
 
 ## A failure that survives a change of solution
@@ -76,3 +76,43 @@ to work from a pre-commit hook. That is a requirement, so keep to it within its 
 If the reason matters to a change, ask why checking the resulting
 commit later would be inadequate. A missing explanation alone gives
 no authority to drop the capability.
+
+## A first design subject
+
+Once a project has reviewed subjects of its own, they show the form better than this page. A new project has none yet.
+Here an opportunity to do something new calls for a design.
+
+To add a design area for comparisons, put this bullet in the
+component's docs/design/README.md. It can start the navigation
+list after the introduction. Replace `<component>` with the
+component anchor.
+
+```markdown
+- `design-area@<component>@comparing` covers comparisons between runs.
+```
+
+Save the area in the component's docs/design/comparing.md. The
+filename supplies the area name. The level-two heading gives the
+subject its own stable identifier.
+
+```markdown
+# Comparing runs
+
+## Compare runs from the moment a load is applied `subject:compare-loading-runs`
+
+An experimenter wants to compare how quickly two samples respond
+to a load. Recording can begin several seconds before loading, and
+that delay varies between runs. Aligning the first readings would
+make identical responses appear to start at different times.
+
+### Align the display on the load and keep the original timestamps
+
+The comparison view takes the recorded load event in each run as
+time zero. We calculate offsets for display so an investigator can
+still match the original timestamps to an instrument log. A run
+without a load marker remains available on its own clock. We leave
+it out of the comparison and say which marker is missing.
+```
+
+The reason for keeping the clock gives a future designer room to
+change how offsets are stored while preserving the link to the log.

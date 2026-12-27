@@ -121,10 +121,21 @@ separately any grounds for keeping it today.
 
 Imagine someone revisiting the problem without knowing which code
 implements the solution. What would they look for? Compare the nearby
-subjects. If those readers need a distinct starting point for several
-related questions, introduce a design area in its own document
+subjects. If those readers need a distinct starting point, for several
+related questions or for one that fits no existing area, introduce a design area in its own document
 and describe its purpose in the [design map](#organise-subjects-for-readers). Split an area into subareas when
 readers need several distinct routes into it.
+
+Before you add to a file, compare what you add with its title and opening. Do they announce it?
+Agents tend to extend the file they have open, even with something that hardly belongs there, and
+someone who looks for it later will not open that file. Look for an area that does announce it.
+If there is none, start one. A new area can begin with a single subject and takes two small steps.
+For comparisons between runs, write docs/design/comparing.md in the component, with a title, an
+introduction and the subject. Then add a line to the list in docs/design/README.md.
+
+```markdown
+- `design-area@<component>@comparing` covers comparisons between runs.
+```
 
 Choose the register by asking who remains responsible for the problem
 if the implementation moves. A concern specific to one component can
@@ -257,46 +268,13 @@ seem inconsistent, see [two worked design explanations](../references/knowledge/
 They show how to recover the problem behind a precaution and how
 one example can explain why similar operations need different rules.
 
-### An opportunity to do something new
-
-For a new capability, try walking through an ordinary use. Give the
+A new capability needs no failure to justify it. Try walking through an ordinary use. Give the
 reader a case that distinguishes two plausible interpretations of
 success.
 
-To add a design area for comparisons, put this bullet in the
-component's docs/design/README.md. It can start the navigation
-list after the introduction. Replace `<component>` with the
-component anchor.
-
-```markdown
-- `design-area@<component>@comparing` covers comparisons between runs.
-```
-
-Save the area in the component's docs/design/comparing.md. The
-filename supplies the area name. The level-two heading gives the
-subject its own stable identifier.
-
-```markdown
-# Comparing runs
-
-## Compare runs from the moment a load is applied `subject:compare-loading-runs`
-
-An experimenter wants to compare how quickly two samples respond
-to a load. Recording can begin several seconds before loading, and
-that delay varies between runs. Aligning the first readings would
-make identical responses appear to start at different times.
-
-### Align the display on the load and keep the original timestamps
-
-The comparison view takes the recorded load event in each run as
-time zero. We calculate offsets for display so an investigator can
-still match the original timestamps to an instrument log. A run
-without a load marker remains available on its own clock. We leave
-it out of the comparison and say which marker is missing.
-```
-
-The reason for keeping the clock gives a future designer room to
-change how offsets are stored while preserving the link to the log.
+If the project has no design subject yet, read
+[a first design subject](../references/knowledge/design-examples.md#a-first-design-subject) before you write one. It shows
+the area, the headings and the identifier.
 
 ### Keep the reasoning with the choice
 
@@ -355,37 +333,20 @@ reader can find independently when that would save significant work
 or help them recognise a consequential fact. A short observation
 needed to understand one argument can stay with that argument.
 
-Try explaining the finding to someone about to use it on different
-inputs or extend it to a new case. Use these questions to find what
-they would have to guess.
-
-| Concept | Question for the writer |
-| --- | --- |
-| Question | What were you trying to establish? |
-| Source | Where did the information come from? Which passage, revision or witness could a reader consult? |
-| Circumstances | Under what conditions did you obtain it? |
-| Method | How did you examine the source or produce the observation? |
-| Observation | What did you find? |
-| Interpretation | What does the evidence suggest and why? |
-| Limitations | Which cases or competing explanations remain open? |
-| Reproduction | How could someone obtain comparable evidence? |
-| Applicability | Which differences could change the answer for another use? |
-
-Choose headings that help readers find their way through the account.
-Several questions may take only one sentence to answer.
-
+Say what you examined, with its source or revision, how and under which conditions you did, what you found and what remains open.
+Keep what you observed apart from what you conclude from it.
 Keep the circumstances that could change the conclusion with the
 finding. For example, an instrument might report gaps differently in
 a live export and an archive. Someone combining both needs to know
 which one you tested.
 
-When marking an applicability section, name the condition in its
+When marking an applicability section with `tag:applicability`, name the condition in its
 title. Someone opening an argument that relies on the finding may
 see only that title before deciding whether to read the evidence.
 
-When writing a grounding subject, see [preserving evidence](../references/knowledge/grounding.md)
-for examples, how to make the finding discoverable and how to draw
-attention to conditions that limit its reuse.
+Read [Preserve evidence](../references/knowledge/grounding.md) before you write or change a grounding subject.
+It has the questions that a later reader will bring to your finding, and shows how
+they come to see the conditions that limit its reuse.
 
 ## Organise subjects for readers
 
@@ -418,15 +379,8 @@ case in mind. If they do not lead to it, write the reason it really has, or say
 that you know of none.
 Describing today's mechanism creates no promise to keep it.
 
-Use the design README opening before navigation to explain the scope
-of the register and how to interpret it. End the opening with a level-two
-heading or start the navigation list directly. Begin exactly one bullet
-per immediate child with its full area citation in reading order.
-When comparing.md grows, you can replace it with comparing/README.md
-and child files such as timing.md. Keep the parent map entry unchanged.
-In the new README, list the child as `design-area@<component>@comparing/timing`.
-Subject citations such as `design@<component>@compare-loading-runs`
-continue to work wherever the subject moves in this register.
+To start a register or turn an area that has grown into a directory, read
+[how the maps work](../references/knowledge/organisation.md#open-a-register-or-divide-an-area) first.
 
 When adding an area, introduce the terms and conditions
 its readers need together. Try opening a subject with `cargo klarch show`.
@@ -690,17 +644,10 @@ Ask separately what you learned while solving them. Preserve useful
 observations as grounding, including the version and conditions under
 which they held.
 
-A search report offered a field for describing how each entry related
-to the task. The instructions reserved it for confirmed relationships.
-Agents repeatedly filled it in for entries they marked as only
-possibly relevant. Someone designing another form might ask when to
-offer a field. Whether the blank field itself prompted the errors
-remains uncertain.
-
 If the reasoning would guide other choices, try applying it in a
 second situation before proposing a principle. Keep the lesson where
 someone facing that question will look. Retire instructions that only
-served the old form.
+served the old approach.
 
 ## When the change is documentation
 

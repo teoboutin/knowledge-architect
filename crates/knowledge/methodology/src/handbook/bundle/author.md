@@ -16,7 +16,7 @@ search, [Review](handbook:methods/review.md) for independent scrutiny and
 %% See `design@methodology@configured-workflow`.
 {{fragment:mandatory}}
 
-%% Each line that has a section of its own links to what says how to do it, per `design@methodology@root-introduction`.
+%% Each line that has a section of its own links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 - [**Identify the occasion.**](#how-will-readers-know-when-to-use-the-guidance) Tell the intended reader how to recognise
   when the instruction applies, early enough to act on it.
 - [**Make the obligation clear.**](#what-must-the-reader-do) Say what the reader must achieve,
@@ -172,6 +172,10 @@ doubt the tests” assumes the reader already suspects a problem.
 “A deliberate change in behaviour left every test passing” gives
 them a reason to examine what those tests can detect. Leave the
 choice of how to investigate open.
+
+%% See `design@methodology@what-a-method-keeps`.
+If a step goes wrong without another page, tell the reader to read that page before the step, and what it
+gives. “See” only offers it, and agents often pass over an offer.
 
 For a project addition, read the assembled method. An addition comes
 at the end. If it changes an earlier choice, give readers a reason to
@@ -545,7 +549,7 @@ You know the old text, so you will not notice what the new one lacks. Its reader
 will not notice either. Look for what the passage did before you
 change, shorten, move, reorder or remove it.
 
-%% A large change is an occasion that the editor notices. See `design@methodology@root-introduction`.
+%% A large change is an occasion that the editor notices. See `design@methodology@methods-gathered-by-subject`.
 When you add much to a page or change much of what it says, look at the whole page too. Additions scatter a subject over several places.
 [Gather a page by subject](handbook:references/gather-by-subject.md#does-the-page-need-it) lists the signs and says how to put
 it in order. Tell the owner if you see them. Whether to do it now is a separate decision.

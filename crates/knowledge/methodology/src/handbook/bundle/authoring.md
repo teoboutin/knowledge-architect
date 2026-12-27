@@ -83,7 +83,8 @@ own topics and audience, consider a custom subject register. Cite it
 where it informs the implementation so that readers can find the
 shared explanation without having to reconcile two versions.
 
-Use the same [arrangement of maps, area files and subjects](handbook:methods/record.md#organise-subjects-for-readers) as for
+Use the same [form of subjects](handbook:methods/record.md#organise-subjects-for-readers) and
+[arrangement of maps and area files](handbook:references/knowledge/organisation.md#open-a-register-or-divide-an-area) as for
 grounding. Choose where to keep the collection and
 [help newcomers discover it](#help-readers-find-a-custom-register)
 before they know its name. A design can declare that it relies on one of

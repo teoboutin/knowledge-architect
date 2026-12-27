@@ -22,9 +22,9 @@
 - [gather-by-subject](references/gather-by-subject.md) — Use when a page of instructions treats one subject in several places, or when the owner asks to put your project's methods, references or roles in order.
 - [habits](references/habits.md) — Use when writing instructions for agents, assigning a reviewer or asking why a mistake keeps coming back.
 - [handbook](references/handbook.md) — Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions or a register of your project.
-- [knowledge/design-examples](references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
-- [knowledge/grounding](references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
-- [knowledge/organisation](references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
+- [knowledge/design-examples](references/knowledge/design-examples.md) — Use before writing the first design subject of a project, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
+- [knowledge/grounding](references/knowledge/grounding.md) — Use before writing a grounding subject, when documenting evidence, organising a survey or relying on another finding with limits.
+- [knowledge/organisation](references/knowledge/organisation.md) — Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations.
 - [knowledge/recovery](references/knowledge/recovery.md) — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.
 - [oracles](references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - [outside-sources](references/outside-sources.md) — Use when a specification, a library, another system or the one you replace could answer your question or change the design.

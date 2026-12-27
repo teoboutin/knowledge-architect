@@ -7,6 +7,27 @@ with the source and the limits of what you established. See
 [recording](handbook:methods/record.md) for deciding when to give
 a finding its own account.
 
+## What would a later reader have to guess?
+
+Try explaining the finding to someone about to use it on different
+inputs or extend it to a new case. Use these questions to find what
+they would have to guess.
+
+| Concept | Question for the writer |
+| --- | --- |
+| Question | What were you trying to establish? |
+| Source | Where did the information come from? Which passage, revision or witness could a reader consult? |
+| Circumstances | Under what conditions did you obtain it? |
+| Method | How did you examine the source or produce the observation? |
+| Observation | What did you find? |
+| Interpretation | What does the evidence suggest and why? |
+| Limitations | Which cases or competing explanations remain open? |
+| Reproduction | How could someone obtain comparable evidence? |
+| Applicability | Which differences could change the answer for another use? |
+
+Choose headings that help readers find their way through the account.
+Several questions may take only one sentence to answer.
+
 ## What could a later reader mistake for a stronger claim?
 
 **Reading a specification.** Identify the edition, passage and relevant

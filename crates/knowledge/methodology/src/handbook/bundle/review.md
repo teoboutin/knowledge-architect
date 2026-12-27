@@ -7,7 +7,7 @@ A reviewer can investigate a suspected weakness in a test without
 repeating the routine gate run.
 
 %% See `design@methodology@check-the-account-the-owner-received`.
-%% Each line links to what says how to do it, per `design@methodology@root-introduction`.
+%% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
 %% See `design@methodology@configured-workflow`.

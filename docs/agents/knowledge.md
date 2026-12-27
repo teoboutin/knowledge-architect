@@ -45,6 +45,29 @@ Reading the argument again with only the new case in mind. Does it still
 lead to the conclusion? If not, say what does, or that nobody knows. Asking for
 reasons here can feed `habit@agents@invents-a-ground`.
 
+## What is new goes into the file at hand `subject:extends-the-file-at-hand`
+
+### Seen. The owner reports it, for records and for code, and nobody counted
+
+The agent has something to write and adds it to a file that exists, "even if what they add is barely related", as the owner put it on 27 December 2026. They see the same with source files. The addition is
+true and `check` passes, so nothing looks wrong. Later nobody finds it, since the title of the file announces something else, and the file grows until it is hard to read whole.
+
+The owner had seen it before, when design was one file. Making room for a new area then meant to reorganise the old text first. A directory with one file for each area removed that obstacle, per `design@knowledge@design-navigation`, and
+the habit remained.
+
+One case is ours. In December 2026 the account of how we rewrote the methods grew over several commits inside `design@methodology@root-introduction`, a subject about publishing the introduction, until it was more than half of it.
+Someone noted that it could become a subject of its own only when it was that long.
+
+It differs from `habit@agents@stretches-an-argument`, where the reasons of one design are made to cover a new case. Here the addition can have good reasons of its own, in the wrong place.
+
+### What helps
+
+- Comparing what one adds with the title and opening of the file.
+- Showing how little a new area takes, at the place where one chooses where to write.
+- Naming a subject by the question that brings a reader to it, before looking for a file.
+
+None of these has been tested. A file for every thought would be a fault too, since a reader then has to put one answer together from many places. See `design@methodology@partition-by-argument`.
+
 ## A change leaves an open issue false `subject:leaves-an-issue-behind`
 
 ### Seen. Several issues in two days of December 2026

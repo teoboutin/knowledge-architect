@@ -1,6 +1,6 @@
 # Gather a page by subject
 
-%% See `design@methodology@root-introduction`, which tells what went wrong when we did this with our own pages.
+%% See `design@methodology@methods-gathered-by-subject`, which tells what went wrong when we did this with our own pages.
 Instructions grow by additions, each at the place where somebody noticed a need. After a while one subject stands in several
 places, and a reader who comes for it finds only a part. Gathering a page puts each subject in one place and keeps what the page says.
 
@@ -44,7 +44,7 @@ Take one page at a time, with its own review. The first one teaches you what goe
 2. Name the subjects, and note for each passage which one it serves.
 3. If the page has binding responsibilities, list them near the top, each with a link to the section that says how. Do not make the list longer than what bound before.
 4. Give each subject one section. Where another section needs it, leave a link and enough words to know when to follow it.
-5. Consider a reference for what only some work needs, so that the ordinary case does not pay for the rare one. Keep in the page the occasion for opening it. The page on maintaining the handbook says how to declare a new one.
+5. Consider a reference for what only some work needs, so that the ordinary case does not pay for the rare one. Keep in the page the occasion for opening it, and say what the reader will find there. If the step goes wrong without it, tell them to read it before that step. “See” only offers it, and agents often pass over an offer. What every reader needs stays in the page. The page on maintaining the handbook says how to declare a new one.
 
 A passage can leave the page only if its reader notices the occasion. If they would make the mistake without noticing, they never open the reference, so
 the warning stays where they are. A role is stricter. Its agent may receive nothing else, so keep in the role whatever it cannot do without.

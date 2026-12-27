@@ -53,6 +53,9 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: The new page references/gather-by-subject.md says how to put a page of instructions in order when one subject stands in several places. It has the signs, what goes wrong in such a rewrite and how to check the result. You can ask for it for the methods, references and roles of your project.
   When an agent adds much to a page or changes much of what it says, the Author method asks it to look for the signs and to tell you if it sees them.
 - Workflow, patch: In the Author method, one part now holds what to look at before an instruction is shortened, moved or removed. No heading is gone.
+- Workflow, patch: The Record method leaves to references what few pieces of work need. How to open a design map or divide an area is in references/knowledge/organisation.md, a complete example for a project that has no design subject yet is in references/knowledge/design-examples.md, and the questions to ask of a finding are in references/knowledge/grounding.md. The heading "An opportunity to do something new" of methods/record.md is gone, and its example is under "A first design subject" in references/knowledge/design-examples.md. If your own files link to it, change the link. `check` does not notice.
+- Workflow, patch: Agents tend to add to the file at hand, even what barely belongs there. The Record method now asks them to compare what they add with the title and opening of the file, and shows the two steps that a new design area takes. The Implementation method asks the same for code. The page on what agents tend to do has this habit too.
+- Workflow, patch: AGENTS.md tells agents that a reference which a method says to read before a step is part of the method for that step. The other links stay offers. Agents had seldom opened the references that a method only offered.
 
 ## 0.14.0
 
