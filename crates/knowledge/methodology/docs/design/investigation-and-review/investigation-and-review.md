@@ -199,10 +199,9 @@ before the merge.
 | The refusal in a tool ported from another project. The owner was asked to choose how to handle it. | Whether what the refusal assumes holds here. | The owner |
 
 These sessions had been told at the start to follow the whole path and to
-check what a transfer depends on. Investigate now asks about each case
-where the reader meets it, in what a selection could have hidden, which
-ideas transfer, how to replace an existing system and what to rely on in a
-report. We have not observed whether that helps. The reports cannot say
+check what a transfer depends on. Investigate now asks, where the reader meets it, what a selection could have hidden
+and what to rely on in a report. It warns that a borrowed approach depends on its conditions and that a replacement can lose a
+distinction. How to check both is in its reference on outside sources. We have not observed whether that helps. The reports cannot say
 how often such mistakes happen, per `design@knowledge@interpreting-reports`.
 
 ## When can a contributor reuse an earlier investigation? `subject:reuse-investigations`
@@ -438,7 +437,7 @@ a condition that may fail for prose. Separating a mechanism from its
 conditions makes the comparison useful even then.
 
 Give designers a reason to consider a survey while alternatives are
-open. Teach the investigation itself alongside the other techniques.
+open. The investigation itself is taught in `path@methodology@src/handbook/bundle/outside-sources.md`, since only some work needs it, and the Investigate method says when to open it.
 The source and the question determine what the evidence can support.
 Reading an implementation to understand a specification differs from
 checking what a particular dependency actually does.
@@ -461,7 +460,7 @@ questions about what must be preserved.
 ### Why is there no separate procedure for a survey?
 
 The owner had plans for one. They wanted a place for its results and more teaching on how to investigate. Grounding is now that place and the
-Investigate method teaches how. They found their plans "covered in the refactor mostly". Another project had added a register of its own for this, with one file for each external project. It
+Investigate method and its reference on outside sources teach how. They found their plans "covered in the refactor mostly". Another project had added a register of its own for this, with one file for each external project. It
 said what nobody had read and was revised when a later survey read the same project again. A grounding subject can do the same.
 
 ## Find the knowledge behind a proposed repair `subject:code-change-reads-its-record`

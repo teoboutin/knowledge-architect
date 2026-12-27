@@ -53,10 +53,11 @@ details that a method gives when they are needed. Before you add to this text, l
 
 ### The methods are being gathered by subject too
 
-In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We began with Review and then took Record and Design. Investigate follows.
+In December 2026 the owner asked for the same with the methods, one at a time, each with its own review. We began with Review and then took Record, Design and Investigate.
 Review is of middle length and its subjects were scattered, so it was a safer page to learn on. The other three are read before every change, so they gain the most.
 The owner thinks the methods in general would probably gain. Nobody has looked yet at what the remaining ones need. When a transcript review is mandatory stood in three places, and what deserves a closer look in
 three sections. In Record, two tables and the text around them told where knowledge goes, and one table does now. A table of what the owner may have told an agent stays apart, because it helps to notice such a remark. The responsibilities now form a list with links to the sections, and each subject has one section.
+In Investigate, how far to go still stands in three, for a survey, for a discovery and at the end. Each meets its reader when that question comes up.
 
 A method differs from AGENTS.md in what can go. AGENTS.md could drop examples because the methods hold the details, and a reference holds only some of what a method says. So such
 a rewrite removes only what is said twice, and is not meant to make the page shorter. The owner wants the removals in it kept minimal. What else looks removable goes into
@@ -78,6 +79,10 @@ reach that far. Design work "should leave as little as possible open to the impl
 subject to the session as guidance". Agents who are only asked to consider a module split never
 make one, as the owner reports in `design@methodology@module-split-guidelines`. A pointer would probably be passed over in the same way, and here it would matter in most work on code.
 
+From Investigate, how to learn from sources outside the project became a reference, since only some work needs it. Two mistakes here go unnoticed, copying an approach whose conditions do not hold and losing a distinction of what one replaces. So the method warns of both, beside the occasion and the rule that a survey which would extend the work much is discussed with the
+owner. How to delegate an investigation stays in the method, although it speaks to the main session. An agent that writes a poor assignment does not notice it, so it would not know to open a reference. The owner sees another gain. An
+investigator that reads this part gets a chance to notice that its own assignment is poor, "even if we do not word it asking for this self verification", which they find "quite positive".
+
 To see what the rewrite of Review lost, we listed each sentence of the old page that was no longer in the new one word for word, and found for each the place that says it now.
 That was not enough. A sentence can stay word for word and lose its effect because it stands elsewhere. Two did. The advice to have a long report saved in parts had moved to the page that a
 caller opens once an agent has stopped. "Look back at all the tables" stood below another table, far from the ones it meant. A reviewer who compared the editions passage by passage found
@@ -96,6 +101,18 @@ Design added three.
 - **A `%%` citation under a heading covers the sections below it.** They lose it when that heading goes or when they move away.
 - **Advice can come too late.** "Recover the purpose of an earlier choice" had moved from the section on what to discuss to one near the end, on whether a solution is still right. It reads there as something for
   the day when somebody doubts the solution.
+
+Investigate added one.
+
+- **What moves can serve a case that its new heading does not name.** Comparing with a system you replace went to the page on sources outside the project. It also helps someone who refactors a part of the project, and
+  that person would neither look there nor notice what they lost. So the method keeps that occasion under a heading of its own.
+
+Look at the pages around the method too. Each of these happened at least once.
+
+- Another page still links to the method for what has moved. Search for the name of the page.
+- A record speaks of the method by name and does not cite it, so no tool connects them.
+- An older migration note sends readers to a heading that is gone.
+- The opening and the description of the reference that receives a part no longer cover what it holds.
 
 The owner thinks that such cleanups are probably worth doing routinely, on the methods of other projects and perhaps on references and roles too. They suggested documenting the
 process in the handbook, maybe in a reference, at the end of this work. These points are for it.
@@ -372,7 +389,7 @@ A fixed limit would reject readable chapters and give false confidence
 about others.
 
 On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them. Since
-then some parts of Record and Design moved to references, and the advice on architecture was kept in Design, per `design@methodology@root-introduction`. Nobody has judged the rest, in
+then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@root-introduction`. Nobody has judged the rest, in
 `issue@methodology@passages-that-say-the-same-thing-twice`, so their length is no decision.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`
