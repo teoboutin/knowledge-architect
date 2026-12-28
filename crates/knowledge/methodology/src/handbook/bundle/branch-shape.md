@@ -9,7 +9,7 @@
 
 Someone who searches the history later, often an agent, takes the text of an old commit for valid. Gathered in one commit,
 the records show their final text and no version that a review corrected. That commit is large, so its message can say little about each
-line. Keep the reasons in the designs themselves.
+line. Keep the reasons for the present state in the designs themselves, and tell in the message which judgements changed and why.
 
 A commit of code can cite a design that arrives with the records. Prefer commits that build, unless that would blur
 the division.

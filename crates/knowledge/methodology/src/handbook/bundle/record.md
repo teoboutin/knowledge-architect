@@ -17,7 +17,8 @@
    from inferences](#preserve-an-investigation-someone-else-can-build-on) and state the limits of each claim. Preserve the
    [reasons that actually informed a choice](#what-did-the-owner-contribute-to-this-choice). If you [cannot establish
    them](handbook:references/knowledge/recovery.md#decide-what-to-do-with-each-argument), say what remains uncertain.
-3. **Keep the current account accurate.** Separate intended changes from
+3. **Keep the current account accurate, and [explain why it is this way now](#explain-why-it-is-this-way-now).** Tell what
+   changed in the commit message. Separate intended changes from
    what the project does today. When the record and the implementation
    [disagree](#what-changed-when-you-made-the-discovery), investigate which needs correction. Make unresolved
    discrepancies visible.
@@ -66,8 +67,7 @@ now. You may keep it, say what matters instead, or remove it.
 
 | Statement | What a reader learns |
 | --- | --- |
-| "This function used to read the whole file." | Nothing yet. Find out why it changed. Write the reason if it is worth knowing, and otherwise remove the sentence. |
-| "It used to read the whole file, and ran out of memory on long histories." | A mistake to avoid. Keep it. |
+| "This function used to read the whole file." | Nothing yet. Find out why it changed. If the reason is worth knowing, write "Reading the whole file runs out of memory on long histories, as it did here with 40,000 commits." Otherwise remove the sentence. |
 | "The previous parser is in v0.12, if you need the old format." | Where to find something they may need. Keep it while someone could. |
 | "The second check reads what the first one wrote, so keep them in this order." | Something the code shows to whoever traces it. Keep it. The next editor may swap them without tracing anything. |
 | "The suite has 1,858 tests." | A number that changes every week. If the length of a run is what matters, write "The whole suite takes minutes, so run the test you need first." |
@@ -81,6 +81,57 @@ For a sentence or a comment, the commit that wrote it usually shows what it was
 for. That is enough of a search. If you still cannot tell, keep what could help someone
 and say what is uncertain. Before you remove or rewrite a whole explanation that you
 cannot account for, read [how to recover its reason](handbook:references/knowledge/recovery.md).
+
+%% See `design@knowledge@explain-the-present-state` and `habit@agents@tells-the-change`. Agents tell the change without noticing. So keep the order to
+%% reread, the pairs in the table and the words to look for, even if they look obvious.
+## Explain why it is this way now
+
+Someone opens the record to learn why the project is as it is, and what would go wrong if they changed it. They never saw how it was before.
+You have just changed it, so your first draft will probably tell the change. "We moved the size check from the reader to the importer" says why today differs
+from last week, and nobody will ask that. Such accounts also pile up, and the reason that holds today gets harder to find among them.
+
+**Ask of each passage: would it still be worth writing if the project had reached the same state by another route?** If not, leave it out, and tell it in the commit
+message, whose reader has the diff. This holds for designs, guides, instructions and comments. Findings, issues and plans may [tell more of the past](#when-you-change-an-explanation-that-exists).
+
+1. Put the diff aside. Name the question that a newcomer would ask about the present state, and answer it.
+2. Add what you learned on the way and they would otherwise learn again, such as a failure, a measurement or an attractive alternative. Say what it means for
+   the present choice.
+3. Before you commit, read each passage that you wrote or changed as someone who never saw the earlier version. Rewrite what makes sense only with it.
+
+| A draft that tells the change | What the next reader needs |
+| --- | --- |
+| "We moved the size check from the reader to the importer, because the archive needs larger files." | "The importer checks the size. The reader accepts any size, because the archive holds larger files." |
+| "We used to refuse an unfinished import. Nobody could then use that directory again, so we now clear it." | "An unfinished import is cleared and not refused. Refusing it looks safer, but nobody could then use that directory again." |
+| "The option to skip the checksum was removed." | "No option skips the checksum. A damaged file would be imported without a sign." Write this if someone is likely to propose the option, and otherwise nothing. |
+| "Three examples were removed from this page, and a fourth was shortened." | Nothing. The diff shows it. |
+| "Since March the exporter also writes the unit." | "The exporter writes the unit." If files without one are still around, add how to recognise them and what to do. |
+
+### Keep what you learned on the way
+
+Leave out the change, and keep the experience. A mistake that someone could repeat is worth as much after the code that made it is gone.
+
+- **Write the lesson in the present, and say if it really happened.** "Reading the whole file runs out of memory on long histories, as it did here with 40,000 commits." You saw it, so you will
+  not notice that the first half alone reads like a guess. Keep the condition too. "Nobody called, while the page only suggested it" teaches something else than "Nobody called".
+- **Tell the event where its circumstances decide how far to trust it**, such as a trial on four files or a measurement on one machine. Give the date and the conditions.
+- **How firmly a choice stands belongs to the present.** Keep what nobody compared, what is still a guess and what [the owner picked or required](#what-did-the-owner-contribute-to-this-choice).
+- **Something you removed is an alternative.** Say why it is not there if someone is likely to bring it back.
+- **An older state that a reader can still meet belongs to the present**, such as files written by an earlier version.
+
+Avoid the past tense. It is not forbidden, but it is rarely a good sign. When you find it in your draft, or words such as "used to", "now", "no longer" and "since then", ask the
+question again. A dated measurement passes. Changing the tense of a sentence that tells a change does not help it.
+
+### When you change an explanation that exists
+
+Rewrite it so that it reads as if written today. Do not append what changed, since the reader would have to work out what still holds.
+If the entry whose explanation you change already tells earlier changes, repair that too, and [keep its lessons and conditions](#what-depends-on-the-passage-you-are-editing). You need
+not look for others. If a repair would outgrow your task, [open an issue](#track-unfinished-work).
+
+| Text | What it may tell of the past |
+| --- | --- |
+| Design, goals, principles, assumptions, guides, instructions and comments in any source | What still teaches something about the present state |
+| Grounding | What was observed, when and under which conditions. If a finding was wrong, correct it, and do not add the correction below. |
+| Issue | What has been tried, as far as it helps whoever takes it up |
+| Commit message, changelog, working document, saved discussion | What changed, and why |
 
 %% See `design@knowledge@kinds-of-account`.
 ## Where does it belong?
@@ -612,7 +663,7 @@ measured this” or “waits for the trial”. Search for these.
 If the claim still holds and only the planned change would invalidate
 it, keep it as the account of what callers get today. You can record
 an agreed replacement beside it as an implementation gap. Otherwise
-update the account alongside the change, and ask again
+update the account alongside the change, [so that it reads as if written today](#when-you-change-an-explanation-that-exists), and ask again
 [what a reader will learn from it](#what-will-a-reader-learn-from-this-statement).
 
 %% See `design@methodology@maintaining-affected-knowledge`.

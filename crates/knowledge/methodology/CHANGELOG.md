@@ -71,6 +71,9 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: The Author method asks three things more of whoever changes instructions: to look for a case where an order would be wrong, to find what still relies on an example before it goes, and to use an example only where the mistake would go unnoticed or the way is hard to see. How a method works alongside others is asked before writing a new one and again after a large change, also by the reviewer of
   instructions. Some tables and examples are gone. The two worked cases are in references/handbook.md under "Write a method that works with others". Three headings of methods/author.md are gone, "Which methods contribute to the same choice?", "What depends on the answer?" and "Where does the reader’s question change?". For all three see that heading and "How will this method work alongside others?". If your own files link to one of them, change the link. `check` does not notice.
 - Workflow, patch: The Author method asks whether an agent would think of something, and not only whether it knows it, and helps to choose between a plain order, a choice left to the reader and an offer. The page on what agents tend to do has two new habits, not raising an idea that nothing suggests, and skipping what is worded as advice.
+- Workflow, patch: Agents write records and comments that explain why the project is as it is now, and tell what they changed in the commit message. The Record method has a new section on it. The reviewer of
+  the project record reads the result before the diff, to find sentences that only someone who knew the earlier version understands. When your own records already hold such accounts, agents
+  repair an entry as they change its explanation, and do not go through the rest.
 
 ## 0.14.0
 

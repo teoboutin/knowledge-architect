@@ -539,7 +539,7 @@ still explain how both can work concurrently?
 
 Some problems disappear with the procedure. Decide which needs remain
 and where readers will meet them. If readers would owe less than the owner agreed to, ask the owner.
-Explain a deliberate change in what readers owe in the design account.
+If they owe less on purpose, say in the design why what they still owe is enough, and in the commit message what changed.
 
 When retiring a requirement, look at examples a newcomer is likely
 to copy. Could they still suggest that the old procedure is expected?
@@ -567,7 +567,7 @@ editor a reason to recognise it before shortening or moving the text.
 In the editable [handbook source](../references/handbook.md),
 leave a maintenance comment beside the wording. Begin each of its lines with `%%`, and the generator removes them.
 Point to the design that explains the problem, and add the local reason when it would be
-easy to miss. One comment can cover a section if its scope is clear.
+easy to miss. Say why the passage is there, and [not what it replaced](../methods/record.md#explain-why-it-is-this-way-now). One comment can cover a section if its scope is clear.
 Keep any explanation needed to apply the instruction in the text itself.
 
 When several passages apply the same design, leave a pointer from

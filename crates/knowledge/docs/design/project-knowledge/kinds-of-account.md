@@ -159,7 +159,7 @@ Keep earlier states in version history. Carry forward the problems,
 constraints and rejected alternatives that still inform today's choice.
 A commit message can explain how to interpret one transition. A reader
 who needs the reason to work on the present design should be able to
-find it without identifying that commit.
+find it without identifying that commit. See `design@knowledge@explain-the-present-state` for how to tell the two apart.
 
 ### How should a rejected alternative survive?
 
@@ -248,6 +248,58 @@ open. Prescribing a section for alternatives, for example, would invite
 an author to invent one even when the important distinction was between
 two applications. A heading can expose a premise to a searcher. Only a
 reader can judge whether it helps.
+
+## Why does the record explain the present and not how it came about? `subject:explain-the-present-state`
+
+### What does a reader come with?
+
+Someone who opens a design wants to know why the project is as it is, and what would go wrong if they changed it. An account of a change
+answers someone else, who holds the diff and asks why the new version differs. In the owner's words of 28 December 2026, the why to record "is about "why is it
+this way now" and not about "why this is different from 5 commits earlier"". They think that this "might be the most important property needed for a design record that lasts and
+keeps growing in a useful direction in the long term".
+
+Accounts of changes make a record worse the longer it lives. Every piece of work can add one, and none replaces another. Each describes a state that nobody will meet again.
+The present reason has to be found among them, and the reader has to work out which statements still hold. A newcomer also copies the form of the entries they read. The diff and
+the commit message keep the change already, as `design@knowledge@design-subjects` says of earlier states.
+
+### Judge by the route and not by the tense
+
+The owner's test is whether the text would "hold for the current state, even if we had reached the current state by a completely different route". It tells a writer what to write,
+and it lets through what teaches something about today.
+
+| Another way | Why we do not rely on it |
+| --- | --- |
+| Forbid the past tense, dates and words such as "formerly" | It is easy to check and hits the wrong thing. A dated measurement is refused, reviewers send back single words, and an account of a change passes once its verbs are in the present. |
+| A check that reports such words | The same, and agents would reword around it. "No longer" is also how one describes a state of a running program. |
+| Forbid all history, experience included | A failure that someone could repeat is often the best reason for a design. |
+| Allow history that explains a design, and say no more | Agents then tell the change beside the experience, since both seem to explain. |
+
+The owner finds no reason to forbid dates. They would "strongly recommend avoiding past tense", since "it is rarely a good sign". So Record tells writers to avoid it and to ask the question again where they find it, and does not make it a fault.
+
+### A lesson does not depend on the route
+
+"We used to refuse such slots, and they were never used again" mixes a change with a lesson. The lesson holds however the project came here, so it can stand in the present: refusing such a slot takes it out of use for good.
+Whoever wants to add the refusal reads why not, and needs no knowledge of the earlier version. This costs something. The present form no longer shows that it happened and was not only expected. So Record asks to
+say so, and to tell the event where its circumstances decide how far to trust it.
+
+Read to the letter, the test would also remove "nobody compared other numbers" or "the owner preferred the shorter name", since on another route someone might have compared. A reader needs these to know how firmly the choice
+stands today, so Record names them as part of the present.
+
+### Why both the writer and a reader are asked
+
+Agents write this way by habit, per `habit@agents@tells-the-change`. The writer has the diff in mind, so each sentence about it seems useful. A rule for writers does not hold by itself, per
+`grounding@knowledge@accounts-of-changes-in-the-record`. So the reviewer of the record reads the result before the diff, and sees what makes sense only with it. After the diff they
+share the author's blindness.
+
+A reviewer alone would have too much to send back, as the owner expects. So Record teaches how to begin, with the question of a newcomer, and gives the change a place of its own in the commit message. An
+agent that is only told what not to write still has the account in mind and nowhere to put it.
+
+The teaching helped in `grounding@knowledge@trial-of-writing-for-the-present`, with writers who had just read it. Whether the two together are enough in long sessions is open, per `issue@knowledge@entries-that-tell-changes`.
+
+### Repair an entry when work touches it
+
+An entry that tells changes is repaired by whoever works on it, since they know its subject. A sweep over the whole record would make the losses of `habit@agents@loses-conditions-in-a-rewrite` likely, because
+most such passages hold a lesson or a condition as well. Files where such accounts prevail deserve a pass of their own, since they are also the examples that others copy.
 
 ## What makes the evidence reusable outside the argument? `subject:grounding-subjects`
 

@@ -24,9 +24,7 @@ State the consequences of a request explicitly. Never assume the user has consid
 ### When writing into durable files in the project
 
 - Prefer lists and tables over long prose paragraphs when listing different items.
-- Make clear what holds today. Keep release history in changelogs.
-  Preserve an earlier failure, comparison or measurement with its
-  circumstances when it explains a choice a reader might reconsider.
+- Keep release history in changelogs.
 
 ## Mechanical validation of documents
 

@@ -140,6 +140,8 @@ undone, check that the request or the standing instructions allow it.
 %% See `design@methodology@autonomy-builds-on-recorded-answers`.
 Record reasons and discoveries as they come up, and what the owner tells you about users,
 conditions and priorities where it would help someone decide later. [Record](handbook:methods/record.md) says where.
+%% See `habit@agents@tells-the-change`.
+[Explain why the project is this way now](handbook:methods/record.md#explain-why-it-is-this-way-now), also in comments, and tell what you changed in the commit message.
 
 %% See `design@methodology@incidental-repairs`.
 When you notice a problem outside your task:

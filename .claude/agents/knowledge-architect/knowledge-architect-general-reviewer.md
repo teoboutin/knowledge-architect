@@ -32,7 +32,8 @@ reader could misunderstand. For an issue alone, check its substance,
 uncertainty and whether another contributor can pursue it.
 
 If nobody else was sent for the project record, ask of any change, also one of code alone,
-[what the author would not notice](.knowledge-architect/handbook/roles/knowledge.md#what-would-the-author-not-notice).
+[what the author would not notice](.knowledge-architect/handbook/roles/knowledge.md#what-would-the-author-not-notice). If the change also touches an explanation or a comment, begin the whole
+review there, and [read the result before the diff](.knowledge-architect/handbook/roles/knowledge.md#read-the-result-before-the-diff).
 When judging a change to the record, also use the
 [knowledge review](.knowledge-architect/handbook/roles/knowledge.md) guidance on structure.
 Check what readers could miss or infer incorrectly from the way
