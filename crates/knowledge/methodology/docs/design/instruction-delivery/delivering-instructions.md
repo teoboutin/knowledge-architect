@@ -34,30 +34,26 @@ from losing part of a long listing to a tool's output limit.
 
 ### Why each subject stands in one place
 
-By 25 December 2026 AGENTS.md had grown to 31 KB here, of which about 25 KB was the shared text. Projects add their own instructions to it, and
-Codex reads 32 KiB by default. The owner suspected that the shared part had come to carry too many examples and reasons, above all on
-obligations, and had "got a bit disconnected between subjects covered, which leads to longer sentences needed when reintroducing a subject".
+Every session and agent reads AGENTS.md, projects add their own instructions to it, and
+Codex reads 32 KiB by default. A page whose subjects stand in several places grows, since each return has to introduce its subject again. The owner suspected this of ours when it held 31 KB, that it had come to carry too many examples and reasons and had
+"got a bit disconnected between subjects covered, which leads to longer sentences needed when reintroducing a subject". Review stood in three places and citations in two tables.
 
-That was so. Review stood in three places and citations in two tables, and each return had to introduce its subject again. Now a subject has one
+So a subject has one
 section, which stands beside the list that the generator adds. How to read a method stands above the list of methods, and how to
-cite a component above the map. The owner proposed this for the methods. They also asked for the essential
-responsibilities to be listed once in short, each with a section on how to apply it. A reader can take in the whole list, and a reader who comes back finds
-the details of one.
+cite a component above the map. The essential
+responsibilities are listed once in short, each with a section on how to apply it. A reader can take in the whole list, and a reader who comes back finds
+the details of one. The methods are arranged in the same way, per `design@methodology@methods-gathered-by-subject`.
 
 The responsibilities come after the goals, the table of knowledge and the map, so that a reader knows what a goal, an issue and the record are when
 a responsibility names them. The cost is that they come late, and later still in a project with many goals and components. The goals differ in each project and a new one has none, so the
 shared text may use the word goal and never rely on what the list says.
 
-Nearly every rule stayed, since many of them hold back a habit in `register@agents@habit`. What went is the second telling, most examples, and
-details that a method gives when they are needed. Before you add to this text, look for the section that has the subject. If a method can say it in time, say it there.
-
-The methods were then gathered in the same way, per `design@methodology@methods-gathered-by-subject`.
+Before you add to this text, look for the section that has the subject. If a method can say it in time, say it there, and leave most examples there too. Before you remove a rule, look whether it holds back a habit in `register@agents@habit`. Many do.
 
 ### Why the lists have no links
 
-A line of the lists used to repeat the long path of the handbook as a link. The directory now stands once above each list, and a line has the
-path below it, which an agent can join. This made our AGENTS.md 1.3 KB shorter, and every session and agent reads it. A person loses the
-link there and has it in the handbook index.
+The directory stands once above each list, and a line has the
+path below it, which an agent can join. Repeating the long path of the handbook as a link in each line would add 1.3 KB to our AGENTS.md, and every session and agent reads it. A person has the links in the handbook index.
 
 We kept every reference in the list. The index has them all too, but that is one more file to open before a reader knows what exists.
 The methods lead to most references too, but only someone who has opened the right method meets them there. `grounding@methodology@links-to-references` tells how seldom such a link is followed.
@@ -115,14 +111,12 @@ the project, the knowledge guide, the map and the lists of methods. The
 role brings the assignment. The published role holds the same text as the
 definitions, so someone without either harness can hand it to a worker.
 
-Published roles once repeated all the context from AGENTS.md. Our own
-manager started workers without AGENTS.md, so the role was their only
-source. Owners could also read everything a worker received in one file.
-With agents launched by the harness, most would read the same context
-twice, and it made up more than half of the text of the roles. A worker
-started without AGENTS.md now depends on following the direction in the
+Repeating the context of AGENTS.md in each published role would help a worker that starts without AGENTS.md, and an owner could read everything a worker received in one file. Workers of our own launcher did start that way. But
+agents launched by the harness receive AGENTS.md, so most would read the same context
+twice, and it would make up more than half of the text of the roles. A worker
+started without AGENTS.md depends on following the direction in the
 role to read it. We accept that because the project map changes often and
-a second copy can only repeat it.
+a second copy can only repeat it. If workers without AGENTS.md became the usual case, this would have to be weighed again.
 
 Keep project.md and introduction.md apart as sources even though agents
 now receive both. In a project's own sources the first describes the project and the second directs
@@ -322,8 +316,7 @@ Use 30 KB of published text as an occasion to look for a useful split.
 A fixed limit would reject readable chapters and give false confidence
 about others.
 
-On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them. Since
-then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of the five, with Implement and Author, has been judged too, except the examples of Record and the two dialogues of Design. So most of their length is on purpose. All five are still longer than 30 KB.
+Record, Design, Investigate, Implement and Author are longer than that. Their passages have been judged one at a time, per `design@methodology@what-a-method-keeps`, except the examples of Record and the two dialogues of Design. So most of their length is on purpose.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`
   The observed Claude Bash preview threshold motivates the size at

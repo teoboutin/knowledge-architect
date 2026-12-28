@@ -76,9 +76,9 @@ start to look more natural to me. They already share a lot." More than half of t
 
 The boundary saves a reader no external dependency, only our own checks. Of the planned readers, `query` is the only one that
 exists. An explorer without editing, perhaps in a browser, is still wanted, and building it would show whether the
-boundary helps. In December 2026 we looked at a merge and left the two apart until 0.13 had been tried in real work. The strongest
-argument we found for two crates was that `query` reads a project without depending on `check` or on the handbook that `check` carries.
-Whether `check` should be part of `cli` is open too. What kept them apart was a cycle that went away with `create`.
+boundary helps. We examined a merge in December 2026 and wanted to see releases from 0.13 on in real work first. That is still open. The strongest
+argument we know for two crates is that `query` reads a project without depending on `check` or on the handbook that `check` carries.
+Whether `check` should be part of `cli` is open too. No dependency stands in the way.
 
 `klarch changelog` is in `query` although it reads no record. Nobody weighed that.
 

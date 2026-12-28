@@ -3,27 +3,18 @@ kind: task
 ---
 # Many entries still tell changes, and we do not know whether the new instructions prevent more
 
-About a seventh of the design record tells changes, per `grounding@knowledge@accounts-of-changes-in-the-record`. An entry is repaired when work touches it, per `design@knowledge@explain-the-present-state`. The files below deserve a pass of
+On 28 December 2026 about a seventh of the design record told changes, per `grounding@knowledge@accounts-of-changes-in-the-record`. An entry is repaired when work touches it, per `design@knowledge@explain-the-present-state`. The files below could get a pass of
 their own, one at a time and each with a review that compares the editions. Most such passages also hold a lesson or a condition.
 `issue@knowledge-architect@our-record-holds-statements-that-teach-nothing` asks another question of the same files, so a pass can answer both.
 
+Three of the five worst files have had theirs. These remain.
+
 | File | Words in passages that tell a change |
 | --- | ---: |
-| `path@methodology@docs/design/instruction-delivery/shaping-the-methods.md` | 75% |
-| `path@query@docs/design/lookup.md` | 39% |
-| `path@model@docs/design/working-documents.md` | 30% |
 | `path@knowledge-architect@docs/design/reaching-main.md` | 27% |
 | `path@testing@docs/design/general.md` | 27% |
 
-## Some of them are out of date
-
-- `path@testing@docs/design/general.md` and `path@knowledge-architect@docs/design/components.md` wait for 0.13, which is released.
-- `path@methodology@docs/design/instruction-delivery/writing-and-testing-methods.md` keeps a list of habits "at first" and corrects it further down. Its account of the habits that lost their safeguard after 0.12 also lacks this one, which the comparison of 25 December missed.
-- `path@methodology@docs/design/investigation-and-review/investigation-and-review.md` tells how many cases an example of Investigate once had.
-
-- `path@transcript@docs/design/general/the-transcripts.md` quotes the owner on the cost of a part that is gone.
-- `path@methodology@docs/design/investigation-and-review/independent-scrutiny.md` tells of a contradiction in Review that is gone.
-- `path@methodology@docs/design/participation/working-with-owners-and-agents.md` describes how a launcher that is gone ran its workers. Its last sentence is still advice.
+Most of what these two tell is experience, so expect to change less.
 
 ## Passages where the event has to stay
 

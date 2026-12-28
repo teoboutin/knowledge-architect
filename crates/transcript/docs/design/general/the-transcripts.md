@@ -42,10 +42,9 @@ put into what are the responsibilities and tools of a transcript reviewer". Star
 ### Following the formats has a cost
 
 The owner called this reader "quite the burden", since new kinds of metadata arrive "close to weekly, often more". On 16 December 2026 they wrote, "I can accept that
-cost given all the other capabilities we are gaining." That was their answer to a design in which agents would get our methods and start workers through
-tools of our own. The part that ran workers has been removed since, so do not read it as a settled answer on whether this reader is worth its upkeep.
+cost given all the other capabilities we are gaining." Those capabilities included running workers through tools of our own, which we do not do. So this is no settled answer on whether the reader is worth its upkeep.
 
-What they said on 22 December speaks for the reader itself. They were agreeing to remove the journal described above: "The only truly valuable tool we have is being
+What they said on 22 December speaks for the reader itself, in agreeing that we keep no journal: "The only truly valuable tool we have is being
 able to easily discover, extract and render transcripts for investigation and storage in git history." Nobody has asked them since whether it is worth the cost.
 
 They also expected it to "soon go down" as harnesses offer a stable interface to their sessions. In December 2026 the one of Codex was still experimental and left out what we need. See

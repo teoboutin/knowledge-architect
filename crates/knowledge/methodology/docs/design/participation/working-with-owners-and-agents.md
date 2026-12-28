@@ -137,8 +137,8 @@ processes that work there, per `design@worktree-pool@release-names-what-still-ru
 That finds most survivors. It misses one
 that uses the slot from another directory, and a service on another host.
 
-Our own launcher once gave each worker a systemd scope, which accounts for
-every descendant. We gave that up with the launcher. The operator can still
+A systemd scope accounts for
+every descendant, per `grounding@knowledge-architect@termination-evidence`. We start no workers ourselves, so we cannot give them one. The operator can
 provide it, for a whole session or a heavy command.
 
 - `relies-on` `design@methodology@routine-tool-permissions`

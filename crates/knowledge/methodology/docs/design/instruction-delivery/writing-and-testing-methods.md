@@ -461,58 +461,45 @@ at stake.
 
 ## Which safeguards did we lose by relaxing the instructions? `subject:observed-habits`
 
-0.12 was too rigid, and part of its strictness was form. Another part
-answered things agents had been seen to do. 0.13 replaced both at once.
-One of the lost safeguards mattered at once, per `design@methodology@designs-rest-on-argument`.
-On 25 December 2026 we searched for others. Eleven readers compared the two editions and the
+The instructions of 0.12 were too rigid. Part of their strictness was form, and another part
+answered things agents had been seen to do. 0.13 replaced both at once, so some safeguards went with the form.
+On 25 December 2026 eleven readers compared the two editions and the
 evidence, and a second agent tried to refute each reported loss. 70 of 87 survived, many of them
-the same, which left about fourteen habits.
+the same, which left about fourteen habits. Such a comparison finds much and not everything. It missed `habit@agents@tells-the-change`, which the owner noticed three days later in our own record, and `habit@agents@invents-a-ground`, which the owner named.
 
-### Mostly the reviewers had lost a question
+### A reviewer has to be asked for what the author does not see
 
-Authors were still told nearly everything. Reviewers had gone from many narrow roles to a few broad ones, and some
-questions belonged to nobody any more. The owner still finds the new instructions much better and
-thinks that most of these defects have a high chance of being caught by the current reviewers. What went is the guarantee. The author chooses
+Most of the losses were questions of a reviewer. A few broad readers replaced many narrow ones, and some
+questions then belonged to nobody. The owner still finds these instructions much better and
+thinks that most of these defects have a high chance of being caught by the current reviewers. What is missing is the guarantee. The author chooses
 the reviewers, so a problem that crosses several subjects can be missed by all of them.
 
-- The six habits that damage the record without a sign went back to the readers that nearly all work gets, the ones of the
-  record and of the exchange. They no longer depend on what the author saw.
-- A seventh came from the owner afterwards, the invention of a fact to justify a choice. They think that it is the source of many others.
-  The author was told never to make up a reason, and nobody was told to ask where a fact about users comes from.
-  Both are now. See `habit@agents@invents-a-ground`.
-- Every reviewer now names a question that lies outside its assignment. It is the only correction to a poor choice of
-  reviewers that does not come from the person who made it.
-- One more came from the owner, compatibility kept for nobody. The search had found it too. It has an entry, and the
-  Implementation method now asks who still needs the old form. See `habit@agents@keeps-compatibility-for-nobody`.
-- One more went to the reader of the exchange after we sorted the retrospective reports of October to December 2026. It
-  asks whether every point of a report got an answer. See `habit@agents@drops-part-of-a-report`.
-- One more came back to the record reviewer on 26 December 2026, that a change leaves an open issue false or settled, or brings about what
-  it waited for. See `habit@agents@leaves-an-issue-behind`. In 0.12 a reviewer read every open issue and warning against each change. Nobody is asked now whether a change makes one of the
-  passages marked `tag:warning` come true, and we have not looked at how often that happens.
+| Who asks | About |
+| --- | --- |
+| The reader of the record and the reader of the exchange, whom nearly all work gets | The habits that damage the record without a sign. They do not depend on what the author saw. |
+| The reader of the record | Where a fact about users comes from, per `habit@agents@invents-a-ground`. The owner thinks that this habit is the source of many others. Also whether an open issue became false, was settled or got what it waited for, per `habit@agents@leaves-an-issue-behind`, and whether a text tells the change, per `habit@agents@tells-the-change`. |
+| The reader of the exchange | Whether every point of a report got an answer, per `habit@agents@drops-part-of-a-report` |
+| The author, in Implement | Who still needs the old form, per `habit@agents@keeps-compatibility-for-nobody` |
+| Every reviewer | A question that lies outside its assignment. It is the only correction to a poor choice of reviewers that does not come from the person who made it. |
+
+Nobody is asked whether a change makes a passage marked `tag:warning` come true. A reviewer of 0.12 read every warning against each change. We have not looked at how often one comes true.
 
 Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer
 turns out to skim these questions because it has too many, give them to a reader of their own. For a very small change one general
 reviewer may stand in for the others, so its role points to the same questions.
 
-### Four habits got no answer of their own at first
+### Six habits have a weaker answer than in 0.12, or none
 
-0.12 answered these too. We looked at each on 26 December 2026.
+If one of them returns in several reports, look here before writing the old rule again.
 
-| Habit | Why we added nothing then |
-| --- | --- |
-| Modules grow, logic is mixed with effects, and the author does not say so. | 0.12 sent a reviewer of the shape of code for every change to code. The author is still taught, and the architecture reviewer comes when others rely on what changed. In this repository about 17 source files had more than 800 lines at 0.12, not counting tests, and about 7 have now, partly because crates were reorganised. This says nothing about the mixing, or about other projects. Since 27 December 2026 Implement asks whether an addition belongs in the file, for `habit@agents@extends-the-file-at-hand`. |
-| Backticks are removed to silence the checker. | Every session read the rule against it, and it happened all the same. Whether a check should look is in `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`. |
-| A path that runs often gets slower and nobody measures. | The old rule covered paths that a project had declared, and we know of none declared. See `issue@methodology@improving-performance-has-no-activity`. |
-| Implementation is handed to agents that lack the design. | We have no measurement to base advice on. See `issue@methodology@cost-of-implementation-delegation`. |
-
-Two more were on this list for a few hours. Then we examined statements that changes had made false, in `grounding@knowledge@what-a-change-makes-false`, and each got a few lines.
-
-| Habit | What we added | What 0.12 had |
+| Habit | What we do, and why no more | What 0.12 had |
 | --- | --- | --- |
-| The finished work contradicts itself in two places. | The author reads the edited page again. No reviewer but the one of instructions is asked, though reviewers of the record find such contradictions without it. | A reader for this alone |
-| A reason is copied, and one copy is corrected later. | The author cites what explains it, and the reviewer of the record asks for that citation. The cases were repeated facts, so a copied reason may escape. `habit@agents@copies-instead-of-pointing` has cases of copies. We expect the reviewer who checks whether statements are true to meet such a copy when it is wrong, and have not tested it. | A reviewer counted the homes of each argument, since a correction that misses one leaves it false. Nobody recorded why that question went. |
-
-If one of these six returns in several reports, look here before writing the old rule again.
+| Modules grow, logic is mixed with effects, and the author does not say so. | The author is taught, Implement asks whether an addition belongs in the file, for `habit@agents@extends-the-file-at-hand`, and the architecture reviewer comes when others rely on what changed. On 26 December 2026 about 7 source files here had more than 800 lines, not counting tests, against about 17 at 0.12, partly because crates were reorganised. This says nothing about the mixing, or about other projects. | A reviewer of the shape of code for every change to code |
+| Backticks are removed to silence the checker. | Nothing. Whether a check should look is in `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`. | A rule that every session read, and it happened all the same |
+| A path that runs often gets slower and nobody measures. | Nothing. See `issue@methodology@improving-performance-has-no-activity`. | A rule for paths that a project had declared, and we know of none declared |
+| Implementation is handed to agents that lack the design. | Nothing. We have no measurement to base advice on. See `issue@methodology@cost-of-implementation-delegation`. | A rule that such work needs the design in the context of whoever carries it, since a brief carries it only in part |
+| The finished work contradicts itself in two places. | The author reads the edited page again. No reviewer but the one of instructions is asked, though reviewers of the record find such contradictions without it. See `grounding@knowledge@what-a-change-makes-false`. | A reader for this alone |
+| A reason is copied, and one copy is corrected later. | The author cites what explains it, and the reviewer of the record asks for that citation. The cases behind this were repeated facts, so a copied reason may escape. `habit@agents@copies-instead-of-pointing` has cases of copies. We expect the reviewer who checks whether statements are true to meet such a copy when it is wrong, and have not tested it. | A reviewer counted the homes of each argument, since a correction that misses one leaves it false. Nobody recorded why that question went. |
 
 ### Do the questions make a difference?
 

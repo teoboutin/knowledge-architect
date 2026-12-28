@@ -11,28 +11,24 @@ retire see `design@methodology@plan-lifetime` and
 A plan is one thing a working document can hold. An assessment often
 starts with a question and ends with a plan, in the same document. The
 directory is therefore named after the work. The identifiers of
-the subjects below still say `plan`, from the time when the directory
-was docs/plans/.
+the subjects below say `plan`, since the directory was docs/plans/ up to version 0.12.
 
 ## How can another contributor discover work in progress? `subject:plan-register`
 
 Two sessions can design conflicting changes without either knowing
-about the other. When plans were unchecked prose, a decision that nobody
-had built yet appeared in no listing, and nothing told another branch
-that it existed. Treat a working document as an entry with an identity
+about the other. In a plan that is unchecked prose, a decision that nobody
+has built yet appears in no listing, and nothing tells another branch
+that it exists. Treat a working document as an entry with an identity
 and a title, so it can be listed, cited and missed when it leaves.
 
 ### Keep one identity while the work changes size
 
 A short proposal can grow into a refactor spanning several components.
-We used to distinguish a specification for one branch from a milestone
-coordinating several. The choice asked authors to predict how the work
-would divide. Reclassifying it later changed its location, references
-and obligations without changing what a reader needed to learn. The owner
-found that binary choice unsuited to much of the work, whose division
-into branches and steps cannot always be known in advance.
-
-One kind of working document serves both. When the execution needs separate
+One kind of working document serves both. Telling a specification for one branch from a milestone
+coordinating several would ask authors to predict how the work
+will divide, and that cannot always be known in advance. Reclassifying it later changes its location, references
+and obligations without changing what a reader needs to learn. The owner
+found that binary choice, which version 0.12 asked for, unsuited to much of the work. When the execution needs separate
 documents, they sit beside the same README. The team can still talk
 about milestones and slices without the tool having to know. Nor does a
 document declare whether it is a survey, an assessment or a plan. The
@@ -47,13 +43,12 @@ a newcomer what the undertaking is about.
 
 ### Structure ends where discovery and citation are served
 
-Plans once owed eighteen sections in a fixed order. Their presence gave
+The checker establishes what listing and citing a document require. Whether
+it asks the right questions and reflects the discussion takes a reader. Required sections do not replace one. When our plans owed eighteen in a fixed order, their presence gave
 no assurance that another contributor could carry out the work, and
-authors had to fit each subject to a heading chosen in advance. The
-checker now establishes what listing and citing a document require. Whether
-it asks the right questions and reflects the discussion takes a reader.
+authors had to fit each subject to a heading chosen in advance.
 
-A working document is also no longer the only place to learn of an unbuilt decision.
+A working document is not the only place to learn of an unbuilt decision.
 An agreed design can enter the record with its gap marked, as in
 `design@knowledge@design-ahead-of-implementation`. The working document
 remains the account of an undertaking, including the order of the work and the
@@ -116,9 +111,7 @@ at any depth.
 
 ### The README shows where the work stands
 
-Someone taking over needs to know what remains. Under an older layout
-they had to compare a milestone with its live slices and its completed
-ones. The README now introduces the work and keeps a short account
+Someone taking over needs to know what remains, without comparing the parts that are done with those that are not. The README introduces the work and keeps a short account
 of progress, revised as it advances. Earlier versions stay in Git.
 
 ### Lead readers to the other documents
@@ -146,8 +139,7 @@ checks, where its quotations could pass for definitions of this project.
 
 An immediate child of docs/work/ holding a README.md file is a candidate.
 The same discovery in `path@model@src/entity.rs` serves the layout check
-and the construction of their anchors. An earlier version read the layout
-separately in three places, and no test compared them. The anchors are
+and the construction of their anchors. If each read the layout by itself they could disagree on what a document is. Three places once did here, and no test compared them. The anchors are
 taken from the listing of the tree under inspection, so an old commit
 is judged against the documents it held.
 
@@ -176,7 +168,7 @@ Working documents belong to the project as a whole, as goals do. Both are
 cited with a word and an identifier, `goal@<id>` and `work@<id>`, and listed
 with `register@goal` and `register@work`. They share a
 form because neither belongs to a component. A reader who knows one can also
-guess the other. The earlier form named an anchor `plans` between the two, which repeated the word and told the
+guess the other. An anchor between the two would repeat the word and tell the
 reader nothing.
 
 ### Reorganising documents leaves citations alone
@@ -220,9 +212,9 @@ in turn. Citing the other plan as a whole would have lost the order.
 
 Any heading of an authored document can end in a backticked double-hash
 slug. Names are optional, and they must be unique within the working
-document. An earlier layout required an identifier
-on every thread and argument and took its category from the section
-holding it. Authors spent effort naming passages that nobody cited and
+document. When we required an identifier
+on every thread and argument, and took its category from the section
+holding it, authors spent effort naming passages that nobody cited and
 fitting their purpose to the list.
 
 The form is the same in every project and needs no declaration. The
@@ -231,11 +223,10 @@ example might mean something else there.
 
 ### Another undertaking can depend on one stage of this one
 
-Allow a working document to cite the headings of another. We first refused this.
-The owner's concern was timing, since retiring one plan would force a detailed
-redesign of the other at a moment that might suit nobody. That cost
-is real, because the citation dangles when its target leaves. We accept
-it where the order of work depends on the distinction.
+Allow a working document to cite the headings of another. The citation dangles when its target leaves, so
+retiring one plan can force a detailed
+redesign of the other at a moment that suits nobody. The owner raised this concern. We accept the cost
+where the order of work depends on the distinction.
 
 This is provisional. The owner said in December 2026 that they were "increasingly doubtful citation across plans is of much use". We have one known
 use, the one above. Finding no other says little, since the tools refused such citations up to version 0.12. If you simplify working documents,
@@ -270,11 +261,9 @@ They stay in the listing, so a link to one is checked. Their contents
 stay out of the walk and define nothing, in the checkout, the index and
 a commit alike.
 
-An older layout set completed work aside in a directory called harvested/,
-which gave this subject its identifier. Its files were exempt from most
-checks and still supplied definitions. An obsolete document could collide
-with a new heading or make a current reference look valid. That directory name
-has no special meaning now.
+A file that is exempt from most checks and still supplies definitions would be a trap. An obsolete document could collide
+with a new heading or make a current reference look valid. The directory harvested/ of version 0.12 worked that way,
+and gave this subject its identifier. The name has no special meaning today.
 
 ### The position is what counts
 

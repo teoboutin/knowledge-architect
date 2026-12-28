@@ -5,8 +5,7 @@
 Before describing a new problem, a contributor wants to see whether
 an issue already covers it. A maintainer about to change a component wants
 the titles of its design in the order the author gave them. Both can name
-the register. For some time `klarch show` answered with its location and
-the passages citing it, and left them to look through the directory.
+the register. Its location and the passages citing it would leave them to look through the directory.
 
 ### List each entry where it was written
 
@@ -17,10 +16,8 @@ supplies these observations, as described in
 `design@model@index-rows-from-walked-entries`.
 
 Give the path where the file changes and then only the line, as `:42`.
-Every line used to repeat the path, although all the headings of an area
-are in one file. In December 2026 the outlines of our design registers
-took 270 kB that way and 153 kB without the repetition, and a harness
-cuts a long result short. The cost is that someone who filters the
+All the headings of an area are in one file, and a harness cuts a long result short. In December 2026 the outlines of our design registers
+took 153 kB, and 270 kB with the path on every line. The cost is that someone who filters the
 output gets lines without their file. The citation beside an entry still
 opens it. A heading inside a subject has no citation, so the reader has to
 go back to the whole outline to see which subject and file it is in.
@@ -32,20 +29,16 @@ would leave it out along with the conventions it explains. The outline
 of such a register therefore includes every area in the order of the maps
 and begins with the opening of the register. Under each subject it shows
 the internal headings with their marks, since these can reveal a concern
-the title never mentions. We put the same revealing heading under a vague
-title in three registers. While only design showed it, someone scanning
-grounding or a project's own register had no reason to open that subject.
+the title never mentions. This holds for grounding and a project's own registers as much as for design. Put the same revealing heading under a vague
+title in three registers, and show it in one. Someone who scans the other two has no reason to open the subject.
 
 Opening an area prints its own text after the introductions around it.
 `design@knowledge@reading-in-context` explains what each reader needs.
 
 ### Show the introductions of a heading register between its titles
 
-The list of goals used to leave out everything around them. A reader could
-go through all the titles and never learn that one purpose yields to
-another, or that a group is meant to be usable on its own. The owner
-suggested showing the introductions here,
-because reading the goals is important. They stand where the author wrote
+From the titles of the goals alone a reader could never learn that one purpose yields to
+another, or that a group is meant to be usable on its own. Reading the goals is important, so the list shows the introductions too. They stand where the author wrote
 them, by the rules of `design@model@shared-text-of-a-heading-register`.
 
 With the introductions the answer looks like the register itself. A line
@@ -67,11 +60,11 @@ then find the readers who were being sent there.
 
 - `relies-on` `principle@validate-before-exploration`
 
-These listings were once meant to help someone repair a register, and
-each kind of register answered differently over damage. A broken
+No listing answers until the first three phases
+of the check pass, and the checker names every place to repair. A listing that also helps with a damaged register looks useful. When ours did,
+each kind of register answered differently. A broken
 component was marked in one, and an unreadable issue vanished from a
-search in another. Now no listing answers until the first three phases
-of the check pass, and the checker names every place to repair.
+search in another.
 
 The refusal gives the first finding with its repair. A frequent cause
 is harmless, a file deleted or moved and not yet staged. A deleted file
@@ -83,8 +76,7 @@ A missing title or value is still marked, because those phases accept it.
 ## How does someone find an entry they cannot name? `subject:list-finds-what-show-reads`
 
 A contributor meets a symptom, or is about to choose an exit code, and wants to know what the record says about it.
-`show` needs a citation. Only issues had a search by title, `klarch issues`. For a design people used `grep`, and
-in about 25 days of saved sessions up to December 2026 `grep` on `subject:` appeared 646 times. The count includes quoted
+`show` needs a citation. Without a search by title for every register people use `grep`. In about 25 days of saved sessions up to December 2026, when only issues had such a search, `grep` on `subject:` appeared 646 times. The count includes quoted
 text, so take it as an order of magnitude.
 
 ### List finds, show reads
@@ -92,19 +84,18 @@ text, so take it as an order of magnitude.
 `klarch list` serves every register. It prints titles and nothing of the text, and each row begins with the citation that
 `show` takes. The outline that `show` gives of one register is for a reader who wants its order and its introductions.
 
-`klarch list` replaces `klarch anchors` and `klarch issues`. Klarch had gathered many direct subcommands, which made its
-help hard to navigate, so one command finds titles and one reads. We could have repaired the search of `issues` alone, which
-left design without one. Listing through `show` would have made
+One command finds titles and one reads. A command for each kind of register makes the help of klarch hard to navigate, and
+leaves a register without a search until somebody writes one. Listing through `show` would make
 its answer sometimes a text and sometimes an inventory.
 
-The old names have no alias. The owner remarked that these commands are mostly for agents, who "only learn about it fresh in each session from
+`klarch anchors` and `klarch issues`, which `list` replaces, have no alias. The owner remarked that these commands are mostly for agents, who "only learn about it fresh in each session from
 documentation", so such a change "never breaks anyone's habits". What can still hold an old name is a project's own instructions or scripts,
 which the changelog asks to update. See `issue@methodology@writing-tools-for-agents`.
 
 ### Look for each word on its own
 
-`klarch issues` joined its words into one phrase, so two words that a title has in another order found nothing. That
-reads as "nobody has reported this". Each word now has to occur somewhere in the title or the identifier.
+Each word has to occur somewhere in the title or the identifier. If the words were joined into one phrase, two words that a title has in another order would find nothing. That
+reads as "nobody has reported this".
 
 In a register of subjects a heading can reveal what the title does not say, as the outline explains above. So a heading can supply the words
 that the title lacks. It is printed under its subject, or the row would look like a mistake. One heading has to have
@@ -113,22 +104,21 @@ rather than about titles, there is `design@query@search-ranks-by-words`.
 
 ### Refuse a name that does not exist
 
-`klarch issues` took a first word that named a component as a restriction, and any other as text. A misspelled
-component then looked like an answer. The component has an option now, `--in`. An unknown register,
+The component has an option of its own, `--in`. Taking a first word that names a component as a restriction, and any other as text, looks convenient, but a misspelled
+component then passes for an answer. An unknown register,
 component, kind or group is refused with the names that exist.
 
-Somebody used to the old command can still give the component as a word. A title need not name its component, so the
+Somebody can still give the component as a word. A title need not name its component, so the
 answer can be empty, or a part that looks complete. A note on stderr then gives the option. Matching words against the component as well would flood a search for `check` or `history`.
 
 ### Keep the list short enough to read
 
-A harness shows only the first 2 kB of a long result. The list of our 200 issues was 69 kB, more than half of it spaces that lined the
-columns up with the longest title. The rows have no columns now, the kind of an issue stands once above its rows, and a closing
+A harness shows only the first 2 kB of a long result. So the rows have no columns, since spaces that line them up with the longest title made more than half of the 69 kB that a list of our 200 issues took. The kind of an issue stands once above its rows, and a closing
 count tells a reader whether the list is whole. All titles of a large register are still too long for one result here, about 41 kB for our 446 design
 subjects, so search by words or component.
 
-Each row also gave the date of the last change until 0.13. The record names no use for it, and the owner proposed to remove it: "it serves nothing", and
-it takes room in the context of whoever reads the list. `git log` gives the date of one issue.
+A row does not give the date of the last change. We know of no use for it, and
+it would take room in the context of whoever reads the list. In the owner's words, "it serves nothing". `git log` gives the date of one issue.
 
 ## When may a lookup leave part of an entry out? `subject:show-prints-whole-unless-asked-without-supplement`
 
@@ -144,9 +134,9 @@ repairing the defect to read the notice and ask again. The person scanning
 loses only some time when they receive too much. The two mistakes have
 such different costs that the reader who wants less has to ask for it.
 
-When we introduced the option, many instructions also told agents to open
-an entry with `show` in order to read all of it. A new default would have
-changed what each of them meant without touching its text.
+Many instructions also tell agents to open
+an entry with `show` in order to read all of it. A shorter default would
+change what each of them means without touching its text.
 
 ### Say what the shorter reading omits
 
@@ -183,8 +173,8 @@ most lookups are for.
 
 ## Can one lookup answer for several entries? `subject:show-several-references`
 
-Someone reading into a change often holds three or four citations at once. `show` used to take one, so agents
-wrote a loop or repeated the command. In about 25 days of saved sessions up to December 2026, 5,010 shell calls used
+Someone reading into a change often holds three or four citations at once. If `show` takes one, agents
+write a loop or repeat the command, as they did here. In about 25 days of saved sessions up to December 2026, 5,010 shell calls used
 `klarch show`. A loop appeared in 1,467 of them, and 1,018 named the command more than once. A script counted them,
 quoted text included, so take the numbers as orders of magnitude. Each lookup read the whole project again, in
 about half a second here.
@@ -207,7 +197,7 @@ A citation that names nothing is an answer. It says so in its place, the others 
 ## What if a citation names nothing? `subject:say-where-a-missing-identifier-exists`
 
 We rename and split components. A citation in an old report then often has the right identifier under the wrong
-component, and the reader learned only that it resolves to nothing. A script found that answer in about 70 calls
+component. That it resolves to nothing is true and does not help the reader. A script found that answer in about 70 calls
 of 25 days of saved sessions, up to December 2026.
 
 ### Give the entries that have the identifier
@@ -240,8 +230,8 @@ subject beside it.
 The remaining citations follow with their locations. One may be an example
 and another a dependence nobody declared, so they still deserve a look.
 Each location comes after the citation of the subject, issue or other entry it is in, so a reader
-can tell which explanations to open. Before that, people wrote scripts that looked for the heading above each
-line. If a principle inside a subject holds the citation, it is the one named, as above.
+can tell which explanations to open. Without it people write scripts that look for the heading above each
+line, as happened here. If a principle inside a subject holds the citation, it is the one named, as above.
 Titles would help to choose too, but some entries have dozens of references. A place in no entry,
 such as a Rust comment or a handbook page, stands alone.
 A subject can declare its reliance in one place and cite the same entry in
@@ -250,9 +240,9 @@ list, and the comparison stays visible in the second.
 
 ### Bring the uses of what a subject defines
 
-A subject can hold a principle or an assumption, and whoever relies on that cites it by its own name. `klarch show` of the subject used to leave
-these uses out without a word. In December 2026 our own study of past corrections took two designs for unlinked that way, although one declared its
-reliance on a principle of the other. The uses of each principle and assumption inside now follow those of the subject, under its citation. In the other
+A subject can hold a principle or an assumption, and whoever relies on that cites it by its own name. So the uses of each principle and assumption inside follow those of the subject, under its citation. Without them the answer
+looks complete and misleads. In December 2026 our own study of past corrections took two designs for unlinked that way, although one declared its
+reliance on a principle of the other. In the other
 direction nothing is added. Who changes only the principle can start from there.
 
 ### Read an empty answer as a limit of the search
@@ -270,14 +260,14 @@ belongs to a nested component counts for that component alone, as
 
 ### List the places that no check reads apart
 
-When the gates moved to other systems, a list of the texts to
-revise was taken from `show`. It missed comments in `ci.yml` and `rust-toolchain.toml` that the work had
-made false, and four reviewers found them with `grep`. The walk reads the comments of both formats now, per
-`design@model@comments-of-configuration-files`. A shell script or a `.gitattributes` can hold a citation too, so the references end with the places that the walk still does not read. The script of a CI step
+The walk reads Markdown, Rust and the comments of TOML and YAML files, per
+`design@model@comments-of-configuration-files`. A shell script or a `.gitattributes` can hold a citation too, so the references end with the places that the walk does not read.
+The script of a CI step
 is one, since YAML holds it as a string. A comment in a TOML file is not, and stands among the ordinary references.
+Someone who takes the texts to revise from `show` relies on the list being whole. When it lacked the comments of `ci.yml` and `rust-toolchain.toml`, a change to the gates left them false, and four reviewers found them with `grep`.
 
 They have a heading of their own because `check` does not resolve them. After a rename it says nothing, so
-whoever changes the entry has to look at them now. We do not know the language of such a file, so any word that has
+whoever changes the entry has to look at them at once. We do not know the language of such a file, so any word that has
 the form of a citation counts, also inside a string. A wrong match costs a glance.
 
 Material of working documents and saved discussions are left out. They hold dozens of old citations, and nobody
@@ -292,9 +282,8 @@ to parse it or repeat the search. `ReverseIndex` therefore returns the
 identities, titles, locations and explanations as separate values, and the
 terminal output is one way to arrange them.
 
-The query also decides which kinds of entry can be relied upon. In the
-first version the command line made that decision. A second display that
-forgot to make it would have reported no dependants at all.
+The query also decides which kinds of entry can be relied upon. If the command line made that decision, a second display that
+forgot to make it would report no dependants at all.
 
 The rest of `show` returns text for each reference, and says beside it whether the reference named
 something. Nobody has needed the parts of an entry apart.
@@ -303,12 +292,12 @@ something. Nobody has needed the parts of an entry apart.
 
 - `relies-on` `principle@validate-before-exploration`
 
-We used to answer because whatever a lookup prints does exist. That
-is true of each location and says nothing about the list. With one of two
-citing files unreadable, `show` listed the other and exited normally. With
+Whatever a lookup prints does exist, which seems a reason to answer all the same. That
+is true of each location and says nothing about the list. When `show` answered with one of two
+citing files unreadable, it listed the other and exited normally. With
 the only one unreadable it reported that nothing referred to the entry.
 
-Every command that answers from the record now calls the function of the
+Every command that answers from the record calls the function of the
 model that runs the first three phases of the check. If they find
 something, wherever it is, the command prints no answer, exits with 2
 and sends the reader to the checker. A damaged file in an unrelated
@@ -330,8 +319,7 @@ tests it sees no difference. A program that calls the library finds the citation
 ## What does a path show when it names no file of one component? `subject:show-a-path-of-every-component`
 
 A contributor meets `path@*@README.md` in an instruction and wants to know
-which files it speaks about. The lookup used to answer that no anchor was
-named `*`, although the checker accepts the citation.
+which files it speaks about. The checker accepts the citation, so the lookup has to answer it too.
 
 - `relies-on` `design@model@generic-anchor-names-every-component-copy`
 
@@ -353,8 +341,7 @@ a negative answer with the checker's explanation.
 - `relies-on` `design@model@escape-anchor-elsewhere`
 
 `path@elsewhere@tokio/src/lib.rs` names a file this project does not hold.
-`show` used to call `elsewhere` an unknown anchor, although the checker
-accepts it. There is nothing to print, but someone checking what we say
+The checker accepts it, so `elsewhere` is no unknown anchor. There is nothing to print, but someone checking what we say
 about another project wants the passages that cite its file. They are the
 whole answer. If there are none, the exit is 1, since nothing here can
 tell whether the path is right.
@@ -366,11 +353,11 @@ not by its path. Git prints paths from the root of the repository, so someone wh
 
 ### Give the same refusal, with the citation to use
 
-Until 26 December 2026 `show` printed the file and said that nothing referred to it, with exit status 0. In a project that passes the check no
-citation that `check` reads has that form, so the answer was wrong for every file that something cites. A reviewer met it with a file that an open issue
+In a project that passes the check no
+citation that `check` reads has that form. So printing the file and the references under the name that was asked for would say that nothing refers to it, which is wrong for every file that something cites. A reviewer met that answer here, with a file that an open issue
 names.
 
-The answer now comes from the resolver of the checker, with its words, as for a path at `*`. See `design@model@cause-words-in-the-resolver`. The refusal gives the citation, so a second
+The answer comes from the resolver of the checker, with its words, as for a path at `*`. See `design@model@cause-words-in-the-resolver`. The refusal gives the citation, so a second
 call finds the file and its references.
 
 Printing the file under the right citation would save that call. The answer would then be headed by another name than the one asked for, and
@@ -439,13 +426,13 @@ a register, and `klarch list work` gives them.
 
 ### Say once what holds for every component
 
-The command was called `anchors`, our own word for what a reader calls a component. It gave the path of every
-register of every component, 79 lines for 19 names here, though each component keeps them at the same
-places. The register lines also cut through the drawn tree. Of some 400 recorded uses, by a rough
+There is one line for each component, and the last lines give the places of the registers that every component carries. The path of every
+register of every component would cut through the drawn tree, though each component keeps them at the same
+places. In December 2026 a command that printed them all took 79 lines for 19 names here. Of some 400 recorded uses, by a rough
 count, about 170 went straight to `grep` to find one component.
 
-There is now one line for each, and the last lines give the places of the registers that every component carries. A line gives
-the path of any other register, such as the working documents of the root, and of one kept elsewhere. The number of entries tells a reader where there is something to read. `list` took this over so that one
+A line gives
+the path of any other register, such as the working documents of the root, and of one kept elsewhere. The number of entries tells a reader where there is something to read. It is `list` that gives this and no command of its own, so that one
 command answers what exists, as `design@query@list-finds-what-show-reads` explains.
 
 ### Show where a first entry would go
