@@ -3,7 +3,7 @@
 When a subject grows, try entering it from two different tasks.
 Would the readers need the same answer? See [recording](../../methods/record.md)
 for the distinction between an independently useful explanation
-and a landmark inside one. The last section has the form of the maps, for a register that
+and a part that needs only a heading. The last section has the form of the maps, for a register that
 starts or an area that has grown.
 
 ## Which questions need to stay together?

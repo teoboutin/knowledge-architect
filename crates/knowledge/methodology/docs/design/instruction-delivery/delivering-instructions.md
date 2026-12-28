@@ -313,16 +313,26 @@ work, and choosing by title would still hide the same conditions.
 ### When is a chapter too long?
 
 Use 30 KB of published text as an occasion to look for a useful split.
-A fixed limit would reject readable chapters and give false confidence
+Refusing a page at that size would reject readable chapters and give false confidence
 about others.
 
-Record, Design, Investigate, Implement and Author are longer than that. Their passages have been judged one at a time, per `design@methodology@what-a-method-keeps`, except the examples of Record and the two dialogues of Design. So most of their length is on purpose.
+Record, Design, Investigate, Implement and Author are longer than that. Their passages have been judged one at a time, per `design@methodology@what-a-method-keeps`, except the two dialogues of Design. So most of their length is on purpose.
+
+#### No page of ours goes over 40,000 bytes
+
+Codex shows a command's output up to about 10,000 tokens, which it counts as four bytes each, and leaves out the middle of anything longer. An agent that reads Record before a change would then lack some of its advice. A mark in the text says so, and
+AGENTS.md asks to check for missing ranges, but a reader who overlooks both has no other sign. So a test in `path@testing@tests/handbook.rs` keeps each page of our own handbook below it.
+
+- The limit is 39,500, since the shell can add lines of its own to the output, such as the errors of a sandbox.
+- It does not cover a call that sets a lower limit, several pages printed in one call, which share the limit, or line numbers that a command adds. With them Record and Design are over it.
+- It counts our own additions, since they are part of the page. Other projects can go over with theirs. Whether `generate` should tell them is in `issue@methodology@a-page-can-outgrow-one-read`.
+- Design and Record are close to it. Whoever adds to one of them has to take something out, or move a part whose reader notices the need, per `design@methodology@what-a-method-keeps`. That sets a size above the judgement of a passage, which we otherwise avoid. We accept it because the text that Codex leaves out is chosen by nobody.
+- An agent could read a page in two calls, and a project could raise `tool_output_token_limit`. We have tried neither. Both ask every reader or project for something, and the test asks only us.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`
-  The observed Claude Bash preview threshold motivates the size at
-  which to investigate. The same text can fit in a direct read.
-  A different threshold could change that advice while leaving the
-  need to check for missing text intact.
+  The Claude Bash preview motivates the size at
+  which to look for a split, and the cut of Codex the firm limit. If a harness changes its limit, the size can follow. The
+  need to check for missing text stays.
 
 Keep the occasion visible before the reader needs to choose a method.
 Teach enough in the method to handle an ordinary case, including a
@@ -471,7 +481,7 @@ place when shaping instructions that will govern future assignments.
 
 A documentation change can require verification even when it touches
 no executable behaviour. Recording reaches that reader and can teach
-how to check an explanation and present a change of meaning. Keep
+how to check an explanation. Keep
 guidance about documenting code and citing its reasons in Implementation
 where an engineer changing behaviour needs it. File location alone
 cannot distinguish editing a comment from altering a test. Local file

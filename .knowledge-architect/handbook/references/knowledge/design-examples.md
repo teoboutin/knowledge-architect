@@ -1,9 +1,24 @@
 # Explain the choices a maintainer might question
 
-Try changing the solution in thought. In the example of the worktree pool, keeping
+This page has six ways to open an explanation, two worked examples and a first subject for a new project.
+
+To find what an explanation still lacks, try changing the solution in thought. In the example of the worktree pool, keeping
 every failed checkout would remove the need for cleanup. What would
 still go wrong? In the one of the pre-commit check, clearing every inherited Git setting
 would simplify repository selection. Which result would change?
+
+## Where an explanation can begin
+
+Choose the opening that gives your reader a reason to follow the rest.
+
+| Starting point | When it helps | Possible opening |
+| --- | --- | --- |
+| Concrete failure | The difficulty is surprising. | Retrying a failed checkout can hide the original error. |
+| Desired capability | Readers need to imagine a new use. | An experimenter wants to compare two runs on one time axis. |
+| Conflict | Two desirable properties compete. | Keeping failed imports helps diagnosis but can expose incomplete results to readers. |
+| Distinction | Similar cases call for different treatment. | A checkout that nobody has used and a checkout someone has released can both look idle. |
+| Common question | Several choices make sense together. | Which tree should a pre-commit check examine? |
+| Principle or observation | The reasoning transfers to several situations. | A successful build tells us little about which inputs it used unless we can identify them. |
 
 ## A failure that survives a change of solution
 
