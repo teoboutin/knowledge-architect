@@ -60,17 +60,16 @@ These questions help with proposals, repairs and decisions about what
 to keep. Use them where the choice is difficult. They require no
 written assessment of each passage.
 
-| Question | What to examine | Example |
-| --- | --- | --- |
-| Need | The situation and what would improve for the reader | A new contributor has to locate the standards governing a change. |
-| Contribution | What the passage adds to everything the reader already receives | A map relates each kind of standard to the place to find it. A directory listing alone leaves the contributor to infer that relationship. |
-| Delivery | Who needs it and when they can use it | Give newcomers the map at entry. Offer the detailed procedure for changing a standard when that task arises. |
+| Question | What to examine |
+| --- | --- |
+| Need | The situation, and what would improve for the reader |
+| Contribution | What the passage adds to everything the reader already receives |
+| Delivery | Who needs it, and when. Offer a detailed procedure where its task arises, if someone who faces the problem would recognise when to look for it. |
+| Work | What following it costs each time. Could readers choose the technique when it helps? |
+| Expression | Whether fewer words say it more clearly. Read the shorter version alone. Can you still tell which action follows under each condition? |
 
-Something worth preserving can belong elsewhere. “The upstream issue
-is still open” can go stale in the project introduction. If the issue
-explains a workaround, describe the affected behaviour in the relevant
-design subject. Explain how to tell when it is safe to remove the
-workaround. Point to the subject from the code.
+Something worth preserving can belong elsewhere. That an upstream issue is still open goes stale in the project introduction. The
+design subject can say what the workaround is for and when it can go, and the code can point there.
 
 If you cannot tell what a passage contributes, try
 [what its reader would lose without it](#what-would-the-reader-lose-without-this-passage).
@@ -142,26 +141,18 @@ the reasons their readers need to exercise judgement. Leave a comment in the sou
 
 Consider a guide to mutation testing. A worked example can help a
 developer check whether a test catches the fault they fear. Requiring a
-mutation for every edit can make someone invent a fault just to exercise
-a trivial registration change. Each step in the procedure can have a
+mutation for every edit can make someone invent a fault for an edit that only
+adds a line to a list. Each step in the procedure can have a
 clear purpose while the procedure as a whole wastes effort.
 
 Weigh existing and proposed instructions alike. The more work they
 impose, the more often they reach readers and the more alternatives
 they rule out, the stronger the case for them needs to be.
 
-Consider four forms of economy. A short instruction can impose hours
-of work. A detailed explanation can save every new reader a search.
-
-| Form of economy | What to ask | What to try |
-| --- | --- | --- |
-| Knowledge | What would a future reader lose if we omitted this? | Keep a limit readers might never think to check. Remove obsolete advice once you know what still depends on it. |
-| Work | What will following the instruction cost each time? | Try another way to achieve the purpose. Could readers choose the technique when it helps? |
-| Delivery | Who needs this knowledge, and when? | Offer the worked example on demand. Check that someone facing the problem would recognise when to look for it. |
-| Expression | Can we say it more clearly with fewer words? | Read the shorter version alone. Can you still tell which action follows under each condition? |
+A short instruction can impose hours of work, and a detailed explanation can save every new reader a search.
 
 Try shortening last. A reader who misses a qualification may have
-no reason to look for the longer explanation. Keep separate steps
+no reason to look for the longer explanation. Remove what is obsolete only once you know what still depends on it. Keep separate steps
 or a table when combining them would hide a choice or suggest that
 one condition governs several unrelated actions. See [what survives an edit](#what-survives-an-edit)
 for how to check the result.
@@ -190,74 +181,17 @@ consult it before they act, for example in the project introduction.
 
 ## How will this method work alongside others?
 
-When the connection is unclear, try following a real example. Ask who
-makes the choice, what they already know and what they can recognise at that
-moment. Try entering the example from another task. Someone repairing
-a defect found in review might be the first to encounter the problem
-your method addresses.
+Ask these questions before you write a new method or role, and once a large change of a page is drafted.
 
-### Which methods contribute to the same choice?
+- **Would someone who is busy with another activity notice that they need this?** Describe the occasion where they are then.
+  Someone who repairs a defect found in review can be the first to meet the problem that your method addresses.
+- **What does it need from another method, and what does another method need from it?** Name that result, and say what can go on without it.
+  Say what would send the reader back. Let one activity wait for another only where starting early would do harm, as when work is merged before
+  its review. A trial can overturn a design that looked finished.
+- **Does each page keep the part that answers its own reader's question?** One idea can serve several choices, and each needs its own teaching.
 
-**Combination** means drawing on several methods together. Explain what
-each contributes while the reader can still use it.
-
-Suppose your project adds a method for interpreting an external
-specification. During design, two readings of a rule imply different
-behaviour. Investigation helps establish what the specification says.
-The project method explains how to weigh conflicting passages. Design
-helps the owner judge the consequences and identify what a future
-contributor will need to understand.
-
-Someone starting from design might never think to look for a method
-called “interpretation”. Describe when to use it in the
-[handbook sources](../references/handbook.md). For example,
-“Use during design or repair when two readings of the specification
-would change which inputs we accept.”
-
-The generator includes that description in the catalogue in AGENTS.md.
-Someone encountering the ambiguity hours later may have forgotten the catalogue. Where could you reach
-them again?
-
-An addition to Design could show how to compare the two readings.
-A worker sees that addition only if they open Design. If they need
-the technique before they would think to look there, point to it
-in their role or assignment.
-
-### What depends on the answer?
-
-**Chaining** means one activity supplies a result another needs. Name
-the result and explain what depends on it. In the same example, a test
-that declares one input invalid would commit the project to a reading.
-Until that choice is settled, the developer can still prepare examples
-that show how the readings differ.
-
-Work out what could send the reader back. Trying the examples may
-reveal that the proposed distinction is impossible to observe. Explain
-what would call the interpretation into question and who can settle it.
-If the owner chose the behaviour, a developer can show why it may
-fail and bring the choice back to them. Identify which independent
-work can continue.
-
-Requiring all design to finish before anyone tries an example would
-delay the very discovery the designer needs.
-
-### Where does the reader’s question change?
-
-Follow one case through your chapters. Suppose someone asks for more
-digits on a display.
-
-- **Design.** What precision do the measurements support? Check how
-  import, calculation and display each interpret uncertainty.
-- **Recording.** Once that interpretation is settled, where can
-  maintainers of all three find it? Explain the rounding choice
-  beside the display design and point to the shared interpretation.
-
-Give each chapter the part that answers its reader’s question.
-To see how these chapters divide the work, compare
-[Recognise an emerging area of knowledge](../methods/design.md#recognise-an-emerging-area-of-knowledge)
-with [Which area and component should hold this explanation?](../methods/record.md#which-area-and-component-should-hold-this-explanation).
-If several chapters need revision, [planning](../methods/plan.md)
-can help coordinate the edits.
+Before you write a new method, read [how one method works with others](../references/handbook.md#write-a-method-that-works-with-others). It follows a method
+through design, investigation and testing, and one case through two chapters.
 
 ### What should a reader get from one chapter?
 
@@ -300,43 +234,20 @@ role to explain how to assess the work.
 
 ## What could a new reviewer establish?
 
-Start with a shortcoming a contributor would benefit from learning
-about. What could this reader examine independently? Give them a way
-to expose the problem and explain its consequences. Could an existing
-reader use that technique? A distinct role can help when it needs
-a different starting point or particular expertise.
+Before you add a role, or a duty to one, ask what this reader could find that nobody else would. Could an existing
+reader do it? A role of its own helps when it needs another starting point or particular expertise.
 
-For example, a reviewer who reports that the author skipped an optional
-comparison leaves the caller guessing whether it mattered. Ask how
-the reviewer could discover an error the comparison would expose.
-When participation itself was promised, missing the chance to influence
-a decision can be the harm even if the outcome works.
-
-A constructive finding improves the caller's basis for deciding.
-Requiring a remedy can discourage reporting an unresolved conflict or
-invite a premature design. Leave room to establish the problem alone.
+Give the reader a way to expose a problem and to explain its consequence. That an author skipped a step
+says nothing until the reader shows what it would have caught, unless the step was required or promised. Let the reader report a problem without a remedy. Otherwise they could
+keep back a conflict that they cannot resolve.
 
 ## What must the reader do?
 
 Imagine someone choosing a different way to achieve the purpose. What
-would be lost? If the action itself matters, make it an essential
-responsibility and explain why. Where several approaches work, offer
-them as guidance and explain how to choose among them.
-
-For example, a second reader can challenge an assumption the author
-never thought to question. Repeating the author's checks alone can
-miss the same assumption. That makes independent scrutiny essential.
-Using a particular dispatch command remains a choice.
-
-| In a method about review | What the reader learns |
-| --- | --- |
-| Essential responsibility | Obtain independent scrutiny before integration. |
-| Guidance | For a calculation that changes a scientific result, look for a reviewer who can assess the underlying assumptions. |
-| Capability | A reviewer launched by the harness can examine a committed revision in a slot of the worktree pool. |
-
-A project might require a domain specialist for particular calculations.
-In that case, identify those calculations and explain the need for that
-expertise. A recommendation to find a specialist leaves the choice open.
+would be lost? If the project cannot do without the action itself, make it an essential
+responsibility and explain why. For example, a second reader can challenge an assumption the author
+never thought to question, so independent scrutiny is essential. Which command launches that reader remains a choice.
+If a project needs particular expertise for some work, name that work and say why.
 
 Group a method's essential responsibilities under a heading of their own.
 A project addition can give its own requirements a separate heading where
@@ -353,9 +264,12 @@ agent skips it? Would it be right nearly every time?
 | --- | --- | --- |
 | Something is lost, and it is right nearly every time | A plain order, where the choice is made. Say what is enough. If a reader could apply it too far, add its purpose in a few words. Leave the other reasons in a comment of the source. | Save the output of a failure before you try again. The next run may replace it. |
 | Something is lost, and the case decides | Say that the choice is theirs, and name what decides it. | Decide whether a second reader should derive the answer independently. It pays when nobody would notice an error. |
-| Nothing is lost | A few words, or no sentence at all | |
+| Nothing is lost | An offer in a few words that says when it helps, or no sentence at all | If you keep working during a review, a slot of the worktree pool holds the revision still. |
 
-An order can be wrong for a case, and the reader can then depart from it. Strictness where the case decides
+**When you write an order, look for a case where it would be wrong, and write its limit.** Try an unusual reader
+and an ordinary case that the order would forbid. If it was advice before, that may be why, so open the design cited beside it.
+
+A reader can depart from an order that is wrong for their case. Strictness where the case decides
 does more harm than a skipped piece of advice. The form is not everything either. Where a slip is costly, let a second reader or a tool look too.
 
 Read your draft for "consider", "try", "you can" and "see", and ask both questions there. Many of them can stay.
@@ -450,8 +364,7 @@ see the [instructions role](../roles/instructions.md).
 
 ## How can the reader reach the result?
 
-Start with a case the reader will face. Imagine they accept the aim and
-recognise the problem. What might they still have to invent before they
+Start with a case the reader will face. What might they still have to invent before they
 could do anything useful?
 
 Consider an author teaching someone to separate decisions from external
@@ -465,18 +378,16 @@ effects in code.
 | Method | Represent the requested operation as data. Return it to a caller that performs the operation and feeds its result back into the logic as another input. |
 | Example | A review coordinator returns a request to launch a worker. Feed it a launch failure in a test and examine whether it schedules a second attempt. |
 
-The criterion can help someone reject a design while still leaving them
-unable to construct a better one. The method gives them a design to try.
-The example shows where to look for evidence that it worked.
+With the criterion alone, someone can reject a design and still be unable to build a better one. The method gives them one to try.
 
 ### Match the help to the task
 
-| Kind of work | What makes guidance actionable | Example |
-| --- | --- | --- |
-| Mechanical operation | Show how to perform it and interpret the result. | Check that you edited the source. Regeneration overwrites edits to published pages. Run `cargo klarch generate` and inspect the published passage. If a fragment is missing, trace where the page includes it. Declaring a fragment alone leaves it unused. |
-| Investigation | Identify where to look and which observations distinguish explanations. | If a worker missed a rule, compare its actual brief with the published role. A rule absent from the brief could have been lost during delivery. |
-| Judgement | Explain which considerations matter and when they change the conclusion. | A precision change can be harmless for display yet alter a decision if the rounded value is compared with a threshold. Trace which value the comparison uses. |
-| Creative design | Give a way to generate alternatives and explore their consequences. | Move the decision about retrying a failed operation from the worker to its caller. Which one can tell whether repeating the operation would duplicate an effect? |
+| Kind of work | What makes guidance actionable |
+| --- | --- |
+| Mechanical operation | How to perform it and how to read the result. For example, a passage can be declared and still be missing from the published page, so say where to look for it. |
+| Investigation | Where to look, and which observations tell the explanations apart |
+| Judgement | What matters, and when it changes the conclusion |
+| Creative design | A way to generate alternatives and to explore their consequences |
 
 An experienced developer may already know how to trace callers. They
 may have no way to guess which measurement is authoritative here. Give
@@ -485,10 +396,9 @@ to recognise when they need it.
 
 ### Would an example help here?
 
-Read the explanation without the example. Where would the intended
-reader still struggle to recognise a distinction or apply an unfamiliar
-technique? Show the part they would have to invent. If they can
-already act confidently for the right reasons, leave the example out.
+**Use an example only where a capable reader of the general sentence could make the mistake without noticing, or knows what the
+sentence asks for and could not see how to do it.** Show that part. Otherwise state the condition that decides, and leave the
+example out.
 
 Try varying the case while drafting.
 
@@ -515,18 +425,13 @@ Check whether users were told they could rely on the example itself.
 | An existing route serves the reader. | Try that route and correct the example. |
 | A promised capability fails. | Investigate the defect. A workaround in the instructions can still leave the promise broken. |
 | Meeting the need would require a new capability. | Bring the opportunity to [design](../methods/design.md) before extending the product. |
-| The reader can apply the lesson without the example. | Consider removing it. |
+| The reader can apply the lesson without the example. | Remove it. |
 
 ## Which instructions belong together?
 
 If two directions seem related, try a case where only one applies. Would
 a reader looking for the second skip it because the first concerns a
-different task?
-
-For example, an author may need an owner ruling on a conflict. Someone
-preparing a review needs to know what to give the reviewer even if there
-was no conflict. Give each occasion a separate place. Put the review
-directions in the review method and point to them from here.
+different task? Then give each occasion a place of its own.
 
 Try the converse when a reader has to consult several passages to act.
 Bring a term's definition to its first use. Put a qualification beside
@@ -580,6 +485,8 @@ change, shorten, move, reorder or remove it.
 When you add much to a page or change much of what it says, look at the whole page too. Additions scatter a subject over several places.
 Read [the signs](../references/gather-by-subject.md#does-the-page-need-it) and compare the page with them. The same page says how to put
 it in order. Tell the owner if you see the signs. Whether to do it now is a separate decision.
+A page can also become something else through several small edits. Compare it with its title, its opening and its line in the list of AGENTS.md. If they no longer
+fit, or the change is large, ask [how it works alongside the others](#how-will-this-method-work-alongside-others).
 
 ### What would the reader lose without this passage?
 
@@ -587,19 +494,11 @@ This helps where the choice is difficult. It requires no written assessment of e
 Try reading what the intended reader receives with the passage removed.
 Compare each affected route. A second copy in your project introduction
 can hide a loss for workers who receive only a brief or for projects
-without that addition. A different action is one possible consequence.
-Here are other contributions to look for.
+without that addition. A passage can give more than an action. It can tell where something is kept, how to recognise an occasion, why something is
+done or which consequences decide. [What survives an edit](#what-survives-an-edit) says how to check the rest.
 
-| Contribution | What the passage can give the reader |
-| --- | --- |
-| Knowledge | Where the project stores its operating assumptions |
-| Recognition | Signs that a small repair reopens a design question |
-| Understanding | Why an independent reviewer should first form their own judgement |
-| Judgement | Which consequences make a mutation test worth running |
-| Capability | How to construct a test oracle independent of the implementation |
-| Orientation | Which method can help and where to find it |
-| Interpretation | An example distinguishing two similar kinds of knowledge |
-| Coordination | What another participant needs before starting work |
+**When you remove an example or a table, find what still relies on it.** Open the designs cited beside it, search the project for its
+words with `cargo klarch search`, and read what remains on the page. A later sentence can still speak of it.
 
 Read a list without its introductory sentence. Can you still tell
 who should take the actions and when?
@@ -630,6 +529,8 @@ A step can carry several things at once.
 | A responsibility | Can the reader tell what they still owe, even if they choose a different technique? |
 | A way of reasoning | Try an unfamiliar case. What would help the reader recognise the risk and choose a response? |
 | Knowledge of a capability | Start with the problem alone. Would the reader discover the tool in time to use it? |
+| Recognition | Start with an ordinary task. Would the reader still see that this is the occasion? |
+| A fact or a reason | Could the reader still say where to look, or why not to take the obvious way? |
 
 For example, retiring a sequence of Git commands can also remove the
 only warning that two sessions editing the same checkout can commit
@@ -664,24 +565,10 @@ working. Nobody encounters the problem it prevents. Give the next
 editor a reason to recognise it before shortening or moving the text.
 
 In the editable [handbook source](../references/handbook.md),
-use a maintenance comment beside the wording. Point to the design
-that explains the problem. Add the local reason when it would be
+leave a maintenance comment beside the wording. Begin each of its lines with `%%`, and the generator removes them.
+Point to the design that explains the problem, and add the local reason when it would be
 easy to miss. One comment can cover a section if its scope is clear.
-
-For example, suppose a project wants contributors to investigate a
-repair even when a reviewer suggested it. Replace `<component>` and
-`<subject>` with the component anchor and design subject identifier.
-
-```markdown
-%% Keep the review case explicit. Finding a defect can make its
-%% remedy look settled. See `design@<component>@<subject>`.
-Investigate before making a change, including repairs during review.
-```
-
-Outside the example fence in Markdown source, the two lines
-beginning with `%%` are maintenance comments. The generator removes
-them, leaving the instruction. Keep any explanation needed to apply
-the instruction in the chapter itself.
+Keep any explanation needed to apply the instruction in the text itself.
 
 When several passages apply the same design, leave a pointer from
 each. When that design changes, give its citation to `cargo klarch show`.
@@ -689,10 +576,8 @@ Follow the incoming references and try the original situation against
 each affected passage. A reviewer may receive a role alone while
 the author reads a full chapter.
 
-In the example, would someone acting on a review finding still
-recognise the need to investigate? Imagine adding “Skip investigation
-when a reviewer has already suggested a fix.” The original sentence
-could remain exactly where it was and still lose its effect.
+A sentence can stay where it was and lose its effect. “Investigate before making a change, including repairs during review” still
+stands after someone adds “Skip investigation when a reviewer has already suggested a fix” elsewhere, and nobody follows it.
 
 A test pinning the sentence would miss that conflict and reject a
 clearer rewrite. An editor can change the expected words as easily

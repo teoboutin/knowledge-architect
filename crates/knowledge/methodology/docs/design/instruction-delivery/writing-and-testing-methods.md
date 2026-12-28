@@ -145,7 +145,7 @@ Keep the contrasts between a desired outcome, a criterion, a warning,
 a method and an example together in the authoring method. A reader
 deciding whether an instruction gives enough help needs to see how
 all five could describe the same problem. The comparison across kinds
-of work then helps the author apply the lesson beyond code design.
+of work then helps the author apply the lesson beyond code design. It is a short list since December 2026, with an example for the first kind only.
 These examples illustrate how to help. Requiring all five elements in
 each instruction would create a new writing procedure even for a
 reader who needs only the name of a command.
@@ -165,6 +165,7 @@ A declared fragment can have no page that includes it. Editing a
 published page directly can lose the edit during the very operation
 intended to verify it. Put that warning before generation and follow
 the text through inclusion to the page the reader receives.
+The reference on the handbook has that warning now, and Author names the fragment that no page includes.
 
 ### What might a reader generalise from an example?
 

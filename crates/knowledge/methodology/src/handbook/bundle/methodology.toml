@@ -142,7 +142,7 @@ source = "gather-by-subject.md"
 
 [[reference]]
 id = "handbook"
-description = "Use before editing AGENTS.md or a handbook page, which are generated, and to add instructions or a register of your project."
+description = "Use before editing AGENTS.md or a handbook page, which are generated, and to add a method, a role, other instructions or a register of your project."
 source = "authoring.md"
 
 [[role]]
