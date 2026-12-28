@@ -183,7 +183,7 @@ What the discussion in `issue@methodology@does-the-design-exchange-work` may cha
 
 | Passage | What we did | Why |
 | --- | --- | --- |
-| "The techniques on this page are guidance" | The page now says that it adds no essential responsibilities | The sentence weakened each order on the page. AGENTS.md still calls whatever is not required guidance, per `issue@methodology@advice-that-was-meant-as-an-instruction`. Implement opens with the same sentence and has not been judged yet. |
+| "The techniques on this page are guidance" | The page now says that it adds no essential responsibilities | The sentence weakened each order on the page. AGENTS.md still calls whatever is not required guidance, per `issue@methodology@advice-that-was-meant-as-an-instruction`. |
 | Following a question through the plan | An order, with its occasions | "Occasionally" lets a reader pass over it, and a stale summary is noticed only later. |
 | A challenge to the list of users that a plan relies on | An order, where nothing else would show a missed one | Nobody notices a missed user until it breaks. Investigate still says to consider such a challenge, since it speaks of any selection. See `design@methodology@early-scrutiny`. |
 | Getting the findings of a review back | An order, if there is a review | Nobody can settle the choice once the owner has left. They need not wait for the whole review, per `design@methodology@plan-handoff`. |
@@ -196,6 +196,23 @@ What the discussion in `issue@methodology@does-the-design-exchange-work` may cha
 | How to organise the contributions, and who relies on an intermediate state | Stayed | A mismatched reader and writer is noticed only when users are stranded. |
 | Planning the split of a large file beforehand | Stayed | Agents who are only asked to consider a split never make one, per `design@methodology@module-split-guidelines`. |
 | Checking that the owner has seen the commitments, and the query that finds less than another plan expected | Stayed | Both are mistakes that look right from inside. |
+
+### What left Implement, and what stayed
+
+| Passage | What we did | Why |
+| --- | --- | --- |
+| "The techniques on this page are guidance" | Replaced as in Plan | |
+| "Consider" a new module for code that belongs in no existing one | An order, after the question whether someone who looks for the code would open the file | Agents add to the file at hand, per `habit@agents@extends-the-file-at-hand`. That habit also warns against a file for every thought, and the question guards against it. |
+| "Strongly prefer" to preserve reach during a move | An order to widen no more than the move needs | Nobody notices a caller that gained access. Some moves in Rust have to widen it, per `design@methodology@module-split-guidelines`. |
+| "Consider" a tool for a sequence that the next contributor would have to work out again | A choice, with the table that decides it | |
+| How to examine a repair | Rewritten without the checker and the installer | Review sends every session here before it repairs code. The story had six outcomes of a policy that no reader knew. The outcomes stay, stated in general. |
+| Three stages of a game engine | Three sentences | `design@methodology@unfinished-behaviour` has the case. |
+| The saved game that play could never reach | About half | It shows when to question a promise instead of adding a check. `design@methodology@adverse-conditions` has the case behind it. |
+| How to mutate what configures the build | Moved to the reference on test oracles | Agents are told to read that page before their first mutation. A warning stays, since the misleading verdict looks like a result. |
+| In which files a citation is checked | A link to Record | Record says it, and everyone reads it before a change. |
+| A file that holds both one's own edits and a trial | Added | A reviewer found that the page did not cover it. |
+| Two equal thresholds, a format that changed twice, the byte order, and the library check that a command hides | Stayed | Each shows a mistake that looks right from inside. |
+| Five ways to respond to a failure | Stayed | An agent may not think of accepting a limitation or of removing the capability. |
 
 ### Would the reader think of it?
 

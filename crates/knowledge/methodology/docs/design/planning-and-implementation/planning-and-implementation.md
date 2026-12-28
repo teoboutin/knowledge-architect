@@ -448,13 +448,13 @@ distinguish plausible causes and follow the proposed change through
 other callers. A failed check or a conflict can present the same
 problem. The scope of the change determines what needs examination.
 
-The installer example includes a deliberate difference because a
-discrepancy alone cannot establish a defect. Here a checkout can
+The example in Implementation has two commands that disagree about a file, because a
+discrepancy alone cannot establish a defect. A case of ours is behind it. A checkout can
 convert line endings without invalidating generated text, while an
 explicit write can aim for exact bytes. See
 `design@check@generated-text-compared-without-line-endings`.
-Trying identical files also distinguishes a writer that always writes
-from one reacting to a difference in bytes.
+The method once told that case, with six outcomes. A survey of our examples found it confusing, so the
+outcomes are stated without it now.
 
 ### Reach the contributor when the activity changes
 
@@ -588,7 +588,8 @@ only operations already available to both.
 Existing tests can exercise unchanged behaviour and existing clients
 can keep their import paths while a new caller gains access to an
 unchecked operation. Distinguish behaviour, reach and interface in
-Implementation. Strongly prefer preserving reach. Keeping the same visibility
+Implementation, and let no more code reach the operation than the move needs. In December 2026 we first wrote to keep reach the same unless a new caller needs access. A reviewer compiled a move to a
+sibling module and showed that Rust then forces wider access with the same callers. Keeping the same visibility
 marker can change reach when the enclosing module changes. Conversely,
 a private helper moved into a child can need parent visibility to
 preserve access. A deliberate widening deserves examination on its
