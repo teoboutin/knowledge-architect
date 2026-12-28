@@ -41,12 +41,10 @@ A reviewer who tried the page on cases found this in both editions on 27 Decembe
 - “Try reading the record as if the change had shipped” stands under the occasion of a new choice. It would help on the first reading too, per
   `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`.
 
-## What could leave Author and Assessment
+## What could leave Assessment
 
-An investigator who surveyed the other methods proposed these on 27 December 2026. Nobody has judged them.
+An investigator who surveyed the other methods proposed this on 27 December 2026. Nobody has judged it.
 
 | Passage | Why it might go | What it does for its reader |
 | --- | --- | --- |
-| In Author, the syntax of `%%` comments | The handbook reference gives it too. | The advice to leave a comment has to stay, because whoever needs it notices nothing. |
-| In Author, what a new reviewer could establish | The handbook reference says how to declare a role, and neither passage names the other. | It asks whether the project needs the reviewer at all. |
 | In Assessment, under “What keeps producing the problem?”, the advice on assessing the record | It speaks to the reader of the reference on assessing knowledge, which does not repeat it. | It asks what depends on a passage, and about gaps that are out of date. |
