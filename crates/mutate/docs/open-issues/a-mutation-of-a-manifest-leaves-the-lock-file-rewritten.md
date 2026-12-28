@@ -21,4 +21,4 @@ Passing `--locked` to the command does not help. Cargo then fails over the chang
   make the run safe.
 - The owner also asked whether there is "really a need to even mutate .cargo/config.toml". We found one useful case in two.
 
-If the tool explains the last two rows, the advice in the implementation method can become shorter.
+If the tool explains the last two rows, the advice under "When the mutation touches the build" in `path@methodology@src/handbook/bundle/oracles.md` can become shorter, and so can the warning in the Implement method.
