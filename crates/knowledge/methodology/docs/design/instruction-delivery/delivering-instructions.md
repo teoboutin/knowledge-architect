@@ -323,8 +323,7 @@ A fixed limit would reject readable chapters and give false confidence
 about others.
 
 On 25 December 2026 five methods were longer, Record and Design by a third or more. A reader proposed what could leave them. Since
-then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of Record, Design and Investigate has been judged too, except the examples of Record and the two dialogues of Design. So most of their length is on purpose. For the others the list is in
-`issue@methodology@passages-that-say-the-same-thing-twice`, so their length is no decision yet.
+then some parts of Record, Design and Investigate moved to references. The advice on architecture was kept in Design and the advice on delegating in Investigate, per `design@methodology@what-a-method-keeps`. The rest of the five, with Implement and Author, has been judged too, except the examples of Record and the two dialogues of Design. So most of their length is on purpose. All five are still longer than 30 KB.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`
   The observed Claude Bash preview threshold motivates the size at
@@ -663,7 +662,8 @@ decision and its scope where later readers encounter the conflict. Keep
 one-time exceptions local to the occasion.
 
 Explain responsibilities, guidance and capabilities in the introduction
-so readers can interpret the catalogue before choosing a method. Group
+so readers can interpret the catalogue before choosing a method. It does so without naming capabilities. It says that the rest is guidance,
+and that the operating conditions of a tool hold for whoever uses it. Group
 essential responsibilities in the method where they apply. Say there and
 at entry that they are mandatory and that only the owner can make an
 exception. An exception can cover the case at hand or stand, with its

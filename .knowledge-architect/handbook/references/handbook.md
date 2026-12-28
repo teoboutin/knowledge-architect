@@ -3,7 +3,7 @@
 Use [authoring guidance](../methods/author.md) when deciding what
 to teach and where readers need it. Use [review](../methods/review.md)
 to prepare or carry out a review of the result.
-This page also helps you decide whether some knowledge of your project deserves
+This page also shows [how one method works with others](#write-a-method-that-works-with-others), for when you write one, and helps you decide whether some knowledge of your project deserves
 [a register of its own](#would-readers-use-this-knowledge-as-a-collection-of-its-own).
 
 The generator owns the root AGENTS.md and everything in the handbook
@@ -224,6 +224,7 @@ A reference or role uses the same fields as a method. Use the path below
 the handbook directory without the file extension as the target of an
 addition. Project documents have a project/ segment under their kind.
 
+Before you add a role, ask [what a new reviewer could establish](../methods/author.md#what-could-a-new-reviewer-establish).
 Begin a role with what the reader should examine and how to start.
 The generator adds how to treat an assignment, how to work and how to
 report. The project context, the map and the lists of methods reach an
@@ -264,11 +265,12 @@ addition. Keep a one-time exception out of standing instructions.
 Define fragments in your own catalog. The generator resolves bundled
 and project fragments separately.
 
-In Markdown, a line beginning with %% is a maintenance comment. Put a
+In Markdown, a line beginning with %% is a maintenance comment. Mark each line of a longer one. Put a
 fragment reference on its own line. Fenced examples remain literal.
 
 ```markdown
-%% Revisit this on the next calibration run.
+%% The units matter here. Two instruments report the same quantity in
+%% different ones. See `design@<component>@<id>`.
 {{fragment:units}}
 [Measurement](handbook:methods/project/measurement.md)
 ```
@@ -285,6 +287,43 @@ git log {{base}} --oneline
 Run `cargo klarch generate` and inspect the differences. For a partial commit,
 stage the source changes and run `cargo klarch generate --staged`. If generation
 fails, fix the named source before relying on the published edition.
+
+## Write a method that works with others
+
+[Author](../methods/author.md#how-will-this-method-work-alongside-others) has the questions to ask of a new method and of a large change. Here are two cases.
+
+### A method that joins in a choice
+
+Your project adds a method for interpreting an external
+specification. During design, two readings of a rule imply different
+behaviour. [Investigation](../methods/investigate.md) establishes what the specification says.
+The project method explains how to weigh conflicting passages. [Design](../methods/design.md)
+helps the owner to judge the consequences.
+
+- **Finding it.** Someone who starts from design will not look for a method
+  called “interpretation”. Describe the occasion in its line for AGENTS.md, for example
+  “Use during design or repair when two readings of the specification
+  would change which inputs we accept.”
+- **Finding it hours later.** They may have forgotten that list. An addition to Design can show how to compare the two readings.
+  A worker sees it only if they open Design. If they need the technique earlier, name it in their role or assignment.
+- **What waits for the answer.** A test that declares one input invalid would commit the project to a reading. Until that is settled, the
+  developer can still prepare examples that show how the readings differ.
+- **What sends the reader back.** The examples may show that nobody can observe the distinction. Say who can settle it then.
+  If the owner chose the behaviour, the developer brings it back to them.
+
+### One case through two chapters
+
+Someone asks for more digits on a display. Each chapter answers its own reader's question.
+
+- **Design.** What precision do the measurements support? Check how
+  import, calculation and display each interpret uncertainty.
+- **Record.** Once that is settled, where can
+  maintainers of all three find it? Explain the rounding choice
+  beside the display design and point to the shared interpretation.
+
+To see how our chapters divide such work, compare
+[Recognise an emerging area of knowledge](../methods/design.md#recognise-an-emerging-area-of-knowledge)
+with [Which area and component should hold this explanation?](../methods/record.md#which-area-and-component-should-hold-this-explanation).
 
 ## Replace a contribution procedure
 

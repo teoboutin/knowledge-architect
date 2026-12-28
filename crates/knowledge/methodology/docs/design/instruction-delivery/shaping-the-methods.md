@@ -214,6 +214,26 @@ What the discussion in `issue@methodology@does-the-design-exchange-work` may cha
 | Two equal thresholds, a format that changed twice, the byte order, and the library check that a command hides | Stayed | Each shows a mistake that looks right from inside. |
 | Five ways to respond to a failure | Stayed | An agent may not think of accepting a limitation or of removing the capability. |
 
+### What left Author, and what stayed
+
+Author speaks to someone who changes a few sentences and to someone who writes a whole method or role. We first proposed to move all advice for the second to the reference on the handbook, since they would know that they are writing something new. The owner thought that the advice may be useful "whenever substantial changes are being made to the handbook", and that its statements "must continue to hold at least". They were "not sure someone doing substantial changes always knows about it beforehand", and
+thought it "maybe easier to notice afterward or in review". If they are mostly examples, they said, "they probably belong to a reference", as for the entries of a record. So the questions stay in Author and are asked twice, before one writes a new method or role and once a large change is drafted. The role that reviews instructions has a row for them too. Only the worked examples moved.
+
+| Passage | What we did | Why |
+| --- | --- | --- |
+| How a new method works alongside others, about 70 lines | Three questions stay, and the two worked cases are in the reference on the handbook, shorter | See above |
+| What a new reviewer could establish | Shortened, and "requiring a remedy can discourage reporting" is an order to let a reader report without one | It holds for a new duty of an existing role too. The reference points to it now. |
+| Two tables on what to teach and what it costs | One | Both asked who needs a passage and when. |
+| A table that contrasts a responsibility, guidance and a capability | Removed. The table on order, choice and offer below it has the last two, with a capability as an example of an offer | Both chose the force of a sentence. What makes a responsibility essential stays above it. |
+| Eight contributions of a passage | A sentence, and two rows in the table of what an edit can lose | Someone who tried the page on cases found that the list never helped. |
+| An order needs a case where it would be wrong | Added | Three pages in a row got such an order. One would have told a cold reader what it has to find, one tested only the first step of a plan, and one forbade ordinary moves of code in Rust. |
+| What still relies on an example that goes | Added | Reviewers kept finding it. A design described a table that had gone, or a later sentence used its words. |
+| When to use an example | An order, in place of a softer and wider text | See "Which examples stay in a method" below. An example that is not needed is to be removed, where the page said to consider it. |
+| The syntax of `%%` comments | One sentence stays, and the reference has a shorter example | Agents do not always open the reference before they edit a source, per `grounding@methodology@links-to-references`. |
+| Four kinds of work and the upstream issue | Shortened | The advice stands without the detail. |
+| The map of standards, and the owner's ruling | Removed | The same |
+| The design subject left untouched, the wordings of a review rule, "make the new results match", what agents do with a firm rule, and a condition that reaches too far | Stayed | Each shows a mistake that an author would not notice. |
+
 ### Would the reader think of it?
 
 That an agent knows something is no reason to remove it, per `principle@would-it-think-of-it`. A list goes when the text beside it already asks the same.

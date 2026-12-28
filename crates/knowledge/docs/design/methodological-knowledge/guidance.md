@@ -145,7 +145,7 @@ work more expensive. A single sentence can require every contributor
 to repeat an investigation. Removing a few words can make a precaution
 for a rare case look mandatory on every occasion.
 
-Separate four questions in Author. Which knowledge is worth keeping?
+Keep four questions apart, as the table in Author does. Which knowledge is worth keeping?
 What does following the advice cost? Who needs to receive it and when?
 How economically can we express it? Preserving a worked example and
 delivering it selectively can help with all four. That depends on a

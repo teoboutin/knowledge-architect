@@ -38,6 +38,7 @@ and project standards to judge the result.
 | --- | --- |
 | Discovery | Start with the task. What would tell you this method applies? |
 | Delivery | Reconstruct what reaches the reader, in what order. Is the information available before the decision? |
+| Combination | Which other methods join in the same choice? Take one real case through them. Does each reader get the result that they need from the other, and in time? |
 | Actionability | Try the next step. Where would you have to invent a method or premise? |
 | Interpretation | Hold the circumstances fixed. Would two plausible readings change the outcome? |
 | Authority | Could advice become an obligation, an example a prohibition, or a responsibility a suggestion? |
