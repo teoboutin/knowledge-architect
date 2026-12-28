@@ -14,13 +14,13 @@ An investigator read the ten methods whole and sorted 164 examples, about a fift
 - **Stories that carry a distinction, and contrasts of wrong and right.** 68 examples, about 60% of the words. A record does not replace them. It shows what was kept and never the mistake, and someone who misses a distinction does not know to look for it.
 - **The rest** are mostly instances of a few words.
 
-Of the 83 longer ones they thought that the advice can be used without the example for 29, partly for 44 and not for 10. Seven confused them. Five are repaired, replaced or removed. The others are in Record, the row “Distinction” of the possible openings and the test that protects a behaviour while a technique changes.
+Of the 83 longer ones they thought that the advice can be used without the example for 29, partly for 44 and not for 10. Seven confused them. Six are repaired, replaced or removed. The other, the row “Distinction” of the possible openings, is in the reference with worked designs.
 
 This was examined once before, on 21 December 2026, when the owner asked to use fewer examples. Five investigators favoured keeping most of the longer ones, and some were repaired. See `git show 5b897a23f:docs/plans/engineering-knowledge/examples.md`, with their reports in material/examples/ beside it.
 
 ## What we do
 
-We judge the examples of each method together with what else could leave it, in `issue@methodology@passages-that-say-the-same-thing-twice`. `design@methodology@what-a-method-keeps` says which stay. Those of Record are still to be judged, since its list was settled before. The two dialogues of Design wait for `issue@methodology@does-the-design-exchange-work`. We run no trial with invented tasks.
+We judge the examples of each method together with what else could leave it, in `issue@methodology@passages-that-say-the-same-thing-twice`. `design@methodology@what-a-method-keeps` says which stay. The two dialogues of Design wait for `issue@methodology@does-the-design-exchange-work`. We run no trial with invented tasks.
 
 ## What speaks for care
 

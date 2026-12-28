@@ -124,6 +124,7 @@
 - patch: Agents write records and comments that explain why the project is as it is now, and tell what they changed in the commit message. The Record method has a new section on it. The reviewer of
   the project record reads the result before the diff, to find sentences that only someone who knew the earlier version understands. When your own records already hold such accounts, agents
   repair an entry as they change its explanation, and do not go through the rest.
+- patch: The Record method is shorter, so that Codex shows it whole in one read. Six ways to open an explanation are now in references/knowledge/design-examples.md. The essential responsibilities are the same, and some advice is now worded as an instruction. If your additions make methods/record.md or methods/design.md longer than 40,000 bytes, Codex leaves out the middle.
 
 ## 0.14.0
 

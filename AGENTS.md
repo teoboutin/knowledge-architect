@@ -338,7 +338,7 @@ The files in this list are under .knowledge-architect/handbook/references/.
 - gather-by-subject.md — Use when a page of instructions treats one subject in several places, or when the owner asks to put your project's methods, references or roles in order.
 - habits.md — Use before settling or removing an instruction for agents, before you first assign a reviewer in a session, or when the same mistake keeps coming back.
 - handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add a method, a role, other instructions or a register of your project.
-- knowledge/design-examples.md — Use before writing the first design subject of a project, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
+- knowledge/design-examples.md — Use before writing the first design subject of a project, when you find no opening for one, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - knowledge/grounding.md — Use before writing a grounding subject, changing what one claims or organising a survey, and when a finding was made under other conditions than yours.
 - knowledge/organisation.md — Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations.
 - knowledge/recovery.md — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.

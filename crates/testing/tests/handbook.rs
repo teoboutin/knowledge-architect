@@ -186,3 +186,31 @@ fn the_introduction_lists_the_goals_of_the_selected_tree() {
     assert!(code != 0, "{out}{err}");
     assert_eq!(entry(), before);
 }
+
+/// Codex cuts the middle out of a result of more than about 40,000 bytes, and the reader may not
+/// notice. A shell can add lines of its own. See `design@methodology@guidance-selection`.
+#[test]
+fn each_page_of_our_handbook_fits_in_one_read() {
+    const LIMIT: usize = 39_500;
+    let handbook = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../.knowledge-architect/handbook");
+    let mut directories = vec![handbook];
+    let mut pages = 0;
+    let mut too_long = Vec::new();
+    while let Some(directory) = directories.pop() {
+        for entry in fs::read_dir(&directory).expect("a directory of the handbook") {
+            let path = entry.expect("an entry").path();
+            if path.is_dir() {
+                directories.push(path);
+                continue;
+            }
+            let bytes = fs::read(&path).expect("a page").len();
+            pages += 1;
+            if bytes > LIMIT {
+                too_long.push(format!("{}: {bytes} bytes", path.display()));
+            }
+        }
+    }
+    assert!(pages > 20, "found only {pages} pages");
+    assert!(too_long.is_empty(), "over {LIMIT} bytes: {too_long:#?}");
+}

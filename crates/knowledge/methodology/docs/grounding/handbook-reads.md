@@ -50,6 +50,18 @@ resolver.rs the transcript reported 29,858 original tokens and
 line remained visible. The inner shell result alone was complete
 when inspected separately in the main session.
 
+On 29 December 2026 we asked the same version, on gpt-6.3-astra, to print two methods with a plain `cat`, one in each call.
+
+| File | Bytes | What came back |
+| --- | ---: | --- |
+| record.md | 45,505 | 1,440 tokens were missing from the middle, about 5.8 KB, from the part on what the owner said to the one on designs ahead of the software. The output had a warning at the top and a mark at the gap. |
+| design.md | 39,199 | Complete |
+
+The count of 11,440 tokens includes a few lines that the shell added. In its answer the agent said which part it had not seen, as it had been asked to. Published editions were over the limit too: record.md had 41,117 bytes in 0.13.0 and 42,630 in 0.14.0, and design.md 40,127 and 41,118.
+
+10,000 tokens is the most that an ordinary call returned. An agent can set a lower limit, and then a shorter page is cut too. On 15 December 2026 plan.md printed alone with a limit of 6,000 tokens was cut. Of 135 cut outputs of handbook pages in the sessions
+saved here up to 23 December 2026, 119 were no longer than 10,000 tokens. The limit holds for the whole output of a call, so several short pages printed together can be cut as well.
+
 The [configuration reference](https://developers.openai.com/codex/config-reference/)
 describes `tool_output_token_limit` for individual results in history.
 The [AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md/)

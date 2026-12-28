@@ -24,7 +24,6 @@ The same reader proposed to move about 3,100 words out of the three methods read
 A reviewer who tried the page on cases from our history found this in both editions on 27 December 2026.
 
 - Someone who is to retire a component does not learn how to list every citation into it.
-- Someone who closes an issue is told to explain what resolved it, and not where.
 - The form of a citation for an area of a register that the project declared itself is shown nowhere.
 
 ## What Design does not say
