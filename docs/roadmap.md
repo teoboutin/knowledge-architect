@@ -30,7 +30,7 @@ items below can show what to change in them.
 
 - Look again at the methods that were not gathered by subject, per `design@methodology@methods-gathered-by-subject`. Assessment and Setup wait until they have been used. Plan got
   small repairs and is still partly scattered.
-- Judge the lists of what could leave the methods, in `issue@methodology@passages-that-say-the-same-thing-twice`, one passage at a time. Record is done except for its examples, Design except for its two dialogues, and Investigate, Review and Plan are done. Look at the wording of each method in the same pass, per `issue@methodology@advice-that-was-meant-as-an-instruction`. That remains for Investigate and Record. Review is done, and Plan except for when to write one. The wording of Design waits for `issue@methodology@does-the-design-exchange-work`.
+- Judge the lists of what could leave the methods, in `issue@methodology@passages-that-say-the-same-thing-twice`, one passage at a time. Record is done except for its examples, Design except for its two dialogues, and Investigate, Review, Plan and Implement are done. Look at the wording of each method in the same pass, per `issue@methodology@advice-that-was-meant-as-an-instruction`. That remains for Investigate and Record. Review and Implement are done, and Plan except for when to write one. The wording of Design waits for `issue@methodology@does-the-design-exchange-work`.
 - `issue@methodology@does-the-design-exchange-work`. The owner wants a discussion first, before any investigation or redesign.
 - `issue@methodology@report-what-a-piece-of-work-recorded`, also for that discussion
 - `issue@methodology@advice-that-was-meant-as-an-instruction`
