@@ -9,6 +9,23 @@ Try making a plausible future change from what the project now tells
 you. Where would you draw a wrong conclusion or have to reconstruct
 something expensive that the project already established?
 
+%% See `design@knowledge@explain-the-present-state` and `habit@agents@tells-the-change`. This stands first because the diff takes the fresh eye away.
+## Read the result before the diff
+
+Agents write what they changed where the reader needs why it is this way now, and do not notice. You can, as long as you have not
+seen the earlier version. So do this first.
+
+1. List the changed files without their content, for example with `git diff --name-only <base>...HEAD`. Leave commit messages, changelogs and plans for step 4. Your assignment may already have told you
+   what changed. Then watch all the more for sentences that you understand only because of it.
+2. Read each changed explanation as it stands, as someone who asks why the project is this way. For a long file, read the changed entries
+   whole. `git diff -U0 <base>...HEAD -- <file> | grep '^@@' | cut -d' ' -f3` gives the lines and none of the old text. For code, read the comments around them.
+3. Mark every sentence that makes sense, or matters, only to someone who knew the earlier version. Look at older sentences of these entries too.
+4. Then open the diff, and judge what you marked by [the recording method](handbook:methods/record.md#explain-why-it-is-this-way-now).
+   Would it be worth writing if the project had come here by another route?
+
+Report each one with what a reader needs in its place, which is often a reason in the present and sometimes nothing. Name the lesson or the condition that the
+sentence holds, so that the repair keeps it. The past tense alone is no defect.
+
 ## Follow the consequences beyond the edits
 
 Start with a change in what a contributor can rely on. Find who used

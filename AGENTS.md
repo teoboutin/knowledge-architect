@@ -213,6 +213,7 @@ undone, check that the request or the standing instructions allow it.
 
 Record reasons and discoveries as they come up, and what the owner tells you about users,
 conditions and priorities where it would help someone decide later. [Record](.knowledge-architect/handbook/methods/record.md) says where.
+[Explain why the project is this way now](.knowledge-architect/handbook/methods/record.md#explain-why-it-is-this-way-now), also in comments, and tell what you changed in the commit message.
 
 When you notice a problem outside your task:
 

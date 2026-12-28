@@ -276,6 +276,7 @@ in this Rust example, keeping the backticks.
 
 When you write a comment, or your change makes one outdated, ask
 [what a reader will learn from it](handbook:methods/record.md#what-will-a-reader-learn-from-this-statement).
+Say [why the code is this way now](handbook:methods/record.md#explain-why-it-is-this-way-now), and leave what you changed to the commit message.
 
 A test for the distinction can cite that same subject. Someone changing
 the policy can then find the test even if it lives in another component.
@@ -299,7 +300,7 @@ choice on a result whose meaning is easy to mistake.
 | Why does this mechanism work? | Nearby explanation |
 | Why was it chosen? | Local explanation or shared design record |
 | Which project-wide constraints matter? | Goals, principles and assumptions |
-| How did it evolve? | History, with a comment where an earlier attempt failed for a reason worth knowing |
+| How did it evolve? | Commit messages. If an attempt failed and someone could try it again, a comment says why it fails. |
 
 ## What else could a repair change?
 

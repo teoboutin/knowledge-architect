@@ -149,6 +149,24 @@ what a reader would learn from the sentence. Accounts of how the code once worke
 Asking what the sentence teaches as if one were writing it now. Asking only whether a reader could find it out from the
 code goes too far the other way and removes useful explanations. See `design@knowledge@preserving-understanding`.
 
+## The text tells the change instead of the present state `subject:tells-the-change`
+
+### Seen. The owner calls it very strong, and one survey measured its traces
+
+Text written after a change reads like a change log. A design says what was moved, removed or shortened. A comment says what the code no longer does. An outdated sentence gets another one behind it, "since
+March it also does this". The writer has just made the change, so the account seems to be what matters. A later reader never saw the earlier version and asks why the project is as it is.
+
+It resists instructions. Agents who had to write "as if the design had always been so" were still sent back for it by reviewers, and an agent whose project guide asked to
+"make clear what holds today" wrote tables of what had left each page. The owner noticed the tables. They had expected on 18 December 2026 that "nothing can truly prevent it perfectly". `grounding@knowledge@accounts-of-changes-in-the-record` has the evidence. The owner also found the habit in an example of their own.
+
+### What helps
+
+- Beginning with the question of a newcomer, and asking whether a passage would be worth writing if the project had come here by another route. See `design@knowledge@explain-the-present-state`.
+- A place for the account of the change, which is the commit message.
+- A reader who sees the result before the diff.
+
+A ban on the past tense hits lessons and measurements and lets an account in the present tense through.
+
 ## An outdated instruction wins over the code `subject:trusts-an-outdated-instruction`
 
 ### Suspected here, and counted in one study

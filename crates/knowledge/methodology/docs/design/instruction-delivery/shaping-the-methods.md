@@ -68,7 +68,7 @@ Look at the pages around the method too. Each of these happened at least once.
 
 On 26 December 2026 the owner said that such cleanups are probably worth doing routinely, on the methods of other projects and perhaps on references and roles too, and suggested to document the
 process, maybe in a reference. `path@methodology@src/handbook/bundle/gather-by-subject.md` does this. Its table of what goes wrong holds the lessons above without their events, since another project meets the same mistakes in other pages. Add there what a
-later rewrite teaches, and tell the event here.
+later rewrite teaches. What was done to a page belongs in the commit message, per `design@knowledge@explain-the-present-state`.
 
 It is a reference because few pieces of work need it. Someone who edits a page a little at a time does not notice that its subjects scatter, so they would not open it. Author therefore names an occasion that they do notice, a large addition or change to a page. That does not reach a page that only ever grew by small edits. For it we count on an owner who asks.
 

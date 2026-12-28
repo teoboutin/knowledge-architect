@@ -37,7 +37,7 @@ own questions. Whether a [repair](#repair-what-you-accept) needs a reader is you
 | How code, tests or automation behave | Does it work, and would the tests notice if it stopped? | [correctness](handbook:roles/correctness.md) |
 | What users can do or were told to rely on | Does it serve the need without breaking an existing promise? | [fitness for purpose](handbook:roles/fitness.md) |
 | A responsibility, interface or representation other parts rely on | Can someone change this later without having to understand everything around it? | [architecture](handbook:roles/architecture.md) |
-| What a contributor needs to know, such as why something works as it does, even if the work edited no record. Closing an issue counts. | Can the next contributor find what this work established, and which conclusions elsewhere no longer hold? | [project record](handbook:roles/knowledge.md) |
+| What a contributor needs to know, such as why something works as it does, even if the work edited no record. Closing an issue counts. | Can the next contributor find what this work established, does the record explain the present state and not the change, and which conclusions elsewhere no longer hold? | [project record](handbook:roles/knowledge.md) |
 | A goal, principle or operating assumption | Do the commitments still fit together and say what the owner wants? | [foundations](handbook:roles/foundations.md) |
 | Instructions an agent receives | Can the reader act on what actually reaches them? | [agent instructions](handbook:roles/instructions.md) |
 
@@ -164,6 +164,9 @@ Ask about the state of the project instead of
 asserting it. “Does anything else call this function?” leaves the reader free
 to find what “nothing else calls this function” would hide. Mention evidence
 that lies outside the checkout, such as the log of an earlier run.
+
+%% See `design@knowledge@explain-the-present-state`.
+To the reader of the project record, say what the work is about and not what it changed in the texts. That reader begins with the result, before the diff.
 
 %% See `design@methodology@review-axes`.
 ### Where should a reader dig?

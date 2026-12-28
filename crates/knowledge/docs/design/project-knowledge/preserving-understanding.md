@@ -62,18 +62,13 @@ There is a cost to keeping explanations too. Incidental choices compete
 with consequential ones in searches. An explanation that nobody thinks
 to revisit can keep directing work long after its premise has changed.
 
-Our pruning passes tested where reasons belonged. Much of the material
-moved elsewhere. Review recovered reasons lost in those moves. A shorter
-register can leave a reader with more to reconstruct and more places to
-search. See `grounding@methodology@record-pruning` for what the passes
-actually examined.
+Three ways to limit the record look attractive, and we have used each of them.
 
-We later tried limiting the record to knowledge developers needed and
-could not cheaply derive. Comparing the cost of one useful reading with
-reconstruction misses the cost of all the unnecessary readings. The
-owner questioned whether a session could estimate how often those
-would occur. Even an accurate estimate would leave the risk of missing
-the concern altogether.
+| Limit | What goes wrong |
+| --- | --- |
+| Move out whatever belongs elsewhere | Reasons get lost in the move, as review found after such passes. A shorter register can leave a reader with more to reconstruct and more places to search. See `grounding@methodology@record-pruning` for what the passes examined. |
+| Keep what developers need and cannot cheaply derive | Comparing one useful reading with a reconstruction misses the cost of all the unnecessary readings, and the owner questioned whether a session could estimate how often those occur. Even an accurate estimate leaves the risk of missing the concern altogether. |
+| Keep only what a developer could not tell by reading the files | Nobody guarantees that another reader draws the same conclusion from the same text, "or even derive anything at all". The writer is also the worst judge of it: "everything appears as derived from reading for the session that would write something such as a code comment". The owner had chosen this test themselves and calls it severely wrong. Version 0.12 taught it to agents. |
 
 Ask what judgement the explanation would help someone make and how
 they would find it when facing that choice. If several useful answers
@@ -81,23 +76,14 @@ obscure one another, examine their organisation before discarding one.
 See `design@knowledge@where-knowledge-was-lost` for ways to locate
 the difficulty.
 
-Version 0.12 shipped another test, which left the cost out. A statement was
-written only where a developer could not tell it by reading the files. The
-owner had chosen it in place of the one above, and later called it severely
-wrong. Nobody guarantees that another reader draws the same conclusion from the
-same text, "or even derive anything at all". The writer is also the worst judge of it: "everything appears
-as derived from reading for the session that would write something such as a
-code comment".
-
-They had added it out of fear that an excessive record would bloat the
-documentation. They fear this much less now that the methods teach what makes
+The fear behind such limits is that an excessive record bloats the documentation. The owner fears this much less now that the methods teach what makes
 a record useful. What gets written is then "much more likely to actually be
 useful to future readers", and such records are "usually worth preserving".
 
 We draw two consequences, which nobody has tested. That confidence rests
 on the teaching, so it reaches less far for records written up to 0.12, whose
 rules could produce arguments nobody had. If bloat returns, look first at what
-the methods teach before limiting what may be written. The owner has since described how it feeds itself. A
+the methods teach before limiting what may be written. It feeds itself, as the owner describes, since a
 recorded detail looks important because somebody recorded it. See `habit@agents@magnifies-the-incidental`.
 
 ### We ask for more documentation from writers who already write too much
@@ -127,31 +113,20 @@ survive that way, and so do counts such as the number of tests, which change
 all the time. Correcting the facts is a complete task in itself, so nothing
 prompts the agent to ask why the sentence is there.
 
-Version 0.12 had a rule against this. A statement that no longer matched the
-project went through the test of what a developer could not tell by reading the
-files, and one that failed was "deleted, not updated". The owner had asked for
-this because otherwise nothing would prune a statement once written and sweeps
-would be needed all the time. That is still why we ask at the moment of the
-edit. See "Before a statement that no longer matches the project" in
-`git show v0.12.0:crates/agent-skills/content/PRIMER.md`. We dropped the test
-for the reasons above, and the prompt went with it. The owner wanted the
-behaviour corrected and found the old instructions too rigid.
+So we ask one question when someone writes a statement and again when they meet it out of date: what will a reader learn from it? The owner wants updating to follow no other
+rule than writing. A statement should bring the reader "higher knowledge than they would have just by reading what
+stands in the current project implementation". They confirmed that this means what a reader would understand
+or notice, and not that whatever the code shows is useless. The effort of working something out again counts too.
 
-We first proposed a table that told what to do with each kind of statement. An
-account of how the code used to work was to be removed unless it explained a
-mistake someone could repeat. The owner objected that it "should not lead to drop useful
-things". "This function used to do that" is rarely useful, while the same
-sentence with the reason it failed is. So is a pointer to where an old
-behaviour can be found.
+The question comes at the moment of the edit because nothing else prunes a statement once it is written, and sweeps would otherwise be needed all the time.
 
-A statement is there to teach a future reader something useful, wherever it
-stands and whether someone writes or updates it. The owner asked that updating follow no other
-rule than writing, so we ask one question: what will a reader learn from it? In the owner's words, it should bring them "higher knowledge than they would have just by reading what
-stands in the current project implementation". Taken alone, that phrase can be
-read as the old test. We asked whether they meant what a reader would understand
-or notice, and not that whatever the code shows is useless, and they confirmed
-it. A reviewer added the effort of working something out again. The Record method says so beside the
-question. Its examples show that the answer can be to keep, to rewrite or to
+| A stricter way | What speaks against it |
+| --- | --- |
+| Remove whatever a developer could tell by reading the files | Useful explanations go as well, for the reasons above. |
+| Say for each kind of statement whether it stays, such as removing accounts of how the code worked unless they explain a mistake someone could repeat | It "should not lead to drop useful things", as the owner put it. "This function used to do that" is rarely useful, and the reason why it failed is. A pointer to where an old behaviour can be found is useful too, and explains no mistake. |
+
+The test in `design@knowledge@explain-the-present-state` comes close to the second way. It differs in asking what still teaches something and how to write it, and the same warning holds for it.
+The examples in Record show that the answer can be to keep, to rewrite or to
 remove. They are no test for admission, which
 `design@methodology@recognise-valuable-knowledge` explains would let in almost
 everything or almost nothing. We have not yet observed whether agents remove

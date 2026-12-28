@@ -5,7 +5,7 @@ kind: task
 
 Agents tended to correct the facts of an old statement without asking whether it was still worth reading. Our designs, grounding and
 issues have such statements. Go through them and ask what a reader would learn from each. The question and its reasons are in
-`design@knowledge@preserving-understanding`, and the Record method has examples.
+`design@knowledge@preserving-understanding`, and the Record method has examples. `issue@knowledge@entries-that-tell-changes` names files where another defect prevails.
 
 This covers our record and the comments of our code. It was to wait for
 the migration of another project, to see whether agents remove too much or too little. There the owner compared comments before
