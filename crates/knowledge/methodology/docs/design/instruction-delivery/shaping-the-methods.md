@@ -29,7 +29,7 @@ Each of the four rewrites broke something that had to be repaired. For Plan we t
 over read the page whole, and could not tell whether they do.
 
 Four fresh agents then prepared the same made-up plan for an absence of the owner, two with each edition. All asked the owner about the open policy and about who may merge. Both with the old edition read the page whole, so it did not
-mislead them. One with the new edition read two parts that it chose from the headings, and the moved section was in one of them. Four agents on one easy plan do not show how often such a passage is missed. If someone misses one in Plan, take up the rewrite.
+mislead them. One with the new edition read two parts that it chose from the headings, and the moved section was in one of them. Four agents on one easy plan do not show how often such a passage is missed, and the passage has been rewritten since. If someone misses one in Plan, take up the rewrite.
 
 Plan and Implement still have no list of responsibilities, per `design@methodology@configured-workflow`.
 
@@ -176,6 +176,26 @@ We also asked of each piece of advice whether it is an order, a choice or neithe
 | The overstated report, and the sizes of a change | Stayed | Both show a mistake that looks right to whoever makes it. |
 | Building in the slots one after the other | Stayed | Exhausted memory affects everything on the machine. |
 | "Launch readers together", said twice | Stayed | The second reaches someone who follows the steps alone. |
+
+### What left Plan, and what stayed
+
+What the discussion in `issue@methodology@does-the-design-exchange-work` may change was left alone. That is when to write a plan, the table of its purposes and whether to have it reviewed.
+
+| Passage | What we did | Why |
+| --- | --- | --- |
+| "The techniques on this page are guidance" | The page now says that it adds no essential responsibilities | The sentence weakened each order on the page. AGENTS.md still calls whatever is not required guidance, per `issue@methodology@advice-that-was-meant-as-an-instruction`. Implement opens with the same sentence and has not been judged yet. |
+| Following a question through the plan | An order, with its occasions | "Occasionally" lets a reader pass over it, and a stale summary is noticed only later. |
+| A challenge to the list of users that a plan relies on | An order, where nothing else would show a missed one | Nobody notices a missed user until it breaks. Investigate still says to consider such a challenge, since it speaks of any selection. See `design@methodology@early-scrutiny`. |
+| Getting the findings of a review back | An order, if there is a review | Nobody can settle the choice once the owner has left. They need not wait for the whole review, per `design@methodology@plan-handoff`. |
+| A trial with the owner | The advice is stated as an order, and the example of the game is half as long | Only the example said it. It stays because it shows a trial that settles one thing while another fails. |
+| The owner who is away, a story of 190 words | Three orders before the owner leaves, and what to do if a premise fails | The duties to settle the policy and to check the authority to integrate were buried in it, per `design@methodology@plan-handoff`. |
+| Automatic conversion replaced by manual migration | Removed | It told the same migration a third time. |
+| What has to come first, and where to divide the work | One table of nine rows from two of six | Several reasons stood in both. The rows stay as prompts, per `principle@would-it-think-of-it`. |
+| Extracting a parser, and the port of an older tool | Shortened | The advice stands without the detail. What to check for callers when code moves is in Implement. |
+| Two sample notes, on the scope of an update and on a transition | Removed | The advice beside each says the same. |
+| How to organise the contributions, and who relies on an intermediate state | Stayed | A mismatched reader and writer is noticed only when users are stranded. |
+| Planning the split of a large file beforehand | Stayed | Agents who are only asked to consider a split never make one, per `design@methodology@module-split-guidelines`. |
+| Checking that the owner has seen the commitments, and the query that finds less than another plan expected | Stayed | Both are mistakes that look right from inside. |
 
 ### Would the reader think of it?
 

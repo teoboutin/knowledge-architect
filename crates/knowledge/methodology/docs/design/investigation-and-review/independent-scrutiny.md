@@ -269,10 +269,13 @@ of mandatory dispatches. The accepted cost is that a contributor can pass
 over a useful occasion. Choices found wrong at integration that a reader
 could have challenged from a sketch would be a reason to reconsider.
 
-The instructions single out one moment. They tell a contributor to have a
+The instructions single out two moments. They tell a contributor to have a
 plan examined before building on it. The owner asked for this, and a fault found there costs
 least to repair. It is strong advice and no duty. Nothing at integration requires it. That holds too when another agent carries out the plan on the same branch. The table of
 questions in Review once asked for a cold reader of every such plan, which contradicted this. A plan merged on its own is the work itself and gets its review.
+
+The other moment is narrower. If a plan depends on having found every user of something, and nothing else would show a missed one, Plan orders its author to have that list challenged, for the reasons in
+`design@methodology@record-searched-before-the-work`. It is a plain order and no essential responsibility.
 
 ### What does an early reading leave open?
 

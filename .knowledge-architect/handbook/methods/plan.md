@@ -1,6 +1,6 @@
 # Plan around the work
 
-The techniques on this page are guidance. The essential responsibilities in
+This page adds no essential responsibilities of its own. Those in
 AGENTS.md and in the other methods you use still apply, and so does anything
 that the project requires.
 
@@ -37,32 +37,20 @@ look in. No particular notation or check of every number is needed.
 
 ### Try an idea with the owner
 
-A game designer wants movement to feel responsive while keeping a
-sense of weight. Writing down a final acceleration curve now could
-turn a guess into a constraint. What would let the owner judge it?
+If the owner can judge something better by trying it than by reading about it, build a small trial before you write the choice down as settled.
+Keep the current version to compare with. Check yourself what the owner would not notice. Then write down what
+the trial settled, what failed and under which conditions you tried.
 
-Try a short route with a stop, a reversal and a landing. Keep the
-original movement available for comparison. Change when braking
-starts and ask the owner to play both versions. This game promises
-deterministic replay. Check that separately. The owner can feel a
-better reversal without noticing that a replay diverges.
+For example, a game designer wants a character to turn around more easily. Let braking start earlier, and ask the owner to play both versions.
+The game also promises that a recording replays exactly, which nobody feels while playing. Afterwards the working document might say
 
-After a trial the working document might say the following.
-
-> The owner wants to keep the easier reversal from earlier braking.
-> Landing still feels too light. We tried only a keyboard.
+> The owner wants to keep the easier turn from earlier braking. We tried only a keyboard, and a controller may need another setting.
 >
-> The prototype replayed the same recorded inputs twice and landed
-> in different places. The original version reproduced its landing.
-> We suspect input sampling. Compare the inputs consumed at each
-> simulation step before relying on this implementation.
+> The prototype replayed the same recording twice and the character ended in different places. In the original version it did not.
+> We suspect input sampling. Resolve this before adopting the new braking code.
 
-The owner has settled the desired response. The prototype still
-fails a requirement. A contributor can investigate replay while
-the owner tries landing changes on the original version. Before
-adopting the new braking code, resolve the divergence and check
-replay again. Try the reversal with a controller before choosing
-a curve for both devices.
+The response on a keyboard is settled, and the prototype still fails a requirement. Someone can investigate the replay while
+the owner tries other changes on the original version.
 
 ### Change the plan where the work changes
 
@@ -125,7 +113,7 @@ Pick a consequential passage. Could they tell how far to rely on it?
 | Question | What to check | Example |
 | --- | --- | --- |
 | Currency | Does this still reflect the latest understanding of this subject? | A summary still calls for a trial whose results appear in another chapter. |
-| Authority | What was agreed, proposed, observed or left open? Who can decide? | The owner chose the easier reversal. A contributor suspects input sampling explains the replay failure. |
+| Authority | What was agreed, proposed, observed or left open? Who can decide? | The owner chose the easier turn. A contributor suspects input sampling explains the replay failure. |
 | Applicability | Do the premises hold where someone wants to use the conclusion? | The keyboard trial tells us little about control with a controller. |
 
 A recent edit might only have fixed a link. An old passage can still
@@ -136,10 +124,8 @@ agreement, say what remains uncertain and ask whoever can settle it.
 
 ### Bring the account together when someone needs to rely on it
 
-Keep editing as you learn. Occasionally follow a real question from
-the entry page to the passages someone would act on. Try this before
-a handoff, when the work changes direction or when participants have
-trouble finding what they agreed.
+Keep editing as you learn. Before a handoff, when the work changes direction or when participants have
+trouble finding what they agreed, follow a real question from the entry page to the passages someone would act on.
 
 Suppose a plan migrates documentation to a new format, and its summary
 still says to build a converter. A later discussion settled on manual migration with diagnostics.
@@ -150,11 +136,6 @@ Someone searching for “converter” could enter through the trial.
 
 If the scope of the update could mislead, say what you compared and
 what remains open. A short note can be enough.
-
-> The migration instructions reflect the decision to repair records
-> by hand. We checked the parser against the new layout. The delivery
-> examples still use the old headings and need another pass before
-> anyone copies them.
 
 Keep the qualification near the affected material. Follow consequences
 into other subjects where necessary. A change to one decision rarely
@@ -167,46 +148,31 @@ Try describing the next action to the person who will take it.
 What must they know before starting? Which result will someone else
 need, and which choices must wait for it?
 
-### What has to happen first?
+### What comes first, and where should the work divide?
 
 Walk a representative change through the tree. Resolve consequential
 architecture choices and schedule worthwhile preparation, such as separating
 logic buried in a large parser before adding a second input format.
-Give a reviewer a way to examine the preparation separately. For
-example, run the existing input samples before and after extracting
-the parser. Check who can call it afterwards and try the paths that
-existing callers use. Then introduce the second format. A small
-refactor can belong in that preparation. Say what should remain
-equivalent. See [Implementation](../methods/implement.md).
+Give a reviewer a way to examine the preparation separately. Say what should remain equivalent, and run the same
+inputs before and after. Check who can call the moved code afterwards. A small
+refactor can belong in that preparation. [Implementation](../methods/implement.md) says what to check when code moves.
 
-For each important dependency ask what would let someone proceed safely.
+Then look for steps that should come first or stand apart. Ask who needs which result, and when.
 
-| Dependency | One possible approach |
+| Reason | Example |
 | --- | --- |
-| Technical | Establish a shared representation before implementing operations on it. |
-| Knowledge | Test an uncertain external behaviour before relying on it. |
+| Learning | Test an uncertain external behaviour before designing operations that rely on it. |
+| Shared basis | Settle how to identify a run before building commands that select one. |
 | Decision | Set aside the part awaiting the owner's decision and proceed independently elsewhere. |
-| Migration | Prepare readers before producing data in the new format. |
+| Transition | Prepare readers before producing data in the new format. |
 | Verification | Build a way to observe a failure alongside the first use. |
-| Coordination | Agree on an interface so separate contributors can work in parallel. |
+| Coordination | Agree on an interface or share sample files, so that others can work in parallel. |
+| Review | Check how a diagnostic identifies ambiguous links before asking people to repair thousands of records. |
+| Comprehension | Separate a refactor that preserves behaviour from the change it enables, so that a reader can judge each. |
+| Integration | Make an independently useful query available while work on another consumer continues. |
 
 Which surprising result would invalidate the most later work? Seek it
 early, while changing direction is cheap.
-
-### Where would it help to divide the work?
-
-Follow a dependency to the point where someone could act on the
-result. Look for useful places to learn, coordinate or ask for
-scrutiny while the answers can still change what happens next.
-
-| Reason for a boundary | Example |
-| --- | --- |
-| Learning | Try resuming an interrupted conversation before designing operations that depend on it. |
-| Dependency | Settle how to identify a run before building commands that select one. |
-| Coordination | Share sample files so another contributor can start building an importer. |
-| Review | In a migration, check how a diagnostic identifies ambiguous links before asking people to repair thousands of records. |
-| Comprehension | Separate a behaviour-preserving refactor from the change it enables so a reader can judge each. |
-| Integration | Make an independently useful query available while work on another consumer continues. |
 
 Try removing a proposed division. Who would have to wait, take
 something on trust or understand several changes at once? Combine
@@ -255,11 +221,7 @@ Decide separately when to release the result.
 Imagine handing the work to someone who sees the reader accepting
 both formats and the writer still producing the old one. Would they
 switch the writer immediately? If that would strand users, explain
-the transition in the working document. For example,
-
-> Some teams install the reader separately. Keep writing the old
-> format until those teams confirm they can open a new sample. Then
-> try the new writer with their installed readers before switching.
+the transition in the working document.
 
 Where a temporary arrangement affects someone else's choices, say
 who needs it, what they can rely on and what would let it change or
@@ -281,9 +243,9 @@ the real code before relying on them.
 Before finalising a plan, compare its actual commitments with the
 questions investigated along the way. A plan to change an exporter
 may now include retiring the old format. If the sequence depends on
-having found every consumer, consider an
-[independent challenge](../methods/investigate.md#what-could-the-selection-have-hidden)
-to that selection while you can still change the migration.
+having found every consumer, and nothing such as a compiler would show a missed one, have someone independent
+[challenge that selection](../methods/investigate.md#what-could-the-selection-have-hidden)
+while you can still change the migration. A reviewer of the plan can do it, if they look for consumers before they read the plan.
 
 A contributor could follow a clear plan, implement exactly what the
 owner intended and still break a consumer nobody knew about. Examine
@@ -296,9 +258,9 @@ how the plan could fail.
 | Inconsistent with project knowledge | Ask a [fitness reader](../roles/fitness.md) to follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
 | Technically unsound | Try a case where an important premise could fail. Can the parser proposed for a migration distinguish two old links that look identical but have different targets, or report the ambiguity? |
 
-When practical, get findings back while the owner can still resolve
+If the plan is reviewed, get the findings back while the owner can still resolve
 choices that would block [autonomous work](#prepare-for-work-while-the-owner-is-away). Start with the parts most
-likely to need their judgement.
+likely to need their judgement, so that they need not wait for the whole review.
 
 [Review](../methods/review.md#when-should-you-ask) helps decide whether
 the plan needs a reader. A plan can merge separately to support several
@@ -313,11 +275,10 @@ created from main cannot see a plan that exists only on a feature branch.
 Say too [what was already reviewed](../methods/review.md#keep-what-the-findings-taught).
 
 Before handing over, try finding each consequential commitment from
-the active plan. Suppose the owner chose a particular version of an
-older tool as the reference for a port. Name that version, explain
-why its tests matter and say which adaptations need justification.
-Someone starting the port should be able to act without reconstructing
-that agreement from archived exchanges.
+the active plan. If the owner chose a version of an older tool as the reference for a port, name that version, say
+why its tests matter and which adaptations need justification.
+The next contributor should be able to act without reconstructing
+such an agreement from archived exchanges.
 
 Give a later transcript reviewer a route to the design exchange.
 The implementation session's transcript may contain only the handoff
@@ -327,40 +288,26 @@ the exchange, read [how to do it](../references/knowledge/recovery.md#save-a-dis
 
 ### Prepare for work while the owner is away
 
-A project is migrating its documentation to a new format. The owner
-will be away during implementation. Give the next contributor an old
-record and try following the plan through the first document.
-An old link names two possible targets. Should they choose
-one, report the ambiguity or leave the link alone?
+Do this before the owner leaves, and before they let you or someone else carry on without them.
 
-Settle the policy before handing over work that depends on it.
-Explain which forms the parser must support during the transition,
-who will repair ambiguous records and how to check that each link
-still leads to the intended explanation. A sample parser can silently
-choose the first match. Make the agreement explicit.
+- **Take one real case through the plan, as far as you can, on a copy.** Look for choices that nobody has settled. For
+  example, records are to be repaired by hand, and a link in an old one could mean two targets. Should the contributor
+  choose one, report it or leave it alone?
+- **Settle each policy that the work depends on**, with the owner where [the choice is theirs](../methods/design.md#whose-choice-is-it), and write it in the plan.
+- **Check how far the contributor may proceed.** An agreement on the design alone leaves open whether
+  someone can integrate the change or publish a release. Check standing permissions and settle any gaps that would
+  block the intended work.
 
-Before the owner leaves, check how far the contributor has authority
-to proceed. An agreement on the design alone leaves open whether
-someone can integrate the change or publish a release. Check standing permissions and settle any gaps that would
-block the intended work.
-
-Suppose the implementer finds forty ambiguous links.
-
-- If the agreement was to report ambiguity for manual repair, try the
-  diagnostic on those links and check that a reader can locate them.
-- If the plan assumed every link had a unique target, that premise
-  has failed. Show how the possible interpretations affect a reader.
-  Return to [design](../methods/design.md) for the missing choice.
-  Suppose the published collection must use one format. Pause
-  the conversion, including records that mix both kinds of link.
-  Continue testing unambiguous cases on copies.
+If a premise fails while the owner is away, pause what rests on it and return to
+[design](../methods/design.md) for the missing choice. Go on only with what can stand alone. A collection
+that must use one format is no use half converted.
 
 ### What does the next step depend on?
 
 When you take over a plan, check that the owner has seen the commitments
 that matter. That the plan calls something agreed does not show it, so look in the exchange.
-If you find nothing there, treat the commitment as not seen. Bring it to them before you build on it,
-unless the choice was [within an agent's discretion](../methods/design.md#whose-choice-is-it). Then go on, and say so in your report.
+If you find nothing there, treat the commitment as not seen, and bring it to them before you build on it.
+If the choice was [within an agent's discretion](../methods/design.md#whose-choice-is-it), you can go on without waiting. Say so in your report.
 
 Start with the intended outcome and the reasons for the chosen approach.
 Ask what has to be true for the next step to work. A survey might depend
@@ -465,10 +412,8 @@ up to date, check what a missing plan reference used to promise.
 ### What would a later reader understand?
 
 Correct the plan’s own account of consequential agreements before
-removing it. Suppose the owner agreed to investigate automatic conversion
-and later chose manual migration after a trial lost data. Preserve
-that progression in the plan. Keep the reason manual migration is
-needed with the maintained design. A reader of the trial should be able to tell
+removing it. If the work changed direction, say so in the plan and give the reason. Keep the reason that still
+holds with the maintained design too. A reader of an early trial should be able to tell
 that its proposal was superseded and find the reason. Earlier drafts
 and raw material can stay as they were when their status is clear.
 
