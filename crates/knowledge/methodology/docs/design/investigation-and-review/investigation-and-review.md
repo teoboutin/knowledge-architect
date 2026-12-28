@@ -151,8 +151,7 @@ identify what the project expects other implementations to share.
 
 ### How much evidence is enough?
 
-The evidence needed changes with the question. Investigate once set three questions about an empty field side by side to show it. Since December 2026 it keeps one
-and the limit of its answer. Knowing what an
+The evidence needed changes with the question. Knowing what an
 instrument writes leaves open what happened to a particular file on
 its way to the importer. Comparing the original and received copies
 can settle that question without establishing how other export modes

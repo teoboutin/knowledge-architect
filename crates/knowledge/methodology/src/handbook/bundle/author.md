@@ -278,7 +278,7 @@ agent skips it? Would it be right nearly every time?
 | Something is lost, and the case decides | Say that the choice is theirs, and name what decides it. | Decide whether a second reader should derive the answer independently. It pays when nobody would notice an error. |
 | Nothing is lost | An offer in a few words that says when it helps, or no sentence at all | If you keep working during a review, a slot of the worktree pool holds the revision still. |
 
-%% Three pages in a row got an order that was wrong for some cases, per `design@methodology@what-a-method-keeps`.
+%% Drafts of ours kept getting an order that was wrong for some cases, per `design@methodology@what-a-method-keeps`.
 **When you write an order, look for a case where it would be wrong, and write its limit.** Try an unusual reader
 and an ordinary case that the order would forbid. If it was advice before, that may be why, so open the design cited beside it.
 
