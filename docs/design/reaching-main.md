@@ -320,7 +320,7 @@ protects the work and a message each time adds noise.
 A commit is the cheapest protection. If you are about to try something on a file, commit it
 before, so that going back does not need a command that discards. The owner advised this after several
 agents reverted an experiment together with their real edits. The stash is shared by all worktrees, so another
-session can take what you put there.
+session can take what you put there. If the file already holds both, the Implementation method says to save the whole diff first and to undo the trial by hand.
 
 A firmer rule is unlikely to help. When we sorted the retrospective reports of October to December 2026, a clear rule, often a
 stricter one than this, had been in place in every such case but one. The exception was another project, which had no advice and lost

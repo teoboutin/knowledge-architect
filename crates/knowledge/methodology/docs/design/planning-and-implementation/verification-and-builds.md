@@ -79,8 +79,8 @@ challenges from adversarial reviewers encouraged further checks.
 This is a reason to teach reviewers to question the guarantee itself.
 It does not establish how much either factor contributed.
 
-The example separates decoding a representation, checking relationships
-within it and establishing reachability. It gives no general reason
+Three guarantees are easy to confuse here. The loader can decode the file, its fields fit together,
+or legal play can reach the position. The checks served the second and the promise was read as the third. The case gives no general reason
 to abandon snapshot import. A position editor may depend on constructing
 positions without a history. A replay system may lack the information
 to reproduce a particular game. Rules can also change between

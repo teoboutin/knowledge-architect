@@ -99,10 +99,7 @@ bypass the mechanism you want to test. For instance, omit a visibility
 revocation. Would the client comparison notice? Use
 `{{command}} mutate run --help` for one replacement or a patch. Paths and
 commands start at the project's root, wherever you call it from.
-
-If the mutation could prevent the runner from rebuilding, save a
-working copy of the executable before starting. Check that you can
-invoke it directly with `mutate restore --help`.
+If you mutate the build or code that the tool itself is built from, read [the part on that](#when-the-mutation-touches-the-build) first.
 
     {{command}} mutate run --file src/view.rs \
       --replace 'revoke(entity);' --with '/* omitted */' \
@@ -118,6 +115,19 @@ exit means only that the run completed.
 Ctrl-C puts the file back. After a run that was killed, use
 `{{command}} mutate restore` in the same project. If the launcher
 cannot rebuild the tool, run the saved executable with `mutate restore` there.
+
+%% `issue@mutate@a-mutation-of-a-manifest-leaves-the-lock-file-rewritten` may let the tool say some of this.
+### When the mutation touches the build
+
+Ask whether the experiment can change the tool running it or leave the original setting in effect.
+
+- **The tool may no longer build.** If the runner itself builds from the source you mutate, save a
+  working copy of the executable before starting. Check that you can
+  invoke it directly with `mutate restore --help`.
+- **The setting may come from elsewhere.** Cargo can read a setting that you removed from
+  an enclosing checkout. If you need to know what the build actually uses, try it outside that directory tree.
+- **You may not need a mutation.** If a test reads a configuration file directly, give it a sample with the
+  setting omitted.
 
 ### Did the experiment run?
 

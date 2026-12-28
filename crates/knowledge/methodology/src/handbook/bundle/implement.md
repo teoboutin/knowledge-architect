@@ -1,7 +1,7 @@
 # Implement and verify a change
 
 %% No heading for essential responsibilities here, per `design@methodology@configured-workflow`.
-The techniques on this page are guidance. The essential responsibilities in
+This page adds no essential responsibilities of its own. Those in
 AGENTS.md and in the other methods you use still apply, and so does anything
 that the project requires.
 
@@ -77,7 +77,7 @@ an unexamined choice look settled.
 %% See `habit@agents@extends-the-file-at-hand` and `design@methodology@module-split-guidelines`. This is about new code, and splitting what exists is decided in design.
 Before you add code to a file, ask whether someone who looks for it would open that file. Agents tend to
 extend the file they have open, even with something that hardly belongs there. Look for a module that already has
-the responsibility of what you add. If there is none, consider a new one. [What suggests a split](handbook:methods/design.md#would-a-module-split-help-with-the-change)
+the responsibility of what you add. If there is none, start a new one. [What suggests a split](handbook:methods/design.md#would-a-module-split-help-with-the-change)
 helps to tell.
 
 %% See `design@methodology@module-split-guidelines`.
@@ -93,8 +93,7 @@ worthwhile deferred improvements with the reason and what affects timing.
 When you assemble a script or work through a tricky sequence of
 commands, look for an existing project tool that could do the job.
 What did you have to learn to get it right? If the next contributor
-would have to discover the same edge cases, consider preserving the
-operation and its tests in a tool.
+would have to discover the same edge cases, decide whether [a tool is worth it](#is-it-worth-a-tool). Give that tool tests.
 
 | Who would repeat it? | Where it belongs |
 | --- | --- |
@@ -136,8 +135,8 @@ another caller gains access to an operation it should never use.
 | Tests | Which tests list a directory, or skip a check when a file is absent? After the move one can pass with nothing left to check. |
 | Interface | Try the supported paths and contracts from a caller's side. Would an existing client have to change? |
 
-Strongly prefer preserving reach during a move. If a new caller needs
-access, decide what it should be able to do. Try a narrower operation
+Do not let more code reach what you move than the move needs. If the new place forces wider access, check
+what the callers that gain it could bypass. If a new caller needs access, decide what it should be able to do, and try a narrower operation
 before exposing the underlying helper. Explain consequential changes
 where a future editor will need the reason. Before you move code to another module, read the
 [example of a parser](handbook:references/architecture.md#example--moving-a-rust-parser). It shows how a move can let new callers bypass a check.
@@ -196,8 +195,8 @@ using common examples to detect disagreement between implementations.
 %% See `design@methodology@consumer-interface-argued-from-goals`.
 ## Who relies on this interface?
 
-Suppose a helper becomes public so a second crate can call it.
-Before preserving the old signature or removing it, separate four
+Suppose you want to change the signature of a helper that a second crate calls.
+Before you keep the old form or remove it, separate four
 questions. Try them on commands and file formats too.
 
 | Concept | Question | Where to look |
@@ -280,10 +279,7 @@ When you write a comment, or your change makes one outdated, ask
 
 A test for the distinction can cite that same subject. Someone changing
 the policy can then find the test even if it lives in another component.
-The built-in scan covers Markdown, Rust, and the comments of TOML and YAML files, subject to project
-exclusions. So a comment in `Cargo.toml` or a CI workflow can cite a design too.
-A comment in a shell script gives its reader a lead, and reverse lookup
-lists it. No check notices when its target is renamed.
+[Record](handbook:methods/record.md#how-do-i-write-and-check-a-citation) says in which files a citation is checked.
 
 Cite the issue that explains a workaround. When resolving it, check
 which cases still need the workaround before removing either the code
@@ -293,8 +289,6 @@ Ask what an editor would miss using ordinary code navigation. A list
 of references on every caller can obscure the one that treats a missing
 reading differently. Look especially for a caller making a consequential
 choice on a result whose meaning is easy to mistake.
-
-See [recording](handbook:methods/record.md) for choosing what to cite.
 
 ### Where should the explanation live?
 
@@ -312,31 +306,29 @@ See [recording](handbook:methods/record.md) for choosing what to cite.
 %% See `design@methodology@repair-decisions`.
 A review finding, a failed check or a conflict while integrating
 changes can introduce a new design choice. Even a small correction
-can do this. Start by separating three questions.
+can do this. Separate three questions before you edit. A finding can be right about what happened and wrong about the rest.
 
-| Question | Example |
+| Question | How to answer it |
 | --- | --- |
-| Observation · What happened? | The checker accepts an installed file, but the installer rewrites it. Can you reproduce both results on the same bytes? |
-| Explanation · Why did it happen? | Perhaps the checker ignores differences in line endings. Start with identical files. Does the installer always write? Then vary just the line endings and compare both commands again. |
-| Proposed repair · What would the change do? | Someone suggests normalising every file before comparison. Which differences should each command preserve or report? |
+| What happened? | Reproduce it, or trace it in the code if that settles it. For a conflict, find out what each side was for. |
+| Why did it happen? | If the code does not show it, name the likely causes and vary one condition at a time to tell them apart. |
+| What would the repair change? | Follow it to the people and programs that rely on the result, and to the other callers of the code. |
 
-Follow the change to the people and programs that rely on the result.
-Try a real local edit alongside the line ending difference. Can a
-contributor still tell whether the installer will overwrite their work?
+For example, someone reports that two commands disagree about the same file, and suggests to make them agree. One may tolerate what the other must
+get exactly right. Then the repair would break a promise.
 
 | What you discover | How to proceed |
 | --- | --- |
-| The message names the wrong file. The installer chose the right one. | Correct the message. Check the reported path against the file actually written. |
-| The checker deliberately tolerates checkout conversions. An explicit installation promises exact bytes. | Preserve the difference. Explain the two promises where readers could confuse them. |
-| The documented policy requires both commands to treat line endings alike. | Repair the comparison and exercise both callers with equivalent files and with a real edit. |
-| Two plausible policies differ on which local edits the installer may replace. | Return to [design](handbook:methods/design.md) to settle what the project promises to preserve. |
-| Each new use requires another exception to the overwrite rule. | Reconsider the feature with the owner. Could a simpler installation procedure avoid those exceptions? |
-| You find a separate defect in another installer. | [Record](handbook:methods/record.md) how to reproduce it. Establish whether the current repair depends on solving it. |
+| The behaviour is right, and only the message or the explanation misleads | Correct that. |
+| The behaviour or the difference is intended | Keep it, and explain it where a reader could take it for a mistake. |
+| The behaviour breaks a promise | Repair it, and try every caller that the change reaches. |
+| Nobody has settled what the project promises here | Return to [design](handbook:methods/design.md). |
+| Each new case needs another exception | [Reconsider the feature](#when-each-repair-uncovers-another-exception) with the owner. |
+| There is a separate defect elsewhere | [Record it](handbook:methods/record.md#track-unfinished-work), and find out whether this repair depends on it. |
 
 Check the reported failure again and try other inputs that pass
-through the changed code. Ask which conclusions from earlier
-[review](handbook:methods/review.md) still hold. A new search for
-files can affect commands that never showed the original symptom.
+through the changed code, among them one that must still come out as before. Ask which conclusions from earlier
+[review](handbook:methods/review.md) still hold.
 
 ## What does unfinished code do today?
 
@@ -358,16 +350,9 @@ document. Explain what happens to tables today.
 
 ### What can a test show of unfinished code?
 
-Suppose a game engine must run three stages in a fixed order.
-The middle stage has no effects yet. An internal trace can show
-that the engine reached it between the other two. Try swapping
-two stages. Would the order test catch the mistake?
-
-Now look at the same run through the player's event log. Reporting
-that an effect expired just because the engine reached the expiry
-stage would describe something that never happened. Try a turn with
-nothing due to expire. The log should stay silent about expiry in
-that case even after the stage gains behaviour.
+Test what already holds, and let the program announce only what really happened. If a game engine must run its stages in a fixed order, a test can check
+that order through an internal trace while one stage is still empty. The log that the player reads must not say that the
+stage did something.
 
 ### What might the next editor preserve by mistake?
 
@@ -403,6 +388,10 @@ command asked.
 | Your own draft, and you want it gone | Go on |
 | Other work of your own | Commit it first |
 | Edits you did not make | Leave them where they are, and ask. Another session may be working there. |
+
+If a file already holds both your edits and the trial, save the whole diff outside the repository first, with
+`git diff HEAD -- <path>`, or a copy of the file if Git does not track it yet. Undo the lines of the trial by hand, stage the file again if it was staged, and compare with what you saved.
+Only the trial should be missing.
 
 If edits are lost all the same, look in the transcript of the session before you write them again. `{{command}} transcript show SESSION --tools --full` prints
 the edits an agent made and the scripts it ran, and `--subagents` adds those of the agents it launched. It has nothing that was done outside the session, and a harness deletes
@@ -487,16 +476,9 @@ If nearby tests describe exact mutations, ask what the next maintainer
 would need after a refactor. Explain any subtle reason the test exposes
 the fault. Keep a recipe when someone will need to repeat the experiment.
 
-Before mutating a build input, ask whether the experiment can
-change the tool running it or leave the original setting in effect.
-
-- If a test reads a configuration file directly, try a sample with the
-  setting omitted. If you need to know what the build actually uses,
-  check for inherited settings. Cargo can read a removed setting from
-  an enclosing checkout. Try the build outside that directory tree.
-- If the runner itself builds from the source you plan to mutate,
-  check how you would restore the file after an interruption if the
-  tool could no longer build. Keep a working executable available.
+%% The reference has the details. This stays because the misleading verdict looks like a result.
+Mutating a file that configures the build or the tests can leave the original setting in effect. Mutating code that the mutation tool itself is
+built from can break the tool. [Read this first](handbook:references/oracles.md#when-the-mutation-touches-the-build).
 
 If the test still passes, investigate before adding another test.
 Did the intended test run? Did the change affect anything a caller
@@ -602,28 +584,12 @@ Keep existing commitments in force until they change.
 
 Suppose a game promises to reject invalid saved games. A reviewer
 finds a position that passes every check but could never arise in
-play. What would it take to fulfil the promise?
+play. Another check can rule out that position. To keep the promise for all of them, the loader
+would have to reconstruct the rules of the game, and every new rule would have to be written twice.
 
-| Guarantee | What would establish it? |
-| --- | --- |
-| Parseability | The loader can decode the file. |
-| Internal consistency | The decoded fields satisfy the required relationships, such as no two pieces sharing a square in a game that forbids stacking. |
-| Reachability | Some sequence of legal moves from a permitted starting position produces this state. |
-
-Checking another relationship can rule out the reported position
-while leaving the reachability question open. Ask what the next
-check would establish and how much of the game it would have to
-reconstruct. Would every new rule require changes to both play and
-validation?
-
-Find out who needs to load arbitrary positions. If players only need
-to resume their own games, replaying recorded moves could establish
-reachability by construction. Can you reproduce the same game?
-Consider recording random outcomes. A rules update could make an
-old move illegal or change its result. Must earlier saves still work?
-
-Check whether anyone needs to import positions without a move history.
-Show the owner which uses each alternative preserves before proposing
+Ask what the promise is for. If players only resume their own games, replaying the recorded moves gives only positions that play can
+reach. Then random outcomes have to be recorded, and a change of the rules can break earlier saves. If someone needs to load
+arbitrary positions, the promise may be too strong. Show the owner which uses each way preserves before you propose
 a narrower promise.
 
 ## Before requesting review
