@@ -110,6 +110,7 @@ Before you remove one of these, see whether its reason still holds.
 | Investigate | The command that lists implementation gaps | Nobody would guess it. |
 | Investigate | How to delegate, although it speaks to the main session | An agent that writes a poor assignment does not notice it. An investigator that reads this part also gets a chance to notice that its own assignment is poor, which the owner finds "quite positive". |
 | Investigate | The commands that search transcripts, the questions about a citation, the ignored files, the dropped column and the data kept in memory | Each answers an effort that was wasted before, or a mistake that looks right. |
+| Setup | The rule that every choice needs a reason | It shows trouble that nobody in a project traced to an instruction. |
 | Review | The new choice that a repair brings | It is easy to miss from inside, per `design@methodology@record-searched-before-the-work`. |
 | Review | The overstated report, and the sizes of a change | Both show a mistake that looks right to whoever makes it. |
 | Review | Building in the slots one after the other | Exhausted memory affects everything on the machine. |
@@ -153,7 +154,7 @@ Three questions side by side would show how each needs other evidence, per `desi
 | Review | Name where a mistake would cost most, without your suspicion | A reviewer may not know what will rest on the work. A suspicion narrows what it looks for. A cold reader gets no place at all, and neither does anyone who should find it unaided. |
 | Review | Save an answer derived independently before you open ours | A reviewer reported that order of work and its transcript did not show it, per `design@methodology@review-axes`. Whether to derive one is a choice. |
 | Review | Send the instructions reviewer when instructions change | The table of questions requires that reader, so "consider" would contradict it. |
-| Review | Read how Implement examines a repair before you repair code | Someone who answers a finding may not think of the work as implementing. |
+| Review and Contribute | Read how Implement examines a repair before you repair code | Someone who answers a finding may not think of the work as implementing. |
 | Review | Send the reader of the exchange last, and let it look at consequential findings and their repairs | No other reader has seen these repairs. One made after it is judged like any other, so that readings do not go on without end. |
 | Review | Bring in expertise that no role teaches, when the work needs it | An agent might not think of it. |
 | Review and Plan | Tell a successor what was examined | They cannot find out. |
@@ -170,6 +171,7 @@ Three questions side by side would show how each needs other evidence, per `desi
 | Investigate | Search the record twice before treating a problem as new | An entry can use other words. That two are enough is our judgement, and nobody measured it. |
 | Investigate | Compare the conditions of an earlier investigation with yours | It gives no sign when it does not apply, per `design@methodology@reuse-investigations`. |
 | Investigate | Have someone else look for users where a choice depends on there being none | Nobody notices a missed user until it breaks. The order ends where a check reaches every place that could hold one. Once is enough, or each reader who finds none would call for another. |
+| Contribute | Find out why a check failed, also if it passes the second time | A test here failed once, and its output was gone after a second run. Three days later one in the same crate failed at a release and stopped it, per `issue@testing@a-test-can-run-a-file-that-is-still-held-open`. A failure that clearly has nothing to do with the work does not hold it up. |
 | Assessment | Settle the direction with the owner before the start, and let them decide when to stop | The owner prefers this, per `design@methodology@assessing-existing-work`. They can leave the end to the agent. |
 | Assessment | Look for another way to serve the purpose where nothing is wrong | Agents wait for a prompt, per `habit@agents@waits-for-a-prompt`. |
 | Assessment | Look for a common cause of findings that look alike before repairing any | Repairs made where each problem was noticed can become the next findings, per `design@methodology@convergence-count-scope`. One that cannot wait goes first, and they may share none. |

@@ -579,7 +579,7 @@ repairs. The implementer owns mechanical verification.
 
 ## Present the changes for a reader
 
-Preserve progress as you work, and commit code and records separately. Shape the proposed history around what
+Preserve progress as you work, and commit code and records separately, which makes it easier to give the branch its final shape. Shape the proposed history around what
 a reviewer or later investigator needs to understand. For example, put
 a regression test beside its fix when reading them together explains the
 defect. Put equivalence checks before a refactor when running them on the

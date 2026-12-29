@@ -7,7 +7,7 @@ kind: opportunity
 that names what failed. The owner designed it so because agents lose output, for example by reading only the end of it. They noticed on 27 December 2026 that
 agents of a project that uses knowledge-architect are probably never told, and asked for this issue.
 
-The handbook names the command in Contribute and in the reference on tools, without a word on the logs. A new project's xtask/README.md does not explain them either.
+The handbook names the command in Contribute and in the reference on tools. Contribute says where the output of a failed gate stays, for a check that fails and then passes, and nothing on the other logs or the last line. A new project's xtask/README.md does not explain them either.
 `--help` says that full logs are kept, and not where. The README of the gates library explains all of it, but an agent has no reason to open the README of a dependency. This repository tells its own agents in
 .knowledge-architect/guide.md, which other projects do not receive.
 

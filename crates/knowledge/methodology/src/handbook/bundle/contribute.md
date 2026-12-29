@@ -10,9 +10,17 @@ Usually you bring the branch up to date and run the checks, have it reviewed, th
 
 %% See `design@methodology@repair-decisions`.
 A failed check or conflict can leave you choosing between two
-different behaviours. For a code repair, use [Implementation](handbook:methods/implement.md)
-to examine what the change affects. Reopen [design](handbook:methods/design.md)
+different behaviours. Before you repair code, read [What else could a repair change?](handbook:methods/implement.md#what-else-could-a-repair-change)
+Reopen [design](handbook:methods/design.md)
 when the choice itself needs reconsideration.
+
+%% See `design@methodology@what-a-method-keeps`.
+Before you run a failed check again, read what it printed, and save it if you do not know the cause. **If the check then passes, still find out why it
+failed.** A failure that comes and
+goes can return at a worse moment, such as a release, and nobody can explain it once its output is gone. The gates of the standard
+Rust setup keep what a failed one printed in target/gates/failed/. If a reasonable search does not find the cause, put that output in an issue, or in the one that
+describes the failure already. You can go
+on with the work if the failure clearly has nothing to do with it. If it could come from your change, tell the owner in your report.
 
 ## Essential responsibilities
 
@@ -31,7 +39,8 @@ when the choice itself needs reconsideration.
   needs a reader even if you saw no question. Remember what you settled with
   the owner. The diff does not show it.
   Work added since the review raises its own. Whether a repair or a rebase
-  deserves another reading is a matter of judgement.
+  deserves [another reading](handbook:methods/review.md#repair-what-you-accept) is yours to judge. Ask whether it changes behaviour, or a claim, that a
+  reviewer had examined, or makes a new consequential choice. A correction that you can check directly needs none.
 - Establish what the owner has authorised you to integrate and publish.
   A standing delegation may already answer either question. A choice they left
   unanswered can [hold the merge](handbook:methods/design.md#whose-choice-is-it).
