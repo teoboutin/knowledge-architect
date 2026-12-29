@@ -85,3 +85,16 @@ A second `git worktree lock` is refused. That says nothing of two that run at
 once. We take the command to look for the file first and write it afterwards, so that both
 could succeed, but we did not reproduce that. Creating the file exclusively
 gives one winner in any case.
+
+### Git can fail while another process adds or unlocks a worktree
+
+| What failed | How often | Version and date |
+| --- | --- | --- |
+| `git worktree list`, with "failed to read '.git/worktrees/1/locked': No such file or directory" | 297 of 6,000, while a script created and deleted that file without pause | 2.53.0, 29 December 2026 |
+| The same, as `klarch worktree` ran it | Once in about 4,500 commands of six loops without `prune`, with klarch 0.15.0, and once in a gate on GitHub | 2.53.0 and 2.56.1, the same day |
+| `git worktree add`, with "failed to read .git/worktrees/8/commondir: Success" | 1 of 1,158 runs of a test in which two takes add eight worktrees at once, with the lock of `design@worktree-pool@one-command-at-a-time` taken away | 2.53.0, the same day |
+
+Git seems to look whether the file exists and to read it afterwards. We infer that from the messages, and did not read its source. `git worktree add`
+writes such a `locked` file itself while it works and removes it at the end, so nobody would have to lock anything for the first to happen. Direct trials did not show that. 7,661 listings beside 3,200 plain `git worktree add`
+and `remove` all passed (2.53.0). The script of this area does not repeat these measurements.
+The second looks like a record that another `git worktree add` had begun and not finished.
