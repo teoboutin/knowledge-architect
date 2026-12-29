@@ -83,9 +83,7 @@ fn registry_path(bytes: &[u8]) -> io::Result<PathBuf> {
 /// - The repository is bare, or the first path is not its main worktree.
 pub fn registered_worktrees(dir: &Path) -> io::Result<Worktrees> {
     refuse_index_file("listing registered worktrees")?;
-    let out = git(dir)
-        .args(["worktree", "list", "--porcelain", "-z"])
-        .output()?;
+    let out = listed(dir)?;
     let (principal, linked) = parse(&out)?;
     let common = common_dir(dir)?;
     verify_principal(&principal, &common)?;
@@ -94,6 +92,29 @@ pub fn registered_worktrees(dir: &Path) -> io::Result<Worktrees> {
         common,
         linked,
     })
+}
+
+/// What git prints. Git fails if the lock file of a worktree goes away while it lists them, per
+/// `grounding@version-control@worktree-lock`. Asking again is enough. We know that failure by its
+/// message, so `LC_ALL` keeps git from translating it.
+fn listed(dir: &Path) -> io::Result<Vec<u8>> {
+    let ask = || {
+        git(dir)
+            .args(["worktree", "list", "--porcelain", "-z"])
+            .env("LC_ALL", "C")
+            .output()
+    };
+    for _ in 0..9 {
+        match ask() {
+            Err(e) if lock_went_away(&e.to_string()) => {}
+            other => return other,
+        }
+    }
+    ask()
+}
+
+fn lock_went_away(said: &str) -> bool {
+    said.contains("fatal: failed to read '") && said.contains("/locked'")
 }
 
 // After `git init --separate-git-dir` and in a submodule, git lists the git directory in place of the
@@ -202,6 +223,31 @@ mod tests {
     use super::*;
     use crate::invocation::tests::{commit_all, isolated_repository};
     use crate::{add_branch_worktree, add_detached_worktree, lock_worktree};
+
+    /// Another process locks and unlocks a worktree all the time. Git alone fails about once in
+    /// twenty listings then.
+    #[test]
+    fn a_lock_that_comes_and_goes_does_not_stop_the_listing() {
+        let repo = isolated_repository("registry-race");
+        let root = repo.path();
+        let head = commit_all(root, "first");
+        add_detached_worktree(root, &root.join("slot"), &head).unwrap();
+        let lock = root.join(".git/worktrees/slot/locked");
+        let stop = std::sync::atomic::AtomicBool::new(false);
+        let failed = std::thread::scope(|s| {
+            s.spawn(|| {
+                while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                    // Windows can refuse either while git has the file open.
+                    let _ = std::fs::write(&lock, "busy");
+                    let _ = std::fs::remove_file(&lock);
+                }
+            });
+            let failed = (0..150).find_map(|_| registered_worktrees(root).err());
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+            failed
+        });
+        assert!(failed.is_none(), "{failed:?}");
+    }
 
     /// Every worktree sees the same list, and one that is locked or missing stays in it.
     #[test]
