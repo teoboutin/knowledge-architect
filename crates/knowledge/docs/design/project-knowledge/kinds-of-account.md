@@ -292,7 +292,7 @@ Agents write this way by habit, per `habit@agents@tells-the-change`. The writer 
 share the author's blindness.
 
 A reviewer alone would have too much to send back, as the owner expects. So Record teaches how to begin, with the question of a newcomer, and gives the change a place of its own in the commit message. An
-agent that is only told what not to write still has the account in mind and nowhere to put it.
+agent that is only told what not to write still has the account in mind and nowhere to put it. We expect that a right place for it makes the wrong one less likely, and it may not work that way.
 
 The teaching helped in `grounding@knowledge@trial-of-writing-for-the-present`, with writers who had just read it. Whether the two together are enough in long sessions is open, per `issue@knowledge@entries-that-tell-changes`.
 

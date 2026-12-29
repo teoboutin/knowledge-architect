@@ -28,4 +28,4 @@ These show that wording is a poor guide. Each contains "once", "an early version
 
 They did in `grounding@knowledge@trial-of-writing-for-the-present`, right after the reading and on a small task. Two of the four writers lost the condition of a lesson there.
 After some weeks, take the entries written since and count the passages that make sense only to someone who knew the earlier version. Look also at how many of them the reviewer of the record named, and whether lessons or dates went missing because a writer
-applied the test too far. If writers still tell the change and reviewers catch it, the teaching in Record is what to improve. If reviewers miss it, give the question to a reader of its own.
+applied the test too far. See also whether the accounts of changes are now in the commit messages, since we expect that a place of their own keeps them out of the record. If writers still tell the change and reviewers catch it, the teaching in Record is what to improve. If reviewers miss it, give the question to a reader of its own.
