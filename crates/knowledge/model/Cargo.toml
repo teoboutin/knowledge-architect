@@ -24,10 +24,10 @@ toml = "1.1.4"
 # What `toml` itself lexes with. `toml` gives no comments.
 toml_parser = "1.1"
 # Every git invocation, per `principle@git-is-reached-through-the-shared-library`.
-knowledge-architect-git = { path = "../../version-control/git", version = "=0.14.0" }
+knowledge-architect-git = { path = "../../version-control/git", version = "=0.15.0" }
 # What a Component's `Cargo.toml` declares, for the changelog crates, read through the one reader
 # of Cargo's formats, per `design@knowledge-architect@tools-read-cargo-through-the-crate`.
-knowledge-architect-cargo-reader = { path = "../../cargo-reader", version = "=0.14.0" }
+knowledge-architect-cargo-reader = { path = "../../cargo-reader", version = "=0.15.0" }
 
 [dev-dependencies]
 # The guards its tests hold, and for tests alone, since `testing` builds this crate. See

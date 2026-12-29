@@ -8,20 +8,21 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.15.0
+
 - Migration, major: for an extension, TOML and YAML files moved from `Inputs::outside` to `Model::documents`. If yours looks through
   `outside` for something that nothing else checks, it no longer sees these files, and passes. Search the `text` of those documents too. `Trouble` has the new variants
   `TomlString` and `YamlSyntax`, so add an arm for each where you match on it. The comments in the `knowledge-architect.toml` of a mock project are read now.
-- Migration, major: `commits` judges the files of the newest commit alone, and still the message of every commit. A message may also cite what a later commit of the range brings.
+- Migration, major: `commits` judges the files of the newest commit alone, and still the message of every commit. A message may also cite what the newest commit of the range holds.
   So a branch can bring its code first and the design later, and an upgrade of the checker need not come first on a branch. Nothing reports a broken citation in the middle of a branch that the end repairs. A file of
-  one machine, such as .knowledge-architect/local.md, is still reported in any commit. If you want the files of each commit judged, run `git rebase -x 'klarch check' <base>`, which stops at the first that fails and leaves the rebase under way. It also fails on commits from before an upgrade. A range that ends at several commits is refused, as `main...HEAD` with three dots
+  one machine, such as .knowledge-architect/local.md, is still reported in any commit. If you want the files of each commit judged, run your check on each with `git rebase -x`, such as `git rebase -x 'cargo klarch check' <base>`, which stops at the first that fails and leaves the rebase under way. It also fails on commits from before an upgrade. A range that ends at several commits is refused, as `main...HEAD` with three dots
   once main has moved. Use two dots. `[commits] refuse-branch-shas` and its base are read
-  from the newest manifest. For an extension that reads the outcome, `CommitsOutcome::shared_generated` is gone, `CommitCause::ParentUnread` is `TreeUnread`, `CommitCause` also has the new variant `MessageNotJudged`,
-  and `CommitVerdict` the new variant `NotJudged`. Let `prepare` or `check_message` refuse a file that a message check needs and cannot read. For an earlier commit nothing calls `check`.
+  from the newest manifest. In an extension, let `prepare` or `check_message` refuse a file that a message check needs and cannot read. For an earlier commit nothing calls `check`.
 - Migration, minor: `check` reads the comments of TOML and YAML files and judges them as it judges those of Rust files. For example, a comment in
   a `Cargo.toml` or a CI workflow that cites an entry which is gone is now a finding, and so is a path in backticks without its anchor. Repair the comment, or
-  name the file under `[walk]`. Strings are not checked, except by `refuse-branch-shas`, which reads the whole file. A YAML file that could hold a comment and does not parse, a TOML string that never closes and
+  name the file under `[walk]`. Strings are not checked, except by `refuse-branch-shas`, which reads the whole file. A YAML file that could hold a comment and does not parse or has more than 32,767 lines, a TOML string that never closes and
   a file of either kind that is not UTF-8 stop the run, so a YAML template may need a `[walk]` row.
-  `show` lists the citations in their strings last, under a heading that now reads `In places that no check reads:`.
+  `show` lists the citations in their strings after the other references, under a heading that now reads `In places that no check reads:`.
 - Migration, major: `klarch show` refuses the path of an existing file or directory if `check` refuses it as a citation, and exits 1 with the form to use. Examples are a file named through a component further up than the closest one,
   a directory without its slash, docs/goals.md and the README.md of a working document. It used to print the file, or that it is outside the walk, and could say that nothing refers to it although something did.
   If a script asks for such paths, use the form that the answer gives. The finding of `check` gives it too.
@@ -36,7 +37,7 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `klarch search --change` lists what the changes of a branch may make false elsewhere: the sentences that cite what you edited, link to a section you edited or name a heading you removed, the entries cited beside it, and what
   only shares its words. The option is experimental. We are still finding out whether it helps, so a later release can change or remove it, and the methods do not mention it.
 - New features, patch: `klarch worktree prune` and `klarch worktree release` go on after something they cannot remove, and print both what they did and what failed.
-  They used to stop there and print only the error, so you could not see which slots were already gone. The exit code is then 1, where it was 2. A `release` that could end no lease still gives 2.
+  They used to stop there and print only the error, so you could not see which slots were already gone. The exit code is then 1, where it was 2. A `release` that failed for every lease still gives 2, and one that found no lease to end still gives 1.
 - New features, patch: when `klarch worktree take` fails or skips a slot and cannot end a lease it made, it names the slot and the `release` that ends the lease.
   The error of a failed take used to claim, without checking, that the leases were removed.
 
