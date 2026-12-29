@@ -39,11 +39,3 @@ A reviewer who tried the page on cases found this in both editions on 27 Decembe
 
 - “Try reading the record as if the change had shipped” stands under the occasion of a new choice. It would help on the first reading too, per
   `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`.
-
-## What could leave Assessment
-
-An investigator who surveyed the other methods proposed this on 27 December 2026. Nobody has judged it.
-
-| Passage | Why it might go | What it does for its reader |
-| --- | --- | --- |
-| In Assessment, under “What keeps producing the problem?”, the advice on assessing the record | It speaks to the reader of the reference on assessing knowledge, which does not repeat it. | It asks what depends on a passage, and about gaps that are out of date. |

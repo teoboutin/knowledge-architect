@@ -21,13 +21,12 @@ implementing an external specification may want a separate activity
 for that purpose. Calling the activity Improvement could imply an
 obligation to implement what we discover.
 
-### Keep the axis independent of the subject
+### Keep the concern independent of where one starts
 
 We might examine worker orchestration for simplicity or for how well
 its design record preserves constraints. We could equally examine
 simplicity across several components. The concern guides our attention.
-It need not define a pass condition. The subject gives us a place to
-begin. It need not bound every lead.
+It need not define a pass condition. The part we start with need not bound every lead.
 
 A search for defects alone favours findings we can demonstrate against
 existing promises. Exploring another way to serve the purpose can
@@ -40,7 +39,7 @@ a real use can save an expensive and harmful simplification.
 A contributor can recognise a performance opportunity by asking
 what work repeats under load. They may never think to ask which
 judgements an efficient tool has made less visible. Give readers
-a choice of questions in the method itself. Making the axes a fixed
+a choice of questions in the method itself. Making the concerns a fixed
 inventory or assigning one worker to each would turn suggestions into
 a coverage expectation. A project can add questions and references
 specific to its own work without changing the model or the roles.
@@ -65,14 +64,26 @@ standards available to authors and reviewers. See
 reference because someone examining an unrelated subject has little
 reason to reconstruct a session.
 
+### The owner chooses the direction, and decides by default when to stop
+
+An assessment starts without a proposal, so its subject is the first consequential choice. We had thought of letting the agent
+start on the question it recommends while the owner could still redirect it. The owner prefers to discuss a few questions
+and settle on one before the work starts.
+
+That another pass would teach little is a sign, which an agent can recognise. Whether to stop then is for the owner by default. They can value
+a lead that the agent would drop, and they can leave the decision to the agent.
+
+Following a cause to another part needs no new agreement while it answers the question they chose. An assessment can also run while the owner is
+away, so the agent settles beforehand what it may decide alone.
+
 ### Let evidence choose the next inquiry
 
 The owner reported repeatedly postponing audits because even starting
 one took so much context. Waiting for a complete set of proposals
 also delays learning from the first repair. A predetermined sweep
 can spend most of its effort on a question
-that the first few cases would have changed. Start small and decide
-what to investigate, try, preserve or set aside as understanding grows.
+that the first few cases would have changed. Start small, in the
+direction agreed with the owner, and decide what to investigate, try, preserve or set aside as understanding grows.
 An issue can carry the result without committing anyone to implement it.
 The danger of generalising from a small selection remains. When the
 answer depends on covering an entire collection, identify that collection
@@ -97,10 +108,11 @@ does not transfer authority to choose a design.
 
 ### Why keep working notes without requiring a report?
 
+The owner would have notes "done all the time". A rule that ties them to a costly resumption also asks for a forecast that is hard to make.
 An assessment can be expensive to resume even when nobody has proposed
 a change. A list of findings loses the leads ruled out and the reasons
 the inquiry changed direction. A working document can carry those
-forward under the same conditions as `design@methodology@plan-lifetime`.
+forward, and retires under the same conditions as `design@methodology@plan-lifetime`.
 Another pass can keep finding real opportunities and still be a poor
 use of time compared with pursuing one already found. Even the repairs
 can generate new findings. See `design@methodology@convergence-count-scope`.
