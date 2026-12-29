@@ -664,14 +664,21 @@ subsequent session. A standing departure needs to identify the owner's
 decision and its scope where later readers encounter the conflict. Keep
 one-time exceptions local to the occasion.
 
-Explain responsibilities, guidance and capabilities in the introduction
-so readers can interpret the catalogue before choosing a method. It does so without naming capabilities. It says that the rest is guidance,
-and that the operating conditions of a tool hold for whoever uses it. Group
+Explain in the introduction which authority each kind of instruction has,
+so that readers can interpret a method before they use it. It gives the three levels of `principle@teach-methods-before-rules`,
+and says that the operating conditions of a tool hold for whoever uses it. Group
 essential responsibilities in the method where they apply. Say there and
 at entry that they are mandatory and that only the owner can make an
 exception. An exception can cover the case at hand or stand, with its
 scope recorded. The owner doubted that “essential” alone made this
 plain.
+
+A reader who hears only of responsibilities and guidance takes each plain instruction for something to choose, and agents skip such things, per
+`habit@agents@treats-advice-as-optional`. So the introduction names the level between them. It also lets the reader depart where the instruction is wrong for their case, and asks for a word only
+where a reviewer would wonder. A report of each departure would be a ledger again.
+
+This has two costs. An imperative that we meant as a suggestion now reads as something to follow, which can bring back some of the strictness of 0.12. And a binding rule of a project can look like a plain instruction when it
+is a bare imperative. So the introduction names what binds by what it protects, tells the reader to keep to a project's rule or ask when in doubt, and Author says how to mark one.
 
 Plan and Implement have no such heading, and that is on purpose. They teach techniques, and a heading waiting to be filled invites
 someone to turn an example into a duty. Add one when you find an obligation that belongs there.
@@ -681,8 +688,8 @@ can group its own requirements separately because it follows the shared
 text. An explicit requirement retains its force outside such a heading.
 For instance, keep independent review as a direct instruction at entry.
 Using it only as an example of a responsibility risks making it look
-optional. An imperative in an example or a suggested technique should
-leave the choice of technique open. Selecting a tool still commits the caller to that tool's
+optional. An imperative inside an example, or after a word such as "try" or "consider", is guidance and
+leaves the choice of technique open. Selecting a tool still commits the caller to that tool's
 operating conditions.
 
 ### What must be visible before choosing a technique?
@@ -703,7 +710,7 @@ Distinguish four sources of requirements.
 | Source | What to follow |
 | --- | --- |
 | Project requirements | Respect owner reservations, repository rules and operating conditions. |
-| Shared instructions | Investigate before action, involve owners in consequential choices, preserve useful knowledge, verify results and obtain independent scrutiny. Choose techniques according to risk. |
+| Shared instructions | Investigate before action, involve owners in consequential choices, preserve useful knowledge, verify results and obtain independent scrutiny. Follow the plain instructions unless the case speaks against one, and choose other techniques according to risk. |
 | Operation contracts | Meet the inputs and recovery conditions of an operation when choosing it. For example, resuming a worker requires identifying the earlier exchange. |
 | Mechanical integration checks | Pass the checks the project requires, whichever techniques supplied the work. |
 

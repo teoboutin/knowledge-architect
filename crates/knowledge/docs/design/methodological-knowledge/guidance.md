@@ -121,8 +121,8 @@ Together these pressures can make it easier to prescribe a technique
 than to teach someone when to choose it. They do not establish why any
 particular instruction became compulsory. In particular, repairing
 ambiguity can also restore freedom by making clear that a technique is
-optional. The distinction between responsibilities, guidance and
-capabilities in `design@methodology@configured-workflow` lets authors
+optional. The distinction between responsibilities, plain instructions and
+guidance in `design@methodology@configured-workflow` lets authors
 help with a choice while keeping it open.
 
 ### How much justification does a change deserve?
@@ -274,34 +274,49 @@ probable that this had happened several times. A method works in one case and lo
 generic, so we require it for every piece of work. Then it meets a case it does not fit. We bend the method until it applies,
 which can break it, or we add conditions on when it applies, which nobody can interpret any more.
 
-### Teach the method and leave the choice `principle:teach-methods-before-rules`
+### Give each instruction the authority it needs, and no more `principle:teach-methods-before-rules`
 
-This is for whoever writes or revises guidance on how to develop software. Explain
-what a method achieves, when it helps and where it stops helping, and leave the choice to
-the agent. It can then handle the case that the author did not think of. The owner expects this to
+This is for whoever writes or revises instructions for agents. **Ask first whether the process itself matters, or only its result.**
+
+- **The process matters** where it gives something that the result cannot show or replace. An independent reader brings a view the author lacks. An owner who took part understands
+  the design. Asking before a publication respects who decides. A good result does not make up for leaving these out.
+- **Only the result matters** for most methods. If a design record is clear, nobody needs to know which page its author followed. If it is not, the reader of the record finds that.
+
+The owner thinks that this is "the main distinction we lacked in v0.12". There are three levels.
+
+| Level | What it is for | A lapse |
+| --- | --- | --- |
+| **Essential responsibility** | A process that matters in itself, or a result that the project cannot do without | Only the owner can accept it. An agent that finds it impossible, excessively hard or harmful to the work reports that, and the owner decides. |
+| **Plain instruction**, in the imperative | Applying a method that is clearly the better way to proceed | Not critical. It matters only through the quality of the result, which is what a reviewer judges. |
+| **Guidance** | Approaches and ways to handle different pieces of work, which do not fit every task | None. The agent chooses how to use the ideas. |
+
+**Teach how to decide, argue or record a design mostly as guidance.** It can take many shapes, and no rigid set of instructions or decision tree covers them.
+Explain what a method achieves, when it helps and where it stops helping. The agent can then handle the case that the author did not think of. The owner expects this to
 become more reliable as agents become more capable.
 
-The more a rule costs and rules out, the stronger its reason has to be. The cases below are our
-reading, not the owner's words.
+**Ask of a new instruction whether guidance would do, and argue for any higher level.** Instructions get added one at a time, each with a good reason. When the policy is to write all of them as absolute orders, as
+in our version 0.12, each addition has to be fitted around the others, and one of little importance binds like a vital one.
+The more an instruction costs and rules out, the stronger its reason has to be.
 
-| A rule often earns its place when | For example |
-| --- | --- |
-| The result must never be missing | An independent reader before integration |
-| A mistake cannot be undone | Publishing a version |
-| Its value is that everyone does the same | One worktree for each task |
-| The choice is the owner's | Asking before launching more than about ten agents at once |
+| Level | What speaks for it | For example |
+| --- | --- | --- |
+| Essential | The process gives what no result can replace | An independent reader before integration |
+| Essential | The project fails its purpose without the result, whatever the task | Preserving what future contributors will need |
+| Essential | A mistake cannot be undone, so finding it in the result is too late | Asking before publishing a version |
+| Essential | The choice is the owner's | Asking before launching more than about ten agents at once |
+| Essential | One exception would harm the others | One worktree for each task |
+| Plain | Something is lost if every agent skips it, and it is right nearly every time | Saving the output of a failure before trying again |
 
-Between a rule and free advice stands the plain order. Where nearly every reader should take a step, write one at the place of the choice,
-say what is enough, and add the purpose in a few words when a reader could apply it too far. Agents tend to skip what is worded as advice, per
-`habit@agents@treats-advice-as-optional`. Where the case decides, say that the choice is theirs. `design@methodology@instruction-admission` has the reasons.
+Agents tend to skip what is worded as advice, per `habit@agents@treats-advice-as-optional`, and that can be the argument for a plain instruction. Write it at the place of the choice,
+and add the purpose in a few words when a reader could apply it too far. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@instruction-admission` has the reasons.
+Where a lapse would be costly and leave no sign in the result, let a second reader look too, or a tool show it. That alone makes no step essential. Many plain instructions exist because a lapse is hard to see, and we would be back at orders for everything.
 
-When you do write a rule, say what it is for, what is enough, and what stays open to judgement. Without
-the second, more always looks safer. That a tool could check something is no reason to require it. A line that names a
-mutation in each test is easy to check and would bring back invented ones.
+That a tool could check something is no reason to require it. A line that names a mutation in each test is easy to check and would bring back invented ones.
+See `principle@rules-serve-quality` when an instruction makes the work worse.
 
-For someone who meets an existing rule, this changes nothing. An essential responsibility
-stays mandatory, and only the owner makes an exception. See `principle@rules-serve-quality` when a
-rule makes the work worse.
+The levels, what a lapse means at each and the advice on teaching design come from the owner. That a result can be essential too, the question to ask of a new instruction, the table of reasons and the advice on costly lapses are ours.
+The table does not explain every responsibility we have. Looking for improvements fits none of its rows, and nobody has examined yet which level it needs.
+None of this lets a reader move an existing essential responsibility to another level.
 
 ### Too little is a failure as well
 
@@ -312,7 +327,7 @@ own unless the change is very small, per `design@methodology@review-axes`. When 
 `design@methodology@review-repair-appended-or-folded`.
 
 If agents keep skipping something that a method only recommends, find out first whether
-they saw it and understood why it helps. Then try a plain order where the choice is made, per `design@methodology@instruction-admission`. Both are often cheaper than a rule is to live with.
+they saw it and understood why it helps. Then try a plain instruction where the choice is made, per `design@methodology@instruction-admission`. Both are often cheaper than a rule is to live with.
 
 A worker with less ability, or without the context, may need the choice made for it. The brief
 can do that for one task without making a rule of it.
@@ -369,12 +384,12 @@ What to do about the rule depends on its kind.
 
 | What stands in the way | What to do |
 | --- | --- |
-| A convention or a technique | Do what serves the reader and say why, where the next reader would wonder. |
+| A plain instruction, a convention or a technique | Do what serves the reader and say why, where the next reader would wonder. |
 | A failing check, or a project rule stated as mandatory | Do not bypass it quietly. Propose to change it or ask the owner for an exception. |
 | An essential responsibility, a goal, an instruction of the owner, a choice they reserved or a risk of losing someone's work for good | Keep to it and bring the conflict to the owner. Only they can decide otherwise. |
 
-In each case question the rule itself. Propose to change or remove it, or open an
-issue, so that the next person does not meet the conflict alone. When you write a
+If others would meet the same conflict, question the rule itself. Propose to change or remove it, or open an
+issue. A plain instruction that is wrong for one unusual case needs neither. When you write a
 rule, say what it is for and where it stops. A reader who knows only its form may
 apply it to work it was never meant for.
 

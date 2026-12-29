@@ -10,6 +10,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: an imperative in your own instructions now counts as a plain instruction, which an agent may depart from where it is wrong for the case, though one in doubt keeps to a rule of the project or asks. Before, any requirement of the project was said to bind. If one of yours has to bind, say that it is mandatory or that only the owner can allow an exception. If one was only a suggestion, word it as such.
+- patch: the heading "Did you mean an order, a choice or an offer?" of methods/author.md is gone. See "Which authority does the instruction need?" there. If your own files link to it, change the link. `check` does not notice.
 - patch: two headings of methods/assessment.md are gone. For "Choose a question you can learn from" see "Settle the direction with the owner", and for "When would working notes help?" see "Keep working notes". If your own files link to one of them, change the link. `check` does not notice.
 - patch: the heading "Try reading the record as if the change had shipped" of methods/investigate.md is gone. See "Read each entry as if the change had shipped" there. If your own files link to it, change the link. `check` does not notice.
 
@@ -24,6 +26,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: AGENTS.md now tells agents which authority an instruction has. An essential responsibility binds, and if one is impossible, excessively hard or harmful to the work, the agent tells you and you decide. A plain instruction is followed unless it is wrong for the case. Guidance offers ideas to choose from. Before, agents were told that whatever is not required is guidance.
+  Author says how to choose the level. Reviewers judge the result, and do not report by itself that a plain instruction was skipped.
 - patch: Agents read and save what a failed check printed before they run it again. If it then passes, they still find out why it failed, or put the output in an issue. They go on with the work if the failure clearly has nothing to do with it. Before they repair code after a failed check or a conflict, they read what else a
   repair could change. Contribute now names what decides whether a repair or a rebase is read again.
 - patch: The Investigate method orders five steps that it only suggested. Agents read an entry on the area as if the change had shipped before they set it aside, look for what would prove an answer wrong before a choice rests on it, search the record before they treat a problem as new, and again in other words if nothing fits, and compare the

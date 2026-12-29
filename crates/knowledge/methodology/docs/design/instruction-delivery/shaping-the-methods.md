@@ -145,9 +145,9 @@ Each is judged together with what else could leave its method. `issue@methodolog
 Two losses are accepted. An investigator who reads neither Design nor Record is not prompted to notice a disagreement, a distinction, a compromise or reasoning that would guide other choices, since these belong to design. The example of an empty field in Investigate gives one question and the limit of its answer.
 Three questions side by side would show how each needs other evidence, per `design@methodology@testing-an-answer`.
 
-### Where an order replaces advice
+### Where a plain instruction replaces advice
 
-`design@methodology@instruction-admission` tells an order, a choice and an offer apart. These are examples of places where a softer wording looks harmless, and a step then goes missing without a sign.
+`design@methodology@instruction-admission` tells when a plain instruction is due and when guidance is, in the levels of `principle@teach-methods-before-rules`. These are examples of places where a softer wording looks harmless, and a step then goes missing without a sign.
 
 | Method | The order | Why, and its limit |
 | --- | --- | --- |
@@ -180,7 +180,7 @@ Three questions side by side would show how each needs other evidence, per `desi
 
 An early look, several readers for one question and the reading of a repair stay choices, each with what decides it, as `design@methodology@early-scrutiny`, `design@methodology@review-axes` and `design@methodology@review-repair-appended-or-folded` ask. So do three choices in Investigate. Whether to hand a search to another agent depends on whether one needs the conclusion or the details. How far to go back in history depends on what a missing reason could change. An investigation has gone far enough when more checks would hardly change the decision, and the agent does not ask the owner as it would in an assessment, since investigations happen many times in each piece of work. So does a tool for a sequence that the next contributor would have to work out again.
 
-Plan and Implement say that they add no essential responsibilities. "The techniques on this page are guidance" would weaken each order on the page. AGENTS.md still calls whatever is not required guidance, per `issue@methodology@advice-that-was-meant-as-an-instruction`.
+Plan and Implement say that they add no essential responsibilities. "The techniques on this page are guidance" would weaken each order on the page.
 
 **An order is easily wrong for some case.** The drafts of four pages in a row had one. One would have told a cold reader what it has to find, one tested only the first step of a plan, one forbade ordinary moves of code in Rust, and one made whole activities wait for each other. Reviewers also kept finding
 a design or a later sentence that relied on an example that had gone. So Author asks for both, a case where the order is wrong and what still relies on an example.

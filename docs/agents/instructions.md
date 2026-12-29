@@ -27,6 +27,6 @@ Our count of links fits this. Agents mostly opened a page that an assignment or 
 
 ### What helps
 
-A plain order for what is expected. The owner observed that "an order without decoration is more effective than an advice with a long rationale".
+A plain instruction for what is expected. The owner observed that "an order without decoration is more effective than an advice with a long rationale".
 
 Not everything should be an order. They added that "sometimes we want to let the discretion to the agent, because the excessive strictness of v0.12 was identified as a major defect". See `habit@agents@applies-a-rule-too-far`.
