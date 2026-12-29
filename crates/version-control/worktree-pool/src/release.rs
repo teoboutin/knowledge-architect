@@ -5,6 +5,7 @@ use crate::lease::Lease;
 use crate::pool::Pool;
 use crate::processes;
 use crate::time::{now, parse_take_id};
+use crate::turn::Turn;
 use crate::Warned;
 use knowledge_architect_git::unlock_worktree;
 use std::path::Path;
@@ -78,6 +79,7 @@ pub(crate) fn release_leases(
     if let ReleaseArgs::Take { take, .. } = args {
         parse_take_id(take)?;
     }
+    let _turn = Turn::wait(root);
     let pool = Pool::open(root)?;
     // The holder of a slot that no take can use can still end the lease.
     let known = pool.slots()?;

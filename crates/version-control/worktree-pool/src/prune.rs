@@ -5,6 +5,7 @@ use crate::list::size_of;
 use crate::pool::Pool;
 use crate::processes;
 use crate::time::now;
+use crate::turn::Turn;
 use crate::unrecorded::verify_slot;
 use knowledge_architect_git::remove_slot;
 use std::path::{Path, PathBuf};
@@ -78,6 +79,9 @@ pub fn prune(root: &Path, args: &PruneArgs) -> Result<Pruned, String> {
 
 /// [`prune`] at the time `now`.
 pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Pruned, String> {
+    // The deletion of a large build can take long, so others may work between two of them. Each slot
+    // and each take is looked at again in a turn of its own.
+    let turn = Turn::wait(root);
     let pool = Pool::open(root)?;
     let cutoff = now.saturating_sub(args.unused_for_days.saturating_mul(86_400));
     pool.require_untracked()?;
@@ -91,8 +95,15 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
             pruned.skipped.push((n, why));
         }
     }
+    drop(turn);
     // From here on nothing returns early, or the caller would not learn what is gone.
     for n in slots.usable {
+        let turn = Turn::wait(root);
+        let path = pool.slot_path(n);
+        if matches!(path.try_exists(), Ok(false)) {
+            // Another prune was faster.
+            continue;
+        }
         match pool.lease(n) {
             Ok(None) => {}
             Ok(Some(_)) => continue,
@@ -111,7 +122,6 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
         if state.last_use() > cutoff {
             continue;
         }
-        let path = pool.slot_path(n);
         if let Err(why) = verify_slot(&pool, n) {
             pruned.skipped.push((n, why));
             continue;
@@ -126,6 +136,7 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
             continue;
         }
         if args.dry_run {
+            drop(turn);
             pruned.planned.push(Planned::Slot(n, size_of(&path)));
             continue;
         }
@@ -150,17 +161,27 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
         }
         pruned.slots.push(n);
         pruned.failed.extend(pool.remove_state(n).err());
+        turn.give_way();
     }
     if args.slots_only {
         return Ok(pruned);
     }
+    let old = |take: &String| {
+        pool.take_record(take)
+            .is_some_and(|record| record.last_use() <= cutoff)
+    };
     for take in takes {
-        let Some(record) = pool.take_record(&take) else {
+        // Only so that recent takes, which are many, cost no turn.
+        if !old(&take) {
             continue;
-        };
+        }
+        let turn = Turn::wait(root);
+        // Ask again. While we waited, a release can have ended the leases of this take, and its
+        // scratch directory is then as recent as that release.
+        //
         // Ask for the leases after reading the record. A take writes its record last, so once there
         // is one, all its leases can be seen.
-        if record.last_use() > cutoff {
+        if !old(&take) {
             continue;
         }
         match pool.take_holds_a_lease(&take) {
@@ -174,6 +195,7 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
         }
         let scratch = pool.scratch_of(&take);
         if args.dry_run {
+            drop(turn);
             let gone = matches!(scratch.try_exists(), Ok(false));
             let held = (!gone).then(|| {
                 let bytes = size_of(&scratch);
@@ -196,6 +218,7 @@ pub(crate) fn prune_pool(root: &Path, args: &PruneArgs, now: u64) -> Result<Prun
         }
         pruned.failed.extend(pool.remove_take_record(&take).err());
         pruned.takes.push(take);
+        turn.give_way();
     }
     Ok(pruned)
 }

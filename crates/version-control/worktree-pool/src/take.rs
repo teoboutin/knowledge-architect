@@ -11,6 +11,7 @@ use crate::lease::{Holder, Lease, STALE_LEASE_SECONDS};
 use crate::pool::{Pool, SlotState, TakeRecord};
 use crate::target_rule::require_target_ignored;
 use crate::time::{now, take_id_base};
+use crate::turn::Turn;
 use crate::unrecorded::verify_slot;
 use crate::Warned;
 use knowledge_architect_git::{
@@ -136,6 +137,7 @@ pub(crate) fn take_slots(
     let revision = args.at.as_deref().unwrap_or("HEAD");
     let commit = commit_of(root, revision)
         .map_err(|e| format!("cannot resolve `{revision}` to a commit: {e}"))?;
+    let _turn = Turn::wait(root);
     let pool = Pool::open(root)?;
     // The project can lie in a subdirectory of its repository. Its `target/` is then below that
     // directory, in `root` and in every slot.
@@ -596,8 +598,34 @@ mod tests {
         assert_ne!(first.take, second.take);
     }
 
-    /// Both takes want the same slot numbers and the same take id. If they shared one, each would
-    /// reset the slot under the other's agents.
+    /// Take ids are chosen by creating their directory, also where commands cannot wait for one
+    /// another. No Git runs here, since it can fail when two of them add worktrees at once.
+    #[test]
+    fn takes_that_start_together_get_different_ids() {
+        let repo = Repo::new("ids");
+        let pool = Pool::open(&repo.root()).expect("the pool");
+        let start = std::sync::Barrier::new(8);
+        let ids: HashSet<String> = std::thread::scope(|s| {
+            let runs: Vec<_> = (0..8)
+                .map(|_| {
+                    s.spawn(|| {
+                        start.wait();
+                        (0..20)
+                            .map(|_| new_take_id(&pool, NOW).expect("an id"))
+                            .collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            runs.into_iter()
+                .flat_map(|run| run.join().expect("joined"))
+                .collect()
+        });
+        assert_eq!(ids.len(), 160);
+    }
+
+    /// Two takes at the same moment both succeed, with slots and an id of their own. They wait for
+    /// one another, per `design@worktree-pool@one-command-at-a-time`, so this shows nothing about
+    /// commands that go on without the lock.
     #[test]
     fn two_racing_takes_never_share_a_slot() {
         let repo = Repo::new("race");

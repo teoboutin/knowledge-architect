@@ -781,6 +781,12 @@ directories in `scratch/` and feature worktrees in `features/`. Use the paths th
 commands print. Every command here refuses to run while `GIT_INDEX_FILE` is set,
 as in a commit hook.
 
+Commands on the same pool take turns. `list` and `prune` let others in between. One that waits for more than two seconds says so on
+standard error and goes on waiting. Where the Git directory cannot be written, as in some sandboxes, a
+command does not wait, and can fail when another runs. If it never gets its turn, look for a `klarch worktree` that hangs, for
+example in a `post-checkout` hook. Such a hook must not run one itself, and you would see no message, since Git's output is
+only shown at the end.
+
 ### `take` lends one slot to each agent
 
 A slot is a detached checkout at the commit given by `--at`, or at HEAD. For

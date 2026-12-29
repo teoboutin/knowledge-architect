@@ -7,7 +7,7 @@
 //!   build in `target/`.
 //! - [`release`] ends the leases. It leaves the slots and the scratch directories as they are, and
 //!   warns about programs that still work in a slot.
-//! - [`list`] shows each slot and each take, and writes nothing.
+//! - [`list`] shows each slot and each take, and changes nothing in the pool.
 //! - [`prune`] removes free slots and scratch directories that nobody used for a number of days.
 //! - [`feature`] makes a worktree on a new branch. No command here lists or removes one.
 //!
@@ -18,7 +18,7 @@
 //! What a crate of the consumer interface re-exports is the exception, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! A command takes the project's root, prints nothing and returns what it did, per
+//! A command takes the project's root, prints nothing except that it waits, and returns what it did, per
 //! `design@knowledge-architect@a-typed-command-returns-its-outcome`. [`render`] has a function for
 //! each command that prints this and gives the exit code. Every command refuses to run while
 //! `GIT_INDEX_FILE` is set.
@@ -26,6 +26,8 @@
 //! [`take`] and [`feature`] ask for two ignore rules before they write, one for the pool in the
 //! `.gitignore` of the principal checkout, and one for `target/` in the project or the clone. The
 //! refusal names the missing one.
+//!
+//! A command starts with `Turn::wait` before it reads the pool, so that no other changes it meanwhile.
 //!
 //! Read the clock in the public function and pass the time on. The tests age a lease by passing a
 //! later time.
@@ -69,6 +71,7 @@ mod target_rule;
 #[cfg(test)]
 mod test_support;
 mod time;
+mod turn;
 mod unrecorded;
 
 pub use agent::parse_agent;
