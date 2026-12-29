@@ -202,6 +202,11 @@ already holds. A crate it uploaded stays published.
 Confirm what reached crates.io before deciding how to recover. Resolve uncertain
 results with the owner before any tag deletion.
 
+- If a gate failed at the tag, find the cause before you delete a tag. If it strikes at random, the last release has
+  it too and it costs a user no more than running the command again, tell the owner this and ask whether to
+  run the failed jobs again. If they agree, run `gh run rerun <run id> --failed`. GitHub may refuse while `macos`
+  is unfinished, see the last point. The owner still approves the publication. Open an issue for the cause. If they
+  decline or it fails again, go on with the next point.
 - If nothing was uploaded, including when verification or gates failed or the owner
   declined approval, give the owner `git push origin :refs/tags/v<version>` to
   delete the remote tag. Run it yourself only on explicit request. Confirm
