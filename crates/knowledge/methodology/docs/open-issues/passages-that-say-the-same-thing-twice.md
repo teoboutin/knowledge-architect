@@ -32,10 +32,3 @@ A reviewer who tried the page on cases found these in both editions on 27 Decemb
 
 - The last responsibility names the case where a choice was settled with the owner. Review also asks for that reader after substantial work without them.
 - Earlier answers of the owner are looked up only before asking them something. Someone who does not think of asking does not look.
-
-## What Investigate does not say
-
-A reviewer who tried the page on cases found this in both editions on 27 December 2026.
-
-- “Try reading the record as if the change had shipped” stands under the occasion of a new choice. It would help on the first reading too, per
-  `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`.
