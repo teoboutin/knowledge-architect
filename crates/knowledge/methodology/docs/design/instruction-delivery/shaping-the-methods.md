@@ -17,7 +17,7 @@ its sentences heavier. So a method gives each subject one section, as AGENTS.md 
 | What a reader would lose without a passage, in Author | It serves whoever removes an instruction and whoever judges a new one. The section is in the part on changes, and a link stands where a new passage is judged. |
 | How to hand over a plan and how to keep it true, in Plan | Each stands in several sections. This is enough if agents who hand over read the page whole. In a trial on 27 December 2026 four fresh agents prepared the same made-up plan for an absence of the owner, and all asked about the open policy and about who may merge. Two read an edition with that part gathered, and one of them read only two parts of the page. So few agents on one easy plan do not show how often a scattered passage is missed. If someone misses one, gather the page. |
 
-Assessment and Setup are left as they are until more people have used them. Each of their subjects has a section already. A survey of the six methods that were not gathered whole judged them by reading, and no fresh reader tried them.
+Assessment and Setup are not gathered until more people have used them. Each of their subjects has a section already. A survey of the six methods that were not gathered whole judged them by reading, and no fresh reader tried them.
 
 Plan and Implement have no list of responsibilities, per `design@methodology@configured-workflow`. Implement opens with a table of occasions, since we expect readers to come back for the part that fits their change.
 
@@ -165,6 +165,11 @@ Three questions side by side would show how each needs other evidence, per `desi
 | Implement | A new module for code that belongs in no existing one | Agents add to the file at hand, per `habit@agents@extends-the-file-at-hand`. That habit also warns against a file for every thought, so the question comes first whether someone who looks for the code would open the file. |
 | Implement | Let no more code reach what you move than the move needs | Nobody notices a caller that gained access. Some moves in Rust have to widen it, per `design@methodology@module-split-guidelines`. |
 | Author | Let a reader report a problem without a remedy | They could otherwise keep back a conflict that they cannot resolve. |
+| Assessment | Settle the direction with the owner before the start, and let them decide when to stop | The owner prefers this, per `design@methodology@assessing-existing-work`. They can leave the end to the agent. |
+| Assessment | Look for another way to serve the purpose where nothing is wrong | Agents wait for a prompt, per `habit@agents@waits-for-a-prompt`. |
+| Assessment | Look for a common cause of findings that look alike before repairing any | Repairs made where each problem was noticed can become the next findings, per `design@methodology@convergence-count-scope`. One that cannot wait goes first, and they may share none. |
+| Assessment | Read the reference on the record or on methods before you examine that concern | Few follow a link that only offers. Advice that serves only those who assess the record stands in that reference. |
+| Assessment | List the cases before you say that something holds for all or none | Nobody sees which cases were never looked at. Where they cannot be listed, the claim is limited to those seen. |
 
 An early look, several readers for one question and the reading of a repair stay choices, each with what decides it, as `design@methodology@early-scrutiny`, `design@methodology@review-axes` and `design@methodology@review-repair-appended-or-folded` ask. So does a tool for a sequence that the next contributor would have to work out again.
 

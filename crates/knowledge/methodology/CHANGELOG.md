@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: two headings of methods/assessment.md are gone. For "Choose a question you can learn from" see "Settle the direction with the owner", and for "When would working notes help?" see "Keep working notes". If your own files link to one of them, change the link. `check` does not notice.
+- Workflow, patch: When you ask broadly what could be better, agents look around briefly, show you up to three questions worth pursuing, and start once you have agreed on a direction. They keep working notes from the start. When they see a sign that it is time to stop, they tell you what is left, and
+  you decide, unless you left that to them. Before you leave them to work alone, they settle with you what they may decide. They also look for another way to serve a purpose where nothing is wrong, look for a common cause of findings that look alike before they repair any, and list the cases before they say that something holds for all or none.
+
 ## 0.15.0
 
 - Migration, major: the page references/setup.md is now the method methods/setup.md and the references setup/tools.md and setup/harnesses.md. If an addition of yours has the target

@@ -81,7 +81,7 @@ Try `cargo klarch show 'register@*@design' --tag implementation-gap`.
 Add `--bodies` to read the subjects, or name one component or area.
 A listed gap has no priority or owner by itself. Check for an issue or
 a plan. An unmarked limitation will be missing from the list.
-The list helps to plan work, to [assess the record](../methods/assessment.md), where it shows marks that nobody narrowed, and to find
+The list helps to plan work, to [assess the record](../references/assessment/knowledge.md), where it shows marks that nobody narrowed, and to find
 limitations that the users of a release may need to hear about.
 
 For conventions shared across a collection, check its introductions.

@@ -6,6 +6,14 @@ the question is what readers can learn from the accumulated record.
 Use [Recording](handbook:methods/record.md) to judge the explanations
 and connections you find.
 
+Ask what can safely disappear, what still
+serves a purpose but misleads, and which constraints a reader could
+miss. To make a first reading manageable, set aside material that seems
+obsolete. Before proposing removal, check what a reader would lose
+and [what depends on it](handbook:methods/record.md#what-depends-on-the-passage-you-are-editing).
+Check which [implementation gaps](handbook:methods/investigate.md#find-the-knowledge-behind-the-answer)
+still describe the software.
+
 ## Start with a decision someone could get wrong
 
 Suppose a contributor wants to remove an expensive conversion from
