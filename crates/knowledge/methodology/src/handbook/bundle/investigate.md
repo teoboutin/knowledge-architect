@@ -172,14 +172,13 @@ deleted records and conflicting accounts.
 
 ### Has someone already investigated this symptom?
 
-Before treating a problem as new, look for earlier measurements,
+**Before you treat a problem as new, search the record for it.** Look for earlier measurements,
 causes already ruled out and reasons a repair might have to wait.
 The symptom and its cause can belong to different components.
 
-Try `{{command}} search` with synonyms and the words that the author may have used instead, such as
+Use `{{command}} search` with synonyms and the words that the author may have used instead, such as
 `{{command}} search missing reading empty blank field gap corrupt parser`.
-An entry that matters can be missing, so try again in other words before you conclude that nobody
-met the problem. To go through the titles of one kind, use `{{command}} list issue` or
+An entry that matters can be missing, so if nothing fits the problem, search once more in other words. Two searches are enough to go on, though they do not show that nobody met it. To go through the titles of one kind, use `{{command}} list issue` or
 `{{command}} list design`, with `--in <component>` for one component.
 
 %% See `design@methodology@code-change-reads-its-record`.
@@ -220,6 +219,20 @@ Look for consumers of a changed contract as well as definitions.
 Follow callers and search for the behaviour in other words. When
 adding something new, look at comparable operations. There may be
 no local comment yet to tell you what matters.
+
+%% Readers found the right entry and set it aside, per `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`. See `design@methodology@record-searched-before-the-work`.
+### Read each entry as if the change had shipped
+
+**Before you set aside an entry on the area you change, read it as if the change had already shipped.** Do the same for a change that you examine for
+someone else. An entry can govern
+the change without naming anything in the draft. If you only compare the words, it looks unrelated. If it has an example, walk through it with
+the change in place.
+
+- Which statement would now mislead the reader or need a qualification?
+- Who would now be relying on a rule written for someone else?
+- Which argument would lose a premise? What problem could return?
+
+You need not do this for the whole record, nor write down a verdict for each entry.
 
 %% See `design@methodology@learning-from-other-systems`. Keep the occasion here, since someone who investigates reads this page and not the list of references.
 ## When the answer depends on knowledge outside the project
@@ -292,10 +305,10 @@ the caller.
 %% See `design@methodology@testing-an-answer`.
 ### What could make a convincing answer misleading?
 
-Try giving the answer now. Imagine someone acts on it and gets a
+**Before a choice rests on your answer, look for what would prove it wrong.** This holds for a choice of your own too. Imagine someone acts on it and gets a
 surprise. What might you have missed? Look for an observation that
 would distinguish your explanation from another plausible one, or a
-case where the answer would change.
+case where the answer would change. One serious attempt is usually enough, and a simple lookup that finds what you asked for needs none.
 
 When a decision depends on what an operation changes, inspect the
 result where the next reader or operation will use it. A warning can
@@ -313,9 +326,10 @@ to the cases you could examine.
 %% See `design@methodology@reuse-investigations`.
 ### Can you use an earlier investigation?
 
-Start with the claim you need. What did the earlier investigation
-actually establish? Compare the conditions that could change the
-answer, such as the version, inputs and way the operation was invoked.
+**When you rely on an earlier investigation, compare its conditions with yours.** One that was sound for another version or another kind of
+input can mislead without a sign. Start with the claim you need. What did the earlier investigation
+actually establish? Which conditions could change the
+answer, such as the version, inputs and way the operation was invoked?
 If the evidence supports the claim under your conditions, use it.
 
 Suppose someone showed that a command omits files ignored by Git.
@@ -336,9 +350,17 @@ have missed a case even if the conditions have stayed the same.
 %% See `design@methodology@record-searched-before-the-work`.
 ### What could the selection have hidden?
 
-Consider an independent challenge when a consequential choice depends
-on finding no other users, constraints or contrary evidence. Even a
-careful reading of every selected file can miss the same thing.
+**When a consequential choice depends on nobody else using something, have someone independent look for other users.** Even a
+careful reading of every selected file can miss the same one. Do it before the choice becomes costly to undo.
+
+- Once is enough, whether during the design, for the plan or here. The second reader needs no third.
+- For a small change, a reviewer of the change can do it, if they look for users first.
+- You need nobody where a compiler, a test or another check reaches every place that could hold a user. A build of the workspace
+  does not reach other projects, scripts or code for another system.
+- An assigned investigator who was not sent for this tells the caller that it is needed.
+
+Decide yourself whether other conclusions from an absence, such as finding no constraint or no contrary evidence, deserve the
+same. It pays when nobody would notice the mistake.
 
 For example, the team plans to drop an export column. Nobody using
 the importer reads it. What else might depend on that column?
@@ -379,14 +401,10 @@ Try describing the new choice without naming the proposed mechanism.
 A search for “cache” could miss a promise that an edit made outside
 the program takes effect on the next run.
 
-### Try reading the record as if the change had shipped
+### Read the record again for the new choice
 
-Pick an explanation that someone might rely on. Walk through its
-example with the proposed change in place.
-
-- Which statement would now mislead the reader or need a qualification?
-- Who would now be relying on a rule written for someone else?
-- Which argument would lose a premise? What problem could return?
+Search once in the words of the new choice, since your first search looked for something else. Then read what you find, and the entries
+that you had set aside, [as if the new choice had shipped](#read-each-entry-as-if-the-change-had-shipped).
 
 If the program reuses stale data, the promise about outside edits
 gives you a reason to challenge the proposal. If the change honours

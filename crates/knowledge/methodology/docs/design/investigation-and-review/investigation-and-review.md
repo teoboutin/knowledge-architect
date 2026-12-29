@@ -34,9 +34,9 @@ identified the entry governing that crate but missed how the new command
 widened its responsibilities. The report suggests that the reader
 considered the entry's topic without applying the change to it.
 
-Try using the explanation as if the proposal had shipped. A misleading
+So Investigate orders its reader to use an entry as if the change had shipped before setting it aside. A misleading
 statement can reveal a problem with the proposal or with the explanation.
-This is one way to exercise judgement. Requiring a verdict per entry
+The order asks for no written result. Requiring a verdict per entry
 would recreate a procedure under which these misses already occurred.
 The owner once approved a proposal contradicting an unread decision.
 Whole-register assignments also missed entries present before the search.
@@ -65,6 +65,10 @@ strong after careful examination of all the users someone identified.
 The most consequential error may have occurred when deciding who
 counted as a user. Giving a second investigator the same list up front
 can direct attention to the same places.
+
+So Investigate orders a second reader where a consequential choice depends on nobody else using something, as Plan does for a list of users. It costs an
+agent each time, so the order ends after one such reader, and where a check reaches every place that could hold a user. For other conclusions from an absence the
+reader decides. It pays there when nobody would notice the mistake.
 
 Share the proposed change and its operating conditions. Let the reader
 choose starting points independently, then compare what the searches
@@ -97,6 +101,7 @@ caller's assumptions. An observation can hold in one mode of operation.
 Teach investigators to imagine a consequential surprise and look for
 evidence that would expose it. A fixed number of rival explanations
 or reads would give little assurance that they tried the relevant case.
+Investigate says that one serious attempt is usually enough. That is a limit, so that nobody goes on without end, and no proof that the answer holds.
 
 ### Look at what the next operation will use
 

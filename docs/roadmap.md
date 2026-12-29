@@ -30,7 +30,7 @@ items below can show what to change in them.
 
 - Look again at the methods that were not gathered by subject, per `design@methodology@methods-gathered-by-subject`. Assessment and Setup wait until they have been used. Plan got
   small repairs and is still partly scattered.
-- Judge what could leave Contribute and Setup, and the two dialogues of Design, by `design@methodology@what-a-method-keeps`. Look at the wording of a method in the same pass, per `issue@methodology@advice-that-was-meant-as-an-instruction`. That remains for Investigate, then for Contribute and Setup, and in Plan for when to write one. The wording of Design waits for `issue@methodology@does-the-design-exchange-work`.
+- Judge what could leave Contribute and Setup, and the two dialogues of Design, by `design@methodology@what-a-method-keeps`. Look at the wording of a method in the same pass, per `issue@methodology@advice-that-was-meant-as-an-instruction`. That remains for Contribute and Setup, and in Plan for when to write one. The wording of Design waits for `issue@methodology@does-the-design-exchange-work`.
 - `issue@knowledge@entries-that-tell-changes`, after some weeks of use, to see whether the instructions help. Two files could still get a pass of their own.
 - `issue@methodology@a-page-can-outgrow-one-read`
 - `issue@methodology@does-the-design-exchange-work`. The owner wants a discussion first, before any investigation or redesign.

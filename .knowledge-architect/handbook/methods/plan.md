@@ -243,7 +243,7 @@ the real code before relying on them.
 Before finalising a plan, compare its actual commitments with the
 questions investigated along the way. A plan to change an exporter
 may now include retiring the old format. If the sequence depends on
-having found every consumer, and nothing such as a compiler would show a missed one, have someone independent
+having found every consumer, and no compiler or other check reaches every place that could hold one, have someone independent
 [challenge that selection](../methods/investigate.md#what-could-the-selection-have-hidden)
 while you can still change the migration. A reviewer of the plan can do it, if they look for consumers before they read the plan.
 
