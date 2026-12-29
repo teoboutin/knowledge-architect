@@ -366,10 +366,13 @@ To step through a dependency in a debugger, see the comment in `path@knowledge-a
 | The Linux job in CI, with a warm cache | 251 to 253 s | 306 to 365 s |
 | One iteration, busy machine, 24 December | 77 s | 67 s |
 | One iteration, 25 December, three of each in turn, with other work on the machine | 48.3, 49.8, 48.0 s | 52.2, 50.1, 49.3 s |
+| One iteration, quiet machine, 29 December, three of each in turn | 55.3, 55.4, 55.1 s | 53.7, 51.4, 51.4 s |
+| The Linux job in CI, 29 December, with a warm cache | 239, 269, 244 s | 406, 417 s |
+| The same job without a cache | 340 s | 525 s |
 
 CI builds our crates again at every run, so there optimisation costs more than it saves. The two measurements point in opposite directions. We kept 0
 as the default because nobody could rank them. The owner found the gain on an iteration "not very substantial" and the choice "a bit hard to
-rank", because every mutation we try is an iteration too. By the first two rows, between 15 and 33 iterations for each CI run would make up for
+rank", because every mutation we try is an iteration too. By these figures, between 15 and 50 iterations for each CI run would make up for
 it, and we do not know how many a branch takes. Two weeks after the remark above they expected the reverse:
 
 > our test suite is only going to grow more expensive overall, so switching to W is probably going to end up winning on both CI and local
@@ -377,7 +380,8 @@ it, and we do not know how many a branch takes. Two weeks after the remark above
 
 W was our own crates at level 1. It also makes the first build longer, 139 against 65 seconds on 24 December, which every new slot pays. Switch when an
 iteration is shorter by more than the spread between runs and the Linux job with a warm cache is no slower.
-For 0.14.0 no iteration was shorter at 1, so we kept 0 without a run in CI. We measured waiting time only.
+The first holds on a quiet machine, by 3 to 4 of 55 seconds. The second fails by far, and by more than in the earlier row, so our crates stay at 0. The row of 25
+December shows no gain, perhaps because of the other work on that machine.
 
 ### Measure it again
 
@@ -390,6 +394,7 @@ At each release, as `path@agent-config@release.md` says.
 4. Time `cargo test --workspace --no-run`, then `cargo test --workspace --no-fail-fast`. Repeat, and alternate the settings.
 5. On a busy machine compare processor time. Waiting time varied by a factor of two between runs of the same setting.
 6. For CI, run the gates on a branch of its own with and without the variable, each with its own cache, and once more for a warm one.
+   A step before the cache step of `path@knowledge-architect@.github/workflows/gates.yml` can write the variable to `$GITHUB_ENV`. The cache then gets a key of its own.
 
 The level is not the only thing to work on. On 24 December the test that builds a new project took about 21 of the 68 seconds whatever the level,
 and it runs alone. See `design@testing@new-project-built-by-a-test`.

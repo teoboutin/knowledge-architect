@@ -280,7 +280,7 @@ agent skips it? Would it be right nearly every time?
 
 %% Drafts of ours kept getting an order that was wrong for some cases, per `design@methodology@what-a-method-keeps`.
 **When you write an order, look for a case where it would be wrong, and write its limit.** Try an unusual reader
-and an ordinary case that the order would forbid. If it was advice before, that may be why, so open the design cited beside it.
+and an ordinary case that the order would forbid. If it was advice before, that may be why, so look for the reason, for example in a comment of the source.
 
 A reader can depart from an order that is wrong for their case. Strictness where the case decides
 does more harm than a skipped piece of advice. The form is not everything either. Where a slip is costly, let a second reader or a tool look too.
