@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch generate`
 
-## Next release
+## 0.15.0
 
 ### Migration
 
@@ -9,17 +9,16 @@
 - major: for an extension, TOML and YAML files moved from `Inputs::outside` to `Model::documents`. If yours looks through
   `outside` for something that nothing else checks, it no longer sees these files, and passes. Search the `text` of those documents too. `Trouble` has the new variants
   `TomlString` and `YamlSyntax`, so add an arm for each where you match on it. The comments in the `knowledge-architect.toml` of a mock project are read now.
-- major: `commits` judges the files of the newest commit alone, and still the message of every commit. A message may also cite what a later commit of the range brings.
+- major: `commits` judges the files of the newest commit alone, and still the message of every commit. A message may also cite what the newest commit of the range holds.
   So a branch can bring its code first and the design later, and an upgrade of the checker need not come first on a branch. Nothing reports a broken citation in the middle of a branch that the end repairs. A file of
-  one machine, such as .knowledge-architect/local.md, is still reported in any commit. If you want the files of each commit judged, run `git rebase -x 'klarch check' <base>`, which stops at the first that fails and leaves the rebase under way. It also fails on commits from before an upgrade. A range that ends at several commits is refused, as `main...HEAD` with three dots
+  one machine, such as .knowledge-architect/local.md, is still reported in any commit. If you want the files of each commit judged, run your check on each with `git rebase -x`, such as `git rebase -x 'cargo klarch check' <base>`, which stops at the first that fails and leaves the rebase under way. It also fails on commits from before an upgrade. A range that ends at several commits is refused, as `main...HEAD` with three dots
   once main has moved. Use two dots. `[commits] refuse-branch-shas` and its base are read
-  from the newest manifest. For an extension that reads the outcome, `CommitsOutcome::shared_generated` is gone, `CommitCause::ParentUnread` is `TreeUnread`, `CommitCause` also has the new variant `MessageNotJudged`,
-  and `CommitVerdict` the new variant `NotJudged`. Let `prepare` or `check_message` refuse a file that a message check needs and cannot read. For an earlier commit nothing calls `check`.
+  from the newest manifest. In an extension, let `prepare` or `check_message` refuse a file that a message check needs and cannot read. For an earlier commit nothing calls `check`.
 - minor: `check` reads the comments of TOML and YAML files and judges them as it judges those of Rust files. For example, a comment in
   a `Cargo.toml` or a CI workflow that cites an entry which is gone is now a finding, and so is a path in backticks without its anchor. Repair the comment, or
-  name the file under `[walk]`. Strings are not checked, except by `refuse-branch-shas`, which reads the whole file. A YAML file that could hold a comment and does not parse, a TOML string that never closes and
+  name the file under `[walk]`. Strings are not checked, except by `refuse-branch-shas`, which reads the whole file. A YAML file that could hold a comment and does not parse or has more than 32,767 lines, a TOML string that never closes and
   a file of either kind that is not UTF-8 stop the run, so a YAML template may need a `[walk]` row.
-  `show` lists the citations in their strings last, under a heading that now reads `In places that no check reads:`.
+  `show` lists the citations in their strings after the other references, under a heading that now reads `In places that no check reads:`.
 - major: `klarch show` refuses the path of an existing file or directory if `check` refuses it as a citation, and exits 1 with the form to use. Examples are a file named through a component further up than the closest one,
   a directory without its slash, docs/goals.md and the README.md of a working document. It used to print the file, or that it is outside the walk, and could say that nothing refers to it although something did.
   If a script asks for such paths, use the form that the answer gives. The finding of `check` gives it too.
@@ -27,10 +26,21 @@
 
 #### knowledge-architect-methodology
 
-- patch: the lists of methods and references in AGENTS.md give each file by its path below a directory named once above the list, and no longer as a link. A script that reads the links finds them in .knowledge-architect/handbook/README.md.
 - major: the page references/setup.md is now the method methods/setup.md and the references setup/tools.md and setup/harnesses.md. If an addition of yours has the target
-  `references/setup`, `generate` refuses it. Choose one of `methods/setup`, `references/setup/tools` and `references/setup/harnesses`. Change links to the old page too. `generate` or `check` reports them, but not a page that your text names without a link.
+  `references/setup`, `generate` refuses it. Choose one of `methods/setup`, `references/setup/tools` and `references/setup/harnesses`. Change links to the old page too. `generate` or `check` reports them, but not a page that your text names without a link. `generate` can name a line of AGENTS.md for a link that is in your sources, and stops at the first one, so search .knowledge-architect/handbook-src/ for `references/setup`.
   Once `generate` has written the new edition, read methods/setup.md before you finish this upgrade. It asks to compare your own instructions with what changed in ours, which the edition you upgrade from does not mention.
+- patch: the lists of methods and references in AGENTS.md give each file by its path below a directory named once above the list, and no longer as a link. A script that reads the links finds them in .knowledge-architect/handbook/README.md.
+- patch: headings of seven methods are gone. If your own files link to one of them, change the link. `check` does not notice.
+  - methods/author.md: for "Which methods contribute to the same choice?", "What depends on the answer?" and "Where does the reader’s question change?" see "How will this method work alongside others?" there and "Write a method that works with others" in references/handbook.md.
+  - methods/design.md: for "Which methods belong alongside design?" see "Which other methods join in?", for "Premortem · How could a sound implementation disappoint?" see references/premortem.md, for "Keep the discussion coherent"
+    see "Talk it through with the owner", "What does the owner's answer settle?" and "Is the solution still right?", and for "What did the owner understand?" see "Keep the exchange" and, on the reader who compares the discussion with the result, methods/review.md.
+  - methods/implement.md: for "What can a test establish?" see "What can a test show of unfinished code?".
+  - methods/investigate.md: for "Which ideas transfer?" and "When replacing an existing system" see references/outside-sources.md.
+  - methods/plan.md: for "What has to happen first?" and "Where would it help to divide the work?" see "What comes first, and where should the work divide?".
+  - methods/record.md: for "What will another contributor need?" see "What deserves a place in the record?", for "Choose a home for the knowledge" see "Where does it belong?", for "Connect and maintain the account" see "Connect the account with citations"
+    and "Change or retire an existing account", for "Would readers use this knowledge as a collection of its own?" see references/handbook.md, for "Where will a later reader find it?" see references/knowledge/recovery.md, and for "An opportunity to do something new" see "A first design subject" in references/knowledge/design-examples.md.
+  - methods/review.md: for "Choose useful perspectives" see "Who should answer them?" and "Where should a reader dig?", for "What deserves a closer look?" see "Where should a reader dig?" and "Has the work been examined enough?", for "What should happen after the findings?" see "Repair what you accept",
+    for "What would resolve the remaining uncertainty?" see "Judge findings", "Repair what you accept" and "Has the work been examined enough?", and for "What if the role cannot be launched, or is out of date?" and "What if an agent stops without a report?" see references/setup/harnesses.md.
 
 ### New features
 
@@ -51,7 +61,7 @@
 - minor: `klarch search --change` lists what the changes of a branch may make false elsewhere: the sentences that cite what you edited, link to a section you edited or name a heading you removed, the entries cited beside it, and what
   only shares its words. The option is experimental. We are still finding out whether it helps, so a later release can change or remove it, and the methods do not mention it.
 - patch: `klarch worktree prune` and `klarch worktree release` go on after something they cannot remove, and print both what they did and what failed.
-  They used to stop there and print only the error, so you could not see which slots were already gone. The exit code is then 1, where it was 2. A `release` that could end no lease still gives 2.
+  They used to stop there and print only the error, so you could not see which slots were already gone. The exit code is then 1, where it was 2. A `release` that failed for every lease still gives 2, and one that found no lease to end still gives 1.
 - patch: when `klarch worktree take` fails or skips a slot and cannot end a lease it made, it names the slot and the `release` that ends the lease.
   The error of a failed take used to claim, without checking, that the leases were removed.
 
@@ -63,68 +73,39 @@
 
 #### knowledge-architect-methodology
 
-- patch: when a project adopts the workflow, agents begin with a discussion of its goals and of what only you can tell, and do the installation mostly by themselves.
-- patch: at adoption and at each upgrade, agents compare the project's own instructions with our methods. They bring you what contradicts, and what may
-  cause trouble that nobody has traced to an instruction.
-- patch: Agents still record what you mention in passing when it can help with a later question. They do not turn it into a general rule, and leave out
-  what teaches nothing. The page on what agents tend to do has this habit too, making much of an unimportant detail. So does settling alone what was yours to decide.
-- patch: The last reviewer, who compares the exchange with the result, also checks that every point of the earlier reports got an answer. Declining one is an answer.
-- patch: The reviewer of the project record also looks for open issues that the work made false or settled, or whose awaited event has come. The general reviewer asks the same questions of a change to code alone, if no reviewer of the record was sent.
-- patch: The Implementation method says how to go back after a trial without losing other edits, and what to look at before a Git command that discards. If edits are lost all the same, agents look for them in the transcript of the session before they write them again.
-- patch: The method for setup says what an upgrade leaves to you: your own instructions that still name retired commands, what to leave out of the review, and work that waits until after the merge.
-- patch: If you name a directory for session reports, in the project introduction or in your
-  personal instructions, agents leave a short report there after a substantial piece of work and tell you in a few lines what it says. You can browse them and notice trends. Nobody owes a report an answer. The retrospective page is new, and also says how to ask a collection of reports a question.
-- patch: after the last review, agents gather the commits that hold only records into one, with their final text, and keep focused commits for the code.
-  So you meet fewer texts that a review corrected. Agents skip it where it takes much effort. If you prefer another shape, replace this part of Contribute.
-- patch: agents search the project with `klarch search`, giving it synonyms, and check with `--phrase` that a corrected sentence is gone.
-- patch: agents read a page or entry again after they edited a part of it, cite what explains a behaviour they mention in passing, and look for recorded statuses that a new result ends. The
-  reviewer of the record reads the sentences that cite what changed, and asks whether citations and declared reliance are missing.
-- patch: where main is local and also published, agents look for commits of others whose push failed before they push.
-- patch: The Review method lists its responsibilities in short, with links to how to fulfil them, and treats each subject in one place. It now says plainly that the review of a plan is the agent's choice also when another agent carries the plan out on the same branch. The rest of what agents owe has not changed.
-  What to do when a reviewer cannot be launched or stops without a report is now in references/setup/harnesses.md. Five headings of
-  methods/review.md are gone. For "Choose useful perspectives" see "Where should a reader dig?", for "What deserves a closer look?" see that and "Has the work been examined enough?", for "What should happen
-  after the findings?" see "Repair what you accept", and for the two on a role that cannot be launched and an agent without a report see references/setup/harnesses.md. If your own files link to one of these headings, change the link. `check` does not notice.
-- patch: The Record method lists its responsibilities with links too, and treats each subject in one place. One table says where knowledge goes, in place of two tables and the text around them. What agents owe has not changed. It now also reminds them that the software, and not the record, may be
-  the side that is wrong, and to keep what you refused, prohibited or allowed. Two parts moved to references. How to save a discussion is now in references/knowledge/recovery.md, which also says how to read an earlier exchange with the question that an answer of yours replied to, and whether some knowledge of your project deserves a register of its own is in references/handbook.md.
-  Five headings of methods/record.md are gone. For "What will another contributor need?" see "What deserves a place in the record?", for "Choose a home for the knowledge" see "Where does it belong?", for "Connect and maintain the
-  account" see "Connect the account with citations" and "Change or retire an existing account", and for "Would readers use this knowledge as a collection of its own?" and "Where will a later reader find it?" see the two references. If your own files link to one of these headings, change the link. `check` does not notice.
-- patch: The Design method lists its responsibilities with links too, and treats each subject in one place. What your answer settles is now one section, and so is how agents question a solution again. What agents owe has not changed.
-  The premortem is now a page of its own, references/premortem.md, and Design says when to use it. Two headings of methods/design.md are gone. For "Premortem · How could a sound implementation disappoint?" see that page, and for "Keep the
-  discussion coherent" see "Talk it through with the owner", "What does the owner's answer settle?" and "Is the solution still right?". If your own files link to a heading that is gone, change the link. `check` does not notice.
+- patch: Agents write records and comments that explain why the project is as it is now, and tell what they changed in the commit message. The Record method has a new section on it. The reviewer of
+  the project record reads the result before the diff, to find sentences that only someone who knew the earlier version understands. When your own records already hold such accounts, agents
+  repair an entry as they change its explanation, and do not go through the rest. We do not know yet how well this works in daily use.
+- patch: Every agent reads docs/assumptions.md in full before it concludes anything from what it observes, and docs/principles.md before it takes a decision. A new section of AGENTS.md asks for it. Before, only Investigate did, and only for project decisions. In a project with many principles each agent uses more tokens at the start.
+- patch: The methods say plainly which steps are an order and which are the agent's choice, since agents tend to skip what is worded as advice. Record, Design, Review and Investigate begin with a short list of responsibilities that links to how to fulfil them, and treat each subject in one place. Some examples and tables are gone or shorter.
+- patch: AGENTS.md tells agents that a reference which a method says to read before a step is part of the method for that step. The other links stay offers. Agents had seldom opened the references that a method only offered. If you wrote references of your own, give them an occasion that not all work has.
+- patch: when a project adopts the workflow, agents give most of their time with you to its goals and to what only you can tell, and do the installation mostly by themselves. At adoption and at each upgrade, they compare the project's own instructions with our methods. They bring you what contradicts, and what may
+  cause trouble that nobody has traced to an instruction. The method for setup also lists what `generate` does not do at an upgrade, such as finding retired commands in your own instructions. Agents do that, and leave your personal instructions to you.
 - patch: When a fact behind a choice of yours turns out to be false, agents tell you even if the choice still holds. If the choice has to be reopened with you, the work that depends on it waits for your answer. When you leave an
   important question unanswered on a choice within their discretion, they ask once more, go on with their proposal meanwhile and say so in their report.
   They hold the merge until you answer if merging would reach users at once or be costly to undo.
-- patch: The Investigate method lists its responsibilities with links too. How to test an answer and have it challenged now stands in one place. What agents owe has not changed. How to learn from sources outside the project is now a page of its own,
-  references/outside-sources.md, and Investigate says when to open it. Two headings of methods/investigate.md are gone, "Which ideas transfer?" and "When replacing an existing system". Both are on that page. If your own files link to them, change the link. `check` does not notice.
-- patch: Whoever takes over a plan checks that you have seen its important commitments, and brings you those you have not seen, unless an agent could decide them alone. In the Plan method, what to settle before you leave now stands with the advice on handing work over.
-- patch: The Implementation method opens with a table that leads from what someone is doing to the part that helps. Its heading "What can a test establish?" is now "What can a test show of unfinished code?".
-  Contribute opens with the usual order of the steps, and where you should look first has a section of its own. If your own files link to the renamed heading, change the link. `check` does not notice.
-- patch: Agents save the output of a failure before they try again, search with `klarch search --phrase` where a text search may miss a wrapped phrase, and open the passage behind a claim that surprises them in a report. The page on recovering knowledge says how to find the commit that removed a subject.
-- patch: The new page references/gather-by-subject.md says how to put a page of instructions in order when one subject stands in several places. It has the signs, what goes wrong in such a rewrite and how to check the result. You can ask for it for the methods, references and roles of your project.
+- patch: If you name a directory for session reports, in the project introduction or in your
+  personal instructions, agents leave a short report there after a substantial piece of work and tell you in a few lines what it says. You can browse them and notice trends. Nobody owes a report an answer. The retrospective page is rewritten around this, and also says how to ask a collection of reports a question.
+- patch: after the last review, agents gather the commits that hold only records into one, with their final text, and keep focused commits for the code.
+  So you meet fewer texts that a review corrected. Agents skip it where it takes much effort. If you prefer another shape, replace this part of Contribute.
+- patch: agents search the project with `klarch search`, giving it synonyms, and check with `--phrase` that a corrected sentence is gone.
+- patch: In the record, agents still keep what you mention in passing when it can help with a later question. They do not turn it into a general rule, and leave out
+  what teaches nothing. They also keep what you refused, prohibited or allowed. Before they add to a file, they compare the addition with its title and opening, and start a new area if it does not belong there. The Implementation method asks the same for code. In a project that has entries already, they open two before they write their first of a kind.
+- patch: The Record and Design methods fit in one read of Codex, which leaves out the middle of a page longer than about 40,000 bytes. Both are close to that, so an addition of yours of about 500 bytes to methods/record.md or 800 to methods/design.md makes Codex agents miss a part, unless they read the page in pieces.
+- patch: After an edit, agents read the page or entry again and look for recorded statuses that a new result ends. The reviewer of the record reads the sentences that cite what changed, asks whether citations and declared reliance are missing, and
+  looks for open issues that the work made false or settled, or whose awaited event has come. The general reviewer looks for such issues too, also in a change to code alone, if no reviewer of the record was sent.
+- patch: The last reviewer, who compares the exchange with the result, also checks that every point of the earlier reports got an answer, and looks at consequential findings and repairs. Declining a point with a reason is an answer. When agents send a reviewer, they say where a mistake would cost most,
+  without saying what they suspect there. At a handover they say what was examined, at which revision and where the reports are.
+- patch: Before you leave agents to work alone, they take one real case through the plan, settle each policy that the work depends on and check whether they are allowed to integrate or publish. Whoever takes over a plan checks that you have seen its important commitments,
+  and brings you those you have not seen, unless an agent could decide them alone. If a plan relies on a list of everything that uses what changes, and nothing would show a missed one, someone independent challenges the list.
+- patch: The review of a plan is the agent's choice also when another agent carries the plan out on the same branch. Before, a plan for someone who had not seen the discussion called for a cold reader. A plan that is merged on its own still needs its review.
+- patch: The Implementation method says how to go back after a trial without losing other edits, and what to look at before a Git command that discards. If edits are lost all the same, agents look for them in the transcript of the session before they write them again. They save the output of a failure
+  before they try again. Before they repair code, they read what else a repair could change.
+- patch: where main is local and also published, agents look for commits of others whose push failed before they push.
+- patch: When agents write instructions, the Author method has them ask whether an agent would think of something, and not only whether it knows it, and look for a case where an order would be wrong. Before an example goes, they find what still relies on it.
+- patch: The new page references/gather-by-subject.md says how to put a page of instructions in order when one subject stands in several places. You can ask for it for the methods, references and roles of your project.
   When an agent adds much to a page or changes much of what it says, the Author method asks it to look for the signs and to tell you if it sees them.
-- patch: In the Author method, one part now holds what to look at before an instruction is shortened, moved or removed. No heading is gone.
-- patch: The Record method leaves to references what few pieces of work need. How to open a design map or divide an area is in references/knowledge/organisation.md, a complete example for a project that has no design subject yet is in references/knowledge/design-examples.md, and the questions to ask of a finding are in references/knowledge/grounding.md. The heading "An opportunity to do something new" of methods/record.md is gone, and its example is under "A first design subject" in references/knowledge/design-examples.md. If your own files link to it, change the link. `check` does not notice.
-- patch: Agents tend to add to the file at hand, even what barely belongs there. The Record method now asks them to compare what they add with the title and opening of the file, and shows the two steps that a new design area takes. The Implementation method asks the same for code. The page on what agents tend to do has this habit too.
-- patch: AGENTS.md tells agents that a reference which a method says to read before a step is part of the method for that step. The other links stay offers. Agents had seldom opened the references that a method only offered.
-- patch: the methods and roles say to read a reference before a step that goes wrong without it, such as moving code to another module or replacing something. They offer the others by the difficulty that they help with, and link to the section that they mean. In AGENTS.md six references have a more precise occasion. If you wrote references of your own, give them an occasion that not all work has.
-- patch: in a project that has entries already, the Record method asks agents to open two before they write their first of a kind, for the form.
-- patch: The Design method is shorter where a passage said again what stands elsewhere, or used an example that few readers could follow. Two headings of methods/design.md are gone. For "Which methods belong alongside design?" see "Which other methods join in?", and for "What did the owner understand?" see "Keep the exchange" and, on the reader who compares the discussion with the result, methods/review.md. If your own files link to one of these headings, change the link. `check` does not notice.
-- minor: AGENTS.md has a section on the principles and operating assumptions, after the goals. Every agent reads docs/assumptions.md in full before it concludes anything from what it observes, and docs/principles.md before it takes a decision. Before, only Investigate asked for it, and only for project decisions. In a project with many principles each agent uses more tokens at the start.
-- patch: The Investigate method is shorter where a passage or an example did little for its reader.
-- patch: The Review method says plainly what is an order and what is the agent's choice, and names what decides each choice. Agents now have the last transcript reader look at consequential findings and repairs, tell a reviewer where a mistake would cost most without saying what they suspect there, ask a reader who derives an answer to save it before opening theirs, read
-  "What else could a repair change?" in Implement before they repair code, and say at a handover what was examined, at which revision and where the reports are. A draft that is not committed reaches a reviewer through its scratch directory. Some examples and tables are shorter. The heading "What would resolve the remaining uncertainty?" of
-  methods/review.md is gone. See the end of "Has the work been examined enough?", "Judge findings" for readers who disagree on a standard, and "Repair what you accept" for when a fresh reader helps. If your own files link to it, change the link. `check` does not notice.
-- patch: The Plan method says plainly what to do before you leave agents to work alone: take one real case through the plan, settle each policy that the work depends on, and check whether they are allowed to integrate or publish. Before a handoff they follow a question from the entry page of the plan to the passages someone would act on. If a plan relies on a list of users and nothing would show a missed one, someone independent
-  challenges the list. The method also says how to let you judge a trial, and what to do if a premise fails while you are away. Some examples are shorter or gone.
-  Two headings of methods/plan.md are gone. For "What has to happen first?" and "Where would it help to divide the work?" see "What comes first, and where should the work divide?". If your own files link to one of these headings, change the link. `check` does not notice.
-- patch: The Implement method orders a new module for code that belongs in no existing file, and to let no more code reach what is moved than the move needs. The part on what a repair could change is rewritten in general terms, since agents now read it before they repair code. It says how to undo a trial when the same file holds other edits. What can go wrong when a mutation touches the build is now in references/oracles.md. Some examples are shorter.
-- patch: The Author method asks three things more of whoever changes instructions: to look for a case where an order would be wrong, to find what still relies on an example before it goes, and to use an example only where the mistake would go unnoticed or the way is hard to see. How a method works alongside others is asked before writing a new one and again after a large change, also by the reviewer of
-  instructions. Some tables and examples are gone. The two worked cases are in references/handbook.md under "Write a method that works with others". Three headings of methods/author.md are gone, "Which methods contribute to the same choice?", "What depends on the answer?" and "Where does the reader’s question change?". For all three see that heading and "How will this method work alongside others?". If your own files link to one of them, change the link. `check` does not notice.
-- patch: The Author method asks whether an agent would think of something, and not only whether it knows it, and helps to choose between a plain order, a choice left to the reader and an offer. The page on what agents tend to do has two new habits, not raising an idea that nothing suggests, and skipping what is worded as advice.
-- patch: Agents write records and comments that explain why the project is as it is now, and tell what they changed in the commit message. The Record method has a new section on it. The reviewer of
-  the project record reads the result before the diff, to find sentences that only someone who knew the earlier version understands. When your own records already hold such accounts, agents
-  repair an entry as they change its explanation, and do not go through the rest.
-- patch: The Record method is shorter, so that Codex shows it whole in one read. Six ways to open an explanation are now in references/knowledge/design-examples.md. The essential responsibilities are the same, and some advice is now worded as an instruction. If your additions make methods/record.md or methods/design.md longer than 40,000 bytes, Codex leaves out the middle.
+- patch: The page on what agents tend to do has new habits, such as making much of an unimportant detail, settling alone what was yours to decide, telling the change in place of the reason, not raising an idea that nothing suggests, and adding to the file at hand what barely belongs there.
 
 ## 0.14.0
 
