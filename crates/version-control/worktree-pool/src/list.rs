@@ -1,8 +1,9 @@
-//! `list` shows each slot and each take. It writes nothing.
+//! `list` shows each slot and each take. It changes nothing in the pool.
 
 use crate::lease::Lease;
 use crate::pool::Pool;
 use crate::time::now;
+use crate::turn::Turn;
 use std::path::{Path, PathBuf};
 
 /// What the pool holds. The renderer names the fields of [`SlotRow`] and [`TakeRow`] by hand, once as
@@ -61,7 +62,7 @@ pub struct TakeRow {
     pub leased: bool,
 }
 
-/// Read what the pool holds. It writes nothing.
+/// Read what the pool holds. It changes nothing there.
 ///
 /// # Errors
 ///
@@ -73,6 +74,7 @@ pub fn list(root: &Path) -> Result<Listing, String> {
 
 /// [`list`] at the time `now`.
 pub(crate) fn listing(root: &Path, now: u64) -> Result<Listing, String> {
+    let turn = Turn::wait(root);
     let pool = Pool::open(root)?;
     let names = pool.takes()?;
     let mut active = std::collections::BTreeSet::new();
@@ -110,7 +112,7 @@ pub(crate) fn listing(root: &Path, now: u64) -> Result<Listing, String> {
         let state = pool.state(n);
         slots.push(SlotRow {
             slot: n,
-            target_bytes: size_of(&path.join(&prefix).join("target")),
+            target_bytes: 0,
             path,
             lease,
             last_take: state.as_ref().map(|s| s.take.clone()),
@@ -128,6 +130,11 @@ pub(crate) fn listing(root: &Path, now: u64) -> Result<Listing, String> {
             scratch: pool.scratch_of(&take),
             take,
         });
+    }
+    // Measuring large builds takes seconds, and nobody has to wait for that.
+    drop(turn);
+    for row in &mut slots {
+        row.target_bytes = size_of(&row.path.join(&prefix).join("target"));
     }
     Ok(Listing {
         pool: pool.working,

@@ -94,6 +94,9 @@ remove` refuses a leased slot. `git worktree lock` would not do, per
 `grounding@version-control@worktree-lock`. The numbers of new slots and the ids of
 takes are chosen the same way.
 
+Commands wait for one another, per `design@worktree-pool@one-command-at-a-time`. The creation is exclusive all the same, for
+commands that go on without that lock and for versions up to 0.15.0.
+
 ### A release names the take
 
 `release <take id>` ends all leases of that take. An agent that gets a slot number
@@ -112,6 +115,39 @@ version of the warning left the slot out, and in a trial the command then freed 
 
 The error does not say that the other leases have ended. It did once without checking, and again in our first repair, which
 forgot the skipped slots. We know of no project that met a lease left this way.
+
+## Why do commands on the pool wait for one another? `subject:one-command-at-a-time`
+
+Several sessions use the pool of one clone. A `release` can fail because a `prune` is just removing a slot that has nothing to do with
+it, and the slots of the release then stay leased. Git has such gaps too, per `grounding@version-control@worktree-lock`.
+
+### Each command waits for its turn
+
+A command locks a file in the Git directory that all worktrees share, and the others wait. The system ends the lock when the process ends,
+so a crash leaves nothing to clean up. The alternative was to repair each gap by itself. We knew of several, each needed
+its own reasoning, and we could not tell how many were left. On 29 December 2026 six loops ran the commands of 0.15.0 without pause, one of them `prune`. 70 of 969 `list` and
+26 of 736 `release` failed. With the lock none did, in about 900 commands.
+
+In ordinary use a collision is rare and usually costs a second try. The owner sees the main benefit in our own tests, which failed at random and once stopped a
+release. That is a reason to keep the mechanism small.
+
+- **`list` ends its turn before it measures the builds**, which can take seconds.
+- **`prune` takes a turn for each slot and each scratch directory**, since deleting a large build can take long. Whatever it knew before a turn can be outdated in it, so it asks
+  again. A trial version that did not deleted the scratch directory of a take that was released while it waited.
+- **There is no time limit.** Giving up would be one more failure for agents to handle, and a slow checkout in a large project would cause it. After two seconds
+  the command says that it waits. A `post-checkout` hook that hangs, or that runs a `klarch worktree` command itself, blocks everyone until someone ends it.
+
+### The lock replaces no lease
+
+It lasts as long as a command, and a lease as long as the work of an agent. The lock also has gaps of its own.
+
+- Git's own commands, Claude Code's worktrees and versions up to 0.15.0 do not know it. So our Git library asks for the list of worktrees again when
+  a lock file went away under it. `klarch transcript` reads that list too, and takes no turn. A failed `git worktree add` is not repeated, though it can fail in a
+  similar way. We saw that once, between two of our own commands with the lock taken away.
+- Where the lock file cannot be written, as in a sandbox that protects `.git`, commands go on without it. Refusing would take `list` from an agent
+  that may only read there.
+
+- `relies-on` `grounding@version-control@worktree-lock`
 
 ## What still runs in a slot when it is released? `subject:release-names-what-still-runs`
 
@@ -332,11 +368,11 @@ asking as well, although nearly all of the disk space is in the slots. `--slots-
 `prune` still does both, because projects on 0.12 know it that way. Someone who forgets the option can therefore
 delete reports, so the texts for agents give the command with it.
 
-### A take that starts meanwhile wins
+### A slot that is leased meanwhile stays
 
 A slot is removed with Git's single `--force`, which removes a modified checkout and
-refuses a locked one. If a take leases the slot between the check and the
-removal, the removal fails. The build, the private Git directory and the commits
+refuses a locked one. A take waits for its turn, per `design@worktree-pool@one-command-at-a-time`. One that works
+without the lock can still lease the slot between the check and the removal, and the removal then fails. The build, the private Git directory and the commits
 only its HEAD reached go with the slot.
 
 If a directory in the slot cannot be deleted, Git forgets the slot all the

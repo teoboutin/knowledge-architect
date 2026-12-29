@@ -1,5 +1,20 @@
 **Generated — do not edit.** `cargo klarch generate`
 
+## Next release
+
+### Migration
+
+#### knowledge-architect
+
+- major: a `post-checkout` hook that runs a `klarch worktree` command now blocks `take` and `feature`. The hook would wait for the command that started it, and neither would end. If you have such a hook, remove that call.
+
+### New features
+
+#### knowledge-architect
+
+- patch: `klarch worktree` commands on the same clone wait for one another. When several ran at once, one could fail with an error of Git such as
+  "failed to read '.git/worktrees/3/locked'". A command that waits for more than two seconds says so.
+
 ## 0.15.0
 
 ### Migration

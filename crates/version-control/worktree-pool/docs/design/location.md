@@ -33,6 +33,7 @@ project is outside what a harness lets an agent edit.
 | An agent's files | `<pool>/scratch/<take id>/<agent>` |
 | When a slot was last used | `<common>/klarch/slots/<n>` |
 | What a take gave to whom | `<common>/klarch/takes/<take id>` |
+| The lock of `design@worktree-pool@one-command-at-a-time` | `<common>/klarch-worktree-turn` |
 
 `<common>` is the Git directory that all worktrees of a clone share. A session in a feature
 worktree must take slots from the same pool as everyone else. Without that, the owner

@@ -15,6 +15,7 @@ use crate::prune::{Planned, PruneArgs, Pruned};
 use crate::release::{ReleaseArgs, Released};
 use crate::take::Taken;
 use crate::time::{age, utc_time};
+use crate::turn::Turn;
 use crate::Warned;
 use serde_json::{json, Value};
 use std::io::Write as _;
@@ -315,6 +316,7 @@ fn shown_size(bytes: u64) -> String {
 /// left. `root` is the one given to [`crate::feature`].
 pub fn feature(root: &Path, made: &Made) -> ExitCode {
     if let Err(e) = try_write(&made_text(made)) {
+        let _turn = Turn::wait(root);
         stderr(&undo(root, made));
         exit_on(&e);
     }

@@ -8,6 +8,7 @@
 
 use crate::pool::Pool;
 use crate::target_rule::{require_target_ignored, target_refusal};
+use crate::turn::Turn;
 use knowledge_architect_git::{
     add_branch_worktree, commit_of, delete_ref, ignores, is_branch_name, list_refs, ObjectId,
 };
@@ -149,6 +150,7 @@ pub fn feature(root: &Path, args: &FeatureArgs) -> Result<Made, String> {
              Nothing was written."
         ));
     }
+    let _turn = Turn::wait(root);
     let pool = Pool::open(root)?;
     pool.require_allocation()?;
     let features = pool.features();
