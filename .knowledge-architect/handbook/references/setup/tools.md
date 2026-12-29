@@ -26,7 +26,7 @@ We do not support projects without Rust. You can try the tools there with
 
 `klarch init` refuses a directory that Git ignores, such as one for
 trials inside another project. Pass `--vcs git` to give the new
-project a repository of its own there.
+project a repository of its own there. Below a Cargo.toml, `init` works only with `--docs-only`.
 
 If `init` stops part way, follow its last message. Remove only files it
 lists as `wrote`. It lists a file of yours as `kept` or `extended`.

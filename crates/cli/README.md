@@ -465,8 +465,8 @@ harness = ["claude"]   # the default when the table is absent
 ```
 
 Every selection needs the same root instructions. For new projects use init below. For an existing pinned
-binary, use the adoption preview above. After adoption consult the setup
-reference linked from AGENTS.md.
+binary, use the adoption preview above. After adoption read the setup
+method, methods/setup.md, which AGENTS.md lists.
 
 ### Finish a migration
 
@@ -834,7 +834,7 @@ released slot 1, held by take 20261224-112957, agent a, since 2026-12-24 11:29:5
 released slot 2, held by take 20261224-112957, agent b, since 2026-12-24 11:29:57 UTC
 ```
 
-If the lease of one slot cannot be ended, `release` still ends the others, names the failure and exits 1. It exits 2 if no lease ended.
+If the lease of one slot cannot be ended, `release` still ends the others, names the failure and exits 1. It exits 2 if every lease is still held.
 
 Without a warning something can still be running. The search cannot see an agent of Claude Code or
 Codex, a program that uses the slot from another directory, or one of another user. On another
