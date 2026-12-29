@@ -17,5 +17,5 @@ the division.
 This is a default and not worth much effort. If the branch already reads well, or the rewrite meets conflicts,
 leave it as it is. No reviewer needs to ask for it.
 
-It is easier if you commit code and records separately while you work. Then only the commits of records have to be gathered, once,
+Gather the commits of records once,
 after the last review and before you integrate or open a pull request. How to do that depends on the branch. The tools below can help.

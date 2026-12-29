@@ -8,9 +8,16 @@ which parts are ready and what remains open.
 Usually you bring the branch up to date and run the checks, have it reviewed, then give the history its shape and integrate.
 
 A failed check or conflict can leave you choosing between two
-different behaviours. For a code repair, use [Implementation](../methods/implement.md)
-to examine what the change affects. Reopen [design](../methods/design.md)
+different behaviours. Before you repair code, read [What else could a repair change?](../methods/implement.md#what-else-could-a-repair-change)
+Reopen [design](../methods/design.md)
 when the choice itself needs reconsideration.
+
+Before you run a failed check again, read what it printed, and save it if you do not know the cause. **If the check then passes, still find out why it
+failed.** A failure that comes and
+goes can return at a worse moment, such as a release, and nobody can explain it once its output is gone. The gates of the standard
+Rust setup keep what a failed one printed in target/gates/failed/. If a reasonable search does not find the cause, put that output in an issue, or in the one that
+describes the failure already. You can go
+on with the work if the failure clearly has nothing to do with it. If it could come from your change, tell the owner in your report.
 
 ## Essential responsibilities
 
@@ -29,7 +36,8 @@ exception, for the case at hand or as a standing one recorded with its scope.
   needs a reader even if you saw no question. Remember what you settled with
   the owner. The diff does not show it.
   Work added since the review raises its own. Whether a repair or a rebase
-  deserves another reading is a matter of judgement.
+  deserves [another reading](../methods/review.md#repair-what-you-accept) is yours to judge. Ask whether it changes behaviour, or a claim, that a
+  reviewer had examined, or makes a new consequential choice. A correction that you can check directly needs none.
 - Establish what the owner has authorised you to integrate and publish.
   A standing delegation may already answer either question. A choice they left
   unanswered can [hold the merge](../methods/design.md#whose-choice-is-it).
@@ -59,7 +67,7 @@ the division.
 This is a default and not worth much effort. If the branch already reads well, or the rewrite meets conflicts,
 leave it as it is. No reviewer needs to ask for it.
 
-It is easier if you commit code and records separately while you work. Then only the commits of records have to be gathered, once,
+Gather the commits of records once,
 after the last review and before you integrate or open a pull request. How to do that depends on the branch. The tools below can help.
 
 ### Rewrite without losing anything

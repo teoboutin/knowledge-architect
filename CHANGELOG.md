@@ -24,6 +24,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: Agents read and save what a failed check printed before they run it again. If it then passes, they still find out why it failed, or put the output in an issue. They go on with the work if the failure clearly has nothing to do with it. Before they repair code after a failed check or a conflict, they read what else a
+  repair could change. Contribute now names what decides whether a repair or a rebase is read again.
 - patch: The Investigate method orders five steps that it only suggested. Agents read an entry on the area as if the change had shipped before they set it aside, look for what would prove an answer wrong before a choice rests on it, search the record before they treat a problem as new, and again in other words if nothing fits, and compare the
   conditions of an earlier investigation with theirs. Where a consequential choice depends on nobody else using something, and no check reaches every place that could hold a user, someone independent looks for users once, which costs one more agent. For a small change a reviewer can do it.
 - patch: When you ask broadly what could be better, agents look around briefly, show you up to three questions worth pursuing, and start once you have agreed on a direction. They keep working notes from the start. When they see a sign that it is time to stop, they tell you what is left, and
