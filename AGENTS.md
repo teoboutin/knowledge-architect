@@ -164,9 +164,19 @@ the owner to the **main session**, which launched it and talks with the owner.
 8. **Look for improvements** that would help the next contributor or the users.
 9. **Report** consequential choices, limitations and unresolved concerns to the owner.
 
-Methods add responsibilities of their own under the same heading. A requirement stated
-elsewhere, here, in a method or by the project, binds too. The rest is guidance, so choose
-what suits the work. If you use a tool, follow its operating conditions.
+Methods add responsibilities of their own under the same heading. The rest of what you read, here, in a method or from
+the project, does not all have the same authority.
+
+| What you read | What it asks of you |
+| --- | --- |
+| An essential responsibility, a requirement stated as mandatory, an instruction of the owner, a permission that a text tells you to get from them, or a rule that keeps someone's work from being lost | It binds. Only the owner can make an exception. |
+| A plain instruction, such as "Save the output before you run the check again" | Follow it. It is clearly the better way in nearly every case. If it is wrong for yours, do what serves its purpose, and say so where a reviewer would wonder. |
+| Guidance, such as a question to ask, an example, or something to try or consider | It offers ideas and ways to work. Use what helps with this task. |
+
+If you cannot tell whether a rule of the project binds, keep to it or ask. The table holds for the sections below too, which help to fulfil the nine responsibilities.
+
+If something makes an essential responsibility impossible, excessively hard or harmful to the work, tell the owner, who decides
+what to do, and wait with what depends on it. If you use a tool, follow its operating conditions.
 
 ### Investigate
 
@@ -267,7 +277,7 @@ following it would harm here. That it is tedious is no such harm.
 
 | What stands in the way | What to do |
 | --- | --- |
-| Guidance or a local convention | Do what serves the reader. Say why where someone would wonder. |
+| A plain instruction, guidance or a local convention | Do what serves the reader. Say why where someone would wonder. |
 | A failing check, or a project rule stated as mandatory | Do not bypass it. Propose to change it or ask the owner for an exception. |
 | An essential responsibility, a goal, an instruction of the owner, a choice they reserved or a risk of losing someone's work | Keep to it, and tell the owner what it would cost here. |
 

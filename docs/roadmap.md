@@ -35,7 +35,7 @@ items below can show what to change in them.
 - `issue@methodology@a-page-can-outgrow-one-read`
 - `issue@methodology@does-the-design-exchange-work`. The owner wants a discussion first, before any investigation or redesign.
 - `issue@methodology@report-what-a-piece-of-work-recorded`, also for that discussion
-- `issue@methodology@advice-that-was-meant-as-an-instruction`, for what AGENTS.md says about guidance
+- `issue@methodology@advice-that-was-meant-as-an-instruction`, for Design and the references
 - `issue@methodology@do-agents-read-the-references-now`, after some weeks of use
 - `issue@gates@rework-how-the-gates-are-started`. The owner has other
   ideas to describe first.

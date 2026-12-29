@@ -247,15 +247,15 @@ role to explain how to assess the work.
 Before you add a role, or a duty to one, ask what this reader could find that nobody else would. Could an existing
 reader do it? A role of its own helps when it needs another starting point or particular expertise.
 
-Give the reader a way to expose a problem and to explain its consequence. That an author skipped a step
-says nothing until the reader shows what it would have caught, unless the step was required or promised. Let the reader report a problem without a remedy. Otherwise they could
+Give the reader a way to expose a problem and to explain its consequence. Ask for a judgement of the result and not of how the author worked. A plain instruction that nobody
+followed shows in what is wrong with the result, or does not matter. What binds, such as an essential responsibility or a mandatory requirement of the project, has to be met in any case. Let the reader report a problem without a remedy. Otherwise they could
 keep back a conflict that they cannot resolve.
 
 %% See `design@methodology@configured-workflow`.
 ## What must the reader do?
 
 Imagine someone choosing a different way to achieve the purpose. What
-would be lost? If the project cannot do without the action itself, make it an essential
+would be lost? If the project cannot do without the action itself, or without its result, make that an essential
 responsibility and explain why. For example, a second reader can challenge an assumption the author
 never thought to question, so independent scrutiny is essential. Which command launches that reader remains a choice.
 If a project needs particular expertise for some work, name that work and say why.
@@ -265,25 +265,38 @@ A project addition can give its own requirements a separate heading where
 it appears. If it replaces a suggested technique, say when the local
 approach applies and what it still has to accomplish.
 
-%% See `habit@agents@treats-advice-as-optional`. The next section holds the opposite failure, so change them together.
-### Did you mean an order, a choice or an offer?
+%% See `principle@teach-methods-before-rules` for the three levels, and `habit@agents@treats-advice-as-optional`. The next section holds the opposite failure, so change them together.
+### Which authority does the instruction need?
 
-An essential responsibility binds, and only the owner can lift it. Keep it for an action that the project cannot do without. The rest of a text needs its form chosen too. Agents tend to skip what is worded as
-advice, and a plain order seems to work better than advice with a long explanation. Ask two questions of each instruction. What is lost if every
-agent skips it? Would it be right nearly every time?
+**Give each instruction the authority it needs, and no more.** Ask first whether the process itself matters, or only its result. A reader who did not write the work sees what its author
+cannot, and a good result does not show that anyone looked. So the review itself matters. How an author came to a clear explanation does not.
+
+| Level | What it is for | What happens when someone does not follow it |
+| --- | --- | --- |
+| Essential responsibility | A process that matters in itself, or a result that the project cannot do without. Require only that part, and leave the way to do it to the other levels. | Only the owner can accept it. The agent reports what stands in the way. |
+| Plain instruction | The way that is clearly better in nearly every case | Nothing critical. The work can be a little worse, and a review of the result or later work can repair it. |
+| Guidance | Approaches, questions and examples that do not fit every task | Nothing. The agent chooses how to use them. |
+
+How to decide, to argue or to record a design can take many shapes. Teach it mostly as guidance.
+
+**Ask of a new instruction whether guidance would do, and look for an argument before you give it more.** If everything is an absolute order, each addition has to be fitted
+around the others, and a minor instruction weighs as much as a vital one. An argument for a plain instruction can be that agents leave the step out, since they tend to skip what is worded as
+advice. Ask two questions. What is lost if every agent skips it? Would it be right nearly every time?
 
 | Answer | How to write it | Example |
 | --- | --- | --- |
-| Something is lost, and it is right nearly every time | A plain order, where the choice is made. Say what is enough. If a reader could apply it too far, add its purpose in a few words. Leave the other reasons in a comment of the source. | Save the output of a failure before you try again. The next run may replace it. |
-| Something is lost, and the case decides | Say that the choice is theirs, and name what decides it. | Decide whether a second reader should derive the answer independently. It pays when nobody would notice an error. |
-| Nothing is lost | An offer in a few words that says when it helps, or no sentence at all | If you keep working during a review, a slot of the worktree pool holds the revision still. |
+| The project cannot do without it, whatever the task | Under a heading for essential responsibilities, or with the words that it is mandatory or that only the owner can allow it. A bare imperative looks like a plain instruction. Say what is enough. | You must ask the owner before you publish. Only they can allow it. |
+| Something is lost, and it is right nearly every time | A plain instruction in the imperative, where the choice is made. Say what is enough. If a reader could apply it too far, add its purpose in a few words. Leave the other reasons in a comment of the source. | Save the output of a failure before you try again. The next run may replace it. |
+| Something is lost, and the case decides | Guidance that says that the choice is theirs, and names what decides it | Decide whether a second reader should derive the answer independently. It pays when nobody would notice an error. |
+| Nothing is lost | Guidance in a few words that says when it helps, or no sentence at all | If you keep working during a review, a slot of the worktree pool holds the revision still. |
+
+Where a lapse would be costly and the result would not show it, do not rely on the wording alone. Let a second reader look too, or a tool show it. That alone does not make the step essential, or most steps would become so.
 
 %% Drafts of ours kept getting an order that was wrong for some cases, per `design@methodology@what-a-method-keeps`.
-**When you write an order, look for a case where it would be wrong, and write its limit.** Try an unusual reader
-and an ordinary case that the order would forbid. If it was advice before, that may be why, so look for the reason, for example in a comment of the source.
+**When you write a plain instruction, look for a case where it would be wrong, and write its limit.** Try an unusual reader
+and an ordinary case that it would forbid. If it was advice before, that may be why, so look for the reason, for example in a comment of the source.
 
-A reader can depart from an order that is wrong for their case. Strictness where the case decides
-does more harm than a skipped piece of advice. The form is not everything either. Where a slip is costly, let a second reader or a tool look too.
+Strictness where the case decides does more harm than a skipped piece of advice.
 
 Read your draft for "consider", "try", "you can" and "see", and ask both questions there. Many of them can stay.
 
@@ -299,13 +312,13 @@ anything useful. We do not know why it did.
 
 Teaching a method often serves better. Explain what it achieves, when it
 helps and where it stops helping. The reader can then handle the case
-you did not think of. A rule tends to earn its place in cases like these.
+you did not think of. An essential responsibility tends to earn its place in cases like these.
 
 | Why require it | Example |
 | --- | --- |
 | The result must never be missing. | Someone independent examines the work before integration. |
 | A mistake cannot be undone. | Ask before publishing a version. |
-| It helps because everyone does the same. | Each task has its own worktree. |
+| One exception would harm the others. | Each task has its own worktree. |
 | The choice belongs to the owner. | Ask before adding a paid service. |
 
 Agents have other habits that can turn an instruction against its purpose.

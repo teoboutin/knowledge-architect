@@ -274,7 +274,7 @@ plan examined before building on it. The owner asked for this, and a fault found
 least to repair. It is strong advice and no duty. Nothing at integration requires it. That holds too when another agent carries out the plan on the same branch. A plan merged on its own is the work itself and gets its review.
 
 The other moment is narrower. If a plan depends on having found every user of something, and nothing else would show a missed one, Plan orders its author to have that list challenged, and Investigate asks the same of whoever makes such a choice without a plan, for the reasons in
-`design@methodology@record-searched-before-the-work`. It is a plain order and no essential responsibility.
+`design@methodology@record-searched-before-the-work`. It is a plain instruction and no essential responsibility.
 
 ### What does an early reading leave open?
 
@@ -375,8 +375,12 @@ a source. It cannot by itself show whether a different test oracle
 would expose a common error. Ask each reviewer to consider references
 in the area they judge. They can challenge the calculation even if
 the author read the reference. Conversely, an author can independently
-reach an equally sound approach. Ask what the technique would change
-and judge compliance separately where consultation was required.
+reach an equally sound approach. Ask what the technique would change.
+
+For plain instructions, reviewers judge the result and never how the author worked. The owner requires this. Such instructions are there to make the work better, so whether
+someone followed one matters only as far as the result shows it. A design written as a ledger of changes is a defect in the record, whoever read which page.
+A reviewer who went through the steps would also report many that changed nothing. What binds is different, such as an essential responsibility or an instruction of the owner. There the process can matter in itself, per `principle@teach-methods-before-rules`, and only the owner can accept that it was not met.
+What this leaves open is a lapse that the result does not show, such as a search nobody made. A reviewer can only find what was missed by looking for it independently.
 
 ### What if the contribution changes its own standard?
 

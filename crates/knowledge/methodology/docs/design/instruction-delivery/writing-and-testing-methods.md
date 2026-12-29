@@ -261,16 +261,16 @@ impression. If agents of a later model raise such ideas unasked, prompts can go.
 
 ### Why the form of a sentence is a choice
 
-Up to 0.12 our texts were mostly rules, and agents applied them where they did not belong. From 0.13 on they teach, and much of what we expect is worded as something to consider or try. The owner reports that agents act much less reliably on advice, per
-`habit@agents@treats-advice-as-optional`. The two habits pull in opposite directions, so neither form is right for everything. Author asks what is lost if every agent skips the sentence, and whether it would be right nearly every time. If both speak for it, it is an order with its moment and its limit.
-That is less than an essential responsibility, which only the owner can lift.
+Up to 0.12 our policy was to write everything as an absolute order, whatever its importance. The owner sees the fault of that release there, and not in how agents read instructions. Agents do also apply rules where they do not belong, per `habit@agents@applies-a-rule-too-far`, which made it worse. From 0.13 on they teach, and much of what we expect is worded as something to consider or try. The owner reports that agents act much less reliably on advice, per
+`habit@agents@treats-advice-as-optional`. The two habits pull in opposite directions, so neither form is right for everything. Author asks what is lost if every agent skips the sentence, and whether it would be right nearly every time. If both speak for it, it is a plain instruction with its moment and its limit.
+That is less than an essential responsibility, which only the owner can lift. `principle@teach-methods-before-rules` has the three levels.
 
 The reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". A reader who has to judge a case still needs the reason that decides it. Where we want the agent to use discretion, the text says so openly.
 The strictness of 0.12 was "a major defect that lead to all sorts of problems", in the owner's words.
 
-`principle@teach-methods-before-rules` had only rules and free choice, so it now names the plain order between them. `principle@rules-serve-quality` asks to say what a rule is for. A plain order does so in a few words where a reader could apply it too far.
+`principle@rules-serve-quality` asks to say what a rule is for. A plain instruction does so in a few words where a reader could apply it too far.
 
-The wording is not everything. The check of commit messages below was a plain order, and lapses were still reported after we repeated it, though we cannot tell which readers saw it. In our count of links, "use" was followed in 10 to 83 percent of cases and "see" in 22 to 86.
+The wording is not everything. The check of commit messages below was a plain instruction, and lapses were still reported after we repeated it, though we cannot tell which readers saw it. In our count of links, "use" was followed in 10 to 83 percent of cases and "see" in 22 to 86.
 The place, the author of the text and whether it seems to concern the reader matter as well.
 
 ### What can explain a missing action?
