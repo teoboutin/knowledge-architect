@@ -2,6 +2,11 @@
 
 ## Maintain a working design until its knowledge has transferred `subject:plan-lifetime`
 
+### Who decides that a plan comes first?
+
+The owner does, when a discussion closes, on a recommendation with its reason. They find it "always difficult to determine a way by which an agent can choose between plan first, or direct implementation". The 0.12 skill had a test with three conditions and pages of definitions, which is the kind of decision tree that agents stretch.
+A plan helps when someone who was not in the discussion builds it, when the work takes several branches or when a wrong direction would be costly to undo. The owner found that writing a plan the way 0.12 did "was quite good", only "excessively strict on structure over content" and nearly mandatory. Nobody has yet gone through a discussion, a reviewed plan and an autonomous implementation in this form.
+
 ### Keep a way back to the exchange
 
 The working document lets participants check their understanding while
@@ -213,7 +218,7 @@ contributor otherwise finds the gap when nobody can answer. Such a gap is a poli
 
 The other side has a check too. A session once carried out a commitment that its plan contained and nobody had shown the owner, `habit@agents@decides-for-the-owner`.
 A plan reads as agreed, so whoever takes it over looks in the exchange whether the owner has seen the commitments that matter.
-One within an agent's discretion does not hold up the work, per `design@methodology@fork-choice-in-weak-form`.
+One within an agent's discretion does not hold up the work, per `design@methodology@fork-choice-in-weak-form`, unless a discussion about it is still open.
 
 ### A premise can fail before the next session
 

@@ -357,7 +357,7 @@ who can decide.
 Asking for advice on a delegated choice can help the owner shape the
 result. If asking alone suspended delegation, a contributor could
 avoid a delay by withholding a useful question. Keep the distinction
-in `design@methodology@fork-choice-in-weak-form`. The agent can settle
+in `design@methodology@fork-choice-in-weak-form`. What an open design discussion is about waits for the owner, and so does a consequential choice met while working alone, per `design@methodology@structure-the-flow`. Otherwise the agent can settle
 the choice and explain its reasons while the owner's view remains
 unknown. It holds the merge only where merging would reach users at once
 or be costly to undo. In this repository nothing reaches users before a release, per

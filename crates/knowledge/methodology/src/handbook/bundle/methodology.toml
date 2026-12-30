@@ -36,6 +36,11 @@ description = "Use before any change, when questioning an existing design or whe
 source = "design.md"
 
 [[method]]
+id = "discuss"
+description = "Use before the first message about a consequential choice, when the owner brings an idea whose solution is open, and until that design discussion is closed."
+source = "discuss.md"
+
+[[method]]
 id = "plan"
 description = "Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan."
 source = "plan.md"

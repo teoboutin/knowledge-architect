@@ -2,6 +2,7 @@
 
 - `grounding-area@methodology@crate-boundaries` — Crate boundaries: Cargo's rules and one project's testing crate
 - `grounding-area@methodology@delegated-work` — What happened when work was delegated: unread lists, lost reports, stalled reviews
+- `grounding-area@methodology@design-discussions` — Design discussions: what agents showed the owner under 0.12 and since, and a trial on challenge
 - `grounding-area@methodology@goal-standard` — The goal standard: how other fields state and review high-level goals
 - `grounding-area@methodology@handbook-reads` — What reaches a reader opening a handbook file
 - `grounding-area@methodology@links-to-references` — Links to references: how seldom agents follow one, and when they read a page

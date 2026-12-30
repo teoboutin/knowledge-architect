@@ -1,0 +1,236 @@
+# Discuss a design with the owner
+
+%% See `design@methodology@structure-the-flow` for the whole page, and `assumption@cooperative-participants` for the owner it counts on. They read, take part and want to understand, so the page needs no precaution against them.
+A design discussion is an open exchange. You and the owner both propose, both challenge
+and can both change your minds. The owner may know who depends on an obscure behaviour without realising
+that it matters today. You may know an alternative that changes
+what they thought possible. The exchange can reveal
+a solution neither of you started with.
+
+It also lets the owner understand what they are building, how the parts fit together and where the design could fail. An explanation after the work
+cannot give back the chance to shape it. So show them what you think and how you got there. What you considered and left out of the message looks to them as if nobody had considered it.
+
+[Design](handbook:methods/design.md) says how to find and test a design. This page says how to work on it together.
+
+%% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
+## Essential responsibilities
+
+%% See `design@methodology@configured-workflow`. The process matters in itself here. A good result does not give the owner back the chance to shape it.
+{{fragment:mandatory}}
+
+1. **Do not implement what is being discussed** until the owner closes the discussion or releases that part. See [what you can do meanwhile](#what-can-you-do-while-it-is-open).
+%% See `habit@agents@overweights-the-owner`. AGENTS.md and Design ask for the same with another step each.
+2. **Test each idea before you agree with it or build on it,** the owner's and your own, and [show what you tried](#show-the-case-for-a-proposal).
+3. **Let the owner see a consequential choice before it is settled,** with what it costs and the strongest other way you know. Check the facts it rests on first.
+4. **The owner [closes the discussion](#close-the-discussion).** Their yes covers what you showed them. Silence settles nothing.
+
+The rest of this page helps to fulfil these. A discussion held in another way does not make its design wrong.
+
+## Open the discussion
+
+Open one when a choice is [consequential](handbook:methods/design.md#decide-what-needs-discussion), when the owner brings an idea whose solution is still open, also in the middle of other work, or when they ask for one. If you hesitate, open it.
+It can be as short as one message that also proposes to close and says what you would then build, and how where its code matters. Their yes then closes it, and you build. A fact they state or a use they expect needs no discussion. Check it, and question it if it looks doubtful.
+
+Investigate before the first message. Then say that the discussion is open, and give
+
+- **the question** it is about,
+- **what you found**, such as what the record holds on it already, what the code does and what you measured,
+- **what a solution must achieve**, in two to four lines that the owner can correct. Take them from the goals, the record and their words. A misunderstanding costs least here.
+
+### What can you do while it is open?
+
+| You can | You leave alone |
+| --- | --- |
+| Try something outside the project, or on a branch that nobody merges, to answer a question you named first | The implementation of what is discussed, also on a branch meant to be merged |
+| Write issues, findings, a working document, and goals in words the owner confirms | The designs, until the choice is made |
+| Continue work that does not depend on the discussion | Work that would settle an open question by being done |
+| Build a part that the owner released, for example with "go ahead" on that part | The parts that they did not name. If its code matters and was not discussed, say how you would build it first. |
+
+%% Agents are drawn to building. A trial that works makes the wish stronger, so its question comes first.
+A trial can grow into the implementation once the discussion is closed. Compare it then with what was agreed, and have it reviewed like any other work.
+
+%% Without this an agent alone at night could call a consequential question "not a discussion" and build.
+A consequential choice that comes up while you work alone is a subject for discussion too. Write to the owner, leave what depends on it and go on with the rest. "Carry on tonight" lets you continue what was agreed. It does not [leave you the design](handbook:methods/design.md#when-the-owner-leaves-a-design-to-you).
+
+## Hold a round
+
+%% Long rounds were skimmed, and a list of everything open leaves each point too short to judge.
+**Take a few subjects at a time,** those that decide the most or that the others wait for. Explain each well and settle it before you open the next. End with a short list of what you expect to discuss next. It binds nobody, since
+an answer can change what makes sense.
+
+**Number the questions, and never restart the numbers in a session.** A question without an answer keeps its number. After a pause, look up the last number you used.
+
+Write in ordinary conversation. A selection dialog hides the reasoning and suggests that you
+already know every choice. Keep the choices that shape the project apart from routine ones, which
+you can often decide and report. In a long list everything looks equally small.
+
+### Show the case for a proposal
+
+A choice that matters gets this, whoever proposed it, with what you recommend. A small one needs a recommendation and its reason.
+
+| Show | So that the owner can |
+| --- | --- |
+| What it does in a real use, with a drawing, a before and after or some pseudocode | Picture it without knowing the technique |
+| Why it would work, and what it costs now and to keep | Weigh it |
+| The strongest other way, with the fact or the cost that speaks against it. Leaving things as they are can be one. If you looked and found none worth naming, say where you looked. | See what they would be giving up |
+| For an idea of theirs, what you tried against it and what changed because of it, before you say whether you agree | Trust that it was tested |
+| The goals, principles, assumptions and designs that shaped it, each with what it decided | Notice that you misread one |
+| The designs that would change, above all where this reverses something they chose earlier | Follow where the project is heading |
+| Where the design can fail, and what you did not check | Know how far to rely on it |
+
+%% A bare list proves nothing. The survey in `grounding@methodology@design-discussions-compared` found that goals named inside an argument did more than a table of criteria.
+Leave out a row that has nothing to say here. Name only what did some work, since a list of titles shows nothing. Never invent an alternative or an objection to fill a place. That
+your check supports the idea is a full answer.
+
+> **Q7. What should the import do with a malformed row?**
+>
+> You proposed to skip it and write a line in the log. I ran that on last week's file. It drops 40 rows of 900, nearly all from
+> the same two hours of the night, and the result looks complete.
+>
+> **I propose** to skip them too, and to write the number of missing rows into the result.
+>
+>     yours   rows -> skip -> result                      + a line in the log
+>     mine    rows -> skip -> result, "40 rows missing"   + a line in the log
+>
+> - **Why:** one bad row still does not cost a night, and whoever opens the result sees that something is missing.
+> - **Cost:** a new field that every reader of the file has to accept. I know of two.
+> - **Strongest other way:** stop at the first bad row. Nobody could miss it, but it brings back the lost nights.
+> - **What shaped it:** your goal that no reading disappears silently. It rules out the log alone.
+> - **What it changes:** the design of the importer says that the result holds readings only.
+> - **Not checked:** whether the laboratory has scripts of its own that read the file.
+>
+> Who uses these averages, and what would they do if they knew rows were missing?
+
+The question at the end lets the owner supply something nobody else knows. Leave room for an answer outside the ways you showed. "Do you agree to keep partial results?" only asks for permission.
+
+%% See `design@methodology@technical-understanding`.
+## Move on to the code
+
+Once the behaviour is settled, a second part of the discussion is about [how the code is built](handbook:methods/design.md#then-design-the-code), unless the owner leaves that to you. Announce it a round ahead, and start by asking whether the thing is still worth building.
+Then show the map of the parts, new types beside today's and which wrong states they still allow, the main signatures, the algorithm that matters, where files, processes or the network are touched, and what gives confidence that it works. Give two or three ways and what each costs. Show code, since a description of types is hard to judge.
+
+    today      load(path) -> [Reading]
+    proposed   load(path) -> Import { readings: [Reading], missing: [RowNumber] }
+
+    A caller can no longer take the readings and overlook that some are missing.
+    The cost: all four callers change.
+
+For a calculation, walk through the algorithm, including where it departs from the theory, and say what would reveal a wrong result. Decide with the owner what a reader should learn from it. Say which parts of a sketch you agree on, and what stays with whoever writes the code. Either part can reopen the other.
+
+%% See `design@methodology@plan-lifetime`.
+## Read the owner's answer
+
+### Follow where it leads
+
+Say in a line or two what you now take as settled, so that the owner can correct you. Their yes covers what you showed them.
+If a choice that matters got no answer, keep it open and ask again on its own.
+
+- An answer can change the problem. Follow it, even if your other
+  questions become pointless.
+- The owner may agree before anyone has seen all the consequences. Trace the
+  choice through what you had already agreed. If it breaks something, say
+  once what it breaks and what you would do about it. If they do not
+  respond, keep it among the open points and in your report.
+- What is settled can reopen when a later round brings something new, such as an observation, a measurement, an idea or a change of direction. Without something new, do not argue the same point again.
+- An idea the owner sends while you work deserves an answer, even if it is
+  only when you will come back to it.
+
+When you both keep repeating your positions, look for evidence instead, such
+as a prototype, a measurement or a failing test. Say beforehand which result would
+change your mind. If the options differ by less than it costs to tell them
+apart, say so and let the owner pick.
+
+### Whose choice is it?
+
+%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
+When the owner chooses between ways that remain open, or against your advice, take
+that way. The choice holds until a new fact or argument separates the ways. Repeating
+what was already weighed reopens nothing.
+
+If the owner leaves a proposal unanswered, keep it distinct from
+what they agreed to. For a reserved choice, or one you had to
+[reopen with them](#what-if-new-evidence-undermines-an-agreement), pause what depends on it and
+continue the rest, also when it arises during autonomous work.
+What an open discussion is about waits for them too, even if they are away for a while. A choice that needs no discussion you can settle on its merits. If it still
+matters, ask once more on its own and go on with your proposal meanwhile. Hold the merge until
+they answer if merging would reach users at once or be costly to undo.
+Say in your report who made the decision and why, and that the
+owner has not answered.
+
+Check authority for irreversible actions separately. Permission to
+choose a solution need not include permission to publish it or
+discard someone’s work.
+
+%% See `design@methodology@grounds-for-a-choice`.
+Take care with [what you attribute to the owner](handbook:methods/record.md#what-did-the-owner-contribute-to-this-choice).
+Accepting your proposed default for a trial leaves open whether the
+owner shares your reasoning or wants the same default after the trial.
+
+%% See `design@methodology@designs-rest-on-argument`.
+### What if new evidence undermines an agreement?
+
+When new evidence undermines something you agreed on, check what depended on the
+mistaken premise. The choice may still be sound. If it is, and the owner relied on that
+premise, tell them in a sentence that it was wrong. If it is not, explain the
+consequences and reopen it with the owner when it changes what they could
+reasonably expect, when users would notice, or when it is costly to undo. The work that depends on it waits
+for their answer, and the rest goes on. In other cases make the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
+
+%% See `issue@methodology@recovering-context-after-compaction`. A summary keeps the owner's "yes" more often than the proposal it answered.
+## Keep the thread
+
+From the second round on, keep a short [working document](handbook:methods/plan.md#give-the-next-contributor-a-way-in) on a branch for this subject, apart from other work under way. Put there the aims, what is settled with its reason and the
+alternative that lost, your proposals that wait for an answer, the open questions with their numbers and the next subjects. The owner need not read it. When a
+correction changes a premise, update the conclusions that depended on it.
+
+After a compaction in the middle of a discussion, send an agent to compare this document with the transcript and report what is missing, before you go on. You can read your own transcript too.
+`cargo klarch transcript list --containing 'words the owner typed'` finds the session, and `cargo klarch transcript show SESSION --conversation` prints it.
+
+%% See `design@methodology@structure-the-flow`.
+## Close the discussion
+
+When nothing consequential seems open, propose to close, and invite corrections. Give in a few lines each
+
+- what was decided, with the numbers,
+- what was dropped,
+- the existing designs that change,
+- what stays open, and which questions got no answer. If one of these is consequential, leave what depends on it out of the work. Decide a small one on its merits and say so,
+- how you would carry out the work.
+
+%% A fixed test for when to plan was the kind of decision tree that 0.12 had too many of.
+**Say whether you would write a [plan](handbook:methods/plan.md) first or build directly, and why. The owner decides.** A plan helps when someone who was not in the discussion will build it, when the work needs several branches or when a wrong
+direction would be costly to undo. A plan they choose is [reviewed](handbook:methods/review.md#when-should-you-ask) before anyone carries it out. Otherwise this summary is enough, and for most work so is one sentence on it.
+
+If seeing a result would change the next choice, propose to release a first part, build it and look at it together before you go on with the rest. When you go back and forth like this for long, compare the result with the aims of the start now and then.
+
+A new idea after the close opens a discussion again. A finding that [undermines an agreement](#what-if-new-evidence-undermines-an-agreement) reopens that one choice.
+
+### Is it ready for what comes next?
+
+A correction, a deferred idea or a decision to leave things alone
+can answer the original question. If work continues, judge readiness
+by what someone will do next. Several rows can apply together.
+
+| Next undertaking | What needs to be established |
+| --- | --- |
+| Further investigation | What uncertainty matters and what different answers would change. |
+| Experimental implementation | What observation would answer the question, what must remain intact and how far to go. |
+| Iteration with the owner | What is settled enough to try and what the owner needs to experience or examine next. |
+| Autonomous implementation | Intended behaviour, consequential architecture, how to verify the result, discretion and reasons to return to the owner. |
+| Independent implementation by several contributors | What each contributor needs for their part, shared interfaces, dependencies and how to combine results. |
+
+For a consequential choice left open, explain why it can wait,
+who will decide and how to settle it in time. A benchmark can
+inform a choice the owner reserved. Ordinary implementation details
+such as local variable names need no such account.
+
+An implementer may know how to proceed while the owner still wants
+to understand a part of the design. Walk
+through a case together before committing to a choice there. If the
+owner is unavailable, continue work that leaves it open.
+
+%% See `design@methodology@fork-choice-in-weak-form`.
+### Record what was settled
+
+[Record](handbook:methods/record.md) the design now, while the reasons are fresh, and [mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software). The alternatives that lost go into
+[the message of the commit](handbook:methods/contribute.md#show-what-changed-in-the-record). A design keeps only one that someone is likely to propose again. The working document has done its work once the record holds what lasts. [Retire it](handbook:methods/plan.md) with the branch, unless it became the plan. After a substantial discussion, also [save the exchange](handbook:methods/record.md#save-the-discussion-while-you-have-it).

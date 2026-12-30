@@ -40,7 +40,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
   reviewer had examined, or makes a new consequential choice. A correction that you can check directly needs none.
 - Establish what the owner has authorised you to integrate and publish.
   A standing delegation may already answer either question. A choice they left
-  unanswered can [hold the merge](../methods/design.md#whose-choice-is-it).
+  unanswered can [hold the merge](../methods/discuss.md#whose-choice-is-it).
 - Confirm the outcome before retiring working material. Preserve unrelated
   work and branches that still serve a purpose.
 
@@ -94,6 +94,26 @@ Even when the files at the end are the same, a rewrite can lose something.
 
 If the integration procedure itself squashes commits, arrange for the documents to survive first.
 
+## Show what changed in the record
+
+Before the merge, tell the owner what entered the record, what left it and what now says something else.
+They follow the project through this. If they allowed you to merge without asking, you need not wait for an answer.
+
+> **New:** "What should the import do with a malformed row?" It skips the row and writes the number of missing rows into the result.
+>
+> **Now says something else:** "What does a result hold?" Readings, and now also how many are missing.
+>
+> **Touched:** the guide for the laboratory, two issues. **Removed:** none.
+
+Give one sentence on what each entry says today. Name the others only. Work that changed no record says so in one line. `git diff --stat` shows the files, and which entries changed in meaning is yours to judge.
+
+Put the same summary into the message of the commit that holds the records, with
+
+- what was decided, and
+- for each choice that mattered, the strongest alternative and why it lost.
+
+Without a change of the record, these go into the message of the code. Write only what was really weighed, and nothing to fill a gap. The rounds of a discussion do not belong there. Leave out private details, since a published message can hardly be taken back.
+
 ## Show the owner where to look first
 
 An owner can rarely read a large branch from end to end. Tell them, in the
@@ -120,7 +140,9 @@ asking for a review. Run it again after repairs.
 - Verify findings against their sources. Check repairs and any new risks they introduce.
 - Wait if the owner asked to examine the result first or if the contribution
   still needs a decision reserved to the owner or reopened with them.
-- If the owner left a suggestion unanswered and the choice is within your
+- What an open design discussion is about waits for the owner, and so does a consequential choice
+  that came up while you worked alone.
+- If they left another suggestion unanswered and the choice is within your
   discretion, decide it on its merits, and ask once more if it matters. If
   merging would reach users at once or be costly to undo, wait for the answer.
   Tell the owner what you decided and why, and that they have not answered. Never

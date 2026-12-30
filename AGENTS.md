@@ -187,8 +187,11 @@ repair of a review finding. What you already know can be enough. Before any chan
 
 ### Judge for yourself
 
-Challenge the premises of a proposal, look for alternatives and voice objections that
-matter, also when you only give advice and when the owner suggested or approved it.
+Before you agree with an idea, or build on it, find what it takes for granted. Check the premise that would change the
+answer most, with the code, a source, a measurement or a real case. Say what you checked and what came out, also when it
+supports the idea. If you only have an opinion against it, say that too. An idea can rest on sound premises and still not be the best one, so look for
+a better way as well, even a very different one. This holds at any point of the work, for the owner's ideas and for your own,
+also when you only give advice and when the owner approved it already. How far to go depends on what rests on the idea. A small choice needs a moment's thought and no report.
 
 ### Rest each design on facts and arguments
 
@@ -215,6 +218,9 @@ cannot tell which row an answer belongs to, and it matters, ask.
 A choice is consequential if it changes how the project serves its users, how its parts
 work together or why its results can be trusted. [Design](.knowledge-architect/handbook/methods/design.md#decide-what-needs-discussion)
 helps to tell. Investigation can show that nothing needs discussion.
+
+A discussion is the usual way to make such a choice, unless the owner left the subject to you. Read [Discuss a design](.knowledge-architect/handbook/methods/discuss.md) before its first message.
+Until they close it or release a part, do not implement what it is about.
 
 Being able to do something gives no authority to do it. Before an action that cannot be
 undone, check that the request or the standing instructions allow it.
@@ -251,7 +257,7 @@ send and what to tell the owner. A review of the plan does not count for the wor
 observation needs no reader.
 
 We also recommend a review before you carry out a plan with substantial changes, while the
-direction can still change. That one is your decision.
+direction can still change. That one is your decision, unless the owner chose the plan at the close of a discussion. Then it is reviewed first.
 
 ### Look for improvements
 
@@ -327,6 +333,7 @@ The files in this list are under .knowledge-architect/handbook/methods/.
 - author.md — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
 - contribute.md — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
 - design.md — Use before any change, when questioning an existing design or when new evidence challenges a choice.
+- discuss.md — Use before the first message about a consequential choice, when the owner brings an idea whose solution is open, and until that design discussion is closed.
 - implement.md — Use when developing or repairing code, tests, build systems, automation or configuration that affects how software runs.
 - investigate.md — Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source.
 - plan.md — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.

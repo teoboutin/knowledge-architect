@@ -168,6 +168,9 @@ how to proceed if an owner refused or changed direction. Designing
 for an adversarial owner drew attention away from understanding
 what the owner wanted.
 
+An owner who holds a design discussion takes part in it, reads the answers and tries to understand them. So a method can count on what it shows them, and
+needs no test of whether they read it.
+
 Good faith lets us rely on ordinary discussion to clarify intent and correct
 misunderstandings. It leaves no basis for treating silence as agreement
 or assuming that an owner catches every mistake.

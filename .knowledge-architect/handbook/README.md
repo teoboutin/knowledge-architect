@@ -6,6 +6,7 @@
 - [author](methods/author.md) — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
 - [contribute](methods/contribute.md) — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
 - [design](methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
+- [discuss](methods/discuss.md) — Use before the first message about a consequential choice, when the owner brings an idea whose solution is open, and until that design discussion is closed.
 - [implement](methods/implement.md) — Use when developing or repairing code, tests, build systems, automation or configuration that affects how software runs.
 - [investigate](methods/investigate.md) — Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source.
 - [plan](methods/plan.md) — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.

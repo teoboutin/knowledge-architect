@@ -17,7 +17,9 @@ asking for a review. Run it again after repairs.
 %% See `design@knowledge-architect@owner-reservations`.
 - Wait if the owner asked to examine the result first or if the contribution
   still needs a decision reserved to the owner or reopened with them.
-- If the owner left a suggestion unanswered and the choice is within your
+- What an open design discussion is about waits for the owner, and so does a consequential choice
+  that came up while you worked alone.
+- If they left another suggestion unanswered and the choice is within your
   discretion, decide it on its merits, and ask once more if it matters. If
   merging would reach users at once or be costly to undo, wait for the answer.
   Tell the owner what you decided and why, and that they have not answered. Never

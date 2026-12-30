@@ -101,10 +101,9 @@ Before you remove one of these, see whether its reason still holds.
 | Record | The purposes of a citation | They name reasons that a writer might not think of. |
 | Design | The advice on architecture, although a reference teaches it at greater length | Design work "should leave as little as possible open to the implementer", as the owner put it. Agents who are only asked to consider a module split never make one, as the owner reports in `design@methodology@module-split-guidelines`. A pointer would probably be passed over in the same way, and most work on code needs it. |
 | Design | When Plan and Author join | Nothing else says it at that moment. |
-| Design | What helps the owner to judge a design | Verification and limits are easy to leave out unnoticed. |
 | Design | `report --attempt 42`, and the command that became a handbook | Each shows a mistake that looks right from inside. |
 | Design | The interrupted simulation, and uncertainty across three steps | The first shows how to look for a failure in the middle of an operation, the second an area of knowledge that no single component reveals. |
-| Design | The two dialogues | The owner thinks that "the example discussion is not the right delivery", so they wait for `issue@methodology@does-the-design-exchange-work`. The one on rounding an export shows how a question can change the problem, and "In the export example" and `design@methodology@structure-the-flow` rely on it. The one on malformed rows shows a proposal with its costs. |
+| Discuss | The proposal on malformed rows | It shows the form of a proposal, which a list of what to show leaves abstract. A dialogue shows how a talk went, and the owner found that "the example discussion is not the right delivery". |
 | Investigate | The table of purposes, such as diagnosis and exploration | An agent knows these kinds of question. In the owner's words, agents "are bad at coming up with something original if nothing in their context points to the idea", and the table is small. |
 | Investigate | A second reader for conclusions from an absence other than "nobody else uses it", as a choice | It pays when nobody would notice the mistake. For users that is the ordinary case, so there it is an order, here and in Plan. |
 | Investigate | The command that lists implementation gaps | Nobody would guess it. |
