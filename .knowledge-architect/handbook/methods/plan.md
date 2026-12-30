@@ -284,7 +284,7 @@ such an agreement from archived exchanges.
 Give a later transcript reviewer a route to the design exchange.
 The implementation session's transcript may contain only the handoff
 and what followed. Identify the archived selection and where to find
-it in history, or link the conversation in `material/`. Before you save
+it in history, or link the conversation in `material/`. If it is not archived yet, name the session with its first and last message. Before you save
 the exchange, read [how to do it](../references/knowledge/recovery.md#save-a-discussion-for-later-readers).
 
 ### Prepare for work while the owner is away

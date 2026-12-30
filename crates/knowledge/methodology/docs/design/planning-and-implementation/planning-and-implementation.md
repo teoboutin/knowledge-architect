@@ -35,12 +35,24 @@ the conversation selection. A transcript records what the harness
 attributed to participants. It cannot certify what appeared on screen.
 Tool activity can help verify a claim separately.
 
-Use the end of substantial design work as the occasion to save the
-exchange. An autonomous handoff makes that moment apparent. During
-iteration the owner can signal that the session will end and leave
-time to save it. An abrupt interruption can still leave gaps. There
-is little reason to have contributors maintain a second transcript
-throughout the discussion.
+A design discussion has a message that opens it and one that closes it, per `design@methodology@structure-the-flow`. The archive holds what lies between them, and any message with a substantial proposal that the discussion took up,
+so nobody has to judge which exchanges are useful. The owner proposed this, and finds a clear limit on what to archive and when "fairly important".
+
+| Case | What happens | Why |
+| --- | --- | --- |
+| Someone brought a substantial proposal before the opening message | It is included, unless the subject was put off and the message is very old | The proposal is what prompted the choice. An owner often brings one, and the agent then opens the discussion. |
+| The owner rules on the subject after the close | It is added | After the discussion of 30 December 2026 one more ruling settled what an agent does with a choice that it meets while working alone. |
+| One message and a yes | No archive | The commit message holds the outcome. |
+| Nothing is built | Archived with the branch that records why | The reasons against an idea are easily lost. |
+| Conversation outside a discussion | No archive | What lasts goes into the record. A remark that nobody recorded is lost once the harness deletes the session. |
+
+The other way is to archive everything since the last archive. It loses nothing. Two such archives here had 322 and 169 KB and mixed many subjects, while the
+discussion on design discussions has 51 KB. Here the owner allows each before it becomes public, and a later reader looks for one subject.
+
+The archive goes at the end of a branch that the discussion led to, and Contribute asks for it before the merge. A branch of its own needs a run of CI and a merge.
+The owner finds that a waste of time for so little value. The two commits that add and remove the file say nothing about the present project, so the shape we ask of the other commits, `design@methodology@one-commit-for-the-records`, does not apply to them.
+An archive that waits for the owner's permission holds up no merge. It leaves an issue, since the working document that names the session goes with the branch.
+Archiving at the merge and not at the close has a cost. Claude Code deletes a session after 30 days by default, per `grounding@harnesses@session-files`. Discuss therefore asks for the file at the close if the merge is far away.
 
 The history directory gives future investigators a place to search
 across changes in plan layout, even for work without a plan. When the

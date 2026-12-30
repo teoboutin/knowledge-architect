@@ -81,6 +81,22 @@ Even when the files at the end are the same, a rewrite can lose something.
 
 If the integration procedure itself squashes commits, arrange for the documents to survive first.
 
+%% See `design@methodology@plan-lifetime`. It stands outside the replaceable part on the shape of the branch, so that a project with a
+%% shape of its own still gets it.
+## Archive the discussions behind this branch
+
+Before you open a pull request, or before the merge if there is none, ask whether a [design discussion](handbook:methods/discuss.md) with the owner led to this branch, or is related to it, and is not archived yet. If so, archive it on this branch.
+Someone who questions the choice later can then read what prompted it and what the owner agreed to.
+
+- **What:** the discussion up to the message that closed it, and what the owner ruled afterwards on the same subject. Begin where someone, often the owner, brought the first substantial proposal that it took up, also when that was before the discussion was opened. If the subject was put off and taken up much later in the session, you can leave the old message out. Each discussion gets a file of its own. One that took a single message and a yes needs none, since its outcome is in the commit message.
+- **Where:** in two commits at the end of the branch. One adds the file and the next removes it. They stay as they are when you give the other commits their shape. If the integration squashes commits, they would vanish, so agree on a lasting place with the owner first.
+- **How:** [Save a discussion](handbook:references/knowledge/recovery.md#save-a-discussion-for-later-readers) has the commands and says what to check before others can read the file.
+
+`git log --diff-filter=A --oneline -- .knowledge-architect/history/` shows what is archived already. A discussion saved in the `material/` of its plan is not listed there and needs no second copy. If the owner ruled on an archived discussion since, archive that part in a file that names the first.
+
+An archive is no reason to open a branch. If nothing was built, the discussion goes with the branch that records why. If you have to merge without an archive, for example because the owner has not yet allowed its publication, open an issue that names the session, its first and last message and
+where you saved the file outside Git.
+
 %% See `design@methodology@summary-of-the-record`.
 ## Show what changed in the record
 

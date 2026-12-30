@@ -3,9 +3,9 @@
 The reasons behind the methods and the record were discussed with the owner at length. Some designs cite a question by its number,
 as in Q1533. This says where to read those exchanges. They are historical evidence. An instruction quoted there may no longer apply.
 
-## Where can I read what the owner said in December 2026? `subject:exchanges-with-the-owner`
+## Where can I read what the owner said behind a design? `subject:exchanges-with-the-owner`
 
-### Eight selections are in Git history
+### Eight selections cover the work up to 25 December 2026
 
 Each was added in one commit and removed in a later one. They hold the text of the owner and of the agent, with progress updates and without tool
 calls. Read a reply together with the proposal it answers, and with later corrections.
@@ -23,6 +23,15 @@ calls. Read a reply together with the proposal it answers, and with later correc
 
 For example, `git show b128471cf:.knowledge-architect/history/2026-12-25-release-0.13-and-after/README.md` prints one. The question numbers
 started more than once, so use the L number to name a message.
+
+### Later design discussions have an archive each
+
+The directory is named after the date and the subject. This lists the commits that added one, the eight above included.
+
+    git log --diff-filter=A --oneline -- .knowledge-architect/history/
+
+Print one with `git show <commit>:<path>`, and add `--name-only` to the first command to see the paths. The conversation outside a discussion is not
+archived. That holds for Q1652 to Q1774 too, about release 0.15.0, `search` and the wording of the methods. It was mostly rulings on single passages, and nobody checked that each reached the record.
 
 ### The plan they belonged to
 

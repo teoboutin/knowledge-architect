@@ -78,7 +78,7 @@ is no argument for a move, and that something is said twice is not enough to rem
 
 | In a reference | Why its reader notices the need | What the method keeps |
 | --- | --- | --- |
-| How to save an exchange | It is needed once, at the end of a discussion. | The duty to save it, read while the exchange can still be saved |
+| How to save an exchange | It is needed once, at the end of a discussion. | Discuss names the archive at the close, while the exchange can still be saved. Contribute asks for it before the merge. |
 | Whether some knowledge deserves a register of its own, how to open a design map and how to turn an area file into a directory | Few pieces of work do any of these. Whoever opens a map or divides an area knows it, and `check` refuses a malformed map. An agent may not think of a register for some knowledge, so the method keeps a prompt. | The row "Perhaps a collection of its own", and how to start an area, see below |
 | A complete first design subject | A project without subjects knows that it has none. In an established one, as the owner says, "agents are reading well formed and reviewed subjects all the time". | That a new capability needs no failure to justify it, so that nobody invents one |
 | The questions to ask of a finding | Someone who writes a finding knows it. | In a few sentences what every finding needs, such as its source and conditions. Someone who writes a short observation inside an argument needs these too, and has no reason to open the page. |

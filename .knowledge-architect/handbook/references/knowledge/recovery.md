@@ -261,7 +261,7 @@ contributors would otherwise have to recover again.
 
 ## Save a discussion for later readers
 
-[Record](../../methods/record.md#save-the-discussion-while-you-have-it) says which exchanges to keep and when.
+[Contribute](../../methods/contribute.md#archive-the-discussions-behind-this-branch) says which discussions to archive and when.
 
 ### Find the session
 
@@ -291,7 +291,7 @@ the owner's first question about calibration.
 refused a call and said why, find that line with `--tools` and add it.
 `--to` or `--to-line` ends the selection. Add a title and a few lines at
 the top. Say what the discussion was about, why it is worth keeping and
-that instructions quoted in it may no longer apply. Keep intermediate progress messages as well as questions, replies
+that instructions quoted in it may no longer apply. Mark each place where you left something out. Keep intermediate progress messages as well as questions, replies
 and corrections. An update can shape what the owner understands
 even when the final answer never mentions it.
 
@@ -306,7 +306,7 @@ cannot prove what appeared on the owner's screen.
 
 For an archive, commit the file as README.md in a new directory under
 .knowledge-architect/history/, named after its date and subject. Remove it
-in a later commit. Keep both commits through integration. If the project squashes
+in the next commit. Name the subject and the numbers of the questions in the message, since later readers search for these. Keep both commits through integration. If the project squashes
 changes, agree on a lasting location first.
 
 If readers need the exchange while using a [plan](../../methods/plan.md),
