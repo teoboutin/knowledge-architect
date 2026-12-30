@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch generate`
 
-## Next release
+## 0.16.0
 
 ### Migration
 
@@ -10,15 +10,17 @@
 
 #### knowledge-architect-methodology
 
-- patch: the method Design is now two, methods/design.md and methods/discuss.md. If your own files or personal instructions name design.md for discussions with you, add discuss.md. An addition of yours to `design` that is about the discussion belongs to `discuss` now. Design has room for about 10,000 bytes again. Headings of design.md that are gone have a new place. If your own files link to one, change the link. `check` does not notice.
-  - "Whose choice is it?" and "What if new evidence undermines an agreement?" are in methods/discuss.md under the same headings, and "Read the answer, then follow where it leads" as "Follow where it leads".
-  - For "Talk it through with the owner", "Show the owner enough to judge", "Ask questions that let the owner think" and "What would help the owner judge the design?" see "Hold a round" and "Move on to the code" there. For "What does the owner's answer settle?" see "Read the owner's answer", and for "When can the discussion end?", "Keep the exchange" and "Choose how to carry the design into the work" see "Close the discussion".
-  - For "Argue the proposals together" see "Find and test the proposals" in methods/design.md, and for "Design behaviour and implementation together" see "Start with the behaviour" and "Then design the code" there. "What can a discussion uncover?" is gone.
-- patch: the heading "Save the discussion while you have it" of methods/record.md is gone. See "Archive the discussions behind this branch" in methods/contribute.md. If your own files link to it, change the link. `check` does not notice.
 - patch: an imperative in your own instructions now counts as a plain instruction, which an agent may depart from where it is wrong for the case, though one in doubt keeps to a rule of the project or asks. Before, any requirement of the project was said to bind. If one of yours has to bind, say that it is mandatory or that only the owner can allow an exception. If one was only a suggestion, word it as such.
-- patch: the heading "Did you mean an order, a choice or an offer?" of methods/author.md is gone. See "Which authority does the instruction need?" there. If your own files link to it, change the link. `check` does not notice.
-- patch: two headings of methods/assessment.md are gone. For "Choose a question you can learn from" see "Settle the direction with the owner", and for "When would working notes help?" see "Keep working notes". If your own files link to one of them, change the link. `check` does not notice.
-- patch: the heading "Try reading the record as if the change had shipped" of methods/investigate.md is gone. See "Read each entry as if the change had shipped" there. If your own files link to it, change the link. `check` does not notice.
+- patch: the method Design is now two, methods/design.md and methods/discuss.md. If your own files or personal instructions name design.md for discussions with you, add discuss.md. An addition of yours to `design` that is about the discussion belongs to `discuss` now. Design has room for about 10,000 bytes again before Codex would cut it.
+- patch: start a new session after you upgrade. A session that already ran can go on giving its reviewers the old text of their roles. From this version on a role holds a fingerprint of its text, so that the agent looks for it in its checkout and follows the text there if it has changed.
+- patch: headings in five methods are gone. If your own files link to one, change the link. `check` does not notice.
+  - methods/design.md: "Whose choice is it?" and "What if new evidence undermines an agreement?" are in methods/discuss.md under the same headings, and "Read the answer, then follow where it leads" is there as "Follow where it leads".
+    For "Talk it through with the owner", "Show the owner enough to judge" and "Ask questions that let the owner think" see "Hold a round" there, for "What would help the owner judge the design?" also "Move on to the code", for "What does the owner's answer settle?" "Read the owner's answer", and for "When can the discussion end?", "Keep the exchange" and "Choose how to carry the design into the work" "Close the discussion".
+    For "Argue the proposals together" see "Find and test the proposals" in methods/design.md, and for "Design behaviour and implementation together" see "Start with the behaviour" and "Then design the code". "What can a discussion uncover?" has no successor. The title is now "Design".
+  - methods/assessment.md: for "Choose a question you can learn from" see "Settle the direction with the owner", and for "When would working notes help?" see "Keep working notes".
+  - methods/author.md: for "Did you mean an order, a choice or an offer?" see "Which authority does the instruction need?".
+  - methods/investigate.md: for "Try reading the record as if the change had shipped" see "Read each entry as if the change had shipped".
+  - methods/record.md: for "Save the discussion while you have it" see "Archive the discussions behind this branch" in methods/contribute.md.
 
 ### New features
 
@@ -26,29 +28,27 @@
 
 - patch: `klarch worktree` commands on the same clone wait for one another. When several ran at once, one could fail with an error of Git such as
   "failed to read '.git/worktrees/3/locked'". A command that waits for more than two seconds says so.
+- patch: the README that `init` writes for xtask says what the last line of the gates' report means and where the full output of each gate is. For an existing project, copy the passage from
+  [the template](https://github.com/teoboutin/knowledge-architect/blob/main/crates/cli/src/create/scaffold/xtask-readme.md) into your xtask/README.md.
 
 ### Workflow
 
 #### knowledge-architect-methodology
 
-- patch: design discussions with you have a visible form again. The agent opens one when a choice is consequential or you bring an idea whose solution is open. It says what it found and what a solution has to achieve, and takes a few subjects in each message, with question numbers that do not start again. A proposal that matters comes with its reasons, its cost, the strongest other way, what was tried against your idea,
-  the goals and designs that shaped it and the designs it would change. While a discussion is open, the agent does not implement what it is about, also when you are away, and a consequential choice that it meets while working alone waits for you too. You close it, and choose then whether a plan comes first.
+- patch: design discussions with you have a visible form. The agent opens one when a choice is consequential or you bring an idea whose solution is open. It says what it found and what a solution has to achieve, and takes a few subjects in each message, with question numbers that do not start again. A proposal that matters comes with its reasons, its cost, the strongest other way, what was tried against your idea,
+  the goals and designs that shaped it and the designs it would change. While a discussion is open, the agent does not implement what it is about, also when you are away, and a consequential choice that it meets while working alone waits for you too. You close it, and choose then whether a plan comes first. A plan you choose is reviewed before anyone carries it out. Before, that was the agent's choice.
 - patch: once the behaviour is settled, a discussion goes on to how the code is built, with a map of the parts, types and signatures. You can leave that part, or a whole design, to the agent, also by a standing instruction in your project. A fresh agent then challenges a choice that would be costly to undo.
-- patch: Design and four references no longer order what was only meant as a suggestion. For example, once the agent has looked at the code and found no choice that matters, it needs no map of the parts. A few steps that were only suggested are now asked for. Someone independent looks for other users when a proposal rests on there being none. The agent asks you about a lost reason that could change a decision, and compares a shortened text with the old one.
-- patch: Review asks to name the report file in the assignment, since agents otherwise often left it out, and to take line numbers of a session only from `klarch transcript`. Under remote control Claude Code keeps a second copy with other numbers.
-- patch: a role that your harness launches holds a fingerprint of its text. The agent looks for it in its checkout and, if the role there has changed, follows that one. So a session that ran before an upgrade, or on a branch that changes a role, no longer gives its reviewers the old text. This works from the second upgrade on. Until then, start a new session after you upgrade.
-- patch: Contribute says what the last line of the gates' report means and where the full output of each gate is. It leaves this out where you replaced the integration procedure. The README that `init` writes for xtask says the same. You can copy it from there into an existing project.
-- patch: before a merge, agents archive the design discussions that led to the branch, each from the first proposal it took up to its close, in two commits at the end of that branch. They open no branch for it, and archive no conversation outside a discussion. Before, they were to save the useful exchanges of a substantial discussion.
 - patch: before a merge, agents tell you which entries of the project record are new, gone or now say something else. The commit message holds the same, with the choices that mattered and the alternative that lost.
-- patch: AGENTS.md asks agents to check the premise of an idea that would change the answer most, and to say what came out, before they agree with it or build on it, and to look for a better way. A small trial did not show that this works better than the text before.
-- patch: AGENTS.md now tells agents which authority an instruction has. An essential responsibility binds, and if one is impossible, excessively hard or harmful to the work, the agent tells you and you decide. A plain instruction is followed unless it is wrong for the case. Guidance offers ideas to choose from. Before, agents were told that whatever is not required is guidance.
+- patch: before a merge, agents archive the design discussions that led to the branch, each from the first proposal it took up to its close, in two commits at the end of that branch. They open no branch for it, and archive no conversation outside a discussion and none that a single message settled. Before, they were to save the useful exchanges of a substantial discussion.
+- patch: AGENTS.md tells agents which authority an instruction has. An essential responsibility binds, and if one is impossible, excessively hard or harmful to the work, the agent tells you and you decide. A plain instruction is followed unless it is wrong for the case. Guidance offers ideas to choose from. Before, agents were told that whatever is not required is guidance.
   Author says how to choose the level. Reviewers judge the result, and do not report by itself that a plain instruction was skipped.
-- patch: Agents read and save what a failed check printed before they run it again. If it then passes, they still find out why it failed, or put the output in an issue. They go on with the work if the failure clearly has nothing to do with it. Before they repair code after a failed check or a conflict, they read what else a
-  repair could change. Contribute now names what decides whether a repair or a rebase is read again.
-- patch: The Investigate method orders five steps that it only suggested. Agents read an entry on the area as if the change had shipped before they set it aside, look for what would prove an answer wrong before a choice rests on it, search the record before they treat a problem as new, and again in other words if nothing fits, and compare the
-  conditions of an earlier investigation with theirs. Where a consequential choice depends on nobody else using something, and no check reaches every place that could hold a user, someone independent looks for users once, which costs one more agent. For a small change a reviewer can do it.
-- patch: When you ask broadly what could be better, agents look around briefly, show you up to three questions worth pursuing, and start once you have agreed on a direction. They keep working notes from the start. When they see a sign that it is time to stop, they tell you what is left, and
+- patch: AGENTS.md asks agents to check the premise of an idea that would change the answer most, and to say what came out, before they agree with it or build on it, and to look for a better way. A small trial did not show that this works better than the text before.
+- patch: some steps that the methods and references only suggested are now asked for, because nobody would notice that one was skipped. Agents read an entry on the area as if the change had shipped before they set it aside, look for what would prove an answer wrong before a choice rests on it, search the record before they treat a problem as new, and compare the conditions of an earlier investigation with theirs.
+  Where a consequential choice depends on nobody else using something, and no check reaches every place that could hold a user, someone independent looks for users once, which costs one more agent. For a small change a reviewer can do it. Agents ask you about a lost reason that could change a decision. In the other direction, Design and a few references no longer order what was only meant as a suggestion.
+- patch: agents read what a failed check printed before they run it again, and save it if they do not know the cause. If the check then passes, they still find out why it failed, or put the output in an issue. They go on with the work if the failure clearly has nothing to do with it. Contribute names what decides whether a repair or a rebase is read again, and says what the last line of the gates' report means and where the full output of each gate is. It leaves out this last part where you replaced the integration procedure.
+- patch: when you ask broadly what could be better, agents look around briefly, show you up to three questions worth pursuing, and start once you have agreed on a direction. They keep working notes from the start. When they see a sign that it is time to stop, they tell you what is left, and
   you decide, unless you left that to them. Before you leave them to work alone, they settle with you what they may decide. They also look for another way to serve a purpose where nothing is wrong, look for a common cause of findings that look alike before they repair any, and list the cases before they say that something holds for all or none.
+- patch: whoever launches a reviewer names its report file in the assignment, since agents otherwise often left it out, and takes the line numbers of a session only from `klarch transcript`. Under remote control Claude Code keeps a second copy with other numbers.
 
 ## 0.15.0
 
