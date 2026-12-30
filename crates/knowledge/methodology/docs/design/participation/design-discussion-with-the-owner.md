@@ -478,6 +478,8 @@ The other way is to ask for equal challenge at all times. We ask for that too. W
 
 Agents could fail to open one. This owner sees that clearly and can redirect them, so the condition for opening stays simple. An owner who does not know the form may miss it.
 
+The opening and the close also say what is archived, per `design@methodology@plan-lifetime`.
+
 The page counts on `assumption@cooperative-participants`. The owner reads the answers and tries to understand them, so a yes covers what they were shown, and the page has no rule to test whether they read it.
 
 ### Nothing under discussion is built

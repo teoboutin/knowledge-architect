@@ -55,7 +55,10 @@ For a changing quantity such as the number of open issues, give the
 command that answers the question today. Preserve the observed value
 when the observation itself matters, including in an issue.
 
-To read what the owner said behind a design of December 2026 or earlier, see `grounding@methodology@exchanges-with-the-owner`.
+To read what the owner said behind a design, see `grounding@methodology@exchanges-with-the-owner`.
+
+This repository is public. Before you push a discussion that you archive, as Contribute describes, show the owner the file and wait until they allow its publication. Leave out
+what concerns their other projects or their personal configuration.
 
 ## Verify before relying on anything
 

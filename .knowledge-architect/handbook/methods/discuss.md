@@ -217,4 +217,6 @@ owner is unavailable, continue work that leaves it open.
 ### Record what was settled
 
 [Record](../methods/record.md) the design now, while the reasons are fresh, and [mark what is not built yet](../methods/record.md#when-the-design-runs-ahead-of-the-software). The alternatives that lost go into
-[the message of the commit](../methods/contribute.md#show-what-changed-in-the-record). A design keeps only one that someone is likely to propose again. The working document has done its work once the record holds what lasts. [Retire it](../methods/plan.md) with the branch, unless it became the plan. After a substantial discussion, also [save the exchange](../methods/record.md#save-the-discussion-while-you-have-it).
+[the message of the commit](../methods/contribute.md#show-what-changed-in-the-record). A design keeps only one that someone is likely to propose again. The working document has done its work once the record holds what lasts. [Retire it](../methods/plan.md) with the branch, unless it became the plan.
+
+If the discussion took more than one round, it is [archived with the branch](../methods/contribute.md#archive-the-discussions-behind-this-branch). Note the session with its first and last message in the working document. If the owner has to allow the publication, ask now, while you are both there. If the merge may be weeks away, or another session will do it, [write the file](../references/knowledge/recovery.md#write-the-exchange-to-a-file) now, outside Git, since a harness deletes old sessions.

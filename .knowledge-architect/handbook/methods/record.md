@@ -134,7 +134,7 @@ and what would lead a newcomer to it. One finding can serve several purposes.
 | A change that the project agreed on and the software does not follow yet | The design, now. [Mark the difference](#when-the-design-runs-ahead-of-the-software). |
 | A record that conflicts with reality, while you cannot tell which side needs correction | An [issue](#track-unfinished-work) that exposes the discrepancy. If you can tell, [correct it](#what-changed-when-you-made-the-discovery). |
 | An implementation detail that matters only at its use | A comment there for a surprising mechanism, or the API documentation for a caller's obligation |
-| An exchange in which a choice arose, if it is worth keeping | [Historical material](#keep-the-circumstances-of-a-decision), with enough context to interpret it |
+| A design discussion with the owner | [An archive in Git history](#keep-the-circumstances-of-a-decision) |
 | Knowledge that people would read and maintain without the software, such as the equations of a method or the rules of a game | Perhaps a [collection of its own](../references/handbook.md#would-readers-use-this-knowledge-as-a-collection-of-its-own) |
 
 These are examples. Before you propose a goal, a principle or an operating assumption, or change what one requires, read
@@ -603,19 +603,7 @@ including an assertion in a runnable documentation example, use
 
 ## Keep the circumstances of a decision
 
-Preserve the useful exchanges from a substantial design
-discussion. A future investigation might ask which
-problem prompted the change and what the owner actually agreed to, so
-include enough of the question to interpret a short answer. For other work, keep an exchange when the sequence would be hard to reconstruct.
-
-### Save the discussion while you have it
-
-When the owner signals that a substantial discussion is ending,
-save the exchange while you still have access. For autonomous work,
-do this as you finish planning. When iterating together, do it before
-the session ends or you retire the working document.
-
-Read [Save a discussion](../references/knowledge/recovery.md#save-a-discussion-for-later-readers) before you do. It has the
-commands and says what to check before you publish the file and where to put it.
+A design discussion with the owner is [archived with the branch it led to](../methods/contribute.md#archive-the-discussions-behind-this-branch), so that someone can later see what prompted a choice and what the owner agreed to.
+The rest of a conversation is not archived by default. If something in it will matter later, [record it](#record-what-the-owner-told-you) now.
 
 Nobody should need the exchange to judge whether a conclusion of the record applies.

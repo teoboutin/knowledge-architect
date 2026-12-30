@@ -12,6 +12,9 @@ preparing evidence with what reviewers used and could retrieve themselves.
 Revisit ordinary selection practice if important evidence repeatedly goes
 missing or preservation itself becomes routine paperwork.
 
+What to archive follows the opening and the close of a design discussion, per `design@methodology@plan-lifetime`. Whether later investigators
+miss the conversation around it is open, and so is how often agents archive without being reminded.
+
 ## A review that stopped over evidence
 
 On 17 December 2026 the owner watched a session in Claude Code try the new
