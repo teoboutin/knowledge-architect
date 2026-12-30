@@ -20,10 +20,11 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
-The text of this role has the fingerprint e4936c67be2f7f36. The harness may have given you an older text than
-your checkout has. Before you start, run this with the path of the checkout you were assigned.
+The text of this role has the fingerprint 3eea779d21970d30. The harness may have given you an older text than
+your checkout has. Before you start, run this with the path of the directory that holds AGENTS.md in the
+checkout you were assigned.
 
-    git -C <your checkout> grep -c e4936c67be2f7f36 -- .claude/agents/knowledge-architect/knowledge-architect-foundations-reviewer.md
+    git -C <that directory> grep -c 3eea779d21970d30 -- .claude/agents/knowledge-architect/knowledge-architect-foundations-reviewer.md
 
 If it prints nothing although that file is there, read the file whole and follow it in place of this text.
 

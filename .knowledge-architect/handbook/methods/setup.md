@@ -109,8 +109,8 @@ say in the project's instructions which way holds. A way that departs from an es
 2. **Read the notes before you carry anything out.** They give the steps in order, and some come before the version changes. To see
    them, change the version in knowledge-architect.toml and in every Cargo.toml that names our packages, run `cargo fetch`, then
    `cargo klarch changelog knowledge-architect --from <old version>`, which prints every
-   entry between the two versions. Across several versions that is long, so write it to a file. If the project's tools no longer compile, read the CHANGELOG.md of each package, which
-   `cargo fetch` put under `registry/src` in Cargo's home directory.
+   entry between the two versions. Across several versions that is long, so write it to a file. If the project's tools no longer compile, or no Cargo.toml of it names our packages, read the CHANGELOG.md of each package, which
+   `cargo fetch` or `cargo install` put under `registry/src` in Cargo's home directory.
 3. **Follow the migration entries.** Put the old version back for a step that needs it. In the end knowledge-architect.toml, our
    packages and the lockfile have to agree. An entry may ask for something new of the project, listed in
    [what it has to arrange](../references/setup/tools.md#what-does-a-project-have-to-arrange).

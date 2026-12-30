@@ -488,7 +488,7 @@ source = "observer.md"
         // Each names its own file in the command that compares the fingerprints, and holds the one it
         // looks for.
         let (_, command) = prompt
-            .split_once("git -C <your checkout> grep -c ")
+            .split_once("git -C <that directory> grep -c ")
             .expect("the command");
         let (mark, rest) = command.split_once(" -- ").unwrap();
         assert_eq!(prompt.matches(mark).count(), 2, "{prompt}");

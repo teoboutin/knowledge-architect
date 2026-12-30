@@ -77,9 +77,10 @@ pub(super) const LINKS: &str = "Links in this role start at the root of that che
 /// the directory that the old text came from, and uses Git because Windows has no `grep`.
 const COMPARE: &str = "\
 The text of this role has the fingerprint {mark}. The harness may have given you an older text than
-your checkout has. Before you start, run this with the path of the checkout you were assigned.
+your checkout has. Before you start, run this with the path of the directory that holds AGENTS.md in the
+checkout you were assigned.
 
-    git -C <your checkout> grep -c {mark} -- {path}
+    git -C <that directory> grep -c {mark} -- {path}
 
 If it prints nothing although that file is there, read the file whole and follow it in place of this text.";
 
