@@ -26,6 +26,9 @@ the standard Rust setup, run the following command.
 cargo --locked x gates --merge-ready
 ```
 
+The last line of the report says whether the gates passed, and names what failed. If it is missing, the run was stopped.
+The report shows the useful part of a failure. What each gate printed in full is in target/gates/ until the next run.
+
 Read the result before you go on. A command after `;` runs whatever the check
 found, so a failed contribution can still be committed or pushed. Use `&&` or a separate call,
 and leave the check out of a pipe. `check | tail && git push` can push after a failure.

@@ -655,7 +655,7 @@ settled choices and different approaches to the same problem.
 The owner needs "to be aware of what enters and changes in the design record in order to be "involved" in the project". An agent that reports its choices in its own words leaves out which entries changed. So before each merge it tells what entered, what left and what now says something else, with a sentence on what each says today. This serves `goal@visibility-of-delegated-decisions`.
 
 - **Before the merge**, since the owner can still object. An owner who allowed merging without asking is told and not asked.
-- **By the agent and not by a command alone.** A command can list the entries that changed and cannot tell whether their meaning did. It could make sure that none is forgotten, per `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.
+- **By the agent and not by a command alone.** A command could list the entries that changed and could not tell whether their meaning did. The owner does not need the summary to be exhaustive, and a command could make it look more essential than they want it to be. After long work, where an entry is easily forgotten, the commit that gathers the records shows them all. See `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.
 - **In Contribute and not in Discuss**, since small repairs and designs left to an agent change the record too.
 
 ### The commit message holds the same, for everyone else

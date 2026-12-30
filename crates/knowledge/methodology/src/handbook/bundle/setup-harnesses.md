@@ -64,7 +64,7 @@ Verify each harness actually delivers AGENTS.md at startup.
   `systemd-run --user --scope --expand-environment=no -p MemoryMax=8G -- <command>`.
   The Codex sandbox refuses this.
 - **Memory that a harness keeps by itself** can go on directing work after the project has changed. Keep
-  standing instructions in the repository, and turn that memory off for them.
+  standing instructions in the repository. If that memory holds some of the project too, tell the owner, who decides whether to turn it off.
 - **Credentials** stay out of the project's guidance. What concerns one machine goes into .knowledge-architect/local.md, which Git ignores.
 
 Once agents can write there, try it. Launch an investigator on a small question from a feature
@@ -80,7 +80,7 @@ report arrives.
 | --- | --- | --- |
 | Codex reports an unknown agent type | The project is untrusted, or `[agents] harness` leaves Codex out | Ask the owner to trust the project, or add `codex` and run `{{command}} generate`. |
 | Claude Code offers no such agent | The directory where the session started has no definitions, or `[agents] harness` leaves Claude out | Add `claude` if it is missing and run `{{command}} generate` there. The running session should notice them. Otherwise ask for a session started in a checkout that has them. |
-| Your branch changes the role | The harness uses the edition of the directory where the session started, with no warning | Ask for a session started in the feature worktree. |
+| Your branch changes the role | The harness uses the edition of the directory where the session started, perhaps as it was then | Give the agent a checkout that has the new text. A role with a fingerprint compares itself with the file there and follows that one if it differs. If the agent has no such checkout, or its role has no fingerprint, as before the first upgrade to a version that has them, name the new definition in the assignment and ask it to follow that. |
 
 Until then, a general agent can read its role. Name the definition in its
 slot, such as .claude/agents/knowledge-architect/knowledge-architect-correctness-reviewer.md,
@@ -112,6 +112,9 @@ using .claude/settings.json, the corresponding setting is
 Setting it in front of a single command does not work. Bash refuses the
 assignment and runs the command without it.
 Try the example from an agent the harness launches too.
+
+The variable also reaches the Bash scripts that agents start. One that relied on the usual behaviour can then fail for agents and pass for people,
+so look in the scripts that agents use here for a pipe whose first command may fail.
 
 A filter such as `head` can exit early, causing the producer to receive
 a broken pipe. With pipefail this can look like a failed check. So can a

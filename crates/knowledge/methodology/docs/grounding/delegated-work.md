@@ -101,6 +101,19 @@ one another's files, and one repeated its work. Every role now writes a
 `report.md`, so two agents given one directory would replace each other's
 report without any error.
 
+### What the assignment says decides whether a file is written
+
+On 30 December 2026 an investigator searched the briefs and tool calls of the agents with our roles in three projects since 28 December. Every role asks for a `report.md`, and
+Claude Code tells agents to write no report files.
+
+| The assignment | Wrote the file | Did not |
+| --- | --- | --- |
+| Named the report file | 71 | 0 |
+| Gave only a scratch directory of the pool | 9 | 0 |
+| Gave neither | 19 | 34 |
+
+Of the last 34, 29 are of one project. It is a match of texts and no trial. The reports that were looked at arrived whole in the reply, so what it cost was room in the context of the main session.
+
 ## Assignments written by hand go wrong in known ways `subject:assignment-mistakes`
 
 ### Slips reported in November and December 2026

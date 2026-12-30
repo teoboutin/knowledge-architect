@@ -49,7 +49,7 @@ deeper files had a `.meta.json`, and `version`, `entrypoint` and `userType` on t
 the same second, two days after the agents ran and 25 seconds before the first new line of the session after a fork. This suggests
 that the fork copied them. We saw it once and did not test it.
 
-A session under remote control also has a copy in `<session id>/remote-control/`. In the sessions compared, every message
+A session under remote control also has a copy in `<session id>/remote-control/` with other line numbers. Of 11 sessions on one machine in December 2026, the copy had more lines in 8 and fewer in 3. The summary after a compaction named the copy in 80 of 81 cases. In one project a main session gave a reviewer line numbers of the copy, and `klarch transcript show`, which counts in the main file, then left out the messages of the owner. In the sessions compared, every message
 in it was in the main file too. A plain `grep -r` finds them twice.
 
 ### Codex sorts them by date

@@ -75,7 +75,7 @@ Then look around the page.
 List each sentence of the old page that is not in the new one word for word, and find the place that says it now. A small script does this well. It
 cannot see a sentence that kept its words and lost its effect.
 
-So have the page read by people or agents who did not write it. One question for each of them works better than one reader for all.
+So have a gathered page read by people or agents who did not write it. One question for each of them works better than one reader for all. If you only moved a few passages, the first of these is enough.
 
 - One compares the two editions, passage by passage, and looks for changed meaning.
 - One tries the new page on a dozen real cases before seeing the old one.

@@ -18,6 +18,13 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
+The text of this role has the fingerprint 60ee7470f171c51e. The harness may have given you an older text than
+your checkout has. Before you start, run this with the path of the checkout you were assigned.
+
+    git -C <your checkout> grep -c 60ee7470f171c51e -- .codex/agents/knowledge-architect/knowledge-architect-spec-first-reviewer.toml
+
+If it prints nothing although that file is there, read the file whole and follow it in place of this text.
+
 Establish what the project claims to implement. A specification can
 be a project's own protocol or a vendor's description of an instrument
 format. A project might follow a whole standard, implement a subset

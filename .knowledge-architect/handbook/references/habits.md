@@ -46,7 +46,7 @@ everywhere.
   step. Where a slip is costly, let a second reader look too. A tool
   can repeat a count or a search. It cannot judge whether a statement is true.
 - **Ask for something visible in the result**, such as a sentence that still holds without the
-  owner in it. A judgement about what someone meant leaves room for the habit.
+  owner in it. A list that only proves that a step was done helps no reader, and gets filled in by habit. A judgement about what someone meant leaves room for the habit.
 - **When you ask for a reason, say what to do if there is none.** An agent that has to
   give a reason will find one. Earlier instructions of ours did this, and records ended up with arguments nobody had held.
 - **Before you remove an instruction, ask whether it held a habit back.** It may

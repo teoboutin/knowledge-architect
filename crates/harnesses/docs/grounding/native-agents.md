@@ -16,7 +16,7 @@ before relying on a detail.
 | Identity | The `name` field. Of two files with one name, one loads. Documented. | The `name` field |
 | Importing another file | `@path` in the body was sent as written | `@path` was not expanded. A separate instructions file had no effect. |
 | Edition used | The directory where the session started, even after moving to a worktree whose definition differs. Probed. | Read again at each launch, from the source |
-| Change during a session | Watched, and used at the next launch. Documented. On 23 December 2026 a running session was offered our agents once they had arrived in its directory. An edited definition is untried. | Read again at each launch, from the source |
+| Change during a session | Watched, and used at the next launch. Documented. On 23 December 2026 a running session was offered our agents once they had arrived in its directory. On 26 December it launched a reviewer with the old text of a role that had just been updated there. On 30 December it gave out a text edited on the 29th. When an edit takes effect is untried. | Read again at each launch, from the source |
 | Trust | Not needed for a plain definition | Needed. An untrusted project gave “unknown agent_type” in a probe. Trusting the main checkout covered its linked worktree. |
 | Symbolic link to a definition | Worked in a probe | Listed, then refused at launch as “not available” in a probe |
 | Length | A body of 380 KB arrived whole | No limit found in the source |

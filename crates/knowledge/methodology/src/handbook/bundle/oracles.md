@@ -71,8 +71,8 @@ Return enough information on disagreement to find the first divergent
 step. Keep the inputs or seed, relevant versions, initial state and event
 order. Reduce the sequence while preserving the failure. Run costly
 comparisons on a selected population when needed and make the scope clear.
-Use the same oracle on example cases and generated sequences. Challenge
-it with a deliberate violation and a nearby legitimate case.
+If nobody would notice that an oracle can no longer fail, as when a comparison of ours decides, challenge it with a deliberate violation
+and a nearby legitimate case. A value copied from a specification needs none of this. It can serve example cases and generated sequences alike.
 
 %% See `design@methodology@testing-sensitivity`.
 ### When several scenarios detect the same fault
@@ -131,7 +131,8 @@ Ask whether the experiment can change the tool running it or leave the original 
 
 ### Did the experiment run?
 
-For a Rust library test, try the selection on the original code first.
+The mutation tool runs your command over the original code first. It refuses a command that already fails, and a `cargo test` or
+nextest that selects no test. If it refuses, or a script or another test tool runs the tests, try the selection by hand on the original code.
 Adapt the package, file path and test name. In a workspace the file
 might be crates/simulation/src/view.rs. For an integration test replace
 `--lib` with `--test <target>` in both the build and test commands.
@@ -141,9 +142,7 @@ might be crates/simulation/src/view.rs. For an integration test replace
 
 Copy the full test name from the list. Look for that name beside
 `ok` in the second run. With `--exact`, using just `loses_visibility`
-selects no test, and `cargo test` still exits successfully. The mutation
-tool refuses that for `cargo test` and nextest. It cannot always see
-it when a script or another test tool runs the tests.
+selects no test, and `cargo test` still exits successfully.
 
 Use the same selection after the mutation command's `--`. If you
 cannot establish what ran, resolve that uncertainty before interpreting

@@ -17,7 +17,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
 2. **Involve the owner** in [consequential](#decide-what-needs-discussion) behaviour and implementation
    architecture while they can still shape them. Open a [discussion](../methods/discuss.md) for that, unless they left the design to you.
    Respect their [decisions and reservations](../methods/discuss.md#whose-choice-is-it).
-3. **[Challenge every idea](#make-the-case-for-each-proposal-whoever-made-it), the owner's and your own.** Look for the case that breaks it. Where there are several, work them out equally far first.
+3. **[Challenge every idea](#make-the-case-for-each-proposal-whoever-made-it), the owner's and your own.** Look for the case that breaks it. Where several could still win, work those out equally far first.
    If another design serves better, or the idea should not be built at all, say so and argue for it. An ordinary repair needs no rival.
 4. **Before you integrate work that rests on choices settled with the owner,**
    arrange independent [transcript review](../methods/review.md#protect-what-the-owner-understands).
@@ -91,8 +91,8 @@ meaning to the owner for a ruling.
 ### When the owner leaves a design to you
 
 They can leave you a whole design, or only its code, for one piece of work or by a standing instruction of the project. No discussion opens then. Go through
-[the behaviour](#start-with-the-behaviour) and [the code](#then-design-the-code) all the same. Have a fresh agent challenge a choice that would be costly to undo, before you build on it.
-Report what [the close of a discussion](../methods/discuss.md#close-the-discussion) would have held. What you were not left, such as a choice they reserved, still goes to them.
+[the behaviour](#start-with-the-behaviour) and [the code](#then-design-the-code) all the same, as far as each choice deserves. Have a fresh agent challenge a choice that would be costly to undo, before you build on it.
+Report the choices that mattered as [the close of a discussion](../methods/discuss.md#close-the-discussion) would. What you were not left, such as a choice they reserved, still goes to them.
 
 ## Find and test the proposals
 
@@ -145,8 +145,8 @@ strictly, and compare them with leaving things as they are. In a discussion,
   comparison that feels a little forced can still improve the design, for
   example by showing what your proposal takes for granted. Name the
   strongest rival and the fact that defeats it. A weaker way deserves a
-  line too, with why you drop it. That there is no other way is a claim, so
-  test it.
+  line too, with why you drop it. That there is no other way is a claim
+  too. If you found none worth naming, say where you looked.
 - Change your mind when an argument explains something yours cannot. The
   owner insisting is no argument, though they may be deciding.
 - If you tested an idea and found nothing against it, agree and say what
@@ -207,8 +207,8 @@ new choice into the discussion.
 
 While alternatives are still open, notice arguments like “all callers
 can tolerate stale results”. How did we identify those callers?
-An [independent challenge](../methods/investigate.md#what-could-the-selection-have-hidden) can uncover
-a use the original search missed while it can still change the design.
+If the choice rests on that and no check reaches every user, have [someone independent look for them](../methods/investigate.md#what-could-the-selection-have-hidden)
+now, while what they find can still change the design.
 
 Before committing to a direction that would be costly to change,
 consider an [independent review](../methods/review.md) of the
@@ -318,12 +318,12 @@ would help them decide, and when will they see it?
 Once the behaviour is settled, design how the code is built, before you build it.
 
 1. **Ask whether it is still worth building.** You now know more about its cost than when the idea came up.
-2. **Look at the code that is there.** Which parts does the change touch, and what do they take for granted?
-3. **Sketch the shape.** Draw a map of the parts and what each is responsible for, the new types beside today's, the main signatures, and pseudocode for the algorithm that decides the result. Say where files, processes or the network are touched, and how each part will be tested.
+2. **Look at the code that is there.** Which parts does the change touch, and what do they take for granted? If it then leaves no choice that matters, of shape, algorithm, effects or tests, say so in a sentence and build it.
+3. **Sketch the shape,** with what this choice needs of a map of the parts and what each is responsible for, the new types beside today's, the main signatures, and pseudocode for the algorithm that decides the result. Say where files, processes or the network are touched, and how each part will be tested.
 4. **Compare two or three shapes** where the choice matters, with what each costs to change later.
 
 Leave private helpers, names of fields and local signatures to whoever writes the code. A sketch is no contract. Say which parts of it are agreed, and depart from the rest when the code shows better.
-If the code shows a problem in the behaviour, or a better idea for it, go back. Work that brings no such choice needs a sentence saying so.
+If the code shows a problem in the behaviour, or a better idea for it, go back.
 
 ### Try separating responsibilities
 
@@ -459,7 +459,7 @@ use does not always tell you about future use. Ask why nobody used it.
 
 | What you may find | What to do |
 | --- | --- |
-| It is recent | Give it time. |
+| It is recent, and the need for it remains | Give it time. |
 | No document or instruction mentions it, or only its author knew | Tell the people it was meant for, then look again. |
 | It is for a rare event, such as a recovery | Judge it by what would happen without it on that day. |
 | Its need is gone, or something else meets it | Propose the removal and say what replaces it. |
@@ -499,7 +499,7 @@ the other. If both would serve, a preference or a tie can be part
 of the explanation. If nobody weighed the alternatives, say so.
 
 Try the reason for a choice on another decision. Look for a case where
-it would mislead. If the reasoning transfers, propose a principle now,
+it would mislead. If the reasoning already guides several choices, and contributors would go wrong without it, propose a principle,
 with a method for applying it and limits. [Preserve](../methods/record.md)
 a useful local reason with the decision it explains.
 
