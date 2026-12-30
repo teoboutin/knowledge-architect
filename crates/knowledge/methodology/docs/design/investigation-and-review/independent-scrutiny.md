@@ -263,18 +263,19 @@ change the work. Point to review during design as well, so that a
 contributor without a plan can recognise the opportunity.
 
 Leave the timing to the circumstances. The root introduction recommends early
-scrutiny beside the essential responsibility of review, and says that this one is the reader's decision. Making it a duty at each
+scrutiny beside the essential responsibility of review, and leaves it to the reader except for a plan that the owner chose. Making it a duty at each
 consequential choice could turn an iterative discussion into a succession
 of mandatory dispatches. The accepted cost is that a contributor can pass
 over a useful occasion. Choices found wrong at integration that a reader
 could have challenged from a sketch would be a reason to reconsider.
 
-The instructions single out two moments. They tell a contributor to have a
-plan examined before building on it. The owner asked for this, and a fault found there costs
-least to repair. It is strong advice and no duty. Nothing at integration requires it. That holds too when another agent carries out the plan on the same branch. A plan merged on its own is the work itself and gets its review.
+The instructions single out three moments. One is a plan, before anyone builds on it. The owner asked for this, and a fault found there costs
+least to repair. When a discussion closes, the agent says whether it would write a plan first, and the owner decides. A plan chosen so is reviewed, since they see little point in one that is not. For other plans a review is strong advice and no duty. That holds too when another agent carries out the plan on the same branch. A plan merged on its own is the work itself and gets its review.
 
-The other moment is narrower. If a plan depends on having found every user of something, and nothing else would show a missed one, Plan orders its author to have that list challenged, and Investigate asks the same of whoever makes such a choice without a plan, for the reasons in
+The second is narrower. If a plan depends on having found every user of something, and nothing else would show a missed one, Plan orders its author to have that list challenged, and Investigate asks the same of whoever makes such a choice without a plan, for the reasons in
 `design@methodology@record-searched-before-the-work`. It is a plain instruction and no essential responsibility.
+
+The third is a design that the owner left to the agent. A choice that would be costly to undo gets a fresh challenge before anyone builds on it, since nobody else questions the approach then. A report afterwards would show a mistake only once it is built.
 
 ### What does an early reading leave open?
 

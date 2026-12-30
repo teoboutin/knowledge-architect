@@ -1,7 +1,7 @@
 # Establish or reconsider project foundations
 
 Use this when writing or revising goals, starting a project, changing
-direction or examining the foundations as a whole. An ordinary [design discussion](handbook:methods/design.md)
+direction or examining the foundations as a whole. An ordinary [design discussion](handbook:methods/discuss.md)
 can also reveal a missing purpose or put one commitment in doubt.
 Explore it here and bring the result back to the choice at hand.
 An incomplete record is a starting point. Establish enough for the

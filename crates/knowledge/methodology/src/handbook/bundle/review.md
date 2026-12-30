@@ -128,7 +128,8 @@ For implementation review, run the applicable checks first. If asking
 about an unfinished design or experiment, explain what can already be
 judged and which conclusions must wait.
 
-**Reviewing a plan before you carry it out is your decision.** We strongly
+**A plan that the owner chose at the [close of a discussion](handbook:methods/discuss.md#close-the-discussion) is reviewed before anyone carries it out.** Reviewing
+another plan first is your decision. We strongly
 recommend it when the plan asks for substantial changes, also when another agent
 carries it out on the same branch.
 

@@ -75,6 +75,9 @@ how to proceed if an owner refused or changed direction. Designing
 for an adversarial owner drew attention away from understanding
 what the owner wanted.
 
+An owner who holds a design discussion takes part in it, reads the answers and tries to understand them. So a method can count on what it shows them, and
+needs no test of whether they read it.
+
 Good faith lets us rely on ordinary discussion to clarify intent and correct
 misunderstandings. It leaves no basis for treating silence as agreement
 or assuming that an owner catches every mistake.
@@ -130,8 +133,7 @@ would surrender the discretion the owner delegated. So for a choice that matters
 and lies within the agent's discretion, the agent asks once more and goes on meanwhile, and its report says that the owner has not answered.
 The owner may then find it already built and merged. Where merging would reach users at once or be costly to undo, the agent builds it and holds the merge. A finished branch
 can then wait while the owner is away, which costs less than undoing the merge.
-Not asking is no way around the wait, since Design asks to discuss a consequential choice in any case. If asking stopped the work, an agent would do better
-not to ask, as `design@knowledge-architect@owner-reservations` explains. Teach the agent
+What an open discussion is about waits altogether, and so does a consequential choice met while working alone, per `design@methodology@structure-the-flow`. Elsewhere a wait would teach agents not to ask, as `design@knowledge-architect@owner-reservations` explains. In a discussion that danger is small, since the owner sees when none was opened. Teach the agent
 to identify who can decide and to preserve the actual grounds.
 
 ### Why teach the distinction on arrival?
@@ -456,19 +458,50 @@ Converting a project's records to a new version is not such a task, see `princip
 
 ## What makes a design discussion with an agent work? `subject:structure-the-flow`
 
-### The owner's reference is the 0.12 design skill
+### The owner has to see that an idea was tested
 
-On 24 December 2026 the owner assessed what they miss, and named what had worked.
+The owner cannot tell "I found nothing against it" from "I did not look", and an agent that keeps its reasoning to itself says neither. So what an agent shows is also what lets the owner trust it. They describe the structure of the 0.12 skill as "acting more as a proof of work than anything",
+and as the reason why designs reached them more clearly than since.
 
-> I think the v0.12 design skill was overall very good at that, it really fulfilled my expectations on this aspect. It was
-> certainly the best and most effective part of our old workflow, it had little flaws overall compared to the rest
+Three things follow, and the method Discuss asks for them.
 
-They had said on 20 December that "we lost the heart of the old design skill". The agent of that session had dropped much of it while
-making the methods less procedural, and only a part came back then. Two suspicions on 24 December name what matters to them. Agents should question
-their "words and premises of proposed solutions". They should also involve them with "sufficiently detailed explanations of proposals, flagging alternatives when
-relevant, and weighting costs, while accounting for goals and assumptions".
+- **An idea is shown with its case.** For an idea of the owner that includes what was tried against it. An alternative is quickly written without any work behind it, and the result of a trial is not.
+- **What shaped a proposal says what it decided.** A list of goals alone would show nothing. It also reveals a misunderstanding of the project, as the table of criteria of 0.12 was meant to.
+- **Designs that change are named beforehand.** The owner follows the direction of the project through them. A change of direction is not bad, but they want to notice it.
 
-The heart is an argued exchange in which both sides owe the same. The Design method carries it again since 0.13.
+`grounding@methodology@design-discussions-compared` has what agents showed under 0.12 and since.
+
+### A discussion opens and closes in the open
+
+The owner saw "extremely different behaviours" inside a design discussion and outside it. Agents challenge much less once it is over. The owner brings new ideas in a discussion, "which can be bad or incomplete", and smaller remarks later. So the discussion is a state that both can see, and a new idea opens it again.
+The other way is to ask for equal challenge at all times. We ask for that too. What the owner saw suggests to us that it does not suffice.
+
+Agents could fail to open one. This owner sees that clearly and can redirect them, so the condition for opening stays simple. An owner who does not know the form may miss it.
+
+The page counts on `assumption@cooperative-participants`. The owner reads the answers and tries to understand them, so a yes covers what they were shown, and the page has no rule to test whether they read it.
+
+### Nothing under discussion is built
+
+Agents are strongly drawn to building what the owner seems to want. "If we do that, we'd never find the better designs", in the owner's words. So it is an essential responsibility, and so is that the owner closes the discussion. The process matters here in itself, per `principle@teach-methods-before-rules`. A good result does not give back the chance to shape it. The other two on that page, to test ideas and to show a choice before it is settled, come with the owner's part in design.
+A trial stays possible, since it can answer a question, and can even become the implementation later. What waits costs something when the owner is away. They were told, and did not object. A consequential choice that an agent meets while it works alone is treated the same, which is our reading of it.
+
+The form itself, such as the rows of a proposal and the numbers, is plain instruction or guidance. "A (slightly) wrongly conducted discussion is not a reason to invalidate a design."
+
+### A document carries the discussion over a compaction
+
+A summary keeps the owner's "yes" more often than the proposal it answered, per `issue@methodology@recovering-context-after-compaction`. The whole exchange can be looked up, but an agent must first notice that something is missing. So it keeps what is settled and proposed in a document, and has it compared with the transcript after a compaction.
+
+### Designing and discussing are two methods
+
+The owner can leave a design to an agent, for one piece of work or by a standing instruction, and expects this to be useful more often as agents improve. Such an agent needs to know how to find and test a design, and nothing about rounds. So Design holds the first and is read before any change, and Discuss holds the second and is read when a
+discussion opens. One method with a reference on code, read when the subject turns to it, would also have solved the length of the page. Discussing and designing would have stayed mixed there, and an agent can miss the moment to open the reference.
+
+Challenge is needed in both, and at any time. AGENTS.md, Design and Discuss each ask for it with a step of its own, since what an instruction tells to compare matters more than how firm it is, per `habit@agents@overweights-the-owner`. A trial could not show that the new text helps, see `grounding@methodology@trial-of-the-challenge`.
+If agents still give way in long sessions, look at the form of the discussion before sharpening the sentence once more.
+
+### What the 0.12 skill asked
+
+On 24 December 2026 the owner called its design skill "the best and most effective part of our old workflow". Its heart is an argued exchange in which both sides owe the same.
 
 | What the skill asked | What goes wrong without it |
 | --- | --- |
@@ -487,8 +520,8 @@ the same. Answer an idea that the owner sends while you work. One of theirs wait
 
 ### Left out on purpose
 
-Thread states, a table of changes each round, rules for closing a thread and a search of the record before anything could close.
-They made each round long, and some questions hard to follow. The owner compared the two ways on 24 December. "I think the current numbered questions are better than the old threads and summary tables
+Thread states, a table of changes each round, a table of criteria with kinds and states, rules for closing a thread and a search of the record before anything could close.
+They made each round long, and some questions hard to follow. The owner names mostly the table of threads as noisy without doing real work, and also that a design "tended to be discussed in full at once". On 24 December they compared the two ways. "I think the current numbered questions are better than the old threads and summary tables
 overall, especially for iterative design. The old structure was noisy and too much rigid" (Q1533, in `grounding@methodology@exchanges-with-the-owner`). The paths by which work left a discussion went with the skills they led to. The duty to
 record the rival of each decision stays out as well. It invited invented arguments, see
 `design@knowledge@rules-that-work-against-their-purpose`.
@@ -501,7 +534,7 @@ told the two apart. About discussions with the old skill they wrote:
 > forced, but nonetheless useful, and I think that the strong weight on considering alternatives was overall good at improving final designs.
 
 And about the record: "I saw quite a few of them ending in record though, our record rules clearly manufactured them." So put real weight on
-looking for alternatives before a choice, and ask nobody to write them down afterwards.
+looking for alternatives before a choice, and show the strongest. The commit message keeps those that were really weighed, and a design only one that someone is likely to propose again.
 
 Some old discussions named a weak rival only to rule it out. That is fine. "Proposing a weaker alternatives and stating it is dropped is not something to guard
 against I think", the owner wrote. It shows them what was considered, and they may see more in it than the agent did.
@@ -512,7 +545,9 @@ advice there. See `design@methodology@technical-understanding`.
 ### Small batches, explained at length
 
 "The cost of longer messages is needed for better involvement", the owner wrote on 24 December. They see the gain over the old skill in "discussing and deciding over small batches at once
-rather than a complete list of all subjects at hand". So to make messages shorter, take fewer questions. Do not cut the explanation of each.
+rather than a complete list of all subjects at hand". So to make messages shorter, take fewer questions. Do not cut the explanation of each. A list of the likely next subjects tells them what is still to come, and binds nobody.
+
+Question numbers go on through a session. The owner finds it confusing when each batch starts at 1 again while earlier questions are open, as `grounding@methodology@design-discussions-compared` saw. No answer was found there that had gone to the wrong question.
 
 In the session that prepared release 0.13 the batches grew and the answers became shorter. By one reader's count, the owner changed or
 overruled 11 of 48 proposals, then one of the next 29. The later ones may have been better. A long list is also easier to approve than to judge.
@@ -528,8 +563,7 @@ checked, although the skill forbade it. So the advice reduces such cases at best
 The owner added that this session "is not really representative of a real design session". It mixed a large migration, development and design, with
 observations of theirs "being injected in the middle, which is far from ordinary. It can still teach us a bit."
 
-On 27 December 2026 the owner reported from another project that agents with 0.14 do not reliably bring arguments and alternatives or question their words, and start to implement
-too soon. They propose to bring back some of the structure of the old skill, and want to discuss it first. See `issue@methodology@does-the-design-exchange-work`.
+Before 0.12, by the owner's account, agents often proposed substantially different designs or pushed back outright. They had little opportunity to see this tested since 0.13. Whether the present form holds in long sessions is open, per `issue@methodology@does-the-design-exchange-work`.
 
 ### Give proposals the same opportunity to improve
 
@@ -548,9 +582,8 @@ changed the design of the method.
 A technical observation can change the comparison. A preference can
 change what the owner wants even when the comparison still holds.
 Explain which happened so a later reader knows what could reopen the
-choice. The dialogue in Design shows how explaining a proposal can
-also prompt the owner to supply knowledge neither participant realised
-was relevant.
+choice. Explaining a proposal can also prompt the owner to supply knowledge that neither
+realised was relevant, such as that somebody counts the zeros which a plot would hide.
 
 ### Keep the exchange open
 
@@ -560,8 +593,8 @@ ordinary conversation and bring a few related questions together
 with their reasoning. Follow an answer that changes the problem even
 when this makes the remaining questions obsolete.
 
-Test even the claim that there is no plausible rival. An alternatives quota rewards
-inventing weak options and makes the chosen shape look better without testing it.
+Test even the claim that there is no plausible rival. A quota for every point rewards
+inventing weak options and makes the chosen shape look better without testing it. So one strongest way is asked for a choice that matters, and an agent can say that it looked and found none.
 A fixed round limit can close an unresolved question just as new evidence appears.
 The owner can stop the discussion or redirect the effort.
 
@@ -613,6 +646,22 @@ useful concept can improve a discussion without becoming a type.
 Naming every topic obscures the difference between open questions,
 settled choices and different approaches to the same problem.
 
+## How does the owner follow what the record says? `subject:summary-of-the-record`
+
+### They follow the project through its entries
+
+The owner needs "to be aware of what enters and changes in the design record in order to be "involved" in the project". An agent that reports its choices in its own words leaves out which entries changed. So before each merge it tells what entered, what left and what now says something else, with a sentence on what each says today. This serves `goal@visibility-of-delegated-decisions`.
+
+- **Before the merge**, since the owner can still object. An owner who allowed merging without asking is told and not asked.
+- **By the agent and not by a command alone.** A command can list the entries that changed and cannot tell whether their meaning did. It could make sure that none is forgotten, per `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.
+- **In Contribute and not in Discuss**, since small repairs and designs left to an agent change the record too.
+
+### The commit message holds the same, for everyone else
+
+Other contributors did not see the discussion. The message of the commit reaches them with the clone, and leads from a line of a design to the choice behind it. The text of a pull request stays with the host.
+
+It holds the outcome, with the strongest alternative and why it lost, and not the rounds. Under 0.12 the deliberation went there. The median of 60 messages before that release was about 410 words, the longest 2,657, and the owner traced invented arguments to the moment of recording. So the message holds what was really weighed and fills no gap.
+
 ## What can a premortem reveal while the design can still change? `subject:design-premortem`
 
 ### Give the design every chance to work
@@ -651,6 +700,17 @@ These cases show what the technique can uncover. They give no estimate
 of how often it pays to repeat it.
 
 ## How far should a technical discussion reach? `subject:technical-understanding`
+
+### Behaviour first, then the code, with a way back
+
+A discussion settles the behaviour, and then turns to the code in a part of its own. The owner "might be interested only in giving my words and seeing the first part", and can leave the second to the agent.
+
+| Another way | Why not |
+| --- | --- |
+| Design both together, and say no more | Nothing marks the moment, and agents go from the behaviour to building. The owner then has to ask for the structure, as in `grounding@methodology@design-discussions-compared`. |
+| Finish the behaviour before anyone looks at code | An architecture can show that a behaviour is very hard to build, or suggest a better one. So shapes of the code can be tried at any time, and either part can reopen the other. |
+
+The second part starts by asking whether the thing is still worth building, and shows types and signatures and not only a description of them. Limits and the grounds for trusting the result are easy to leave out unnoticed, so the method names them. `grounding@methodology@rounds-on-code-architecture` has the discussions behind both.
 
 ### An interface can promise more than the implementation can know
 

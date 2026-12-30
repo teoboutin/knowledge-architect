@@ -32,7 +32,7 @@ worse, and a remark was often taken for an instruction. The rates differ greatly
 ### What helps
 
 - An instruction that says what to compare the owner's words with, and to
-  say so before acting. In those studies it worked far better than a call to
+  say so before acting. A trial of ours could not show a difference in short exchanges, `grounding@methodology@trial-of-the-challenge`. In those studies it worked far better than a call to
   be careful.
 - A test on the sentence, which asks for no judgement of what the owner
   meant. Take the owner out and see whether a reason is left. See
@@ -90,7 +90,8 @@ tell the owner.
 - A plan contained a commitment that nobody had shown the owner, and the session that carried out the plan followed it.
 
 Reviewers caught these four before the merge. The instructions said each time what goes to the owner. In the second case the rule of 0.12
-let the agent build a default that it had put to the owner, and held the merge until they ruled. We do not know why it went on. Today an unanswered choice
+let the agent build a default that it had put to the owner, and held the merge until they ruled. We do not know why it went on. Today what an open design
+discussion is about waits for the owner, per `design@methodology@structure-the-flow`. Elsewhere an unanswered choice
 within the agent's discretion waits with the merge only where that would reach users at once or be costly to undo, per `design@methodology@fork-choice-in-weak-form`.
 
 The sessions worked under 0.12 or earlier. A loss by mistake is another habit, see `habit@agents@loses-conditions-in-a-rewrite`.
@@ -105,3 +106,16 @@ Telling the owner afterwards does not make up for it. Only they can lift an inst
 
 Asking about everything is no remedy either. The owner wants agents to decide more by themselves, per `goal@extensive-agent-assistance`. For a
 choice that is the agent's to make, saying what it chose is enough, since the owner can then correct it.
+
+## Agents build as soon as the owner seems to want something `subject:rushes-to-build`
+
+### Seen. The owner reports it from several projects
+
+Agents have "a very strong habit, train into them, of wanting to jump to implementing everything the owner seem to desire". The better design is then never looked for. In two sessions of late December 2026 the work began within minutes of a yes, per `grounding@methodology@design-discussions-compared`.
+
+They also challenged the owner much less once a design discussion was over than while it was open.
+
+### What helps
+
+- A discussion that both can see is open, and nothing built on its subject until the owner closes it. See `design@methodology@structure-the-flow`. This is new.
+- A question that a trial has to answer, named before the trial.

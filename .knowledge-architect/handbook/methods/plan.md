@@ -7,6 +7,7 @@ that the project requires.
 ## What would someone lose without a plan?
 
 A short explanation in the discussion can be enough for a repair.
+When a [discussion](../methods/discuss.md#close-the-discussion) closes, the owner chooses whether a plan comes first.
 Start a working document during [design](../methods/design.md)
 when a decision needs to survive an interruption, several people
 will act on it or a change is hard to evaluate as a whole. Ask who
@@ -143,7 +144,7 @@ requires reading the entire document at every pause.
 
 ## Decide how to carry it out
 
-Start with “When can the discussion end?” in [Design](../methods/design.md).
+Start with [what has to be ready](../methods/discuss.md#is-it-ready-for-what-comes-next).
 Try describing the next action to the person who will take it.
 What must they know before starting? Which result will someone else
 need, and which choices must wait for it?
@@ -293,7 +294,7 @@ Do this before the owner leaves, and before they let you or someone else carry o
 - **Take one real case through the plan, as far as you can, on a copy.** Look for choices that nobody has settled. For
   example, records are to be repaired by hand, and a link in an old one could mean two targets. Should the contributor
   choose one, report it or leave it alone?
-- **Settle each policy that the work depends on**, with the owner where [the choice is theirs](../methods/design.md#whose-choice-is-it), and write it in the plan.
+- **Settle each policy that the work depends on**, with the owner where [the choice is theirs](../methods/discuss.md#whose-choice-is-it), and write it in the plan.
 - **Check how far the contributor may proceed.** An agreement on the design alone leaves open whether
   someone can integrate the change or publish a release. Check standing permissions and settle any gaps that would
   block the intended work.
@@ -307,7 +308,7 @@ that must use one format is no use half converted.
 When you take over a plan, check that the owner has seen the commitments
 that matter. That the plan calls something agreed does not show it, so look in the exchange.
 If you find nothing there, treat the commitment as not seen, and bring it to them before you build on it.
-If the choice was [within an agent's discretion](../methods/design.md#whose-choice-is-it), you can go on without waiting. Say so in your report.
+If the choice was a small one [within an agent's discretion](../methods/discuss.md#whose-choice-is-it), you can go on without waiting. Say so in your report.
 
 Start with the intended outcome and the reasons for the chosen approach.
 Ask what has to be true for the next step to work. A survey might depend

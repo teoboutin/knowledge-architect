@@ -38,4 +38,4 @@ discussions of feature worktrees, the history commands and CI.
 
     git log --diff-filter=A --oneline -- 'docs/plans/**/transcripts/*'
 
-One more is at `4e35caffa`, under docs/plans/milestones/executable-methodology/codex-history/. Nobody has checked whether these hold whole discussions.
+One more is at `4e35caffa`, under docs/plans/milestones/executable-methodology/codex-history/. In December 2026 a reader looked at 19 discussions among them and found three that run from the opening to the agreement. Nobody checked the rest.

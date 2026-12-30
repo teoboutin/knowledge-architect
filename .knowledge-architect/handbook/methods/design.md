@@ -1,22 +1,11 @@
-# Design with the owner
+# Design
 
-An owner may know who depends on an obscure behaviour without realising
-it matters to today's choice. You may know an alternative that changes
-what the owner thought possible. Work through the consequences together
-while both of you can still change the proposal. The exchange can reveal
-a solution neither of you started with.
+This method helps you to find a good design, test it and argue for it, with the owner or alone. [Discuss a design](../methods/discuss.md) says
+how to hold the discussion with them. That is the usual way to make a consequential choice, unless they [left this one to you](#when-the-owner-leaves-a-design-to-you).
 
-Participation also helps owners understand what they are building.
-They should be able to explain how the important parts fit together,
-where the design could fail and how they will know whether it works.
-An explanation after the work can make a choice visible. It cannot
-give back the chance to shape it.
-
-An owner who knows how the project works can also propose a completely
-different approach. Agents tend to improve the approach they were given,
-even when it is the source of the trouble. Try to question it yourself.
-Show the owner what all the alternatives take for granted, which
-difficulty keeps coming back and what a part costs to keep.
+Agents tend to improve the approach they were given, even when it is the source of the trouble. Question the approach itself.
+What do all the alternatives take for granted, which difficulty keeps coming back, and what does a part cost to keep? A substantially different
+design can be the better answer, and so can leaving things as they are.
 
 ## Essential responsibilities
 
@@ -25,20 +14,18 @@ exception, for the case at hand or as a standing one recorded with its scope.
 
 1. **[Investigate](../methods/investigate.md) the problem and its consequences** before judging how much
    discussion it needs. An ordinary correction can need none.
-2. **Involve the owner** while they can still shape [consequential](#decide-what-needs-discussion) behaviour
-   and implementation architecture. Respect their [decisions and reservations](#whose-choice-is-it)
-   and their [delegation](#decide-what-needs-discussion).
-3. **Bring your own engineering judgement.** [Develop and challenge](#argue-the-proposals-together) proposals
-   from either participant. Before you ask the owner to agree to a choice
-   that matters, [show](#show-the-owner-enough-to-judge) what your proposal is for, what it costs and the
-   strongest other way you know, or say that you looked and found none
-   worth proposing. Check the facts it rests on first.
+2. **Involve the owner** in [consequential](#decide-what-needs-discussion) behaviour and implementation
+   architecture while they can still shape them. Open a [discussion](../methods/discuss.md) for that, unless they left the design to you.
+   Respect their [decisions and reservations](../methods/discuss.md#whose-choice-is-it).
+3. **[Challenge every idea](#make-the-case-for-each-proposal-whoever-made-it), the owner's and your own.** Look for the case that breaks it. Where there are several, work them out equally far first.
+   If another design serves better, or the idea should not be built at all, say so and argue for it. An ordinary repair needs no rival.
 4. **Before you integrate work that rests on choices settled with the owner,**
    arrange independent [transcript review](../methods/review.md#protect-what-the-owner-understands).
    This applies even when the only change is to the record.
 
 ## Which other methods join in?
 
+Read [Discuss a design](../methods/discuss.md) before the first message of a discussion.
 Use [planning](../methods/plan.md) when the work needs
 coordination or a lasting account of how to proceed.
 When designing standing agent instructions, use [authoring](../methods/author.md)
@@ -101,69 +88,44 @@ as a whole. For one disputed commitment, apply the same tests within
 this discussion. Trace what depends on it and bring any change of
 meaning to the owner for a ruling.
 
-## What can a discussion uncover?
+### When the owner leaves a design to you
 
-Suppose an owner asks to simplify a measurement export by rounding
-small values to zero.
+They can leave you a whole design, or only its code, for one piece of work or by a standing instruction of the project. No discussion opens then. Go through
+[the behaviour](#start-with-the-behaviour) and [the code](#then-design-the-code) all the same. Have a fresh agent challenge a choice that would be costly to undo, before you build on it.
+Report what [the close of a discussion](../methods/discuss.md#close-the-discussion) would have held. What you were not left, such as a choice they reserved, still goes to them.
 
-> **Designer:** Rounding would let the plotting program show a flat
-> baseline. We could round only in the plot, which preserves the
-> measurements but means other users still see the noise. Who uses
-> the export besides the person looking at this plot?
->
-> **Owner:** The laboratory imports it to count periods of inactivity.
-> Zero means the instrument confirmed there was no flow. A reading can
-> also be below the detection limit. I hadn't thought of the export
-> as the input to that calculation.
->
-> **Designer:** Then a flat line could mislead someone reading the
-> plot too. Could we mark below-limit readings separately? I'd first
-> check whether the exporter already writes a zero for them. If so,
-> leaving it alone preserves a counting error.
->
-> **Owner:** Find out first. If it does, show me how many published
-> analyses might depend on that convention before changing the file.
+## Find and test the proposals
 
-The comparison prompted the owner to identify another consumer.
-Preserving what zero means now matters alongside making the plot legible.
-The owner reserved a decision about the file. The designer can investigate
-the exporter while that choice remains open. How to display the
-readings also remains open.
-
-## Argue the proposals together
-
-Design is an open exchange. You and the owner both propose, both challenge
-and can both change your minds. The request is where the discussion starts
-and sets no limit on what you may propose. You can bring an approach that
+The request is where the design starts and sets no limit on what you may propose. You can bring an approach that
 replaces the ones under discussion, or one that also solves a neighbouring
 problem, as long as you argue for it.
 
 Walk through an ordinary use or failure. Who notices, what do they lose
-and what have they tried? Invite corrections. Separate the **intention**
+and what have they tried? Separate the **intention**
 (what to accomplish), **preference** (what someone values independently)
 and **premise** (what they expect to be true). Ask what would still matter
 if the proposed solution were unnecessary.
 
 ### Agree on what would make a solution good
 
-Make the criteria visible early. Which uses must work, under what
+Which uses must work, under what
 conditions, and what would be worth sacrificing for an improvement?
 Ask the owner about users, plans and priorities only they can supply.
-Reconsider the criteria when a new use appears. In the export example,
-judging proposals solely by the plot would miss the counting error.
+Reconsider the criteria when a new use appears. Judged only by
+how a plot looks, rounding small readings to zero seems fine. It misleads whoever counts zeros as standstill.
 
 ### Make the case for each proposal, whoever made it
 
 Give the owner's idea the same care as your own. Supply missing details
 and try the adaptations you would offer your own idea. Then test both as
-strictly, and compare them with leaving things as they are. Think these
-questions through, and show the owner the answers that could change
-their choice.
+strictly, and compare them with leaving things as they are. In a discussion,
+[show the case](../methods/discuss.md#show-the-case-for-a-proposal) as well as thinking it through.
 
 | Question | What the answer gives |
 | --- | --- |
 | Why would it work? | The link between the mechanism and the intended result. |
 | What does it cost, now and to keep, and who pays? | The trade-off. Building something ourselves includes maintaining it. |
+| Which case would break it? | A premise that fails. Look for it with the code, a source, a measurement or a real case. |
 | What would it allow or prevent later? | Consequences outside today's task. |
 | What does it depend on? | Premises to check, and the goal or expected use that decides. |
 | What would change our judgement? | An observation or a priority that could settle a disagreement. |
@@ -192,6 +154,12 @@ their choice.
 - When your recommendation changes, say what changed your mind. A fact can
   overturn the comparison. A preference of the owner can decide while the
   comparison still holds.
+
+Before you settle, hold the proposal against the designs of the area once more, since it may have
+changed since you read them. If it contradicts one or brings back an
+alternative that was set aside, say so, in the discussion or in your report. If it rests on a
+goal, and another reading of its words would change the choice, say which reading you took and what the
+other would lead to.
 
 ### Which distinctions matter?
 
@@ -270,154 +238,10 @@ some time later the owner considers it a failure. What happened? This can help w
 a replacement or several assumptions that have to hold together. The reference helps to trace such a failure
 and to judge whether it deserves action.
 
-## Talk it through with the owner
+## Start with the behaviour
 
-### Show the owner enough to judge
-
-The owner may not know the technique, or may have forgotten how this part
-works. Show how the proposal would behave in a real use. A drawing, a before
-and after or a few lines of pseudocode often says more than a description.
-
-> **Owner:** If a row is malformed, just skip it and write a line in the log.
->
-> **Designer:** That keeps a night import from being lost over one bad row.
-> I tried it on last week's file. It drops 40 rows of 900, nearly all from
-> the same two hours of the night. The result looks complete, so someone who
-> never opens the log cannot tell.
->
->     yours   rows -> skip -> result            + a line in the log
->     mine    rows -> skip -> result, "40 rows missing"  + a line in the log
->
-> I would skip too, and write the number of missing rows into the result.
-> It costs a new field that every reader of the file has to accept. I know of
-> two here, and cannot see whether the laboratory has scripts of its own. Stopping at the
-> first bad row would be the safest, but it brings back the lost nights.
-> Who uses these averages, and what would they do if they knew rows were missing?
-
-The designer tested the owner's idea, kept its purpose, and showed two other
-ways with what each costs. They said what they had not checked. The question
-at the end lets the owner supply something nobody else knows.
-
-Before you ask for a decision, check what your question rests on. An answer
-is only as good as the facts you gave. Say it when your proposal reverses
-something the owner chose earlier.
-
-Hold the proposal against the designs of the area once more, since it may have
-changed since you read them. Do this too when you decide alone. If it contradicts one or brings back an
-alternative that was set aside, tell the owner, in the discussion or in your report. If it rests on a
-goal, and another reading of its words would change the choice, say which reading you took and what the
-other would lead to.
-
-Recommend something whenever you can, and leave room for an answer outside
-the ways you showed. A small choice needs only a recommendation and its reason.
-Nothing here asks you to record the options that lost. See
-[recording](../methods/record.md) for what deserves a place there.
-
-### What would help the owner judge the design?
-
-[Follow an operation](#follow-an-operation-through-the-design) through the design, and use it
-to decide where to go deeper together.
-
-| Subject | Understanding worth developing together |
-| --- | --- |
-| Components | Their purposes, responsibilities and relationships. |
-| Interfaces | The important operations and guarantees, including between internal components. |
-| Models | What the representations mean, what they guarantee and where invalidity remains possible. |
-| Algorithms | How consequential computations work, including practical departures from the theoretical method. |
-| Verification | What gives us confidence that the implementation actually delivers the intended behaviour. |
-| Limitations | Where the design can fail, what remains uncertain and what conditions it depends on. |
-
-For a calculation, walk through the algorithm in pseudocode, including where it departs from the theory.
-What would reveal a wrong result? Decide with the owner what a reader should learn from the result.
-
-### Ask questions that let the owner think
-
-Discuss a small batch of related questions at a time, in ordinary
-conversation, and settle it before you open the next. Explaining a choice
-well takes room, and a small batch leaves room for it. A complete list of
-everything open leaves each point too short to judge. Give the reasoning before the
-question. A selection dialog hides that reasoning and suggests that you
-already know every choice.
-
-> "Do you agree to keep partial results?" asks for permission.
->
-> "A failed import leaves samples nobody can date. Would you rather lose
-> them or have to judge them?" lets the owner tell you something new.
-
-Keep the few choices that shape the project apart from routine ones, which
-you can often decide and report. In a long list everything looks equally
-small, and the owner approves what they would have changed.
-
-Number the questions when that helps to reply or to find a point again.
-Drop those that no longer matter.
-
-## What does the owner's answer settle?
-
-### Read the answer, then follow where it leads
-
-"Sounds good" may cover one part of a long message. Say what you now take
-as settled, so that the owner can correct you. A choice that matters and
-that the answer did not clearly reach stays open. Ask about it again on its
-own. A yes to a short list that names each choice covers the list.
-
-- An answer can change the problem. Follow it, even if your other
-  questions become pointless.
-- The owner may agree before anyone has seen all the consequences. Trace the
-  choice through what you had already agreed. If it breaks something, say
-  once what it breaks and what you would do about it. If they do not
-  respond, keep it among the open points and in your report.
-- After an informed decision, do not argue the same point again without
-  something new.
-- An idea the owner sends while you work deserves an answer, even if it is
-  only when you will come back to it.
-
-When you both keep repeating your positions, look for evidence instead, such
-as a prototype, a measurement or a failing test. Say beforehand which result would
-change your mind. If the options differ by less than it costs to tell them
-apart, say so and let the owner pick.
-
-For substantial work, keep a shared working document up to date with the
-current proposal, the reasons, the alternatives and the open questions. When a
-correction changes a premise, update the conclusions that depended on it.
-
-### Whose choice is it?
-
-When the owner chooses between ways that remain open, or against your advice, take
-that way. The choice holds until a new fact or argument separates the ways. Repeating
-what was already weighed reopens nothing.
-
-If the owner leaves a proposal unanswered, keep it distinct from
-what they agreed to. For a reserved choice, or one you had to
-[reopen with them](#what-if-new-evidence-undermines-an-agreement), pause what depends on it and
-continue the rest, also when it arises during autonomous work.
-Within your discretion you can adopt the proposal on its merits. If the choice
-matters, ask once more on its own and go on with your proposal meanwhile. Hold the merge until
-they answer if merging would reach users at once or be costly to undo.
-Say in your report who made the decision and why, and that the
-owner has not answered.
-
-Check authority for irreversible actions separately. Permission to
-choose a solution need not include permission to publish it or
-discard someone’s work.
-
-Take care with [what you attribute to the owner](../methods/record.md#what-did-the-owner-contribute-to-this-choice).
-Accepting your proposed default for a trial leaves open whether the
-owner shares your reasoning or wants the same default after the trial.
-
-### What if new evidence undermines an agreement?
-
-When new evidence undermines something you agreed on, check what depended on the
-mistaken premise. The choice may still be sound. If it is, and the owner relied on that
-premise, tell them in a sentence that it was wrong. If it is not, explain the
-consequences and reopen it with the owner when it changes what they could
-reasonably expect, when users would notice, or when it is costly to undo. The work that depends on it waits
-for their answer, and the rest goes on. In other cases make the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
-
-## Design behaviour and implementation together
-
-A proposal can settle what a command does while leaving open whether
-the program can deliver it. Try working from both ends while the
-interface and the implementation can still change.
+Settle first what the software should do for whoever uses it. A proposal can still promise what no
+program can deliver, so keep an eye on how you would build it. Shapes of the code can be tried at any time, at least so that nobody settles on a behaviour that is very hard to build.
 
 ### What have we agreed to?
 
@@ -489,6 +313,18 @@ the state of the simulation and any saved report. The caller still has to
 judge whether the report answers their question. What evidence
 would help them decide, and when will they see it?
 
+## Then design the code
+
+Once the behaviour is settled, design how the code is built, before you build it.
+
+1. **Ask whether it is still worth building.** You now know more about its cost than when the idea came up.
+2. **Look at the code that is there.** Which parts does the change touch, and what do they take for granted?
+3. **Sketch the shape.** Draw a map of the parts and what each is responsible for, the new types beside today's, the main signatures, and pseudocode for the algorithm that decides the result. Say where files, processes or the network are touched, and how each part will be tested.
+4. **Compare two or three shapes** where the choice matters, with what each costs to change later.
+
+Leave private helpers, names of fields and local signatures to whoever writes the code. A sketch is no contract. Say which parts of it are agreed, and depart from the rest when the code shows better.
+If the code shows a problem in the behaviour, or a better idea for it, go back. Work that brings no such choice needs a sentence saying so.
+
 ### Try separating responsibilities
 
 Pick a decision in the operation you just traced. Try making it on
@@ -553,7 +389,7 @@ limit before attributing the difficulty to the organisation of the code.
 The [example of a parser](../references/architecture.md#example--moving-a-rust-parser) compares two ways to move code and who can call it afterwards. Decide which preparation would help
 and schedule it in the [plan](../methods/plan.md).
 
-## Recognise an emerging area of knowledge
+### Recognise an emerging area of knowledge
 
 When several questions keep bringing you back to the same concepts,
 try naming the concern they share. Imagine replacing the current
@@ -680,57 +516,3 @@ retiring the explanation, and ask
 [what should survive](../methods/record.md#what-should-survive-a-replacement).
 Even when the answer is to leave things alone, preserve discoveries
 that would save the next person from repeating the investigation.
-
-## When can the discussion end?
-
-Before you conclude, list in a few lines what was decided, what was dropped
-and what stays open, with the early points too. Invite corrections.
-
-A correction, a deferred idea or a decision to leave things alone
-can answer the original question. If work continues, judge readiness
-by what someone will do next. Several rows can apply together.
-
-| Next undertaking | What needs to be established |
-| --- | --- |
-| Further investigation | What uncertainty matters and what different answers would change. |
-| Experimental implementation | What observation would answer the question, what must remain intact and how far to go. |
-| Iteration with the owner | What is settled enough to try and what the owner needs to experience or examine next. |
-| Autonomous implementation | Intended behaviour, consequential architecture, how to verify the result, discretion and reasons to return to the owner. |
-| Independent implementation by several contributors | What each contributor needs for their part, shared interfaces, dependencies and how to combine results. |
-
-For a consequential choice left open, explain why it can wait,
-who will decide and how to settle it in time. A benchmark can
-inform a choice the owner reserved. Ordinary implementation details
-such as local variable names need no such account.
-
-An implementer may know how to proceed while the owner still wants
-to understand a part of the design. Walk
-through a case together before committing to a choice there. If the
-owner is unavailable, continue work that leaves it open.
-
-### Keep the exchange
-
-When the owner signals that a substantial discussion is ending,
-[save the exchange](../methods/record.md#save-the-discussion-while-you-have-it).
-An iterative session can leave as much worth preserving as one
-that hands a plan to another contributor.
-
-## Choose how to carry the design into the work
-
-What will you learn by trying the proposal? How long will implementation
-take compared with the time the owner can spend together with you?
-Choose for the work immediately ahead. A short trial together can
-settle a premise for a much longer autonomous effort.
-
-- **Iterate together** when seeing the result can change the next
-  choice. For example, try a plot with real data and discuss what it
-  reveals. Update the design and preserve useful knowledge along the
-  way. For a trial, settle what to learn and how far to go. During
-  sustained iteration, occasionally compare the discussion, working
-  document and actual result. Has a promising improvement displaced
-  the owner's original concern?
-- **Prepare for autonomous implementation** when substantial work can
-  proceed once the design is settled. Work through the behaviour and
-  architecture together. Leave a [plan](../methods/plan.md)
-  explaining the reasons, how to verify the result, what the implementer
-  can decide and what discoveries would require returning to the owner.

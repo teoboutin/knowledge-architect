@@ -141,6 +141,8 @@ The gate `commits` checks each message of the branch and the files of the newest
 
 ## Working on the workflow
 
+The owner expects most changes to the methods and the handbook to need no plan before the work, since they only change prose. Propose one at the close of a discussion if yours differs.
+
 Use the feature checkout's Cargo alias. Read the source and its rationale, then inspect the actual
 output for every affected role, including project additions and continuations.
 
