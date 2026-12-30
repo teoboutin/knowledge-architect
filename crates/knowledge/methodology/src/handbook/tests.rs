@@ -449,6 +449,7 @@ source = "observer.md"
         "observer.md".into(),
         "# Observer\n\nTry '\"\"\"' and '\'\'\'' on C:\\data.".into(),
     );
+    let mut marks = std::collections::BTreeSet::new();
     let all = [Harness::Claude, Harness::Codex];
     let edition = assemble(
         &defining_bundle(),
@@ -484,7 +485,25 @@ source = "observer.md"
         let table: toml::Table = edition[&Harness::Codex.path(name)].parse().unwrap();
         assert_eq!(table["name"].as_str(), Some(name));
         assert_eq!(table["description"].as_str(), Some(description));
-        assert_eq!(table["developer_instructions"].as_str(), Some(prompt));
+        // Each names its own file in the command that compares the fingerprints, and holds the one it
+        // looks for.
+        let (_, command) = prompt
+            .split_once("git -C <your checkout> grep -c ")
+            .expect("the command");
+        let (mark, rest) = command.split_once(" -- ").unwrap();
+        assert_eq!(prompt.matches(mark).count(), 2, "{prompt}");
+        assert!(marks.insert(mark.to_string()), "two roles share {mark}");
+        let own = format!(".claude/agents/knowledge-architect/{name}.md\n");
+        assert!(rest.starts_with(&own), "{rest}");
+        let (claude, codex) = (Harness::Claude.path(name), Harness::Codex.path(name));
+        let codex_prompt = prompt.replace(
+            claude.to_str().unwrap(),
+            &codex.display().to_string().replace('\\', "/"),
+        );
+        assert_eq!(
+            table["developer_instructions"].as_str(),
+            Some(codex_prompt.as_str())
+        );
 
         let title = if name == "observer" {
             "# Observer\n\n"
@@ -509,6 +528,17 @@ source = "observer.md"
     .unwrap();
     assert_eq!(edition.len(), none.len() + 4);
     assert!(none.iter().all(|(path, text)| edition[path] == *text));
+}
+
+/// An agent whose text is older than its checkout notices it by the fingerprint, so another text has to
+/// have another one, and the same text the same one in every version. The expected values are published
+/// with the algorithm.
+#[test]
+fn the_fingerprint_of_a_text_is_its_fnv_1a_hash() {
+    let fingerprint = super::definition::fingerprint;
+    assert_eq!(fingerprint(""), "cbf29ce484222325");
+    assert_eq!(fingerprint("a"), "af63dc4c8601ec8c");
+    assert_eq!(fingerprint("foobar"), "85944171f73967e8");
 }
 
 /// A project writes the links of a role for its page. The definition holds the same text and starts

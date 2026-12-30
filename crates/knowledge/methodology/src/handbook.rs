@@ -419,7 +419,7 @@ pub fn assemble(
                 let opening = format!("{}\n{links}", frame.opening.trim_end());
                 paragraphs(&[title, &opening, role, &frame.conditions])
             };
-            let text = framed("Links in this role start at the root of that checkout.");
+            let text = framed(definition::LINKS);
             let published = framed(&format!(
                 "Links in this role are relative to its file in that checkout,\n`{ROOT}/{key}.md`."
             ));
@@ -452,10 +452,10 @@ pub fn assemble(
             harnesses
                 .iter()
                 .map(|harness| {
-                    Ok((
-                        harness.path(&agent),
-                        harness.render(&agent, description.trim_end(), &text)?,
-                    ))
+                    let path = harness.path(&agent);
+                    let text = definition::with_fingerprint(&text, &path);
+                    let rendered = harness.render(&agent, description.trim_end(), &text)?;
+                    Ok((path, rendered))
                 })
                 .collect::<Result<Vec<_>, String>>()
         };

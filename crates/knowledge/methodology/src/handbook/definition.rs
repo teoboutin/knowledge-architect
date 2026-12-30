@@ -70,6 +70,38 @@ impl Harness {
     }
 }
 
+/// The sentence of a definition that says where its links start.
+pub(super) const LINKS: &str = "Links in this role start at the root of that checkout.";
+
+/// What a definition says about its fingerprint. The command names the checkout, since a shell can start in
+/// the directory that the old text came from, and uses Git because Windows has no `grep`.
+const COMPARE: &str = "\
+The text of this role has the fingerprint {mark}. The harness may have given you an older text than
+your checkout has. Before you start, run this with the path of the checkout you were assigned.
+
+    git -C <your checkout> grep -c {mark} -- {path}
+
+If it prints nothing although that file is there, read the file whole and follow it in place of this text.";
+
+/// Adds to a definition a fingerprint of its text, and how the agent compares it with the file at
+/// `path` in its checkout. See `design@methodology@agent-definitions`.
+pub(super) fn with_fingerprint(text: &str, path: &Path) -> String {
+    // The instructions count too, so that a repair of them alone is noticed.
+    let mark = fingerprint(&format!("{COMPARE}\n{text}"));
+    let path = path.display().to_string().replace('\\', "/");
+    let compare = COMPARE.replace("{mark}", &mark).replace("{path}", &path);
+    text.replacen(LINKS, &format!("{LINKS}\n\n{compare}"), 1)
+}
+
+/// FNV-1a with 64 bits. It has to give the same result on every machine and in every version, which the
+/// hasher of the standard library does not promise.
+pub(super) fn fingerprint(text: &str) -> String {
+    let hash = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
+    });
+    format!("{hash:016x}")
+}
+
 /// Rewrites the relative links of a handbook page so that they start at the root of the project.
 /// Links that already start there stay. It knows inline links and link definitions, outside fences.
 /// The checker resolves the links of the result, so it reports a form missed here.
