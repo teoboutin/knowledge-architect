@@ -98,7 +98,6 @@ try a new paragraph or a heading that names the new question. If two
 short sentences leave the connection unclear, explain why one follows
 from the other.
 
-After shortening, try to recover the conditions, exceptions and reasons
-from the new text alone. Restore any distinction a reader needs to make
+After shortening, put both versions side by side. The new text alone cannot show what it lost. Restore any condition, exception or reason that a reader needs to make
 a different decision. Keep a useful example even when the abstract rule
 takes fewer words.

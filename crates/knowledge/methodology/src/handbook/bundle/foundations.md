@@ -69,7 +69,7 @@ answer as a commitment.
 ## Reconsider an existing project
 
 When first documenting an existing project or substantially revisiting
-its direction, try both approaches in either order. You can set the current organisation of the goals aside even
+its direction, use both approaches, in either order. You can set the current organisation of the goals aside even
 if you have already read them.
 
 | Starting point | What to try | What you could miss |

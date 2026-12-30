@@ -33,7 +33,7 @@ items below can show what to change in them.
 - `issue@knowledge@entries-that-tell-changes`, after some weeks of use, to see whether the instructions help. Two files could still get a pass of their own.
 - `issue@methodology@a-page-can-outgrow-one-read`
 - `issue@methodology@does-the-design-exchange-work`, after the owner has held some discussions with the new form
-- `issue@methodology@advice-that-was-meant-as-an-instruction`, for the references
+- `issue@methodology@advice-that-was-meant-as-an-instruction`, for two passages of Plan, and for what use shows
 - `issue@methodology@do-agents-read-the-references-now`, after some weeks of use
 - `issue@gates@rework-how-the-gates-are-started`. The owner has other
   ideas to describe first.

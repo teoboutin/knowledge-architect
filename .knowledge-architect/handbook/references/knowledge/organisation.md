@@ -66,8 +66,8 @@ Even one use can justify saving that work.
 
 An easy lookup can still have serious consequences. Imagine correcting
 the fact. How would you find the other uses? If overlooking one could
-lose data, consider preserving a short account of the conditions and
-linking to it from each use. When correcting it, also search for the
+lose data, keep a short account of the conditions and
+link to it from each use. When correcting it, also search for the
 operations affected. A writer might have mentioned recovery without
 ever using the word “expiry”.
 

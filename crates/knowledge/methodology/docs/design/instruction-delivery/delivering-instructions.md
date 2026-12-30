@@ -202,9 +202,21 @@ A reviewer should judge a change by the guidance of the revision under
 review. The owner called reviews with the edition on main a recurring
 issue. Claude Code
 takes the definition from the directory where the session started, whatever
-checkout the reviewer is given, and says nothing. Review warns of this, and the reference on harnesses asks for a
-session started in the feature worktree when a branch changes a role.
-Nothing detects the mistake. See `issue@methodology@a-reviewer-can-run-the-old-edition-of-its-role`.
+checkout the reviewer is given, and says nothing. A running session can also give out the text from before an upgrade, as one did here on 26 December 2026, although
+a later edit did reach it, per `grounding@harnesses@native-agent-definitions`. We know of no harm so far, and most projects change a role only in an upgrade.
+
+So each definition holds a fingerprint of its text and a command that looks for it in the checkout. If it is missing there, the agent reads the file and follows that. It costs one short command for each agent.
+The command names the checkout, because an agent's shell often starts in the directory that the old text came from, and the old text always matches itself. It goes through Git, since Windows has no `grep`. The fingerprint covers these instructions as well.
+
+| Other way | Why not |
+| --- | --- |
+| Warn the caller | The caller was warned in the sessions of 7 and 25 December 2026, and reviewers still had the old text. It had to ask for a session started in the feature worktree, which a running session cannot do. |
+| Tell each agent to read its role in the checkout | The roles have 6 to 20 KB, read each time for a rare case. |
+| Compare the version of knowledge-architect | It does not change on a branch that edits a role. |
+
+`worktree take` could also print a line when the definitions in the slot differ from those of the principal checkout. Nobody has compared that with the fingerprint.
+
+An agent whose old text has no fingerprint does not look. That is so for the first upgrade to a version that has it.
 
 ### Why working conditions repeat what seems obvious
 
@@ -220,7 +232,8 @@ directory change can still leave an agent in a live checkout.
 A role insists on a report file because the harness tells agents not to
 write one. We tried the alternatives. Main sessions told to save each report
 kept condensed copies or none, and whole reports in the replies filled the
-main session. See `grounding@methodology@report-custody`.
+main session. The role alone does not suffice. In 34 of 53 cases the agent wrote no file when the assignment named neither the file nor a
+scratch directory of the pool, and it always did when the file was named. So Review asks the caller to name it. See `grounding@methodology@report-custody`.
 
 The methods name the agents and say that launching them needs no permission.
 Both harnesses advise a session against launching agents, and the owner found

@@ -23,6 +23,6 @@ Check first that no older design skill leads the discussion, such as the plugin 
 - The owner wants to "clarify the record and maybe goals with my expectations on this subject". We proposed to
   leave `goal@design-with-agents-as-counterparts` and `goal@owner-participation-in-design` alone until some discussions show what they should say.
 - They also want to try the whole loop on a new feature in a project whose record is in order, "starting with design, planning, implement and review".
-- A command could list the entries that a branch changed, so that the summary for the owner forgets none. See `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.
+- The summary of the record before a merge is new too. The owner finds it "quite useful" after the first two. If later ones forget entries that mattered, see `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.
 
 The issue can close when the owner has held design discussions with the method and says that it involves them as they want.

@@ -233,7 +233,8 @@ then for missing valuable knowledge. Give the reader
   Check which discussion the reader can actually access.
 - **The session and the range.** The reader can follow it
   with `cargo klarch transcript show SESSION --conversation` and open a tool call
-  with `--tools --full` and a range of lines. Name the last line to read as
+  with `--tools --full` and a range of lines. Take the numbers from the output of that command. A harness can keep a second copy of the session, with
+  other numbers, and a summary after a compaction may name that one. Name the last line to read as
   well, since your session keeps growing. Add `--subagents` for what the
   session's agents did. Codex encrypts the briefs it sends to agents, so save
   those beside their reports.
@@ -268,13 +269,13 @@ It needs no further permission for this.
    `knowledge-architect-correctness-reviewer`. In Codex, pass
    `fork_turns: "none"` on every launch. Without it the reviewer receives
    your whole conversation.
-   If your branch changes the role, the harness uses the old edition with no warning. See
-   [what to do then](../references/setup/harnesses.md#a-role-cannot-be-launched-or-is-out-of-date),
-   and also if the harness does not offer or know the role.
+   If your branch changes the role, or the harness does not offer or know it, see
+   [what to do then](../references/setup/harnesses.md#a-role-cannot-be-launched-or-is-out-of-date).
 4. **Name in the assignment** its checkout, build and scratch directories,
    the revision, what to compare it with, such as `origin/main`, and the
    questions to answer. Leave out what you concluded yourself, for example that a change is safe, since the
-   reader may reason from it. Copy the paths from what `worktree take` printed. Mistakes slip into paths
+   reader may reason from it. Ask for the complete report in `report.md` of its scratch directory, by that path. Without it, some agents
+   take a rule of their harness against writing reports as the stronger one. Copy the paths from what `worktree take` printed. Mistakes slip into paths
    retyped for each reader.
    Say that the checkout is a pool slot and that it writes only there and
    in its scratch directory. A cold reader needs the document

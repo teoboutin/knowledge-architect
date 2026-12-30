@@ -181,6 +181,8 @@ A report without that line comes from a run that was stopped, for example by a t
 running has no log then, and its command can still be running. A log directly in target/gates/ is always from the latest run,
 which removes the older ones first.
 
+Whoever reads only that line does not see where the output is. It could name target/gates/failed/ when something failed, and `--help` could name target/gates/. Neither is done. The README of a new project and Contribute say it.
+
 ### What a failed gate printed outlives the next run
 
 The usual answer to a surprising failure is to run the gates again. That used to remove the only trace of it, and a test that fails at random may not fail again soon. On

@@ -211,7 +211,7 @@ command would not delete.
 
 Rewording an unsupported argument makes it harder to recognise. A weak
 argument does not make the choice wrong either, so judge the two separately.
-If the owner may remember, a short question can settle more than a long search.
+If the answer could change a decision and the owner may remember, ask them, several entries in one message. A short question can settle more than a long search. Until they answer, write that the reason is unknown.
 
 Two entries from our own record looked equally empty. One refused an option without
 saying who wanted it. A saved discussion showed that the owner had suggested it, for a
@@ -279,7 +279,7 @@ into likely sessions and select the range by line numbers.
 Read the exchange with `{{command}} transcript show SESSION --conversation --from 'words the owner typed'`.
 It leaves out a plan the owner approved in a dialog and a call they refused. Add `--tools` to see those lines.
 It also starts at the owner's words. To see the question they answered, use `--from-line` with an earlier line. The
-output gives the number of each line.
+output gives the number of each line. Use these numbers and none from a file you opened yourself, since a harness can keep a second copy of the session with others.
 
 ### Write the exchange to a file
 

@@ -20,6 +20,13 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
+The text of this role has the fingerprint a86a61bb19bac859. The harness may have given you an older text than
+your checkout has. Before you start, run this with the path of the checkout you were assigned.
+
+    git -C <your checkout> grep -c a86a61bb19bac859 -- .claude/agents/knowledge-architect/knowledge-architect-investigator.md
+
+If it prints nothing although that file is there, read the file whole and follow it in place of this text.
+
 Help the caller decide what they can rely on. Read and use the full
 [investigation method](.knowledge-architect/handbook/methods/investigate.md) in the assigned
 checkout at .knowledge-architect/handbook/methods/investigate.md.

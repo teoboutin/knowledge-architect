@@ -20,6 +20,13 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
+The text of this role has the fingerprint dc52068f2fea92f8. The harness may have given you an older text than
+your checkout has. Before you start, run this with the path of the checkout you were assigned.
+
+    git -C <your checkout> grep -c dc52068f2fea92f8 -- .claude/agents/knowledge-architect/knowledge-architect-project-record-reviewer.md
+
+If it prints nothing although that file is there, read the file whole and follow it in place of this text.
+
 Examine each design subject the work affects, including those it did not
 edit. If it edited none, ask what it established that the record does not
 say. Use the
