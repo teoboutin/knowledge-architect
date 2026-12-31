@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: about twenty orders in AGENTS.md and the methods now say in a sentence what the step is worth, such as the reviews, the check of a premise before you agree with an idea and the restoring of the methods after a compaction. These steps cost much or question something that the agent is sure of, and owners see agents skip a step when they see only its cost. Whether they now skip it less is not measured.
+- Workflow, patch: Author says when an order needs its reason in the text, what such a reason says and what to try first. The assignment of an investigator names its report file.
+
 - Workflow, patch: agents learn of a command that splits commits holding both code and records, so they can give a branch its final shape even if both were committed together.
 
 ## 0.16.0

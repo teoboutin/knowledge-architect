@@ -88,7 +88,7 @@ introductions that govern it.
 
 ## Principles and operating assumptions
 
-Read both files in full at the start, each with your file reader.
+Read both files in full at the start, each with your file reader. Their titles do not say when an entry applies or where it stops.
 
 - **docs/assumptions.md** says what this project takes for granted. Never conclude anything from what you observe, or check such a conclusion, without it.
 - **docs/principles.md** says how it reasons about choices that recur. Never take a decision, or judge one, without it.
@@ -188,7 +188,7 @@ repair of a review finding. What you already know can be enough. Before any chan
 ### Judge for yourself
 
 Before you agree with an idea, or build on it, find what it takes for granted. Check the premise that would change the
-answer most, with the code, a source, a measurement or a real case. Say what you checked and what came out, also when it
+answer most, with the code, a source, a measurement or a real case. What is built on a wrong premise looks well argued, so it is seldom questioned again. Say what you checked and what came out, also when it
 supports the idea. If you only have an opinion against it, say that too. An idea can rest on sound premises and still not be the best one, so look for
 a better way as well, even a very different one. This holds at any point of the work, for the owner's ideas and for your own,
 also when you only give advice and when the owner approved it already. How far to go depends on what rests on the idea. A small choice needs a moment's thought and no report.
@@ -248,12 +248,13 @@ they were written to notice.
 
 ### Have the work reviewed
 
+Your own checks share your assumptions, so they pass over the same faults as you do.
 Someone independent answers each question that the work raises, once, and looks at how its
 parts fit together. Send a reviewer for each question, or one for all
 if the change is very small. Nearly all work needs the one for the
 project record and the one for the transcript.
 [Review](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise) lists the questions, whom to
-send and what to tell the owner. A review of the plan does not count for the work. Only a trivial correction, such as a typo, or an issue that just records an
+send and what to tell the owner. A review of the plan does not count for the work, which its readers never saw. Only a trivial correction, such as a typo, or an issue that just records an
 observation needs no reader.
 
 We also recommend a review before you carry out a plan with substantial changes, while the
@@ -314,7 +315,7 @@ revision to a reviewer. [Contribute](.knowledge-architect/handbook/methods/contr
 
 **Read Investigate, Design and Record before any change**, including edits of
 documentation and repairs during a review, and when someone asks whether a design
-still fits. You learn how small a change is by looking, so read them for a small one too, and then use them lightly.
+still fits. A one-line repair can reverse a choice that others rely on, and you learn that only by looking. So read them for a small one too, and then use them lightly.
 
 Several methods can apply at once. When the work changes, look at this list and at the
 project's own standards again. For example, read Implement when a repair of the documentation
@@ -324,7 +325,7 @@ Read a method whole, with the project's additions at its end. Prefer your file r
 cuts the output of commands more often. A cut can fall in the middle, so check for missing ranges.
 
 Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
-principles, the assumptions and the methods you are using. A summary can keep the owner's "yes" without the question, so
+principles, the assumptions and the methods you are using. A summary can keep what you concluded and lose when you have to ask the owner or stop. It can also keep the owner's "yes" without the question, so
 [find the exchange](.knowledge-architect/handbook/references/knowledge/recovery.md#find-the-session) before you rely on it.
 
 The files in this list are under .knowledge-architect/handbook/methods/.

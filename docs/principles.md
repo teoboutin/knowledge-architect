@@ -484,7 +484,7 @@ The more an instruction costs and rules out, the stronger its reason has to be.
 | Plain | Something is lost if every agent skips it, and it is right nearly every time | Saving the output of a failure before trying again |
 
 Agents tend to skip what is worded as advice, per `habit@agents@treats-advice-as-optional`, and that can be the argument for a plain instruction. Write it at the place of the choice,
-and add the purpose in a few words when a reader could apply it too far. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@instruction-admission` has the reasons.
+and leave it bare, unless it asks for much more work, questions what the agent already believes or could be applied too far. Then give the reason in a sentence, also with an essential responsibility. You weighed what the order costs, and the agent who pays it sees only the cost. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@instruction-admission` has the reasons.
 Where a lapse would be costly and leave no sign in the result, let a second reader look too, or a tool show it. That alone makes no step essential. Many plain instructions exist because a lapse is hard to see, and we would be back at orders for everything.
 
 That a tool could check something is no reason to require it. A line that names a mutation in each test is easy to check and would bring back invented ones.
@@ -557,7 +557,7 @@ An agent can explain most techniques of software engineering when asked. It seld
 `habit@agents@waits-for-a-prompt`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
 considering. This nearly happened to a table of purposes in Investigate. The owner calls the distinction "something very important to consider whenever we write methodology for agents".
 
-So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
+So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation of the technique. If the step costs much, it can still need to hear what the step is worth. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
 the output of a tool. A prompt in a brief can hand over the author's own suspicion, so leave that out.
 
 It does not justify every reminder. Each prompt takes attention from the others, and a long list can end the search instead of starting it. The habit rests on the owner's

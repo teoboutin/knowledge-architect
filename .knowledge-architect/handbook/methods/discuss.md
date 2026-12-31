@@ -16,7 +16,7 @@ cannot give back the chance to shape it. So show them what you think and how you
 These are mandatory whenever they apply. Only the owner can make an
 exception, for the case at hand or as a standing one recorded with its scope.
 
-1. **Do not implement what is being discussed** until the owner closes the discussion or releases that part. See [what you can do meanwhile](#what-can-you-do-while-it-is-open).
+1. **Do not implement what is being discussed** until the owner closes the discussion or releases that part. Once something is built, the search for a better design tends to end. See [what you can do meanwhile](#what-can-you-do-while-it-is-open).
 2. **Test each idea before you agree with it or build on it,** the owner's and your own, and [show what you tried](#show-the-case-for-a-proposal).
 3. **Let the owner see a consequential choice before it is settled,** with what it costs and the strongest other way you know. Check the facts it rests on first.
 4. **The owner [closes the discussion](#close-the-discussion).** Their yes covers what you showed them. Silence settles nothing.
@@ -170,7 +170,7 @@ From the second round on, keep a short [working document](../methods/plan.md#giv
 alternative that lost, your proposals that wait for an answer, the open questions with their numbers and the next subjects. The owner need not read it. When a
 correction changes a premise, update the conclusions that depended on it.
 
-After a compaction in the middle of a discussion, send an agent to compare this document with the transcript and report what is missing, before you go on. You can read your own transcript too.
+A summary keeps the owner's yes more often than the proposal it answered, and you would not notice the gap. So after a compaction in the middle of a discussion, send an agent to compare this document with the transcript and report what is missing, before you go on. You can read your own transcript too.
 `cargo klarch transcript list --containing 'words the owner typed'` finds the session, and `cargo klarch transcript show SESSION --conversation` prints it.
 
 ## Close the discussion

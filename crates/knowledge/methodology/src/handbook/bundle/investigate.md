@@ -97,7 +97,7 @@ One matching implementation shows that an approach is possible.
 Before treating it as a convention, look for a use with different
 constraints or a deliberate exception.
 
-%% See `design@methodology@guidance-selection`. The owner holds that these are always needed, and that the page needs no argument for it.
+%% See `design@methodology@guidance-selection`. The owner holds that these are always needed. The reason stands in AGENTS.md.
 Read docs/assumptions.md in full before you conclude anything from what you observe, and docs/principles.md before you take a decision.
 Before a choice that could change what the project does for its users, what they can rely on or what it
 spends effort on, read the goals too, in docs/goals.md or the files in docs/goals/. Use your
@@ -305,7 +305,7 @@ the caller.
 %% See `design@methodology@testing-an-answer`.
 ### What could make a convincing answer misleading?
 
-**Before a choice rests on your answer, look for what would prove it wrong.** This holds for a choice of your own too. Imagine someone acts on it and gets a
+**Before a choice rests on your answer, look for what would prove it wrong,** also when the choice is your own. The first explanation can fit all that you saw and still be wrong. Imagine someone acts on it and gets a
 surprise. What might you have missed? Look for an observation that
 would distinguish your explanation from another plausible one, or a
 case where the answer would change. One serious attempt is usually enough, and a simple lookup that finds what you asked for needs none.
@@ -350,8 +350,8 @@ have missed a case even if the conditions have stayed the same.
 %% See `design@methodology@record-searched-before-the-work`.
 ### What could the selection have hidden?
 
-**When a consequential choice depends on nobody else using something, have someone independent look for other users.** Even a
-careful reading of every selected file can miss the same one. Do it before the choice becomes costly to undo.
+**When a consequential choice depends on nobody else using something, have someone independent look for other users.** However
+carefully you read the files you selected, you do not see a user in the others. Do it before the choice becomes costly to undo.
 
 - Once is enough, whether during the design, for the plan or here. The second reader needs no third.
 - For a small change, a reviewer of the change can do it, if they look for users first.
@@ -525,7 +525,7 @@ and a scratch directory of its own. Take a slot with
 or edit something, and say that the checkout is a pool slot. The slot
 comes with a scratch directory. Without one, create a directory for each
 investigator where the project keeps temporary files. Two agents sharing one
-would replace each other's `report.md`. The investigator then only reads the
+would replace each other's `report.md`. Ask for the complete report in that file, by its path. The investigator then only reads the
 checkout.
 
 In Codex an agent receives your whole conversation unless you pass

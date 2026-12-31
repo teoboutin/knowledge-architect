@@ -50,7 +50,7 @@ kinds of question. It seems to raise few that nothing in its context points to, 
 | Does it know? | Would it think of it here? | What helps |
 | --- | --- | --- |
 | No | No | The fact, or how to do it, where the choice is made |
-| Yes | No | A short prompt where the choice is made, without the explanation |
+| Yes | No | A short prompt where the choice is made, without explaining the technique |
 | Yes | Yes | Nothing |
 
 You have the subject in mind, so it looks obvious to you. Give a case to a fresh agent without the passage, or look in transcripts at what agents
@@ -274,7 +274,7 @@ advice. Ask two questions. What is lost if every agent skips it? Would it be rig
 | Answer | How to write it | Example |
 | --- | --- | --- |
 | The project cannot do without it, whatever the task | Under a heading for essential responsibilities, or with the words that it is mandatory or that only the owner can allow it. A bare imperative looks like a plain instruction. Say what is enough. | You must ask the owner before you publish. Only they can allow it. |
-| Something is lost, and it is right nearly every time | A plain instruction in the imperative, where the choice is made. Say what is enough. If a reader could apply it too far, add its purpose in a few words. Leave the other reasons in a comment of the source. | Save the output of a failure before you try again. The next run may replace it. |
+| Something is lost, and it is right nearly every time | A plain instruction in the imperative, where the choice is made. Say what is enough. Leave it bare, unless [it needs its reason](#when-does-an-order-need-its-reason). Other reasons go into a comment of the source. | Save the output of a failure before you try again. |
 | Something is lost, and the case decides | Guidance that says that the choice is theirs, and names what decides it | Decide whether a second reader should derive the answer independently. It pays when nobody would notice an error. |
 | Nothing is lost | Guidance in a few words that says when it helps, or no sentence at all | If you keep working during a review, a slot of the worktree pool holds the revision still. |
 
@@ -286,6 +286,27 @@ and an ordinary case that it would forbid. If it was advice before, that may be 
 Strictness where the case decides does more harm than a skipped piece of advice.
 
 Read your draft for "consider", "try", "you can" and "see", and ask both questions there. Many of them can stay.
+
+### When does an order need its reason?
+
+Leave most orders bare, since a reason that is longer than the step hides it. Give the reason in a sentence, in the text that the agent receives, where it would otherwise decide against the order or misapply it.
+This holds for an essential responsibility too.
+
+| The order | What goes wrong without a reason | What the reason says |
+| --- | --- | --- |
+| Asks for much more work or time | The agent wants to finish. It sees the cost now, and no benefit. | What it cannot see from where it stands, and who pays for that later |
+| Questions something the agent believes, such as its own conclusion or that this change is too small to need the step | It is sure, so the step looks pointless. | Why it looks right to the agent and can still be wrong |
+| Could be taken further than you mean | It knows only the form of the order. | What the order is for |
+
+For example, someone who has just searched for every caller sees no need for a second search. "Have someone independent look for other users" gets skipped. "However carefully you read the files you selected, you do not see a user in the others" tells them why their own
+search does not settle it.
+
+- **Try to make the step cheaper first.** Ask for it once, ask for less, or give it to a tool.
+- **Give the reason you really have, and in general terms.** "This improves the quality" persuades nobody. If you find no reason, do not invent one. Question the order.
+- **Leave out the story of what once went wrong.** Its context is missing, so the reader wonders what it is about and cannot tell whether it says anything about their case. Say why it goes wrong, and keep the story in the record or in a comment of the source.
+- **Do not add one because an agent might think any step needless.** Small changes have to have done the harm that the step prevents.
+- **Still say what is enough.** Otherwise the agent can answer that the reason does not reach its case.
+- **Do not count on the reason alone.** Whoever read the order hours ago may not think of it when the moment comes. Put it where the action happens, and where a lapse is costly let a second reader look.
 
 ### What will agents do with a firm rule?
 
@@ -312,7 +333,7 @@ Before you settle the wording, read [What agents tend to do](../references/habit
 on those that could meet it. They matter too
 [when you remove an instruction](#did-it-hold-a-habit-back).
 
-When you do write a rule, say what it is for, what is enough and what stays open. If you
+When you do write a rule that could be taken too far, say what it is for, what is enough and what stays open. If you
 leave out what is enough, doing more always looks safer. That a tool could check something
 is no reason to require it.
 

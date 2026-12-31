@@ -18,7 +18,7 @@ revision to a reviewer. [Contribute](handbook:methods/contribute.md) covers the 
 %% Keep repairs explicit. A reviewer can identify a defect without settling the design of its remedy.
 **Read Investigate, Design and Record before any change**, including edits of
 documentation and repairs during a review, and when someone asks whether a design
-still fits. You learn how small a change is by looking, so read them for a small one too, and then use them lightly.
+still fits. A one-line repair can reverse a choice that others rely on, and you learn that only by looking. So read them for a small one too, and then use them lightly.
 
 %% See `design@knowledge@methods-together` and `design@methodology@repair-decisions`.
 Several methods can apply at once. When the work changes, look at this list and at the
@@ -30,7 +30,7 @@ Read a method whole, with the project's additions at its end. Prefer your file r
 cuts the output of commands more often. A cut can fall in the middle, so check for missing ranges.
 
 Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
-principles, the assumptions and the methods you are using. A summary can keep the owner's "yes" without the question, so
+principles, the assumptions and the methods you are using. A summary can keep what you concluded and lose when you have to ask the owner or stop. It can also keep the owner's "yes" without the question, so
 [find the exchange](handbook:references/knowledge/recovery.md#find-the-session) before you rely on it.
 
 %% See `design@methodology@root-introduction` for why a line has no link.

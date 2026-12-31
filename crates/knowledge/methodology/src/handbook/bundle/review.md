@@ -21,7 +21,7 @@ repeating the routine gate run.
 3. **Have someone independent look at how the parts [fit together](#who-should-answer-them)** when different readers examined them.
 4. **Have someone independent compare the result with your exchange with the owner** when you weighed a choice
    with them, settled what the project should do or [did substantial work without them](#protect-what-the-owner-understands).
-5. **[Start every reviewer](#launch-a-reviewer) without the conversation** that produced the work. Never review from a fork of it.
+5. **[Start every reviewer](#launch-a-reviewer) without the conversation** that produced the work. Never review from a fork of it. A reader who followed your reasoning fills in what the result leaves out, and reports nothing missing.
 6. **Give every reviewer [a checkout of its own](#launch-a-reviewer)**, at the commit under review
    or, for a draft you have yet to commit, at the commit it builds on.
 7. **[Examine the findings](#judge-findings)** on their merits and check your repairs.
@@ -96,7 +96,7 @@ costs less than a question nobody examined closely.
 
 - **You and the owner weighed alternatives or settled what the project
   should do.** The work that rests on it waits for this review, even if the only result is
-  an issue or a small fix. A decision to keep the current behaviour can settle a design question too.
+  an issue or a small fix. No other reader can see that the record says more or less than the owner did, and you remember what you meant. A decision to keep the current behaviour can settle a design question too.
 - **You carried out substantial work without the owner.** Ask what someone
   inspecting the result alone could miss. For example, the owner might have
   heard that every reviewer examined the final revision. Only a comparison
@@ -315,7 +315,7 @@ answered the question or the owner has made an exception.
 ### Collect the report before releasing the checkout
 
 A reviewer replies with a summary and leaves its full report in its
-scratch directory. Read the report before judging a finding that matters.
+scratch directory. Read the report before judging a finding that matters. A summary gives the verdict. What could make you disagree with it is in the report.
 Save it where the [work is documented](#keep-what-the-findings-taught). Without a plan,
 keep the summary with the pull request or the discussion you archive.
 If an agent stops without a report, look in its scratch directory and [continue it](handbook:references/setup/harnesses.md#an-agent-stops-without-a-report)
@@ -391,7 +391,7 @@ The original investigation may have had good reason to set that
 question aside.
 
 %% See `design@methodology@review-repair-appended-or-folded`.
-Check your repairs yourself, and decide whether someone should read them. That pays when a repair makes a
+A repair looks finished because someone told you what to change, and it can bring a fault of its own. Check your repairs yourself, and decide whether someone should read them. That pays when a repair makes a
 new consequential choice or touches what the reviewer had tested. Correcting one broken link needs no reader. Changing
 the generator that writes every link needs one. A fresh reader can question what the first one took for granted. The original reviewer often judges a
 subtle repair best, and can explain why they considered something a

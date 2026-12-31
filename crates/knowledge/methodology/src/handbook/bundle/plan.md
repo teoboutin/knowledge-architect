@@ -305,7 +305,7 @@ the exchange, read [how to do it](handbook:references/knowledge/recovery.md#save
 %% See `design@methodology@plan-handoff`. A trial of the first step alone would miss what a later step needs.
 Do this before the owner leaves, and before they let you or someone else carry on without them.
 
-- **Take one real case through the plan, as far as you can, on a copy.** Look for choices that nobody has settled. For
+- **Take one real case through the plan, as far as you can, on a copy.** Look for choices that nobody has settled. A gap found later stops the work until the owner is back. For
   example, records are to be repaired by hand, and a link in an old one could mean two targets. Should the contributor
   choose one, report it or leave it alone?
 - **Settle each policy that the work depends on**, with the owner where [the choice is theirs](handbook:methods/discuss.md#whose-choice-is-it), and write it in the plan.

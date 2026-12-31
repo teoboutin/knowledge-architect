@@ -308,7 +308,7 @@ The more an instruction costs and rules out, the stronger its reason has to be.
 | Plain | Something is lost if every agent skips it, and it is right nearly every time | Saving the output of a failure before trying again |
 
 Agents tend to skip what is worded as advice, per `habit@agents@treats-advice-as-optional`, and that can be the argument for a plain instruction. Write it at the place of the choice,
-and add the purpose in a few words when a reader could apply it too far. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@instruction-admission` has the reasons.
+and leave it bare, unless it asks for much more work, questions what the agent already believes or could be applied too far. Then give the reason in a sentence, also with an essential responsibility. You weighed what the order costs, and the agent who pays it sees only the cost. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@instruction-admission` has the reasons.
 Where a lapse would be costly and leave no sign in the result, let a second reader look too, or a tool show it. That alone makes no step essential. Many plain instructions exist because a lapse is hard to see, and we would be back at orders for everything.
 
 That a tool could check something is no reason to require it. A line that names a mutation in each test is easy to check and would bring back invented ones.

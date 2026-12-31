@@ -29,7 +29,7 @@ spends effort on.
 ## Principles and operating assumptions
 
 %% The owner wants these at the level of the goals. See `design@methodology@guidance-selection`.
-Read both files in full at the start, each with your file reader.
+Read both files in full at the start, each with your file reader. Their titles do not say when an entry applies or where it stops.
 
 - **docs/assumptions.md** says what this project takes for granted. Never conclude anything from what you observe, or check such a conclusion, without it.
 - **docs/principles.md** says how it reasons about choices that recur. Never take a decision, or judge one, without it.
@@ -112,7 +112,7 @@ repair of a review finding. What you already know can be enough. Before any chan
 
 %% See `habit@agents@overweights-the-owner` and `habit@agents@reasons-from-a-wrong-premise`. It asks for a check, since a call to be critical changed little. Design and Discuss ask for the same with a step of their own.
 Before you agree with an idea, or build on it, find what it takes for granted. Check the premise that would change the
-answer most, with the code, a source, a measurement or a real case. Say what you checked and what came out, also when it
+answer most, with the code, a source, a measurement or a real case. What is built on a wrong premise looks well argued, so it is seldom questioned again. Say what you checked and what came out, also when it
 supports the idea. If you only have an opinion against it, say that too. An idea can rest on sound premises and still not be the best one, so look for
 a better way as well, even a very different one. This holds at any point of the work, for the owner's ideas and for your own,
 also when you only give advice and when the owner approved it already. How far to go depends on what rests on the idea. A small choice needs a moment's thought and no report.
@@ -178,12 +178,14 @@ they were written to notice.
 
 ### Have the work reviewed
 
+%% See `habit@agents@trusts-a-test-by-one-fault`.
+Your own checks share your assumptions, so they pass over the same faults as you do.
 Someone independent answers each question that the work raises, once, and looks at how its
 parts fit together. Send a reviewer for each question, or one for all
 if the change is very small. Nearly all work needs the one for the
 project record and the one for the transcript.
 [Review](handbook:methods/review.md#which-questions-does-the-work-raise) lists the questions, whom to
-send and what to tell the owner. A review of the plan does not count for the work. Only a trivial correction, such as a typo, or an issue that just records an
+send and what to tell the owner. A review of the plan does not count for the work, which its readers never saw. Only a trivial correction, such as a typo, or an issue that just records an
 observation needs no reader.
 
 %% See `design@methodology@early-scrutiny`.

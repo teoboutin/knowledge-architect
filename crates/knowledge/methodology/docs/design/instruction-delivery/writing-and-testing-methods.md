@@ -253,7 +253,7 @@ An agent can explain most techniques of software engineering when asked. It seld
 `habit@agents@waits-for-a-prompt`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
 considering. This nearly happened to a table of purposes in Investigate. The owner calls the distinction "something very important to consider whenever we write methodology for agents".
 
-So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
+So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation of the technique. If the step costs much, it can still need to hear what the step is worth. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
 the output of a tool. A prompt in a brief can hand over the author's own suspicion, so leave that out.
 
 It does not justify every reminder. Each prompt takes attention from the others, and a long list can end the search instead of starting it. The habit rests on the owner's
@@ -265,10 +265,30 @@ Up to 0.12 our policy was to write everything as an absolute order, whatever its
 `habit@agents@treats-advice-as-optional`. The two habits pull in opposite directions, so neither form is right for everything. Author asks what is lost if every agent skips the sentence, and whether it would be right nearly every time. If both speak for it, it is a plain instruction with its moment and its limit.
 That is less than an essential responsibility, which only the owner can lift. `principle@teach-methods-before-rules` has the three levels.
 
-The reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". A reader who has to judge a case still needs the reason that decides it. Where we want the agent to use discretion, the text says so openly.
+Where we want the agent to use discretion, the text says so openly.
 The strictness of 0.12 was "a major defect that lead to all sorts of problems", in the owner's words.
 
-`principle@rules-serve-quality` asks to say what a rule is for. A plain instruction does so in a few words where a reader could apply it too far.
+### Which orders carry their reason?
+
+Most carry none, and their reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". That a bare order also beats one with a short reason is our judgement for small steps, where the reason would be longer than the order. `principle@rules-serve-quality` asks to say what a rule is for, which matters for the third kind below. Three kinds give the reason in a sentence, in the text that the agent receives.
+
+| Kind | Why |
+| --- | --- |
+| Asks for much more work | Agents want to finish, and skip the step if they do not see what it is worth, per `habit@agents@skips-a-costly-step`. The owner has observed it. |
+| Questions something the agent believes, a conclusion or a habit | The step looks pointless to someone who is sure. The owner proposed this too, and no case was counted. |
+| Could be applied too far | A reader who knows only the form of a rule stretches it, per `principle@rules-serve-quality`. |
+
+A comment in the source cannot do this, since agents never receive it. A reader who has to judge a case needs the reason that decides it as well.
+
+The reason is general and tells no story of what once went wrong. The first draft had several, such as ten tests in one project that had missed eight faults. The owner found them weak. Nothing says that they generalise, and out of their context they make a reader ask "what is this talking about all of a sudden?" rather than think "right this is a good reason, I should do that". The context cannot be brought along. Reviewers had
+objected to some of them too. The stories stay in the record, where someone who doubts the reason finds them.
+
+A reason has a price. It lengthens the page, and it gives the agent something to argue with, such as that it does not reach a small change. So the order still says what is enough. A cheaper step comes first, since a reason does not always suffice. The rule on commit messages below had one. It was read hours before the commits, so its place may have been the fault.
+Whether reasons make agents do more of these steps is not measured. We made no trial, because an earlier one, `grounding@methodology@trial-of-the-challenge`, could not tell which of two texts helped in short tasks, and the owner sees the habit in ordinary work. On 31 December 2026 one agent read AGENTS.md and the methods for such orders. It found twenty, and each had its reason in the record or a comment only. They hold it now, apart from the order to send one reviewer for each question. The reason we have there
+is that one reader for all is always cheaper and nobody notices what got only a glance. That specialists find more is not measured, per `design@methodology@review-axes`. The references and the roles were not read for this. Steps that could be made cheaper are in `issue@methodology@costly-steps-that-could-cost-less`.
+If costly steps are still skipped, look for a tool or a second reader before you write a longer reason.
+
+### What the wording cannot do
 
 The wording is not everything. The check of commit messages below was a plain instruction, and lapses were still reported after we repeated it, though we cannot tell which readers saw it. In our count of links, "use" was followed in 10 to 83 percent of cases and "see" in 22 to 86.
 The place, the author of the text and whether it seems to concern the reader matter as well.
