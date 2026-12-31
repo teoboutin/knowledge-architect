@@ -4,12 +4,12 @@
 use clap::{Args, Subcommand};
 
 use std::ffi::OsString;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use knowledge_architect_history::{
-    parse_days, parse_size, Anchor, BackupsArgs, Command, Destination, GatherMessage,
-    ListLargePathsArgs, MoveCommitsArgs, NewMessage, RewordArgs, Selection, SquashScatteredArgs,
-    DEFAULT_MIN_BYTES,
+    parse_days, parse_size, Anchor, BackupsArgs, Command, Destination, GatherMessage, KeptPaths,
+    ListLargePathsArgs, MoveCommitsArgs, NewMessage, PathGroup, PruneDeadPathsArgs, RewordArgs,
+    Selection, SplitByPathArgs, SquashScatteredArgs, DEFAULT_MIN_BYTES,
 };
 
 /// The arguments of `history`.
@@ -51,6 +51,22 @@ pub enum HistoryVerb {
     /// `--fixups` also folds `amend!` and `squash!` commits, and exits 0 when there is none. Without
     /// `--apply` it prints the plan.
     SquashScattered(HistorySquashScatteredArgs),
+    /// Split commits that change files of several groups, such as code and records.
+    ///
+    /// The files that no group matches come first and keep the message. Each group follows in a commit
+    /// of its own, with its name at the end of the subject. The files at HEAD stay the same, and
+    /// uncommitted changes are left alone. Fold `fixup!` commits first. It exits 0 when there is
+    /// nothing to split. Without `--apply` it prints the plan.
+    SplitByPath(HistorySplitByPathArgs),
+    /// Remove from every commit the files that the branch adds and deletes again.
+    ///
+    /// To get rid of a file added by mistake, delete it, commit that and run this with its path. Without
+    /// a path it takes every such file, also a source that was written and replaced, and a commit
+    /// that used it may no longer build. A commit that did nothing else is dropped. A file that was moved and is still at HEAD keeps its past. In a project
+    /// with a manifest, so do working documents, archived discussions, issues and what `[history]
+    /// keep` names. The files at HEAD stay the same, and uncommitted changes are left alone. It exits
+    /// 0 when there is nothing to prune. Without `--apply` it prints the plan.
+    PruneDeadPaths(HistoryPruneDeadPathsArgs),
 }
 
 /// The arguments of `history list-large-paths`.
@@ -196,6 +212,62 @@ pub struct HistorySquashScatteredArgs {
     pub apply: bool,
 }
 
+/// The arguments of `history split-by-path`.
+#[derive(Args)]
+pub struct HistorySplitByPathArgs {
+    /// The commits to split. Without any, every commit of the branch.
+    #[arg(value_name = "COMMIT")]
+    pub commits: Vec<String>,
+    /// A group and a path pattern of Git for its files, such as `records=*.md`, which matches at any
+    /// depth. Patterns start at the top of the repository. Repeat it for another group, or with the
+    /// same name for another pattern, such as `records=:(exclude)src`
+    #[arg(long = "group", value_name = "NAME=PATTERN", required = true)]
+    pub groups: Vec<String>,
+    /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
+    /// overrides the manifest's `[project] base`, and is needed where no manifest declares one.
+    #[arg(long, value_name = "REV")]
+    pub base: Option<String>,
+    /// Write: check the result, keep the old head in a backup ref and move the branch; without it,
+    /// the plan alone.
+    #[arg(long)]
+    pub apply: bool,
+}
+
+/// The arguments of `history prune-dead-paths`.
+#[derive(Args)]
+pub struct HistoryPruneDeadPathsArgs {
+    /// Remove only what these match: files, directories or path patterns of Git, from the top of the
+    /// repository. The exact path of a file removes it even if it would be kept.
+    #[arg(value_name = "PATH")]
+    pub paths: Vec<String>,
+    /// The revision the branch was cut from: the range is `merge-base(<base>, HEAD)..HEAD`. It
+    /// overrides the manifest's `[project] base`, and is needed where no manifest declares one.
+    #[arg(long, value_name = "REV")]
+    pub base: Option<String>,
+    /// Write: check the result, keep the old head in a backup ref and move the branch; without it,
+    /// the plan alone.
+    #[arg(long)]
+    pub apply: bool,
+}
+
+/// The groups that `--group` gives, in the order of their first mention.
+fn groups(values: &[String]) -> Result<Vec<PathGroup>, String> {
+    let mut groups: Vec<PathGroup> = Vec::new();
+    for value in values {
+        let (name, pattern) = value.split_once('=').ok_or_else(|| {
+            format!("`--group {value}` has no `=`: write `--group <name>=<pattern>`")
+        })?;
+        match groups.iter_mut().find(|g| g.name == name) {
+            Some(group) => group.patterns.push(pattern.to_string()),
+            None => groups.push(PathGroup {
+                name: name.to_string(),
+                patterns: vec![pattern.to_string()],
+            }),
+        }
+    }
+    Ok(groups)
+}
+
 /// The anchor `--anchor` names: `oldest`, `newest`, or a revision of one of the named commits.
 fn anchor(value: &str) -> Anchor {
     match value {
@@ -210,8 +282,8 @@ impl HistoryVerb {
     ///
     /// # Errors
     ///
-    /// A commit of `--message-for` that is not UTF-8, or several commits with `--message-file`. The
-    /// declarations have refused every other combination that a subcommand does not take, and
+    /// A commit of `--message-for` that is not UTF-8, several commits with `--message-file`, or a
+    /// `--group` without its `=`. The declarations have refused every other combination that a subcommand does not take, and
     /// nothing here looks again.
     pub(super) fn typed(&self) -> Result<Command, String> {
         Ok(match self {
@@ -288,7 +360,39 @@ impl HistoryVerb {
                 base: a.base.clone(),
                 apply: a.apply,
             }),
+            HistoryVerb::SplitByPath(a) => Command::SplitByPath(SplitByPathArgs {
+                groups: groups(&a.groups)?,
+                commits: a.commits.clone(),
+                base: a.base.clone(),
+                apply: a.apply,
+            }),
+            HistoryVerb::PruneDeadPaths(a) => Command::PruneDeadPaths(PruneDeadPathsArgs {
+                paths: a.paths.clone(),
+                // The caller adds it, since only the manifest knows.
+                keep: None,
+                base: a.base.clone(),
+                apply: a.apply,
+            }),
         })
+    }
+}
+
+/// What every project of ours keeps in its history on purpose, as patterns of Git. Contribute asks
+/// for an archived discussion to be added and removed on one branch, a working document retires with
+/// its work, and messages cite the issues that a branch closes.
+const KEPT_BY_OUR_METHODS: [&str; 4] = [
+    ".knowledge-architect/history/",
+    "docs/work/",
+    "open-issues/*",
+    "*/open-issues/*",
+];
+
+/// What `prune-dead-paths` keeps in the project at `root`, whose manifest declares `declared`.
+pub(super) fn kept_paths(root: &Path, declared: &[String]) -> KeptPaths {
+    let ours = KEPT_BY_OUR_METHODS.iter().map(ToString::to_string);
+    KeptPaths {
+        dir: root.to_path_buf(),
+        patterns: ours.chain(declared.iter().cloned()).collect(),
     }
 }
 
@@ -386,6 +490,48 @@ mod tests {
                 drop: vec!["r".to_string()],
                 apply: true,
             })
+        );
+    }
+
+    /// A pattern can hold a `=` itself.
+    #[test]
+    fn split_by_path_and_prune_dead_paths_convert_their_fields() {
+        let split = |groups: &[&str]| {
+            HistoryVerb::SplitByPath(HistorySplitByPathArgs {
+                commits: vec!["a".to_string()],
+                groups: groups.iter().map(ToString::to_string).collect(),
+                base: Some("main".to_string()),
+                apply: true,
+            })
+            .typed()
+        };
+        let group = |name: &str, patterns: &[&str]| PathGroup {
+            name: name.to_string(),
+            patterns: patterns.iter().map(ToString::to_string).collect(),
+        };
+        assert_eq!(
+            split(&["r=*.md", "t=a=b", "r=:(exclude)src"]),
+            Ok(Command::SplitByPath(SplitByPathArgs {
+                groups: vec![group("r", &["*.md", ":(exclude)src"]), group("t", &["a=b"])],
+                commits: vec!["a".to_string()],
+                base: Some("main".to_string()),
+                apply: true,
+            }))
+        );
+        assert!(split(&["*.md"]).is_err());
+        let prune = HistoryVerb::PruneDeadPaths(HistoryPruneDeadPathsArgs {
+            paths: vec!["p".to_string()],
+            base: Some("main".to_string()),
+            apply: true,
+        });
+        assert_eq!(
+            prune.typed(),
+            Ok(Command::PruneDeadPaths(PruneDeadPathsArgs {
+                paths: vec!["p".to_string()],
+                keep: None,
+                base: Some("main".to_string()),
+                apply: true,
+            }))
         );
     }
 

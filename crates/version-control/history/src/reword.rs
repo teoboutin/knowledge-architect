@@ -115,7 +115,7 @@ fn plan(
 }
 
 /// What the plan prints for a refusal of `reword_refusals`.
-fn worded(refusal: &RewordError) -> String {
+pub(crate) fn worded(refusal: &RewordError) -> String {
     match refusal {
         RewordError::EmptyRange => {
             "the range holds no commit: HEAD is the merge base of the base and HEAD".to_string()

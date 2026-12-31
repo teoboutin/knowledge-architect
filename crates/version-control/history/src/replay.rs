@@ -9,6 +9,7 @@
 //! `--apply` would succeed, and it does not.
 
 use crate::backup::{self, BranchMove};
+use crate::lost_files;
 use crate::output::outln;
 use crate::range::Range;
 use crate::rewrite;
@@ -263,6 +264,11 @@ pub(crate) fn run(
     // The plan checks this too, since its exit code 0 promises that `--apply` succeeds, per
     // `design@history@report-before-apply`.
     let new = rewrite::commits(top, &rewrite.onto, &new_head)?;
+    if !rewrite.folds.is_empty() {
+        for line in lost_files::lines(top, &range.merge_base, &old, &new)? {
+            outln!("{line}");
+        }
+    }
     let kept: BTreeSet<&ObjectId> = new.iter().map(|(id, _)| id).collect();
     let noted = rewrite::notes(top)?;
     for (id, _) in old.iter().filter(|(id, _)| !kept.contains(id)) {

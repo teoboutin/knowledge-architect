@@ -1,5 +1,6 @@
 //! The commands of `klarch history`. They list the large files a branch adds, replace messages,
-//! move and fold commits, and list or drop the backups that this leaves. [`run`] takes a
+//! move, fold and split commits, remove files from past commits, and list or drop the backups that
+//! this leaves. [`run`] takes a
 //! [`Command`] and parses no arguments.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
@@ -13,6 +14,8 @@
 //! | [`Command::Reword`] | Replaces or edits messages and keeps every tree. It works beside uncommitted changes. |
 //! | [`Command::MoveCommits`] | Moves commits after another one, or the whole range onto a new base |
 //! | [`Command::SquashScattered`] | Gathers commits into one, or folds each `fixup!`, `amend!` and `squash!` commit into its target |
+//! | [`Command::SplitByPath`] | Divides each commit that changes files of several groups |
+//! | [`Command::PruneDeadPaths`] | Removes from every commit the files that the branch adds and deletes again |
 //! | [`Command::Backups`] | Lists the backup refs, and drops those selected by age or by name |
 //!
 //! All but `Backups` work on the commits `merge-base(<base>, HEAD)..HEAD`, per
@@ -20,8 +23,8 @@
 //!
 //! # A plan first, then `apply`
 //!
-//! - Without `apply`, a command prints what it would do and moves no ref. `MoveCommits` and
-//!   `SquashScattered` still write objects, which no ref reaches.
+//! - Without `apply`, a command prints what it would do and moves no ref. All but `Reword`
+//!   still write objects, which no ref reaches.
 //! - With `apply`, a rewrite creates a backup ref at the old head and then moves the branch, but only
 //!   if nobody else has moved it. It prints how to go back. See `design@history@old-head-kept`.
 //!
@@ -36,11 +39,17 @@
 //! files alone is settled that way. Any other stops the run before a ref moves. Once the branch has
 //! moved, the index and the files follow. See `design@history@when-a-rewrite-stops`.
 //!
+//! # Rewrites that keep the files at HEAD
+//!
+//! `Reword`, `SplitByPath` and `PruneDeadPaths` leave the index and the files on disk alone, so
+//! uncommitted changes can stay. They merge nothing and call no [`TreeFixer`]. After the last two, a
+//! commit in the middle can hold a generated file that does not match its sources.
+//!
 //! # Exit codes
 //!
 //! | Result | Meaning |
 //! | --- | --- |
-//! | 0 | Done, or `apply` would succeed, or there is nothing to fold or to move |
+//! | 0 | Done, or `apply` would succeed, or there is nothing to fold, to move, to split or to prune |
 //! | 1 | Refused, or `apply` would refuse. `ListLargePaths` found nothing. Or a step failed after the backup ref was created or a backup was dropped. |
 //! | `Err` | The command could not run. No ref was created, moved or dropped. The caller prints the message and exits with 2. |
 //!
@@ -73,21 +82,27 @@ mod backup;
 mod backups;
 mod encoding;
 mod large_paths;
+mod lost_files;
 mod mentions;
 mod move_commits;
 mod output;
+mod prune_dead_paths;
 mod range;
 mod replay;
 mod reword;
 mod rewrite;
+mod same_files;
+mod split_by_path;
 mod squash_scattered;
 mod utc;
 
 pub use backups::{parse_days, BackupsArgs};
 pub use large_paths::{parse_size, ListLargePathsArgs, DEFAULT_MIN_BYTES};
 pub use move_commits::{Destination, MoveCommitsArgs};
+pub use prune_dead_paths::{KeptPaths, PruneDeadPathsArgs};
 pub use replay::{FixError, Regenerated, TreeFixer};
 pub use reword::{NewMessage, RewordArgs};
+pub use split_by_path::{PathGroup, SplitByPathArgs};
 pub use squash_scattered::{Anchor, GatherMessage, Selection, SquashScatteredArgs};
 
 use std::path::Path;
@@ -106,6 +121,10 @@ pub enum Command {
     MoveCommits(MoveCommitsArgs),
     /// Gather commits into one, or fold each fixup into its target.
     SquashScattered(SquashScatteredArgs),
+    /// Divide each commit that changes files of several groups.
+    SplitByPath(SplitByPathArgs),
+    /// Remove the files that the range adds and deletes again.
+    PruneDeadPaths(PruneDeadPathsArgs),
 }
 
 /// Run `command` and return its exit code. The crate documentation lists the codes.
@@ -145,6 +164,10 @@ pub fn run(
         Command::MoveCommits(args) => move_commits::move_commits(top, args, configured_base, hook),
         Command::SquashScattered(args) => {
             squash_scattered::squash_scattered(top, args, configured_base, hook)
+        }
+        Command::SplitByPath(args) => split_by_path::split_by_path(top, args, configured_base),
+        Command::PruneDeadPaths(args) => {
+            prune_dead_paths::prune_dead_paths(top, args, configured_base)
         }
     }
 }

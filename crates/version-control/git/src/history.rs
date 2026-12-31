@@ -5,7 +5,7 @@
 #[cfg(doc)]
 use crate::invocation::Invocation;
 use crate::invocation::{git, nul_separated};
-use crate::objects::{printed_id, read_commit_object, ObjectId};
+use crate::objects::{printed_id, read_commit_object, ObjectId, TreeChange};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::Path;
@@ -381,8 +381,12 @@ pub fn commits_with_parents(
 /// Names every path from the top, shows a moved file at both of its paths and runs no program of
 /// the user's. With git 2.53.0 `diff-tree` does this without the rename and the relative option, so
 /// no test fails when one is removed. They guard against a later option that turns either on.
-const TREE_DIFF: [&str; 5] = [
+///
+/// A `.gitmodules` with `ignore = all` would hide that a submodule moved to another commit, and a
+/// rewrite that compares two trees would not notice that it lost this.
+const TREE_DIFF: [&str; 6] = [
     "-r",
+    "--ignore-submodules=none",
     "--no-renames",
     "--no-relative",
     "--no-ext-diff",
@@ -406,6 +410,97 @@ pub fn changed_paths(root: &Path, from: &ObjectId, to: &ObjectId) -> io::Result<
         .into_iter()
         .filter(|p| !p.is_empty())
         .map(<[u8]>::to_vec)
+        .collect())
+}
+
+/// The changes that make the tree `to` out of `from`, as [`crate::write_tree`] names them, in git's
+/// order. A moved file gives a removal and an addition. A file that becomes a directory gives its
+/// removal beside the files below it, which `write_tree` does not take together.
+///
+/// With `patterns`, git's pathspecs, only the changes that one of them matches. `dir` is where they
+/// start and can be any directory of the work tree. The paths of the answer start at the top.
+///
+/// # Errors
+///
+/// Git fails, with its reason, as on a pattern it cannot read, or prints a line this cannot read.
+pub fn tree_changes(
+    dir: &Path,
+    from: &ObjectId,
+    to: &ObjectId,
+    patterns: &[String],
+) -> io::Result<Vec<TreeChange>> {
+    let out = git(dir)
+        .args(["diff-tree", "-z", "--raw", "--no-abbrev"])
+        .args(TREE_DIFF)
+        .args([from.as_str(), to.as_str(), "--"])
+        .args(patterns)
+        .output()?;
+    let fields = nul_separated(&out);
+    let mut changes = Vec::new();
+    // A record is `:<old mode> <new mode> <old id> <new id> <letter>`, then its path.
+    for record in fields.chunks(2) {
+        let [about, path] = record else { continue };
+        let unread = || {
+            io::Error::other(format!(
+                "`git diff-tree` printed an unexpected line: {}",
+                String::from_utf8_lossy(about)
+            ))
+        };
+        let words: Vec<&[u8]> = about.split(|b| *b == b' ').collect();
+        let [_, mode, _, id, letter] = words[..] else {
+            return Err(unread());
+        };
+        let path = path.to_vec();
+        changes.push(if letter == b"D" {
+            TreeChange::Remove { path }
+        } else {
+            TreeChange::Put {
+                path,
+                mode: String::from_utf8(mode.to_vec()).map_err(|_| unread())?,
+                id: printed_id(id, "`git diff-tree`")?,
+            }
+        });
+    }
+    Ok(changes)
+}
+
+/// The files that git takes for moved between the trees `from` and `to`, each with its old and its
+/// new path. Half of the content has to be the same, as `git log --follow` asks by default.
+///
+/// With `copies`, also a new file that resembles one which changed in the same step and is still
+/// there. `git log --follow` goes on there too. A file copied from one that did not change is not
+/// found, since git would have to compare each new file with the whole tree.
+///
+/// Git compares every pair, however many there are. Under its default limit it gives up on a large
+/// commit and exits 0, so that a moved file looks like a removed one.
+///
+/// # Errors
+///
+/// Git fails, with its reason.
+pub fn renames(
+    root: &Path,
+    from: &ObjectId,
+    to: &ObjectId,
+    copies: bool,
+) -> io::Result<Vec<(Vec<u8>, Vec<u8>)>> {
+    let which = if copies {
+        ["--find-copies=50%", "--diff-filter=RC"]
+    } else {
+        ["--find-renames=50%", "--diff-filter=R"]
+    };
+    let out = git(root)
+        .args(["diff-tree", "-z", "-r", "--name-status"])
+        .args(which)
+        .args(["-l0", "--no-relative"])
+        .args(["--no-ext-diff", "--no-textconv"])
+        .args([from.as_str(), to.as_str(), "--"])
+        .output()?;
+    Ok(nul_separated(&out)
+        .chunks(3)
+        .filter_map(|record| match record {
+            [_, old, new] => Some((old.to_vec(), new.to_vec())),
+            _ => None,
+        })
         .collect())
 }
 
@@ -1016,6 +1111,114 @@ mod tests {
                     paths: vec![path(b"b", &[&c1])],
                 },
             ]
+        );
+    }
+
+    /// A pattern starts at the directory that was asked, and the answer at the top. What comes back
+    /// builds the new tree out of the old one.
+    #[test]
+    fn the_changes_of_a_tree_are_those_a_pattern_matches_and_rebuild_the_tree() {
+        let scratch = isolated_repository("tree-changes");
+        let repo = scratch.path();
+        write(repo, "a.md", "1\n");
+        write(repo, "sub/b.md", "1\n");
+        write(repo, "sub/c.txt", "1\n");
+        let old = commit_all(repo, "old");
+        write(repo, "a.md", "2\n");
+        write(repo, "sub/deep/d.md", "1\n");
+        std::fs::remove_file(repo.join("sub/b.md")).expect("removed");
+        std::fs::remove_file(repo.join("sub/c.txt")).expect("removed");
+        let new = commit_all(repo, "new");
+        let tree = |id| read_commit_object(repo, id).expect("a commit").tree();
+        let (old, new) = (tree(&old), tree(&new));
+        let paths = |dir: &Path, patterns: &[&str]| -> Vec<String> {
+            let patterns: Vec<String> = patterns.iter().map(ToString::to_string).collect();
+            tree_changes(dir, &old, &new, &patterns)
+                .expect("changes")
+                .iter()
+                .map(|change| match change {
+                    TreeChange::Put { path, .. } => format!("+{}", String::from_utf8_lossy(path)),
+                    TreeChange::Remove { path } => format!("-{}", String::from_utf8_lossy(path)),
+                })
+                .collect()
+        };
+        let sub = repo.join("sub");
+        assert_eq!(
+            paths(repo, &["*.md"]),
+            ["+a.md", "-sub/b.md", "+sub/deep/d.md"]
+        );
+        assert_eq!(paths(&sub, &["*.md"]), ["-sub/b.md", "+sub/deep/d.md"]);
+        assert_eq!(paths(repo, &["*.md", ":(exclude)sub"]), ["+a.md"]);
+        let all = tree_changes(repo, &old, &new, &[]).expect("changes");
+        assert_eq!(all.len(), 4);
+        assert_eq!(write_tree(repo, Some(&old), &all).expect("a tree"), new);
+        tree_changes(repo, &old, &new, &[String::new()]).expect_err("an empty pattern");
+    }
+
+    /// With `diff.renameLimit` this low, git would report no move of an edited file and exit 0.
+    #[test]
+    fn a_move_is_found_whatever_limit_is_configured() {
+        let scratch = isolated_repository("renames");
+        let repo = scratch.path();
+        git(repo)
+            .args(["config", "diff.renameLimit", "1"])
+            .output()
+            .expect("configured");
+        let text = |n: usize| -> String { (0..20).map(|l| format!("{n} {l}\n")).collect() };
+        for n in 0..3 {
+            write(repo, &format!("old{n}"), &text(n));
+        }
+        let old = commit_all(repo, "old");
+        for n in 0..3 {
+            std::fs::remove_file(repo.join(format!("old{n}"))).expect("removed");
+            write(repo, &format!("new{n}"), &format!("{}more\n", text(n)));
+        }
+        let new = commit_all(repo, "new");
+        let tree = |id| read_commit_object(repo, id).expect("a commit").tree();
+        let moved = renames(repo, &tree(&old), &tree(&new), false).expect("moves");
+        let pair = |n| {
+            (
+                format!("old{n}").into_bytes(),
+                format!("new{n}").into_bytes(),
+            )
+        };
+        assert_eq!(moved, [pair(0), pair(1), pair(2)]);
+
+        // A pointer stays under the old name, so git sees a copy.
+        write(repo, "new0", "see moved\n");
+        write(repo, "moved", &format!("{}more\n", text(0)));
+        let pointer = commit_all(repo, "pointer");
+        let found = |copies| renames(repo, &tree(&new), &tree(&pointer), copies).expect("moves");
+        assert_eq!(found(true), [(b"new0".to_vec(), b"moved".to_vec())]);
+        assert!(found(false).is_empty());
+    }
+
+    /// Without the option git prints nothing here. A prune then took the commit for an empty one.
+    #[test]
+    fn a_submodule_that_moves_is_a_change_though_gitmodules_ignores_it() {
+        let scratch = isolated_repository("submodule");
+        let repo = scratch.path();
+        write(
+            repo,
+            ".gitmodules",
+            "[submodule \"lib\"]\n\tpath = lib\n\turl = ./lib\n\tignore = all\n",
+        );
+        let base = commit_all(repo, "base");
+        let base_tree = read_commit_object(repo, &base).expect("a commit").tree();
+        let with = |id: &ObjectId| {
+            let put = TreeChange::Put {
+                path: b"lib".to_vec(),
+                mode: "160000".to_string(),
+                id: id.clone(),
+            };
+            write_tree(repo, Some(&base_tree), &[put]).expect("a tree")
+        };
+        let one = with(&base);
+        let two = with(&commit_all(repo, "another"));
+        assert_eq!(changed_paths(repo, &one, &two).expect("paths"), [b"lib"]);
+        assert_eq!(
+            tree_changes(repo, &one, &two, &[]).expect("changes").len(),
+            1
         );
     }
 }
