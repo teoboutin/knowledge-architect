@@ -22,6 +22,8 @@ This was examined once before, on 21 December 2026, when the owner asked to use 
 
 We judge the examples of each method together with what else could leave it, in `issue@methodology@passages-that-say-the-same-thing-twice`. `design@methodology@what-a-method-keeps` says which stay. We run no trial with invented tasks.
 
+On 31 December 2026 the owner said of stories given as reasons that they read as weak examples, that nothing tells us they generalise, and that they are often confusing out of their context. Author now asks to leave these out beside an order. Methods and references written before can still hold some.
+
 ## What speaks for care
 
 - A record can teach a bad habit too. A session that had read the new chapter still copied an old practice from the tests beside its own, per `design@methodology@instruction-admission`.

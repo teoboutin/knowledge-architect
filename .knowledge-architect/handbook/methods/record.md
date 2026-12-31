@@ -357,7 +357,7 @@ List marked passages with `cargo klarch show register@<component>@design --tag w
 A register of your project's own explanations can use `tag:warning` too, and no
 `tag:implementation-gap`, which belongs in the design subject that applies the explanation.
 
-When you add a case to an existing subject, reread its reasons with only that
+A case that you add to an existing subject looks argued for, even when nothing there argues for it. So reread its reasons with only that
 case in mind. If they do not lead to it, write the reason it really has, or say
 that you know of none.
 Describing today's mechanism creates no promise to keep it.
@@ -529,7 +529,7 @@ update the account alongside the change, [so that it reads as if written today](
 ### What depends on the passage you are editing?
 
 After the edit, read the whole file again if it is short, and otherwise the entry with its tables and headings. In code, read
-the comments around the edit. A sentence you did not touch is easy to overlook.
+the comments around the edit. You look at the sentence that you changed, and your edit can have made the one beside it false.
 
 Compare what a reader could conclude before and after the edit. Replacing
 “the exporter always includes a timestamp” with “the exporter can
@@ -538,7 +538,7 @@ the code that reads the field and the explanation of why it is safe
 to require it. A citation to the exporter can still lead to the
 right place while the importer now relies on a promise nobody makes.
 
-When rewriting an account, put the two versions side by side and compare the explanations. Could a
+When rewriting an account, put the two versions side by side and compare the explanations. You remember what you left out, so the new text looks complete to you. Could a
 reader now dismiss an alternative for a different reason, overlook
 a cost or assume a stronger commitment? Restore missing qualifications
 and distinguish a deliberate change of judgement from a change of wording.

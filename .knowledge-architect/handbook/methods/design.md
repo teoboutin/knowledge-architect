@@ -17,7 +17,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
 2. **Involve the owner** in [consequential](#decide-what-needs-discussion) behaviour and implementation
    architecture while they can still shape them. Open a [discussion](../methods/discuss.md) for that, unless they left the design to you.
    Respect their [decisions and reservations](../methods/discuss.md#whose-choice-is-it).
-3. **[Challenge every idea](#make-the-case-for-each-proposal-whoever-made-it), the owner's and your own.** Look for the case that breaks it. Where several could still win, work those out equally far first.
+3. **[Challenge every idea](#make-the-case-for-each-proposal-whoever-made-it), the owner's and your own.** Look for the case that breaks it. Where several could still win, work those out equally far first, or the one you spent most time on wins for that alone.
    If another design serves better, or the idea should not be built at all, say so and argue for it. An ordinary repair needs no rival.
 4. **Before you integrate work that rests on choices settled with the owner,**
    arrange independent [transcript review](../methods/review.md#protect-what-the-owner-understands).
@@ -91,7 +91,7 @@ meaning to the owner for a ruling.
 ### When the owner leaves a design to you
 
 They can leave you a whole design, or only its code, for one piece of work or by a standing instruction of the project. No discussion opens then. Go through
-[the behaviour](#start-with-the-behaviour) and [the code](#then-design-the-code) all the same, as far as each choice deserves. Have a fresh agent challenge a choice that would be costly to undo, before you build on it.
+[the behaviour](#start-with-the-behaviour) and [the code](#then-design-the-code) all the same, as far as each choice deserves. Have a fresh agent challenge a choice that would be costly to undo, before you build on it. Nobody else will question it in time.
 Report the choices that mattered as [the close of a discussion](../methods/discuss.md#close-the-discussion) would. What you were not left, such as a choice they reserved, still goes to them.
 
 ## Find and test the proposals
@@ -315,7 +315,7 @@ would help them decide, and when will they see it?
 
 ## Then design the code
 
-Once the behaviour is settled, design how the code is built, before you build it.
+Once the behaviour is settled, design how the code is built, before you build it. A sketch can still show that the behaviour is hard to build, or suggest a better one.
 
 1. **Ask whether it is still worth building.** You now know more about its cost than when the idea came up.
 2. **Look at the code that is there.** Which parts does the change touch, and what do they take for granted? If it then leaves no choice that matters, of shape, algorithm, effects or tests, say so in a sentence and build it.

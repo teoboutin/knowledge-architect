@@ -126,7 +126,7 @@ what and which open question could defeat it. Leave the choice and the detailed 
 ### When does the question need wider coverage?
 
 One case is enough to show that a problem exists. **Before you say that something holds for all cases or for none, list the
-cases and say which were examined.** Look for some that the list could miss. If they cannot be listed, such as users outside the repository, limit
+cases and say which were examined.** A case that nobody looked at leaves no sign, so the claim sounds the same with or without it. Look for cases that the list could miss. If the cases cannot be listed, such as users outside the repository, limit
 what you say to those you saw. A type or a proof that covers every case needs no list. See [search approaches](../methods/investigate.md#choose-a-search-approach).
 
 ## What keeps producing the problem?
