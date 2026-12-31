@@ -180,6 +180,7 @@ impl Registers {
             name: ISSUE_REGISTER.to_string(),
             scope: Scope::Component,
             shape: Shape::File,
+            // `kept_paths` of `path@cli@src/cli/history.rs` spells it too.
             dir: "open-issues".to_string(),
             level: None,
             sections: Vec::new(),

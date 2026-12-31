@@ -1,5 +1,6 @@
-//! Writes a range of commits again, with other messages ([`reword`]), onto another parent
-//! ([`replay`]), or with some folded into others ([`fold`]). No ref moves and no file on disk
+//! Writes a range of commits again, with other messages ([`reword`]), with any number of commits in
+//! place of each ([`replace_commits`]), onto another parent ([`replay`]), or with some folded into
+//! others ([`fold`]). No ref moves and no file on disk
 //! changes. The caller moves the branch.
 //!
 //! `design@git@commits-rewritten-from-the-raw-object` explains how a commit is copied, and
@@ -178,23 +179,118 @@ pub fn reword(
     if let Some(refused) = reword_refusals(base, &objects, messages).into_iter().next() {
         return Err(refused);
     }
+    let replaced = write_over(root, base, &objects, |commit, object| {
+        let message = messages.get(commit).map_or(object.message(), Vec::as_slice);
+        vec![(object.tree(), message.to_vec())]
+    })?;
+    Ok(replaced.rewritten)
+}
+
+/// The files and the message of one commit that [`replace_commits`] writes. Everything else comes
+/// from the commit it replaces.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NewCommit {
+    /// Its tree.
+    pub tree: ObjectId,
+    /// Its message, byte for byte.
+    pub message: Vec<u8>,
+}
+
+/// What [`replace_commits`] wrote.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Replaced {
+    /// The new head, and the commits that lost their signature.
+    pub rewritten: Rewritten,
+    /// Each commit of the range, oldest first, with those that stand in its place. The list is empty
+    /// for one that was dropped, and holds the commit itself where it could stay.
+    pub commits: Vec<(ObjectId, Vec<ObjectId>)>,
+}
+
+/// Write `commits` again over `base`, oldest first, with those that `new` gives in place of each. An
+/// empty list drops the commit. One that `new` does not name keeps its files and its message.
+///
+/// The new trees are taken as they are, and nothing is merged. So a commit after a changed one
+/// shows another difference unless the last tree in place of the changed one is the old one.
+/// Compare the result.
+///
+/// The commits before the first changed one keep their ids and signatures, as with [`reword`].
+///
+/// # Errors
+///
+/// - Before anything is written, the first refusal of [`reword_refusals`] for the range, or
+///   [`RewordError::NotInRange`] or [`RewordError::Message`] for what `new` holds.
+/// - [`RewordError::Git`] if a commit cannot be written.
+///
+/// # Panics
+///
+/// As [`Invocation::output`](crate::Invocation::output).
+pub fn replace_commits(
+    root: &Path,
+    base: &ObjectId,
+    commits: &[(ObjectId, CommitObject)],
+    new: &BTreeMap<ObjectId, Vec<NewCommit>>,
+) -> Result<Replaced, RewordError> {
+    if let Some(refused) = reword_refusals(base, commits, &BTreeMap::new())
+        .into_iter()
+        .next()
+    {
+        return Err(refused);
+    }
+    for (commit, places) in new {
+        if !commits.iter().any(|(c, _)| c == commit) {
+            return Err(RewordError::NotInRange(commit.clone()));
+        }
+        for place in places {
+            check_message(&place.message).map_err(|error| RewordError::Message {
+                commit: commit.clone(),
+                error,
+            })?;
+        }
+    }
+    write_over(root, base, commits, |commit, object| {
+        match new.get(commit) {
+            Some(places) => places
+                .iter()
+                .map(|n| (n.tree.clone(), n.message.clone()))
+                .collect(),
+            None => vec![(object.tree(), object.message().to_vec())],
+        }
+    })
+}
+
+/// Write a checked range over `base`, with the trees and messages that `places` gives for each
+/// commit.
+fn write_over(
+    root: &Path,
+    base: &ObjectId,
+    commits: &[(ObjectId, CommitObject)],
+    places: impl Fn(&ObjectId, &CommitObject) -> Vec<(ObjectId, Vec<u8>)>,
+) -> Result<Replaced, RewordError> {
     let mut parent = base.clone();
     let mut signatures_dropped = Vec::new();
-    for (commit, object) in &objects {
-        let message = messages.get(commit).map_or(object.message(), Vec::as_slice);
-        let new = object.rewritten(&object.tree(), std::slice::from_ref(&parent), message);
-        parent = if new == *object {
-            commit.clone()
-        } else {
-            if object.is_signed() {
-                signatures_dropped.push(commit.clone());
-            }
-            write_commit_object(root, &new).map_err(RewordError::Git)?
-        };
+    let mut written = Vec::with_capacity(commits.len());
+    for (commit, object) in commits {
+        let mut ids = Vec::new();
+        for (tree, message) in places(commit, object) {
+            let new = object.rewritten(&tree, std::slice::from_ref(&parent), &message);
+            parent = if new == *object {
+                commit.clone()
+            } else {
+                write_commit_object(root, &new).map_err(RewordError::Git)?
+            };
+            ids.push(parent.clone());
+        }
+        if object.is_signed() && !ids.contains(commit) {
+            signatures_dropped.push(commit.clone());
+        }
+        written.push((commit.clone(), ids));
     }
-    Ok(Rewritten {
-        head: parent,
-        signatures_dropped,
+    Ok(Replaced {
+        rewritten: Rewritten {
+            head: parent,
+            signatures_dropped,
+        },
+        commits: written,
     })
 }
 
@@ -788,6 +884,63 @@ mod tests {
             .replace(SIGNATURE, "")
             .replace(&format!("parent {two}"), &format!("parent {new_two}"));
         assert_eq!(raw_of(repo, &new_three), expected_three);
+    }
+
+    /// The first commit stays with its id and its signature, the second becomes two and the third
+    /// goes. The fourth keeps its files. Each new one has the headers of the one it replaces.
+    #[test]
+    fn commits_are_replaced_by_several_or_none() {
+        let scratch = isolated_repository("replace");
+        let repo = scratch.path();
+        write(repo, "a.md", "base\n");
+        let base = commit_all(repo, "base");
+        let mut commits = Vec::new();
+        let mut parent = base.clone();
+        for n in 1..=4 {
+            let (id, _) = signed(repo, &tree_of(repo, &format!("{n}\n")), &parent, n);
+            commits.push((id.clone(), read_commit_object(repo, &id).expect("a commit")));
+            parent = id;
+        }
+        let id = |n: usize| commits[n].0.clone();
+        let half = tree_of(repo, "half\n");
+        let piece = |tree: &ObjectId, message: &str| NewCommit {
+            tree: tree.clone(),
+            message: message.as_bytes().to_vec(),
+        };
+        let two = vec![
+            piece(&half, "one half\n"),
+            piece(&commits[1].1.tree(), "other\n"),
+        ];
+        let new = BTreeMap::from([(id(1), two), (id(2), Vec::new())]);
+        let done = replace_commits(repo, &base, &commits, &new).expect("replaced");
+
+        let counts: Vec<usize> = done.commits.iter().map(|(_, new)| new.len()).collect();
+        assert_eq!(counts, [1, 2, 0, 1]);
+        assert_eq!(done.commits[0].1, [id(0)]);
+        assert_eq!(done.rewritten.head, done.commits[3].1[0]);
+        assert_eq!(done.rewritten.signatures_dropped, [id(1), id(2), id(3)]);
+        let read = |id: &ObjectId| read_commit_object(repo, id).expect("a commit");
+        let (first, second) = (&done.commits[1].1[0], &done.commits[1].1[1]);
+        assert_eq!(read(first).parents(), [id(0)]);
+        assert_eq!(read(second).parents(), std::slice::from_ref(first));
+        assert_eq!(
+            read(&done.rewritten.head).parents(),
+            std::slice::from_ref(second)
+        );
+        assert_eq!(read(first).tree(), half);
+        assert_eq!(read(first).message(), b"one half\n");
+        assert_eq!(read(&done.rewritten.head).message(), commits[3].1.message());
+        for header in ["author", "committer", "encoding"] {
+            assert_eq!(read(first).header(header), commits[1].1.header(header));
+        }
+
+        let outside = BTreeMap::from([(base.clone(), Vec::new())]);
+        let nul = BTreeMap::from([(id(1), vec![piece(&half, "a\0b")])]);
+        for new in [outside, nul] {
+            let before = object_counts(repo);
+            replace_commits(repo, &base, &commits, &new).expect_err("refused");
+            assert_eq!(object_counts(repo), before, "nothing was written");
+        }
     }
 
     /// Git would refuse the message only while writing its commit, and `reword` has to refuse it

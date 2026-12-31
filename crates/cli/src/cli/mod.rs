@@ -593,7 +593,13 @@ pub fn run(
         )),
         Command::History(args) => {
             let top = project::work_tree_top(manifest.root(), "history")?;
-            let command = args.verb.typed()?;
+            let mut command = args.verb.typed()?;
+            if let knowledge_architect_history::Command::PruneDeadPaths(prune) = &mut command {
+                prune.keep = Some(history::kept_paths(
+                    manifest.root(),
+                    manifest.history_keep(),
+                ));
+            }
             // It runs on the tree of each new commit, for a rewrite that changes trees.
             let hook = generated_files::GeneratedFiles::new(manifest.root(), checker, extensions)?;
             knowledge_architect_history::run(&top, &command, manifest.base(), Some(&hook))

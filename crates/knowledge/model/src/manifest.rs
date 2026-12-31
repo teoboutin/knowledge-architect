@@ -84,6 +84,8 @@ pub(crate) const WORK_HEADING: &str = "work heading";
 
 /// The home of [`WORK_REGISTER`], relative to the project root. Fixed, so that shared instructions
 /// can name it, per `design@model@plans-dir-fixed`.
+// `kept_paths` of `path@cli@src/cli/history.rs` spells this directory too, and those of the archives and
+// the issues, so that a prune leaves them in the history.
 pub(crate) const WORK_DIR: &str = "docs/work";
 
 /// Where version 0.12.0 kept what now lives at [`WORK_DIR`].
@@ -247,18 +249,20 @@ pub(crate) struct CommitsDecl {
     pub refuse_branch_shas: bool,
 }
 
-/// The `[history]` table, which holds no key today. An unknown key is a parse error.
+/// The `[history]` table. An unknown key is a parse error.
 ///
 /// Version 0.12 kept the base here. That key is a complaint and no parse error, because a program
 /// that cannot read the manifest cannot print the changelog that explains the move. See
 /// `design@knowledge-architect@adopter-upgrades`.
 ///
-/// Keep the table while it is empty. The owner plans further keys, such as the default size of
-/// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`. Without it, a
-/// manifest that holds the table would be refused until they arrive.
+/// Another key may follow for the default size of
+/// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub(crate) struct HistoryDecl {
+    /// What `history prune-dead-paths` leaves in the history, as patterns of Git.
+    #[serde(default)]
+    keep: Vec<String>,
     #[serde(default)]
     base: Option<toml::Value>,
 }
@@ -378,7 +382,7 @@ struct Declared {
     /// `[changelog]`, opt-in. [`Manifest::changelog`] returns it resolved.
     #[serde(default)]
     changelog: Option<crate::changelogs::Declared>,
-    /// `[history]`, opt-in and holding no key.
+    /// `[history]`, opt-in.
     #[serde(default)]
     history: Option<HistoryDecl>,
     #[serde(flatten)]
@@ -624,6 +628,13 @@ impl Manifest {
     /// as the base where no `--base` is given. `None` where the manifest declares none.
     pub fn base(&self) -> Option<&str> {
         self.declared.project.base.as_deref()
+    }
+
+    /// `[history] keep`: the paths that `history prune-dead-paths` leaves in the history, as Git's path
+    /// patterns from the project's root. Empty where the manifest declares none. A pattern that
+    /// matches nothing is no finding, since the paths it is for are gone from the files.
+    pub fn history_keep(&self) -> &[String] {
+        self.declared.history.as_ref().map_or(&[], |h| &h.keep)
     }
 
     /// What `[project] checker-version` says, or `None` while its complaint stands.

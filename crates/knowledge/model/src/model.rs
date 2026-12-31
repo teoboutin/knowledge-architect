@@ -137,6 +137,7 @@ pub struct Model {
 
 /// Whether `rel` lies under .knowledge-architect/history/. The quotations there stay in the
 /// listing, so that they can be found, and neither define nor cite current knowledge.
+// `kept_paths` of `path@cli@src/cli/history.rs` spells this directory too.
 pub fn historical_excerpt(rel: &Path) -> bool {
     rel.strip_prefix(".knowledge-architect/history")
         .is_ok_and(|suffix| {

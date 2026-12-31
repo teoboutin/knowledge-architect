@@ -114,7 +114,7 @@ fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
 /// An extension that claims a table of this name must be told that it is missing. The table is
 /// built in, so the extension would never receive it.
 #[test]
-fn the_history_table_is_built_in_and_holds_no_key() {
+fn the_history_table_is_built_in_and_declares_what_a_prune_keeps() {
     use crate::contribution::{contribute, Contribution};
     let mut declared = with_agents("[history]\n");
     let claims = |tables| Contribution {
@@ -125,6 +125,9 @@ fn the_history_table_is_built_in_and_holds_no_key() {
     };
     contribute(&mut declared, claims(Vec::new()));
     assert!(declared.complaints().is_empty(), "{:?}", kinds(&declared));
+    assert!(declared.history_keep().is_empty());
+    let keeping = with_agents("[history]\nkeep = [\"samples/\", \"*.bin\"]\n");
+    assert_eq!(keeping.history_keep(), ["samples/", "*.bin"]);
     let mut claimed = with_agents("[history]\n");
     contribute(&mut claimed, claims(vec!["history"]));
     assert_eq!(

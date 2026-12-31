@@ -61,7 +61,8 @@ mod worktree;
 pub use changes::{changed_lines, ChangedFile, Hunk};
 pub use history::{
     added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents,
-    has_other_tips, is_cut_short, merge_base, rev_list, AddedBlob, AddedPath,
+    has_other_tips, is_cut_short, merge_base, renames, rev_list, tree_changes, AddedBlob,
+    AddedPath,
 };
 pub use invocation::{git, Invocation, REPOSITORY_VARIABLES};
 pub use listing::{
@@ -83,8 +84,8 @@ pub use repository::{
     worktree_prefix, GitVersion, Resolved,
 };
 pub use rewrite::{
-    check_message, fold, replay, reword, reword_refusals, Fold, Merged, MessageError, Replay,
-    ReplayError, RewordError, Rewritten, Step,
+    check_message, fold, replace_commits, replay, reword, reword_refusals, Fold, Merged,
+    MessageError, NewCommit, Replaced, Replay, ReplayError, RewordError, Rewritten, Step,
 };
 pub use snapshot::{
     blob_bytes, blobs, files_with_words, index_differs_from_head, snapshot_entries, stage_edition,
