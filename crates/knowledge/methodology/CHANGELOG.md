@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: agents learn of a command that splits commits holding both code and records, so they can give a branch its final shape even if both were committed together.
+
 ## 0.16.0
 
 - Migration, patch: an imperative in your own instructions now counts as a plain instruction, which an agent may depart from where it is wrong for the case, though one in doubt keeps to a rule of the project or asks. Before, any requirement of the project was said to bind. If one of yours has to bind, say that it is mandatory or that only the owner can allow an exception. If one was only a suggestion, word it as such.

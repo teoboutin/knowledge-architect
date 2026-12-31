@@ -337,10 +337,10 @@ reapplying the recorded writes, edits and commands (L34440 in the first row of `
 ### Rewrite history from a clean tree
 
 Then the result can be compared with the old head, and an edit that was there before cannot be mistaken for
-damage. Commit what is open first. Two cases need no clean tree.
+damage. Commit what is open first. Some cases need no clean tree.
 
 - An amend that adds what you staged, when nothing else is open.
-- `klarch history reword`, which changes messages and touches no file.
+- The `klarch history` commands that leave the files at HEAD as they are, such as `reword` and `split-by-path`, per `design@history@rewrites-that-keep-the-tip`.
 
 Afterwards compare. `git diff <old> HEAD` is empty when the base stayed the same. After a move to a new
 base, `git range-diff` shows what changed in each commit. The comparison says nothing about documents that

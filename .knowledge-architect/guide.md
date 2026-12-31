@@ -205,7 +205,19 @@ committed, and note `git rev-parse HEAD`, so that you can compare the result wit
 | Change a message further back | Write it to a file. Run `cargo klarch history reword --message-for <commit> <file>`, read its plan, then add `--apply`. It touches no file, so other edits can stay open. For one word in several messages, name the commits and give `--replace '<old>' '<new>'`. |
 | Repair an older commit | Commit the repair with `git commit --fixup <commit>`, then fold it with `cargo klarch history squash-scattered --fixups`. If that is refused because a later commit touched the same lines, give the repair an ordinary message and leave it as a commit of its own. |
 | Gather the commits of records | `cargo klarch history squash-scattered`, as .knowledge-architect/handbook/methods/contribute.md describes. |
+| Split commits that hold code and records | `cargo klarch history split-by-path` with the groups below |
 | Move onto a newer main | `cargo klarch history move-commits --onto origin/main`, see below |
+
+Some Markdown here belongs to the code, namely the handbook sources, the test projects and what `init` writes. Working documents and archives have to stay
+in commits of their own. So split with these groups, and gather only the ids of `records`.
+
+```sh
+cargo klarch history split-by-path --group 'records=*.md' \
+  --group 'records=:(exclude)crates/knowledge/methodology/src' --group 'records=:(exclude)crates/testing/tests' \
+  --group 'records=:(exclude)crates/cli/src' --group 'records=:(exclude)docs/work' \
+  --group 'records=:(exclude).knowledge-architect/history' \
+  --group 'kept=docs/work' --group 'kept=.knowledge-architect/history'
+```
 
 Compare afterwards. With the same base, `git diff <old-head> HEAD` is empty, or shows what you staged for an amend. With a new base,
 `git range-diff <old-base>..<old-head> <new-base>..HEAD` shows each commit beside its replacement. Neither

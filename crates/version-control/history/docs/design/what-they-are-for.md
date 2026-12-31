@@ -37,7 +37,8 @@ December 2026. The counts are approximate. A second search found about two third
 Part of the rewording came from old rules of ours that asked for exact messages.
 
 `list-large-paths` comes from a tool for people who clean up someone else's
-branch, with large files added and removed. Projects of that kind may still want it.
+branch, with large files added and removed. The owner expects to use it together with `prune-dead-paths` in projects that commit larger files on purpose, per
+`design@history@what-a-prune-removes`.
 
 ### Rebasing onto a main that has moved
 
@@ -54,7 +55,7 @@ the choice.
 
 ### What we left out on purpose
 
-- **Merge commits.** A range that holds one is refused. A replay would drop one
+- **Merge commits.** A range that holds one is refused, per `assumption@linear-branches-to-rewrite`. A replay would drop one
   of its parents.
 - **A rebase started by hand.** Helping with one that stopped has no natural end, the
   owner said.

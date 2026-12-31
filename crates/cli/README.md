@@ -112,6 +112,10 @@ klarch history squash-scattered <commit>… [--anchor oldest|newest|<commit>]
                                [--message-file <file> | --keep-anchor-message] [--base <rev>] [--apply]
 klarch history squash-scattered --fixups [--base <rev>] [--apply]
                                        gather commits of the branch into one, or fold each fixup! commit into its target
+klarch history split-by-path [<commit>…] --group <name>=<pattern>… [--base <rev>] [--apply]
+                                       split commits that change files of several groups, such as code and records
+klarch history prune-dead-paths [<path>…] [--base <rev>] [--apply]
+                                       remove from every commit the files that the branch adds and deletes again
 cargo klarch --version                 the version of the checker that runs
 ```
 
@@ -148,7 +152,7 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 | `history list-large-paths` when the branch adds no large file | `1` |
 | `list`, `list <register>` and `partition <register>`, alone or for one component | `0` |
 | `show` with an empty register, `principles` or `assumptions` | `0` |
-| `history squash-scattered --fixups` with nothing to fold, `history move-commits` with the commits already in place | `0` |
+| `history squash-scattered --fixups` with nothing to fold, `history move-commits` with the commits already in place, `history split-by-path` with nothing to split, `history prune-dead-paths` with nothing to prune | `0` |
 | `history backups`, `worktree list`, `worktree prune`, `migration registers`, `mutate restore` | `0` |
 | `commits` or `changelog` with an empty range | `0` |
 
@@ -875,24 +879,29 @@ These commands work on the branch checked out in the current directory. They als
 a repository that has no manifest.
 
 A rewrite needs a branch checked out. The commands look at the commits it adds, `merge-base(<base>, HEAD)..HEAD`. The base is
-`--base`, or else `[project] base` in the manifest. `backups` needs none.
+`--base`, or else `[project] base` in the manifest, so without a manifest give `--base` each time. `backups` needs none.
+
+They are meant for projects that rebase and do not merge, per `assumption@linear-branches-to-rewrite`. Every rewrite refuses a branch that contains a merge commit.
+Rebase it first, or give `--base` a commit above the merge.
 
 | Command | What it does |
 | --- | --- |
 | `reword` | Replaces the messages of commits, or edits them. The files stay the same. |
 | `move-commits` | Moves commits after another one with `--after`, or the whole branch onto a new base with `--onto` |
 | `squash-scattered` | Gathers the named commits into one, or folds each `fixup!`, `amend!` and `squash!` commit into its target with `--fixups` |
-| `backups` | Lists the backups that the first three leave, and drops them |
+| `split-by-path` | Splits the commits that change files of several groups, such as code and records |
+| `prune-dead-paths` | Removes from every commit the files that the branch adds and deletes again |
+| `backups` | Lists the backups that the rewrites leave, and drops them |
 | `list-large-paths` | Lists each large file the branch adds, `alive` if HEAD still has it at that path and `dead` if not. The default is 512 KiB, and `--min-bytes` takes `K`, `M` or `G`. A file that a merged branch added and deleted again is not listed, although the history holds it. |
 
 ### Read the plan, then add `--apply`
 
 Without `--apply` a rewrite prints the commits it would replace, the signatures it would drop and
 the notes it would leave behind. It moves nothing. It exits with 0 if `--apply` would succeed or there is
-nothing to fold or to move, and with 1 if it would refuse and why. The plan of `reword` shows the first
+nothing to fold, to move, to split or to prune, and with 1 if it would refuse and why. The plan of `reword` shows the first
 line of each message and counts the lines that change below it.
 
-`reword` and `squash-scattered` also name each message of the branch and each file at HEAD that still quotes
+`reword`, `squash-scattered` and `prune-dead-paths` also name each message of the branch and each file at HEAD that still quotes
 a subject they replace. Correct those yourself. A subject of one or two words is not looked for.
 
 With `--apply` it keeps the old head in a backup and moves the branch. It then prints two Git
@@ -923,16 +932,86 @@ The shell runs what stands between backticks, except in single quotes. Those are
 backticks, since `sed` has its script in double quotes. Put such a script in a file, as in `--filter 'sed -f edit.sed'`,
 or the whole message in one and use `--message-for`.
 
-`reword` leaves uncommitted work alone. It refuses a branch that contains a merge.
+`reword` leaves uncommitted work alone.
 
 `squash-scattered` puts the gathered commit where the oldest of them was, or where `--anchor` says. It joins
 their messages, oldest first, unless you give `--message-file` or `--keep-anchor-message`. The author of that
 one commit stays, and the plan names any other. To credit them, add a `Co-authored-by` line to the message.
 
+If you gather the commit that adds a file with the one that deletes it, among others, no commit holds that file afterwards. The plan of `squash-scattered` says so with
+`in no commit afterwards`. Leave such commits out if someone should still find the file, such as a retired plan.
+
 `move-commits --after` also accepts the commit the branch starts from, which puts the moved
 commits first.
 
+### Split code from records
+
+```sh
+klarch history split-by-path --group 'records=*.md'
+```
+
+Each commit that changes Markdown and something else becomes two. The first keeps its message and holds what no group matches. The second has
+the same message with `(records)` at the end of the subject, which for Git is the whole first paragraph. Name commits to split only those. The author and the dates stay.
+
+A pattern is a pathspec of Git, from the top of the repository, and `*.md` matches at any depth. Put it in quotes. Give `--group` again for another
+group, or with the same name for another pattern, such as `--group 'records=:(exclude)src'` to leave out what lies in `src`. A file
+that two groups match is refused.
+
+Fold `fixup!` commits before you split. For each group, the output has a line with the ids of the commits that hold that group alone, `commits of records:`. The ids of the plan are
+those that `--apply` writes. Use `--apply`, and pass them on to gather the records in one commit.
+
+```sh
+klarch history squash-scattered --anchor newest --message-file <file> <ids>
+```
+
+It stands where the newest of them was. If a commit of code follows, `move-commits` can put it last.
+
+Those ids include commits that archive a discussion or retire a plan. Give such files a group of their own, and gather only the ids of `records`.
+
+```sh
+klarch history split-by-path \
+  --group 'records=*.md' --group 'records=:(exclude)docs/work' --group 'records=:(exclude).knowledge-architect/history' \
+  --group 'kept=docs/work' --group 'kept=.knowledge-architect/history'
+```
+
+An issue that the branch opened and closed is still among the `records`. The plan of `squash-scattered` names it, and you decide whether someone will look for it.
+
+If the old and the new name of a moved file end up in different commits, Git no longer sees the move, and the plan says so with
+`history cut`.
+
+### Remove a file from the past
+
+A file added by mistake stays in the history after you delete it. Delete it, commit that, and run the prune.
+
+```sh
+git rm big.bin && git commit -m 'Remove the sample file'
+klarch history prune-dead-paths big.bin            # the plan
+klarch history prune-dead-paths big.bin --apply
+```
+
+To clean up a whole branch, give no path. It then takes every file that the branch added and deleted again. A path can be a directory or a pattern of Git, and `':(exclude)src'` spares
+what lies in `src`. The plan gives the size of each file and the commit that added it.
+
+**Read that list before `--apply`.** It can hold source files that someone wrote and later replaced. Without them, the commits in between may not build, and a commit can lose the work that its message describes.
+
+A commit that did nothing else is dropped with its
+message, and the plan names it. `list-large-paths` shows which large files are `dead`. These stay, and the plan gives the reason.
+
+- A file that was moved and is still at HEAD under another name. A copy counts as a move only if the commit that made it changed the original too. Otherwise the
+  prune can take the original, and `git log --follow` then ends at the copy.
+- In a project with a manifest, working documents, archived discussions and issues. Run it from inside the project, since it does not look for a manifest in directories below.
+- What the manifest names.
+
+```toml
+[history]
+keep = ["samples/", "*.reference.bin"]   # patterns of Git, from the directory of the manifest
+```
+
+To remove one of these too, name the exact path of the file. The backup still holds the content until you drop it, and so does any other branch or tag on the old commits, here or on a remote.
+
 ### When files change
+
+`split-by-path` and `prune-dead-paths` leave the files at HEAD as they are, so uncommitted work can stay. They do not write generated files again in the commits.
 
 `move-commits` and `squash-scattered` need a clean tree, and refuse to run while
 `GIT_INDEX_FILE` is set. They run none of the project's hooks and bring your files
@@ -944,7 +1023,6 @@ They stop and move nothing in these cases.
 - Two changes conflict in a file that is not generated.
 - A commit would no longer change anything.
 - Reordering or folding would change the files at HEAD.
-- The branch contains a merge.
 - An ignored file stands where the new branch has a tracked one.
 - The new branch changes a file that you marked `assume-unchanged` or `skip-worktree`, unless a sparse checkout
   leaves it out.

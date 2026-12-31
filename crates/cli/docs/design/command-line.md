@@ -211,7 +211,7 @@ typing mistake otherwise looks like an answer.
 A misspelled citation still looks like one. `show` gives 1 for a well-formed reference to nothing.
 
 `history move-commits` gives 0 when the commits are already in place, so a script can bring a branch up to date without asking first
-whether it is. It still refuses in the middle of a rebase, where HEAD already sits on the new base and the branch does not.
+whether it is. `split-by-path` and `prune-dead-paths` give 0 with nothing to do for the same reason. `move-commits` still refuses in the middle of a rebase, where HEAD already sits on the new base and the branch does not.
 
 Two commands stay at 1 with nothing to show or do.
 
