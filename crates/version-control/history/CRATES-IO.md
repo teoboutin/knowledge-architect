@@ -3,7 +3,8 @@
 The commands that rewrite a branch's git history and answer queries over it, behind a typed API with no argument parser:
 today the blobs a branch adds at or above a size, each with its paths, the commits that add it, and whether HEAD still holds a
 file at each path; the messages of named commits replaced, every tree kept; commits moved, gathered or folded into their
-targets by a merge replay, the generated files written again through a hook; and the backup refs a rewrite leaves.
+targets by a merge replay, the generated files written again through a hook; commits split by the paths they change; files that the branch adds and
+deletes again removed from its commits; and the backup refs a rewrite leaves.
 
 This crate is one of the crates knowledge-architect's own tools are built from.
 

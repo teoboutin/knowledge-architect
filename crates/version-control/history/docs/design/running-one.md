@@ -8,18 +8,18 @@ read in any case, "to avoid mistakes".
 ### `--apply` writes, and nothing else does
 
 Without it a command prints what it would do, and says whether `--apply` would
-succeed. The exit code is 0 if it would and 1 if it would refuse. It is also 0 when there is nothing to do, that is nothing to fold for `--fixups` or commits already in place for
+succeed. The exit code is 0 if it would and 1 if it would refuse. It is also 0 when there is nothing to do, that is nothing to fold for `--fixups`, nothing to split or to prune, or commits already in place for
 `move-commits`. Code 2 means that the
 command could not tell, and that no ref has moved.
 
 Agents act on that answer. Many run the plan and `--apply` in one command. So the plan
-makes the checks that `--apply` makes, and runs a `--filter` too. For a change of files it has to write
+makes the checks that `--apply` makes, and runs a `--filter` too. For all but `reword` it has to write
 commits to do that, which no ref reaches and Git deletes later.
 
 ### One case it does not foresee
 
 Git refuses to write a commit whose author line is malformed. Only an import from another
-system leaves such a line. The plan says yes, and `--apply` then stops with
+system leaves such a line. The plan of `reword` writes no commits, so it says yes, and `--apply` then stops with
 nothing moved. We used to try each commit first. The owner had called such cases "fairly implausible".
 
 ### Read the messages yourself
@@ -54,7 +54,7 @@ by searching the log and the files by hand, after rewordings and after folds.
 
 ### The plan names the places, and never refuses
 
-`reword` and `squash-scattered` print them with the plan.
+`reword`, `squash-scattered` and `prune-dead-paths` print them with the plan.
 
     old subject still quoted: Add the date parser
         commit 5f0c2d1e9b7a4c3f8e6d5b4a39281706f5e4d3c2 Print dates
@@ -106,6 +106,17 @@ A shallow clone may not reach far enough back, or the two histories may be unrel
 and gives `git fetch --unshallow` in a shallow clone. Where a merge base exists, a linear
 range is complete, so a shallow clone is no reason to refuse by itself.
 
+### The history commands work on branches without merges `assumption:linear-branches-to-rewrite`
+
+The history commands are intended for projects that keep a linear history and rebase in place of merging, in and outside
+projects that use our workflow. The owner plans to use them there, and called any further support of merges "a bonus". So a design need not support one.
+
+A range that holds a merge can still turn up, and a rewrite would silently drop one side of it. So every rewrite has to look at the
+stored parents and refuse. `list-large-paths` only reads, and misses a file that a merged branch added and deleted again. If merges become a use that we support, look again at both.
+
+`assumption@linear-development-history` is about how changes reach the main branch. A branch can hold a merge even where that is linear, for example when someone
+merged main into it, so that condition is not enough here.
+
 ### Another branch or tag in the range does not stop it
 
 It keeps the old commits. If a branch was started from one of them, move it with
@@ -121,7 +132,8 @@ such a ref, per `issue@history@the-plan-names-no-other-ref-in-the-range`.
 
 `move-commits` and `squash-scattered` apply each commit's change to another
 parent. That can fail, or succeed with a result nobody wanted. In each case
-below the command exits 1 and moves nothing.
+below the command exits 1 and moves nothing. The other rewrites merge nothing, per `design@history@rewrites-that-keep-the-tip`. Of this table, only the row on a
+merge in the range holds for them too.
 
 | It stops when | What to do |
 | --- | --- |
@@ -223,10 +235,10 @@ It also deletes a directory of ignored files where the new tip has a file.
 We refuse, because the check is cheap and such a file, for example local
 settings, can have no other copy. Nobody is known to have lost one.
 
-### `reword` needs no clean tree
+### The other rewrites need no clean tree
 
-It changes no file, so uncommitted work stays valid and is left alone. For the
-same reason the way back it prints moves only the branch.
+`reword`, `split-by-path` and `prune-dead-paths` change no file, so uncommitted work stays valid and is left alone. For the
+same reason the way back they print moves only the branch.
 
 ### A file marked `assume-unchanged` or `skip-worktree`
 

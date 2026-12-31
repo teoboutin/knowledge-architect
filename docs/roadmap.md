@@ -15,12 +15,9 @@ items below can show what to change in them.
    Then return to `issue@knowledge@which-relations-should-guide-knowledge-selection` with what the reviewers still miss.
    Then try the Assessment method on a few subjects at a time. Prune obsolete claims,
    investigate the remainder and iterate on both the record and the method.
-2. Exercise the new methods on real work. The owner suggested a Claude
-   implementation of the remaining `work@history-commands` work, which
-   they start themselves in a fresh session,
-   and a separate Codex design discussion about
+2. Exercise the new methods on real work. The owner suggested a
+   Codex design discussion about
    `issue@knowledge@the-documents-do-not-render-as-a-site`.
-   These offer different tests of judgement and independent review.
    A smoke test before the assessment can help identify what to examine.
 3. Use the resulting experience to compare lighter exploration with whole
    register review. Look at missed dependencies, false leads and cost, and at what `klarch search` changes.

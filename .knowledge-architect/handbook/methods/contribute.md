@@ -77,16 +77,18 @@ after the last review and before you integrate or open a pull request. How to do
 | `cargo klarch history squash-scattered` | Gather commits that you name into one, at the place of the oldest or, with `--anchor newest`, of the newest. Or fold each `fixup!` commit into its target. The others keep their content. |
 | `cargo klarch history move-commits` | Change the order of commits, or move the branch onto a new base. |
 | `cargo klarch history reword` | Replace or edit messages. |
+| `cargo klarch history split-by-path --group 'records=*.md'` | Split commits that hold both code and records. Fold `fixup!` commits first. It prints the ids of the records for `squash-scattered`, those of an archive or a retired plan among them. To keep these out, give their directories a group of their own, with `--group 'kept=docs/work'`, and exclude them from the records with `--group 'records=:(exclude)docs/work'`. A group is a path pattern of Git, so exclude Markdown that is part of the product. |
+| `cargo klarch history prune-dead-paths <path>` | Remove from the past a file that was committed by mistake and deleted since. Without a path it takes every file that the branch added and deleted, except working documents, archives and issues. |
 | `cargo klarch history list-large-paths` | See the large files that the branch would leave in the history. |
 | `git reset --soft <commit>` | Undo the commits after one and keep their files, to divide them anew. |
 
-The first three print their plan and change something only with `--apply`. They check the files and keep the old
+All of these but the last two print their plan and change something only with `--apply`. They check the files and keep the old
 head. `git rebase -i` is hard to use without an editor.
 
 Even when the files at the end are the same, a rewrite can lose something.
 
 - **A plan, a report or a saved discussion that the branch retires.** Its last text exists only in the middle of the branch,
-  also when main had an earlier version. Keep the commits that hold it apart. Afterwards, try to retrieve it the way its pointers say, for example by the subject of a
+  also when main had an earlier version. Keep the commits that hold it apart. `squash-scattered` names in its plan each file that would be `in no commit afterwards`. Afterwards, try to retrieve it the way its pointers say, for example by the subject of a
   commit. See [retiring a plan](../methods/plan.md).
 - **Good divisions.** Regrouping by path merges a refactor or a move with a change of the same files.
 - **What a message explained.** Read the messages of the commits that go, and keep what a later reader needs.

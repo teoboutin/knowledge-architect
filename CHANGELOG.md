@@ -1,5 +1,23 @@
 **Generated — do not edit.** `cargo klarch generate`
 
+## Next release
+
+### New features
+
+#### knowledge-architect
+
+- minor: `klarch history split-by-path --group 'records=*.md'` splits each commit of the branch that changes Markdown and something else into two. A group can be any path pattern of Git, and
+  there can be several. The files at the end stay the same, and uncommitted work can stay where it is.
+- minor: `klarch history prune-dead-paths` removes from every commit the files that the branch added and deleted again, such as a large file committed by mistake. It keeps working documents, archived discussions, issues and the past of a
+  file that was moved, and its plan gives the size of each file. The new manifest key `[history] keep` names patterns of paths that it should keep too. Both commands also run without a manifest, and refuse a branch that contains a merge.
+- patch: the plan of `klarch history squash-scattered` names each file that no commit would hold afterwards, such as a retired plan whose commits are folded together. The files at HEAD never showed that.
+
+### Workflow
+
+#### knowledge-architect-methodology
+
+- patch: agents learn of a command that splits commits holding both code and records, so they can give a branch its final shape even if both were committed together.
+
 ## 0.16.0
 
 ### Migration

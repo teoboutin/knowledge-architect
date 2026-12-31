@@ -67,6 +67,23 @@ patch ids tell correct replays apart from their originals, and `git cherry`
 prints `+` for a commit that landed after someone resolved a conflict in it.
 (R2, R4, and R1 of material/worktree-facts.sh)
 
+## When does Git stop looking for moved files? `subject:renames-above-the-limit`
+
+It pairs a deleted file with a new one by comparing their contents. Above `diff.renameLimit`, 1,000 files by default, it leaves that out, prints a warning and still
+exits 0. A caller that reads only the output sees a deletion and a new file for each move.
+
+### Only when the names of the files change too
+
+We moved 1,300 files to another directory in one commit and edited each. (R9, with 2.53.0 alone)
+
+| The files | Moves that `git diff -M` named |
+| --- | --- |
+| Kept their names in the new directory | All 1,300, without a warning |
+| Got new names too | None, with a warning |
+| Got new names too, with `-l0`, which lifts the limit | All 1,300 |
+
+So the common move of a whole directory does not show the problem.
+
 ## What does `git rebase` do without asking? `subject:rebase-behaviour`
 
 ### It drops, folds and keeps by its own rules

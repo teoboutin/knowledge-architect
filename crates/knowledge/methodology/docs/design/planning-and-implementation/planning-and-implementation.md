@@ -214,13 +214,12 @@ can prevent an immediate stall at handoff. This favours early scrutiny
 of consequential choices without making the owner wait for every
 review to finish.
 
-The remaining history commands illustrate the risk of leaving
-commitments in supplementary material. The old porting instructions
-combined an owner agreement to learn from a particular implementation
-and its tests with procedures for a workflow we retired. Applying
-everything would revive obsolete machinery. Discarding everything
-would lose the benefit of the earlier investigation. The active plan
-should carry what still governs and why, with the original exchange
+A commitment left in supplementary material is easily lost or misread. The porting
+instructions for our history commands combined an agreement with the owner, to learn from
+a particular implementation and its tests, with procedures of a workflow that was retired
+before anyone took them up. Applying everything would have revived obsolete machinery, and
+discarding everything would have lost the earlier investigation. So the plan itself
+carries what governs and why, with the original exchange
 available to resolve doubts.
 
 ### What must be settled before the owner leaves?
@@ -370,8 +369,8 @@ cannot foresee every situation, and the session can work out the steps. A review
 
 `git blame` on a line of a design then leads to one large commit, so the design has to hold its reasons. We ask for that anyway.
 
-It works only if code and records were committed separately. On 25 December 2026, 24 of the 51 commits of one project held both. Splitting
-such a commit by path is one of the commands that `work@history-commands` describes.
+Code and records are often committed together. On 25 December 2026, 24 of the 51 commits of one project held both. `history split-by-path`
+separates them first, per `design@history@splitting-by-path`.
 
 ### Neither order keeps every commit sound
 

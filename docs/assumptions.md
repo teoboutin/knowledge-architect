@@ -128,6 +128,21 @@ leave to them and how we divide work between agents and tools.
 - What do agents do with a rigid rule? `design@knowledge@agents-stretch-rigid-rules`
 - Choose the main session for judgement `design@methodology@main-session-model`
 
+## `design-area@history@running-one`
+
+### The history commands work on branches without merges `assumption@linear-branches-to-rewrite`
+
+From Which commits does a command work on? `design@history@range-and-base`
+
+The history commands are intended for projects that keep a linear history and rebase in place of merging, in and outside
+projects that use our workflow. The owner plans to use them there, and called any further support of merges "a bonus". So a design need not support one.
+
+A range that holds a merge can still turn up, and a rewrite would silently drop one side of it. So every rewrite has to look at the
+stored parents and refuse. `list-large-paths` only reads, and misses a file that a merged branch added and deleted again. If merges become a use that we support, look again at both.
+
+`assumption@linear-development-history` is about how changes reach the main branch. A branch can hold a merge even where that is linear, for example when someone
+merged main into it, so that condition is not enough here.
+
 ## `design-area@methodology@participation/design-discussion-with-the-owner`
 
 ### The project can identify who decides a reserved question `assumption@identifiable-authority`

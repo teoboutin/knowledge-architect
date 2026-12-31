@@ -15,7 +15,7 @@ names `knowledge-architect` and never this crate.
 | Add, lock, clean and remove linked worktrees, and pool slots | `path@git@src/worktree.rs` |
 | Read and write commits and trees, with no index | `path@git@src/objects.rs` |
 | List refs, and move one only from the value it is expected to hold | `path@git@src/refs.rs` |
-| Reword, reorder, fold or rebase a range | `path@git@src/rewrite.rs` |
+| Reword, split, drop, reorder, fold or rebase the commits of a range | `path@git@src/rewrite.rs` |
 
 The API is at <https://docs.rs/knowledge-architect-git>.
 
