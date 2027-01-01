@@ -70,10 +70,9 @@ limits `design@methodology@agent-definitions` explains.
 They can still misunderstand a brief or overlook a defect. We need
 independent judgement and safeguards against accidental interference.
 
-The owner recalls early methods accumulating instructions about
-how to proceed if an owner refused or changed direction. Designing
-for an adversarial owner drew attention away from understanding
-what the owner wanted.
+So we do not design for an adversarial owner. Instructions on what to do when
+an owner refuses or changes direction pile up, and draw attention away
+from understanding what the owner wants.
 
 An owner who holds a design discussion takes part in it, reads the answers and tries to understand them. So a method can count on what it shows them, and
 needs no test of whether they read it.
@@ -87,6 +86,10 @@ not extract an answer or keep a process moving against the owner’s wishes.
 If work repeatedly stalls even with willing participants, examine what
 the method asks them to do and whether progress really depends on an
 answer.
+
+### Where the warning about an adversarial owner comes from
+
+The owner recalls that early methods accumulated such instructions.
 
 ### Which part of the choice belongs to the owner?
 
@@ -237,7 +240,7 @@ The test on the sentence is easy to apply. It still leaves a judgement, since so
 ### The rule of 0.12 also did harm
 
 It asked for an argument, a rival and a cost for each decision. Agents who had none made them up, see
-`principle@rules-serve-quality`. That is why "we do not know why" is a good answer here, and "nobody weighed this" where we know it. An invented reason
+`design@knowledge@rules-that-work-against-their-purpose`. That is why "we do not know why" is a good answer here, and "nobody weighed this" where we know it. An invented reason
 hides better than "the owner agreed", so a search for this defect has to look for those too.
 
 ## Who notices that the whole approach is wrong? `subject:owner-changes-the-direction`
@@ -332,15 +335,9 @@ While migrating our own record in December 2026, investigators searched code, hi
 and option. Finding none, they recommended removal. For the option `--ci` of the gates, two of them concluded that it served
 nobody. The owner knew what it was for, and wants it back in a better form. See `design@gates@ci-needs-belong-in-the-command`.
 
-### Past use does not always tell you about future use `principle:non-use-is-not-uselessness`
+### Past use does not always tell you about future use
 
-The owner put it this way on 24 December 2026.
-
-> past use is not always indicative of future use. A feature might have never been used because it is fairly new, or
-> it could even be old but undocumented and no agent was told to use it, and it would end up never used, which is not
-> necessarily ground for flagging as useless and needing removal.
-
-That nobody used something is an argument for removing it, "but far from sufficient to conclude removal is the right solution".
+That nobody used something is an argument for removing it, and far from enough to conclude that it should go. It may be new. It may also be old and undocumented, so that no agent was ever told to use it.
 
 Before you propose a removal, find out what the thing was for and whether that need is gone or met in another way. Then ask why it
 was not used. If nobody knew about it, try telling them first. The cost of keeping it counts too. An option that makes
@@ -349,6 +346,14 @@ every change harder needs a better reason to stay than one that costs nothing.
 This holds for features, options, checks, instructions and tools. It does not protect code that nothing can reach, such as a function with
 no caller inside a program or in a crate we promise to nobody, since no user could ever have met it. A library function that
 others may call is different. `design@knowledge-architect@this-repository-s-consumer-interface` says which of our crates are which.
+
+### Where this comes from
+
+The owner put it this way on 24 December 2026.
+
+> past use is not always indicative of future use. A feature might have never been used because it is fairly new, or
+> it could even be old but undocumented and no agent was told to use it, and it would end up never used, which is not
+> necessarily ground for flagging as useless and needing removal.
 
 ### Why agents get this wrong
 
@@ -484,7 +489,7 @@ The page counts on `assumption@cooperative-participants`. The owner reads the an
 
 ### Nothing under discussion is built
 
-Agents are strongly drawn to building what the owner seems to want. "If we do that, we'd never find the better designs", in the owner's words. So it is an essential responsibility, and so is that the owner closes the discussion. The process matters here in itself, per `principle@teach-methods-before-rules`. A good result does not give back the chance to shape it. The other two on that page, to test ideas and to show a choice before it is settled, come with the owner's part in design.
+Agents are strongly drawn to building what the owner seems to want. "If we do that, we'd never find the better designs", in the owner's words. So it is an essential responsibility, and so is that the owner closes the discussion. The process matters here in itself, per `design@knowledge@agents-stretch-rigid-rules`. A good result does not give back the chance to shape it. The other two on that page, to test ideas and to show a choice before it is settled, come with the owner's part in design.
 A trial stays possible, since it can answer a question, and can even become the implementation later. What waits costs something when the owner is away. They were told, and did not object. A consequential choice that an agent meets while it works alone is treated the same, which is our reading of it.
 
 The form itself, such as the rows of a proposal and the numbers, is plain instruction or guidance. "A (slightly) wrongly conducted discussion is not a reason to invalidate a design."

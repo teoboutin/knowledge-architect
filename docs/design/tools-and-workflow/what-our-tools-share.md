@@ -178,7 +178,7 @@ which places are disposable, and are otherwise no stricter than Git. We then ext
 
 Protect unsaved work against ordinary mistakes. What is in the principal checkout, in a feature worktree or on a branch can
 be the only copy. A tool of ours that would overwrite or delete what it did not make there refuses before its first write, or
-keeps it and says so. A file that Git ignores counts too. After a change that is hard to undo by hand, give a quick way back.
+keeps it and says so. Only the owner can make an exception to that. A file that Git ignores counts too. After a change that is hard to undo by hand, give a quick way back.
 
 Say which places are disposable, and then treat them so.
 
@@ -191,11 +191,14 @@ Say which places are disposable, and then treat them so.
 
 Beyond that, be no stricter than Git. Before adding a guard, ask who lost something this way, or how someone would in ordinary use. A
 guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look. For a guard that
-exists and never stopped anyone, `principle@non-use-is-not-uselessness` applies as well.
+exists and never stopped anyone, `design@methodology@removing-what-nobody-used` applies as well.
 
 When a tool cannot tell whether something may go, it leaves it and names it. An agent can often find out. If it is someone else's and
-cannot be made again, ask the owner. They put the division as "mechanical to tools, judgement to agents, irreversible decisions
-to human owners".
+cannot be made again, ask the owner. Tools do what is mechanical, agents judge, and the owner decides what cannot be undone.
+
+### Where the division of work comes from
+
+The owner put it as "mechanical to tools, judgement to agents, irreversible decisions to human owners".
 
 ### How each kind of command applies it
 

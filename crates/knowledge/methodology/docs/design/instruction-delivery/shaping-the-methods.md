@@ -66,7 +66,7 @@ As `design@methodology@guidance-selection` asks for what only some work needs, w
 the routine case to pay for the rare one. The pointer has to stand where the reader notices the trouble. If they would notice nothing, say what to look for in the method
 itself. A reviewer with an outdated role is such a case.
 
-That an agent knows something is no reason to remove it, per `principle@would-it-think-of-it`. A list goes when the text beside it already asks the same.
+That an agent knows something is no reason to remove it, per `design@methodology@instruction-admission`. A list goes when the text beside it already asks the same.
 
 ### The aim is a clearer page and not a shorter one
 
@@ -116,7 +116,7 @@ Before you remove one of these, see whether its reason still holds.
 | Review | "Launch readers together", said twice | The second reaches someone who follows the steps alone. |
 | Review | The release of a slot misses a program in another directory | The warning of the command does not say so, and `design@methodology@worker-lifetime-delivery` asks for it. |
 | Plan | How to organise the contributions, and who relies on an intermediate state | A mismatched reader and writer is noticed only when users are stranded. |
-| Plan | What has to come first, and where to divide the work | The rows are prompts, per `principle@would-it-think-of-it`. |
+| Plan | What has to come first, and where to divide the work | The rows are prompts, per `design@methodology@instruction-admission`. |
 | Plan | Planning the split of a large file beforehand | As for the architecture |
 | Plan | The owner has seen the commitments, and the query that finds less than another plan expected | Both are mistakes that look right from inside. |
 | Plan | The game in the trial with the owner | It shows a trial that settles one thing while another fails. |
@@ -146,7 +146,7 @@ Three questions side by side would show how each needs other evidence, per `desi
 
 ### Where a plain instruction replaces advice
 
-`design@methodology@instruction-admission` tells when a plain instruction is due and when guidance is, in the levels of `principle@teach-methods-before-rules`. These are examples of places where a softer wording looks harmless, and a step then goes missing without a sign.
+`design@methodology@instruction-admission` tells when a plain instruction is due and when guidance is, in the levels of `design@knowledge@agents-stretch-rigid-rules`. These are examples of places where a softer wording looks harmless, and a step then goes missing without a sign.
 
 | Method | The order | Why, and its limit |
 | --- | --- | --- |

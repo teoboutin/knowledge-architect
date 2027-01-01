@@ -1,6 +1,6 @@
 # Examine proposed commitments
 
-You are here to find where the goals, principles or operating assumptions would no longer fit together, or would say something else than the owner wants.
+You are here to find where the goals would no longer fit together, or would say something else than the owner wants.
 
 {{fragment:reviewer-duties}}
 

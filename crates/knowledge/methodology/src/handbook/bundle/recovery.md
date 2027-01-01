@@ -90,9 +90,8 @@ may have used a different convention or saved no conversation at all.
 
 A harness stores sessions by directory. If the project was once in another
 directory, add `--all-projects` to `{{command}} transcript search`. Look
-also for what the owner asked someone to record. In one of our own
-searches we looked for incidents and choices, and missed the sentence "these
-arguments should be recorded here".
+also for what the owner asked someone to record. Such a request need not name the
+incident or the choice, so a search for those can miss it.
 
 Read the question with the answer. Was the owner choosing between two
 solutions, endorsing the reason offered or agreeing to a trial? Look
@@ -107,37 +106,15 @@ the explanation. Search for changes to the alternatives as well.
 
 ### An argument can expire during implementation
 
-In knowledge-architect, a trial suggested that giving a collection its
-own location could not put it inside a component's documentation.
-That supported a proposal to attach collections directly to components.
-
-Another change let a collection live directly at its declared location.
-The trial no longer ruled out that alternative. A review corrected the
-argument. Direct attachment still saved a declaration and let readers
-cite the collection under the component's familiar name.
-
-An investigator stopping at the proposal could mistake convenience
-for necessity. Try the alternative under the conditions in which the
+A later change can remove the fact that ruled out an alternative. The discussion still says that the alternative is impossible, and the
+choice may by then rest only on convenience. So do not stop at the discussion. Try the alternative under the conditions in which the
 choice will now apply.
 
 ### A problem can outlive both proposed remedies
 
-An earlier workflow raised a question about splitting a large source
-file whenever a change touched it. The procedure for small changes
-allowed contributors to leave the question open without weighing it.
-An issue reported two occasions where the question surfaced and
-nobody had to decide it. It left the frequency unknown.
-
-The issue proposed changing which work would raise the question or
-what small changes required. Both remedies assumed a distinction the
-project later removed. Finding the issue closed would tell us little
-about which remedy anyone favoured.
-
-Here is a lesson we can draw today. When arranging to bring a concern
-back to someone's attention, ask whether that person will have a
-real opportunity to decide it then. Try that reasoning in another
-situation before proposing it as a principle. Give the original
-participants credit only for conclusions you can attribute to them.
+An issue can close because its proposed remedies no longer apply, while the problem it describes remains. So a closed issue does not
+tell you that the problem is gone, nor which remedy anyone favoured. State the problem without the remedies, and ask whether it can
+still occur. Give the original participants credit only for conclusions you can attribute to them.
 
 %% See `design@methodology@recovering-reasoning`.
 ## Could the record itself have been invented?
@@ -148,18 +125,14 @@ reason or a test in a fixed form. An agent that has none to give will
 usually produce one. Suspect it when many entries argue in the same
 pattern, or when a record was written to satisfy a checklist.
 
-Knowledge-architect did this up to version 0.12. From 0.6 on, the recording
+If your project used knowledge-architect up to version 0.12, expect some of this. From 0.6 on, the recording
 skill said of a decision with no argument behind it to search for arguments
-and rivals "and record what the search finds". Since the first version, our skills
+and rivals "and record what the search finds". All versions up to 0.12
 asked for a test that could refute each claim. The result can be a reason nobody
-had, and a test for a claim nobody relies on. If your project used
-those versions, expect some of both.
+had, and a test for a claim nobody relies on.
 
-An owner once named a tool with "hmm call it worktree-pool and klarch worktree
-as the command", and gave no reason. The agent answered with one of its own,
-"You chose to separate the pool from the worktree operations in `git` instead."
-The record then said that "the owner ranked" the name for that. To a later
-reader the invented reason looks like a requirement of the owner.
+For example, an owner names a tool and gives no reason. The agent answers with a reason of its own, and the record then says
+that the owner chose the name for it. A later reader takes the invented reason for a requirement of the owner.
 
 Such entries sit beside real knowledge that cost someone effort, and look
 the same.
@@ -188,16 +161,10 @@ plan of the migration.
 | --- | --- |
 | The record, the plan and the commit message agree | Did one agent write all three? Then they are one source. |
 | "The owner approved" | What was the question? A batch of defaults approved together gives no reason for any of them. Look for remarks that limited the approval, too. |
-| A short quotation of the owner | What did the rest of the message say? We once cut the words "under adversarial conditions" from a sentence. Without them it excused a loss in ordinary use. |
+| A short quotation of the owner | What did the rest of the message say? If a condition was cut, the quotation can allow more than the owner did. |
 | "Measured" or "reproduced" | Did somebody have the problem, or was it built to show that it is possible? Keep the behaviour as grounding either way. A problem nobody has met yet can still be a good reason, if you can say who would meet it and what it would cost. |
 | A rejected alternative | Could somebody propose it again, and would this account help them? That matters more than whether anyone proposed it then. |
 | A long argument about a loss | Who lost something, and when? What has the protection itself stopped people from doing? |
-
-In knowledge-architect a command refused to delete the backup of a rewritten
-history unless another branch still held its commits. The record defended this at
-length. The owner had said that such backups were not worth keeping for long,
-and that remark was missing from the record. Meanwhile 156 backups had piled up that the
-command would not delete.
 
 ### Decide what to do with each argument
 
@@ -213,23 +180,16 @@ Rewording an unsupported argument makes it harder to recognise. A weak
 argument does not make the choice wrong either, so judge the two separately.
 If the answer could change a decision and the owner may remember, ask them, several entries in one message. A short question can settle more than a long search. Until they answer, write that the reason is unknown.
 
-Two entries from our own record looked equally empty. One refused an option without
-saying who wanted it. A saved discussion showed that the owner had suggested it, for a
-reason that still holds. The other refused an option because of a doubt. The history
-showed nobody who had asked for it or met the problem. Only the search told them apart.
-
 ### Read each place that cites what you replaced
 
 A script can point old citations at the text that replaces an entry, and
-every one will then resolve. In knowledge-architect a script did this in 27
-files. A reviewer found six citations that supported something the new
-text did not say.
+every one will then resolve. That shows that the new text exists, and not that it says what the citing passage took from the old one. So read each of these places.
 
 ### Judge the tests in the same way
 
 Ask which realistic mistake a test would expose and who would notice
-that mistake. Six of our tests compared a workflow with a copy of
-itself, so leaving something out of both passed. Before removing a test that looks
+that mistake. A test that compares a file with a copy of itself passes
+when something is missing from both. Before removing a test that looks
 pointless, find the change that added it. An odd input can come from
 a defect somebody met.
 

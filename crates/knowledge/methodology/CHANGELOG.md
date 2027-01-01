@@ -17,6 +17,10 @@ Versions with no category and no class: 0.1.0.
 - Workflow, minor: every reviewer has a role in three levels. It starts with what binds each of them, then names a few likely mistakes to check each time, and then gives ideas on where to look for what nobody could name beforehand. The report holds one line for each check, so you can see what was looked at. The general reviewer borrows the checks of the roles that it stands in for.
 - Workflow, minor: agents no longer pass on their own questions to a reviewer, or say where to look, since they are likely to be wrong where they do not think to ask. The reader chooses up to three questions of its own and follows them to the root. We observe whether reviews lose depth this way, and would like to hear of it.
 - Workflow, patch: Author and the handbook page say how to write a role for a reviewer of your own.
+- Workflow, patch: sixteen reasons in the methods and references no longer tell a story from our own projects. Most now say in general terms why the step matters.
+- Workflow, patch: a new reference, references/knowledge/principles.md, says how to write a principle or an operating assumption. Every session reads them, so they are written like instructions, and the events and quotations behind them stand under another heading of the same design subject. You may want to look through docs/principles.md with it.
+- Workflow, patch: references/foundations.md is now about goals alone, and the foundations reviewer is sent for these. The reviewer of the project record judges principles and assumptions.
+- Workflow, patch: references/assessment/knowledge.md says how to find out why someone missed what the project knew, before you write it down a second time.
 
 ## 0.16.0
 

@@ -44,15 +44,13 @@ everywhere.
   "ask if you are unsure" help little, since the agent is sure. In one study every coding agent did better when
   told to check the user's message against its own explanation and the repository, to point out a misunderstanding and to ask before acting.
   It has a cost, as the agent then also questions some things that are true.
-- **Say it where the action happens, and do not rely on that alone.** We had a rule to check each claim before a commit. In
-  103 of 126 sessions the agent's own report admitted at least one slip, most of them caught before the merge. The rule had been read hours earlier, and we
-  suspect that this matters. Yet nine of ten sessions still slipped after we repeated it at the commit
-  step. Where a slip is costly, let a second reader look too. A tool
+- **Say it where the action happens, and do not rely on that alone.** Whoever read a rule hours earlier may not think of it when the
+  moment comes. Repeating it at that moment can help, and many agents still slip. Where a slip is costly, let a second reader look too. A tool
   can repeat a count or a search. It cannot judge whether a statement is true.
 - **Ask for something visible in the result**, such as a sentence that still holds without the
   owner in it. A list that only proves that a step was done helps no reader, and gets filled in by habit. A judgement about what someone meant leaves room for the habit.
 - **When you ask for a reason, say what to do if there is none.** An agent that has to
-  give a reason will find one. Earlier instructions of ours did this, and records ended up with arguments nobody had held.
+  give a reason will find one.
 - **Before you remove an instruction, ask whether it held a habit back.** It may
   look excessive because it worked. If you keep it for that, say so in a comment beside it. If you find
   no such habit, do not look for a far-fetched one. Say so and judge the removal on its merits.
@@ -61,10 +59,11 @@ everywhere.
 
 ## When you assign a reviewer
 
+%% See `grounding@methodology@reports-and-self-checks` on disregarding a conclusion.
 A reviewer is an agent with the same habits. Told that a change is safe
 because nothing else calls a function, it may reason from there. Give it the work and what it is for,
 and leave your own conclusion and your questions out. Asking a reader to
-disregard a conclusion it has seen is less sure. In one study it helped in some cases and not in others.
+disregard a conclusion it has seen is less sure.
 
 You choose the reviewers, and you may not see the question your work raises. A reviewer
 who names a question that nobody was given is doing you a favour.

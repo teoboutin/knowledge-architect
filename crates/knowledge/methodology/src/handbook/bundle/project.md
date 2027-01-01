@@ -88,7 +88,7 @@ the owner to the **main session**, which launched it and talks with the owner.
 Methods add responsibilities of their own under the same heading. The rest of what you read, here, in a method or from
 the project, does not all have the same authority.
 
-%% See `principle@teach-methods-before-rules`. Without the middle row an agent takes each plain instruction for something to choose.
+%% See `design@knowledge@agents-stretch-rigid-rules`. Without the middle row an agent takes each plain instruction for something to choose.
 | What you read | What it asks of you |
 | --- | --- |
 | An essential responsibility, a requirement stated as mandatory, an instruction of the owner, a permission that a text tells you to get from them, or a rule that keeps someone's work from being lost | It binds. Only the owner can make an exception. |
@@ -217,6 +217,7 @@ what it says in a few lines. Elsewhere those lines are welcome, and nobody requi
 You may notice that you do something only because a rule asks for it, such as writing a reason
 nobody had. Never invent anything to satisfy a rule. Find out what the rule protects and what
 following it would harm here. That it is tedious is no such harm.
+If others would meet the same conflict, propose to change the rule.
 
 | What stands in the way | What to do |
 | --- | --- |

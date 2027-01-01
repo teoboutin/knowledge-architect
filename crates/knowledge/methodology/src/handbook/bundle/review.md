@@ -37,9 +37,9 @@ own questions. Whether a [repair](#repair-what-you-accept) needs a reader is you
 | How code, tests or automation behave | Does it work, and would the tests notice if it stopped? | [correctness](handbook:roles/correctness.md) |
 | What users can do or were told to rely on | Does it serve the need without breaking an existing promise? | [fitness for purpose](handbook:roles/fitness.md) |
 | A responsibility, interface or representation other parts rely on | Can someone change this later without having to understand everything around it? | [architecture](handbook:roles/architecture.md) |
-| What a contributor needs to know, such as why something works as it does, even if the work edited no record. Closing an issue counts. | Can the next contributor find what this work established, does the record explain the present state and not the change, and which conclusions elsewhere no longer hold? | [project record](handbook:roles/knowledge.md) |
-| A goal, principle or operating assumption | Do the commitments still fit together and say what the owner wants? | [foundations](handbook:roles/foundations.md) |
-| Instructions an agent receives | Can the reader act on what actually reaches them? | [agent instructions](handbook:roles/instructions.md) |
+| What a contributor needs to know, such as why something works as it does, even if the work edited no record. Closing an issue counts, and so does a principle or an operating assumption. | Can the next contributor find what this work established, does the record explain the present state and not the change, and which conclusions elsewhere no longer hold? | [project record](handbook:roles/knowledge.md) |
+| A goal, or the foundations of the project as a whole | Do the commitments still fit together and say what the owner wants? | [foundations](handbook:roles/foundations.md) |
+| Instructions an agent receives, other than a principle | Can the reader act on what actually reaches them? | [agent instructions](handbook:roles/instructions.md) |
 
 | In these circumstances | Someone independent has to ask | Reviewer |
 | --- | --- | --- |
@@ -67,13 +67,11 @@ You owe no written answer for each row.
   read by different people**, as in a change across several components, to
   look at how they fit together. If each reviewer examined the whole change,
   nobody else needs to.
-%% See `design@methodology@observed-habits` for the trial.
 %% Nobody tried dividing. Leave it a choice until someone has.
 - **Decide whether one reader is enough for a question.** Several pay when the change touches many areas of the record or the
-  code, or when a mistake would be costly and one reader could share your assumption. In a small trial, four of six readers of a 66-file change
-  missed a sentence that contradicted a recorded design. To divide the record, give each reader one area of it, and let it look
+  code, or when a mistake would be costly and one reader could share your assumption. To divide the record, give each reader one area of it, and let it look
   through the whole change for what touches the designs there. If you divide by changed file instead, nobody may
-  notice a contradiction with a design elsewhere. We have not tried dividing.
+  notice a contradiction with a design elsewhere. This way of dividing is untested.
 - **Look for expertise that none of the roles teaches** when the work needs it.
 
 ### How much does a small change need?
@@ -291,7 +289,7 @@ It needs no further permission for this.
    alone, without the comparison. A transcript reader needs
    [the exchange](#the-exchange-for-a-transcript-reader), the range to examine
    and the reports you received. A reader of [instructions](#reviewing-instructions-for-agents) or of
-   [a specification](#review-a-claim-of-conformance) needs more as well. A reader of goals, principles or assumptions needs the discussion with the owner. For a long assignment, ask for
+   [a specification](#review-a-claim-of-conformance) needs more as well. A reader of goals needs the discussion with the owner. For a long assignment, ask for
    sections of the report to be saved as they are ready.
 
 Note the take, the agents and their questions in the plan or where you

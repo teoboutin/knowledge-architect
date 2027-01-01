@@ -224,7 +224,7 @@ brief or returns to the work much later.
 | Different reviewers need the same technique | Share a fragment if its explanation works in full in each role. Read each assembled role to check its assumptions and exceptions. |
 | A writer and reviewer need the same standard | Name the method and what to judge against it in the role. Give a path in the reviewed checkout. If the standard changes, ask the reviewer to compare editions. |
 | The same idea serves different choices | Adapt the teaching. A designer needs to recognise a shared concern. Someone maintaining the record needs to decide where its explanation belongs. |
-| A responsibility arises well after the first reading | Give a cue when it matters. For example, before retiring a plan, correct its account of what was settled and look for knowledge still confined to it. |
+| A responsibility arises well after the first reading | Give a cue when it matters. For example, before retiring a plan, correct its account of what was settled and look for knowledge still confined to it. When you put a question off, check that whoever has to answer will still have a real chance to decide it. |
 
 A partial summary can look complete. If readers need another passage
 to decide, tell them when to consult it and what to look for there.
@@ -280,7 +280,7 @@ advice. Ask two questions. What is lost if every agent skips it? Would it be rig
 
 | Answer | How to write it | Example |
 | --- | --- | --- |
-| The project cannot do without it, whatever the task | Under a heading for essential responsibilities, or with the words that it is mandatory or that only the owner can allow it. A bare imperative looks like a plain instruction. Say what is enough. | You must ask the owner before you publish. Only they can allow it. |
+| The project cannot do without it, whatever the task. Or a mistake cannot be undone, the choice is the owner's, or one exception would harm the others. | Under a heading for essential responsibilities, or with the words that it is mandatory or that only the owner can allow it. A bare imperative looks like a plain instruction. Say what is enough. | You must ask the owner before you publish. Only they can allow it. |
 | Something is lost, and it is right nearly every time | A plain instruction in the imperative, where the choice is made. Say what is enough. Leave it bare, unless [it needs its reason](#when-does-an-order-need-its-reason). Other reasons go into a comment of the source. | Save the output of a failure before you try again. |
 | Something is lost, and the case decides | Guidance that says that the choice is theirs, and names what decides it | Decide whether a second reader should derive the answer independently. It pays when nobody would notice an error. |
 | Nothing is lost | Guidance in a few words that says when it helps, or no sentence at all | If you keep working during a review, a slot of the worktree pool holds the revision still. |
@@ -310,7 +310,7 @@ search does not settle it.
 
 - **Try to make the step cheaper first.** Ask for it once, ask for less, or give it to a tool.
 - **Give the reason you really have, and in general terms.** "This improves the quality" persuades nobody. If you find no reason, do not invent one. Question the order.
-- **Leave out the story of what once went wrong.** Its context is missing, so the reader wonders what it is about and cannot tell whether it says anything about their case. Say why it goes wrong, and keep the story in the record or in a comment of the source.
+- **Leave out the story of what once went wrong.** Its context is missing, so the reader wonders what it is about and cannot tell whether it says anything about their case. Say why it goes wrong, and keep the story in the record, where [such experience belongs](../methods/record.md#keep-what-you-learned-on-the-way), or in a comment of the source.
 - **Do not add one because an agent might think any step needless.** Small changes have to have done the harm that the step prevents.
 - **Still say what is enough.** Otherwise the agent can answer that the reason does not reach its case.
 - **Do not count on the reason alone.** Whoever read the order hours ago may not think of it when the moment comes. Put it where the action happens, and where a lapse is costly let a second reader look.
@@ -318,11 +318,8 @@ search does not settle it.
 ### What will agents do with a firm rule?
 
 They follow it, and may also apply it where you never meant it to go.
-We required a review of everything that reached the main branch. Repairs
-were then reviewed, then the repairs of those repairs, without end. We
-also required, for each claim, a test that was seen to catch a mistake. An
-agent then ran a mutation on a package manifest, which told nobody
-anything useful. We do not know why it did.
+They know the words of the rule and not where it was meant to stop. If a rule says that every change is reviewed, the repair
+of a finding is a change too, and so is the repair of that repair. Nothing in the rule says when it is enough.
 
 Teaching a method often serves better. Explain what it achieves, when it
 helps and where it stops helping. The reader can then handle the case

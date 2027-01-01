@@ -63,7 +63,7 @@ which instructions work, and one project sees only its own. It also knows things
 side is right by default.
 
 For example, a project asks that every design gives the reason for each of its choices. Where nobody had one, agents write a
-plausible one, and later readers take it for real. Our own older instructions led to this. Someone in the project may have noticed
+plausible one, and later readers take it for real. Someone in the project may have noticed
 only that the designs are long.
 
 ### Find both sides

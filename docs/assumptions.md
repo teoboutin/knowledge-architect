@@ -33,10 +33,7 @@ From Who do we build this for? `design@knowledge-architect@development-scope`
 We expect changes to reach the main branch one after the other. The procedures for integration and review
 are written for that.
 
-The owner prefers to work this way, and stated it as a condition for the same reason as Git. We require it because
-one uniform way of working saves writing the procedures again in each project. The owner finds
-it the one debatable requirement among our shared procedures for Git, gates and merging, and suggested an option in the manifest. See
-`issue@knowledge-architect@linear-history-could-be-an-option`.
+The owner stated this condition, and finds it debatable as a requirement. We have it because one uniform way of working saves writing the procedures again in each project.
 
 An operation still has to check the range it works on. A rewrite can need commits with one parent each, whatever
 the project usually does. A merge elsewhere in the repository need not matter to it. If merge-based development becomes
@@ -178,10 +175,9 @@ limits `design@methodology@agent-definitions` explains.
 They can still misunderstand a brief or overlook a defect. We need
 independent judgement and safeguards against accidental interference.
 
-The owner recalls early methods accumulating instructions about
-how to proceed if an owner refused or changed direction. Designing
-for an adversarial owner drew attention away from understanding
-what the owner wanted.
+So we do not design for an adversarial owner. Instructions on what to do when
+an owner refuses or changes direction pile up, and draw attention away
+from understanding what the owner wants.
 
 An owner who holds a design discussion takes part in it, reads the answers and tries to understand them. So a method can count on what it shows them, and
 needs no test of whether they read it.

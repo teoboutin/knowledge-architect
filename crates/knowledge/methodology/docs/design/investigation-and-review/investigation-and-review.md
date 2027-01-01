@@ -296,6 +296,16 @@ under other rigid instructions can have the same problem, so the page describes
 how to recognise it and gives our old rules as the example.
 See `design@knowledge@agents-stretch-rigid-rules`.
 
+### What the page on recovery learned from our own record
+
+The page gives these in general terms, since a reader elsewhere could not place them. They come from the migration of our record in December 2026.
+
+- **A request to record.** Searches for incidents and choices missed the owner's sentence "these arguments should be recorded here".
+- **A shortened quotation.** The words "under adversarial conditions" had been cut from a sentence of the owner. The short form would have excused a loss in ordinary use.
+- **A redirected citation.** After a script had moved citations in 27 files, a reviewer found six that supported something the new text did not say.
+- **A test of a copy.** Six tests compared a workflow with a copy of itself, and passed when a crate was missing from both.
+- **Two entries that looked equally empty.** One refused an option without saying who wanted it, and a saved discussion showed that the owner had suggested it, for a reason that still holds. The other refused an option because of a doubt, and nobody had asked for it or met the problem. Only the search told them apart.
+
 ### The doubt can destroy knowledge too
 
 A reader tried a first version of that page on four entries of our record at 0.12. It led them to

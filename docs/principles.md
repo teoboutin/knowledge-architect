@@ -12,8 +12,7 @@ Declared applications show direct reliance. Authors may leave reliance implicit.
 
 From When should an upgrade preserve an earlier way of working? `design@knowledge-architect@capability-cost-before-migration`
 
-The owner has repeatedly observed agents treating backward compatibility
-as a requirement even when the project made no such commitment. When a
+Agents tend to treat backward compatibility as a requirement even when the project made no such commitment. When a
 break is accepted, the same concern can reappear as an expectation that
 we supply an automatic migration for every case.
 
@@ -23,13 +22,9 @@ interactions can make failures harder to anticipate and diagnose. When
 ordinary reads must distinguish successive formats, even projects that
 have upgraded can pay in performance and reliability.
 
-A fallback can also hide that nobody moved. Our mock projects kept a block
-in AGENTS.md that no release ever had, because the checker still accepted it.
-Their tests passed on a layout that new projects do not get. When you keep
+A fallback can also hide that nobody moved. When you keep
 support for an old form, move the ordinary test projects to the new one first
-and test the old one apart. The same mocks had also kept the old record
-format. When we removed the setting, 233 of the 491 tests of their crate failed.
-Ask of any such setting which test project runs without it.
+and test the old one apart. Ask of any such setting which test project runs without it.
 
 #### What do adopters depend on?
 
@@ -57,10 +52,6 @@ knowledge, misdirect a reference or make exploration unreliable, give
 the contributor a finding that locates the problem and explains the
 repair. Leave lesser editorial improvements for the next visit.
 
-Each project converts its records to a given form once. So this is no recurring task in the sense of
-`goal@automate-recurring-tasks`. What does recur at each upgrade is comparing the instructions, which takes a reader, and reading the changelog, which says how to migrate, and
-`klarch changelog` serves that.
-
 Our records combine checked structure with prose. A converter can produce
 a valid record while losing the very distinction the author meant to
 preserve. For example, replacing a link to a particular heading with a
@@ -87,7 +78,7 @@ when an assertion fails. A guard is dropped then too.
 - Never put a guard in a `static`, since it is never dropped.
 - Close the files in it before the guard goes. Windows can refuse to delete an open one, and nothing reports that.
 - Put a build in a directory under `CARGO_TARGET_TMPDIR`, which is on disk, and hold a guard there as well.
-- End the processes you start. A guard knows nothing of them. One test left an endless `sh` at every run.
+- End the processes you start. A guard knows nothing of them.
 
 ## `design-area@knowledge-architect@tools-and-workflow/project-scope-and-adoption`
 
@@ -242,7 +233,7 @@ From What may a tool replace in a project? `design@knowledge-architect@a-tool-s-
 
 Protect unsaved work against ordinary mistakes. What is in the principal checkout, in a feature worktree or on a branch can
 be the only copy. A tool of ours that would overwrite or delete what it did not make there refuses before its first write, or
-keeps it and says so. A file that Git ignores counts too. After a change that is hard to undo by hand, give a quick way back.
+keeps it and says so. Only the owner can make an exception to that. A file that Git ignores counts too. After a change that is hard to undo by hand, give a quick way back.
 
 Say which places are disposable, and then treat them so.
 
@@ -255,34 +246,10 @@ Say which places are disposable, and then treat them so.
 
 Beyond that, be no stricter than Git. Before adding a guard, ask who lost something this way, or how someone would in ordinary use. A
 guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look. For a guard that
-exists and never stopped anyone, `principle@non-use-is-not-uselessness` applies as well.
+exists and never stopped anyone, `design@methodology@removing-what-nobody-used` applies as well.
 
 When a tool cannot tell whether something may go, it leaves it and names it. An agent can often find out. If it is someone else's and
-cannot be made again, ask the owner. They put the division as "mechanical to tools, judgement to agents, irreversible decisions
-to human owners".
-
-## `design-area@knowledge@project-knowledge/preserving-understanding`
-
-### Trace where relevant knowledge was lost `principle@trace-knowledge-loss`
-
-From Why did a contributor miss something the project knew? `design@knowledge@where-knowledge-was-lost`
-
-When a contributor overlooks a constraint, follow it from its source
-to the decision. Try this for both project knowledge and the methods
-we teach. Establish where the evidence runs out before choosing a repair.
-
-| Possible gap | What to investigate |
-| --- | --- |
-| Recording | Where could someone have learnt the constraint at the time? Did anyone write it down? |
-| Representation | Could the model recognise the passage as the kind of knowledge the reader sought? |
-| Discovery | Would the search or handbook pointer lead someone who knew only the problem to that passage? |
-| Delivery | What reached this contributor before the choice? Compare the actual brief or exchange with the available material. |
-| Interpretation | What did the reader understand the passage to mean in this situation? |
-| Application | If the reader understood it, what competing demands or practical obstacles affected their choice? Was departing from it justified? |
-
-When designing a selection tool, identify what it cannot see. Give
-readers a route beyond its results. An author and an independent
-reviewer starting from the same selection can share the same omission.
+cannot be made again, ask the owner. Tools do what is mechanical, agents judge, and the owner decides what cannot be undone.
 
 ## `design-area@knowledge@project-knowledge/reading-explanations`
 
@@ -446,93 +413,6 @@ an optional reference can lose the effect of a principle everyone read.
 Keep the reason for requiring something clear without turning every
 useful technique into a requirement.
 
-## `design-area@knowledge@methodological-knowledge/guidance`
-
-### Give each instruction the authority it needs, and no more `principle@teach-methods-before-rules`
-
-From What do agents do with a rigid rule? `design@knowledge@agents-stretch-rigid-rules`
-
-This is for whoever writes or revises instructions for agents. **Ask first whether the process itself matters, or only its result.**
-
-- **The process matters** where it gives something that the result cannot show or replace. An independent reader brings a view the author lacks. An owner who took part understands
-  the design. Asking before a publication respects who decides. A good result does not make up for leaving these out.
-- **Only the result matters** for most methods. If a design record is clear, nobody needs to know which page its author followed. If it is not, the reader of the record finds that.
-
-The owner thinks that this is "the main distinction we lacked in v0.12". There are three levels.
-
-| Level | What it is for | A lapse |
-| --- | --- | --- |
-| **Essential responsibility** | A process that matters in itself, or a result that the project cannot do without | Only the owner can accept it. An agent that finds it impossible, excessively hard or harmful to the work reports that, and the owner decides. |
-| **Plain instruction**, in the imperative | Applying a method that is clearly the better way to proceed | Not critical. It matters only through the quality of the result, which is what a reviewer judges. |
-| **Guidance** | Approaches and ways to handle different pieces of work, which do not fit every task | None. The agent chooses how to use the ideas. |
-
-**Teach how to decide, argue or record a design mostly as guidance.** It can take many shapes, and no rigid set of instructions or decision tree covers them.
-Explain what a method achieves, when it helps and where it stops helping. The agent can then handle the case that the author did not think of. The owner expects this to
-become more reliable as agents become more capable.
-
-**Ask of a new instruction whether guidance would do, and argue for any higher level.** Instructions get added one at a time, each with a good reason. When the policy is to write all of them as absolute orders, as
-in our version 0.12, each addition has to be fitted around the others, and one of little importance binds like a vital one.
-The more an instruction costs and rules out, the stronger its reason has to be.
-
-| Level | What speaks for it | For example |
-| --- | --- | --- |
-| Essential | The process gives what no result can replace | An independent reader before integration |
-| Essential | The project fails its purpose without the result, whatever the task | Preserving what future contributors will need |
-| Essential | A mistake cannot be undone, so finding it in the result is too late | Asking before publishing a version |
-| Essential | The choice is the owner's | Asking before launching more than about ten agents at once |
-| Essential | One exception would harm the others | One worktree for each task |
-| Plain | Something is lost if every agent skips it, and it is right nearly every time | Saving the output of a failure before trying again |
-
-Agents tend to skip what is worded as advice, per `habit@agents@treats-advice-as-optional`, and that can be the argument for a plain instruction. Write it at the place of the choice,
-and leave it bare, unless it asks for much more work, questions what the agent already believes or could be applied too far. Then give the reason in a sentence, also with an essential responsibility. You weighed what the order costs, and the agent who pays it sees only the cost. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@instruction-admission` has the reasons.
-Where a lapse would be costly and leave no sign in the result, let a second reader look too, or a tool show it. That alone makes no step essential. Many plain instructions exist because a lapse is hard to see, and we would be back at orders for everything.
-
-That a tool could check something is no reason to require it. A line that names a mutation in each test is easy to check and would bring back invented ones.
-See `principle@rules-serve-quality` when an instruction makes the work worse.
-
-The levels, what a lapse means at each and the advice on teaching design come from the owner. That a result can be essential too, the question to ask of a new instruction, the table of reasons and the advice on costly lapses are ours.
-The table does not explain every responsibility we have. Looking for improvements fits none of its rows, and nobody has examined yet which level it needs.
-None of this lets a reader move an existing essential responsibility to another level.
-
-**Declared applications**
-
-- Which parts of a reviewer's role bind the reader? `design@methodology@levels-in-a-reviewer-role`
-
-### Put the quality of the work before a rigid rule `principle@rules-serve-quality`
-
-From What gives way when a rule makes the work worse? `design@knowledge@rules-that-work-against-their-purpose`
-
-The quality of the documentation and the readability of the commits come
-before any rigid rule we have. In the owner's words, "In most cases those rigid
-rules are intended to improve quality, if they prevent it I'd rather question
-their existence".
-
-Notice when you are producing something only because a rule asks for it. It
-may be a reason nobody had, a test for a mistake nobody fears, a heading that says
-nothing or a commit cut where no reader would cut it. Find out what the rule
-protects, since dropping it can bring back the problem it solved. Then name the
-harm that following it does here. A rule that is merely tedious does no such harm.
-
-Do not invent what the rule wants. If nobody weighed the alternatives, say so.
-What to do about the rule depends on its kind.
-
-| What stands in the way | What to do |
-| --- | --- |
-| A plain instruction, a convention or a technique | Do what serves the reader and say why, where the next reader would wonder. |
-| A failing check, or a project rule stated as mandatory | Do not bypass it quietly. Propose to change it or ask the owner for an exception. |
-| An essential responsibility, a goal, an instruction of the owner, a choice they reserved or a risk of losing someone's work for good | Keep to it and bring the conflict to the owner. Only they can decide otherwise. |
-
-If others would meet the same conflict, question the rule itself. Propose to change or remove it, or open an
-issue. A plain instruction that is wrong for one unusual case needs neither. When you write a
-rule, say what it is for and where it stops. A reader who knows only its form may
-apply it to work it was never meant for.
-
-For example, we require an internal heading in every design subject, because
-headings help a reader find their way. In a trial conversion of our record, 265
-subjects held a single block of prose. Making them pass at once would have meant
-repeating their titles as headings. So we convert the record on a branch, where `check` may fail
-until someone has worked on each text. A title repeated as a heading would pass sooner and help nobody.
-
 ## `design-area@git@calling-git`
 
 ### Reach Git through the shared library `principle@git-is-reached-through-the-shared-library`
@@ -541,8 +421,7 @@ From How do our tools use Git without each writing a wrapper? `design@git@one-te
 
 When Rust code of our tools needs something from Git, use the library. If the operation
 is missing and can be stated in Git's own terms, add it there. A private call can disagree with
-the others about which repository and which index it works on, and nobody notices. The owner asked
-for a principle here, so that future work follows it.
+the others about which repository and which index it works on, and nobody notices.
 
 What to do with the answer stays with the tool. A shell script or a workflow can call Git. A test may do so too
 when it checks the library or a command built on it, since a fault in the library could otherwise hide in both.
@@ -550,41 +429,3 @@ when it checks the library or a command built on it, since a fault in the librar
 **Declared applications**
 
 - What does the run before a merge add? `design@gates@merge-checks-behind-one-flag`
-
-## `design-area@methodology@instruction-delivery/writing-and-testing-methods`
-
-### Ask whether an agent would think of it, and not only whether it knows it `principle@would-it-think-of-it`
-
-From How should authors decide what to teach? `design@methodology@instruction-admission`
-
-An agent can explain most techniques of software engineering when asked. It seldom brings one up when nothing in its context points to it, per
-`habit@agents@waits-for-a-prompt`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
-considering. This nearly happened to a table of purposes in Investigate. The owner calls the distinction "something very important to consider whenever we write methodology for agents".
-
-So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation of the technique. If the step costs much, it can still need to hear what the step is worth. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
-the output of a tool. A prompt in a brief can hand over the author's own suspicion, so leave that out.
-
-It does not justify every reminder. Each prompt takes attention from the others, and a long list can end the search instead of starting it. The habit rests on the owner's
-impression. If agents of a later model raise such ideas unasked, prompts can go.
-
-## `design-area@methodology@participation/design-discussion-with-the-owner`
-
-### Past use does not always tell you about future use `principle@non-use-is-not-uselessness`
-
-From Nobody used it. Is that a reason to remove it? `design@methodology@removing-what-nobody-used`
-
-The owner put it this way on 24 December 2026.
-
-> past use is not always indicative of future use. A feature might have never been used because it is fairly new, or
-> it could even be old but undocumented and no agent was told to use it, and it would end up never used, which is not
-> necessarily ground for flagging as useless and needing removal.
-
-That nobody used something is an argument for removing it, "but far from sufficient to conclude removal is the right solution".
-
-Before you propose a removal, find out what the thing was for and whether that need is gone or met in another way. Then ask why it
-was not used. If nobody knew about it, try telling them first. The cost of keeping it counts too. An option that makes
-every change harder needs a better reason to stay than one that costs nothing.
-
-This holds for features, options, checks, instructions and tools. It does not protect code that nothing can reach, such as a function with
-no caller inside a program or in a crate we promise to nobody, since no user could ever have met it. A library function that
-others may call is different. `design@knowledge-architect@this-repository-s-consumer-interface` says which of our crates are which.

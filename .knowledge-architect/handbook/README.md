@@ -17,15 +17,16 @@
 ## References
 
 - [architecture](references/architecture.md) — Use before creating a component or moving code to another module, and when a decision is hard to test because it is mixed with files, processes or output.
-- [assessment/knowledge](references/assessment/knowledge.md) — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration.
+- [assessment/knowledge](references/assessment/knowledge.md) — Use when assessing whether contributors can find, trust and challenge the project record, including after a migration, and when someone overlooked what it says.
 - [assessment/methodology](references/assessment/methodology.md) — Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly.
-- [foundations](references/foundations.md) — Use when starting a project, changing direction, editing the goal register or proposing or questioning a goal, principle or operating assumption.
+- [foundations](references/foundations.md) — Use when starting a project, changing direction, or proposing, editing or questioning a goal.
 - [gather-by-subject](references/gather-by-subject.md) — Use when a page of instructions treats one subject in several places, or when the owner asks to put your project's methods, references or roles in order.
 - [habits](references/habits.md) — Use before settling or removing an instruction for agents, before you first assign a reviewer in a session, or when the same mistake keeps coming back.
 - [handbook](references/handbook.md) — Use before editing AGENTS.md or a handbook page, which are generated, and to add a method, a role, other instructions or a register of your project.
 - [knowledge/design-examples](references/knowledge/design-examples.md) — Use before writing the first design subject of a project, when you find no opening for one, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](references/knowledge/grounding.md) — Use before writing a grounding subject, changing what one claims or organising a survey, and when a finding was made under other conditions than yours.
 - [knowledge/organisation](references/knowledge/organisation.md) — Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations.
+- [knowledge/principles](references/knowledge/principles.md) — Use when reasoning from a design could guide other choices, and before writing, questioning, rewording or retiring a principle or an operating assumption.
 - [knowledge/recovery](references/knowledge/recovery.md) — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.
 - [oracles](references/oracles.md) — Use when the expected value of a test comes from the code under test, when a change of behaviour left every test passing, and when a mutation survives.
 - [outside-sources](references/outside-sources.md) — Use when a specification, a library, another system or the one you replace could answer your question or change the design.
@@ -42,7 +43,7 @@
 - [cold](roles/cold.md) — Use when someone will act on a plan or a guide without having seen the discussion behind it. Give it only what that reader would have.
 - [correctness](roles/correctness.md) — Use when code, tests or automation change behaviour. Looks for consequential failures and asks whether the tests would notice them.
 - [fitness](roles/fitness.md) — Use when a plan or a change affects what users can do or were told to rely on. Asks whether it serves the need without breaking an existing promise.
-- [foundations](roles/foundations.md) — Use when a goal, a principle or an operating assumption changes. Asks whether the commitments still fit together and say what the owner wants.
+- [foundations](roles/foundations.md) — Use when a goal changes, or when a project starts or changes direction. Asks whether the commitments still fit together and say what the owner wants.
 - [general](roles/general.md) — Use for a very small change, for work that raises no specialist's question, or to see how parts that specialists examined fit together. Otherwise send the specialist of each question.
 - [instructions](roles/instructions.md) — Use when instructions an agent receives change. Tries them as delivered and asks whether the reader can act on them.
 - [knowledge](roles/knowledge.md) — Use when a design, a finding or the reasons behind the code change, even if no record was edited, or when an issue closes. Asks what is missing from the record, what readers could not find and which conclusions elsewhere no longer hold.

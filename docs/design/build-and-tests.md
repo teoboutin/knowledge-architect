@@ -215,7 +215,7 @@ same for the command it runs. Both also remove `GIT_INDEX_FILE`. A plain
 
 On the owner's machine `/tmp` is held in memory. By 7 November 2026 our test runs had left 78,558 entries there. The table of files
 filled up soon after, and builds of every session failed with "No space left on device". A mutation run took one such
-failure for a mutation that had been caught.
+failure for a mutation that had been caught. One test also left an endless `sh` at every run, which removing its directory would not have ended.
 
 ### Give each test its own directory, and let a guard remove it `principle:test-scratch-lifetime`
 
@@ -226,7 +226,7 @@ when an assertion fails. A guard is dropped then too.
 - Never put a guard in a `static`, since it is never dropped.
 - Close the files in it before the guard goes. Windows can refuse to delete an open one, and nothing reports that.
 - Put a build in a directory under `CARGO_TARGET_TMPDIR`, which is on disk, and hold a guard there as well.
-- End the processes you start. A guard knows nothing of them. One test left an endless `sh` at every run.
+- End the processes you start. A guard knows nothing of them.
 
 ### What Clippy notices
 
