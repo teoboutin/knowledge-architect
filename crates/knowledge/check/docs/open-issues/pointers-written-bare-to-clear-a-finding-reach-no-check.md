@@ -1,11 +1,11 @@
 ---
 kind: question
 ---
-# Pointers written as bare plain text to clear a finding reach no check, and the rule against them is reopened
+# Should a check look for pointers written as plain text to clear a finding?
 
 A writer meets a finding on a pointer, recognises no form that fits and removes the backticks. The finding goes away. The
 pointer then dangles unseen when its target moves, against `goal@documentation-stays-consistent`. `design@knowledge@plain-text-is-no-repair` refuses
-this as a repair. We know of ten instances up to December 2026, so the rule alone does not prevent it. Should a check look for such pointers?
+this as a repair. Record tells the author so, and the reviewer of the record looks for it. We know of ten instances up to December 2026, when every session read such a rule, so a rule alone does not prevent it.
 
 `design@check@reference-shape-outside-span` reports a complete citation without backticks. On 25 December 2026 these still passed.
 

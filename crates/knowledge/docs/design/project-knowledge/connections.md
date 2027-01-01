@@ -277,13 +277,32 @@ A cycle alone cannot decide this. Two independently useful arrangements
 can each need reconsideration if the other changes. The author still
 owes the reader grounds for the arrangements beyond their mutual fit.
 
+## What do checked citations give us? `subject:what-checked-citations-give`
+
+That a citation resolves is worth little by itself. Its use comes when an entry changes or goes. Whoever changes it can list what cites it and read
+that again, and a renamed or removed entry makes the check fail at each citation that it reads and that still has the old name. Three things have to hold together for that.
+
+| What has to hold | Who sees to it |
+| --- | --- |
+| A citation in the syntax names a declared entry. | The checker |
+| The identifier of an entry does not stand in a text outside a citation. | The checker, as long as the entry exists. Once nothing declares the identifier, nobody can tell that the word was meant as a pointer. So this has to work before the removal. |
+| A passage that relies on an entry cites it, and nobody words a pointer differently to get rid of a finding. | The author, and the reviewer of the record. A title or a paraphrase looks like any other prose to a tool. `design@knowledge@plain-text-is-no-repair` says what to do instead, and when words are right. |
+
+Identifiers in quotations, among others, escape the second row, see `design@check@quotation-read-by-no-id-lint` and `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`.
+The third is taught by the handbook, in Record and in the role of that reviewer. Without it an adopter has two rows and believes to have the whole.
+
+### What a resolved citation does not show
+
+Nothing in the table looks at what a sentence says. Somebody once followed the repair that a finding offered and pointed fifteen sentences at the wrong entry. Every citation resolved, and only
+reviewers noticed, per `design@check@backticked-bare-id`. `design@check@meaning-of-a-pass` says what the verdict tells.
+
 ## Repair an intended reference with a checked form `subject:plain-text-is-no-repair`
 
 When a finding identifies an intended pointer, use the appropriate reference,
 repair its target or remove the unsupported claim. Removing the backticks
 alone can hide the problem forever. Use a placeholder in an illustration,
 a planned path in a plan for future work, or an external path for material
-outside the tree. Ordinary explanatory prose needs no artificial reference.
+outside the tree. When the entry was removed and nothing replaced it, say in words what still holds. Ordinary explanatory prose needs no artificial reference.
 
 Where the grammar cannot express a necessary pointer, keep a checked
 reference to the tracking issue beside the plain wording. Preserve exact

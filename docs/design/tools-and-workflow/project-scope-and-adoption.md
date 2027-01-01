@@ -247,6 +247,14 @@ on their own and explain what supports them.
 | A Git query for changes fails before returning any paths. | The query failed. Its diagnostic can help the caller choose a repair. | Whether the change set is empty. |
 | A checker reads only part of the promised input. | A violation provable from one file alone can still be reported. | Whether the whole tree passes. An unread file might also define a seemingly missing target. |
 
+### What does whoever reports the result have to say?
+
+No more than what the tool judged. To say what it looked at is not enough. A check can look at every citation and judge only whether each names something.
+AGENTS.md asks for this in one sentence, under Verify.
+
+There is no duty to check it at each commit. Such claims are rare, per `grounding@knowledge-architect@what-a-pass-hid`. The sentence is there because the owner fears that they could pile up, as each later agent
+reads the claims of earlier ones, and because it applies to every tool. Nobody has seen that happen. Exact wording in the output reaches whoever reads the result, so the output comes first.
+
 ### When is it worth recovering a partial answer?
 
 Try identifying what the missing input could change. If an unread
