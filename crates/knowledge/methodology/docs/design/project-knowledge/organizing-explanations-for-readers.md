@@ -265,7 +265,7 @@ the failure.
 
 End the heading with `tag:warning` so that a reader can list warnings
 across components without opening every subject. That helps someone who
-thinks to look. In the case recorded by ef3fede7b, an audit had split two
+thinks to look. The reviewer of the record is asked to, for the components that changed. In the case recorded by ef3fede7b, an audit had split two
 entries that their authors wrote while following the same rule about when
 to split. Each correction looked like an ordinary success of the audit.
 A warning led the project to ask whether the rule could be applied

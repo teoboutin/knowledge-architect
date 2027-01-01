@@ -190,6 +190,14 @@ through intervening layers to where someone relies on it. A trial at
 that point can settle the question even when tracing each implementation
 step would be costly.
 
+### What does an issue settle?
+
+An issue reads like the rest of the record, and much of it was written in passing. In December 2026 one said that a change made no difference to three callers, after a short reading of the code. The next session relied on it, and its change broke correct
+behaviour. Every test passed, and a reviewer's trial showed it. What the owner said in an issue can be outdated too, as they pointed out themselves. So Investigate says that nothing in an issue settles a question, and Record asks an issue to say
+whether something was ruled out by a trial or only by reading.
+
+A refusal is the exception that matters. An agent cannot know whether it still holds, and only the owner can lift it, so the text says to ask.
+
 ### Four premises that looked settled
 
 Reports of 26 November to 7 December 2026 describe these, each caught
@@ -207,6 +215,26 @@ check what a transfer depends on. Investigate now asks, where the reader meets i
 and what to rely on in a report. It warns that a borrowed approach depends on its conditions and that a replacement can lose a
 distinction. How to check both is in its reference on outside sources. We have not observed whether that helps. The reports cannot say
 how often such mistakes happen, per `design@knowledge@interpreting-reports`.
+
+## How exact does a number have to be? `subject:how-sure-is-a-number`
+
+Agents often state a wrong count, per `habit@agents@states-false-things-with-confidence`. Most such errors are small and change nothing. The harm comes from two other things. The number sounded certain, and once it turns out wrong,
+the agent treats it as a serious failure, per `habit@agents@overreacts-to-a-small-error`.
+
+So AGENTS.md asks for the certainty that the number really has, with how it was obtained. "About forty, from a quick search" cannot turn out wrong by two. If the exact number decides something, the reader can see that it still has to be counted.
+The reviewer of the record reports a number only if a conclusion rests on it or the text claims that it is exact.
+
+### "None" is another kind of statement
+
+One missed case leaves "about forty" as good as it was, and makes "no caller does this" false. Such a sentence is also the one that people build on. So it says what was searched for, and the next reader can judge what the search could have missed.
+
+### Asking to take every number from its source again
+
+This looks like the direct remedy. Up to 0.12 a rule asked to check every claim of a commit message, numbers among them, and 103 of 126 sessions still reported a lapse, per
+`issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`. It also tells agents that every number matters, which feeds the overreaction. The owner rejected it on
+that ground. What is left is a risk. "Roughly" can become a phrase that is added everywhere and says nothing, which is why the text asks how the number was obtained and not for a caveat.
+
+- `relies-on` `habit@agents@overreacts-to-a-small-error`
 
 ## When can a contributor reuse an earlier investigation? `subject:reuse-investigations`
 

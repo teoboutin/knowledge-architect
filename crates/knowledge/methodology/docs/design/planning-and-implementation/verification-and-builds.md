@@ -194,7 +194,8 @@ follow the configured value through recalibration. That dependence
 also makes them poor evidence for the value itself. Teach the
 distinction in Implementation and work through it in Test Oracles.
 Requiring a mutation for either question would overlook cases where
-the assertion and its inputs already settle it.
+the assertion and its inputs already settle it. Seeing a new test fail once is another matter, per `design@methodology@reasoning-behind-tests`. It is cheap, and the author is the
+one person whose reading of that test cannot be trusted.
 
 ### Sensitivity depends on the experiment
 
@@ -283,6 +284,15 @@ two places to edit and refused. No command reports a quotation that has
 left the source. On 10 November 2026 a reviewer wrote a script of twenty
 lines that did, and found two. One recipe claimed a result the code no
 longer gave. We build no command for it, since we no longer ask for recipes.
+
+### Why ask an author to see each new test fail?
+
+Reading a test seems to settle it, and its author reads what they meant to write. In three sessions of December 2026, in projects that use our tools, a new test passed without the code it was there for. Two came out because someone ran the test
+without the repair. The third compared a saved state with an identical one. Advice for an author in doubt reaches nobody who has none, so Implement asks for one look at every new test. It asks for no record, since the records are what piled up as
+recipes, and for no mutation of each claim, which agents had taken too far.
+
+An author who goes on to plant mistakes chooses the ones they had in mind when they wrote the test, per `habit@agents@trusts-a-test-by-one-fault`. In one session the tests looked sound and missed 20 of 22 planted mistakes. So the text asks for two or
+three that the author did not have in mind. That helps less than a reader who starts from the behaviour.
 
 ### Who needs to repeat the experiment?
 

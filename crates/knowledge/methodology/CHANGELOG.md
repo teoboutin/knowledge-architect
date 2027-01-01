@@ -8,6 +8,17 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: about thirty small safeguards of 0.12 that were lost in 0.13 are back, most of them as a few words. The ones you may notice:
+  - Agents state a number only as surely as they know it, and do not make much of one that was slightly off. They say what they searched for when they found none.
+  - Before a merge, they give you the reason for each entry that was removed, and name rules that went from inside an entry.
+  - A vague answer of yours leaves a question open. In a discussion, they tell you what an open issue says against the idea.
+  - A yes to their recommendation is no longer recorded as your choice. Both the reviewer of the project record and that of the exchange check what is attributed to you.
+  - An author sees each new test fail once. The correctness reviewer asks why a removed check or test existed.
+  - The reviewer of the project record compares the work with the warnings in your designs, and reads the issues that the work deleted. That of the exchange looks for what became weaker than you agreed.
+  - Nothing in an issue settles a question, what you once said there included.
+  - A plan names the step or the issue that holds each thing it puts off.
+  - An agent that finds a fault in klarch or the handbook tells you, so that you can report it to us. It shows you the text before it asks to send anything.
+  - A plan that is reviewed goes to the reader of the project record, who also looks for designs that the plan does not mention and checks what it says about the code. The reader for fitness comes as well if the plan changes what users can do.
 - Workflow, patch: AGENTS.md says what `check` is for and that it never verifies what a text means, and asks agents to claim no more of a tool's result than what the tool judged.
 - Workflow, patch: Record says not to clear a finding by putting the citation of an existing entry into plain words, and the reviewer of the project record looks for passages that rely on an entry without citing it.
 - Workflow, patch: about twenty orders in AGENTS.md and the methods now say in a sentence what the step is worth, such as the reviews, the check of a premise before you agree with an idea and the restoring of the methods after a compaction. These steps cost much or question something that the agent is sure of, and owners see agents skip a step when they see only its cost. Whether they now skip it less is not measured.
