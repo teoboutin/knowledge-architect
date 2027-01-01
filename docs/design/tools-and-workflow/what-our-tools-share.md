@@ -160,6 +160,8 @@ specifically asking to watch this case". And a released text may be changed when
 - `commits` judges the commits of the branch, or HEAD alone.
 - Asking Git about the base itself is fine. The gate `rebased` asks whether the branch contains it, and `commits` asks where the
   branch started.
+- `commits` may ask whether a branch or a tag still leads to a commit that a message names, per
+  `design@check@lost-commits-in-messages`. It judges nothing that lies between, and a message that names no commit costs nothing.
 - Someone who investigates can read as far back as they like. This is about what runs every time.
 
 Which of their files it judges is a separate question, `design@check@only-the-newest-files-are-judged`.

@@ -3,7 +3,7 @@ kind: observation
 ---
 # Few tests notice a broken promise of the worktree lock
 
-`design@worktree-pool@one-command-at-a-time` says how long a command waits and when it lets others in. Four readers of commit 6859329cf broke these on purpose on 31 December 2026, and the tests that they ran still passed. They ran those of this crate, and some of `testing` or `cli`. One of the changes was made again on main on
+`design@worktree-pool@one-command-at-a-time` says how long a command waits and when it lets others in. Four readers of an early version of 66b7f7535 broke these on purpose on 31 December 2026, and the tests that they ran still passed. They ran those of this crate, and some of `testing` or `cli`. One of the changes was made again on main on
 1 January 2027, and the tests of this crate passed.
 
 | Broken on purpose | What a user would notice |

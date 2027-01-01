@@ -367,11 +367,8 @@ manifest names the base, since the merge rewrites the whole branch.
 
 ### What it cannot find
 
-- **A commit that was replaced before it was cited.** It is no longer on the branch. Two
-  messages on the main branches of projects that use our tools, of October and December 2026, name
-  such a commit. The newest commit had been amended, and the next message gave its old identifier as
-  the end of a range that was reviewed. In one of them this search was already on, and it passed. No clone can be
-  relied on to remember such a commit.
+- **A commit that was replaced before it was cited.** It is no longer on the branch. In a message,
+  `design@check@lost-commits-in-messages` can still notice it.
 - A file outside the walk is not read. Archived discussions and the reports in a plan's
   material may legitimately quote identifiers as they were. Changelogs are read like any document.
 - A project that skips `commits` gets no warning from `check`.
@@ -381,4 +378,61 @@ manifest names the base, since the merge rewrites the whole branch.
 - `relies-on` `design@check@a-commit-message-is-a-document`
 - `relies-on` `design@history@range-and-base`
 - `relies-on` `design@knowledge-architect@the-branch-base-is-one-project-key`
+- `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`
+
+## Can we notice a commit that is already gone? `subject:lost-commits-in-messages`
+
+Someone amends the newest commit after a review. The next message says which range was reviewed, and
+gives the old identifier as its end. Two messages on the main branches of projects that use our tools, of
+October and December 2026, name such a commit. In one of these projects the search for commits of the branch was on, and it passed,
+since the old commit was no longer on the branch.
+
+### Sometimes, and that is all we ask of it
+
+The clone where the commit was replaced still holds it for a while, per `grounding@version-control@when-an-unreferenced-commit-goes`. So `commits` looks up
+each word in a message that could be an identifier. If it names a commit that no branch, no remote-tracking branch, no
+tag and not the newest commit judged leads to, that is a finding. Other refs do not count, such as a stash or the backup that
+`klarch history` keeps, since nobody else receives them.
+
+It guarantees nothing. It helps to find some identifiers that will soon name nothing, on the
+machine of whoever wrote them, while an amend still repairs the message. A pass does not mention this search. By `principle@incomplete-verification` it names what was left out, and here that would be
+a warning under every pass, about a search that is never complete. The help of the command says it once.
+
+A message that names a lost commit on purpose is refused too. Say in words what the commit was, since nobody else could look it up.
+
+| What escapes it | Why |
+| --- | --- |
+| Any lost commit, in a fresh clone such as the one of CI | The clone never had it |
+| One that Git has deleted | The word looks like that of another project, which a message may cite |
+| One that you amended or rebased after pushing it, until you push again | The remote-tracking branch still leads to the old commit. This is the commonest miss, since our guide asks to push early and to run `commits` before the push |
+| One that another branch still holds | It is lost only when that branch moves or goes |
+| Any lost commit, in a shallow clone | The clone may keep a commit of the main branch and not see that the branch leads to it. So we do not search there |
+| One that a document cites | See below |
+
+It can also be wrong. If you fetch another project by its URL, as `git subtree` does, no branch of your clone leads to its commits, and a message that
+rightly names one is refused. The finding says to add that project as a remote and fetch it, so that a remote-tracking branch leads there. We know of nobody who met this, and trying to recognise the
+case would be the growth described below.
+
+So two clones can disagree about the same message, and a finding can disappear by itself. That is acceptable here,
+because each finding helps whoever gets it, and nobody is told that the others have been found.
+
+### Do not try to make it reliable
+
+No clone can tell which commits a branch once held. The owner reports that an earlier attempt at such a check was dropped, because it was
+growing into trying to enforce more than it could. They want this one only with its limits stated. Before you close one of the gaps above, for example by reading the reflog or asking
+the remote, consider that the next gap remains.
+
+### Why not in documents?
+
+A message is judged until the merge, while its author can still repair it. A document is judged again with every
+newest commit, so one old identifier would stop whoever works next, and only in some clones.
+
+### What does it cost?
+
+A message without such a word costs nothing. For the others, Git looks up the words, and asks for each commit found
+whether the newest one descends from it, and if not, which branch or tag leads to it. The Git calls took about 15 ms together for a message with one on
+1 January 2027, in this repository. This looks further back than the branch, which `design@knowledge-architect@no-history-beyond-the-branch` allows for this case.
+
+- `relies-on` `grounding@version-control@when-an-unreferenced-commit-goes`
+- `relies-on` `design@check@a-commit-message-is-a-document`
 - `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`
