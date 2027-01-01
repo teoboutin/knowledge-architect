@@ -1837,13 +1837,17 @@ fn restore_repairs_a_file_that_a_failed_write_cut_short() {
 }
 
 // The end of the output says that a test failed, and nobody has read that far.
+//
+// The command writes from the background, so it ends even if the pipes cannot hold all of it. Linux
+// gives a new pipe 8 KB and not 64 KB once the user has many open, for example with a browser or a game.
+// The sleep lets it fill them first. The tool waits only a second for a writer that is not held up.
 #[test]
 fn a_verdict_says_that_the_output_was_cut_short() {
     use std::io::Read as _;
     let s = Sandbox::new("cut-output");
     s.write(FILE, BODY);
-    let script = "head -c 100000 /dev/zero | tr '\\0' '\\n'; \
-                  echo 'test result: FAILED. 1 passed; 1 failed;'";
+    let script = "{ head -c 100000 /dev/zero | tr '\\0' '\\n'; \
+                  echo 'test result: FAILED. 1 passed; 1 failed;'; } & sleep 1";
     let mut run = child(
         s.root(),
         &args(&["--no-baseline", "--", "sh", "-c", script]),
@@ -2026,14 +2030,15 @@ mod unix {
     }
 
     // What came before has filled the pipe, so the next line this tool prints waits too. The command
-    // fills it only over the original, and prints nothing over the mutant.
+    // fills it only over the original, and prints nothing over the mutant. It writes from the
+    // background, as in the test on an output cut short.
     #[test]
     fn a_line_of_our_own_that_nobody_reads_does_not_delay_the_restore() {
         for probe in [&["--build", "true"][..], &[]] {
             let s = Sandbox::new("own-line");
             s.write(FILE, BODY);
             let script = "grep -q MUT src/f.rs && exec sleep 60; \
-                          head -c 100000 /dev/zero | tr '\\0' '\\n'";
+                          head -c 100000 /dev/zero | tr '\\0' '\\n' & sleep 1";
             let mut words = probe.to_vec();
             words.extend(["--", "sh", "-c", script]);
             let mut run = child(s.root(), &args(&words))
