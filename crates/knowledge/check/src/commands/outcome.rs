@@ -180,11 +180,13 @@ pub enum CommitVerdict {
 /// One reason why a commit of a `commits` range failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CommitCause {
-    /// Its tree does not load under the running checker, so nothing else was judged. This and the
-    /// next two concern the newest commit alone.
+    /// Its tree does not load under the running checker, so nothing else was judged, except that
+    /// [`CommitCause::CitesLostCommits`] can still be reported beside this. This and the next two
+    /// concern the newest commit alone.
     DoesNotLoad(Unloadable),
     /// Its tree stopped before the last phase. Its message was not judged, except that
-    /// [`CommitCause::CitesShas`] can still be reported beside this.
+    /// [`CommitCause::CitesShas`] and [`CommitCause::CitesLostCommits`] can still be reported beside
+    /// this.
     Stopped {
         /// The phase that stopped it.
         phase: Phase,
@@ -215,6 +217,11 @@ pub enum CommitCause {
     },
     /// Its message or its tree cites commits of the branch by SHA.
     CitesShas {
+        /// How many citations.
+        citations: usize,
+    },
+    /// Its message cites commits by SHA that no branch or tag holds.
+    CitesLostCommits {
         /// How many citations.
         citations: usize,
     },

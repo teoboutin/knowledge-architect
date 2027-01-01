@@ -122,6 +122,58 @@ pub fn branch_commits(
     rev_list(root, &format!("{base}..{tip}")).map(Some)
 }
 
+/// For each of `words`, the commit in this clone whose identifier it begins, or `None` where it begins
+/// none or several. A branch whose name looks like an identifier is not taken for one.
+///
+/// Nothing is fetched. A partial clone would otherwise ask its remote for an identifier it lacks.
+/// Git before 2.45 ignores that setting.
+///
+/// # Errors
+///
+/// Git fails, with its reason.
+///
+/// # Panics
+///
+/// As [`added_blobs`].
+pub fn commits_beginning_with(root: &Path, words: &[&str]) -> io::Result<Vec<Option<ObjectId>>> {
+    let asked: String = words.iter().map(|w| format!("{w}^{{commit}}\n")).collect();
+    let out = git(root)
+        .args(["cat-file", "--batch-check=%(objectname) %(objecttype)"])
+        .env("GIT_NO_LAZY_FETCH", "1")
+        .stdin(asked.into_bytes())
+        .output()?;
+    let out = String::from_utf8_lossy(&out);
+    let found: Vec<Option<ObjectId>> = out
+        .lines()
+        .zip(words)
+        .map(|(line, word)| {
+            let id = ObjectId::from_hex(line.strip_suffix(" commit")?)?;
+            id.as_str().starts_with(word).then_some(id)
+        })
+        .collect();
+    if found.len() != words.len() {
+        return Err(io::Error::other(format!(
+            "`git cat-file --batch-check` answered {} of {} questions",
+            found.len(),
+            words.len()
+        )));
+    }
+    Ok(found)
+}
+
+/// Whether the commit `tip` is `id` or descends from it.
+///
+/// # Errors
+///
+/// Git fails, as when this clone has no such commit.
+pub fn descends_from(root: &Path, tip: &ObjectId, id: &ObjectId) -> io::Result<bool> {
+    git(root)
+        .args(["merge-base", "--is-ancestor", id.as_str(), tip.as_str()])
+        .accept(1)
+        .code()
+        .map(|code| code == 0)
+}
+
 /// One blob a range adds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AddedBlob {
@@ -982,6 +1034,44 @@ mod tests {
             .expect("an orphan branch");
         let other = commit_all(repo, "unrelated");
         assert_eq!(branch_commits(repo, &other, &two).expect("none"), None);
+    }
+
+    /// A branch can have a name that looks like an identifier, and Git prefers it. The blob shows that
+    /// other objects are passed over, and the missing ones that the answers keep their places.
+    #[test]
+    fn a_word_names_the_commit_whose_identifier_it_begins() {
+        let scratch = isolated_repository("commits-beginning-with");
+        let repo = scratch.path();
+        let first = commit_all(repo, "first");
+        let second = commit_all(repo, "second");
+        let blob = hash_raw(repo, "blob", b"a blob");
+        git(repo)
+            .args(["branch", "abcdef1"])
+            .output()
+            .expect("a branch named like an identifier");
+        let none = "1".repeat(40);
+        let words = [
+            &second.as_str()[..7],
+            "0000000",
+            "abcdef1",
+            &blob.as_str()[..10],
+            &none,
+            first.as_str(),
+        ];
+        assert_eq!(
+            commits_beginning_with(repo, &words).expect("answers"),
+            [
+                Some(second.clone()),
+                None,
+                None,
+                None,
+                None,
+                Some(first.clone())
+            ]
+        );
+        assert!(descends_from(repo, &second, &first).expect("an answer"));
+        assert!(descends_from(repo, &first, &first).expect("an answer"));
+        assert!(!descends_from(repo, &first, &second).expect("an answer"));
     }
 
     /// A merge must not look like an ordinary commit. A replace ref cannot hide its second parent,

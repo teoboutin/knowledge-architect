@@ -473,6 +473,9 @@ fn cause(cause: &CommitCause) -> String {
         CommitCause::CitesShas { citations } => {
             format!("it cites the branch's commits by SHA {citations} time(s)")
         }
+        CommitCause::CitesLostCommits { citations } => {
+            format!("it cites commits that no branch or tag holds {citations} time(s)")
+        }
     }
 }
 

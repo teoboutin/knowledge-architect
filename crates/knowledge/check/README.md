@@ -540,6 +540,11 @@ The same with a base given by `--base` refuses the run, exit 2. The gate `commit
 `-` or holds whitespace is a finding of the manifest. Where the cited commit is already on the main branch, the base is stale: fetch it.
 The argument is `design@check@branch-shas-are-refused`.
 
+**A message that names a commit which was amended or rebased away is a finding, if this clone still has that commit.** No branch or tag holds it
+then, and other clones never receive it. Name by its subject the commit that replaced it. This is a help and no guarantee: a fresh clone, a shallow
+one, or one where Git has deleted the commit passes the same message, and documents are not searched. If you had pushed the commit before you amended it, the message passes
+until you push again, since the remote-tracking branch still holds the old one. See `design@check@lost-commits-in-messages`.
+
 `check` reads no range of history, and `commits` judges the range it is given, or HEAD alone, per
 `design@check@check-reads-no-range-of-history`. The recommended Rust gates include
 `commits origin/main..HEAD --base origin/main`.

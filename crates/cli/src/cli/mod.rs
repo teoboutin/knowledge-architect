@@ -131,7 +131,9 @@ pub enum Command {
     /// Judge the form and citations of the messages of a range of commits and of the files of the
     /// newest, or HEAD alone.
     ///
-    /// It does not judge whether a message is true.
+    /// It does not judge whether a message is true. A message that names a commit which no branch or
+    /// tag holds is a finding if this clone still has that commit, so a pass does not show that there
+    /// is none.
     Commits(CommitsArgs),
     /// Preview the ignore rules and the adoption of the handbook.
     Setup {

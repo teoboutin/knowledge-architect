@@ -269,6 +269,21 @@ pub fn is_branch_name(root: &Path, name: &str) -> io::Result<bool> {
     Ok(code == 0 && printed == name.as_bytes())
 }
 
+/// Whether a branch, a remote-tracking branch or a tag holds the commit `id`. Other refs do not
+/// count, such as a stash or a backup, since a clone does not receive them.
+///
+/// # Errors
+///
+/// Git fails, as when this clone has no such commit.
+pub fn on_a_branch_or_tag(root: &Path, id: &ObjectId) -> io::Result<bool> {
+    git(root)
+        .args(["for-each-ref", "--count=1", "--format=%(refname)"])
+        .args([format!("--contains={id}")])
+        .args(["refs/heads", "refs/remotes", "refs/tags"])
+        .output()
+        .map(|out| !out.is_empty())
+}
+
 /// The objects that have a note in `notes_ref`, such as `refs/notes/commits`, in git's order. A
 /// note belongs to an id, so a rewritten commit leaves its note behind.
 ///
@@ -550,6 +565,33 @@ mod tests {
             .output()
             .expect("detached");
         assert_eq!(name("HEAD"), None);
+    }
+
+    /// A ref outside the three places keeps a commit in this clone alone.
+    #[test]
+    fn branches_remote_branches_and_tags_hold_a_commit_and_other_refs_do_not() {
+        let scratch = isolated_repository("holders");
+        let root = scratch.path();
+        let parent = commit_all(root, "parent");
+        let child = commit_all(root, "child");
+        git(root)
+            .args(["checkout", "-q", "--orphan", "other"])
+            .output()
+            .expect("an orphan branch");
+        commit_all(root, "other");
+        git(root)
+            .args(["branch", "-q", "-D", "main"])
+            .output()
+            .expect("deleted");
+        let held = || on_a_branch_or_tag(root, &parent).expect("an answer");
+        create_ref(root, "refs/backup/main", &child).expect("created");
+        assert!(!held());
+        for name in ["refs/heads/a", "refs/remotes/origin/a", "refs/tags/a"] {
+            create_ref(root, name, &child).expect("created");
+            assert!(held(), "{name}");
+            delete_ref(root, name, &child).expect("deleted");
+            assert!(!held(), "{name}");
+        }
     }
 
     /// Each line of the listing names the note first and the object second.
