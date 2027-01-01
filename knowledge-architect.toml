@@ -113,9 +113,3 @@ unclassed = ["0.1.0"]
 
 [changelog.category-components]
 Workflow = ["methodology"]
-
-# GitHub's rebase merge gives a branch's commits new SHAs, so a message or a document of the
-# branch that cites one of them by SHA would name nothing once it merges, per
-# `design@check@branch-shas-are-refused`.
-[commits]
-refuse-branch-shas = true

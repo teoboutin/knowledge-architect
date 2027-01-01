@@ -239,16 +239,6 @@ pub(crate) struct AgentsDecl {
     pub harness: Vec<String>,
 }
 
-/// The `[commits]` table: what `commits` judges beyond the rules every message is held to.
-#[derive(Debug, Clone, Default, Deserialize)]
-#[serde(deny_unknown_fields, rename_all = "kebab-case")]
-pub(crate) struct CommitsDecl {
-    /// Refuse a message or a document that cites a commit of the branch by its SHA, per
-    /// `design@check@branch-shas-are-refused`. Off when absent.
-    #[serde(default)]
-    pub refuse_branch_shas: bool,
-}
-
 /// The `[history]` table. An unknown key is a parse error.
 ///
 /// Version 0.12 kept the base here. That key is a complaint and no parse error, because a program
@@ -377,8 +367,10 @@ struct Declared {
     walk: Walk,
     #[serde(default)]
     agents: Option<AgentsDecl>,
+    /// `[commits]`, which versions up to 0.16 read. It is a complaint for the reason that
+    /// [`HistoryDecl`] gives, whatever it holds.
     #[serde(default)]
-    commits: Option<CommitsDecl>,
+    commits: Option<toml::Value>,
     /// `[changelog]`, opt-in. [`Manifest::changelog`] returns it resolved.
     #[serde(default)]
     changelog: Option<crate::changelogs::Declared>,
@@ -553,6 +545,10 @@ impl Manifest {
         if declared.history.as_ref().is_some_and(|h| h.base.is_some()) {
             complaints.push(ManifestFinding::RetiredHistoryBase.on_manifest());
         }
+        if declared.commits.is_some() {
+            let without_base = declared.project.base.is_none();
+            complaints.push(ManifestFinding::RetiredCommitsTable { without_base }.on_manifest());
+        }
         let mut registers = build_registers(&declared.registers, &mut complaints);
         resolve_registers(&mut registers, &mut complaints);
         resolve_discovery(&mut declared, &mut complaints);
@@ -662,16 +658,6 @@ impl Manifest {
             .command
             .as_deref()
             .unwrap_or(DEFAULT_COMMAND)
-    }
-
-    /// Whether `commits` refuses a citation of a commit of the branch by SHA, per
-    /// `design@check@branch-shas-are-refused`. Off unless `[commits]` turns it on. Without a
-    /// [`Manifest::base`] it stays off, and a complaint says so.
-    pub fn refuses_branch_shas(&self) -> bool {
-        self.declared
-            .commits
-            .as_ref()
-            .is_some_and(|c| c.refuse_branch_shas)
     }
 
     /// The harnesses the project declares, or `claude` without an `[agents]` table. An unknown name
@@ -1274,13 +1260,10 @@ fn resolve_command(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) 
     }
 }
 
-/// Refuse a `[project] base` that names no revision, and `[commits] refuse-branch-shas` without a
-/// base.
+/// Refuse a `[project] base` that names no revision.
 ///
 /// A base that is empty, opens with `-` or holds white space would pass `check` and then stop every
-/// run of `commits` and of the history commands. Without a base, `commits` cannot tell which
-/// commits belong to the branch. Falling back to the range it was given would miss a citation of an
-/// earlier commit, per `design@check@branch-shas-are-refused`.
+/// run of the history commands. `commits` hands it to Git as it is, where `-` would begin an option.
 fn resolve_base(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     if let Some(base) = declared.project.base.as_deref() {
         if base.is_empty() || base.starts_with('-') || base.contains(char::is_whitespace) {
@@ -1291,16 +1274,6 @@ fn resolve_base(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
                 .on_manifest(),
             );
             declared.project.base = None;
-        }
-    }
-    let refuses = declared
-        .commits
-        .as_ref()
-        .is_some_and(|c| c.refuse_branch_shas);
-    if refuses && declared.project.base.is_none() {
-        complaints.push(ManifestFinding::BranchShasWithoutBase.on_manifest());
-        if let Some(commits) = declared.commits.as_mut() {
-            commits.refuse_branch_shas = false;
         }
     }
 }

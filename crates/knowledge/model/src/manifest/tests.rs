@@ -96,19 +96,41 @@ fn with_agents(extra: &str) -> Manifest {
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
+// A project that upgrades from 0.16 has to be able to print the changelog, so the manifest is read
+// whatever the table holds. See `design@knowledge-architect@adopter-upgrades`. Someone who deletes
+// the key alone is told of the header too, since the table has no other key.
 #[test]
-fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
-    assert!(!with_agents("").refuses_branch_shas());
-    assert!(!with_agents("[commits]\n").refuses_branch_shas());
-    assert!(!with_agents("[commits]\nrefuse-branch-shas = false\n").refuses_branch_shas());
-    assert!(with_project(
-        "base = \"origin/main\"",
-        "[commits]\nrefuse-branch-shas = true\n"
-    )
-    .refuses_branch_shas());
-    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[commits]\nno-such-key = true\n\n\
-                [walk]\nskip-dirs = []\nskip-files = []\n";
-    assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
+fn the_commits_table_is_one_complaint_and_the_manifest_is_read() {
+    for table in [
+        "[commits]\nrefuse-branch-shas = true\n",
+        "[commits]\nrefuse-branch-shas = false\n",
+        "[commits]\nrefuse-branch-shas = \"yes\"\nno-such-key = 1\n",
+        "[commits]\n",
+    ] {
+        let declared = with_project("base = \"origin/main\"", table);
+        assert_eq!(
+            kinds(&declared),
+            [ManifestFinding::RetiredCommitsTable {
+                without_base: false
+            }],
+            "{table}"
+        );
+        assert_eq!(declared.base(), Some("origin/main"), "{table}");
+    }
+    // `check` passes once the table is gone. So a project without a base has to be told here that
+    // the check it asked for needs one.
+    let repair = |base: &str| {
+        let declared = with_project(base, "[commits]\nrefuse-branch-shas = true\n");
+        let [complaint] = declared.complaints() else {
+            panic!("one complaint: {:?}", kinds(&declared));
+        };
+        complaint.texts(&Default::default()).1
+    };
+    assert!(repair("").contains("declare the branch that your work merges into"));
+    assert!(!repair("base = \"origin/main\"").contains("declare"));
+    assert!(with_project("base = \"origin/main\"", "")
+        .complaints()
+        .is_empty());
 }
 
 /// An extension that claims a table of this name must be told that it is missing. The table is
@@ -172,39 +194,22 @@ fn with_project(extra: &str, tables: &str) -> Manifest {
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
-/// A refused base or option has to read as absent, so that no command acts on it, per
-/// `design@model@a-wrong-declaration-is-a-finding`. For why the option needs a base see
-/// `design@check@branch-shas-are-refused`.
+/// A refused base has to read as absent, so that no command acts on it, per
+/// `design@model@a-wrong-declaration-is-a-finding`.
 #[test]
-fn the_base_is_a_project_key_and_the_branch_sha_option_needs_it() {
+fn the_base_is_a_project_key_and_an_unusable_one_reads_as_absent() {
     assert_eq!(with_project("", "").base(), None);
     let based = with_project("base = \"origin/main\"", "");
     assert_eq!(based.base(), Some("origin/main"));
     assert!(based.complaints().is_empty(), "{:?}", kinds(&based));
-    let on = "[commits]\nrefuse-branch-shas = true\n";
-    assert_eq!(
-        kinds(&with_project("", on)),
-        [ManifestFinding::BranchShasWithoutBase]
-    );
-    let both = with_project("base = \"origin/main\"", on);
-    assert!(both.complaints().is_empty(), "{:?}", kinds(&both));
-    let off = with_project("", "[commits]\nrefuse-branch-shas = false\n");
-    assert!(off.complaints().is_empty(), "{:?}", kinds(&off));
-    assert!(
-        !with_project("", on).refuses_branch_shas(),
-        "a refused option is off"
-    );
     for bad in ["\"\"", "\"-x\"", "\" origin/main\"", "\"origin main\""] {
-        let unusable = with_project(&format!("base = {bad}"), on);
+        let unusable = with_project(&format!("base = {bad}"), "");
         assert_eq!(unusable.base(), None, "{bad}");
         assert_eq!(
             kinds(&unusable),
-            [
-                ManifestFinding::UnusableBase {
-                    base: bad.trim_matches('"').to_string()
-                },
-                ManifestFinding::BranchShasWithoutBase
-            ],
+            [ManifestFinding::UnusableBase {
+                base: bad.trim_matches('"').to_string()
+            }],
             "{bad}"
         );
     }
