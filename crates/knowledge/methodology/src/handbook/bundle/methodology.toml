@@ -1,7 +1,10 @@
 version = 2
 
 [fragments]
-findings = "findings.md"
+reviewer-duties = "reviewer-duties.md"
+reviewer-checks = "reviewer-checks.md"
+reviewer-beyond = "reviewer-beyond.md"
+reviewer-end = "reviewer-end.md"
 mandatory = "mandatory.md"
 presentation = "presentation.md"
 condition = "condition.md"

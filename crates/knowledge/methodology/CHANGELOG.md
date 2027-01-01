@@ -13,6 +13,11 @@ Versions with no category and no class: 0.1.0.
 
 - Workflow, patch: agents learn of a command that splits commits holding both code and records, so they can give a branch its final shape even if both were committed together.
 
+- Migration, patch: the roles of the reviewers and of the investigator have new headings. If your own files or additions link to one of the old ones, change the link. `check` does not notice. If you have an addition to a role, say in it whether it holds a check to make each time, an idea or a requirement, since a check gets a line in the report.
+- Workflow, minor: every reviewer has a role in three levels. It starts with what binds each of them, then names a few likely mistakes to check each time, and then gives ideas on where to look for what nobody could name beforehand. The report holds one line for each check, so you can see what was looked at. The general reviewer borrows the checks of the roles that it stands in for.
+- Workflow, minor: agents no longer pass on their own questions to a reviewer, or say where to look, since they are likely to be wrong where they do not think to ask. The reader chooses up to three questions of its own and follows them to the root. We observe whether reviews lose depth this way, and would like to hear of it.
+- Workflow, patch: Author and the handbook page say how to write a role for a reviewer of your own.
+
 ## 0.16.0
 
 - Migration, patch: an imperative in your own instructions now counts as a plain instruction, which an agent may depart from where it is wrong for the case, though one in doubt keeps to a rule of the project or asks. Before, any requirement of the project was said to bind. If one of yours has to bind, say that it is mandatory or that only the owner can allow an exception. If one was only a suggestion, word it as such.

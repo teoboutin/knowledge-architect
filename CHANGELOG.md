@@ -2,6 +2,12 @@
 
 ## Next release
 
+### Migration
+
+#### knowledge-architect-methodology
+
+- patch: the roles of the reviewers and of the investigator have new headings. If your own files or additions link to one of the old ones, change the link. `check` does not notice. If you have an addition to a role, say in it whether it holds a check to make each time, an idea or a requirement, since a check gets a line in the report.
+
 ### New features
 
 #### knowledge-architect
@@ -19,6 +25,9 @@
 - patch: about twenty orders in AGENTS.md and the methods now say in a sentence what the step is worth, such as the reviews, the check of a premise before you agree with an idea and the restoring of the methods after a compaction. These steps cost much or question something that the agent is sure of, and owners see agents skip a step when they see only its cost. Whether they now skip it less is not measured.
 - patch: Author says when an order needs its reason in the text, what such a reason says and what to try first. The assignment of an investigator names its report file.
 - patch: agents learn of a command that splits commits holding both code and records, so they can give a branch its final shape even if both were committed together.
+- minor: every reviewer has a role in three levels. It starts with what binds each of them, then names a few likely mistakes to check each time, and then gives ideas on where to look for what nobody could name beforehand. The report holds one line for each check, so you can see what was looked at. The general reviewer borrows the checks of the roles that it stands in for.
+- minor: agents no longer pass on their own questions to a reviewer, or say where to look, since they are likely to be wrong where they do not think to ask. The reader chooses up to three questions of its own and follows them to the root. We observe whether reviews lose depth this way, and would like to hear of it.
+- patch: Author and the handbook page say how to write a role for a reviewer of your own.
 
 ## 0.16.0
 

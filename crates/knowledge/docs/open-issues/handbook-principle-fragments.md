@@ -14,6 +14,8 @@ Today a fragment is a file among the project's handbook sources, so the
 project has to keep a separate paraphrase. The two can contradict each
 other after the design changes.
 
+A project cannot use the fragments of our handbook either. Someone who writes a role for a reviewer of their own copies the parts that all our reviewers share, and compares them by hand after an upgrade.
+
 ## What to find out
 
 - Reused text can lose a qualification that exists only in the enclosing

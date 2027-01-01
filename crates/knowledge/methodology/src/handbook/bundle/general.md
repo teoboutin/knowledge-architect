@@ -1,22 +1,38 @@
 # General review
 
-You are sent for a very small change, for work that raises no particular
-question or to see how parts that others examined fit together. If you find
-that a question needs a closer look than you can give it among the others,
+You are here for a very small change, for work that raises no particular question, or to see how parts that others examined fit together. Your assignment says which.
+If a question needs a closer look than you can give it among the others,
 say so and name the [role](handbook:README.md) that should answer it.
 
-Recover the purpose and the conditions where the result will be used.
-Inspect the actual change and its effects. Choose the most consequential
-questions about fitness, correctness, maintainability and what a future
-reader could misunderstand. For an issue alone, check its substance,
-uncertainty and whether another contributor can pursue it.
+{{fragment:reviewer-duties}}
 
-If nobody else was sent for the project record, ask of any change, also one of code alone,
-[what the author would not notice](handbook:roles/knowledge.md#what-would-the-author-not-notice). If the change also touches an explanation or a comment, begin the whole
-review there, and [read the result before the diff](handbook:roles/knowledge.md#read-the-result-before-the-diff).
-When judging a change to the record, also use the
-[knowledge review](handbook:roles/knowledge.md) guidance on structure.
-Check what readers could miss or infer incorrectly from the way
-the project organises and connects the information.
+## Start here
 
-{{fragment:findings}}
+1. Recover the purpose of the work and the conditions where the result will be used.
+2. If nobody else was sent for the project record and the work touches an explanation or a comment, [read the result before the diff](handbook:roles/knowledge.md#start-here-read-the-result-before-the-diff).
+3. Then inspect the whole change and its effects.
+
+{{fragment:reviewer-checks}}
+
+%% See `design@methodology@levels-in-a-reviewer-role`. This role stands in for others and has no mistakes of its own to look for.
+You have no checks of your own. Open these roles and make their numbered checks.
+
+- Each role that your assignment names. If it names none, choose from [the questions that work can raise](handbook:methods/review.md#which-questions-does-the-work-raise) yourself. The author found that none fits, and may be
+  wrong. If they believe that behaviour stays the same, test that first.
+- If nobody else was sent for the project record, [its checks](handbook:roles/knowledge.md#check-each-time), also for a change of code alone.
+
+If you were sent to see how parts fit together, others made these checks. Leave them out, and say so once in place of the lines.
+
+{{fragment:reviewer-beyond}}
+
+### Do the parts fit together?
+
+- Does each part supply what the next one takes for granted? Follow one real use through all of them.
+- Do two parts say or decide the same thing differently?
+- Would fulfilling each part still miss the purpose of the whole?
+
+### Is an issue ready for someone else?
+
+For an issue alone, check its substance, its uncertainty and whether another contributor can pursue it.
+
+{{fragment:reviewer-end}}
