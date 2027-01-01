@@ -120,10 +120,8 @@ the commits, with a UTF-8 commit as the anchor and a message file, worked.
 Confirming that the command refused would have left the false advice
 standing. When a result tells someone what to do next, try doing it.
 
-Teach three directions in the shared reviewer brief. Inward scrutiny
-tests what was promised. Outward scrutiny looks for missed consequences.
-Challenging the grounds asks whether the expectation itself serves
-the intended use. Keep the third distinct so a reviewer can question
+The shared part of the roles gives ways to do this. The first two, using the result for real and searching every place of one kind, are what led to most unexpected findings, per
+`grounding@methodology@how-reviewers-use-their-role`. Keep the one that questions the expectation itself, so that a reviewer can question
 a costly rule while still assessing conformance to it.
 
 A plausible failure can disappear on following it to the caller.
@@ -140,9 +138,10 @@ investigation. Teach each role how to expose a consequential shortcoming
 that its reader might otherwise overlook. Give authors and reviewers the
 same standards. Keep common review responsibilities in the shared brief.
 
-Offer examples as choices. Requiring an attempt from every row can
+Offer techniques and examples as choices. Requiring an attempt from every row can
 make reviewers seek attacks that fill the report even after they have
-ceased to shed light on a consequential risk.
+ceased to shed light on a consequential risk. Only the few named checks are asked for each
+time, per `design@methodology@levels-in-a-reviewer-role`.
 
 | Perspective | What can look convincing | What a specialist can try |
 | --- | --- | --- |
@@ -238,6 +237,61 @@ authorised departures. This comparison can expose a mistranslation.
 It cannot establish the mathematical soundness of the source itself.
 That question calls for relevant expertise and a separate assessment
 which a project can teach in its own reviewer role.
+
+## Which parts of a reviewer's role bind the reader? `subject:levels-in-a-reviewer-role`
+
+A review has two tasks that pull apart. Some mistakes come back so often that someone should look for each of them every time. Others depend on what this work means and does, and nobody can list
+them. A role that states both in the same tone leaves the reader to guess which is which. Readers do drop orders without saying so, per `grounding@methodology@how-reviewers-use-their-role`, though we do not know that the tone is why.
+
+So a role uses the three levels of `principle@teach-methods-before-rules`, each under a heading of its own.
+
+| Part | Level | Holds |
+| --- | --- | --- |
+| Essential responsibilities | Essential, and the same for every reviewer | How to conduct a review. A report without findings looks the same whether or not anyone looked, so here the process matters in itself. |
+| Start here, and Check each time | Plain | The order of reading, and the likely mistakes that we can name |
+| Where to look further | Guidance | Questions, techniques and examples |
+
+What concerns the report has one place, and so has what keeps others' work safe.
+
+### What earns a place among the checks?
+
+**A likely mistake that we can name beforehand.** The owner gave this criterion. We add that the reader needs something to look at. "The design may be too complex" is likely and has a name, but it only asks for an opinion.
+"Likely" means that we saw it happen, or have a good reason to expect it in most work of that kind. Everything else is guidance.
+
+Without that brake the register of habits would fill the roles, since each entry could ask for a check. That is what `design@methodology@observed-habits` warns of.
+
+### Why is looking further essential?
+
+A list of orders invites the reader to stop at its end, and agents tend to take what is worded as advice for optional. So it binds that the reader goes on, and how is guidance.
+Readers went further before anyone made it essential, so we do not know that the list would have stopped them.
+
+### Why does each check get a line in the report?
+
+Otherwise a skipped check leaves no sign. The owner was "a bit doubtful", and wants it only "with the limits properly stated so it does not devolve" into the forms of 0.12. So only the checks get a line, "nothing found" is a good result, and the guidance asks for none.
+Naming only the skipped checks would be lighter, but a reader who forgot one would not name it. The order of reading gets a line too, since readers drop it more than anything else.
+
+A line shows that the reader says it looked. It does not show that the review was good, or what it missed. Do not count lines or compare reviews by them. The owner had put it this way about reports on lapses, that they
+"can only ever report lapses that were caught at review time in any case, which is biased data of little use".
+
+### Why does the caller pass on no questions?
+
+The caller is the author. The owner calls it "a significant issue we had introduced earlier" that the questions which the work raises reached the reviewer in the assignment, since "this amounts pretty much to the implementer deciding on what is likely to be wrong", which is where
+they are likely to be wrong themselves. We extended this to pointing at a place. The caller does know what will rest on the work, and says so where the project does not show it, but as a fact and not as a place to look.
+
+So the caller writes what the role cannot know, and the reader chooses at most three questions of its own to follow to the root. A question of the owner, one of another reader and a task that a method gives to the reader do not come from the author's guess, so they are passed on. An author still chooses which reviewers to send. The two that nearly all work gets do not depend on that choice.
+
+This may cost something. In our count most findings answered the assignment, and one matter was hardly ever reported unless the caller asked. In a small trial, five of six readers found the known defect without a question, per `grounding@methodology@trials-of-reviewer-roles`. The owner also felt that the named questions led to deeper review and to more findings on root causes and architecture, "but I can't say for certain on this, so I'd lean to removing this for now and observe before reintroducing". See `issue@methodology@do-reviews-lose-depth-without-questions`.
+
+An investigator is different. Its caller needs an answer, so it has to name the question.
+
+### Why does "no harm" need support?
+
+A reader can choose the right question and settle it by reading. One did in the trial, and answered that there was no harm where the others lost a file by trying. So the roles ask for the worst case to be built and run, or for the
+answer to say that it was only read. We saw no sign that this rule helps, since a reader without it found the defect too. It costs little where there is nothing to run.
+
+- `relies-on` `grounding@methodology@how-reviewers-use-their-role`
+  It shows which orders readers drop, and what they find outside the lists.
+- `relies-on` `principle@teach-methods-before-rules`
 
 ## When can scrutiny still change the direction? `subject:early-scrutiny`
 

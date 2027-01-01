@@ -57,8 +57,8 @@ You owe no written answer for each row.
 
 ### Who should answer them?
 
-- **Send one reviewer for each question**, with the role in the table and
-  that question alone. Launch them together. None of them sees what another
+- **Send one reviewer for each question**, with the role in the table. The role holds the question and what to check, so
+  [add none of your own](#give-readers-a-clear-starting-point). Launch them together. None of them sees what another
   found, since readers who share findings tend to agree on them.
 - **Send the transcript reviewer last**, once you have handled the other
   findings. Only this reader can see whether you acted on them, and whether
@@ -83,7 +83,7 @@ Judge how small a change is by what relies on it. Its length says little.
 | Change | What it needs |
 | --- | --- |
 | Trivial, such as correcting a typo, or opening an issue that only records an observation | No reader |
-| Very small, such as giving a private function a clearer name | One [general reviewer](handbook:roles/general.md) can answer the whole first table, the project record included. Name the questions in the assignment, and tell the owner that you did this. The readings in the second table still need an agent each, since each has to start without something the others know. |
+| Very small, such as giving a private function a clearer name | One [general reviewer](handbook:roles/general.md) can answer the whole first table, the project record included. Name in the assignment the roles whose question the change raises, say whether someone else reads the project record, and tell the owner that you did this. The readings in the second table still need an agent each, since each has to start without something the others know. |
 | One line that changes an exit code | The specialists, since someone's script may depend on it |
 | Beyond trivial, and no question seems to fit | A general reviewer. You may believe that the change leaves behaviour alone, and that belief is what a reader can test. |
 
@@ -146,36 +146,31 @@ carry out, is itself the work and gets its review.
 %% See `design@methodology@independent-judgement`.
 ## Give readers a clear starting point
 
-Identify the material to examine and what to compare it with. For
-committed work, name the revisions. For a live proposal, give the
-reader the relevant draft or sketch and the choice still open.
-Explain why it matters. Identify the important scope,
-such as each changed design subject, and give routes to evidence.
+%% See `design@methodology@levels-in-a-reviewer-role`. The author who names a question names where they already look.
+The role tells the reader what to check and to look further. Write in the assignment only what the role cannot know.
 
-Give reviewers the same criteria the author used to judge the result.
-Let them choose how to investigate and form an initial assessment before
-hearing the author's case for why the change satisfies those criteria.
+- **What to examine and what to compare it with.** For
+  committed work, name the revisions. For a live proposal, give the
+  relevant draft or sketch and the choice still open.
+- **What the work is for**, in a sentence or two, what the owner required of it, and what will rest on it if the project does not show that. Otherwise the reader judges by another standard than you did.
+  Leave this out for a cold reader. The document has to say it.
+- **Evidence outside the checkout**, such as the log of an earlier run, and what [some readers need besides](#launch-a-reviewer).
+- **For a second look at a repair**, the finding that it answers.
 
-Keep explanations that belong to the result itself. A plan reviewer
-needs the reasoning in the plan. A separate explanation from the author
-could supply a missing argument that a future implementer will never see.
+**Pass on no questions of your own, and do not say where to look.** You are likely to be wrong where you do not think to ask, and the reader would look where you already did. If you have a
+doubt about the work, settle it yourself, send an investigator or tell the owner. Some questions are not yours, so do pass on
+
+- one that the owner asks of the review,
+- one that another reader raised and nobody had,
+- a task that a method gives to this reader, such as to [look for users first](handbook:methods/investigate.md#what-could-the-selection-have-hidden) or one of the ways in which a plan could fail.
 
 %% See `habit@agents@reasons-from-a-wrong-premise`. A reviewer builds on what the assignment asserts.
-Ask about the state of the project instead of
-asserting it. “Does anything else call this function?” leaves the reader free
-to find what “nothing else calls this function” would hide. Mention evidence
-that lies outside the checkout, such as the log of an earlier run.
+Leave out what you concluded yourself, for example that a change is safe or that nothing else calls a function, since the reader may reason from it. Keep out your case
+for why the result meets its criteria too. A plan reviewer needs the reasoning in the plan. A separate explanation
+could supply a missing argument that a future implementer will never see.
 
 %% See `design@knowledge@explain-the-present-state`.
 To the reader of the project record, say what the work is about and not what it changed in the texts. That reader begins with the result, before the diff.
-
-%% See `design@methodology@review-axes`.
-### Where should a reader dig?
-
-%% See `habit@agents@reasons-from-a-wrong-premise` and `principle@would-it-think-of-it`. A suspicion of the author narrows what the reader looks for.
-Tell the reader where a mistake would cost most, and leave out what you suspect there. Look for a choice others will rely on,
-a failure costly to discover late or a connection between parts developed separately. Draw on the work, discussions and
-reports you already have. Leave the place out for a cold reader, and for anyone who should find it unaided.
 
 For a substantial plan, give different readers the different
 [ways it could fail](handbook:methods/plan.md#examine-the-plan-while-it-can-change).
@@ -288,9 +283,7 @@ It needs no further permission for this.
    If your branch changes the role, or the harness does not offer or know it, see
    [what to do then](handbook:references/setup/harnesses.md#a-role-cannot-be-launched-or-is-out-of-date).
 4. **Name in the assignment** its checkout, build and scratch directories,
-   the revision, what to compare it with, such as `{{base}}`, and the
-   questions to answer. Leave out what you concluded yourself, for example that a change is safe, since the
-   reader may reason from it. Ask for the complete report in `report.md` of its scratch directory, by that path. Without it, some agents
+   the revision, what to compare it with, such as `{{base}}`, and [what the role cannot know](#give-readers-a-clear-starting-point). Ask for the complete report in `report.md` of its scratch directory, by that path. Without it, some agents
    take a rule of their harness against writing reports as the stronger one. Copy the paths from what `worktree take` printed. Mistakes slip into paths
    retyped for each reader.
    Say that the checkout is a pool slot and that it writes only there and
@@ -298,7 +291,7 @@ It needs no further permission for this.
    alone, without the comparison. A transcript reader needs
    [the exchange](#the-exchange-for-a-transcript-reader), the range to examine
    and the reports you received. A reader of [instructions](#reviewing-instructions-for-agents) or of
-   [a specification](#review-a-claim-of-conformance) needs more as well. For a long assignment, ask for
+   [a specification](#review-a-claim-of-conformance) needs more as well. A reader of goals, principles or assumptions needs the discussion with the owner. For a long assignment, ask for
    sections of the report to be saved as they are ready.
 
 Note the take, the agents and their questions in the plan or where you
@@ -342,6 +335,9 @@ anything you did not write. Leave it alone if the agent did not either, since
 another session may be working there.
 
 ## Judge findings
+
+%% See `design@methodology@levels-in-a-reviewer-role`.
+A report has a line for each check of its role. If a check that matters here was left out, ask the same reader for it. A line shows that they looked, and not that nothing was missed.
 
 Distinguish execution, coverage and validity. A failed worker may supply
 a decisive counterexample. A successful worker may examine the wrong

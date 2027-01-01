@@ -150,7 +150,7 @@ Three questions side by side would show how each needs other evidence, per `desi
 
 | Method | The order | Why, and its limit |
 | --- | --- | --- |
-| Review | Name where a mistake would cost most, without your suspicion | A reviewer may not know what will rest on the work. A suspicion narrows what it looks for. A cold reader gets no place at all, and neither does anyone who should find it unaided. |
+| Review | Pass on no questions of your own, and do not say where to look | The author is likely to be wrong where they do not think to ask, per `design@methodology@levels-in-a-reviewer-role`. A question of the owner or of another reader, and a task that a method gives, are passed on. |
 | Review | Save an answer derived independently before you open ours | A reviewer reported that order of work and its transcript did not show it, per `design@methodology@review-axes`. Whether to derive one is a choice. |
 | Review | Send the instructions reviewer when instructions change | The table of questions requires that reader, so "consider" would contradict it. |
 | Review and Contribute | Read how Implement examines a repair before you repair code | Someone who answers a finding may not think of the work as implementing. |

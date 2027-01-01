@@ -494,6 +494,10 @@ The levels, what a lapse means at each and the advice on teaching design come fr
 The table does not explain every responsibility we have. Looking for improvements fits none of its rows, and nobody has examined yet which level it needs.
 None of this lets a reader move an existing essential responsibility to another level.
 
+**Declared applications**
+
+- Which parts of a reviewer's role bind the reader? `design@methodology@levels-in-a-reviewer-role`
+
 ### Put the quality of the work before a rigid rule `principle@rules-serve-quality`
 
 From What gives way when a rule makes the work worse? `design@knowledge@rules-that-work-against-their-purpose`

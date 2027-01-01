@@ -234,12 +234,19 @@ role to explain how to assess the work.
 
 ## What could a new reviewer establish?
 
-Before you add a role, or a duty to one, ask what this reader could find that nobody else would. Could an existing
+Before you add a role, ask what this reader could find that nobody else would. Could an existing
 reader do it? A role of its own helps when it needs another starting point or particular expertise.
 
-Give the reader a way to expose a problem and to explain its consequence. Ask for a judgement of the result and not of how the author worked. A plain instruction that nobody
-followed shows in what is wrong with the result, or does not matter. What binds, such as an essential responsibility or a mandatory requirement of the project, has to be met in any case. Let the reader report a problem without a remedy. Otherwise they could
-keep back a conflict that they cannot resolve.
+**Give each level a heading of its own**, so that the reader sees what weighs how much.
+
+| Level | What it holds in a reviewer's role |
+| --- | --- |
+| Essential | How to conduct a review, such as to start fresh, examine the work itself, look further than the list and say what was not examined |
+| Plain | The order of reading, and a short list of checks. Each is **a likely mistake that you can name beforehand**, with something to look at. It gets a line in the report, since nobody would otherwise see that it was skipped. |
+| Guidance | Where to look for what nobody could anticipate. It asks for no line. |
+
+Ask for a judgement of the result and not of how the author worked, except for what binds. Let the reader report a problem without a remedy. Otherwise they could
+keep back a conflict that they cannot resolve. [The handbook page](../references/handbook.md#write-a-role-for-a-reviewer) has the outline of a role.
 
 ## What must the reader do?
 

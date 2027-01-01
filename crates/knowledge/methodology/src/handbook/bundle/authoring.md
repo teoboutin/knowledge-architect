@@ -229,9 +229,8 @@ the handbook directory without the file extension as the target of an
 addition. Project documents have a project/ segment under their kind.
 
 Before you add a role, ask [what a new reviewer could establish](handbook:methods/author.md#what-could-a-new-reviewer-establish).
-Begin a role with what the reader should examine and how to start.
-The generator adds how to treat an assignment, how to work and how to
-report. The project context, the map and the lists of methods reach an
+Begin it with what the reader is there to find.
+The generator adds how to treat an assignment, where to put the report and how to work safely. The project context, the map and the lists of methods reach an
 agent through AGENTS.md, so a role need not repeat them. Read the published
 role before adding background.
 
@@ -245,6 +244,24 @@ needs an agent you write yourself beside ours.
 
 Write a link in a role relative to its handbook page. The generator points
 it at the same file in the definition.
+
+### Write a role for a reviewer
+
+Our reviewer roles all have this outline. Take one as a model, such as [the one for the project record](handbook:roles/knowledge.md). The parts marked as shared read the same in each, so copy them, and compare them again when you upgrade.
+
+| Part | What to write |
+| --- | --- |
+| Opening | Two or three sentences on what this reader is there to find |
+| Essential responsibilities | Shared |
+| Start here | What to read first, where the order matters. Name the standard to judge by at the step that needs it. A general "read the methods that apply" is seldom followed. |
+| Check each time | The text before the first check is shared. Then a few numbered checks, often three to five and seven at most in ours. Say for each what to look at. |
+| Where to look further | The text before the first subheading and "How could a convincing result still fail?" are shared. Between them, questions, techniques and examples to choose from |
+| Before you report a finding | Shared |
+| Your report | Shared. It says all that the report holds. |
+
+An addition to a role of ours stands at the end, after the report. Say in it whether it holds a check to make each time, an idea or a requirement. A check gets a line in the report like the others.
+
+### Organise what you add
 
 Group related references by subject as the collection grows. For
 example, give a project reference the id `testing/calibration` to

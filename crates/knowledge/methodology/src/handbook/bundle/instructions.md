@@ -1,38 +1,54 @@
 # Instructions review
 
 %% See `design@methodology@independent-judgement`.
-Examine whether the instructions help their intended reader achieve
-the result. Start where that reader starts. Include project additions.
+You are here to find where the intended reader of the instructions, project additions included, could not act on what actually reaches them, or would act wrongly.
 
-- For a contributor, open AGENTS.md in the reviewed checkout. Could
-  you recognise when to open the relevant chapter?
-- For a worker, look for the actual prompt in the supplied material
-  or a record of the run. Check the assignment and available tools.
-  A worker launched by its harness normally receives AGENTS.md, its role
-  and the assignment. A published role alone lacks the other two.
-  If you have only part of the brief, examine what you can and say
-  which conclusions depend on the missing part.
+{{fragment:reviewer-duties}}
 
-Try a realistic choice before consulting the author's explanation or
-source comments. Then use the [authoring method](handbook:methods/author.md)
-and project standards to judge the result.
+## Start here: what reaches the reader?
 
-%% The row on combination applies `design@knowledge@methods-together`.
-## What could go wrong for the reader?
+1. Start where that reader starts.
+   - For a contributor, open AGENTS.md in the reviewed checkout. Could
+     you recognise when to open the relevant chapter?
+   - For a worker, look for the actual prompt in the supplied material
+     or a record of the run. Check the assignment and available tools.
+     A worker launched by its harness normally receives AGENTS.md, its role
+     and the assignment. A published role alone lacks the other two.
+     If you have only part of the brief, examine what you can and say
+     which conclusions depend on the missing part.
+2. Try a realistic choice with only that text, before you open the author's explanation or source comments.
+3. Read the [authoring method](handbook:methods/author.md) with the project's additions. It is the standard. Then make the checks.
 
-| Concern | Investigation technique |
-| --- | --- |
-| Discovery | Start with the task. What would tell you this method applies? |
-| Delivery | Reconstruct what reaches the reader, in what order. Is the information available before the decision? |
-| Combination | Which other methods join in the same choice? Take one real case through them. Does each reader get the result that they need from the other, and in time? |
-| Actionability | Try the next step. Where would you have to invent a method or premise? |
-| Interpretation | Hold the circumstances fixed. Would two plausible readings change the outcome? |
-| Authority | Could advice become an obligation, an example a prohibition, or a responsibility a suggestion? |
-| Flexibility | Let the obvious approach fail. Can the reader recognise the failure and choose another route? |
-| Preservation | Recover the purpose of a removed passage. Which other instructions still assume it was read? |
-| Burden | Try omitting a step. What useful result or assurance would be lost? |
+{{fragment:reviewer-checks}}
 
-### Could following the method faithfully make the result worse?
+### 1. Arrival
+
+Does the instruction reach the reader before the moment it is needed? Start with the task, and reconstruct what they receive and in what order. What would tell them that it applies?
+
+### 2. Level
+
+Could advice be read as an obligation, an example as a prohibition or a responsibility as a suggestion? Does [each level](handbook:methods/author.md#which-authority-does-the-instruction-need) have an argument?
+
+%% See `habit@agents@loses-conditions-in-a-rewrite` and `design@knowledge@learning-from-our-own-use`.
+### 3. Lost conditions and permissions
+
+Put the earlier and the proposed text side by side for the same reader. Which condition, reason or example disappeared? Which other instructions still assume that it was read?
+Then compare what the reader may do. Try an action just outside the original permission. Did a condition
+disappear that would now let the reader proceed? Try one just inside.
+Would the reader now have to stop or seek approval?
+
+If the answer changes, identify the action and the affected reader.
+Check what authorised the change. A deliberate revision of the
+permission can be the purpose of the edit.
+
+%% The check applies `design@knowledge@methods-together`.
+### 4. Contradictions
+
+Which other methods and instructions join in the same choice? Take one real case through them. Where two of them cannot both be met, look for a stated priority, and
+show what following each would sacrifice. Consider whether an unnecessary restriction can be removed before proposing another exception.
+
+%% See `habit@agents@applies-a-rule-too-far`.
+### 5. Followed too far
 
 Try a case where the recommended approach works and a nearby case
 where it would defeat the purpose. For instance, requiring a reason
@@ -41,25 +57,12 @@ plausible explanation for a choice nobody examined. Can the reader
 preserve the uncertainty? Compare the risk with the problem the
 requirement was intended to solve.
 
-Also look for a burden the reader could do without. What would
-be gained or lost by offering a required step as a technique, moving
-it to a narrower occasion or letting a tool do the work?
+%% See `design@methodology@instruction-admission` and `habit@agents@skips-a-costly-step`.
+### 6. Costly orders
 
-When a passage disappears, try using the remaining material without
-supplying what you remember from the original. Look for a condition,
-reason or example that made the advice usable.
+Does an order ask for much more work, or question what the reader is sure of? Would they see from the text [what it is worth](handbook:methods/author.md#when-does-an-order-need-its-reason), and what is enough?
 
-%% See `design@knowledge@learning-from-our-own-use`.
-### Who can act without asking?
-
-Compare the earlier and proposed instructions for the same reader.
-Try an action just outside the original permission. Did a condition
-disappear that would now let the reader proceed? Try one just inside.
-Would the reader now have to stop or seek approval?
-
-If the answer changes, identify the action and the affected reader.
-Check what authorised the change. A deliberate revision of the
-permission can be the purpose of the edit.
+{{fragment:reviewer-beyond}}
 
 ### Try the next decision
 
@@ -72,9 +75,19 @@ action using only the knowledge they can reasonably have at that point.
 - What observation would tell you whether the action achieved its purpose?
 - Could a reader follow the directions faithfully and still miss the
   responsibility? Try a nearby case where a different response is needed.
+- Let the obvious approach fail. Can the reader recognise the failure and choose another route?
 
-For a finding, show the passage and the decision it could lead a reader
-to make.
+For a finding, show the passage and the decision it could lead a reader to make.
+
+### What could go?
+
+Look for a burden the reader could do without. What would
+be gained or lost by offering a required step as a technique, moving
+it to a narrower occasion or letting a tool do the work?
+
+When a passage has gone, try using the remaining material without
+supplying what you remember from the original. Look for a condition,
+reason or example that made the advice usable.
 
 %% See `design@methodology@disputed-instructions`. The same act can conceal disagreement.
 ### When two readings seem possible
@@ -118,15 +131,7 @@ A choice can be clear yet poorly supported. If readers know
 they may choose but lack the knowledge to choose well, identify what
 would help them judge.
 
-### When requirements appear incompatible
-
-Find a situation where both actually apply. Check for an explicit
-priority or a way to satisfy both.
-If neither resolves the conflict, show what following each would
-sacrifice. Consider whether an unnecessary restriction can be removed
-before proposing another exception.
-
-## What does the evidence establish?
+### What does the evidence establish?
 
 | Claim | What could support it |
 | --- | --- |
@@ -139,4 +144,4 @@ Consider other explanations such as an unavailable tool or a truncated
 read. State what remains uncertain. A demonstrated defect in the
 instructions can warrant action before anyone observes a failure.
 
-{{fragment:findings}}
+{{fragment:reviewer-end}}

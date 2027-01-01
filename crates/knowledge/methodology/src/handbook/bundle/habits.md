@@ -16,7 +16,7 @@ instruction has to say exactly what to compare, or someone else has to look.
 | Settling alone what was the owner's to decide | A ruling is overridden on the agent's own reading, or a question about a choice they had reserved or already made gets no answer and the work goes on. | Look up what the owner instructed, refused or reserved here. Have someone compare the exchange with the result. |
 | Losing the owner's doubt | "I think" and "likely" are gone from the record. | Compare with their own words. |
 | Stating false things with confidence | A count, "nothing else uses this" or "the tests pass", written from memory in the same tone as checked facts. | Run it again, open the source or have a fresh reader go through the statements. |
-| Building on a wrong premise | The reasoning is sound and its first statement is not. It may come from the owner, a document, another agent or the agent itself. | Go back to the first statement. Give a reviewer the question and the sources without your conclusion. |
+| Building on a wrong premise | The reasoning is sound and its first statement is not. It may come from the owner, a document, another agent or the agent itself. | Go back to the first statement. Give a reader the sources without your conclusion. |
 | Following an instruction that is out of date | The agent notices that the file and the code disagree, and follows the file. | Keep instructions few and current. Say what to do when they disagree with the code, since either can be wrong. |
 | Settling a goal by one reading | "The goal requires this", when its words allow something else. | Say which reading you took and what the other one would lead to. |
 | Contradicting a recorded design without saying so | An alternative that was set aside comes back as a new idea. | Start from the designs of the area and ask of each whether the work still agrees. |
@@ -62,8 +62,8 @@ everywhere.
 ## When you assign a reviewer
 
 A reviewer is an agent with the same habits. Told that a change is safe
-because nothing else calls a function, it may reason from there. Give it the question, the
-work and where to look, and leave your own conclusion out. Asking a reader to
+because nothing else calls a function, it may reason from there. Give it the work and what it is for,
+and leave your own conclusion and your questions out. Asking a reader to
 disregard a conclusion it has seen is less sure. In one study it helped in some cases and not in others.
 
 You choose the reviewers, and you may not see the question your work raises. A reviewer

@@ -212,7 +212,7 @@ itself. With `CARGO_BUILD_TARGET` set, it ran an older binary, and a
 broken version survived 198 tests. The repair at 64d050636 uses the
 path Cargo reports.
 
-Teach targeted mutation when sensitivity is uncertain. A surviving
+Teach targeted mutation when sensitivity is uncertain. The correctness reviewer asks each time whether a test would notice, and breaks the behaviour only if reading does not settle it. A surviving
 mutation may expose an issue with the experiment itself. Sessions
 missed an empty test selection despite a warning. The tool now refuses
 it for `cargo test` and nextest and shows its evidence beside each
