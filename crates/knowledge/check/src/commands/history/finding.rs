@@ -42,7 +42,7 @@ impl CommitsFinding {
             CommitsFinding::BranchShaCited { word, commit, base } => (
                 format!(
                     "`{word}` cites commit {}, a commit of the branch over {base}, by its SHA; a \
-                     rebase merge gives that commit a new SHA, and the citation then names nothing",
+                     rebase gives that commit a new SHA, and the citation then names nothing",
                     commit.short()
                 ),
                 // With a base that is out of date, merged commits still count as the branch's. So

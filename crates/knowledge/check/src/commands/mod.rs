@@ -20,7 +20,7 @@ pub mod output;
 mod outcome;
 pub use outcome::{
     CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixRefusal, FixedFile,
-    IndexOutcome, IndexState, Judgement, ModelDump, Outcome, RefusedDestination,
+    IndexOutcome, IndexState, Judgement, ModelDump, Outcome, RefusedDestination, ShasUnchecked,
 };
 
 pub(crate) mod apply;

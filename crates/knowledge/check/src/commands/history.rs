@@ -13,7 +13,7 @@ pub(super) use tree::{check_staged, generated_list, index_staged, staged_generat
 use tree::{commit_tree, Assembly, Depth};
 pub use tree::{generated_files_of_commit, NotGenerated};
 
-use super::outcome::{CommitCause, CommitVerdict, CommitsOutcome};
+use super::outcome::{CommitCause, CommitVerdict, CommitsOutcome, ShasUnchecked};
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -182,10 +182,11 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// The files of an earlier commit serve to resolve the citations of its message and have no
 /// findings of their own, per `design@check@only-the-newest-files-are-judged`.
 ///
-/// Where the newest commit's manifest turns on `[commits] refuse-branch-shas`, we also search every
-/// message and the newest files for identifiers of the branch's commits. Those are the commits
-/// that `base` does not have, however short `range` is. When `base` is `None`, the one of that
-/// manifest counts. See `design@check@branch-shas-are-refused`.
+/// We also search every message and the newest files for identifiers of the branch's commits. Those
+/// are the commits that `base` does not have, however short `range` is. When `base` is `None`, the
+/// one that the newest commit's manifest declares counts. If there is none, or this clone cannot
+/// tell the branch from it, the search is left out and the outcome says why. See
+/// `design@check@branch-shas-are-refused`.
 ///
 /// `checker` holds the directories of the checker's own sources, whose strings are read as data.
 /// The run configures `extensions` for each tree it reads and leaves them set for the last one.
@@ -199,8 +200,9 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// - Git cannot say what HEAD or the first parent of a commit is, or cannot read a message;
 /// - Git cannot read the tree of an earlier commit or of a parent;
 /// - Git cannot say which paths of a message or of a parent are ignored;
-/// - the option above is on, and the base names no commit, shares no merge base with the newest
-///   commit, as in a clone that is too shallow, or Git cannot list the branch.
+/// - the argument `base` names no commit, or shares no merge base with the newest commit, as in a
+///   clone that is too shallow;
+/// - Git cannot list the branch.
 ///
 /// If the newest tree does not load, that is a finding and no error.
 pub fn commits(
@@ -261,6 +263,7 @@ pub fn commits(
             range: range.to_string(),
             commits: Vec::new(),
             findings: Vec::new(),
+            shas_unchecked: None,
             context,
         });
     };
@@ -310,16 +313,16 @@ pub fn commits(
             None
         }
     };
-    // When phase 1 stopped, no document was read and the manifest cannot be trusted to say whether
-    // the option is on.
-    let branch = match &last {
-        Some((tree, _))
-            if tree.stopped != Some(check::Phase::Resolution)
-                && tree.manifest.refuses_branch_shas() =>
-        {
-            Some(branch_of(root, base, &tree.manifest, &tip)?)
+    // When phase 1 stopped, no document was read, and a base that was refused reads as absent. The
+    // run fails then, so nobody needs to hear that the search was left out.
+    let (branch, shas_unchecked) = match &last {
+        Some((tree, _)) if tree.stopped != Some(check::Phase::Resolution) => {
+            match branch_of(root, base, &tree.manifest, &tip)? {
+                Ok(branch) => (Some(branch), None),
+                Err(why) => (None, Some(why)),
+            }
         }
-        _ => None,
+        _ => (None, None),
     };
     // A record that was not read in full could make a right citation look broken.
     let complete = last.as_ref().filter(|(tree, _)| tree.stopped.is_none());
@@ -447,6 +450,7 @@ pub fn commits(
         range: range.to_string(),
         commits: summary,
         findings,
+        shas_unchecked,
         context,
     })
 }
@@ -600,8 +604,8 @@ fn sort_for_the_range(findings: &mut [Finding], shas: &[ObjectId], checks: &[&[&
 /// written and the full identifier it begins.
 ///
 /// A citation is a whole word of 7 to 64 lowercase hexadecimal digits, where a word also takes
-/// letters and underscores. Pass the commits of the branch alone, since a rebase merge leaves the
-/// others valid. See `design@check@branch-shas-are-refused`.
+/// letters and underscores. Pass the commits of the branch alone, since a rebase leaves the others
+/// valid. See `design@check@branch-shas-are-refused`.
 fn branch_sha_citations<'a>(text: &str, shas: &'a [ObjectId]) -> Vec<(u32, String, &'a str)> {
     fn is_word(b: u8) -> bool {
         b.is_ascii_alphanumeric() || b == b'_'
@@ -683,46 +687,71 @@ struct Branch {
     shas: Vec<ObjectId>,
 }
 
-/// The commits of `tip` that its base does not have, oldest first. The base is `base` or, without
-/// one, the `[project] base` of `manifest`.
+/// The commits of `tip` that its base does not have, or why this clone cannot tell which they are.
+/// The base is `given` or, without one, the `[project] base` of `manifest`.
+///
+/// An empty list would approve every citation, so a base that does not lead to the branch never gives
+/// one. Whoever passes a base by hand asks for this search, so it is an error there. The declared one
+/// can be out of reach for a reason that has nothing to do with the commit, such as a CI checkout of
+/// depth 1. See `design@check@branch-shas-are-refused`.
 ///
 /// # Errors
 ///
-/// Neither names a base, the base names no commit, Git fails, or the two have no merge base, as in
-/// a clone that is too shallow. An empty list would approve every citation. The first cannot happen
-/// for a tree that passed phase 1 with the option on.
+/// `given` names no commit, has no merge base with `tip` or lies beyond the end of a shallow clone,
+/// or Git fails.
 fn branch_of(
     root: &Path,
-    base: Option<&str>,
+    given: Option<&str>,
     manifest: &Manifest,
     tip: &ObjectId,
-) -> Result<Branch, String> {
-    let base = base.or_else(|| manifest.base()).ok_or(
-        "no base: `commits` refuses the SHAs of the branch, and neither `--base` nor [project] \
-         base names its base",
-    )?;
-    let resolved = crate::git::resolve_revision(root, base).map_err(|e| {
-        format!(
-            "`{base}`, the base of the branch whose SHAs `commits` refuses, names no commit: \
-             {e}\n       fetch it, or correct [project] base or `--base`"
-        )
-    })?;
-    let shas = crate::git::branch_commits(root, &resolved.commit, tip)
-        .map_err(|e| format!("git could not list the branch of {tip} over `{base}`: {e}"))?
-        .ok_or_else(|| {
-            format!(
-                "`{base}` and the range's tip, {}, have no merge base, so `commits` cannot tell \
-                 the branch whose SHAs it refuses: the clone is shallow and its boundary lies \
-                 above where the branch starts, or `{base}` names a history the tip does not \
-                 share\n       deepen the clone, `git fetch --unshallow`, or correct [project] \
-                 base or `--base`",
-                &tip.as_str()[..7]
-            )
-        })?;
-    Ok(Branch {
-        base: base.to_string(),
-        shas,
-    })
+) -> Result<Result<Branch, ShasUnchecked>, String> {
+    let (base, commit) = match (given, manifest.base()) {
+        (Some(base), _) => {
+            let resolved = crate::git::resolve_revision(root, base).map_err(|e| {
+                format!(
+                    "`{base}`, the base of the branch whose SHAs `commits` refuses, names no \
+                     commit: {e}\n       fetch it, or correct `--base`"
+                )
+            })?;
+            (base, resolved.commit)
+        }
+        (None, Some(base)) => {
+            let commit = crate::git::rev_parse(root, &format!("{base}^{{commit}}"))
+                .map_err(|e| format!("git could not look up `{base}`, [project] base: {e}"))?;
+            match commit {
+                Some(commit) => (base, commit),
+                None => {
+                    let base = base.to_string();
+                    return Ok(Err(ShasUnchecked::BaseNotFound { base }));
+                }
+            }
+        }
+        (None, None) => return Ok(Err(ShasUnchecked::NoBase)),
+    };
+    // A merge base alone does not show that the list is whole. The clone can have cut the commits
+    // before a merge of the base into the branch.
+    let base = base.to_string();
+    if crate::git::is_cut_short(root, &format!("{commit}..{tip}")).map_err(|e| e.to_string())? {
+        return match given {
+            Some(_) => Err(format!(
+                "this clone is shallow, and may not hold the whole branch since `{base}`, whose \
+                 SHAs `commits` refuses\n       run `git fetch --unshallow`, or clone with the \
+                 whole history"
+            )),
+            None => Ok(Err(ShasUnchecked::CutShort { base })),
+        };
+    }
+    let listed = crate::git::branch_commits(root, &commit, tip)
+        .map_err(|e| format!("git could not list the branch of {tip} over `{base}`: {e}"))?;
+    match listed {
+        Some(shas) => Ok(Ok(Branch { base, shas })),
+        None if given.is_some() => Err(format!(
+            "`{base}` and the range's tip, {}, have no merge base, so `commits` cannot tell the \
+             branch whose SHAs it refuses\n       correct `--base`",
+            &tip.as_str()[..7]
+        )),
+        None => Ok(Err(ShasUnchecked::Unrelated { base })),
+    }
 }
 
 /// A finding of the message of the commit `sha` as a whole.

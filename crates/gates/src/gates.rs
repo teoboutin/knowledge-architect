@@ -169,11 +169,13 @@ pub fn rust_project(checker: Checker, base: &str) -> Vec<Gate> {
             true,
             Distiller::Whole,
         ),
-        // After `check`, which builds the binary that this one runs.
+        // After `check`, which builds the binary that this one runs. With the base from a manifest
+        // that declares none, `commits` would pass and say that it left out the search for SHAs of
+        // the branch. Nobody sees what a gate that passed has printed.
         gate(
             "commits",
             "cargo",
-            checker_args(&["commits", &range]),
+            checker_args(&["commits", &range, "--base", base]),
             true,
             Distiller::Whole,
         ),
@@ -828,7 +830,9 @@ mod tests {
                 "--",
                 "klarch",
                 "commits",
-                "origin/main..HEAD"
+                "origin/main..HEAD",
+                "--base",
+                "origin/main"
             ]
         );
     }
