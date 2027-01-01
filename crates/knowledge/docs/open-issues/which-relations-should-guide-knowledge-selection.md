@@ -16,7 +16,7 @@ For each relation, ask what it tells a reader, what someone finds from either en
 
 ## One comparison
 
-We tried this on an earlier plan, at 0b9eb782. An investigator had suggested fourteen records for it.
+We tried this on an earlier plan, as the branch `plan-supported-harnesses` holds it in its commit "Preserve parked work and repair the harness milestone after review". An investigator had suggested fourteen records for it.
 
 | Followed from the plan | Of the fourteen | Records reached | Text |
 | --- | --- | --- | --- |

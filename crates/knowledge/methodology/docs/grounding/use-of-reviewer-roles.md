@@ -47,8 +47,10 @@ question.
 | Work under review | Known defect | Found |
 | --- | --- | --- |
 | 619cad3a3, 66 files of the record | A permission of the owner and several limits were lost | 1 of 1, as the first finding |
-| 5fa2a2298..58f817b6c, instructions for history commands | Following them erases an archived discussion | 1 of 1, as the first finding |
-| 3773644a5..6859329cf, a lock for worktree commands | `prune` can delete the only copy of a report | 3 of 4, each time as the first finding |
+| Instructions for history commands, which reached main in bb569ce79 | Following them erases an archived discussion | 1 of 1, as the first finding |
+| A lock for worktree commands, which reached main in 66b7f7535 | `prune` can delete the only copy of a report | 3 of 4, each time as the first finding |
+
+The last two were reviewed as they stood before their defects were repaired. No branch holds those versions any more, so the trial cannot be repeated on them.
 
 ### The reader who missed it had asked the right question
 

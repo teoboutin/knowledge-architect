@@ -23,7 +23,7 @@ From 1 October to 4 November 2026 the root instructions said "The checker verifi
 | The form check of search reports, since retired | Two of 25 searchers had seen about 40% and 30% of their lists, and their reports passed (1ee3fbadd). | Measuring the transcripts |
 | `show` | It said that nothing referred to a subject, while the one file that cited it could not be read (9ae49c0fd). | |
 | Mutation runs | A full disk read as two caught mutations (10b910128). | A second run |
-| Gates | All passed, and a fresh clone did not compile (1be33222b). | |
+| Gates | All passed, and a fresh clone did not compile (an early version of e50ec6650). | |
 
 We did not look whether somebody had claimed more in these cases, apart from the citations, where nobody did. An empty cell means that we did not look how the fault came out.
 
