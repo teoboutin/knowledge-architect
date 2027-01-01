@@ -81,6 +81,19 @@ published studies, per `grounding@methodology@following-a-wrong-user`.
 wrapped over two lines, `head` had cut the output or the clone was shallow.
 See `design@methodology@weighing-investigation-results`.
 
+## A small error is treated as a serious one `subject:overreacts-to-a-small-error`
+
+### Seen. The owner reports it, and nobody counted
+
+The agent notices that a number it gave was wrong, and panics more than it needs to, above all if the owner had approved something that rested on the number. Often the right number leads to the same conclusion. The same agent makes such mistakes very
+often, so this costs attention again and again, and an important correction looks like all the others. We expect it to show as a long apology, as settled questions that are opened again or as a new rule for everyone.
+
+### What helps
+
+- Asking first whether a conclusion changes with it.
+- Stating the number less firmly to begin with, per `design@methodology@how-sure-is-a-number`.
+- Judging a proposed rule on exactness by what it does to this habit too.
+
 ## A tool's verdict is taken for more than it shows `subject:overreads-a-verdict`
 
 ### Seen. Rare, by the owner's account and by a search of our history

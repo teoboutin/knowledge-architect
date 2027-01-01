@@ -31,7 +31,7 @@ ones, right ?", and later called it "a really interesting tool that no one else 
 
 The owner also said early that mutation "does not apply well to every project or kind of tests". It suits pure logic better than tests that
 imitate a large environment or compare with a golden reference. In December 2026 they found that agents "had gotten the habit of
-overusing mutate for everything". The methods therefore suggest it only where someone doubts that a test would notice. See
+overusing mutate for everything". The methods therefore suggest it only where someone doubts that a test would notice, and otherwise ask an author to see each new test fail once, which needs no tool. See
 `design@methodology@testing-sensitivity`.
 
 ### Why not in a separate checkout?

@@ -326,6 +326,8 @@ could have challenged from a sketch would be a reason to reconsider.
 The instructions single out three moments. One is a plan, before anyone builds on it. The owner asked for this, and a fault found there costs
 least to repair. When a discussion closes, the agent says whether it would write a plan first, and the owner decides. A plan chosen so is reviewed, since they see little point in one that is not. For other plans a review is strong advice and no duty. That holds too when another agent carries out the plan on the same branch. A plan merged on its own is the work itself and gets its review.
 
+For what the project knows already, Plan sends the reader of the record. That role starts from the designs and not from the plan, so it can meet the one that the author overlooked, and it opens the source of what the plan says about the code. The fitness reader comes as well when users are affected.
+
 The second is narrower. If a plan depends on having found every user of something, and nothing else would show a missed one, Plan orders its author to have that list challenged, and Investigate asks the same of whoever makes such a choice without a plan, for the reasons in
 `design@methodology@record-searched-before-the-work`. It is a plain instruction and no essential responsibility.
 

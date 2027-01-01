@@ -235,13 +235,38 @@ list what the owner instructed, refused, allowed or asked for before editing, an
 before merging.
 
 The test on the sentence is easy to apply. It still leaves a judgement, since someone who has just heard "yes" can write that the owner
-"preferred" a way. So a pick is recorded with both ways named. The reviewers of the record and of the exchange apply the test too.
+"preferred" a way. So a pick is recorded with both ways named, and a yes to the agent's own recommendation is no pick. A false pick does lasting harm, because the record protects a pick from change. On 26 December 2026 a session in another project,
+which had the table, credited the owner with its own proposal. The reviewer of the record caught it. Others credited a reason to the owner that was the agent's own. The owner finds this fairly common, also in the past, and expects that it can pollute a
+record over time. So the reviewers of the record and of the exchange both have it among their fixed checks.
 
 ### The rule of 0.12 also did harm
 
 It asked for an argument, a rival and a cost for each decision. Agents who had none made them up, see
 `design@knowledge@rules-that-work-against-their-purpose`. That is why "we do not know why" is a good answer here, and "nobody weighed this" where we know it. An invented reason
 hides better than "the owner agreed", so a search for this defect has to look for those too.
+
+## When should the record quote the owner? `subject:quoting-the-owner`
+
+Record asks for a quotation where the exact words matter, and leaves the rest to the author. Both ways of writing down what an owner said go wrong.
+
+### A paraphrase loses what was meant
+
+"I think" and "likely" disappear, and a remark becomes a requirement. Reviewers found this in three projects, per `habit@agents@drops-the-owners-hedges`. The new sentence reads well, so only someone who compares
+it with the exchange can tell. A quotation keeps the doubt without anybody having to think of it.
+
+### A quotation can weigh too much
+
+Words in quotation marks look like a rule, also when they were said in passing, and they do not show that the owner has changed their mind since. The owner has the impression that agents give their words more weight
+when they are quoted. We looked for a case in the record and found none. Three things work against it and leave quotations possible. The question stays with the answer, both reviewers check what is attributed
+to the owner, and nothing in an issue settles a question.
+
+### Forbidding quotations looks attractive
+
+Up to 0.12 no design or commit message could quote the owner, and an issue only where they asked for it. Two grounds supported it. The owner had found quotations of little value most of the time, as long as the attribution was right, and thought, with some
+doubt, that they were out of place in designs. And two sessions had changed quoted words to get them past the checker. The second has nearly gone, since the checks on identifiers leave text in quotation marks alone, per `design@check@quotation-read-by-no-id-lint`. Only a complete citation in backticks is still resolved there. If it names nothing any more, take the backticks away and leave the words. The record of that choice named quotations as the way to return to
+if misstated attributions came back, and they did. Quotations go wrong too. Of at least 24 wrong attributions in one set of reports, five were quotations, per `grounding@methodology@workflow-consistency`.
+
+- `relies-on` `habit@agents@drops-the-owners-hedges`
 
 ## Who notices that the whole approach is wrong? `subject:owner-changes-the-direction`
 

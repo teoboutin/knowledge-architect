@@ -395,10 +395,8 @@ case the reader would miss.
 
 ### What still teaches an instruction after we retire it?
 
-Our earlier development skill asked authors to show that each test could
-fail, and tests recorded the exact source edits used to check them. The
-handbook replaced this with advice to try a mutation when a doubt
-remains. In December 2026 a session that had read the new chapter added
+Our earlier development skill asked authors to show with a recorded edit that each test could
+fail. The handbook asks for no such record. In December 2026 a session that had read the new chapter added
 five tests of the History commands that carry such a record.
 The neighbouring test file held twenty more. Precedent is a plausible
 influence. The session gave no reason, so we cannot say that it decided
@@ -491,7 +489,7 @@ as a missing premise or a broken route. A representative task whose
 outcome could be judged reliably at a bearable cost would reopen the
 question.
 
-We departed from this once, on 25 December 2026, with mistakes planted in real changes of this repository. Whether a report names a planted
+We departed from this on 25 December 2026, with mistakes planted in real changes of this repository, and on 30 December with a made-up project, per `grounding-area@methodology@design-discussions`. Neither showed a difference that would decide anything. In the first, whether a report names a planted
 mistake takes little judgement to decide. The other objection stands, since a planted mistake need not
 resemble a real one. It was meant to decide whether new questions for a reviewer were worth keeping, and it did not settle that. See `design@methodology@observed-habits`.
 
@@ -518,7 +516,8 @@ The instructions of 0.12 were too rigid. Part of their strictness was form, and 
 answered things agents had been seen to do. 0.13 replaced both at once, so some safeguards went with the form.
 On 25 December 2026 eleven readers compared the two editions and the
 evidence, and a second agent tried to refute each reported loss. 70 of 87 survived, many of them
-the same, which left about fourteen habits. Such a comparison finds much and not everything. It missed `habit@agents@tells-the-change`, which the owner noticed three days later in our own record, and `habit@agents@invents-a-ground`, which the owner named.
+the same, which left about fourteen habits. Such a comparison finds much and not everything. It missed `habit@agents@tells-the-change`, which the owner noticed three days later in our own record, and `habit@agents@invents-a-ground`, which the owner named. A later survey went through every small instruction
+of 0.12, also those without a reason, and brought about thirty back. See `grounding@methodology@fate-of-small-instructions`.
 
 ### A reviewer has to be asked for what the author does not see
 
@@ -535,7 +534,7 @@ the reviewers, so a problem that crosses several subjects can be missed by all o
 | The author, in Implement | Who still needs the old form, per `habit@agents@keeps-compatibility-for-nobody` |
 | Every reviewer | A question that lies outside its assignment. It is the only correction to a poor choice of reviewers that does not come from the person who made it. |
 
-Nobody is asked whether a change makes a passage marked `tag:warning` come true. A reviewer of 0.12 read every warning against each change. We have not looked at how often one comes true.
+The reader of the record also compares the change with the passages marked `tag:warning` in the components that it touches. Most warnings need no such reader, since something else shows the failure. A few do, and five of the six useful cases counted in one project came from a reviewer who read the list, per `grounding@methodology@audit-findings`.
 
 Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer
 turns out to skim these questions because it has too many, give them to a reader of their own. For a very small change one general

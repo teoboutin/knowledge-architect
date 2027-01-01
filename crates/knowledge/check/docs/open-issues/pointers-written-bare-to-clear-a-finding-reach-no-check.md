@@ -41,5 +41,6 @@ Keep the rule as it is, or add a check. Candidates:
 - Report a path or a name outside backticks. Count the false findings first, over this tree and Thaum's.
   `design@check@unanchored-path-first-segment-here` tells what such a count found for paths in backticks.
 - Report a bare token of a known kind that the backticked form would refuse, with the same repair.
+- Say in the repair of a citation that names nothing what to do inside somebody's exact words, which is to take only the backticks away. An author could otherwise change the quotation. No such case is known since the checks on identifiers skip quotations.
 - Reserve an anchor for the root of every adopting project. That changes `design@model@reserved-anchors` and
   `design@model@nothing-of-a-project-is-compiled-in`. `design@model@root-register-reference-has-no-anchor` has the cost of reserving a word.

@@ -16,6 +16,8 @@ a question to the owner, whether the removal was discussed.
 
 - Thaum keeps a procedure of its own, a bench tool with recorded runs and workload fingerprints. It is a case to generalise from.
 - One change cost 84% on a benchmark, in a project that had declared no such path. A warning recorded there caught it.
+- Three cases are newer than the owner's remark below or were not known then. A benchmark caught losses of 6 to 21% that no test would have shown. On another branch nobody took a baseline, although that project asked for one, and the loss of 7 to 10% came out shortly before the merge. A change was called four times faster from figures of another machine, and was at most twice as fast.
+- The baseline has to be taken before the first step, since nobody can easily take it afterwards.
 - A reviewer for performance was considered and withdrawn. One who judges speed by reading code cannot reproduce its findings.
 
 Whether to support this activity across projects is a product scope decision under `design@knowledge-architect@shared-product-scope`. The owner is

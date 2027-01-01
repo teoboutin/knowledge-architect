@@ -77,6 +77,8 @@ cue could serve two other habits.
 | None | Review caught nearly all of them. |
 
 Four of seven session reports of 25 and 26 December 2026 tell of a claim to the owner that went beyond what was checked, and none of one in a commit message.
+On 1 January 2027 the owner turned down a sentence that would ask agents to take each number from its source again before they state it, per `design@methodology@how-sure-is-a-number`. They also
+did not want the last message of a branch to get a reader of its own, since rewriting a branch should not add steps to the work.
 Discuss it with the owner when new reports show the lapse there, or earlier if they want to. They do not want a tool that tries to judge whether
 what agents write is true, per `design@methodology@session-reports`.
 
