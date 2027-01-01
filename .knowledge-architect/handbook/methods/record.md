@@ -478,6 +478,8 @@ counts answer different questions. See `design@<component>@<id>`.
 A workaround can point to `issue@<component>@<id>` in the same way.
 When the issue goes, `cargo klarch check` reports the citation. Revisit the workaround before removing the pointer.
 
+Do not clear a finding by putting the citation of an existing entry into plain words. Once the entry goes, nobody can tell that a pointer was meant.
+
 The built-in scan covers Markdown, Rust, and the comments of TOML and YAML files, subject to exclusions.
 The script of a CI step is a string to YAML. Put a citation for it in a comment above the step.
 A citation in a shell script can help its reader, and `cargo klarch show`

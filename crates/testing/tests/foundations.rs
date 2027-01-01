@@ -386,7 +386,10 @@ fn every_ordered_pair_of_kinds_may_rely() {
         ] {
             assert_eq!(uses.matches(source).count(), 1, "{source}\n{out}");
         }
-        assert!(!out.contains("referenced by nothing"), "{out}");
+        assert!(
+            !out.contains("no reference found in the files that were read"),
+            "{out}"
+        );
     }
 }
 

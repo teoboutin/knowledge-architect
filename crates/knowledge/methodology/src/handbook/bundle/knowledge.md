@@ -38,6 +38,8 @@ Then look at the form.
 - **Place.** Is each entry in the register and the component [where its reader would look](handbook:methods/record.md#where-does-it-belong)?
 - **Citations.** Read each sentence that cites a changed entry or changed code. Is it still true? Does a sentence that repeats a fact cite the entry that explains it?
   Does an argument [declare its reliance](handbook:methods/record.md#what-does-the-connection-mean) on a premise whose loss would reopen it?
+%% See `design@knowledge@what-checked-citations-give`. No tool sees a pointer that was never written as one.
+  Does a passage that relies on an entry cite it, or only name or paraphrase it? Look at the citations that the work removed too.
 %% See `design@methodology@principles-are-instructions`.
 - **Principles and assumptions.** For a new or reworded one, open [how to write one](handbook:references/knowledge/principles.md), which asks different things of the two. Can someone use it who reads nothing else of the subject? Does
   it hold what belongs beside it, or repeat the handbook? If one was retired, does what replaces it reach whoever needs it?

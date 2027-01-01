@@ -72,7 +72,10 @@ pub fn this_library() -> Library {
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
-    /// Judge the project's record: its structure, its citations and its generated files.
+    /// Judge the structure of the project's record, whether its citations resolve and whether its
+    /// generated files are current.
+    ///
+    /// It does not judge whether a text is true, or whether the cited entry supports it.
     Check(CheckArgs),
     /// Convert what an older version left, where that takes no judgement.
     Migration {
@@ -125,7 +128,10 @@ pub enum Command {
     /// nothing and reaches no network. After editing a version in Cargo.toml, run `cargo fetch`
     /// first.
     Changelog(ChangelogArgs),
-    /// Judge the messages of a range of commits and the files of the newest, or HEAD alone.
+    /// Judge the form and citations of the messages of a range of commits and of the files of the
+    /// newest, or HEAD alone.
+    ///
+    /// It does not judge whether a message is true.
     Commits(CommitsArgs),
     /// Preview the ignore rules and the adoption of the handbook.
     Setup {

@@ -112,9 +112,10 @@ project keeps. An empty register can have no directory.
 | What are we doing, and how far have we got? | Working document | docs/work/ · `work@<id>` | A choice settles or the approach changes. |
 | What do agents tend to do that an instruction must cope with? | Agent habit | `register@agents@habit` | You add, relax or remove an instruction, or a new model behaves differently. |
 
-`cargo klarch check` judges the structure of the record and whether citations
-resolve. It cannot tell whether an entry supports what you conclude from it. What holds for
-one instrument may not hold for another, so read the conditions.
+`cargo klarch check` judges the structure of the record. It reports a citation that names nothing, and the identifier of an entry
+written in prose outside a citation. So before you change or remove an entry, `cargo klarch show` can list what cites it, for you to read again.
+Whether a text is true, or the cited entry supports it, takes a reader, so never write that the check verified either.
+What holds for one instrument may not hold for another, so read the conditions.
 
 ## Project map
 
@@ -244,7 +245,7 @@ When you notice a problem outside your task:
 ### Verify
 
 Choose checks that can expose the failures that matter here. Passing tests show only what
-they were written to notice.
+they were written to notice. When you pass on the result of a tool, claim no more than what it judged.
 
 ### Have the work reviewed
 

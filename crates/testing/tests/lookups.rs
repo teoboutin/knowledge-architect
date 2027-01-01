@@ -506,7 +506,10 @@ fn show_prints_the_entry_and_what_points_at_it() {
 
     // An entry that nothing cites says so instead of printing an empty list.
     let alone = sandbox.show("issue@minimal@the-second-thing");
-    assert!(alone.contains("referenced by nothing"), "{alone}");
+    assert!(
+        alone.contains("no reference found in the files that were read"),
+        "{alone}"
+    );
 
     let gone = sandbox.show_nothing("issue@minimal@no-such-entry");
     assert!(gone.contains("resolves to nothing"), "{gone}");
@@ -776,7 +779,10 @@ fn show_lists_who_cites_a_path_elsewhere() {
     let cited = sandbox.show("path@elsewhere@other/a.rs");
     assert!(cited.contains("docs/notes.md:3"), "{cited}");
     for (path, answer) in [
-        ("other/b.rs", "referenced by nothing"),
+        (
+            "other/b.rs",
+            "no reference found in the files that were read",
+        ),
         ("code/lib.rs", "write `path@minimal@code/lib.rs`"),
     ] {
         let out = sandbox.show_nothing(&format!("path@elsewhere@{path}"));
@@ -815,7 +821,10 @@ fn show_lists_the_citations_in_files_that_no_check_reads() {
     );
     let out = sandbox.show("path@elsewhere@other/ci.sh");
     assert!(out.contains("tools/ci.sh:4"), "{out}");
-    assert!(!out.contains("referenced by nothing"), "{out}");
+    assert!(
+        !out.contains("no reference found in the files that were read"),
+        "{out}"
+    );
     let out = sandbox.show("register@dirhome@design");
     assert!(out.contains("tools/ci.sh:5"), "{out}");
 }
@@ -866,8 +875,8 @@ fn show_of_a_subject_lists_the_uses_of_what_it_defines() {
     for view in [ShowView::Whole, ShowView::References] {
         let host = sandbox.shown("design@dirhome@the-host", view).text;
         let expected = format!(
-            "\nreferenced by nothing\n\nIt defines principle@a-rule. What cites that:\n\n{use_of_rule}\n\n\
-             It defines assumption@a-premise. What cites that:\n\nreferenced by nothing\n"
+            "\nno reference found in the files that were read\n\nIt defines principle@a-rule. What cites that:\n\n{use_of_rule}\n\n\
+             It defines assumption@a-premise. What cites that:\n\nno reference found in the files that were read\n"
         );
         assert!(host.ends_with(&expected), "{host}");
     }
@@ -944,7 +953,7 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
         cut.contains(
             "The material moved.\n\n(`## Supplement` omitted: 7 words, citing \
          `design@minimal@mock-anchor`; `klarch show issue@minimal@a-long-thing` prints the entry \
-         whole)\n\nreferenced by nothing"
+         whole)\n\nno reference found in the files that were read"
         ),
         "{cut}"
     );
@@ -1024,7 +1033,10 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     assert!(work.contains("(2 entries)"), "{work}");
     assert!(work.contains("work@a-spec"), "{work}");
     assert!(work.contains("work@a-milestone"), "{work}");
-    assert!(dir.contains("referenced by nothing"), "{dir}");
+    assert!(
+        dir.contains("no reference found in the files that were read"),
+        "{dir}"
+    );
 
     let refused = sandbox.show_nothing("register@a-spec@rule");
     assert!(refused.contains("resolves to nothing"), "{refused}");
