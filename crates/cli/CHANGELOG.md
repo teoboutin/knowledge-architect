@@ -8,6 +8,7 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, minor: the last line of a passing `check` or `commits` goes on after `PASSED: no findings` and says what was judged, such as "in the structure of the project and its record". If a script of yours compares the whole line, use the exit code or the beginning of the line.
 - New features, minor: `klarch history split-by-path --group 'records=*.md'` splits each commit of the branch that changes Markdown and something else into two. A group can be any path pattern of Git, and
   there can be several. The files at the end stay the same, and uncommitted work can stay where it is.
 - New features, minor: `klarch history prune-dead-paths` removes from every commit the files that the branch added and deleted again, such as a large file committed by mistake. It keeps working documents, archived discussions, issues and the past of a

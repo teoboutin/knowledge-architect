@@ -38,7 +38,7 @@ the tree the commit records, `git commit -a` included, per
 ## `check`
 
 **A run prints the summary first, its findings under it, and its verdict on the last line** —
-`PASSED: no findings`, `FAILED: 1 finding above`, or `FAILED: n findings above`. The verdict is
+`PASSED: no findings in the structure of the project and its record`, `FAILED: 1 finding above`, or `FAILED: n findings above`. The verdict is
 derived from the finding list rather than tracked beside it, so it cannot disagree with the exit
 code. **The verdict is the last line**, a printed form
 `design@knowledge-architect@printed-output-internal-unless-named` names; the summary lines and the

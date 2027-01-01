@@ -30,7 +30,10 @@ fn the_binary_passes_over_a_project_that_declares_only_what_it_reads() {
         out.contains("checked: agents, generated, registers, lists, references\n"),
         "{out}"
     );
-    assert!(out.ends_with("PASSED: no findings\n"), "{out}");
+    assert!(
+        out.ends_with("\nPASSED: no findings in the structure of the project and its record\n"),
+        "{out}"
+    );
 }
 
 /// The checker reads the strings of its own source as data. The line `checker source:` shows a
@@ -172,8 +175,31 @@ fn an_empty_range_is_a_pass_that_says_it_judged_nothing() {
     history.commit("The project is created\n");
     let (stdout, stderr, code) = history.run(&["commits", "HEAD..HEAD"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
-    assert!(stdout.contains("no commit is in range"), "{stdout}");
-    assert!(stdout.contains("PASSED: no findings"), "{stdout}");
+    assert!(
+        stdout.contains("no commit is in range HEAD..HEAD"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.ends_with("\nPASSED: no findings since no commit is in range\n"),
+        "{stdout}"
+    );
+}
+
+/// The verdict is often read or copied alone, per `design@check@meaning-of-a-pass`.
+#[test]
+fn a_pass_of_commits_says_what_it_judged() {
+    let history = History::new("commit-pass");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    let (stdout, stderr, code) = history.run(&["commits", "HEAD"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(
+        stdout.ends_with(
+            "\nPASSED: no findings in the form and citations of the messages and of the newest \
+             commit's files\n"
+        ),
+        "{stdout}"
+    );
 }
 
 /// What each lookup answers is tested in `path@testing@tests/lookups.rs` without the program. Here the

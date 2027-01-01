@@ -150,7 +150,7 @@ fn report(judgement: &Judgement) {
     if let Some(bytes) = report.long_instructions {
         outln!("{}", long_instructions_note(bytes));
     }
-    outln!("{}", verdict(report.findings.len()));
+    outln!("{}", verdict(report.findings.len(), RECORD));
 }
 
 /// The note on a long AGENTS.md, per `design@check@shared-entry`. The exit code ignores it.
@@ -190,11 +190,23 @@ fn untracked_note(files: &std::collections::BTreeSet<PathBuf>) -> Option<String>
     ))
 }
 
+/// What `check` judges, for its verdict.
+const RECORD: &str = "in the structure of the project and its record";
+
+/// What `commits` judges, for its verdict. The files of an older commit in the range are not judged.
+const MESSAGES: &str = "in the form and citations of the messages and of the newest commit's files";
+
+/// What `commits` says of a range without a commit.
+const NOTHING: &str = "since no commit is in range";
+
 /// The last line. Derive it from the findings, as the exit code is, so that the two cannot
 /// disagree.
-pub(crate) fn verdict(findings: usize) -> String {
+///
+/// A pass says what was judged. A reader could otherwise take it for a judgement of what the texts
+/// say, per `design@check@meaning-of-a-pass`.
+fn verdict(findings: usize, judged: &str) -> String {
     match findings {
-        0 => "PASSED: no findings".to_string(),
+        0 => format!("PASSED: no findings {judged}"),
         1 => "FAILED: 1 finding above".to_string(),
         n => format!("FAILED: {n} findings above"),
     }
@@ -297,7 +309,7 @@ fn commits(outcome: &CommitsOutcome) -> ExitCode {
     let range = &outcome.range;
     if outcome.commits.is_empty() {
         outln!("\ncommits: no commit is in range {range}");
-        outln!("{}", verdict(0));
+        outln!("{}", verdict(0, NOTHING));
         return ExitCode::SUCCESS;
     }
     let passed = outcome
@@ -327,7 +339,7 @@ fn commits(outcome: &CommitsOutcome) -> ExitCode {
             outln!("{}", finding.rendered(&outcome.context));
         }
     }
-    outln!("{}", verdict(outcome.findings.len()));
+    outln!("{}", verdict(outcome.findings.len(), MESSAGES));
     if outcome.failed() {
         ExitCode::FAILURE
     } else {
@@ -424,7 +436,7 @@ fn cause(cause: &CommitCause) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{commit_lines, counts, index, verdict, Report};
+    use super::{commit_lines, counts, index, verdict, Report, MESSAGES, RECORD};
     use crate::check::{Phase, CHECKS};
     use crate::commands::{
         CommitCause, CommitVerdict, CommitsOutcome, FixRefusal, IndexOutcome, IndexState,
@@ -473,9 +485,17 @@ mod tests {
 
     #[test]
     fn the_verdict_line_counts_what_was_found() {
-        assert_eq!(verdict(0), "PASSED: no findings");
-        assert_eq!(verdict(1), "FAILED: 1 finding above");
-        assert_eq!(verdict(3), "FAILED: 3 findings above");
+        assert_eq!(
+            verdict(0, RECORD),
+            "PASSED: no findings in the structure of the project and its record"
+        );
+        assert_eq!(
+            verdict(0, MESSAGES),
+            "PASSED: no findings in the form and citations of the messages and of the newest commit's \
+             files"
+        );
+        assert_eq!(verdict(1, RECORD), "FAILED: 1 finding above");
+        assert_eq!(verdict(3, MESSAGES), "FAILED: 3 findings above");
     }
 
     #[test]

@@ -116,7 +116,8 @@ pub(crate) fn render(incoming: &ReverseLookup<'_>) -> String {
         }
     }
     if out.is_empty() {
-        out.push_str("referenced by nothing");
+        // A place that cites it can be outside what was read, per `design@query@reverse-lookup`.
+        out.push_str("no reference found in the files that were read");
     }
     out.trim().to_owned()
 }

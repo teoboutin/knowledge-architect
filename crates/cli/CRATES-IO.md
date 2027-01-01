@@ -5,8 +5,8 @@ work established. Each change can make sense alone, and still undo something an 
 care of. A project using it keeps a record of what matters, why, and how the software
 addresses it.
 
-- **The program, klarch.** It checks that the record is sound, looks things up in it, gives agents
-  worktrees of their own, helps to rewrite Git history, and finds what was said in past sessions.
+- **The program, klarch.** It checks the structure of the record and that its citations resolve, looks things up
+  in it, gives agents worktrees of their own, helps to rewrite Git history, and finds what was said in past sessions.
 - **The handbook.** Methods for investigating, designing, implementing and reviewing, which the project
   receives as files. Agents start in AGENTS.md.
 

@@ -20,11 +20,11 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
-The text of this role has the fingerprint f57521e2f2c692b5. The harness may have given you an older text than
+The text of this role has the fingerprint b082ee8f21a0347c. The harness may have given you an older text than
 your checkout has. Before you start, run this with the path of the directory that holds AGENTS.md in the
 checkout you were assigned.
 
-    git -C <that directory> grep -c f57521e2f2c692b5 -- .claude/agents/knowledge-architect/knowledge-architect-project-record-reviewer.md
+    git -C <that directory> grep -c b082ee8f21a0347c -- .claude/agents/knowledge-architect/knowledge-architect-project-record-reviewer.md
 
 If it prints nothing although that file is there, read the file whole and follow it in place of this text.
 
@@ -88,6 +88,7 @@ Then look at the form.
 - **Place.** Is each entry in the register and the component [where its reader would look](.knowledge-architect/handbook/methods/record.md#where-does-it-belong)?
 - **Citations.** Read each sentence that cites a changed entry or changed code. Is it still true? Does a sentence that repeats a fact cite the entry that explains it?
   Does an argument [declare its reliance](.knowledge-architect/handbook/methods/record.md#what-does-the-connection-mean) on a premise whose loss would reopen it?
+  Does a passage that relies on an entry cite it, or only name or paraphrase it? Look at the citations that the work removed too.
 - **Principles and assumptions.** For a new or reworded one, open [how to write one](.knowledge-architect/handbook/references/knowledge/principles.md), which asks different things of the two. Can someone use it who reads nothing else of the subject? Does
   it hold what belongs beside it, or repeat the handbook? If one was retired, does what replaces it reach whoever needs it?
 - **Tags.** Does a design that describes behaviour the software lacks carry `tag:implementation-gap`, and can a caller tell what works today? Where part of it was built, is the passage narrowed to what remains?
