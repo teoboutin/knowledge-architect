@@ -81,6 +81,19 @@ published studies, per `grounding@methodology@following-a-wrong-user`.
 wrapped over two lines, `head` had cut the output or the clone was shallow.
 See `design@methodology@weighing-investigation-results`.
 
+## A tool's verdict is taken for more than it shows `subject:overreads-a-verdict`
+
+### Seen. Rare, by the owner's account and by a search of our history
+
+The agent reads that a check passed and takes it for a judgement of what the text says. The owner saw a few agents claim this of `klarch check`. A search of our commit messages found none, and could have missed some,
+per `grounding@knowledge-architect@what-a-pass-hid`. More often a pass hid a fault and nobody said anything.
+
+We suspect that descriptions which promise too much invite it.
+
+### What helps
+
+Output that names what it judged, per `design@check@meaning-of-a-pass`. We have not tried on an agent whether that wording helps. `design@knowledge-architect@limits-of-an-answer` says why we ask for no check at each commit.
+
 ## A wrong premise is accepted and built on `subject:reasons-from-a-wrong-premise`
 
 ### Seen. Counts and diagnoses passed from one agent to the next

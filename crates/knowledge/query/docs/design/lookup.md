@@ -247,7 +247,7 @@ direction nothing is added. Who changes only the principle can start from there.
 
 ### Read an empty answer as a limit of the search
 
-“Referenced by nothing” means that we found no citation of the entry.
+The answer is “no reference found in the files that were read”. “Referenced by nothing” would sound like a fact about the project.
 A file that a `[walk]` row excludes can still hold one, and an argument
 can depend on the entry in words alone.
 

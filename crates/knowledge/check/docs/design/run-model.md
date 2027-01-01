@@ -251,7 +251,9 @@ Line endings are the one difference the comparison forgives, per
 
 ## What does a pass tell me? `subject:meaning-of-a-pass`
 
-It tells you that the files the run read satisfy the rules that apply to them.
+It tells you that the files the run read satisfy the rules that apply to them. The rules concern the structure of the project and its record, and
+the verdict says so, since a bare `PASSED` can be read as a judgement of what the texts say. That of `commits` names the messages and the files of the newest commit, and says so if no commit was in range. The words stand in the verdict
+because whoever reads only the last line, or copies it into a commit message, still gets them. A line of its own above the verdict could be skipped.
 Before relying on a pass, ask which files and which rules.
 
 ### Which files?

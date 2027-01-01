@@ -97,8 +97,9 @@ to identify the experience only they can supply.
 ### What can a successful check establish?
 
 A reader who takes a resolved citation as proof can pass a false premise
-on to the next contributor. Even the description of klarch once offered
-to say whether what the documents held still held. Give readers an
+on to the next contributor. Our own descriptions can suggest it. In October 2026 our root
+instructions said that the checker keeps documents consistent with the code, and until December `klarch --help` offered
+to say whether what the documents held still held. So AGENTS.md says what the check is for, as in `design@knowledge@what-checked-citations-give`, and what takes a reader. Give readers an
 example at first use showing both what a tool establishes and what
 they need to examine themselves. A reference can resolve to the right
 subject while the conditions for applying its conclusion no longer

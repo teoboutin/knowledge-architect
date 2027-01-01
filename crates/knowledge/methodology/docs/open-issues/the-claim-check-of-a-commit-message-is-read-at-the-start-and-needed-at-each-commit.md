@@ -70,7 +70,7 @@ cue could serve two other habits.
 
 | Option | What to know |
 | --- | --- |
-| A line printed by `commits` that names what it did not judge | It comes after the commit, when an amend still repairs the message. It has to stand above the verdict, since scripts may rely on the last line, per `design@knowledge-architect@printed-output-internal-unless-named`. |
+| A line printed by `commits` that asks to check the claims | It comes after the commit, when an amend still repairs the message. The verdict says that it judged form and citations, per `design@check@meaning-of-a-pass`, and asks for nothing. Such a line has to stand above the verdict, since scripts may rely on the beginning of the last line, per `design@knowledge-architect@printed-output-internal-unless-named`. |
 | A line printed by `check --staged` | It comes before the message is written. |
 | A sentence in a method | It is read at the start, as the old rule was. |
 | A commit hook | Our guidance cannot rely on one in another project. |
