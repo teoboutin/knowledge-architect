@@ -6,6 +6,10 @@ the question is what readers can learn from the accumulated record.
 Use [Recording](handbook:methods/record.md) to judge the explanations
 and connections you find.
 
+%% A pass over such sentences removed instructions and permissions with the agreements. See `design@methodology@designs-rest-on-argument`.
+If an entry speaks of the owner, its text may not show whether they agreed or gave an instruction. Settle that in the commits and saved
+exchanges before you propose to change it. If nothing is left of them, say that it is uncertain and [keep what could be an instruction](handbook:references/knowledge/recovery.md#decide-what-to-do-with-each-argument).
+
 Ask what can safely disappear, what still
 serves a purpose but misleads, and which constraints a reader could
 miss. To make a first reading manageable, set aside material that seems

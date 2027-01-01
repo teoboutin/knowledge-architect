@@ -300,4 +300,4 @@ their citations still resolve.
 A newly approved goal can precede its implementation. Make the gaps
 visible in issues or a plan. For substantial reconsideration, retain
 a short account of context, examination, rulings and where displaced
-knowledge went in the branch history, in the message of a commit of its own.
+knowledge went in the branch history, in the message of a commit of its own that changes a file. A host can drop an empty one when it merges.

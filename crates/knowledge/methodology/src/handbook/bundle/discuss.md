@@ -34,7 +34,7 @@ It can be as short as one message that also proposes to close and says what you 
 Investigate before the first message. Then say that the discussion is open, and give
 
 - **the question** it is about,
-- **what you found**, such as what the record holds on it already, what the code does and what you measured,
+- **what you found**, such as what the record and its open issues hold on it, above all against your idea, what the code does and what you measured,
 - **what a solution must achieve**, in two to four lines that the owner can correct. Take them from the goals, the record and their words. A misunderstanding costs least here.
 
 ### What can you do while it is open?
@@ -123,7 +123,7 @@ For a calculation, walk through the algorithm, including where it departs from t
 ### Follow where it leads
 
 Say in a line or two what you now take as settled, so that the owner can correct you. Their yes covers what you showed them.
-If a choice that matters got no answer, keep it open and ask again on its own.
+If a choice that matters got no answer, or only a vague one, keep it open and ask again on its own.
 
 - An answer can change the problem. Follow it, even if your other
   questions become pointless.
@@ -171,7 +171,7 @@ owner shares your reasoning or wants the same default after the trial.
 
 When new evidence undermines something you agreed on, check what depended on the
 mistaken premise. The choice may still be sound. If it is, and the owner relied on that
-premise, tell them in a sentence that it was wrong. If it is not, explain the
+premise, tell them in a sentence that it was wrong. A number that was slightly off needs no such message. If the choice is not sound, explain the
 consequences and reopen it with the owner when it changes what they could
 reasonably expect, when users would notice, or when it is costly to undo. The work that depends on it waits
 for their answer, and the rest goes on. In other cases make the change and report it. An instruction, a requirement or a reserved choice always goes back to them.

@@ -240,12 +240,16 @@ When you notice a problem outside your task:
   it does not hold up the work and the owner has nothing to decide. If the code and a documented promise disagree,
   first find out which is wrong. Before you update an outdated statement, ask
   [what a reader will learn from it](.knowledge-architect/handbook/methods/record.md#what-will-a-reader-learn-from-this-statement).
-- Otherwise [record an issue](.knowledge-architect/handbook/methods/record.md#track-unfinished-work).
+- Otherwise [record an issue](.knowledge-architect/handbook/methods/record.md#track-unfinished-work). If the fault is in klarch or this handbook, tell the owner, who can report it to us, since nobody can repair it in a project that only uses them.
 
 ### Verify
 
 Choose checks that can expose the failures that matter here. Passing tests show only what
 they were written to notice. When you pass on the result of a tool, claim no more than what it judged.
+
+State a number as surely as you know it. Where it is not exact, say how you got it. "About forty, from a quick search" is a good answer, unless the exact number decides something.
+One missed case makes "none", "all" or "only" false, so write "I searched for X and found none". If a number turns out wrong, ask whether a conclusion changes with it.
+If none does, correct it where it stands and go on.
 
 ### Have the work reviewed
 

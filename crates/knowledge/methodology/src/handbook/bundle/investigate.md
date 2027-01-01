@@ -275,6 +275,10 @@ That discovery need not extend the investigation.
 Test a consequential premise before relying on it. Start by stating
 what you need to know about the tool or system.
 
+%% See `design@methodology@testing-an-answer`, "What does an issue settle?", and `habit@agents@reasons-from-a-wrong-premise`.
+What a comment, a name or an issue says about behaviour is such a premise, since it can be wrong or outdated. **Nothing in an issue settles a question.** What the owner said there
+may no longer be what they think or fit the project as it is, and an agent may have concluded too quickly. If it says that the owner refused or reserved something, ask them before you act against it.
+
 - **Documented intent.** What does the project promise? For ordinary
   use, follow the instructions for your version. You can usually try
   the documented operation without reading its implementation.

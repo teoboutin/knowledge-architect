@@ -61,7 +61,7 @@ Several considerations can apply to the same decision.
 A large migration might follow an understood design. A tiny change in
 rounding can decide whether a scientific result is reliable. Ask what
 opportunity to influence the outcome would be lost by waiting. Check for
-lasting commitments, new representations, changes in responsibility and
+what would be costly to undo, such as stored data, an interface others use or behaviour users rely on, and for new representations, changes in responsibility and
 effects on correctness, performance or trust.
 
 If an existing commitment answers the question, explain it. Ask about

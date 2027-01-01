@@ -121,7 +121,7 @@ They follow the project through this. If they allowed you to merge without askin
 >
 > **Touched:** the guide for the laboratory, two issues. **Removed:** none.
 
-Give one sentence on what each entry says today. Name the others only. Work that changed no record says so in one line. If you no longer have the whole work in mind, read the diff of the commit that gathers the records. Which entries changed in meaning is yours to judge.
+Give one sentence on what each entry says today. For each one that was removed, give the reason, and also for a rule or an instruction that went from inside an entry, since only the owner may notice what is missing. Name the others only. Work that changed no record says so in one line. If you no longer have the whole work in mind, read the diff of the commit that gathers the records. Which entries changed in meaning is yours to judge.
 
 Put the same summary into the message of the commit that holds the records, with
 
