@@ -280,36 +280,79 @@ project. See `design@knowledge-architect@no-history-beyond-the-branch` for how f
 ## Why refuse a commit identifier that works today? `subject:branch-shas-are-refused`
 
 An author cites an earlier commit of the same branch by its identifier. A reviewer
-follows it and finds the evidence. Then the hosting service integrates the branch by
-rebasing, and every commit receives a new identifier. The citation now leads to a commit
-that a fresh clone does not contain. Nobody did anything wrong at the moment it could
-still have been noticed.
+follows it and finds the evidence. Then the branch is rebased, by its author or by the
+hosting service that merges it, and every commit receives a new identifier. The citation
+now leads to a commit that a fresh clone does not contain. Nobody did anything wrong at the
+moment it could still have been noticed.
 
 The loss can be predicted. While the branch exists, Git can say which commits belong to
-it. A project whose integration replaces commits turns on
-`[commits] refuse-branch-shas`, and `commits` reports such citations in every message and in
-the documents of the newest commit. Name the commit by its subject. Identifiers of commits
-already on the main branch remain valid.
+it. `commits` reports such citations in every message and in the documents of the newest
+commit. Name the commit by its subject. Identifiers of commits already on the main branch
+remain valid.
 
-A project that integrates by fast-forward or with a merge commit keeps its identifiers
-and does not need this. Rebasing the branch before integration still replaces them.
+`git revert` writes the identifier of the reverted commit into the message. If that commit
+belongs to the branch, take the line out. The subject of the revert names it already.
+
+### No option turns it off
+
+Whoever writes such a citation cannot know whether the identifier will last. Until the merge
+an author may still amend a commit, gather the commits of records or move the branch onto a
+base that has moved. Each of these replaces commits, even where the host would keep them. The
+owner reports that agents always forget this.
+
+An option that is on unless a project turns it off looks kinder, since nobody would have
+to change anything. Its only use would be to allow this mistake, and everyone who reads the
+manifest would have to learn what it does. If it were off unless asked for, the projects
+that need it would not know of it.
+
+### What that costs
+
+- **A branch that is in shape and up to date keeps its identifiers** if it is integrated by
+  fast-forward, as our methods propose to a project without a host, or with a merge commit. Its
+  author has to name the commit by subject all the same.
+- **Some branches are kept for good**, such as a trial that nobody will merge or rebase. An
+  identifier in its documents would last there, and the reason in the finding does not hold. Name
+  the branch with the subject of the commit, or a tag.
+- **A project that never rewrites any branch** would pay this every time. We know of none, and
+  design for `assumption@linear-development-history`. If one turns up, reconsider this.
 
 ### Compare with the whole branch even when checking one commit
 
 The author normally checks one commit at a time. Looking only for identifiers within the
 range under examination would then find nothing, and the citation would surface when the
-whole branch is examined, perhaps after others have built on it. An earlier version had
-that hole. The comparison now covers every commit up to the newest one examined that
-the base does not have.
+whole branch is examined, perhaps after others have built on it. So the comparison covers
+every commit up to the newest one examined that the base does not have.
 
 The project names that base in its manifest. See
-`design@knowledge-architect@the-branch-base-is-one-project-key`. Without a base we
-cannot tell which commits are temporary, so turning on the option without one is
-reported. A clone too shallow to contain the starting point is refused as well. An empty
-list of branch commits would have approved every citation.
+`design@knowledge-architect@the-branch-base-is-one-project-key`. On the main branch itself
+the base has every commit, and nothing is refused.
 
 If the local copy of the base is out of date, commits that were already integrated still
 look like part of the branch. The finding names the base and suggests fetching it.
+
+### If the branch is unknown, go on and say so
+
+| Situation | What `commits` does |
+| --- | --- |
+| The manifest declares no base | It judges the rest, and says that this was not checked |
+| This clone has no commit that the declared base names, as in a CI checkout of one commit | The same |
+| The clone is shallow and may lack commits of the branch | The same |
+| The base and the commit share no history | The same |
+| One of the last three, with a base given by `--base` | It refuses the run |
+
+An empty list of branch commits would approve every citation without a word. Refusing the
+run is the safer way to avoid that, and it would take all the other findings with it. Someone who
+checks the commit they just made would be stopped by the state of their clone. Whoever
+passes `--base` asks for this comparison, so a name that is mistyped there should not pass.
+
+The output gives the reason with its repair, and the last line of a pass names what was
+left out, per `design@check@meaning-of-a-pass`. A gate that shows nothing of a check that passed hides both.
+So the gate that we recommend passes the base that it compares with as `--base`, per
+`design@gates@a-project-holds-its-gate-list`. It works without a declared base then, and it fails if it
+cannot tell which commits belong to the branch.
+
+In a shallow clone a common commit is not enough to know the branch. If the branch merged its
+base, the clone can hold that commit and lack those from before the merge, per `grounding@version-control@shallow-clones`.
 
 ### What counts as a citation?
 
@@ -320,16 +363,21 @@ coincidence, which is unlikely at seven digits.
 
 The search needs only the manifest and the text. It still runs when problems in the
 documents prevent the message from being judged, so the author learns of both at once. The newest
-manifest says whether the option is on and names the base, since the merge rewrites the whole branch.
+manifest names the base, since the merge rewrites the whole branch.
 
 ### What it cannot find
 
-- A commit that was rewritten earlier is no longer on the branch. No clone can be relied
-  on to remember it.
-- A file outside the walk is not read. Saved transcripts and reports in a plan's
-  material may legitimately quote identifiers as they were.
+- **A commit that was replaced before it was cited.** It is no longer on the branch. Two
+  messages on the main branches of projects that use our tools, of October and December 2026, name
+  such a commit. The newest commit had been amended, and the next message gave its old identifier as
+  the end of a range that was reviewed. In one of them this search was already on, and it passed. No clone can be
+  relied on to remember such a commit.
+- A file outside the walk is not read. Archived discussions and the reports in a plan's
+  material may legitimately quote identifiers as they were. Changelogs are read like any document.
 - A project that skips `commits` gets no warning from `check`.
 
+- `relies-on` `assumption@linear-development-history`
+  A project that never rewrites a branch would be refused citations that last.
 - `relies-on` `design@check@a-commit-message-is-a-document`
 - `relies-on` `design@history@range-and-base`
 - `relies-on` `design@knowledge-architect@the-branch-base-is-one-project-key`

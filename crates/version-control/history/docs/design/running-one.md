@@ -47,8 +47,8 @@ the plan was read. A diff would be missed in the same way.
 
 ## What still quotes a subject that a rewrite replaces? `subject:old-subjects-still-quoted`
 
-A commit of a branch is cited by its subject, since a merge gives it a new SHA, per
-`design@knowledge-architect@rebase-merge-alone`. A rewrite that changes the subject leaves such
+A commit of a branch is cited by its subject, since a rebase gives it a new SHA, per
+`design@check@branch-shas-are-refused`. A rewrite that changes the subject leaves such
 citations behind, and no check reads them. In December 2026 sessions and reviewers found them
 by searching the log and the files by hand, after rewordings and after folds.
 

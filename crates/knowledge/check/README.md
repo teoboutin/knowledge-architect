@@ -517,30 +517,32 @@ finding in the newest commit is repaired by an amend, per
 `design@check@one-command-judges-messages-after-the-commit`. `commits HEAD`, one revision, is
 every ancestor of HEAD, as git reads it.
 
-**A project whose merges rewrite SHAs refuses citations of its branch's own commits.** Under
-`[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex digits
-that prefixes the SHA of a commit of the branch, `<base>..<tip>`, `<tip>` the newest commit judged, whatever range it judges, in a message or in a document of the newest commit: a rebase merge gives those
+**No message or document may cite a commit of its own branch by SHA.** `commits` reports every run of 7 to 64 lowercase hex digits
+that prefixes the SHA of a commit of the branch, `<base>..<tip>`, `<tip>` the newest commit judged, whatever range it judges, in a message or in a document of the newest commit: a rebase gives those
 commits new SHAs, and the citation would then name nothing. Name such a commit by its subject. A
-SHA already on the main branch may be cited. The option is off when absent, and is read from the
-newest commit's manifest, with the base, `[project] base`, which `--base <rev>` overrides:
+SHA already on the main branch may be cited. The base is `[project] base` of the
+newest commit's manifest, which `--base <rev>` overrides:
 
 ```toml
 [project]
 base = "origin/main"   # the revision the branches merge into, named alike in every clone
-
-[commits]
-refuse-branch-shas = true
 ```
 
-The option with no base is a finding of the manifest, and so is a base that is empty, opens with
-`-` or holds whitespace; `--base` overrides a declared base and stands in for no absent one. A base
-that names no commit, or that shares no history with the tip, as a shallow clone whose boundary lies above the branch's start gives, refuses
-the run, exit 2. Where the cited commit is already on the main branch, the base is stale: fetch it.
+Without a base, `commits` cannot tell which commits belong to the branch. The same holds for a declared base
+that names no commit in this clone or shares no history with the tip, and for a shallow clone that may lack commits of the branch. It then judges
+the rest, says why this was not checked and what to do, and a pass ends with what was left out:
+
+```
+PASSED: no findings in the form and citations of the messages and of the newest commit's files. Not checked: SHAs of the branch's own commits
+```
+
+The same with a base given by `--base` refuses the run, exit 2. The gate `commits` of the gates library passes one, so it refuses too. A declared base that is empty, opens with
+`-` or holds whitespace is a finding of the manifest. Where the cited commit is already on the main branch, the base is stale: fetch it.
 The argument is `design@check@branch-shas-are-refused`.
 
 `check` reads no range of history, and `commits` judges the range it is given, or HEAD alone, per
 `design@check@check-reads-no-range-of-history`. The recommended Rust gates include
-`commits origin/main..HEAD`.
+`commits origin/main..HEAD --base origin/main`.
 
 **The range need not end at the checkout.** Any range `git rev-list` resolves is judged if it has one newest commit, and where HEAD sits changes nothing. The uses a range serves:
 

@@ -92,7 +92,7 @@ Even when the files at the end are the same, a rewrite can lose something.
   commit. See [retiring a plan](../methods/plan.md).
 - **Good divisions.** Regrouping by path merges a refactor or a move with a change of the same files.
 - **What a message explained.** Read the messages of the commits that go, and keep what a later reader needs.
-- **Revisions named in a handoff or given to a reviewer.** Update them if they will disappear.
+- **Revisions named in a handoff or given to a reviewer.** Update them if they will disappear. In a working document, name a commit of the branch by its subject, which a rebase keeps.
 
 If the integration procedure itself squashes commits, arrange for the documents to survive first.
 

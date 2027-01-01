@@ -37,6 +37,9 @@ None of them is mandatory. The owner once found that `commits` "makes little sen
 target project it makes more sense". It then judged the files of every commit too, which `design@check@only-the-newest-files-are-judged` ended.
 We keep it in the list for the messages, which cannot be corrected on main, and this repository runs it again.
 
+The gate gives its base to `commits` with `--base` too, and not only in the range. Without one, `commits` passes and says that it did not look for
+SHAs of the branch, per `design@check@branch-shas-are-refused`. Nobody sees what a gate that passed has printed, so a project whose manifest declares no base would never learn of it.
+
 The owner also named an oddity of this gate, which remains. It "does not show the same behavior once on main than on the brannch", since main has no
 commits of its own to judge. "This is quite weird for a gate."
 

@@ -389,7 +389,7 @@ that reopened a choice can help a later reader understand why the plan
 changed. Explain the outcome of consequential findings in the plan.
 If someone reassessed a repair, link that report alongside the original.
 
-When you hand work over, say in the plan or the pull request what was examined, at which revision, and where the reports are.
+When you hand work over, say in the plan or the pull request what was examined, up to which commit, and where the reports are. In a document or a message, name a commit of the branch by its subject, since a rewrite gives it a new hash. A repair folded into that commit does not change the subject, so say what changed after the reader saw it.
 If you take over work and cannot tell what was examined, find out before you rely on it. What you cannot establish counts as unread. Have only that read.
 
 ## Has the work been examined enough?

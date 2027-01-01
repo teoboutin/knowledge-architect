@@ -103,8 +103,8 @@ depths. Where the clone was too shallow to hold the common ancestor, `git
 merge-base` exited 1. From the first depth that held it, the range had all
 three commits. So the merge base never came out as a wrong commit. (S1)
 
-This holds for a linear branch. A branch that merged main could hold a merge
-base and still miss commits. We did not try one.
+This holds for a linear branch. A branch that merged main can hold a merge base and still miss commits. A test of `commits` clones such a branch at depth 2, and the clone has the merge
+base while commits from before the merge are missing. See `design@check@branch-shas-are-refused`.
 
 ### A range that starts at a branch can be cut without a word
 
