@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, minor: the gate `commits` of `rust_project` passes the base that you give to `rust_project` as `--base` too. So it refuses the hash of a commit of the branch also if knowledge-architect.toml declares no base. Name such a commit by its subject. If you compare the arguments of
+  that gate in a test, add `--base` and the base after the range.
+  In CI, check out the head of a pull request and not the merge that GitHub prepares by default, since the message of that merge names your commit by its hash. The workflow that `klarch init` writes does so.
+
 ## 0.15.0
 
 - New features, minor: what a failed gate printed stays in target/gates/failed/ after the next run, for the last five failures of each gate, and the report names the file. A run

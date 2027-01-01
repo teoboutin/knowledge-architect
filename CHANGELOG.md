@@ -4,8 +4,18 @@
 
 ### Migration
 
+#### knowledge-architect-gates
+
+- minor: the gate `commits` of `rust_project` passes the base that you give to `rust_project` as `--base` too. So it refuses the hash of a commit of the branch also if knowledge-architect.toml declares no base. Name such a commit by its subject. If you compare the arguments of
+  that gate in a test, add `--base` and the base after the range.
+  In CI, check out the head of a pull request and not the merge that GitHub prepares by default, since the message of that merge names your commit by its hash. The workflow that `klarch init` writes does so.
+
 #### knowledge-architect
 
+- major: `commits` always refuses the hash of a commit of the branch itself, in a message or in a document of the newest commit, if the manifest declares `base` under `[project]`. Delete the lines `[commits]` and `refuse-branch-shas` from
+  knowledge-architect.toml, whatever value they give. `check` reports them, and the table has no other key. If the manifest has no `base` under `[project]`, add one, such as `base = "origin/main"`, or `commits` cannot check this any more. No setting replaces them, since a rebase gives every commit of a branch a new hash. Name such a commit by its subject. A `git revert`
+  of a commit of the branch writes its hash into the message, so take that line out. If a project declares no base, or the clone does not have it or is too shallow, `commits` goes on, and says what it did not check and what to do. The last line of a pass names it too.
+  It used to exit with 2 where the option was on and the clone did not have the base. It still does for a base given with `--base`. In an extension, remove calls of `Manifest::refuses_branch_shas`, which is gone.
 - minor: the last line of a passing `check` or `commits` goes on after `PASSED: no findings` and says what was judged, such as "in the structure of the project and its record". If a script of yours compares the whole line, use the exit code or the beginning of the line.
 
 #### knowledge-architect-methodology
@@ -37,6 +47,7 @@
   - A plan names the step or the issue that holds each thing it puts off.
   - An agent that finds a fault in klarch or the handbook tells you, so that you can report it to us. It shows you the text before it asks to send anything.
   - A plan that is reviewed goes to the reader of the project record, who also looks for designs that the plan does not mention and checks what it says about the code. The reader for fitness comes as well if the plan changes what users can do.
+- patch: Review and Contribute ask agents to name a commit of the branch by its subject in a plan, a handoff or a message, and no more by its hash, which `commits` refuses.
 - patch: AGENTS.md says what `check` is for and that it never verifies what a text means, and asks agents to claim no more of a tool's result than what the tool judged.
 - patch: Record says not to clear a finding by putting the citation of an existing entry into plain words, and the reviewer of the project record looks for passages that rely on an entry without citing it.
 - patch: about twenty orders in AGENTS.md and the methods now say in a sentence what the step is worth, such as the reviews, the check of a premise before you agree with an idea and the restoring of the methods after a compaction. These steps cost much or question something that the agent is sure of, and owners see agents skip a step when they see only its cost. Whether they now skip it less is not measured.

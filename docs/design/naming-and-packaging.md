@@ -71,7 +71,7 @@ groups and nobody compared them with a flat list. They could merge if one of the
 
 | Program | What stays |
 | --- | --- |
-| `klarch` | The exit codes of `design@cli@exit-code-ladder`. The last line of `check` and `commits`: one that begins with `PASSED: no findings` and goes on with what was judged, `FAILED: 1 finding above` or `FAILED: <n> findings above`. |
+| `klarch` | The exit codes of `design@cli@exit-code-ladder`. The last line of `check` and `commits`: one that begins with `PASSED: no findings` and goes on with what was judged and what was left out, `FAILED: 1 finding above` or `FAILED: <n> findings above`. |
 | A project's gates command | Its exit code, and the full output of each gate under target/gates/ |
 | `mutate run` | The exit codes, the line `mutation applied to <file>, first changed line <n>`, and the line `<file>: <verdict>, <evidence>`. The verdict is `caught`, `SURVIVED`, `unmutatable here` or `no verdict`. The evidence can change. |
 

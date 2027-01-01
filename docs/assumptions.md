@@ -39,6 +39,11 @@ An operation still has to check the range it works on. A rewrite can need commit
 the project usually does. A merge elsewhere in the repository need not matter to it. If merge-based development becomes
 a use we support, look again at how we identify the changes under review, check their history and integrate them.
 
+**Declared applications**
+
+- Why refuse a commit identifier that works today? `design@check@branch-shas-are-refused`
+  A project that never rewrites a branch would be refused citations that last.
+
 ### Routine agent operations can proceed independently `assumption@routine-agent-access`
 
 From Who do we build this for? `design@knowledge-architect@development-scope`

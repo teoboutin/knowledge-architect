@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `commits` always refuses the hash of a commit of the branch itself, in a message or in a document of the newest commit, if the manifest declares `base` under `[project]`. Delete the lines `[commits]` and `refuse-branch-shas` from
+  knowledge-architect.toml, whatever value they give. `check` reports them, and the table has no other key. If the manifest has no `base` under `[project]`, add one, such as `base = "origin/main"`, or `commits` cannot check this any more. No setting replaces them, since a rebase gives every commit of a branch a new hash. Name such a commit by its subject. A `git revert`
+  of a commit of the branch writes its hash into the message, so take that line out. If a project declares no base, or the clone does not have it or is too shallow, `commits` goes on, and says what it did not check and what to do. The last line of a pass names it too.
+  It used to exit with 2 where the option was on and the clone did not have the base. It still does for a base given with `--base`. In an extension, remove calls of `Manifest::refuses_branch_shas`, which is gone.
 - Migration, minor: the last line of a passing `check` or `commits` goes on after `PASSED: no findings` and says what was judged, such as "in the structure of the project and its record". If a script of yours compares the whole line, use the exit code or the beginning of the line.
 - New features, minor: `klarch history split-by-path --group 'records=*.md'` splits each commit of the branch that changes Markdown and something else into two. A group can be any path pattern of Git, and
   there can be several. The files at the end stay the same, and uncommitted work can stay where it is.

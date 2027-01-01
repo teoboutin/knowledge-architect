@@ -53,8 +53,8 @@ One answer can be offered through several interfaces. The principle is about com
 
 ## How does a project say which branch its work merges into? `subject:the-branch-base-is-one-project-key`
 
-With `base` under `[project]` in knowledge-architect.toml. The owner proposed one key for the whole project in December 2026. Until then
-only the history commands had one. `commits` judged the range it was given, so a message that cited an
+With `base` under `[project]` in knowledge-architect.toml. The owner proposed one key for the whole project. A tool that takes something else for the base
+gives a wrong answer without a sign. While `commits` took the start of the range it was given, a message that cited an
 earlier commit of the branch by its SHA passed locally and was refused after the push.
 
 ### Who reads it
@@ -70,7 +70,8 @@ earlier commit of the branch by its SHA passed locally and was refused after the
 `--base` replaces the key for one run. The program that runs this repository's own gates repeats `origin/main` in its source, since
 `cargo x` starts without building the crates that read a manifest.
 
-Nothing checks that the branch exists. The first command that needs it fails with the name.
+Nothing checks that the branch exists. The history commands and the gates fail with the name. `commits` goes on, since most of what it judges needs
+no base, and says what it could not check.
 
 ### Name the remote too, and alike in every clone
 
