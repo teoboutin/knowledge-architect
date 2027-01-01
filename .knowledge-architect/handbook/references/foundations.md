@@ -107,24 +107,7 @@ support, cases outside the support promise and cases the owner positively
 excludes. Depending on Git today need imply no objection to another
 version control system tomorrow.
 
-**Try the reasoning elsewhere.** A principle should tell a reader when
-to act, how and why. Test a second application and a counterexample.
-Outside its scope, leave it alone. For an exceptional cost, explain the
-departure. For repeated exceptions, reconsider its scope. If its premise
-fails, revise the reasoning and revisit choices that depended on it.
-
-**Separate expectation from evidence.** Observed short discussions may
-justify expecting most to fit one session. Describe what that expectation
-allows, how to recover from exceptions and what would undermine future
-reliance. A condition required for correctness deserves a stronger warning
-than an ordinary case. Keep a premise used by one choice with that choice.
-
-Declare a principle or assumption within the design subject that
-explains why the project needs it. In the declaration itself include
-enough context to judge when to apply it, even when reading the whole
-collection separately. Check that reading with `cargo klarch show principles`
-or `cargo klarch show assumptions`. Edit the source subject and regenerate
-the reading copies with `cargo klarch generate`.
+[Write a principle or an operating assumption](../references/knowledge/principles.md) has the tests for those two.
 
 ## How far does the wording reach?
 

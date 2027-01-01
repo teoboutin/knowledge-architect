@@ -194,7 +194,7 @@ the first one. It also creates another place to keep current. If the
 reader saw the limit and misunderstood its scope, the same words in
 a second place could reinforce the mistake.
 
-### Trace where relevant knowledge was lost `principle:trace-knowledge-loss`
+### Trace where relevant knowledge was lost
 
 When a contributor overlooks a constraint, follow it from its source
 to the decision. Try this for both project knowledge and the methods
@@ -209,7 +209,9 @@ we teach. Establish where the evidence runs out before choosing a repair.
 | Interpretation | What did the reader understand the passage to mean in this situation? |
 | Application | If the reader understood it, what competing demands or practical obstacles affected their choice? Was departing from it justified? |
 
-When designing a selection tool, identify what it cannot see. Give
+The reference on assessing the record teaches these questions to every project.
+
+When designing a selection tool of ours, identify what it cannot see, as `principle@incomplete-verification` asks of any result. Give
 readers a route beyond its results. An author and an independent
 reviewer starting from the same selection can share the same omission.
 

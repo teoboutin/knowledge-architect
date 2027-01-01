@@ -71,14 +71,16 @@ investigation. An independently useful tool can have narrower requirements.
 We expect changes to reach the main branch one after the other. The procedures for integration and review
 are written for that.
 
-The owner prefers to work this way, and stated it as a condition for the same reason as Git. We require it because
-one uniform way of working saves writing the procedures again in each project. The owner finds
-it the one debatable requirement among our shared procedures for Git, gates and merging, and suggested an option in the manifest. See
-`issue@knowledge-architect@linear-history-could-be-an-option`.
+The owner stated this condition, and finds it debatable as a requirement. We have it because one uniform way of working saves writing the procedures again in each project.
 
 An operation still has to check the range it works on. A rewrite can need commits with one parent each, whatever
 the project usually does. A merge elsewhere in the repository need not matter to it. If merge-based development becomes
 a use we support, look again at how we identify the changes under review, check their history and integrate them.
+
+### How firm is the requirement of a linear history?
+
+The owner prefers to work this way, and stated the condition for the same reason as Git. They find it the one debatable requirement among our
+shared procedures for Git, gates and merging, and suggested an option in the manifest. See `issue@knowledge-architect@linear-history-could-be-an-option`.
 
 ### Routine agent operations can proceed independently `assumption:routine-agent-access`
 

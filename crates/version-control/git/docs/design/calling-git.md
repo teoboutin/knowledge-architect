@@ -4,14 +4,14 @@
 
 Several of our tools need to read or change a Git repository. The owner gave
 that as the reason for this library. They described its purpose as flexible access from Rust
-"in a safe and well tested manner".
+"in a safe and well tested manner", and asked
+for a principle, so that future work follows it.
 
 ### Reach Git through the shared library `principle:git-is-reached-through-the-shared-library`
 
 When Rust code of our tools needs something from Git, use the library. If the operation
 is missing and can be stated in Git's own terms, add it there. A private call can disagree with
-the others about which repository and which index it works on, and nobody notices. The owner asked
-for a principle here, so that future work follows it.
+the others about which repository and which index it works on, and nobody notices.
 
 What to do with the answer stays with the tool. A shell script or a workflow can call Git. A test may do so too
 when it checks the library or a command built on it, since a fault in the library could otherwise hide in both.

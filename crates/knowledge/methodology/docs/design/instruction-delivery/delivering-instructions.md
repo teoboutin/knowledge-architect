@@ -314,10 +314,10 @@ from it, may appear only in the body.
 
 So every agent reads the assumptions in full before it concludes anything from what it observes, and the principles before it takes a decision. The owner stated this on 27 December 2026. "Principles and assumptions are always needed to understand the project, and before taking any decision or reaching any conclusion about an observation."
 At least, they said, a conclusion about an observation needs the assumptions, and a decision needs the principles, and reading them is important, "it comes just after the goals, maybe at the same level".
-So AGENTS.md has a section for them after the goals. Until then only Investigate asked for it, and only for project decisions. An observation is read through assumptions too, so someone who only explains a behaviour needs them as much. AGENTS.md says it, since an agent with a role may never open Investigate. It costs every agent about 6,000 words here, and little in a young project.
+So AGENTS.md has a section for them after the goals. Until then only Investigate asked for it, and only for project decisions. An observation is read through assumptions too, so someone who only explains a behaviour needs them as much. AGENTS.md says it, since an agent with a role may never open Investigate. It costs every agent about 5,000 words here, and little in a young project.
 
 The goals are read in full before a choice that could change what the project does for its users, what they can rely on or what it spends effort on. This is the condition of AGENTS.md, and Investigate now has the same. The duty for the two other files is wider. Readers consult the design subjects behind the declarations
-as the question asks. Name the files and ask for a separate read of each. AGENTS.md once gave commands instead, and `show principles` prints more here than Claude Code shows of a command. Combining
+as the question asks. Name the files and ask for a separate read of each. A harness cuts the output of a command sooner than a file, per `grounding@methodology@handbook-file-reads`, and a collection can outgrow that. Combining
 several commands can turn individually readable answers into a single
 preview. A project whose foundations no longer fit in a few reads would
 have to weigh this again. Reading everything would then compete with the
@@ -678,7 +678,7 @@ decision and its scope where later readers encounter the conflict. Keep
 one-time exceptions local to the occasion.
 
 Explain in the introduction which authority each kind of instruction has,
-so that readers can interpret a method before they use it. It gives the three levels of `principle@teach-methods-before-rules`,
+so that readers can interpret a method before they use it. It gives the three levels of `design@knowledge@agents-stretch-rigid-rules`,
 and says that the operating conditions of a tool hold for whoever uses it. Group
 essential responsibilities in the method where they apply. Say there and
 at entry that they are mandatory and that only the owner can make an

@@ -37,7 +37,7 @@ session received. While working on the change in 102e30b5b, a session
 asked for the principles, the assumptions and an index of the goals in one
 command. The harness returned a shortened preview. The session then chose
 what to open from the titles. A stronger reminder to read the foundations
-would have missed the cause. See `principle@trace-knowledge-loss`.
+would have missed the cause. See `design@knowledge@where-knowledge-was-lost`.
 Repeated failures with the direction in plain view would count against
 the expectation itself.
 

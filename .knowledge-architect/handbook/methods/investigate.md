@@ -171,6 +171,8 @@ Use `cargo klarch search` with synonyms and the words that the author may have u
 An entry that matters can be missing, so if nothing fits the problem, search once more in other words. Two searches are enough to go on, though they do not show that nobody met it. To go through the titles of one kind, use `cargo klarch list issue` or
 `cargo klarch list design`, with `--in <component>` for one component.
 
+**If the project knew it and someone overlooked it, find out [where that knowledge stopped](../references/assessment/knowledge.md#why-did-someone-miss-what-the-project-knew) before you change the record or an instruction because of it.** The repair of the software need not wait. Writing it down a second time does not help whoever read it and misunderstood.
+
 ### Follow a connection in either direction
 
 Suppose you have found the line causing a failure. You still need to

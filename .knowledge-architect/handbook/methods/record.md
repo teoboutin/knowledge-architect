@@ -127,8 +127,8 @@ and what would lead a newcomer to it. One finding can serve several purposes.
 | A problem, a question or a possible improvement that nobody takes up now | An [issue](#track-unfinished-work) |
 | Something the owner told you | See [the table for it](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask) |
 | Something the owner requires of the whole project | A goal, in words [they confirm](#record-what-the-owner-told-you). It binds because the owner requires it. |
-| Reasoning that transfers to other choices | A principle. If it is settled and already guides work, explain its basis, scope, application and limits now. |
-| A condition we rely on | An assumption, explained in the same way |
+| Reasoning that transfers to other choices | A [principle](../references/knowledge/principles.md), once it is settled |
+| A condition that several designs rely on, or are likely to | An [assumption](../references/knowledge/principles.md) |
 | Something observed, reported or inferred that others may need | [Grounding](#preserve-an-investigation-someone-else-can-build-on), with its sources and conditions. If an investigation establishes more than you needed, preserve what is costly and reusable there too. |
 | A problem and the choices behind our answer to it | A [design subject](#explain-an-engineering-problem-and-its-resolution) |
 | A change that the project agreed on and the software does not follow yet | The design, now. [Mark the difference](#when-the-design-runs-ahead-of-the-software). |
@@ -137,7 +137,8 @@ and what would lead a newcomer to it. One finding can serve several purposes.
 | A design discussion with the owner | [An archive in Git history](#keep-the-circumstances-of-a-decision) |
 | Knowledge that people would read and maintain without the software, such as the equations of a method or the rules of a game | Perhaps a [collection of its own](../references/handbook.md#would-readers-use-this-knowledge-as-a-collection-of-its-own) |
 
-These are examples. Before you propose a goal, a principle or an operating assumption, or change what one requires, read
+These are examples. Before you write or reword a principle or an operating assumption, read [how to write one](../references/knowledge/principles.md). Every session reads it.
+Before you propose a goal or change what one requires, read
 [what kind of knowledge it is](../references/foundations.md#what-kind-of-knowledge-emerged) and [how far its wording reaches](../references/foundations.md#how-far-does-the-wording-reach), and for a change
 [what the earlier wording protected](../references/foundations.md#what-did-the-earlier-wording-protect). They say when to ask the owner.
 
@@ -190,7 +191,7 @@ nothing, since a recorded remark looks important to whoever reads it later.
 | --- | --- | --- |
 | What they want | "A reading must never disappear silently." | A goal, in words the owner confirms |
 | What they do not support | "We don't serve hospitals." | The account of the project's scope, or an assumption if designs rely on it. Say whether they refuse it or only promise nothing. |
-| Who uses the project, how, and what can be taken for granted | "Laboratories often work without a network." | An assumption, in the design that relies on it |
+| Who uses the project, how, and what can be taken for granted | "Laboratories often work without a network." | An assumption, if more designs are likely to rely on it, and otherwise the one that does |
 | How to weigh one thing against another | "I'd rather lose speed than a reading." | A principle, or a goal if it binds |
 | What happens in the world outside | "The instrument was recalibrated in May." | Grounding, with who said it and when |
 | What to do in this one case | "Keep the old name here." | The design of that case |

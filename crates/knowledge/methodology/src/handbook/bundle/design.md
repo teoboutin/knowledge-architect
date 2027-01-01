@@ -493,6 +493,7 @@ use does not always tell you about future use. Ask why nobody used it.
 | No document or instruction mentions it, or only its author knew | Tell the people it was meant for, then look again. |
 | It is for a rare event, such as a recovery | Judge it by what would happen without it on that day. |
 | Its need is gone, or something else meets it | Propose the removal and say what replaces it. |
+| Nothing can reach it, such as a function without a caller inside a program | Remove it, since no user could ever have met it. A library function that others may call is different. |
 | Nobody can say what it was for | Read [how to recover a reason](handbook:references/knowledge/recovery.md) and search its history, then ask the owner. |
 
 Weigh what it costs to keep as well. When you propose a removal to the owner,
@@ -531,8 +532,7 @@ the other. If both would serve, a preference or a tie can be part
 of the explanation. If nobody weighed the alternatives, say so.
 
 Try the reason for a choice on another decision. Look for a case where
-it would mislead. If the reasoning already guides several choices, and contributors would go wrong without it, propose a principle,
-with a method for applying it and limits. [Preserve](handbook:methods/record.md)
+it would mislead. If the reasoning already guides several choices, and contributors would go wrong without it, propose [a principle](handbook:references/knowledge/principles.md). [Preserve](handbook:methods/record.md)
 a useful local reason with the decision it explains.
 
 During discussion, a [working document](handbook:methods/plan.md)

@@ -274,7 +274,7 @@ probable that this had happened several times. A method works in one case and lo
 generic, so we require it for every piece of work. Then it meets a case it does not fit. We bend the method until it applies,
 which can break it, or we add conditions on when it applies, which nobody can interpret any more.
 
-### Give each instruction the authority it needs, and no more `principle:teach-methods-before-rules`
+### Give each instruction the authority it needs, and no more
 
 This is for whoever writes or revises instructions for agents. **Ask first whether the process itself matters, or only its result.**
 
@@ -282,7 +282,7 @@ This is for whoever writes or revises instructions for agents. **Ask first wheth
   the design. Asking before a publication respects who decides. A good result does not make up for leaving these out.
 - **Only the result matters** for most methods. If a design record is clear, nobody needs to know which page its author followed. If it is not, the reader of the record finds that.
 
-The owner thinks that this is "the main distinction we lacked in v0.12". There are three levels.
+There are three levels.
 
 | Level | What it is for | A lapse |
 | --- | --- | --- |
@@ -291,11 +291,9 @@ The owner thinks that this is "the main distinction we lacked in v0.12". There a
 | **Guidance** | Approaches and ways to handle different pieces of work, which do not fit every task | None. The agent chooses how to use the ideas. |
 
 **Teach how to decide, argue or record a design mostly as guidance.** It can take many shapes, and no rigid set of instructions or decision tree covers them.
-Explain what a method achieves, when it helps and where it stops helping. The agent can then handle the case that the author did not think of. The owner expects this to
-become more reliable as agents become more capable.
+Explain what a method achieves, when it helps and where it stops helping. The agent can then handle the case that the author did not think of.
 
-**Ask of a new instruction whether guidance would do, and argue for any higher level.** Instructions get added one at a time, each with a good reason. When the policy is to write all of them as absolute orders, as
-in our version 0.12, each addition has to be fitted around the others, and one of little importance binds like a vital one.
+**Ask of a new instruction whether guidance would do, and argue for any higher level.** Instructions get added one at a time, each with a good reason. When the policy is to write all of them as absolute orders, each addition has to be fitted around the others, and one of little importance binds like a vital one.
 The more an instruction costs and rules out, the stronger its reason has to be.
 
 | Level | What speaks for it | For example |
@@ -312,11 +310,16 @@ and leave it bare, unless it asks for much more work, questions what the agent a
 Where a lapse would be costly and leave no sign in the result, let a second reader look too, or a tool show it. That alone makes no step essential. Many plain instructions exist because a lapse is hard to see, and we would be back at orders for everything.
 
 That a tool could check something is no reason to require it. A line that names a mutation in each test is easy to check and would bring back invented ones.
-See `principle@rules-serve-quality` when an instruction makes the work worse.
+See `design@knowledge@rules-that-work-against-their-purpose` when an instruction makes the work worse.
 
-The levels, what a lapse means at each and the advice on teaching design come from the owner. That a result can be essential too, the question to ask of a new instruction, the table of reasons and the advice on costly lapses are ours.
-The table does not explain every responsibility we have. Looking for improvements fits none of its rows, and nobody has examined yet which level it needs.
 None of this lets a reader move an existing essential responsibility to another level.
+
+### Where the three levels come from
+
+The owner calls the question whether the process or only its result matters "the main distinction we lacked in v0.12", whose policy was to write everything as an absolute order. The levels, what a lapse means at each and the advice on teaching design come from them. They expect teaching to
+become more reliable as agents become more capable. That a result can be essential too, the question to ask of a new instruction, the table of reasons and the advice on costly lapses are ours.
+
+The table does not explain every responsibility we have. Looking for improvements fits none of its rows, and nobody has examined yet which level it needs.
 
 ### Too little is a failure as well
 
@@ -366,12 +369,10 @@ Most of those ending in `-history.md` have a section that goes through the argum
 `design@methodology@choosing-verification` keeps the owner's observation on
 mutations and what else may explain it.
 
-### Put the quality of the work before a rigid rule `principle:rules-serve-quality`
+### Put the quality of the work before a rigid rule
 
 The quality of the documentation and the readability of the commits come
-before any rigid rule we have. In the owner's words, "In most cases those rigid
-rules are intended to improve quality, if they prevent it I'd rather question
-their existence".
+before any rigid rule we have. A rule is there to improve them. If it prevents that, question the rule.
 
 Notice when you are producing something only because a rule asks for it. It
 may be a reason nobody had, a test for a mistake nobody fears, a heading that says
@@ -394,19 +395,25 @@ rule, say what it is for and where it stops. A reader who knows only its form ma
 apply it to work it was never meant for.
 
 For example, we require an internal heading in every design subject, because
-headings help a reader find their way. In a trial conversion of our record, 265
+headings help a reader find their way. Repeating the title as a heading would pass the check and help nobody.
+
+### Where this comes from
+
+The owner put it this way. "In most cases those rigid rules are intended to improve quality, if they prevent it I'd rather question their existence."
+
+We applied it to the rule on headings. In a trial conversion of our record, 265
 subjects held a single block of prose. Making them pass at once would have meant
-repeating their titles as headings. So we convert the record on a branch, where `check` may fail
-until someone has worked on each text. A title repeated as a heading would pass sooner and help nobody.
+repeating their titles. So we converted the record on a branch, where `check` could fail
+until someone had worked on each text.
 
 ### Why not settle for fewer rules?
 
 A clear rule spares each contributor the same decision, and a check catches
-what nobody would notice by reading. The principle therefore asks what a rule
+what nobody would notice by reading. So we ask what a rule
 protects before setting it aside.
-`principle@teach-methods-before-rules` and
+`design@knowledge@agents-stretch-rigid-rules` and
 `principle@preserve-opportunities-for-judgement` help decide whether to add a
-requirement at all. This one applies once the requirement exists. Where a step
+requirement at all. What stands here applies once the requirement exists. Where a step
 only costs effort, use `principle@lifetime-cost-of-work`.
 
 ### What do adopting projects receive?

@@ -54,7 +54,7 @@ Verify each harness actually delivers AGENTS.md at startup.
   lie outside a feature worktree. In Codex an agent gets
   the sandbox of the session that launches it, and a definition cannot
   widen it. With `workspace-write`, a session started in a feature worktree
-  could write to neither directory in our trial. One started in the
+  could write to neither directory when we tried Codex 0.179.0. One started in the
   principal checkout could write to both. The project decides how to
   allow this.
 - **Agents share the memory of the session.** On a Linux desktop with systemd,

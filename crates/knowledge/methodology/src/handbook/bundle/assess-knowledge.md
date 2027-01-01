@@ -39,6 +39,24 @@ identifier has already solved much of the discovery problem.
 | Two accounts lead to different conclusions. | Check dates, conditions, intended behaviour, actual behaviour and any agreed gaps before judging which account needs repair. |
 | Both routes agree. | Could both repeat the same mistaken assumption? Look for an independent observation, an external commitment or a decision only the owner can explain. |
 
+## Why did someone miss what the project knew?
+
+%% See `design@knowledge@where-knowledge-was-lost`.
+When work overlooked something that was known, follow that knowledge from its source to the choice. Repair a defect in the software right away. Find where
+the knowledge stopped before you change the record or an instruction because of it. The likeliest explanation is enough, if you say that it is one. A second copy of a passage helps nobody who read the first one and misunderstood it, and it has to be kept up to date too.
+
+| Where it can stop | What to look at |
+| --- | --- |
+| Nobody wrote it down. | Could they have learnt it at all? |
+| It is written where no tool recognises it. | Does a lookup of that kind of knowledge show it? |
+| They never looked, since they were sure or saw no occasion. | What could have told them, where they made the choice? |
+| The search does not lead to it. | Start with the problem alone, in the words of someone who has it. |
+| It did not reach them in time. | The assignment or the exchange they really had, and the record at the revision they used. That a lookup works today does not show that it did then. |
+| They read it and understood something else. | What did they take it to mean in their case? |
+| They understood it and did otherwise. | What stood against it? They can have been right. |
+
+Several can hold at once. If the evidence does not tell them apart, say so.
+
 ## Read through a change in meaning
 
 Take a promise that has changed. Follow an incoming citation and

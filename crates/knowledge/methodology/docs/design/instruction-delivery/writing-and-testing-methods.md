@@ -235,6 +235,35 @@ An implementer confronting the error needs different help, such as
 how to find an independent oracle. Sharing the distinction between
 activities does not by itself justify sharing the whole passage.
 
+## What does a reader need to write a principle? `subject:principles-are-instructions`
+
+Every session reads the principles of its project in full before it decides anything. So they are instructions, written by the project for its own agents and kept in the design record because the reasoning stands there. The owner put it this way, and
+believes that the rules for authors apply to them. They find a story in a principle "a bit less critical" than in the handbook, since its context is clearer, and still of little use there.
+
+### What had gone into them
+
+On 1 January 2027, 8 of our 19 principles held an event, a count or a quotation as their support, and principles of another project did too. Nothing in the handbook said that these belong beside the principle and not in it. About 20 lines taught principles, inside a long reference about goals.
+
+So a page of its own says what goes in and what stays beside it in the same subject. The collection takes a declaration with everything under its heading, so another heading is enough to keep the evidence near and out of what everyone reads.
+
+An assumption keeps its source inside. It gives no order, and a reader has to know how far to trust it.
+
+### Why are they taught apart from goals?
+
+Goals seldom change and only the owner can change them. Principles come out of ordinary design discussions and are revised with them, per `design@knowledge@goal-authority`. From 24 December 2026 to 1 January 2027 this project gained 4 principles and reworded some 20 times, while 3 commits touched the goals. Without the five that were no principles for us, 1 was new and about 12 rewordings remain. The owner had noticed the difference and proposed the split. A reader
+who words a principle then opens a short page. Foundations keeps what helps to find and examine goals, and the pages link to each other where one kind could be taken for the other.
+
+For the same reason the reviewer of the record judges principles, as part of the design subject that holds them. Nearly all work gets that reader. The reviewer of foundations is left for goals. Sending both would cost an agent each time a principle changes, and whether it conflicts with a goal is a check of the record reader already. The reviewer of instructions is not sent for a principle either, though it is one. The record reader opens the page, which holds what matters for a principle
+from the rules for authors. That reader does not get the exchange with the owner. Whether a principle says what the owner meant is for the transcript reviewer, whom nearly all work gets as well.
+
+### When does the owner have to be asked?
+
+As for any other design. A principle carries no approval of its own, so an agent can narrow or retire one that no longer fits. But some hold a priority of the owner, such as what to lose first. Who said it stands beside the principle. That it is a priority of the owner stands in it, since whoever departs from it reads only the collection.
+
+### What we have not checked
+
+Nobody has written a new principle with the page yet. We held `principle@migration-by-hand` against it, our longest, and only one paragraph moved out, which answered an objection and helped nobody to decide. A reviewer followed the page in a trial project, where the example arrived without the story beside it. We read our own principles and assumptions against it, mostly for events, counts and quotations. `assumption@git-development` and `assumption@linear-branches-to-rewrite` keep a short quotation as their source. Whether agents propose too many, now that it is easier, would show in the length of docs/principles.md.
+
 ## How should authors decide what to teach? `subject:instruction-admission`
 
 An author can respond to every omission with another reminder. An
@@ -247,11 +276,11 @@ in context. Asking for an answer per clause would split contributions
 that depend on each other and demand paperwork even for a routine edit.
 Admission here means deciding what to offer, where and with what force.
 
-### Ask whether an agent would think of it, and not only whether it knows it `principle:would-it-think-of-it`
+### Ask whether an agent would think of it, and not only whether it knows it
 
 An agent can explain most techniques of software engineering when asked. It seldom brings one up when nothing in its context points to it, per
 `habit@agents@waits-for-a-prompt`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
-considering. This nearly happened to a table of purposes in Investigate. The owner calls the distinction "something very important to consider whenever we write methodology for agents".
+considering.
 
 So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation of the technique. If the step costs much, it can still need to hear what the step is worth. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
 the output of a tool. A prompt in a brief can hand over the author's own suspicion, so leave that out.
@@ -259,24 +288,28 @@ the output of a tool. A prompt in a brief can hand over the author's own suspici
 It does not justify every reminder. Each prompt takes attention from the others, and a long list can end the search instead of starting it. The habit rests on the owner's
 impression. If agents of a later model raise such ideas unasked, prompts can go.
 
+### Where this comes from
+
+The owner calls the distinction "something very important to consider whenever we write methodology for agents". A table of purposes in Investigate nearly went because its questions looked obvious.
+
 ### Why the form of a sentence is a choice
 
 Up to 0.12 our policy was to write everything as an absolute order, whatever its importance. The owner sees the fault of that release there, and not in how agents read instructions. Agents do also apply rules where they do not belong, per `habit@agents@applies-a-rule-too-far`, which made it worse. From 0.13 on they teach, and much of what we expect is worded as something to consider or try. The owner reports that agents act much less reliably on advice, per
 `habit@agents@treats-advice-as-optional`. The two habits pull in opposite directions, so neither form is right for everything. Author asks what is lost if every agent skips the sentence, and whether it would be right nearly every time. If both speak for it, it is a plain instruction with its moment and its limit.
-That is less than an essential responsibility, which only the owner can lift. `principle@teach-methods-before-rules` has the three levels.
+That is less than an essential responsibility, which only the owner can lift. `design@knowledge@agents-stretch-rigid-rules` has the three levels.
 
 Where we want the agent to use discretion, the text says so openly.
 The strictness of 0.12 was "a major defect that lead to all sorts of problems", in the owner's words.
 
 ### Which orders carry their reason?
 
-Most carry none, and their reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". That a bare order also beats one with a short reason is our judgement for small steps, where the reason would be longer than the order. `principle@rules-serve-quality` asks to say what a rule is for, which matters for the third kind below. Three kinds give the reason in a sentence, in the text that the agent receives.
+Most carry none, and their reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". That a bare order also beats one with a short reason is our judgement for small steps, where the reason would be longer than the order. `design@knowledge@rules-that-work-against-their-purpose` asks to say what a rule is for, which matters for the third kind below. Three kinds give the reason in a sentence, in the text that the agent receives.
 
 | Kind | Why |
 | --- | --- |
 | Asks for much more work | Agents want to finish, and skip the step if they do not see what it is worth, per `habit@agents@skips-a-costly-step`. The owner has observed it. |
 | Questions something the agent believes, a conclusion or a habit | The step looks pointless to someone who is sure. The owner proposed this too, and no case was counted. |
-| Could be applied too far | A reader who knows only the form of a rule stretches it, per `principle@rules-serve-quality`. |
+| Could be applied too far | A reader who knows only the form of a rule stretches it, per `design@knowledge@rules-that-work-against-their-purpose`. |
 
 A comment in the source cannot do this, since agents never receive it. A reader who has to judge a case needs the reason that decides it as well.
 

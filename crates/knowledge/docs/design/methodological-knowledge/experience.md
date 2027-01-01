@@ -102,6 +102,24 @@ whether the investigation method alone made that choice clear.
 | What should a contributor recognise and do when that problem arises? | The shared instructions readers encounter on that occasion |
 | What further judgement must someone exercise when developing knowledge-architect? | A local principle if that judgement recurs across choices here |
 
+So what a method of ours teaches is an ordinary subject here and no principle. Agents of this project receive it from the handbook, as an adopter's do. They still find more of the reasoning in our record, which we cannot avoid.
+
+On 1 January 2027 five principles were of this kind, although this subject already warned of it. They were on the authority of instructions, rules that make the work worse, what an agent would not think of, features nobody used and where knowledge was lost. One had hidden a gap. It told
+where knowledge of a project can get lost on its way to a choice, and the handbook taught this only for instructions that did not work. The reference on assessing the record teaches it since a reviewer noticed.
+
+### What does a retired principle have to leave behind?
+
+The handbook has to give the advice at least the weight it had. The owner set this condition on 20 December 2026. "We also must be careful not to give less weight in the shipped product than our principles did." Every session reads a principle, and a reference only when it seems to help.
+
+| Retired principle | Where agents meet its advice |
+| --- | --- |
+| Rules that make the work worse | AGENTS.md, which everyone reads |
+| Features nobody used | Design, before any change |
+| Where knowledge was lost | Investigate, before any change, with a line that leads to the reference on assessing the record |
+| The authority of instructions, and what an agent would not think of | Author, when they write or judge instructions. That covers the brief of a reviewer. For the output of a tool, `design@methodology@instruction-admission` still says it, and nobody is led there. |
+
+If agents here start to neglect one of them, look first at whether the handbook shows it where the choice is made.
+
 ### Distinguish local guidance from what our shared methods should teach `principle:additional-local-choice`
 
 Imagine a contributor who follows our shipped methodology perfectly.

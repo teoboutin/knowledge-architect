@@ -23,7 +23,7 @@ We expect that mostly the owner will ask for it. You can also propose it when yo
 A subject in two places can be right. The same caution may meet its reader at two different moments, such as before a dispatch and before a clean-up. Ask whether
 the reader needs both places for one task.
 
-Each rewrite can lose something. We gathered four of our methods in this way, and had to repair something in each. So choose the smallest change that helps.
+Each rewrite can lose something, even when every sentence survives. So choose the smallest change that helps.
 
 - **Leave the page** if each subject stands together. Say so, also when the owner asked for the rewrite. Few readers and little use speak for waiting too.
 - **Move or link a few passages** if a reader would miss only those.

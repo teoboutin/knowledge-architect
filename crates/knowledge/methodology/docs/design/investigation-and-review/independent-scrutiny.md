@@ -243,7 +243,7 @@ which a project can teach in its own reviewer role.
 A review has two tasks that pull apart. Some mistakes come back so often that someone should look for each of them every time. Others depend on what this work means and does, and nobody can list
 them. A role that states both in the same tone leaves the reader to guess which is which. Readers do drop orders without saying so, per `grounding@methodology@how-reviewers-use-their-role`, though we do not know that the tone is why.
 
-So a role uses the three levels of `principle@teach-methods-before-rules`, each under a heading of its own.
+So a role uses the three levels of `design@knowledge@agents-stretch-rigid-rules`, each under a heading of its own.
 
 | Part | Level | Holds |
 | --- | --- | --- |
@@ -291,7 +291,7 @@ answer to say that it was only read. We saw no sign that this rule helps, since 
 
 - `relies-on` `grounding@methodology@how-reviewers-use-their-role`
   It shows which orders readers drop, and what they find outside the lists.
-- `relies-on` `principle@teach-methods-before-rules`
+- `relies-on` `design@knowledge@agents-stretch-rigid-rules`
 
 ## When can scrutiny still change the direction? `subject:early-scrutiny`
 
@@ -434,7 +434,7 @@ reach an equally sound approach. Ask what the technique would change.
 
 For plain instructions, reviewers judge the result and never how the author worked. The owner requires this. Such instructions are there to make the work better, so whether
 someone followed one matters only as far as the result shows it. A design written as a ledger of changes is a defect in the record, whoever read which page.
-A reviewer who went through the steps would also report many that changed nothing. What binds is different, such as an essential responsibility or an instruction of the owner. There the process can matter in itself, per `principle@teach-methods-before-rules`, and only the owner can accept that it was not met.
+A reviewer who went through the steps would also report many that changed nothing. What binds is different, such as an essential responsibility or an instruction of the owner. There the process can matter in itself, per `design@knowledge@agents-stretch-rigid-rules`, and only the owner can accept that it was not met.
 What this leaves open is a lapse that the result does not show, such as a search nobody made. A reviewer can only find what was missed by looking for it independently.
 
 ### What if the contribution changes its own standard?

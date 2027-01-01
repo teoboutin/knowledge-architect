@@ -604,6 +604,7 @@ pub fn bundled() -> Sources {
         "branch-shape.md",
         "integration.md",
         "presentation.md",
+        "principles.md",
         "prose.md",
         "record.md",
         "recovery.md",

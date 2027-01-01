@@ -216,8 +216,7 @@ stability. See `issue@knowledge-architect@migration-cost-at-stability`.
 
 ### Justify compatibility and migration machinery by the problem it solves `principle:migration-by-hand`
 
-The owner has repeatedly observed agents treating backward compatibility
-as a requirement even when the project made no such commitment. When a
+Agents tend to treat backward compatibility as a requirement even when the project made no such commitment. When a
 break is accepted, the same concern can reappear as an expectation that
 we supply an automatic migration for every case.
 
@@ -227,13 +226,9 @@ interactions can make failures harder to anticipate and diagnose. When
 ordinary reads must distinguish successive formats, even projects that
 have upgraded can pay in performance and reliability.
 
-A fallback can also hide that nobody moved. Our mock projects kept a block
-in AGENTS.md that no release ever had, because the checker still accepted it.
-Their tests passed on a layout that new projects do not get. When you keep
+A fallback can also hide that nobody moved. When you keep
 support for an old form, move the ordinary test projects to the new one first
-and test the old one apart. The same mocks had also kept the old record
-format. When we removed the setting, 233 of the 491 tests of their crate failed.
-Ask of any such setting which test project runs without it.
+and test the old one apart. Ask of any such setting which test project runs without it.
 
 #### What do adopters depend on?
 
@@ -261,10 +256,6 @@ knowledge, misdirect a reference or make exploration unreliable, give
 the contributor a finding that locates the problem and explains the
 repair. Leave lesser editorial improvements for the next visit.
 
-Each project converts its records to a given form once. So this is no recurring task in the sense of
-`goal@automate-recurring-tasks`. What does recur at each upgrade is comparing the instructions, which takes a reader, and reading the changelog, which says how to migrate, and
-`klarch changelog` serves that.
-
 Our records combine checked structure with prose. A converter can produce
 a valid record while losing the very distinction the author meant to
 preserve. For example, replacing a link to a particular heading with a
@@ -277,6 +268,19 @@ comparing subject bodies and incoming references before and after the
 move. When preserving the intended destination requires interpreting
 the surrounding argument, point the adopting contributor to the original
 passage and leave that choice to them. State what remains to be examined.
+
+### Is a migration a recurring task?
+
+Each project converts its records to a given form once. So this is no recurring task in the sense of
+`goal@automate-recurring-tasks`. What does recur at each upgrade is comparing the instructions, which takes a reader, and reading the changelog, which says how to migrate, and
+`klarch changelog` serves that.
+
+### Where our own fallbacks hid that nobody had moved
+
+Our mock projects kept a block in AGENTS.md that no release ever had, because the checker still accepted it. Their tests passed on a layout that new projects do not get.
+The same mocks had also kept the old record format. When we removed the setting, 233 of the 491 tests of their crate failed.
+
+That agents treat compatibility as a requirement is what the owner has repeatedly observed.
 
 ## How does a version get published, and what can still be undone? `subject:publish-after-merge`
 

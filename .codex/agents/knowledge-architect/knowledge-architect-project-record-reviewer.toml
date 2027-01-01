@@ -18,11 +18,11 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
-The text of this role has the fingerprint cc879b7b466d70a7. The harness may have given you an older text than
+The text of this role has the fingerprint f57521e2f2c692b5. The harness may have given you an older text than
 your checkout has. Before you start, run this with the path of the directory that holds AGENTS.md in the
 checkout you were assigned.
 
-    git -C <that directory> grep -c cc879b7b466d70a7 -- .codex/agents/knowledge-architect/knowledge-architect-project-record-reviewer.toml
+    git -C <that directory> grep -c f57521e2f2c692b5 -- .codex/agents/knowledge-architect/knowledge-architect-project-record-reviewer.toml
 
 If it prints nothing although that file is there, read the file whole and follow it in place of this text.
 
@@ -86,6 +86,8 @@ Then look at the form.
 - **Place.** Is each entry in the register and the component [where its reader would look](.knowledge-architect/handbook/methods/record.md#where-does-it-belong)?
 - **Citations.** Read each sentence that cites a changed entry or changed code. Is it still true? Does a sentence that repeats a fact cite the entry that explains it?
   Does an argument [declare its reliance](.knowledge-architect/handbook/methods/record.md#what-does-the-connection-mean) on a premise whose loss would reopen it?
+- **Principles and assumptions.** For a new or reworded one, open [how to write one](.knowledge-architect/handbook/references/knowledge/principles.md), which asks different things of the two. Can someone use it who reads nothing else of the subject? Does
+  it hold what belongs beside it, or repeat the handbook? If one was retired, does what replaces it reach whoever needs it?
 - **Tags.** Does a design that describes behaviour the software lacks carry `tag:implementation-gap`, and can a caller tell what works today? Where part of it was built, is the passage narrowed to what remains?
   If a gap or a warning disappeared, was it resolved or lost in the edit? Software that fails an older promise may be a defect, and no gap that the project accepted.
 

@@ -70,12 +70,12 @@ source = "setup.md"
 
 [[reference]]
 id = "foundations"
-description = "Use when starting a project, changing direction, editing the goal register or proposing or questioning a goal, principle or operating assumption."
+description = "Use when starting a project, changing direction, or proposing, editing or questioning a goal."
 source = "foundations.md"
 
 [[reference]]
 id = "assessment/knowledge"
-description = "Use when assessing whether contributors can find, trust and challenge the project record, including after a migration."
+description = "Use when assessing whether contributors can find, trust and challenge the project record, including after a migration, and when someone overlooked what it says."
 source = "assess-knowledge.md"
 
 [[reference]]
@@ -216,13 +216,18 @@ source = "transcript.md"
 [[role]]
 id = "foundations"
 agent = "foundations-reviewer"
-description = "Use when a goal, a principle or an operating assumption changes. Asks whether the commitments still fit together and say what the owner wants."
+description = "Use when a goal changes, or when a project starts or changes direction. Asks whether the commitments still fit together and say what the owner wants."
 source = "foundations-role.md"
 
 [[method]]
 id = "contribute"
 description = "Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards."
 source = "contribute.md"
+
+[[reference]]
+id = "knowledge/principles"
+description = "Use when reasoning from a design could guide other choices, and before writing, questioning, rewording or retiring a principle or an operating assumption."
+source = "principles.md"
 
 [[reference]]
 id = "knowledge/recovery"

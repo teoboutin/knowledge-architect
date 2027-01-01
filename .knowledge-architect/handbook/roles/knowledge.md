@@ -76,6 +76,8 @@ Then look at the form.
 - **Place.** Is each entry in the register and the component [where its reader would look](../methods/record.md#where-does-it-belong)?
 - **Citations.** Read each sentence that cites a changed entry or changed code. Is it still true? Does a sentence that repeats a fact cite the entry that explains it?
   Does an argument [declare its reliance](../methods/record.md#what-does-the-connection-mean) on a premise whose loss would reopen it?
+- **Principles and assumptions.** For a new or reworded one, open [how to write one](../references/knowledge/principles.md), which asks different things of the two. Can someone use it who reads nothing else of the subject? Does
+  it hold what belongs beside it, or repeat the handbook? If one was retired, does what replaces it reach whoever needs it?
 - **Tags.** Does a design that describes behaviour the software lacks carry `tag:implementation-gap`, and can a caller tell what works today? Where part of it was built, is the passage narrowed to what remains?
   If a gap or a warning disappeared, was it resolved or lost in the edit? Software that fails an older promise may be a defect, and no gap that the project accepted.
 
