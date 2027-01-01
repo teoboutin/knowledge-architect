@@ -402,6 +402,97 @@ fn a_sha_outside_the_branch_passes() {
     assert_eq!(outcome.shas_unchecked, None);
 }
 
+/// An amend leaves the old commit in the clone, where nothing but the reflog holds it. The next
+/// message names it. No base is declared, and this is found all the same. Once a tag holds the
+/// commit, every clone that fetches the tag has it. The file that names it has no finding, per
+/// `design@check@lost-commits-in-messages`.
+#[test]
+fn a_message_citing_an_amended_commit_fails_until_a_tag_holds_it() {
+    let history = History::new("commit-lost-sha");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    let lost = history.commit("A first change\n");
+    let gone = id(&history, &lost);
+    history.git(&[
+        "commit",
+        "-q",
+        "--amend",
+        "--allow-empty",
+        "-m",
+        "The change",
+    ]);
+    history.write(
+        "README.md",
+        &format!("# tiny\n\nA project a test builds. It names {lost}.\n"),
+    );
+    let citing = history.commit(&format!("A second change\n\nAfter the review of {lost}.\n"));
+    let outcome = runner::commits(&history.dir, "HEAD~1..HEAD").expect("the run completes");
+    assert_eq!(
+        outcome.findings,
+        vec![of_commits(
+            CommitsFinding::LostCommitCited {
+                word: lost,
+                commit: gone.clone(),
+            },
+            in_message(&id(&history, &citing), Some(3))
+        )]
+    );
+    assert_eq!(
+        verdict(&outcome, &citing),
+        &failed([CommitCause::CitesLostCommits { citations: 1 }])
+    );
+    history.git(&["tag", "kept", &gone.0]);
+    let outcome = runner::commits(&history.dir, "HEAD~1..HEAD").expect("the run completes");
+    assert!(!outcome.failed(), "{:#?}", outcome.findings);
+}
+
+/// A clone of depth 1 that fetches again keeps the commit it had and no longer sees that the main
+/// branch holds it. To call it lost would be wrong.
+#[test]
+fn a_shallow_clone_calls_no_commit_lost() {
+    let history = History::new("commit-lost-shallow");
+    tiny_project(&history, false);
+    let old = history.commit("The project is created\n");
+    let into = tempfile::TempDir::with_prefix("klarch-commit-lost-shallow-").expect("a directory");
+    let to = into.path().join("clone");
+    let git = |args: &[&str], at: &Path| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(at)
+            .output()
+            .expect("git runs");
+        assert!(out.status.success(), "{out:?}");
+    };
+    let url = format!("file://{}", history.dir.display());
+    let target = to.to_string_lossy();
+    git(&["clone", "-q", "--depth", "1", &url, &target], into.path());
+    history.commit("A change between\n");
+    history.commit(&format!("A change\n\nAfter {old}.\n"));
+    git(&["fetch", "-q", "--depth", "1", "origin"], &to);
+    git(&["reset", "-q", "--hard", "FETCH_HEAD"], &to);
+    git(&["cat-file", "-e", &old], &to);
+    let outcome = runner::commits_over(&to, None, None).expect("it runs");
+    assert!(!outcome.failed(), "{:#?}", outcome.findings);
+}
+
+/// Each commit here is one that the message may name, although it is not on the branch: on another
+/// branch, before the newest commit of a detached HEAD, and in no clone at all.
+#[test]
+fn a_message_may_cite_a_commit_that_something_holds_or_that_nobody_knows() {
+    let history = History::new("commit-held-sha");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    history.git(&["checkout", "-q", "-b", "side"]);
+    let side = history.commit("A change beside\n");
+    history.git(&["checkout", "-q", "--detach", "HEAD~1"]);
+    let detached = history.commit("A change that no branch holds\n");
+    history.commit(&format!(
+        "A second change\n\nAfter {side} and {detached}, and 1234567 elsewhere.\n"
+    ));
+    let outcome = runner::commits(&history.dir, "HEAD~1..HEAD").expect("the run completes");
+    assert!(!outcome.failed(), "{:#?}", outcome.findings);
+}
+
 /// Without a base nothing says which commits are temporary. The run goes on, since a project may
 /// have no such branch, and says so on its last line too, which is often read or copied alone. See
 /// `design@check@meaning-of-a-pass`.

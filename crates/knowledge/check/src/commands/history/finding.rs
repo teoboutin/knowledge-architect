@@ -26,6 +26,14 @@ pub enum CommitsFinding {
         /// The base of the branch, from `--base` or `[project] base`.
         base: String,
     },
+    /// A word of the commit's message names a commit that this clone still has, although no branch
+    /// or tag holds it. See `design@check@lost-commits-in-messages`.
+    LostCommitCited {
+        /// The word as written.
+        word: String,
+        /// The commit that the word begins.
+        commit: CommitId,
+    },
 }
 
 impl CommitsFinding {
@@ -53,6 +61,18 @@ impl CommitsFinding {
                      outside the branch whose first digits are the same, write enough of its \
                      digits that no commit of the branch starts with them"
                 ),
+            ),
+            CommitsFinding::LostCommitCited { word, commit } => (
+                format!(
+                    "`{word}` cites commit {}, which this clone still has but no branch or tag \
+                     holds, as happens when a commit is amended or rebased; other clones will not \
+                     have it, and this one will delete it some day",
+                    commit.short()
+                ),
+                "name by its subject the commit that replaced it; where a branch or a tag of the \
+                 remote holds it, fetch that and run again; where it belongs to another project that \
+                 was fetched by URL, add that project with `git remote add`, fetch it and run again"
+                    .to_string(),
             ),
         }
     }

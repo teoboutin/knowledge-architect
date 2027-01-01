@@ -26,6 +26,7 @@
 
 #### knowledge-architect
 
+- minor: `commits` reports a message that names a commit which was amended or rebased away, as long as your clone still has it. Name by its subject the commit that replaced it. It is a help and no guarantee, since other clones never had that commit.
 - minor: `klarch history split-by-path --group 'records=*.md'` splits each commit of the branch that changes Markdown and something else into two. A group can be any path pattern of Git, and
   there can be several. The files at the end stay the same, and uncommitted work can stay where it is.
 - minor: `klarch history prune-dead-paths` removes from every commit the files that the branch added and deleted again, such as a large file committed by mistake. It keeps working documents, archived discussions, issues and the past of a

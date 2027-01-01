@@ -60,9 +60,9 @@ mod worktree;
 
 pub use changes::{changed_lines, ChangedFile, Hunk};
 pub use history::{
-    added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents,
-    has_other_tips, is_cut_short, merge_base, renames, rev_list, tree_changes, AddedBlob,
-    AddedPath,
+    added_blobs, branch_commits, changed_paths, commit_message, commits_beginning_with,
+    commits_with_parents, descends_from, has_other_tips, is_cut_short, merge_base, renames,
+    rev_list, tree_changes, AddedBlob, AddedPath,
 };
 pub use invocation::{git, Invocation, REPOSITORY_VARIABLES};
 pub use listing::{
@@ -76,7 +76,7 @@ pub use objects::{
 };
 pub use refs::{
     create_unique_ref, current_branch, delete_ref, full_ref_name, is_branch_name, list_refs,
-    move_ref, noted_objects, ref_last_moved, ListedRef,
+    move_ref, noted_objects, on_a_branch_or_tag, ref_last_moved, ListedRef,
 };
 pub use repository::{
     commit_of, hidden_files, hidden_index_entries, init_repository, inside_work_tree, is_shallow,

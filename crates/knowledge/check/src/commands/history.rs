@@ -182,6 +182,10 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// The files of an earlier commit serve to resolve the citations of its message and have no
 /// findings of their own, per `design@check@only-the-newest-files-are-judged`.
 ///
+/// A message that names a commit which no branch or tag holds any more has a finding too, if this
+/// clone happens to know that commit. A pass says nothing about it, see
+/// `design@check@lost-commits-in-messages`.
+///
 /// We also search every message and the newest files for identifiers of the branch's commits. Those
 /// are the commits that `base` does not have, however short `range` is. When `base` is `None`, the
 /// one that the newest commit's manifest declares counts. If there is none, or this clone cannot
@@ -202,7 +206,7 @@ const HEAD_ALONE: &str = "HEAD alone";
 /// - Git cannot say which paths of a message or of a parent are ignored;
 /// - the argument `base` names no commit, or shares no merge base with the newest commit, as in a
 ///   clone that is too shallow;
-/// - Git cannot list the branch.
+/// - Git cannot list the branch, or cannot say what holds a commit that a message names.
 ///
 /// If the newest tree does not load, that is a finding and no error.
 pub fn commits(
@@ -431,6 +435,14 @@ pub fn commits(
             }
             findings.extend(cited);
         }
+        let lost = lost_commit_findings(root, sha, &message, &tip, branch.as_ref())
+            .map_err(|e| format!("git could not say what holds a commit that {sha} names: {e}"))?;
+        if !lost.is_empty() {
+            causes.push(CommitCause::CitesLostCommits {
+                citations: lost.len(),
+            });
+        }
+        findings.extend(lost);
         let unjudged = complete.is_none() && !newest;
         let verdict = if unjudged && causes.is_empty() {
             CommitVerdict::NotJudged
@@ -600,13 +612,9 @@ fn sort_for_the_range(findings: &mut [Finding], shas: &[ObjectId], checks: &[&[&
     });
 }
 
-/// The citations in `text` of the commits `shas`, each with its line counted from one, the word as
-/// written and the full identifier it begins.
-///
-/// A citation is a whole word of 7 to 64 lowercase hexadecimal digits, where a word also takes
-/// letters and underscores. Pass the commits of the branch alone, since a rebase leaves the others
-/// valid. See `design@check@branch-shas-are-refused`.
-fn branch_sha_citations<'a>(text: &str, shas: &'a [ObjectId]) -> Vec<(u32, String, &'a str)> {
+/// The words in `text` that could name a commit, each with its line counted from one: whole words of
+/// 7 to 64 lowercase hexadecimal digits, where a word also takes letters and underscores.
+fn hex_words(text: &str) -> Vec<(u32, &str)> {
     fn is_word(b: u8) -> bool {
         b.is_ascii_alphanumeric() || b == b'_'
     }
@@ -628,14 +636,74 @@ fn branch_sha_citations<'a>(text: &str, shas: &'a [ObjectId]) -> Vec<(u32, Strin
             let hex = word.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'));
             // A repository that uses SHA-256 has identifiers of 64 digits.
             if hex && (7..=64).contains(&word.len()) {
-                if let Some(sha) = shas.iter().find(|s| s.as_str().starts_with(word)) {
-                    out.push((i as u32 + 1, word.to_string(), sha.as_str()));
-                }
+                out.push((i as u32 + 1, word));
             }
             start = end;
         }
     }
     out
+}
+
+/// The citations in `text` of the commits `shas`, each with its line counted from one, the word as
+/// written and the full identifier it begins.
+///
+/// Pass the commits of the branch alone, since a rebase leaves the others valid. See
+/// `design@check@branch-shas-are-refused`.
+fn branch_sha_citations<'a>(text: &str, shas: &'a [ObjectId]) -> Vec<(u32, String, &'a str)> {
+    hex_words(text)
+        .into_iter()
+        .filter_map(|(line, word)| {
+            let sha = shas.iter().find(|s| s.as_str().starts_with(word))?;
+            Some((line, word.to_string(), sha.as_str()))
+        })
+        .collect()
+}
+
+/// The citations in the message of the commit `sha` of commits that neither `tip` nor a branch or a
+/// tag holds. Those of `branch` have a finding of their own.
+///
+/// This helps only on the machine where the commit was replaced. A word that names nothing here is
+/// passed over, since it can belong to another project. In a shallow clone nothing is searched: a commit of
+/// the main branch can lie before the point where the clone was cut. See
+/// `design@check@lost-commits-in-messages`.
+fn lost_commit_findings(
+    root: &Path,
+    sha: &ObjectId,
+    message: &str,
+    tip: &ObjectId,
+    branch: Option<&Branch>,
+) -> std::io::Result<Vec<Finding>> {
+    let mut words = hex_words(message);
+    words.retain(|(_, word)| {
+        !branch.is_some_and(|b| b.shas.iter().any(|s| s.as_str().starts_with(word)))
+    });
+    if words.is_empty() || crate::git::is_shallow(root)? {
+        return Ok(Vec::new());
+    }
+    let asked: Vec<&str> = words.iter().map(|(_, word)| *word).collect();
+    let named = crate::git::commits_beginning_with(root, &asked)?;
+    let mut out = Vec::new();
+    for ((line, word), commit) in words.into_iter().zip(named) {
+        let Some(commit) = commit else { continue };
+        // Nearly every citation is of an ancestor, which is the cheaper question.
+        if crate::git::descends_from(root, tip, &commit)?
+            || crate::git::on_a_branch_or_tag(root, &commit)?
+        {
+            continue;
+        }
+        let mut found = of_message(
+            sha,
+            CommitsFinding::LostCommitCited {
+                word: word.to_string(),
+                commit: CommitId(commit.to_string()),
+            },
+        );
+        if let Some(FindingSource::Message { region, .. }) = &mut found.source {
+            *region = Some(Region::line(line));
+        }
+        out.push(found.into());
+    }
+    Ok(out)
 }
 
 /// The citations of the branch's commits in the message of the commit `sha` and, where they are
