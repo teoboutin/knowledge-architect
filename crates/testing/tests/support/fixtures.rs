@@ -211,9 +211,9 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     );
 }
 
-/// `tiny_project` with `[commits] refuse-branch-shas = true` and `[project] base = "base"`. If a
-/// run takes its base from the manifest, the test has to create the ref `base` first.
-pub fn tiny_project_refusing_branch_shas(history: &History) {
+/// `tiny_project` with `[project] base = "base"`. If a run takes its base from the manifest, the test
+/// has to create the ref `base` first.
+pub fn tiny_project_with_base(history: &History) {
     tiny_project(history, false);
     let manifest = history.dir.join("knowledge-architect.toml");
     let text = std::fs::read_to_string(&manifest).expect("the manifest");
@@ -224,19 +224,19 @@ pub fn tiny_project_refusing_branch_shas(history: &History) {
     std::fs::write(
         &manifest,
         format!(
-            "[project]\nbase = \"base\"\n{}\n[commits]\nrefuse-branch-shas = true\n",
+            "[project]\nbase = \"base\"\n{}",
             &text["[project]\n".len()..]
         ),
     )
     .expect("the manifest is rewritten");
 }
 
-/// A `tiny_project_refusing_branch_shas` with the working document `a-milestone`. For each of
+/// A `tiny_project_with_base` with the working document `a-milestone`. For each of
 /// `names` it holds a document `<name>/README.md` whose title names the item `<name>`. Its own
 /// README.md links none of them, so a test can move one under `material/` without breaking a link.
 pub fn plan_with_documents(history: &History, names: &[&str]) {
     let m = "docs/work/a-milestone";
-    tiny_project_refusing_branch_shas(history);
+    tiny_project_with_base(history);
     history.write(
         &format!("{m}/README.md"),
         &work_document("A milestone", "Its steps are its directories."),

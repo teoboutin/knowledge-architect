@@ -372,10 +372,11 @@ pub struct CommitsArgs {
     #[arg(value_name = "RANGE")]
     pub range: Option<String>,
     /// The revision the branch started from, such as `origin/main`, in place of `[project] base`.
-    /// It matters only where the manifest sets `[commits] refuse-branch-shas`, which refuses a
-    /// citation of a commit between that point and the newest commit judged. A base that names no
-    /// commit, or shares no history with the branch, then ends the run with exit 2. The manifest
-    /// still needs a base of its own.
+    /// The commits between that point and the newest commit judged are the branch. A message or a
+    /// file that cites one of them by its SHA is a finding, since a rebase replaces the SHA. If BASE
+    /// names no commit or shares no history with the branch, or a shallow clone may lack commits of
+    /// the branch, the run ends with exit 2. With the base of the manifest it goes on and says that
+    /// this was not checked, as it does without any.
     #[arg(long, value_name = "BASE")]
     pub base: Option<String>,
 }

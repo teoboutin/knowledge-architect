@@ -7,12 +7,12 @@ use std::process::ExitCode;
 
 use super::outcome::{
     CheckEnd, CheckOutcome, CommitCause, CommitVerdict, CommitsOutcome, FixRefusal, FixedFile,
-    IndexOutcome, IndexState, Judgement, ModelDump, Outcome,
+    IndexOutcome, IndexState, Judgement, ModelDump, Outcome, ShasUnchecked,
 };
 use super::output::{out, outln};
 use super::refused_text;
 use crate::check::{Phase, Report};
-use crate::model::slashed;
+use crate::model::{slashed, MANIFEST_NAME};
 
 /// Print `outcome` and return the exit code of the run.
 ///
@@ -196,6 +196,10 @@ const RECORD: &str = "in the structure of the project and its record";
 /// What `commits` judges, for its verdict. The files of an older commit in the range are not judged.
 const MESSAGES: &str = "in the form and citations of the messages and of the newest commit's files";
 
+/// What follows [`MESSAGES`] in a pass that left out the search for SHAs of the branch. The verdict is
+/// often read alone, so the note above it is not enough.
+const SHAS_UNCHECKED: &str = ". Not checked: SHAs of the branch's own commits";
+
 /// What `commits` says of a range without a commit.
 const NOTHING: &str = "since no commit is in range";
 
@@ -339,12 +343,50 @@ fn commits(outcome: &CommitsOutcome) -> ExitCode {
             outln!("{}", finding.rendered(&outcome.context));
         }
     }
-    outln!("{}", verdict(outcome.findings.len(), MESSAGES));
+    let mut judged = MESSAGES.to_string();
+    if let Some(why) = &outcome.shas_unchecked {
+        outln!("{}", shas_note(why));
+        judged.push_str(SHAS_UNCHECKED);
+    }
+    outln!("{}", verdict(outcome.findings.len(), &judged));
     if outcome.failed() {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
     }
+}
+
+/// Why `commits` did not look for SHAs of the branch, and what would let it. The exit code ignores
+/// it.
+fn shas_note(why: &ShasUnchecked) -> String {
+    let (why, repair) = match why {
+        ShasUnchecked::NoBase => (
+            format!("{MANIFEST_NAME} declares no base, so nothing says which commits these are"),
+            "declare the branch that your work merges into, such as base = \"origin/main\" under \
+             [project]",
+        ),
+        ShasUnchecked::BaseNotFound { base } => (
+            format!(
+                "this clone has no commit named `{base}`, the base that {MANIFEST_NAME} declares"
+            ),
+            "fetch it, or correct [project] base",
+        ),
+        ShasUnchecked::CutShort { base } => (
+            format!("this clone is shallow, and may not hold the whole branch since `{base}`"),
+            "run `git fetch --unshallow`",
+        ),
+        ShasUnchecked::Unrelated { base } => (
+            format!(
+                "the newest commit shares no history with `{base}`, the base that {MANIFEST_NAME} \
+                 declares"
+            ),
+            "correct [project] base",
+        ),
+    };
+    format!(
+        "not checked: whether a message or a file cites a commit of the branch by its SHA, which a \
+         rebase would replace; {why}\n    → {repair}"
+    )
 }
 
 fn index(outcome: &IndexOutcome) -> ExitCode {
@@ -436,11 +478,11 @@ fn cause(cause: &CommitCause) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{commit_lines, counts, index, verdict, Report, MESSAGES, RECORD};
+    use super::{commit_lines, counts, index, shas_note, verdict, Report, MESSAGES, RECORD};
     use crate::check::{Phase, CHECKS};
     use crate::commands::{
         CommitCause, CommitVerdict, CommitsOutcome, FixRefusal, IndexOutcome, IndexState,
-        RefusedDestination,
+        RefusedDestination, ShasUnchecked,
     };
     use crate::model::CommitId;
 
@@ -658,6 +700,7 @@ mod tests {
                 ("0000000".to_string(), CommitVerdict::Passed),
             ],
             findings: Vec::new(),
+            shas_unchecked: None,
             context: Default::default(),
         };
         assert_eq!(
@@ -671,6 +714,37 @@ mod tests {
              files of the newest commit could not be read\n  \
              0000000 passed, and so did its files\n"
         );
+    }
+
+    /// Each reason needs another repair, and a wrong one sends someone to edit a manifest that is
+    /// right.
+    #[test]
+    fn the_note_on_unchecked_shas_gives_the_repair_of_its_reason() {
+        let base = || "trunk".to_string();
+        for (why, reason, repair) in [
+            (ShasUnchecked::NoBase, "declares no base", "under [project]"),
+            (
+                ShasUnchecked::BaseNotFound { base: base() },
+                "no commit named `trunk`",
+                "fetch it, or correct [project] base",
+            ),
+            (
+                ShasUnchecked::CutShort { base: base() },
+                "not hold the whole branch since `trunk`",
+                "run `git fetch --unshallow`",
+            ),
+            (
+                ShasUnchecked::Unrelated { base: base() },
+                "no history with `trunk`",
+                "correct [project] base",
+            ),
+        ] {
+            let note = shas_note(&why);
+            let (what, action) = note.split_once("\n    → ").expect("a repair");
+            assert!(what.starts_with("not checked: "), "{note}");
+            assert!(what.contains(reason), "{note}");
+            assert!(action.ends_with(repair), "{note}");
+        }
     }
 
     /// A caller may run the command again after a 2 without looking at the tree.

@@ -189,8 +189,9 @@ fn an_empty_range_is_a_pass_that_says_it_judged_nothing() {
 #[test]
 fn a_pass_of_commits_says_what_it_judged() {
     let history = History::new("commit-pass");
-    tiny_project(&history, false);
+    tiny_project_with_base(&history);
     history.commit("The project is created\n");
+    history.git(&["tag", "base"]);
     let (stdout, stderr, code) = history.run(&["commits", "HEAD"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     assert!(

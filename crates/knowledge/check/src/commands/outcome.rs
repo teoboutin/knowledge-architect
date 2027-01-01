@@ -230,6 +230,29 @@ impl CommitVerdict {
     }
 }
 
+/// Why `commits` did not look for citations of the branch's own commits by SHA. The run goes on, and
+/// its output says so, per `design@check@branch-shas-are-refused`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ShasUnchecked {
+    /// The manifest declares no base, so nothing says which commits belong to the branch.
+    NoBase,
+    /// This clone has no commit that the declared base names.
+    BaseNotFound {
+        /// The base as declared.
+        base: String,
+    },
+    /// The clone is shallow, and may lack commits of the branch.
+    CutShort {
+        /// The base as declared.
+        base: String,
+    },
+    /// The declared base and the newest commit share no history.
+    Unrelated {
+        /// The base as declared.
+        base: String,
+    },
+}
+
 /// What `commits` judged over a range.
 #[derive(Debug)]
 pub struct CommitsOutcome {
@@ -240,6 +263,10 @@ pub struct CommitsOutcome {
     /// Every finding, grouped by family across the commits and then in the order of the commits,
     /// per `design@check@findings-ordered-where-collected`.
     pub findings: Vec<Finding>,
+    /// Why nothing was searched for SHAs of the branch. `None` if the search ran, if the range is
+    /// empty, and if the manifest of the newest commit could not be read or is refused. The run
+    /// fails in that last case.
+    pub shas_unchecked: Option<ShasUnchecked>,
     /// What the texts of the findings depend on: the project's command and the kind of tree judged.
     pub context: RenderContext,
 }

@@ -89,7 +89,10 @@ mod tests {
         let Check::Command { args, .. } = &gates[4].check else {
             panic!("the commits gate runs a command");
         };
-        assert_eq!(args[args.len() - 2..], ["commits", "origin/main..HEAD"]);
+        assert_eq!(
+            args[args.len() - 4..],
+            ["commits", "origin/main..HEAD", "--base", "origin/main"]
+        );
     }
 
     /// Without the target that gate fails on every machine where nobody installed it by hand.

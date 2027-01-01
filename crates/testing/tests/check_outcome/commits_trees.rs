@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use knowledge_architect_check::commands::{
-    self, CheckMode, CommitCause, CommitVerdict, CommitsOutcome,
+    self, CheckMode, CommitCause, CommitVerdict, CommitsOutcome, ShasUnchecked,
 };
 use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
@@ -179,13 +179,12 @@ fn a_committed_symlink_is_one_phase_two_finding_in_commits() {
     );
 }
 
-/// Under `refuse-branch-shas`, each citation in a message is a finding at its own line, and the
-/// verdict counts them. The repair has to help in three cases: an ordinary citation, a base that
+/// Each citation in a message is a finding at its own line, and the verdict counts them. The repair has to help in three cases: an ordinary citation, a base that
 /// nobody fetched lately, and a commit outside the branch that shares the first digits.
 #[test]
-fn a_message_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas() {
+fn a_message_citing_a_commit_of_the_branch_by_sha_fails() {
     let history = History::new("commit-branch-sha");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     let base = history.commit("The project is created\n");
     let first = history.commit("A first change\n");
     let second = history.commit(&format!(
@@ -218,17 +217,18 @@ fn a_message_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas(
 }
 
 /// The merge rewrites the whole branch, so the newest manifest decides for all its messages. Here
-/// the option comes after the citation.
+/// the base is declared after the citation.
 #[test]
-fn the_newest_manifest_decides_whether_branch_shas_are_refused() {
+fn a_base_declared_last_counts_for_the_earlier_messages() {
     let history = History::new("commit-branch-sha-newest-manifest");
     tiny_project(&history, false);
-    let base = history.commit("The project is created\n");
+    history.commit("The project is created\n");
+    history.git(&["tag", "base"]);
     let first = history.commit("A first change\n");
     let second = history.commit(&format!("A second change\n\nIt follows {first}.\n"));
-    tiny_project_refusing_branch_shas(&history);
-    let third = history.commit("The option is turned on\n");
-    let outcome = judged(&history, &base);
+    tiny_project_with_base(&history);
+    let third = history.commit("The base is declared\n");
+    let outcome = runner::commits(&history.dir, "base..HEAD").expect("the run completes");
     assert_eq!(
         verdict(&outcome, &second),
         &failed([CommitCause::CitesShas { citations: 1 }])
@@ -240,7 +240,7 @@ fn the_newest_manifest_decides_whether_branch_shas_are_refused() {
 #[test]
 fn a_citation_in_a_commit_whose_tree_fails_is_reported_beside_the_tree_finding() {
     let history = History::new("commit-branch-sha-failing-tree");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     let base = history.commit("The project is created\n");
     let first = history.commit("A first change\n");
     history.write(
@@ -271,12 +271,11 @@ fn a_citation_in_a_commit_whose_tree_fails_is_reported_beside_the_tree_finding()
 }
 
 /// The search for citations needs only the manifest and the text, so it still runs for a tree that
-/// stops in phase 2, per `design@check@branch-shas-are-refused`. Without the option it does not
-/// run.
+/// stops in phase 2, per `design@check@branch-shas-are-refused`.
 #[test]
 fn a_citation_in_a_commit_whose_tree_stops_at_phase_two_is_reported() {
     let history = History::new("commit-branch-sha-stopped-tree");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     let base = history.commit("The project is created\n");
     let first = history.commit("A first change\n");
     history.write_bytes(
@@ -305,32 +304,14 @@ fn a_citation_in_a_commit_whose_tree_stops_at_phase_two_is_reported() {
             CommitCause::CitesShas { citations: 2 }
         ])
     );
-
-    let plain = History::new("commit-branch-sha-stopped-tree-off");
-    tiny_project(&plain, false);
-    let base = plain.commit("The project is created\n");
-    let first = plain.commit("A first change\n");
-    plain.write_bytes(
-        "docs/latin1.md",
-        b"# A note\n\nOne byte of Windows-1252: caf\xe9.\n",
-    );
-    let second = plain.commit(&format!("A second change\n\nIt follows {first}.\n"));
-    let outcome = judged(&plain, &base);
-    assert_eq!(
-        verdict(&outcome, &second),
-        &failed([CommitCause::Stopped {
-            phase: Phase::Tree,
-            findings: 1
-        }])
-    );
-    assert_eq!(citations(&outcome), Vec::<&Finding>::new());
 }
 
-/// A manifest that fails phase 1 is not trusted for the option either, so nothing is searched.
+/// A manifest that fails phase 1 is not trusted for the base either, so nothing is searched. The run
+/// fails, so it does not say that the search was left out.
 #[test]
 fn a_commit_whose_tree_stops_at_phase_one_is_not_scanned_for_citations() {
     let history = History::new("commit-branch-sha-phase-one");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     let base = history.commit("The project is created\n");
     let first = history.commit("A first change\n");
     let manifest =
@@ -348,6 +329,7 @@ fn a_commit_whose_tree_stops_at_phase_one_is_not_scanned_for_citations() {
         }])
     );
     assert_eq!(citations(&outcome), Vec::<&Finding>::new());
+    assert_eq!(outcome.shas_unchecked, None);
     let message = in_message(&id(&history, &second), Some(3));
     assert!(
         outcome
@@ -363,7 +345,7 @@ fn a_commit_whose_tree_stops_at_phase_one_is_not_scanned_for_citations() {
 #[test]
 fn a_rust_document_citing_a_commit_of_the_range_fails() {
     let history = History::new("commit-branch-sha-rust");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     let base = history.commit("The project is created\n");
     let first = history.commit("A first change\n");
     history.write(
@@ -384,9 +366,9 @@ fn a_rust_document_citing_a_commit_of_the_range_fails() {
 
 /// The documents of a commit are searched as well as its message.
 #[test]
-fn a_document_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas() {
+fn a_document_citing_a_commit_of_the_branch_by_sha_fails() {
     let history = History::new("commit-branch-sha-doc");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     let base = history.commit("The project is created\n");
     let first = history.commit("A first change\n");
     history.write(
@@ -406,25 +388,69 @@ fn a_document_citing_a_commit_of_the_range_by_sha_fails_under_refuse_branch_shas
 }
 
 /// A commit outside the branch keeps its identifier when the branch is rebased, so citing it is
-/// fine. Without the option any commit can be cited.
+/// fine.
 #[test]
-fn a_sha_outside_the_range_or_a_project_without_the_option_passes() {
+fn a_sha_outside_the_branch_passes() {
     let history = History::new("commit-main-sha");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     let base = history.commit("The project is created\n");
     history.commit(&format!(
         "A change\n\nIt builds on {base}, already on the main branch.\n"
     ));
     let outcome = judged(&history, &base);
     assert!(!outcome.failed(), "{:#?}", outcome.findings);
+    assert_eq!(outcome.shas_unchecked, None);
+}
 
-    let plain = History::new("commit-branch-sha-off");
-    tiny_project(&plain, false);
-    let base = plain.commit("The project is created\n");
-    let first = plain.commit("A first change\n");
-    plain.commit(&format!("A second change\n\nIt follows {first}.\n"));
-    let outcome = judged(&plain, &base);
+/// Without a base nothing says which commits are temporary. The run goes on, since a project may
+/// have no such branch, and says so on its last line too, which is often read or copied alone. See
+/// `design@check@meaning-of-a-pass`.
+#[test]
+fn a_project_without_a_base_passes_and_says_what_was_not_checked() {
+    let history = History::new("commit-branch-sha-no-base");
+    tiny_project(&history, false);
+    let base = history.commit("The project is created\n");
+    let first = history.commit("A first change\n");
+    history.commit(&format!("A second change\n\nIt follows {first}.\n"));
+    let range = format!("{base}..HEAD");
+    let outcome = runner::commits(&history.dir, &range).expect("the run completes");
     assert!(!outcome.failed(), "{:#?}", outcome.findings);
+    assert_eq!(outcome.shas_unchecked, Some(ShasUnchecked::NoBase));
+    let (out, err, code) = history.run(&["commits", &range]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(
+        out.contains("knowledge-architect.toml declares no base")
+            && out.contains("base = \"origin/main\" under [project]"),
+        "{out}"
+    );
+    let last = out.lines().last().expect("a line");
+    assert!(
+        last.starts_with("PASSED: no findings in the form and citations of the messages")
+            && last.ends_with(". Not checked: SHAs of the branch's own commits"),
+        "{last}"
+    );
+    // A base given by hand is enough.
+    assert_eq!(citations(&judged(&history, &base)).len(), 1);
+}
+
+/// Material of a plan and archived discussions quote identifiers as they were. Nobody follows them
+/// from there.
+#[test]
+fn saved_material_may_name_a_commit_of_the_branch() {
+    let history = History::new("commit-branch-sha-archive");
+    plan_with_documents(&history, &[]);
+    let base = history.commit("The project is created\n");
+    let first = history.commit("A first change\n");
+    let quoted = format!("# A report\n\nIt read {first}.\n");
+    history.write("docs/work/a-milestone/material/report.md", &quoted);
+    history.write(".knowledge-architect/history/talk/README.md", &quoted);
+    history.commit("Two texts are kept as they were\n");
+    let outcome = judged(&history, &base);
+    assert_eq!(outcome.findings, []);
+    // The same text is refused where people read it as current.
+    history.write("docs/work/a-milestone/report.md", &quoted);
+    history.commit("The report is a document of the plan\n");
+    assert_eq!(citations(&judged(&history, &base)).len(), 1);
 }
 
 /// A branch that upgrades the checker holds commits that the running one cannot read. They fail
@@ -1093,7 +1119,7 @@ fn commits_compares_no_historical_pin() {
 #[test]
 fn the_branch_s_shas_are_refused_whatever_the_range_and_no_range_is_head_alone() {
     let history = History::new("commit-branch-sha-whole-branch");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     history.commit("The project is created\n");
     history.git(&["tag", "base"]);
     let first = history.commit("A first change\n");
@@ -1136,7 +1162,7 @@ fn no_range_judges_a_root_commit() {
 #[test]
 fn a_shallow_clone_that_cuts_the_range_refuses_the_run() {
     let history = History::new("commits-shallow");
-    tiny_project(&history, false);
+    tiny_project_with_base(&history);
     history.commit("The project is created\n");
     history.git(&["tag", "base"]);
     for n in ["one", "two", "three"] {
@@ -1166,6 +1192,68 @@ fn a_shallow_clone_that_cuts_the_range_refuses_the_run() {
     // This clone holds the base, so the range is whole.
     let whole = runner::commits_over(&clone("4"), Some("base..HEAD"), None).expect("it runs");
     assert_eq!(whole.commits.len(), 3, "{:#?}", whole.commits);
+    // The newest commit alone can be judged in the first clone, but not which commits are the
+    // branch's.
+    let alone = runner::commits_over(&into.path().join("2"), None, None).expect("it runs");
+    assert!(!alone.failed(), "{:#?}", alone.findings);
+    assert_eq!(
+        alone.shas_unchecked,
+        Some(ShasUnchecked::CutShort {
+            base: "base".to_string()
+        })
+    );
+    let err = runner::commits_over(&into.path().join("2"), None, Some("base"))
+        .expect_err("a base given by hand");
+    assert!(err.contains("git fetch --unshallow"), "{err}");
+}
+
+/// Here the clone holds the merge base, which is the commit of the base that the branch merged. The
+/// commits of the branch before the merge are cut off, and a list without them would let their
+/// citation pass.
+#[test]
+fn a_shallow_clone_that_cuts_a_branch_before_a_merge_says_so() {
+    let history = History::new("commits-shallow-merge");
+    tiny_project_with_base(&history);
+    history.commit("The project is created\n");
+    history.git(&["checkout", "-q", "-b", "feature"]);
+    history.write("notes.txt", "One.\n");
+    let first = history.commit("A first change\n");
+    for n in ["Two.\n", "Three.\n"] {
+        history.write("notes.txt", n);
+        history.commit("Another change\n");
+    }
+    history.git(&["checkout", "-q", "-b", "base", "feature~3"]);
+    history.write("other.txt", "Trunk.\n");
+    history.commit("The base moves\n");
+    history.git(&["checkout", "-q", "feature"]);
+    let message = format!("Merge the base\n\nIt follows {first}.\n");
+    history.git(&["merge", "-q", "--no-ff", "-m", &message, "base"]);
+    let whole = runner::commits_over(&history.dir, None, None).expect("it runs");
+    assert_eq!(citations(&whole).len(), 1, "{:#?}", whole.findings);
+
+    let into = tempfile::TempDir::with_prefix("klarch-commits-merge-").expect("a directory");
+    let url = format!("file://{}", history.dir.display());
+    let made = Command::new("git")
+        .args(["clone", "-q", "--depth", "2", "--no-single-branch", &url])
+        .arg(into.path().join("cut"))
+        .output()
+        .expect("git runs");
+    assert!(made.status.success(), "{made:?}");
+    let cut = into.path().join("cut");
+    let fetched = Command::new("git")
+        .args(["branch", "base", "origin/base"])
+        .current_dir(&cut)
+        .output()
+        .expect("git runs");
+    assert!(fetched.status.success(), "{fetched:?}");
+    let outcome = runner::commits_over(&cut, None, None).expect("it runs");
+    assert_eq!(citations(&outcome), Vec::<&Finding>::new());
+    assert_eq!(
+        outcome.shas_unchecked,
+        Some(ShasUnchecked::CutShort {
+            base: "base".to_string()
+        })
+    );
 }
 
 // An empty variable in a script gives the first. Git reads both as no commits at all, and the run
@@ -1210,15 +1298,26 @@ fn a_range_with_several_ends_is_refused() {
 }
 
 /// If the base names nothing or shares no commit with HEAD, we cannot tell which commits are the
-/// branch's. An empty list would let every citation pass, so the run is refused, per
-/// `design@history@range-and-base`. Without a common commit the message names both causes, a
-/// shallow clone and an unrelated base.
+/// branch's. An empty list would let every citation pass in silence. Someone who gives a base by
+/// hand gets a refusal. The declared one can be out of reach through no fault of the commit, as in a
+/// CI checkout, so the run goes on and says so. See `design@check@branch-shas-are-refused`.
 #[test]
-fn a_base_that_names_nothing_or_shares_no_history_refuses_the_run() {
+fn a_base_that_leads_to_no_branch_refuses_the_run_only_if_given_by_hand() {
     let history = History::new("commit-branch-sha-no-merge-base");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     history.commit("The project is created\n");
-    let err = runner::commits_over(&history.dir, None, None).expect_err("no base ref");
+    let alone = |base| runner::commits_over(&history.dir, None, base);
+    let unchecked = || {
+        let outcome = alone(None).expect("the run completes");
+        assert!(!outcome.failed(), "{:#?}", outcome.findings);
+        outcome.shas_unchecked
+    };
+    let base = || "base".to_string();
+    assert_eq!(
+        unchecked(),
+        Some(ShasUnchecked::BaseNotFound { base: base() })
+    );
+    let err = alone(Some("base")).expect_err("no base ref");
     assert!(
         err.contains("`base`") && err.contains("names no commit"),
         "{err}"
@@ -1238,12 +1337,13 @@ fn a_base_that_names_nothing_or_shares_no_history_refuses_the_run() {
     assert!(out.status.success(), "an unrelated root commit");
     let unrelated = String::from_utf8(out.stdout).expect("utf-8");
     history.git(&["tag", "base", unrelated.trim()]);
-    let err = runner::commits_over(&history.dir, None, None).expect_err("no merge base");
+    assert_eq!(unchecked(), Some(ShasUnchecked::Unrelated { base: base() }));
+    let err = alone(Some("base")).expect_err("no merge base");
     assert!(
-        err.contains("no merge base") && err.contains("shallow") && err.contains("does not share"),
+        err.contains("no merge base") && err.contains("correct `--base`"),
         "{err}"
     );
-    let (out, err, code) = history.run(&["commits"]);
+    let (out, err, code) = history.run(&["commits", "--base", "base"]);
     assert_eq!(code, 2, "{out}{err}");
 }
 
@@ -1252,7 +1352,7 @@ fn a_base_that_names_nothing_or_shares_no_history_refuses_the_run() {
 #[test]
 fn the_refused_branch_is_the_range_tip_s_whatever_is_checked_out() {
     let history = History::new("commit-branch-sha-tip");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     history.commit("The project is created\n");
     history.git(&["tag", "base"]);
     history.git(&["checkout", "-q", "-b", "feature"]);
@@ -1276,7 +1376,7 @@ fn the_refused_branch_is_the_range_tip_s_whatever_is_checked_out() {
 #[test]
 fn the_base_is_read_from_the_newest_manifest_judged() {
     let history = History::new("commit-branch-sha-own-base");
-    tiny_project_refusing_branch_shas(&history);
+    tiny_project_with_base(&history);
     history.commit("The project is created\n");
     history.git(&["tag", "base"]);
     let first = history.commit("A first change\n");
