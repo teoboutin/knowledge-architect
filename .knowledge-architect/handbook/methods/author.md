@@ -98,7 +98,7 @@ Even when the text arrived, several explanations can fit the observation.
 
 A missing edit alone cannot tell you which happened. If the explanation
 is uncertain, say what you suspect and what would distinguish it from
-the alternatives. Compare changing the text with simplifying the work,
+the alternatives. Look first for something to merge or remove. Compare new text with simplifying the work,
 improving a tool or leaving the matter to judgement.
 
 A reminder can help when someone knows the rule but has no cue to act.
@@ -483,12 +483,14 @@ These examples can be combined.
 | What the reader needs to understand | A useful form |
 | --- | --- |
 | Several independent properties or responsibilities | A bullet list, or separate sections when each needs explanation |
-| A sequence whose order matters | Numbered steps |
+| A sequence that goes wrong in another order | Numbered steps |
 | Several subjects compared on common dimensions | A table with the same questions answered for each subject |
 | Relationships or flows | A diagram showing what connects to what and in which direction |
 | Alternatives and their consequences | A comparison table followed by the reasoning behind the choice |
 | A causal argument | Connected prose that explains how one event leads to another |
 | A distinction that is hard to express abstractly | A concrete example and a nearby counterexample |
+
+Number steps only where another order goes wrong. Otherwise describe the tools and what the result must be.
 
 ### What answer does the form invite?
 

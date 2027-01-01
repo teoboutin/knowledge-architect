@@ -112,7 +112,7 @@ not look for others. If a repair would outgrow your task, [open an issue](#track
 Some texts may tell more of the past.
 
 - **Grounding** says what was observed, when and under which conditions. If a finding was wrong, correct it, and do not add the correction below.
-- **An issue** says what has been tried, as far as it helps whoever takes it up.
+- **An issue** says what has been tried or ruled out, and whether by a trial or only by reading, as far as it helps whoever takes it up.
 - **Commit messages, changelogs, working documents and saved discussions** tell what changed, and why.
 
 ## Where does it belong?
@@ -223,8 +223,8 @@ Take the owner out of the sentence and read what is left.
 | --- | --- | --- |
 | "We skip empty files, which the importer writes when it is interrupted. The owner agreed." | A reason | The same without the last sentence. |
 | "The owner agreed that nothing else needs checking." | Nothing | Look for the reason. If you find none, "We check nothing else, and do not know why." Write that nobody weighed it only if you know that. Never make one up. |
-| "The owner reports that laboratories work offline." | A fact only they could supply | Keep it as their report. It can turn out wrong or change. |
-| "The owner preferred the shorter name. Both would do." | Two ways that would do | Keep it as their pick, with what was weighed. It stands until something new separates the ways. |
+| "The owner reports that laboratories work offline." | A fact only they could supply | Keep it as their report. It can turn out wrong or change. If a source settles it, cite the source instead. |
+| "The owner preferred the shorter name. Both would do." | Two ways that would do | Keep it as their pick, with what was weighed. It stands until something new separates the ways. If they only said yes to your recommendation, it is no pick, so give your reason. |
 | "The owner requires that no reading is lost." | A requirement, and it binds | Propose a goal, and cite it. If it is too narrow for one, or they decline, keep it here as theirs, with its scope. |
 | "The owner does not want old exports deleted." | A refusal or a prohibition. A permission that still holds, such as to merge without asking, is of the same kind. | Keep it as theirs, with what it covers. It is no agreement, and it holds until they lift it. |
 | "The owner decides when we publish." | Who decides | Keep it, with what it covers. |
@@ -427,7 +427,6 @@ if the code later moves.
 When revisiting an issue, check what still matters. Another solution may
 meet the need or the concern may have lost its purpose. Before you remove it, put what it established where a later reader will look, keep the leads that remain and repair references. Say in the commit message what
 resolved it.
-A planned repair alone leaves a defect open.
 
 ## Connect the account with citations
 
@@ -568,13 +567,12 @@ problems.
 
 Before retiring a destination, even a whole register or component,
 ask what each use still needs. Point readers to where the premise survives, or reconsider the argument that
-used it. Deleting a broken link alone can hide that work.
+used it.
 
 Keep a slug through a reversal while it still identifies the subject.
 Reconsider it if the scope changes or it now implies a false answer.
-Redirect links by purpose after a split or merger. Look into history
-before losing a surprising constraint. Remove obsolete material and
-expose remaining discrepancies.
+Redirect links by purpose after a split or merger.
+Leave quotations as they were written.
 
 ### What should survive a replacement?
 

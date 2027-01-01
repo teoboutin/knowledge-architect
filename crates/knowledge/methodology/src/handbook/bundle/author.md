@@ -102,7 +102,7 @@ Even when the text arrived, several explanations can fit the observation.
 
 A missing edit alone cannot tell you which happened. If the explanation
 is uncertain, say what you suspect and what would distinguish it from
-the alternatives. Compare changing the text with simplifying the work,
+the alternatives. Look first for something to merge or remove. Compare new text with simplifying the work,
 improving a tool or leaving the matter to judgement.
 
 %% See `design@methodology@evidence-scope`.
@@ -499,6 +499,8 @@ releasing its checkout, teach those actions together in that order.
 A warning first encountered after release comes too late.
 
 {{fragment:presentation}}
+
+Number steps only where another order goes wrong. Otherwise describe the tools and what the result must be.
 
 ### What answer does the form invite?
 

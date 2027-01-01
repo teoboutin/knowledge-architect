@@ -64,8 +64,12 @@ first. What did the earlier rule protect? Was the change justified and authorise
 
 ### 1. Agreements
 
-For each place where the result or a message says that the owner agreed or decided, find what they had been told by then. An approval covers nothing they did not know, so read a short one with the
+For each place where the result or a message says that the owner agreed, decided or gave a reason or a fact, find their words and what they had been told by then. An approval covers nothing they did not know, so read a short one with the
 question that prompted it. A design may not rest on it at all. It needs [a reason of its own](../methods/record.md#what-did-the-owner-contribute-to-this-choice).
+
+Was a vague answer taken for a yes, or a yes to the agent's recommendation for a choice of theirs?
+
+Look the other way too. Is anything that they agreed to weaker in the result, such as a check, a limit or the scope? More detail in the same direction is no finding.
 
 ### 2. Doubts and conditions
 

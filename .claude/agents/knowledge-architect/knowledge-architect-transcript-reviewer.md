@@ -20,11 +20,11 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
-The text of this role has the fingerprint fe40a672a856f539. The harness may have given you an older text than
+The text of this role has the fingerprint efa02f8041ed6929. The harness may have given you an older text than
 your checkout has. Before you start, run this with the path of the directory that holds AGENTS.md in the
 checkout you were assigned.
 
-    git -C <that directory> grep -c fe40a672a856f539 -- .claude/agents/knowledge-architect/knowledge-architect-transcript-reviewer.md
+    git -C <that directory> grep -c efa02f8041ed6929 -- .claude/agents/knowledge-architect/knowledge-architect-transcript-reviewer.md
 
 If it prints nothing although that file is there, read the file whole and follow it in place of this text.
 
@@ -76,8 +76,12 @@ first. What did the earlier rule protect? Was the change justified and authorise
 
 ### 1. Agreements
 
-For each place where the result or a message says that the owner agreed or decided, find what they had been told by then. An approval covers nothing they did not know, so read a short one with the
+For each place where the result or a message says that the owner agreed, decided or gave a reason or a fact, find their words and what they had been told by then. An approval covers nothing they did not know, so read a short one with the
 question that prompted it. A design may not rest on it at all. It needs [a reason of its own](.knowledge-architect/handbook/methods/record.md#what-did-the-owner-contribute-to-this-choice).
+
+Was a vague answer taken for a yes, or a yes to the agent's recommendation for a choice of theirs?
+
+Look the other way too. Is anything that they agreed to weaker in the result, such as a check, a limit or the scope? More detail in the same direction is no finding.
 
 ### 2. Doubts and conditions
 

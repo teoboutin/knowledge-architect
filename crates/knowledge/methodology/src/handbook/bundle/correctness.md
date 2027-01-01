@@ -35,11 +35,15 @@ Follow each new or changed way to fail to the caller that has to recover. What h
 ### 4. Can another path reach the same state?
 
 Look for another writer, constructor, fast path or earlier refusal that skips the new rule. Can ordinary input reach it?
+If the work adds a kind or a value, which list written by hand should name it too?
 
 %% See `habit@agents@keeps-compatibility-for-nobody` and `design@methodology@adverse-conditions`.
 ### 5. What does nobody need?
 
 Look for a guard against a case that nobody meets, and for an old form kept beside the new one. Who still uses it, or which promise covers it? Compare with the last release and not with the last commit.
+
+%% The author believes it needless, and the test that would show the loss can be gone with it. See `design@methodology@removing-what-nobody-used`.
+If the work removed or weakened a check or a test, read its comment and the commit that added it. Does that case still arise?
 
 {{fragment:reviewer-beyond}}
 

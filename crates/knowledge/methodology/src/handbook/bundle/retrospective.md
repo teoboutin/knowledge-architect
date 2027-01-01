@@ -78,5 +78,5 @@ use needs no answer.
 
 Keep apart what concerns your own project and what could help the maintainers of a tool or
 handbook that you share. Sending them something is voluntary. For
-knowledge-architect, open an issue at https://github.com/teoboutin/knowledge-architect/issues. Get the owner's permission, and
-write a short account that can be understood without your project and holds nothing private.
+knowledge-architect, open an issue at https://github.com/teoboutin/knowledge-architect/issues. Write
+a short account that can be understood without your project and holds nothing private, such as its code or its names. Show the owner the text and wait for their permission, since an issue there is public.

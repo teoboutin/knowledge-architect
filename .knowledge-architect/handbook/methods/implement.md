@@ -444,14 +444,14 @@ did it accept the result? Adding the reported input alone can leave
 the original blind spot intact.
 
 If the expected value of a test comes from the code under test, or the test only reads back what that code wrote, read
-[Find a comparison](../references/oracles.md#find-a-comparison) before you rely on it. That it catches the one fault you thought of says little about others.
+[Find a comparison](../references/oracles.md#find-a-comparison) before you rely on it.
 
-When adding a test, check that it reaches the relevant path and
-would fail for the intended reason. Following the input through to
-the assertion can be enough. You can also try a known bad result.
+**See a new test fail once.** Your own test looks sound to you even when it cannot fail. Commit, take out the code or the repair that it protects, and check
+that it fails for the reason you expect. Where that is hard, give the test a known bad result. One run can serve several tests, and it needs no record.
+
 If you still doubt whether the test would notice a mistake inside
-the implementation, try introducing that mistake temporarily.
-This is **targeted mutation**. Before your first one in this session, read
+the implementation, try introducing that mistake temporarily, and two or three others that you did not have in mind when you wrote the test. That it
+catches the one you thought of says little about them. This is **targeted mutation**. Before your first one in this session, read
 [how to run and judge it](../references/oracles.md#when-targeted-mutation-helps). A mutation that never reached the
 intended test looks like a result.
 

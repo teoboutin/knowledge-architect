@@ -77,6 +77,7 @@ Then look at the form.
 - **Citations.** Read each sentence that cites a changed entry or changed code. Is it still true? Does a sentence that repeats a fact cite the entry that explains it?
   Does an argument [declare its reliance](../methods/record.md#what-does-the-connection-mean) on a premise whose loss would reopen it?
   Does a passage that relies on an entry cite it, or only name or paraphrase it? Look at the citations that the work removed too.
+  `check` passes over `#name`, a bare file name, a quoted heading and a path whose first directory is gone, so look those up yourself.
 - **Principles and assumptions.** For a new or reworded one, open [how to write one](../references/knowledge/principles.md), which asks different things of the two. Can someone use it who reads nothing else of the subject? Does
   it hold what belongs beside it, or repeat the handbook? If one was retired, does what replaces it reach whoever needs it?
 - **Tags.** Does a design that describes behaviour the software lacks carry `tag:implementation-gap`, and can a caller tell what works today? Where part of it was built, is the passage narrowed to what remains?
@@ -86,6 +87,7 @@ Then look at the form.
 
 - **Take the owner out** of each sentence that says they agreed, decided, chose or preferred. Is a reason left? If not, is it [something only they could give](../methods/record.md#what-did-the-owner-contribute-to-this-choice),
   such as a fact, a requirement or a pick between two ways that are both named? Otherwise the design rests on their agreement alone.
+  A yes to the agent's recommendation is no pick of theirs. What a source settles needs the source and not the owner.
 - **Read what was added against the reasons around it.** When a rule, a case or an exception joins an existing explanation, reread the reasons with only the
   addition in mind. If they do not lead to it, say so.
 - **Find the source of each fact about people**, such as users, how they work or what they expect. It can be a goal, a finding, words of the owner, a use you can point to,
@@ -94,19 +96,23 @@ Then look at the form.
 
 ### 3. True statements
 
-Go through what the work states about the code, the tools, a count or a search, in the record, comments, issues, changelogs and commit
+Go through what the work states about the code, the tools, a count or a search, in the record, plans, comments, issues, changelogs and commit
 messages. Open the source, or run the search or the command again. Include statements that look obviously right. Ask what a search that found nothing could have matched.
 Look too for a claim that is stronger than its evidence. If there are too many, say which you checked.
 
+A number that is slightly off is a finding only if a conclusion rests on it or the text claims that it is exact. Otherwise leave it.
+
 ### 4. Lost conditions
 
-Where text was moved, merged, shortened or removed, put the two versions side by side. Look for a lost limit, reason, number or source, since someone who reads only the new version cannot see it.
+Where text was moved, merged, shortened or removed, put the two versions side by side. Look for a lost limit, reason, number, source or instruction of the owner, since someone who reads only the new version cannot see it.
 Before you call a removal wrong or harmless, find out what the passage was for. [How to recover a reason](../references/knowledge/recovery.md) helps if that is not clear.
 
 ### 5. Contradictions
 
 Start from the record and not from the change. List the designs, principles and goals of the area, and ask of each whether the work still agrees with it.
 Has an alternative that was set aside come back? A departure can be right. The defect is that nobody said there was one. In the line for this check, name the entries that you compared.
+
+Read the warnings of the components that changed too, with `cargo klarch show register@<component>@design --tag warning`, and those of a register of the project's own in the same way. Has the work brought about what one of them describes?
 
 ### 6. What became false elsewhere
 
@@ -121,9 +127,9 @@ interpretation change which rows should count?
 
 Read the titles with `cargo klarch list issue` and open those about what changed. A title may not show the
 connection, so search the issues for the designs and files that the work edited too, as in
-`git grep -n -e 'design@parser@invalid-input' -e 'path@parser@src/input.rs' -- '*open-issues*'`. The path starts at the component. Without the
+`git grep -n -e 'design@parser@invalid-input' -e 'src/input.rs' -- '*open-issues*'`. The bare path finds citations and plain mentions. Start it at the component, since a citation leaves out what comes before. Without the
 last part, the pattern for a design finds the issues that cite any design of that component. Report an issue that now says something
-false, that the work settled or whose awaited event has come. Do not ask the work to do what an issue proposes.
+false, that the work settled or whose awaited event has come. Read each issue that the work deleted too, in the old revision. Is all of it settled, or the rest kept somewhere? Do not ask the work to do what an issue proposes.
 
 ## Where to look further
 

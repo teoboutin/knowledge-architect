@@ -75,7 +75,7 @@ and when to bring the owner back in?
 
 Start a directory `docs/work/<id>/` with a README.md and a level-one
 title. The `<id>` is two or more lowercase words joined by hyphens. Explain
-the outcome, why it matters, what is ready and where to begin. Organise the
+the outcome, why it matters, what you left out, what is ready and where to begin. Name the step or the issue that holds each thing you put off. Organise the
 rest as the work requires, in further Markdown documents if you wish, and
 lead readers to them with relative links. A survey, an assessment and a plan
 all go here, and one can grow into another.
@@ -256,7 +256,7 @@ how the plan could fail.
 | --- | --- |
 | Unusable | Ask a cold reader to try the next meaningful step with only the plan and project. Where must they guess at a consequential choice? How would they judge the result? |
 | Unfaithful | Give a transcript reader the discussion. Which reasons, commitments, qualifications or open questions did the plan lose or misrepresent? |
-| Inconsistent with project knowledge | Ask a [fitness reader](../roles/fitness.md) to follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
+| Inconsistent with project knowledge | Ask a [knowledge reader](../roles/knowledge.md) to start from the goals, operating assumptions and designs of the area, also those that the plan does not mention, and to check at the source what it says about today's code. Would a contributor following the plan violate an existing commitment? If the plan changes what users can do, a [fitness reader](../roles/fitness.md) asks whether it serves them. |
 | Technically unsound | Try a case where an important premise could fail. Can the parser proposed for a migration distinguish two old links that look identical but have different targets, or report the ambiguity? |
 
 If the plan is reviewed, get the findings back while the owner can still resolve
