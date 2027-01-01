@@ -45,7 +45,8 @@ The answers of the owner gave two questions that decided most of them. Does the 
 - We sampled what nobody would look at again. Of 120 answers such as "kept", three were wrong in part. Of 120 dismissals three were wrong, one of them in a way that mattered, and the owner did not want that one back either.
 - One reversal passed through as "excessive", the ban on quoting the owner, and came out only because the owner asked. See `design@methodology@quoting-the-owner`.
 - A case shows that a failure happened. In several the old order was in force and had not prevented it.
-- The full list names private cases from other projects, so the owner keeps it and it is not published. The counts cannot be repeated exactly from here.
+- The list of the 1,670 is in the history of this repository, in the commit "Archive the list of the small instructions of 0.12 that were weaker or gone". Look there before you judge one of them again. It leaves out the instructions that were judged kept, and is without the cases that came from private reports or other projects, so
+  many of its judgements refer to something that you cannot read, and the counts cannot be repeated exactly from it.
 
 ### Why the earlier comparison missed these
 
