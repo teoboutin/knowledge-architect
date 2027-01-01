@@ -137,8 +137,6 @@ pub enum ManifestFinding {
         /// The command as declared.
         command: String,
     },
-    /// `[commits] refuse-branch-shas` is on and `[project] base` is absent, or refused.
-    BranchShasWithoutBase,
     /// `[project] base` is empty, opens with `-` or holds whitespace.
     UnusableBase {
         /// The base as declared.
@@ -146,6 +144,12 @@ pub enum ManifestFinding {
     },
     /// `[history]` declares `base`, where 0.12 kept it.
     RetiredHistoryBase,
+    /// The manifest holds the table `[commits]`, whose one key versions up to 0.16 read.
+    RetiredCommitsTable {
+        /// Whether `[project] base` is absent. The check that the key asked for needs one, so a
+        /// project that only deletes the table would lose it.
+        without_base: bool,
+    },
     /// A register declares `search-whole-for`, a key of 0.12.
     RetiredSearchWholeFor {
         /// The register.
@@ -779,14 +783,6 @@ impl ManifestFinding {
                 format!("[project] command {command:?} cannot be printed as one command"),
                 "declare a non-empty command on one line, with no backtick".into(),
             ),
-            ManifestFinding::BranchShasWithoutBase => (
-                "[commits] refuse-branch-shas is on, and [project] base is absent: `commits` \
-                 refuses the SHAs of the branch, <base>..HEAD, and has no base"
-                    .into(),
-                "declare [project] base, the revision the project's branches merge into, such as \
-                 \"origin/main\", named alike in every clone; or turn the option off"
-                    .into(),
-            ),
             ManifestFinding::UnusableBase { base } => (
                 format!(
                     "[project] base {base:?} names no revision a command can hand git: it is \
@@ -800,6 +796,24 @@ impl ManifestFinding {
                 "[history] base has no effect any more: the base is declared under [project]"
                     .into(),
                 "move the key to [project], keeping its value".into(),
+            ),
+            ManifestFinding::RetiredCommitsTable { without_base } => (
+                "[commits] and its key refuse-branch-shas have no effect any more: where [project] \
+                 declares a base, `commits` always refuses a citation of a commit of the branch by \
+                 its SHA"
+                    .into(),
+                format!(
+                    "delete these lines, the header [commits] included{}; no setting replaces \
+                     them, since such a SHA is lost whenever the branch is rebased or its commits \
+                     are gathered: name the commit by its subject",
+                    if *without_base {
+                        ", and declare the branch that your work merges into, such as base = \
+                         \"origin/main\" under [project], since `commits` cannot check this \
+                         without one"
+                    } else {
+                        ""
+                    }
+                ),
             ),
             ManifestFinding::RetiredSearchWholeFor { register } => (
                 format!("[registers.{register}] search-whole-for has no effect any more: the command that read it is gone"),
