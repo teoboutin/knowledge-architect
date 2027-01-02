@@ -200,7 +200,7 @@ files directly as described in [Investigation](../methods/investigate.md).
 ### Read the commitments together
 
 Use a short opening, optional level-two groups and level-three goal
-headings ending in stable slugs. For example, the heading below
+headings that end in an identifier. For example, the heading below
 gives the goal the identifier `offline-use`. AGENTS.md lists the titles
 for readers who have no reason yet to look for a goal, so write each one
 to be recognised. Run `cargo klarch generate` after changing one.
@@ -280,7 +280,7 @@ What would someone outside the project lose? If the owner also wants
 to publish documentation for independent readers, preserve both
 purposes. Leave the format open unless it matters in its own right.
 
-Follow [incoming references](../methods/record.md#what-depends-on-the-passage-you-are-editing)
+Follow [incoming references](../methods/investigate.md#who-draws-a-conclusion-from-what-changes)
 while the old goal still resolves. Search for uses in other words too.
 Ask what each argument needs from it.
 

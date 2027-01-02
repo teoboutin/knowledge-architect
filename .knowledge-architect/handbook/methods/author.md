@@ -172,8 +172,8 @@ doubt the tests” assumes the reader already suspects a problem.
 them a reason to examine what those tests can detect. Leave the
 choice of how to investigate open.
 
-If a step goes wrong without another page, tell the reader to read that page before the step, and what it
-gives. “See” only offers it, and agents often pass over an offer.
+**Never only link to a reference. Name an event, tell the reader to read the page then, and say what it gives.** Agents pass over a bare link or “see”. Choose an event that they notice and that seldom
+comes for nothing, or they ignore it. Without an event, drop the link. A link to where something is needs no event.
 
 For a project addition, read the assembled method. An addition comes
 at the end. If it changes an earlier choice, give readers a reason to
@@ -201,7 +201,7 @@ Try a case with the published instructions, including project additions.
 | --- | --- |
 | Would someone recognise the need to think about this? | Describe the occasion in AGENTS.md or the method that raises the question. |
 | Can they handle an ordinary case correctly? | Keep the reasoning and qualifications needed for that decision in the method. |
-| Can they handle a difficult or specialised case? | Where they can recognise the difficulty, point to a reference that teaches the technique. |
+| Can they handle a difficult or specialised case? | Name the difficulty, and tell them to read the reference when they meet it. |
 
 Around 30 KB of published text, look for a useful split. A project
 addition can push a chapter past a tool's limit. The limit varies
@@ -396,9 +396,6 @@ that requirement even when you change the advice on checking accuracy.
 When you cannot tell whether a choice is open, [investigate](../methods/investigate.md)
 the commitments first. If a necessary decision is missing, use
 [design](../methods/design.md) to establish who should make it.
-
-For help assessing a passage that readers interpret differently,
-see the [instructions role](../roles/instructions.md).
 
 ## How can the reader reach the result?
 
@@ -626,4 +623,4 @@ addition reaches the intended role. Judge what the reader can
 understand and do from the resulting text.
 
 If an explanation is hard to structure or its uncertainty could be misread,
-[working prose](../references/prose.md) helps.
+read [working prose](../references/prose.md).

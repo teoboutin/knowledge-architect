@@ -13,7 +13,7 @@ exists. Some of these changes pass every check.
 Choose where each subject belongs and what context it needs by hand, under
 `principle@migration-by-hand`. A project can start with a single general
 area and split it as the reasons become clearer. Keep an identifier where
-the same explanation survives. Check incoming links and any saved
+the same explanation survives and it still tells what that teaches. Check incoming links and any saved
 selection that used the former grouping.
 
 ### What must be right from the first revision

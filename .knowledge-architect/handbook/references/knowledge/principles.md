@@ -67,7 +67,7 @@ Say it too if the principle holds a priority or a choice of the owner, in a few 
 
 - **One case with an exceptional cost:** explain the departure there, and leave the principle alone.
 - **Exceptions that recur:** its scope is wrong. Narrow it, or find what the exceptions share.
-- **Its reason or the condition has failed:** revise it, and look again at [what relied on it](../../methods/record.md#what-depends-on-the-passage-you-are-editing).
+- **Its reason or the condition has failed:** revise it, and look again at [what relied on it](../../methods/investigate.md#who-draws-a-conclusion-from-what-changes).
 - **You reword it:** put both versions side by side. Would someone now act in a case that it used to leave alone, or the other way round?
 - **It no longer earns its place among what everyone reads:** take the identifier off the heading and keep the explanation in its subject. Point the citations to that subject.
 

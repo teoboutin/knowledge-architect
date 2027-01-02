@@ -17,9 +17,15 @@
   of a commit of the branch writes its hash into the message, so take that line out. If a project declares no base, or the clone does not have it or is too shallow, `commits` goes on, and says what it did not check and what to do. The last line of a pass names it too.
   It used to exit with 2 where the option was on and the clone did not have the base. It still does for a base given with `--base`. In an extension, remove calls of `Manifest::refuses_branch_shas`, which is gone.
 - minor: the last line of a passing `check` or `commits` goes on after `PASSED: no findings` and says what was judged, such as "in the structure of the project and its record". If a script of yours compares the whole line, use the exit code or the beginning of the line.
+- patch: the finding on a citation that names nothing starts with the case of a renamed or removed entry, and presents the citation as a place to read again. It used to offer first to define the entry, which brings an old name back. If a test of yours compares the text, change it.
 
 #### knowledge-architect-methodology
 
+- patch: parts of methods/record.md have moved. If your own files or additions link to one of the old headings, change the link. `check` does not notice.
+  - "What depends on the passage you are editing?" is "Who draws a conclusion from what changes?" in methods/investigate.md.
+  - "What changed when you made the discovery?" is "Is the record wrong, or the software?" there.
+  - "What should survive a replacement?" is in methods/design.md.
+  - "Change or retire an existing account" is gone. What it asked of the text stands under "When you change an explanation that exists".
 - patch: the roles of the reviewers and of the investigator have new headings. If your own files or additions link to one of the old ones, change the link. `check` does not notice. If you have an addition to a role, say in it whether it holds a check to make each time, an idea or a requirement, since a check gets a line in the report.
 
 ### New features
@@ -37,6 +43,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: agents choose an identifier that tells what its entry teaches, and rename one that would mislead, however many citations change. For a goal they ask the owner first. Up to now they were told to keep it where they could. Expect renames in your record when entries change. The reviewer of the project record reads each title and identifier by itself.
+- minor: the form of an issue has a page of its own, references/knowledge/issues.md, which agents read before they open one.
+- patch: Author says to name an event and order the reading wherever a method links to a reference, since agents pass over a link that only offers a page. Record does so now, and the other methods follow later.
 - patch: about thirty small safeguards of 0.12 that were lost in 0.13 are back, most of them as a few words. The ones you may notice:
   - Agents state a number only as surely as they know it, and do not make much of one that was slightly off. They say what they searched for when they found none.
   - Before a merge, they give you the reason for each entry that was removed, and name rules that went from inside an entry.

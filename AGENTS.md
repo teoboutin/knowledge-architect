@@ -240,7 +240,7 @@ When you notice a problem outside your task:
   it does not hold up the work and the owner has nothing to decide. If the code and a documented promise disagree,
   first find out which is wrong. Before you update an outdated statement, ask
   [what a reader will learn from it](.knowledge-architect/handbook/methods/record.md#what-will-a-reader-learn-from-this-statement).
-- Otherwise [record an issue](.knowledge-architect/handbook/methods/record.md#track-unfinished-work). If the fault is in klarch or this handbook, tell the owner, who can report it to us, since nobody can repair it in a project that only uses them.
+- Otherwise read [Open an issue](.knowledge-architect/handbook/references/knowledge/issues.md) and open one. If the fault is in klarch or this handbook, tell the owner, who can report it to us, since nobody can repair it in a project that only uses them.
 
 ### Verify
 
@@ -350,7 +350,7 @@ The files in this list are under .knowledge-architect/handbook/methods/.
 
 ## References
 
-A reference goes deeper into one question. Where a method says to read one before a step, it is part of the method for that step, so read it then.
+A reference goes deeper into one question. Where a method tells you to read one, at a step or when something happens, it is part of the method there, so read it then.
 Otherwise judge from its line, or from what the method says, whether it would help. Look at the list again when your work raises a new
 question, and open the page at the part that answers it.
 The files in this list are under .knowledge-architect/handbook/references/.
@@ -364,6 +364,7 @@ The files in this list are under .knowledge-architect/handbook/references/.
 - handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add a method, a role, other instructions or a register of your project.
 - knowledge/design-examples.md — Use before writing the first design subject of a project, when you find no opening for one, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - knowledge/grounding.md — Use before writing a grounding subject, changing what one claims or organising a survey, and when a finding was made under other conditions than yours.
+- knowledge/issues.md — Use before opening an issue.
 - knowledge/organisation.md — Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations.
 - knowledge/principles.md — Use when reasoning from a design could guide other choices, and before writing, questioning, rewording or retiring a principle or an operating assumption.
 - knowledge/recovery.md — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.

@@ -215,8 +215,9 @@ that a project declares.
 
 Editors and documentation viewers build an outline from headings. When each
 heading opens with what the entry says, the outline doubles as an index that
-a newcomer can scan. Opening with identifiers would give them a column of
-abbreviations to decode.
+a newcomer can scan. Identifiers are written to be understood too, per
+`design@knowledge@identifiers-tell-what-entries-teach`, but they have neither
+spaces nor punctuation, leave out conditions and are slower to read in a column.
 
 The identifier still belongs on the heading. Beside the statement it moves
 with the passage when text is rearranged, and a search for it lands where
@@ -434,13 +435,23 @@ It reports the first part that fails.
 | No anchor has this name | The names of the anchors |
 | The anchor exists and doesn't carry this register | The anchors that do |
 | A heading of a working document is cited from a file that belongs to none | The form that cites the whole document |
-| Everything fits except the id | To define the entry or correct the id. If the entry was removed, to cite what replaced it or say it in words |
+| Everything fits except the id | To read the passage again if the entry was renamed, moved or removed, and then cite its new name or place. Only if the entry is gone, cite what replaced it or say it in words. Otherwise to correct the id, or to write the entry |
 
 Saying that an id is undefined when the component is misspelled invites the
 author to create a duplicate entry in order to satisfy the checker. Paths,
 planned paths and register homes fail in ways of their own, with repairs
 described in `design@model@every-path-names-its-anchor`,
 `design@model@planned-path-form` and `design@model@register-home-reference`.
+
+### A rename is the first case that the repair names
+
+Renaming or removing an entry on purpose is an ordinary way to get this finding, and the citations are then the list of places to revisit. The finding is there to help with that.
+A repair that opens with "define it" suggests instead that the rename was a mistake, and someone who follows it brings the old name back. "Repair the reference" alone invites a replacement by script, and the passage around the citation goes unread. So the repair starts with the reading, and offers to write the entry last.
+The same text serves a citation of a working document and of a heading in one.
+
+The finding still fails the check. Until each place has been handled, a citation leads nowhere.
+
+- `relies-on` `design@knowledge@identifiers-tell-what-entries-teach`
 
 ### What if the citation points inside its target?
 

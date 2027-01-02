@@ -225,7 +225,7 @@ can rename either.
 
 The common registers cannot anticipate every domain. A game might record the
 design of its world, separately from the design of its code. A project declares such a register itself, as
-`design@model@what-the-model-represents` allows, and then has to say where it
+`design@model@registers-are-declared` allows, and then has to say where it
 lives.
 
 Every component carries the registers that the workflow needs, and a project may add any kind of register to any

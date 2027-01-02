@@ -112,7 +112,7 @@ that someone would have to rebuild.
 Weigh that against the cost of maintaining the tool and of documenting it. A tool helps only those who learn that it exists, and agents learn that in each
 session by reading. If the operation is short and its failure is plain to see, a sentence that shows the
 command can be enough. If the opportunity is worth pursuing
-outside this change, [record an issue](../methods/record.md)
+outside this change, read [Open an issue](../references/knowledge/issues.md) and open one
 with the use case and what you learned.
 
 ## What should a move preserve?
@@ -312,7 +312,7 @@ get exactly right. Then the repair would break a promise.
 | The behaviour breaks a promise | Repair it, and try every caller that the change reaches. |
 | Nobody has settled what the project promises here | Return to [design](../methods/design.md). |
 | Each new case needs another exception | [Reconsider the feature](#when-each-repair-uncovers-another-exception) with the owner. |
-| There is a separate defect elsewhere | [Record it](../methods/record.md#track-unfinished-work), and find out whether this repair depends on it. |
+| There is a separate defect elsewhere | Read [Open an issue](../references/knowledge/issues.md) and open one, and find out whether this repair depends on it. |
 
 Check the reported failure again and try other inputs that pass
 through the changed code, among them one that must still come out as before. Ask which conclusions from earlier

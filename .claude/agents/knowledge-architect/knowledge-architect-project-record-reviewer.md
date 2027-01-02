@@ -20,11 +20,11 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
-The text of this role has the fingerprint 34fc99d25adb575a. The harness may have given you an older text than
+The text of this role has the fingerprint 4d53a124274afe09. The harness may have given you an older text than
 your checkout has. Before you start, run this with the path of the directory that holds AGENTS.md in the
 checkout you were assigned.
 
-    git -C <that directory> grep -c 34fc99d25adb575a -- .claude/agents/knowledge-architect/knowledge-architect-project-record-reviewer.md
+    git -C <that directory> grep -c 4d53a124274afe09 -- .claude/agents/knowledge-architect/knowledge-architect-project-record-reviewer.md
 
 If it prints nothing although that file is there, read the file whole and follow it in place of this text.
 
@@ -92,6 +92,8 @@ Then look at the form.
   `check` passes over `#name`, a bare file name, a quoted heading and a path whose first directory is gone, so look those up yourself.
 - **Principles and assumptions.** For a new or reworded one, open [how to write one](.knowledge-architect/handbook/references/knowledge/principles.md), which asks different things of the two. Can someone use it who reads nothing else of the subject? Does
   it hold what belongs beside it, or repeat the handbook? If one was retired, does what replaces it reach whoever needs it?
+- **Title and identifier.** Read each alone, as in a list or a citation, for every entry that is new or changed, or whose subject the work changed. Would someone who sees only that believe something false? Does a new one tell too little to judge whether to open the entry?
+  That many places cite it is no reason to keep a name that [misleads](.knowledge-architect/handbook/methods/record.md#choose-an-identifier-that-tells-what-the-entry-teaches).
 - **Tags.** Does a design that describes behaviour the software lacks carry `tag:implementation-gap`, and can a caller tell what works today? Where part of it was built, is the passage narrowed to what remains?
   If a gap or a warning disappeared, was it resolved or lost in the edit? Software that fails an older promise may be a defect, and no gap that the project accepted.
 

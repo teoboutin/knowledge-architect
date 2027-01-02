@@ -187,7 +187,7 @@ While a citation in backticks names nothing, for example because its entry was r
 It gives the number of such citations in the whole record and the first three places. Each of them could be
 a reference to the entry you ask for, and is missing from its list. After a rename, `check` gives the places in Markdown and Rust files and in the
 comments of TOML and YAML files that still cite the old name, and `show` opens the entries that hold them. For other places, such as a shell script or the script of a CI step,
-nothing warns you. Run `show` on the old name before the rename, which lists them after the other references. A citation without backticks is missing too, and only `check` reports it.
+nothing warns you. Run `show` on the old name before the rename, which lists them after the other references, except in paths that the project excludes. Or search for the old name afterwards with `git grep -F`, which finds both. A citation without backticks is missing too, and only `check` reports it.
 Even a passing check leaves the grounds of each claim to the reader.
 
 `show` takes several references of any form below, and its options apply to each. It answers in the order given, with
