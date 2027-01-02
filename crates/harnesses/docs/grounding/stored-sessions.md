@@ -118,8 +118,8 @@ The line after each of the ten says `[Request interrupted by user]` or the same 
 ### `gitBranch` is the branch of the checkout
 
 It names the branch that the checkout had when the line was written. On 13 November one session finished in the main checkout two seconds after another had
-switched its branch. Its last six lines carry the new branch. Lines written in a linked worktree have carried the worktree's branch in some places and the main checkout's in others.
-See `grounding@harnesses@a-branch-filter-can-miss-a-worktree-session`.
+switched its branch. Its last six lines carry the new branch. Lines written in a linked worktree have carried the worktree's branch in some places and `HEAD` in others, per
+`grounding@harnesses@a-branch-filter-can-miss-a-worktree-session`. We once wrote that some carried the main checkout's, and can no longer find the case.
 
 ## What is missing from a stored session? `subject:texts-cut-from-a-session`
 

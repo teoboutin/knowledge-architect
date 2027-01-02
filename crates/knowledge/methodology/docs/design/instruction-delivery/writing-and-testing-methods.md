@@ -278,7 +278,7 @@ Admission here means deciding what to offer, where and with what force.
 
 ### Ask whether an agent would think of it, and not only whether it knows it
 
-An agent can explain most techniques of software engineering when asked. It seldom brings one up when nothing in its context points to it, per
+An agent can explain most techniques of software engineering when asked. The owner suspects that it seldom brings one up when nothing in its context points to it, per
 `habit@agents@raises-only-what-the-context-suggests`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
 considering.
 

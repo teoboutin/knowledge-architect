@@ -4,6 +4,7 @@ An identifier should tell what its entry teaches, per `design@knowledge@identifi
 The owner read a summary with examples and the location of the list, and agreed to the renames below, on a branch of their own.
 
 The list is [proposed-renames.md](material/proposed-renames.md), with the reports of the investigators beside it, names-a.md to names-g.md. Read the report of an entry too, since some remarks on titles are only there.
+The readers of the citing passages wrote passages-1.md to passages-7.md, and the readers who saw the names alone wrote names-alone-1.md and names-alone-2.md.
 
 ## What the owner agreed to
 
