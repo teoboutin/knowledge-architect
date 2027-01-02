@@ -45,7 +45,7 @@
 
 - minor: agents choose an identifier that tells what its entry teaches, and rename one that would mislead, however many citations change. For a goal they ask the owner first. Up to now they were told to keep it where they could. Expect renames in your record when entries change. The reviewer of the project record reads each title and identifier by itself.
 - minor: the form of an issue has a page of its own, references/knowledge/issues.md, which agents read before they open one.
-- patch: Author says to name an event and order the reading wherever a method links to a reference, since agents pass over a link that only offers a page. Record does so now, and the other methods follow later.
+- patch: where a step goes worse without a reference, the methods, references and roles now tell the reader to read it, and when, since agents pass over "see". Author asks the same of your additions. A link that only cites a page stays as it is.
 - patch: about thirty small safeguards of 0.12 that were lost in 0.13 are back, most of them as a few words. The ones you may notice:
   - Agents state a number only as surely as they know it, and do not make much of one that was slightly off. They say what they searched for when they found none.
   - Before a merge, they give you the reason for each entry that was removed, and name rules that went from inside an entry.

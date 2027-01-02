@@ -731,6 +731,16 @@ considered the risk would miss the very judgement worth questioning.
 These cases show what the technique can uncover. They give no estimate
 of how often it pays to repeat it.
 
+### Why does Design suggest one and not order it?
+
+An order would hold before any direction that is costly to reverse. Design counts stored data, interfaces that others use and behaviour that
+users rely on among these, so it would come up in ordinary work on a library. The gain we know of is modest. A partial reading of 81 old plan
+documents with a premortem found one that reopened a choice during the discussion, from the earliest weeks of that method. Most of the others it lists added something to a design that stood, such as a missing case
+or a check. It searched for likely words, so it can have missed effects, and it gives no rate (3bd795956^, docs/plans/engineering-knowledge/material/design/history.md, section 3.6).
+
+For an order speaks that agents pass over advice, per `habit@agents@treats-advice-as-optional`, and that most of the cost came from paperwork
+on each cause, which is gone. If designs here disappoint in ways that a premortem would have shown, look at this again.
+
 ## How far should a technical discussion reach? `subject:behaviour-discussed-first-and-then-the-code`
 
 ### Behaviour first, then the code, with a way back

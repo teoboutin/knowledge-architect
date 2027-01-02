@@ -84,7 +84,7 @@ is no argument for a move, and that something is said twice is not enough to rem
 | How to open an issue | Opening one is a deliberate act, and Record orders the page before it. Existing issues show the form, and `check` reports a missing or wrong kind. | What to do when an issue is revised or closed. That is as frequent as work on designs, and the order does not speak of it. Of the 48 commits that touched the record from 27 December 2026 to 1 January 2027, 11 opened an issue, 37 edited one and 38 edited a design. |
 | The questions to ask of a finding | Someone who writes a finding knows it. | In a few sentences what every finding needs, such as its source and conditions. Someone who writes a short observation inside an argument needs these too, and has no reason to open the page. |
 | Ways to open an explanation | A project's own entries show some, and a writer who finds no opening knows it. | That several openings are possible, and which |
-| The premortem | It is for designs with high stakes. | Its occasion and its question, since someone in the middle of a discussion does not read the list of references. Some will not follow the link, which we accept. |
+| The premortem | It is for designs with high stakes. | Its occasion and its question, which an agent can try without the page. So the link is a citation. `design@methodology@design-premortem` says why there is no order. |
 | How to learn from sources outside the project | Only some work needs it. | A warning of the two mistakes that go unnoticed: copying an approach whose conditions do not hold, and losing a distinction of what one replaces. Also the rule that a survey which would extend the work much is discussed with the owner. |
 | How to mutate what configures the build | Agents are told to read the page on test oracles before their first one. | A warning, since the misleading verdict looks like a result |
 | Worked cases of how methods work together | They are examples. The owner's condition is that what the advice says "must continue to hold at least", so the questions stay. | The questions, see below |
@@ -206,15 +206,16 @@ They were weak. Of about 63 links to references in the methods, 3 said "read", 2
 open pages that they do not need. Making each line of the list in AGENTS.md an order goes too far, as a reviewer found who tried that wording. Several lines name something that nearly
 all work does, such as writing a test, so a small repair would owe several pages, and an order that is often useless teaches agents to ignore it.
 
-So no link only offers a page. The finding above concerned a link that named its occasion, "When writing a grounding subject, see", and none of the 10 writers who had received it opened the page first. Each link names an event and orders the reading.
+So ask first whether the step goes worse without the page. If it does, the link names an event and orders the reading. Naming the occasion is not enough. "When writing a grounding subject, see" did that, and none of the 10 writers who had received it opened the page first.
 
 | The reader without the page | The event that the link names | Examples |
 | --- | --- | --- |
 | Makes a mistake and probably does not notice | The step, before it is taken | Moving code to another module, replacing something, a search for a lost reason, saving a discussion, a first mutation, wording or removing an instruction, opening an issue |
 | Notices the difficulty | The difficulty | “If you cannot, read the report example”, about a function that is hard to follow |
-| Misses nothing | None, and there is no link | Architecture and test oracles as words in a table of Assessment |
+| Misses nothing | None. A link here is a citation | The sources of the handbook, or “propose a principle” in Design, since Record orders the page before one is written |
 
-A link that only tells where something is kept, such as the sources of the handbook, orders nothing.
+A citation tells where something is kept, or where more is said about a sentence that is complete without it. It stays as it is. An event made up for such a link, for instance to read
+about surveys before asking who else had a problem, is an order that mostly comes for nothing, and teaches agents to ignore the others.
 
 A link points to the one section that it means, where there is one. An agent that is told to read has fewer lines to read then, and a page of 2,000 words for one example looks optional.
 
@@ -230,10 +231,6 @@ Whether this works is open, per `issue@methodology@do-agents-read-the-references
 
 - `relies-on` `grounding@methodology@links-to-references`
   If agents followed a link that only names its occasion, the wording would matter less.
-
-#### Links written before this rule only offer a page `tag:implementation-gap`
-
-Many links in the methods still say "see" or that a page "helps". `issue@methodology@links-that-only-offer-a-reference` has them.
 
 ### Existing entries as examples
 

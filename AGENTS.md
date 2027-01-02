@@ -277,9 +277,8 @@ issue. Whether to pursue it now is a separate decision.
 Tell the owner what you decided yourself, why and with what effect. Say what you could not
 check and what stays open.
 
-If the project or the owner names a directory for session reports, leave a
-[short report](.knowledge-architect/handbook/references/retrospective.md#leave-a-short-report) there after substantial work and tell the owner
-what it says in a few lines. Elsewhere those lines are welcome, and nobody requires them.
+If the project or the owner names a directory for session reports, read [Leave a short report](.knowledge-architect/handbook/references/retrospective.md#leave-a-short-report) after
+substantial work, leave one there and tell the owner what it says in a few lines. Elsewhere those lines are welcome, and nobody requires them.
 
 ## When a rule makes the work worse
 
@@ -332,7 +331,7 @@ cuts the output of commands more often. A cut can fall in the middle, so check f
 
 Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
 principles, the assumptions and the methods you are using. A summary can keep what you concluded and lose when you have to ask the owner or stop. It can also keep the owner's "yes" without the question, so
-[find the exchange](.knowledge-architect/handbook/references/knowledge/recovery.md#find-the-session) before you rely on it.
+read [how to find the exchange](.knowledge-architect/handbook/references/knowledge/recovery.md#find-the-session) before you rely on it.
 
 The files in this list are under .knowledge-architect/handbook/methods/.
 
@@ -379,7 +378,7 @@ The files in this list are under .knowledge-architect/handbook/references/.
 
 ## Tools and agents
 
-- `cargo klarch --help` lists the project's tools. If the build fails, see [the tools](.knowledge-architect/handbook/references/setup/tools.md).
+- `cargo klarch --help` lists the project's tools. If the build fails, read [what to check](.knowledge-architect/handbook/references/setup/tools.md#a-project-command-does-not-start).
 - As the main session, launch your harness's agents whenever a method calls for them or you
   judge that they help. You need not ask. Leave a long search to one, since what you read yourself stays in your
   context. The [handbook index](.knowledge-architect/handbook/README.md) lists the roles. Ask the owner before you launch more than about

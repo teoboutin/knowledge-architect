@@ -79,9 +79,9 @@ when running the gates.
 
 With a base such as `origin/main`, contributions meet on the remote, and
 Contribute explains how to push them there. If a host integrates your
-changes instead, for example through pull requests, [replace that
+changes instead, for example through pull requests, read [how to replace that
 procedure](../../references/handbook.md#replace-a-contribution-procedure)
-with yours.
+and put yours in its place.
 
 ## If the project already has an AGENTS.md or a CLAUDE.md
 
@@ -91,8 +91,8 @@ session. `cargo klarch setup --handbook` does the same in a project that has a k
 
 Move what every agent needs into project.md beside it, and look for headings that now appear twice. Then
 [compare what remains with our methods](../../methods/setup.md#compare-the-projects-instructions-with-ours). If AGENTS.md is a symlink, save what its
-target holds before you replace it with a regular file. For a CLAUDE.md, see
-[agents in this environment](../../references/setup/harnesses.md#can-agents-work-in-this-environment).
+target holds before you replace it with a regular file. If the project has a CLAUDE.md, read
+[whether agents can work in this environment](../../references/setup/harnesses.md#can-agents-work-in-this-environment).
 
 ## Decide where contributions meet
 
@@ -116,8 +116,8 @@ adds it by hand.
 
 A documentation-only installation provides neither the maintenance
 crate nor its gates. Check the actual verification command in a feature
-worktree. If the project uses different procedures, [replace the relevant
-instructions](../../references/handbook.md) before relying on them.
+worktree. If the project uses different procedures, read [how to replace the relevant
+instructions](../../references/handbook.md#replace-a-contribution-procedure), and do so before you rely on them.
 
 ## Choose the project command
 

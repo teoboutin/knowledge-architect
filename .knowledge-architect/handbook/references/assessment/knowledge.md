@@ -6,7 +6,7 @@ Use [Recording](../../methods/record.md) to judge the explanations
 and connections you find.
 
 If an entry speaks of the owner, its text may not show whether they agreed or gave an instruction. Settle that in the commits and saved
-exchanges before you propose to change it. If nothing is left of them, say that it is uncertain and [keep what could be an instruction](../../references/knowledge/recovery.md#decide-what-to-do-with-each-argument).
+exchanges before you propose to change it. If nothing is left of them, say that it is uncertain, and read [how to keep what could be an instruction](../../references/knowledge/recovery.md#decide-what-to-do-with-each-argument) before you edit.
 
 Ask what can safely disappear, what still
 serves a purpose but misleads, and which constraints a reader could
@@ -85,7 +85,7 @@ approach solved with what the new one protects. A restriction may have
 lost its purpose. A rejected alternative may explain why an attractive
 simplification would bring the problem back.
 
-When the reason is missing, [recover it from history](../../references/knowledge/recovery.md).
+When the reason is missing, read [how to recover it from history](../../references/knowledge/recovery.md).
 A reader can reconstruct the earlier concern while another traces
 current behaviour. Where they disagree, look for a later ruling or a
 changed premise. Old records may organise the question entirely
