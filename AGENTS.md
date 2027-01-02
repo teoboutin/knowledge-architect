@@ -331,7 +331,7 @@ cuts the output of commands more often. A cut can fall in the middle, so check f
 
 Do not read again what you still have in full, unless it has changed. After a context compaction, restore the
 principles, the assumptions and the methods you are using. A summary can keep what you concluded and lose when you have to ask the owner or stop. It can also keep the owner's "yes" without the question, so
-read [how to find the exchange](.knowledge-architect/handbook/references/knowledge/recovery.md#find-the-session) before you rely on it.
+read [how to find the exchange](.knowledge-architect/handbook/references/knowledge/discussions.md#find-the-session) before you rely on it.
 
 The files in this list are under .knowledge-architect/handbook/methods/.
 
@@ -362,11 +362,12 @@ The files in this list are under .knowledge-architect/handbook/references/.
 - habits.md — Use before settling or removing an instruction for agents, before you first assign a reviewer in a session, or when the same mistake keeps coming back.
 - handbook.md — Use before editing AGENTS.md or a handbook page, which are generated, and to add a method, a role, other instructions or a register of your project.
 - knowledge/design-examples.md — Use before writing the first design subject of a project, when you find no opening for one, or when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
+- knowledge/discussions.md — Use to find what the owner said and the question they answered, as after a compaction, and before saving a discussion.
 - knowledge/grounding.md — Use before writing a grounding subject, changing what one claims or organising a survey, and when a finding was made under other conditions than yours.
 - knowledge/issues.md — Use before opening an issue.
 - knowledge/organisation.md — Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations.
 - knowledge/principles.md — Use when reasoning from a design could guide other choices, and before writing, questioning, rewording or retiring a principle or an operating assumption.
-- knowledge/recovery.md — Use when a reason is missing, to find or save an earlier discussion, and before migrating a record written under earlier instructions.
+- knowledge/recovery.md — Use when a reason is missing or unconvincing, before a substantial search through history, and before migrating a record written under earlier instructions.
 - oracles.md — Use when the expected value of a test comes from the code under test, when a change of behaviour left every test passing, and when a mutation survives.
 - outside-sources.md — Use when a specification, a library, another system or the one you replace could answer your question or change the design.
 - premortem.md — Use when a mistake in the direction would be costly and it can still change, to imagine how a design could disappoint although it works.

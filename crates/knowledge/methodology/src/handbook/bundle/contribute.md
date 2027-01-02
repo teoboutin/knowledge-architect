@@ -97,7 +97,7 @@ Someone who questions the choice later can then read what prompted it and what t
 
 - **What:** the discussion up to the message that closed it, and what the owner ruled afterwards on the same subject. Begin where someone, often the owner, brought the first substantial proposal that it took up, also when that was before the discussion was opened. If the subject was put off and taken up much later in the session, you can leave the old message out. Each discussion gets a file of its own. One that took a single message and a yes needs none, since its outcome is in the commit message.
 - **Where:** in two commits at the end of the branch. One adds the file and the next removes it. They stay as they are when you give the other commits their shape. If the integration squashes commits, they would vanish, so agree on a lasting place with the owner first.
-- **How:** before you write the file, read [Save a discussion](handbook:references/knowledge/recovery.md#save-a-discussion-for-later-readers). It has the commands and says what to check before others can read it.
+- **How:** before you write the file, read [Save a discussion](handbook:references/knowledge/discussions.md). It has the commands and says what to check before others can read it.
 
 `git log --diff-filter=A --oneline -- .knowledge-architect/history/` shows what is archived already. A discussion saved in the `material/` of its plan is not listed there and needs no second copy. If the owner ruled on an archived discussion since, archive that part in a file that names the first.
 

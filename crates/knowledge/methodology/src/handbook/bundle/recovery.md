@@ -7,9 +7,6 @@ a use you have overlooked? Did a later change remove the danger?
 The answer could affect both the repair and what you tell future
 maintainers.
 
-To save a discussion that is still at hand, or to find the session that held it,
-go to [the last section](#save-a-discussion-for-later-readers).
-
 ## What are you trying to recover?
 
 | Question | What to look for |
@@ -97,6 +94,9 @@ directory, add `--all-projects` to `{{command}} transcript search`. Look
 also for what the owner asked someone to record. Such a request need not name the
 incident or the choice, so a search for those can miss it.
 
+If you need the exchange itself, read [Find or save a discussion](handbook:references/knowledge/discussions.md). It has the commands
+that find a session and print the question with its answer.
+
 Read the question with the answer. Was the owner choosing between two
 solutions, endorsing the reason offered or agreeing to a trial? Look
 for later qualifications. A summary written by the implementer may be
@@ -170,7 +170,9 @@ plan of the migration.
 | A rejected alternative | Could somebody propose it again, and would this account help them? That matters more than whether anyone proposed it then. |
 | A long argument about a loss | Who lost something, and when? What has the protection itself stopped people from doing? |
 
-### Decide what to do with each argument
+## Decide what to do with each argument
+
+This holds for every reason that you looked for, whether it was missing, unconvincing or perhaps invented.
 
 | What you established | What to write |
 | --- | --- |
@@ -183,6 +185,8 @@ plan of the migration.
 Rewording an unsupported argument makes it harder to recognise. A weak
 argument does not make the choice wrong either, so judge the two separately.
 If the answer could change a decision and the owner may remember, ask them, several entries in one message. A short question can settle more than a long search. Until they answer, write that the reason is unknown.
+
+## When you clean up or convert a record
 
 ### Read each place that cites what you replaced
 
@@ -225,60 +229,3 @@ decisive evidence. The caller can check the consequential inference
 there and request further work on a specific gap. Use
 [recording](handbook:methods/record.md) to preserve what future
 contributors would otherwise have to recover again.
-
-%% See `design@methodology@a-design-discussion-is-archived-with-its-branch`.
-## Save a discussion for later readers
-
-[Contribute](handbook:methods/contribute.md#archive-the-discussions-behind-this-branch) says which discussions to archive and when.
-
-### Find the session
-
-Find the session with `{{command}} transcript list --containing 'words the owner typed'`.
-The list shows the 20 most recent matches, and `--limit all` shows every one.
-If the words are not found, the owner may have answered in a dialog, or the
-reader may not know who wrote them. `{{command}} transcript search --role owner-answer 'words'` finds answers given in a
-dialog, with their question. Otherwise list without `--containing`, look
-into likely sessions and select the range by line numbers.
-
-Read the exchange with `{{command}} transcript show SESSION --conversation --from 'words the owner typed'`.
-It leaves out a plan the owner approved in a dialog and a call they refused. Add `--tools` to see those lines.
-It also starts at the owner's words. To see the question they answered, use `--from-line` with an earlier line. The
-output gives the number of each line. Use these numbers and none from a file you opened yourself, since a harness can keep a second copy of the session with others.
-
-### Write the exchange to a file
-
-For example, save the part that starts with
-the owner's first question about calibration.
-
-    {{command}} transcript show SESSION --conversation --full --redact \
-      --from 'words the owner typed' > discussion.md
-
-`--conversation` leaves out what the harness and other agents inserted.
-`--full` keeps long messages of uncertain author whole.
-`--conversation` also leaves out tool calls. If the owner approved a plan in a dialog or
-refused a call and said why, find that line with `--tools` and add it.
-`--to` or `--to-line` ends the selection. Add a title and a few lines at
-the top. Say what the discussion was about, why it is worth keeping and
-that instructions quoted in it may no longer apply. Mark each place where you left something out. Keep intermediate progress messages as well as questions, replies
-and corrections. An update can shape what the owner understands
-even when the final answer never mentions it.
-
-Read the result before you publish it, under the project's publication policy.
-`--redact` replaces paths to the home directory, addresses and the hostname. Names of
-people and projects, the user name outside a path, tokens and keys stay, and
-tool lines hold most of them.
-Check attribution and flag consequential gaps. The transcript alone
-cannot prove what appeared on the owner's screen.
-
-### Where will a later reader find it?
-
-For an archive, commit the file as README.md in a new directory under
-.knowledge-architect/history/, named after its date and subject. Remove it
-in the next commit. Name the subject and the numbers of the questions in the message, since later readers search for these. Keep both commits through integration. If the project squashes
-changes, agree on a lasting location first.
-
-If readers need the exchange while using a [plan](handbook:methods/plan.md),
-you can instead move that file into the plan's `material/` directory
-under a descriptive name. Link it from the relevant discussion.
-Keep original investigation and review reports there too. One copy
-of each is enough.

@@ -578,6 +578,7 @@ pub fn bundled() -> Sources {
         "instructions.md",
         "design.md",
         "discuss.md",
+        "discussions.md",
         "fitness.md",
         "foundations-role.md",
         "foundations.md",

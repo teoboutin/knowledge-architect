@@ -13,8 +13,10 @@ Versions with no category and no class: 0.1.0.
   - "What changed when you made the discovery?" is "Is the record wrong, or the software?" there.
   - "What should survive a replacement?" is in methods/design.md.
   - "Change or retire an existing account" is gone. What it asked of the text stands under "When you change an explanation that exists".
+- Migration, patch: "Save a discussion for later readers" of references/knowledge/recovery.md is now a page of its own, references/knowledge/discussions.md, with its three parts. If your own files or additions link to one of these headings, change the link. `check` does not notice.
 - Workflow, minor: agents choose an identifier that tells what its entry teaches, and rename one that would mislead, however many citations change. A rough idea of the subject and its answer is enough, as long as it does not mislead. For a goal they ask the owner first. Up to now they were told to keep it where they could. Expect renames in your record when entries change. The reviewer of the project record reads each title and identifier by itself.
 - Workflow, minor: the form of an issue has a page of its own, references/knowledge/issues.md, which agents read before they open one.
+- Workflow, patch: an agent that looks for an answer of the owner, or saves a discussion, reads a short page of its own. The page on recovering a reason says what to write about any missing reason, apart from what it says on invented ones.
 - Workflow, patch: where a step goes worse without a reference, the methods, references and roles now tell the reader to read it, and when, since agents pass over "see". Author asks the same of your additions. A link that only cites a page stays as it is.
 - Workflow, patch: about thirty small safeguards of 0.12 that were lost in 0.13 are back, most of them as a few words. The ones you may notice:
   - Agents state a number only as surely as they know it, and do not make much of one that was slightly off. They say what they searched for when they found none.

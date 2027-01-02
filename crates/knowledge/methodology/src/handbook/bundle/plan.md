@@ -298,7 +298,7 @@ Give a later transcript reviewer a route to the design exchange.
 The implementation session's transcript may contain only the handoff
 and what followed. Identify the archived selection and where to find
 it in history, or link the conversation in `material/`. If it is not archived yet, name the session with its first and last message. Before you save
-the exchange, read [how to do it](handbook:references/knowledge/recovery.md#save-a-discussion-for-later-readers).
+the exchange, read [how to do it](handbook:references/knowledge/discussions.md).
 
 ### Prepare for work while the owner is away
 
@@ -443,7 +443,7 @@ Before removing the files, make sure the revision containing the
 reports will survive integration. If squashing would erase them,
 arrange where to retain them first. For example, integrate the plan
 with its reports before retiring it in a later contribution. See
-[where a later reader will find it](handbook:references/knowledge/recovery.md#where-will-a-later-reader-find-it).
+[where a later reader will find it](handbook:references/knowledge/discussions.md#where-will-a-later-reader-find-it).
 
 Repair incoming references when removing the plan. Check that the
 surviving explanations still answer the questions those readers had.
