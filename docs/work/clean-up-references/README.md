@@ -20,11 +20,22 @@ It began on 2 January 2027 with the owner's request to clean up the references a
 
 What lost: gathering the form of areas from `grounding` and `design-examples`, since their writers need it there, and splitting `oracles`, since its parts are often needed together.
 
+- **Q1890.** `architecture` becomes two pages, one on separating decisions from effects and one on moving code and drawing boundaries. Why someone missed what the project knew gets a small page of its own.
+- **Q1891.** No tool that prints one section. Pages are made to be read whole. Reconsider if a page has to stay long and serve several occasions.
+- **Q1891, added by the owner.** Pages that are nearly always read together are candidates for one page, with fewer fine-grained links. The investigator of 2 January found no such pair, before the question of standards came up.
+- **Q1892.** A reviewer is sent to the page that its writer had, when the work touches such an entry. That was missing for issues, findings and the role of a reviewer.
+
+## Standards for entries
+
+The owner sees the step from the rigid rules of 0.12 to optional guidance as far too extreme. Agents do not choose perfectly from vague guidance, and reviewers are unreliable without clear shapes and directions.
+They want to "slowly move back to clearer rules about how to write better records, without reintroducing the excessive rigidity and procedurality of v0.12". In 0.12 fragments called standards were shared by skills and reviewers.
+
+Two investigators look at it, one at the standards of 0.12 and why they went, one at what writers and reviewers receive today. This can change `knowledge/issues`, `grounding`, `principles`, `design-examples` and `organisation`, so their division waits for it. The other pages do not depend on it.
+
 ## Waiting for the owner
 
-- **Q1890.** With whole reading, split `architecture` in two, and give the section on why someone missed what the project knew a page of its own.
-- **Q1891.** No tool that prints one section for now.
-- **Q1892.** Send the record reviewer to the pages on issues and grounding when the work touches such entries, and the instructions reviewer to the outline of a role.
+- **Q1893.** Release `knowledge/recovery` now, as the first page.
+- **Q1894.** Which pages wait for the standards.
 
 ## Repairs found
 
