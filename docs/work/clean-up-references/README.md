@@ -30,12 +30,22 @@ What lost: gathering the form of areas from `grounding` and `design-examples`, s
 The owner sees the step from the rigid rules of 0.12 to optional guidance as far too extreme. Agents do not choose perfectly from vague guidance, and reviewers are unreliable without clear shapes and directions.
 They want to "slowly move back to clearer rules about how to write better records, without reintroducing the excessive rigidity and procedurality of v0.12". In 0.12 fragments called standards were shared by skills and reviewers.
 
-Two investigators look at it, one at the standards of 0.12 and why they went, one at what writers and reviewers receive today. This can change `knowledge/issues`, `grounding`, `principles`, `design-examples` and `organisation`, so their division waits for it. The other pages do not depend on it.
+Two investigators reported on 2 January 2027. What they found that decides something:
+
+- The worst harm recorded for 0.12 came from rules that demanded a product, such as a rival for each choice, and from one decision per entry. For a text shared by writer and reviewer no harm is recorded, only its length.
+- Since 25 December 2026 many rules are back as plain orders. Design subjects and goals still have the loosest description.
+- Of 102 findings in 13 reviews, about 22 concern how an entry is built, placed or named. 28 are claims that are false, unsourced or too strong, and 11 lost conditions, mostly against rules that the writer had. One agent sorted them.
+- `design@knowledge@how-much-authority-to-give-an-instruction` says to teach recording mostly as guidance. The owner argued on 20 December that two readers of vague criteria reach different judgements, which "can sometimes be a sufficient reason to sometimes impose stricter rules in the workflow (especially about shape of record)" (Codex session 01a27ad6, L62964).
+
+This can change `knowledge/issues`, `grounding`, `principles`, `design-examples` and `organisation`, so their division waits for it. The other pages do not depend on it.
 
 ## Waiting for the owner
 
 - **Q1893.** Release `knowledge/recovery` now, as the first page.
 - **Q1894.** Which pages wait for the standards.
+- **Q1895.** What a standard holds: what every entry of a kind has, what it has only if there is something to say, what is free, and the last checks. As plain instructions.
+- **Q1896.** One page with the standards of all kinds, read by writer and reviewer, in place of most of the five pages and of the matching parts of Record.
+- **Q1897.** The draft for a design subject.
 
 ## Repairs found
 
