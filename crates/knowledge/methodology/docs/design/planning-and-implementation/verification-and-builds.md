@@ -1,5 +1,7 @@
 # Verification and builds
 
+Which mistakes deserve a check, whether a test would notice them, what a clean result leaves unread, and how builds and tests run.
+
 ## Documentation lints follow definitions `subject:documentation-lints-miss-re-exported-items`
 
 ### A clean entry crate can expose an undocumented item

@@ -145,7 +145,7 @@ stored parents and refuse. `list-large-paths` only reads, and misses a file that
 `assumption@linear-development-history` is about how changes reach the main branch. A branch can hold a merge even where that is linear, for example when someone
 merged main into it, so that condition is not enough here.
 
-## `design-area@methodology@participation/design-discussion-with-the-owner`
+## `design-area@methodology@participation/involving-the-owner`
 
 ### The project can identify who decides a reserved question `assumption@identifiable-authority`
 

@@ -1,5 +1,7 @@
 # Writing and testing methods
 
+How an author decides what to teach, words it so that a reader can act on it, and finds out whether it helps.
+
 ## When does an author need help deciding what to teach? `subject:authoring-occasion`
 
 ### The question comes before the mechanics
