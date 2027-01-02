@@ -49,3 +49,7 @@ The grades and the search budget are gone. Investigate now orders its reader to 
 draft never names the premise it challenges. When revisiting selection or review, distinguish material that was never offered from
 material that was read and misjudged. Compare the cases above with current work before assuming the same causes or
 restoring a second pass. See `issue@knowledge@which-relations-should-guide-knowledge-selection`.
+
+## Lead
+
+Ask an investigator which entries it nearly counted, and why it set each aside. The caller, who knows the proposal, could then see a wrong reason. Nobody has tried it.

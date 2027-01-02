@@ -25,4 +25,7 @@ Most of the mechanism has nothing to do with that game.
 The second shape might also serve quotations of a project's own record, see
 `issue@check@a-quotation-beside-a-reference-is-not-checked-against-its-entry`.
 
+Required quotations have a cost for whoever writes them. See how often agents failed a check of this kind in
+`grounding@methodology@what-record-searches-by-many-agents-missed-and-cost`.
+
 Come back to this with a second project that needs verbatim quotes, or with the work on extensions.

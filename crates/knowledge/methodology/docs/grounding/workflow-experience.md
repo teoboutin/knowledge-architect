@@ -50,7 +50,8 @@ A round is one pass of reviewers over a piece of work, followed by repairs.
   splitting on the number of rounds.
 - Reports received from November to 7 December 2026 give the cost of review for 95 branches of three
   projects. The 85 that state a plain number of rounds range from 1 to 11, with a median of 4.
-  75 of the 95 report no correction of drift by the owner, five report one and 15 say nothing.
+  75 of the 95 report no correction of drift by the owner, five report one and 15 say nothing. That counts only
+  drift that the owner noticed, so it does not show that the other branches had none.
   A round could hold one reader or fourteen, and the methods have changed since, so compare
   only like units. The list was an open issue, “What can the historical review
   costs tell us about the redesigned methods?”. Its file is
@@ -96,12 +97,27 @@ relation. The Query subject skeleton-names-the-admitted-verdicts in
 the parent of 5f883f650 explains why each line offered the available
 choices. At 33f5c59d2 searchers could check their own reports.
 The worklist implementation left in 5f883f650.
+These observations cannot isolate the effect of listing the choices.
+
+#### Most searchers failed their first check of quotations
 
 In the archived thaum long-draw retrospective of 13 November 2026,
 C1 reports all 14 searchers failing their first check on quotations
 and using scripts to repair them. The account cites punctuation and
 short quotations. It illustrates the cost of a different field.
-These observations cannot isolate the effect of listing the choices.
+
+It was no single incident. On 13 and 14 November 2026 the reports of three more searches say the same of their first check.
+
+| Report | Searchers that failed first on quotations |
+| --- | --- |
+| knowledge-architect, split guidelines | Of 19, every one whose first run is in its report |
+| knowledge-architect, conformance before harvest | 22 of 25 |
+| knowledge-architect, component arguments | Nearly all of 25, with 4 to 35 quotations each |
+
+Nearly always the last word had lost its comma or period. Most agents wrote a script to repair them, and several took the matcher for broken.
+A better message does not remove that work. Ten of twelve sessions counted in November 2026 ran after the message had been repaired, and the scripts followed a correct message too. All 18 searchers of
+a thaum search of 27 November failed first as well. The issue at v0.12.0, crates/query/docs/open-issues/a-quotation-cut-from-its-punctuation-is-refused-as-out-of-order.md, has the cases.
+Each searcher had to quote many entries, so the cost of a check on a few quotations in prose would be lower.
 
 #### Search coverage and cost
 

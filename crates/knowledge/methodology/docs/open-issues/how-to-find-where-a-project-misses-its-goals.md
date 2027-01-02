@@ -50,7 +50,9 @@ something. The rulings were in commit messages and deleted plans.
 
 **The test given to the auditors can be wrong.** Another audit asked, for 189 entries here and 219 of thaum, "would reversing one part leave the
 other standing?" That separated rules from their own exceptions. Four of the audits independently reported a better
-sign, parts that lose to different alternatives, and we adopted it.
+sign, parts that lose to different alternatives. We adopted it, and gave it up on 6 December 2026, since reviewers read its words in
+two ways and had seven disputes over it, per `grounding@methodology@counts-on-the-old-rules-for-decisions`. So neither is a test to give to auditors. Record asks
+instead which answer a reader would come looking for, per `design@knowledge@design-subjects`.
 
 **Agents sent together do not judge alike.** One of these audits reported that agents it had sent out itself used different thresholds, so its counts are uncertain.
 

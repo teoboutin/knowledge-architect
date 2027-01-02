@@ -132,6 +132,8 @@ the old name fails its check once it is brought up to date, in its files and in 
 
 The test is what someone would believe who sees only the name. It can be made. Two agents wrote down what they expected from the new names before they opened the entries, and 163 of 171 told them the right thing. Readers who knew the entries had passed the other eight. The two had read our AGENTS.md, so a stranger would probably do worse.
  It does not have to be complete, or each exception found in a review adds a word. Under a test that asked a title to cover the full scope of its decision, two titles reached 51 and 54 words (c811787e).
+A name that lists the cases of today becomes false with the next one, so name what they have in common. Agents who
+judged the titles of the 0.12 record found that fault in 27 of 189, and a repair that moves a case into the title brings it about (`title-states-the-rule` at v0.12.0).
 How much of the entry changed does not tell either. One word can make a name false, and a full rewrite can leave it true.
 
 Whether to state the answer or to name the problem depends on the entry. An answer tells more and becomes false sooner. Where it is settled we prefer it, and accept the rename. An entry that is open, or that answers several questions, has no single answer to state, and a specific problem such as

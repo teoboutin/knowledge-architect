@@ -95,6 +95,9 @@ of scope, for good reasons. Postponement can make sense for each feature
 separately while leaving the same obstacle in place for every subsequent
 feature.
 
+Once a restructuring is judged worthwhile and put off, what remains is when to do it. Treat it as identified work to schedule, for example on the roadmap.
+Otherwise each session weighs its merit again, and finds the same good reasons to leave it. Reopen that judgement when one of its reasons changes.
+
 Code that is being added is another matter. Putting it in a module of its own moves nothing that exists, so it is in
 the scope of whoever writes it, and often the need appears only then. So Implement asks where new code belongs, for
 `habit@agents@extends-the-file-at-hand`, and a split of existing code stays a question for design.

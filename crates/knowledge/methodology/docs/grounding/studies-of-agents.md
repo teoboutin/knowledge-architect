@@ -5,6 +5,9 @@ compared the main figures with the papers. Some are preprints and some conferenc
 repeated the studies of coding agents. The rates differ widely between models, so
 use them to see that something happens and never as the rate for your own agent.
 
+Before you add a study here or rest a design on one, weigh its conditions against ours, preferably in a discussion with the owner. Agents tend to give such findings too much weight, per
+`design@methodology@learning-from-other-systems`.
+
 ## How far do agents follow a user who is wrong? `subject:following-a-wrong-user`
 
 ### Coding agents act on a false reason they have just seen refuted

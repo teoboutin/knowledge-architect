@@ -111,6 +111,12 @@ base while commits from before the merge are missing. See `design@check@branch-s
 In a clone of depth 2 of a linear branch of three commits, `git rev-list origin/main..HEAD` listed two and exited 0, while `git merge-base` exited 1. The
 commit where the clone was cut appears to have no parent. `commits` refuses such a range, per `design@check@one-command-judges-messages-after-the-commit`. (24 December 2026)
 
+### A search for the origin of a line names the commit where the clone was cut
+
+The first of five commits wrote a line. In a clone of depth 2, `git log -S`, `git log --diff-filter=A` and `git blame` all named the fourth commit, and none of them
+reported anything. Only `git blame` marks it, with `^` before the hash, and it marks the first commit of a complete clone in the same way. That commit appears to have no parent, so everything in it looks new. `git rev-parse --is-shallow-repository` prints
+`true` in such a clone. `git fetch --unshallow` repairs it. In a trial from a linked worktree it also moved `origin/main` and added a tag, which every checkout of the repository then saw. (By hand with 2.53.0, 2 January 2027)
+
 ### A fresh clone has no history of its remote refs
 
 `git reflog show origin/main` prints nothing after a clone. The first fetch

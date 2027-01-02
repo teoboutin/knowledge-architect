@@ -140,7 +140,10 @@ overall, especially for iterative design. The old structure was noisy and too mu
 A menu makes a practical selection easy. Used for substantive choices
 it can suggest that the useful answers are already known. Prefer
 ordinary conversation and bring a few related questions together
-with their reasoning. Follow an answer that changes the problem even
+with their reasoning. A question that invites a yes also tends to get a short answer. In the discussion that designed the
+methods of 0.13, 76 answers to such questions had a median of 15 words, and 31 of them had four words or fewer. 18 answers to open questions had a median of
+69 words. The kinds were told apart by a pattern and the topics differed, so this shows no cause (section 3.5 of
+docs/plans/engineering-knowledge/material/design/history.md at 3bd795956^). Follow an answer that changes the problem even
 when this makes the remaining questions obsolete.
 
 A fixed round limit can close an unresolved question just as new evidence appears.

@@ -189,6 +189,9 @@ those product choices where their designers can find it.
 Our own work can expose shortcomings in the shared method. When
 judging what that experience establishes, account for local additions,
 our familiarity with the implementation and help from the owner.
+Personal instructions count as such an addition. A harness loads them in every project on a machine, and nothing in the checkout shows them. An agent can
+follow one of them where the handbook says nothing, and the handbook then looks sufficient. Before you conclude from a session that a sentence can leave the handbook, check what
+else the agent had received.
 Removing duplicate instructions eliminates one source of confusion.
 It cannot make us representative of every adopting project.
 

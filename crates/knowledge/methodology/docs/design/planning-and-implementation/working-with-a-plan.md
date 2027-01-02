@@ -190,6 +190,13 @@ spending effort on settled questions while a new doubt waits.
 Use the next action to identify what must hold and challenge doubtful
 premises where an error would change the work.
 
+The record changes too, through other people's work, and also while a step is under way. In December 2026 a branch
+was rebased onto ten commits, and one of them had recorded the defect that a later step of its plan asked to record. The branch opened a
+second issue on it, and its commit message said that none existed. So Plan asks about new designs and issues, when work is taken up and when other
+commits come in. Contribute says it too, since someone who rebases midway reads that page. None of the ten commits changed an
+existing decision, and a look at them would have shown the new issue. If one changes a design that the plan rests on, examine the plan again at that point. The report is
+2026-12-12-knowledge-architect-operating-conditions-klarch-workflow (W1).
+
 A trial can disprove a standing claim before it leads to an
 implementation. If an archive omits missed readings, a claim that
 every export includes every scheduled row already fails. A claim

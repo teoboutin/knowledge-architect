@@ -49,6 +49,9 @@ settle. Leave further dispatch to the main session.
 
 ## Find the project as it was
 
+If `git rev-parse --is-shallow-repository` prints `true`, fetch the full history first with `git fetch --unshallow`. Such a clone can hide a commit, and it can also name the wrong one
+as the origin of a line, without an error. If you cannot or may not fetch, say so with the result, and ask the caller for a full clone if the origin matters.
+
 Start with something distinctive that survives today. Try an error
 message, test input, phrase in an explanation or unusual name. For
 example, from the repository root try these searches.
@@ -76,8 +79,8 @@ For a removed document, try `git log --diff-filter=D --name-status -- .`
 with a narrower path if you know it. If a citation names a subject that is gone,
 `git log --name-status -S'subject:the-identifier'` lists the commits that added, moved or removed it. Read the old file with
 `git show COMMIT^:PATH` for a deletion relative to the first parent.
-Inspect the relevant parents separately at a merge. Check for shallow
-history or a missing branch before drawing conclusions from absence.
+Inspect the relevant parents separately at a merge. Check for
+a missing branch before drawing conclusions from absence.
 
 ### Where did people discuss the choice?
 
