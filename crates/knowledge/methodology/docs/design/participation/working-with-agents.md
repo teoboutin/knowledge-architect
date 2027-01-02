@@ -1,4 +1,6 @@
-# Working with owners and agents
+# Working with agents
+
+Which model leads, what agents may run without asking, how to end their work safely, and how far to check what they report.
 
 ## Choose the main session for judgement `subject:main-session-model`
 

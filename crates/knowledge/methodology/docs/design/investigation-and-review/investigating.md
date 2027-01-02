@@ -1,4 +1,6 @@
-# Investigation and review
+# Investigating
+
+How to find what a change touches, test the answer, hand a search to someone, use what it found, and keep the reports of investigations and reviews.
 
 ## Revisit the question as the work changes `subject:investigate-again-when-the-work-changes`
 
