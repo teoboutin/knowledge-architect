@@ -82,8 +82,8 @@ direction? Who understands the result? What did it cost them?
 A priority can change which tradeoffs the owner accepts even when
 the list of features stays the same.
 
-If an old restriction seems unnecessary, [recover its purpose](handbook:references/knowledge/recovery.md)
-before proposing to drop it. Ask which circumstances still hold and
+If an old restriction seems unnecessary, read [how to recover its purpose](handbook:references/knowledge/recovery.md)
+before you propose to drop it. Ask which circumstances still hold and
 what else now protects the people who depended on it.
 
 ## What kind of knowledge emerged?

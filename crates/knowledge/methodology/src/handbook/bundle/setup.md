@@ -9,7 +9,7 @@ what the project is for.
 
 | Occasion | With the owner | By yourself |
 | --- | --- | --- |
-| Adoption | [The goals](#start-with-what-the-project-is-for), who decides what, and how the project's own instructions fit ours | [Install the tools](handbook:references/setup/tools.md), get [the harness](handbook:references/setup/harnesses.md) to deliver the instructions, try the result |
+| Adoption | [The goals](#start-with-what-the-project-is-for), who decides what, and how the project's own instructions fit ours | Read [Install the tools](handbook:references/setup/tools.md) and do it, read [how the harness delivers the instructions](handbook:references/setup/harnesses.md) and get it to, try the result |
 | Upgrade | What changes in how agents work, and where that meets the project's own instructions | [Move to the new version](#move-to-a-newer-version) and carry out its migration |
 
 ## Essential responsibilities
@@ -47,9 +47,9 @@ Then put what every newcomer needs, the purpose, the users and the conditions of
 | Question | Where the answer goes |
 | --- | --- |
 | What do they reserve, and what may agents do without asking? Think of merging, pushing, publishing and paid services. | The project introduction |
-| Where do contributions meet? On a local branch, a shared remote, or through a host such as GitHub. | `base` in knowledge-architect.toml, and the integration procedure. See [where contributions meet](handbook:references/setup/tools.md#decide-where-contributions-meet). |
-| Which tools do they want in an existing workspace? The maintenance crate with its gates is a choice, and the handbook works without it. | The workspace. See [how to add them](handbook:references/setup/tools.md#adopt-in-an-existing-cargo-workspace). |
-| How much of an existing project's older knowledge is worth recovering now? | A plan, or an issue for what waits. See [recovery](handbook:references/knowledge/recovery.md). |
+| Where do contributions meet? On a local branch, a shared remote, or through a host such as GitHub. | `base` in knowledge-architect.toml, and the integration procedure. Read [where contributions meet](handbook:references/setup/tools.md#decide-where-contributions-meet). |
+| Which tools do they want in an existing workspace? The maintenance crate with its gates is a choice, and the handbook works without it. | The workspace. Read [how to add them](handbook:references/setup/tools.md#adopt-in-an-existing-cargo-workspace). |
+| How much of an existing project's older knowledge is worth recovering now? | A plan, or an issue for what waits. Before you recover any, read [how to do it](handbook:references/knowledge/recovery.md). |
 | Do they want a [short report](handbook:references/retrospective.md#leave-a-short-report) after substantial work, to follow how it goes? | The directory, in the project introduction. Outside the repository the reports stay private. If it exists on one machine alone, .knowledge-architect/local.md or the owner's personal instructions. |
 
 An existing project can start with an almost empty record. It says little about which constraints
@@ -94,7 +94,7 @@ Here is where to look.
 | Knowledge that only this project has | Keep it. Put it where the [handbook guide](handbook:references/handbook.md) says. |
 | A rule that contradicts one of ours | Find out what it protects and what came of it. Show the owner both, with what each would lead to here. |
 | A rule that asks for what we stopped asking | Look for the reason in the changelog. Then look in the project's recent work for the same trouble. |
-| A rule written after agents did something wrong | See whether [their habits](handbook:references/habits.md) explain it, and whether a method already helps. More rules of the same kind may not. |
+| A rule written after agents did something wrong | Read [their habits](handbook:references/habits.md) and see whether one explains it, and whether a method already helps. More rules of the same kind may not. |
 | An addition to a page of ours that changed | Read both together, as they are now published. |
 | A procedure of ours that the project replaced | Compare it with the new default, which may have learned something. See [replacing a procedure](handbook:references/handbook.md#replace-a-contribution-procedure). |
 

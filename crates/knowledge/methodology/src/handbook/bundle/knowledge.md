@@ -76,7 +76,7 @@ A number that is slightly off is a finding only if a conclusion rests on it or t
 ### 4. Lost conditions
 
 Where text was moved, merged, shortened or removed, put the two versions side by side. Look for a lost limit, reason, number, source or instruction of the owner, since someone who reads only the new version cannot see it.
-Before you call a removal wrong or harmless, find out what the passage was for. [How to recover a reason](handbook:references/knowledge/recovery.md) helps if that is not clear.
+Before you call a removal wrong or harmless, find out what the passage was for. If you cannot tell, read [how to recover a reason](handbook:references/knowledge/recovery.md).
 
 ### 5. Contradictions
 

@@ -148,7 +148,7 @@ Read the body of a function as an explanation of what it does.
 Can you follow the main operation without switching repeatedly
 between the purpose of a step and the mechanics of carrying it out?
 Try naming the step at the same level of detail as its neighbours.
-If you cannot, the [report example](handbook:references/architecture.md#at-what-level-should-the-caller-describe-the-work) shows how to choose the level.
+If you cannot, read the [report example](handbook:references/architecture.md#at-what-level-should-the-caller-describe-the-work). It shows how to choose the level.
 
 ### Which decisions are entangled?
 
@@ -209,7 +209,7 @@ questions. Try them on commands and file formats too.
 A search of the workspace can miss external callers. A project may
 promise compatibility for every public item. Check that policy even
 if the only callers you find are internal. If callers outside the workspace
-could depend on it, the [example across crates](handbook:references/architecture.md#example--an-interface-across-rust-crates) shows a Rust re-export
+could depend on it, read the [example across crates](handbook:references/architecture.md#example--an-interface-across-rust-crates) before you change it. It shows a Rust re-export
 and two different decisions about supporting old files.
 
 ### Which version will people upgrade from?
@@ -422,8 +422,8 @@ already catch.
 If you deliberately change observable behaviour and every existing
 test still passes, ask what those tests would notice. A test can
 correctly check a rule for any configured value and accept a mistake
-in the value itself. [Does the test check the value or the rule?](handbook:references/oracles.md#does-the-test-check-the-value-or-the-rule)
-says how to check each independently.
+in the value itself. Read [whether a test checks the value or the rule](handbook:references/oracles.md#does-the-test-check-the-value-or-the-rule).
+It says how to check each independently.
 
 ### Where could a test observe the mistake?
 
@@ -489,7 +489,7 @@ relies on? Another test may already catch it. Several useful scenarios
 can detect the same fault. Keep inputs for the situations they exercise
 even when you cannot name a mutation unique to each one.
 
-If you cannot tell, [test oracles](handbook:references/oracles.md) helps you to find a comparison, reuse a check
+If you cannot tell why it passed, read [Test oracles](handbook:references/oracles.md). It helps to find a comparison, reuse a check
 across scenarios and interpret the result.
 
 %% See `design@methodology@testing-sensitivity` for the parser case.
