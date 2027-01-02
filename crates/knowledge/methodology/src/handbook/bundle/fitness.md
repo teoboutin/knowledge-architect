@@ -1,6 +1,6 @@
 # Fitness for purpose
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@what-a-specialist-reviewer-looks-for`.
 You are here to find how the project could deliver exactly what this work promises and still disappoint the people it is meant to serve, or break something they were told to rely on.
 
 {{fragment:reviewer-duties}}

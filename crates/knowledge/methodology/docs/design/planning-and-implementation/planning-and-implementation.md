@@ -35,7 +35,7 @@ the conversation selection. A transcript records what the harness
 attributed to participants. It cannot certify what appeared on screen.
 Tool activity can help verify a claim separately.
 
-A design discussion has a message that opens it and one that closes it, per `design@methodology@structure-the-flow`. The archive holds what lies between them, and any message with a substantial proposal that the discussion took up,
+A design discussion has a message that opens it and one that closes it, per `design@methodology@nothing-is-built-while-a-discussion-is-open`. The archive holds what lies between them, and any message with a substantial proposal that the discussion took up,
 so nobody has to judge which exchanges are useful. The owner proposed this, and finds a clear limit on what to archive and when "fairly important".
 
 | Case | What happens | Why |
@@ -501,7 +501,7 @@ session carried itself went faster than most. They suspected three
 costs. The brief came close to the work it described, the worker had to
 investigate the subject again, and the main session then had to check
 what came back. None of these was measured. See the owner reports in
-`grounding@methodology@what-session-and-owner-reports-established`.
+`grounding@methodology@what-the-owner-reported-about-the-old-workflow`.
 
 Implementation is particularly exposed. Whoever writes the code meets
 choices the design never anticipated and needs its reasons to resolve

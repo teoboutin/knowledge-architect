@@ -1,6 +1,6 @@
 # Knowledge review
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@what-a-specialist-reviewer-looks-for`.
 You are here to find what the next contributor would get wrong, miss or have to work out again from what the project now tells them. That covers each
 explanation the work affects, comments in the code included, also those it did not edit. If it edited none, ask what it established that the record does not say.
 
@@ -115,7 +115,7 @@ false, that the work settled or whose awaited event has come. Read each issue th
 | Usefulness | [What will a reader learn](handbook:methods/record.md#what-will-a-reader-learn-from-this-statement) from a statement that the work added or updated? Look for old sentences whose facts were corrected and that still teach nothing. That you could work something out from the code does not make it useless. |
 | Uncertainty | Separate observations, inferences and decisions. Did an attractive explanation acquire authority that nobody established? |
 
-%% See `design@methodology@review-axes` and `principle@structure-for-judgement`.
+%% See `design@methodology@what-a-specialist-reviewer-looks-for` and `principle@structure-for-judgement`.
 ### Does the structure lead to the right conclusion?
 
 A passing check can leave structure that is missing or that misleads. Start from a reader's task and compare what reaches them with the full explanation.

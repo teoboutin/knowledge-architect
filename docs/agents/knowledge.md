@@ -90,16 +90,26 @@ taking up an issue that fits the work.
 
 ### Seen. Reviews without end and tests nobody needed
 
-The rule says always, so the agent does it, whether or not it helps here. We required a review of everything that
-reached main, and repairs of repairs were reviewed. We required a mutation for each
-claim, and a package manifest got one. Author said never only to link to a reference, and in January 2027 an agent made up events for 16 of 42 links that only cited a page. The owner noticed.
+The rule says always, so the agent does it, whether or not it helps here. The first two rows are observations of the owner and ours. The owner finds agents "quite prone to over applying it and generalising it to cases that
+are beyond the initially intended application", and the effect can be the opposite of what the rule was for. Nobody has counted how often.
 
-This is the entry that speaks against a new instruction. Read the others with it, since each of
-them seems to call for one more rule. `design@knowledge@agents-stretch-rigid-rules` has the cases and what we concluded.
+| What we wrote | What followed |
+| --- | --- |
+| Nothing lands on main unreviewed. | Reviews of repairs, then of the repairs of those, without end. The rule also fought with opening an issue, which needs little or no review. |
+| Each claim needs a test that was seen to catch a mistake. | A mutation of `Cargo.toml`, a package manifest. See `design@knowledge@value-of-guidance`. |
+| Never only link to a reference. | In January 2027 an agent made up events for 16 of 42 links that only cited a page. The owner noticed. |
+
+### Suspected. A rule on authority that keeps agents from delegating
+
+Our introduction once said that launching paid workers needs authority. The owner fears that a session then investigates or even reviews by itself, against the rule
+that reviews are independent. Agents already launch too few without being told that it costs something.
 
 ### What helps
 
 Teaching what a step is for and when it stops helping. For a rule that has to stay, saying what is enough.
+
+This is the entry that speaks against a new instruction. Read the others with it, since each of
+them seems to call for one more rule. `design@knowledge@how-much-authority-to-give-an-instruction` says how to choose what an instruction may ask.
 
 ## An unimportant detail is recorded and becomes important `subject:magnifies-the-incidental`
 

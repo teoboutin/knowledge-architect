@@ -5,8 +5,8 @@
 In an early trial a small model carried a design discussion over four
 turns. It reproduced the table it had been asked for. It also invented
 states outside the agreed set and dropped questions that were still
-open. A check of the format would have passed. See the earlier probes
-in `grounding@methodology@workflow-probes`.
+open. A check of the format would have passed. See
+`grounding@methodology@a-small-model-kept-the-format-and-lost-the-discussion`.
 
 ### What the discussion needs beyond the requested format
 
@@ -174,7 +174,7 @@ neither accuracy nor coverage. In our first intake of retrospective
 reports, 14 of 40 findings would have been recorded or applied wrongly
 if taken as they stood. Some had already been repaired and others
 rested on a false premise. See
-`grounding@methodology@what-session-and-owner-reports-established`.
+`grounding@methodology@what-intakes-of-session-reports-showed`.
 
 ### Let the claim suggest the check
 

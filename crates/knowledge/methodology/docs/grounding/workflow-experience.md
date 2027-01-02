@@ -7,28 +7,40 @@ the original commands and commit messages. Items are counts from files, history 
 unless marked judged, meaning an agent's or session's reading, or reported, meaning the owner's
 account. No item estimates a success rate or shows that a later design caused a change.
 
-## Following a format and tracking decisions `subject:workflow-probes`
+## Can a small model carry a design discussion? `subject:a-small-model-kept-the-format-and-lost-the-discussion`
 
-### Earlier probes
+### One trial over four turns
+
+A script played the owner in a design discussion of four turns, led by a model under the design skill of that time.
 
 - In the August 2026 four-turn probe, the Haiku 4.5 run reproduced the
-  requested table, introduced states outside the declared set and dropped
+  requested table of open threads, introduced states outside the declared set and dropped
   open threads (design.md, the decision on considering alternatives). This illustrates the
   difference between following a format and tracking the discussion.
   It establishes no comparative model ranking.
-- The dynamic guidance plan in the parent of b6ce331ed records transport
-  probes with local harnesses and a simulated model. The shell and MCP
-  routes delivered the 8 and 30 KB samples. For 3,000 lines at 120 KB
-  Claude Bash returned the first 50 original lines and Claude MCP none.
-  Codex shell returned 996 and its programmatic MCP route 974. The plan
-  used a provisional 14,800-byte content allowance from a separate trial.
-  Recheck current versions before drawing conclusions about their limits.
 
-### Writing decisions
+## What did the old rules for decisions lead to? `subject:counts-on-the-old-rules-for-decisions`
+
+Before 0.13 the record held decisions, one to an entry, and reviewers checked each against rules on its division and its title.
+
+### Disputes over divisions, long titles and a test that admitted everything
 
 - The former rule separating individual decisions led to seven disputes
   across pull requests 106, 114, 117 and 118, three about the exception
   clause (rejected.md, discussion of the one-decision test).
+- Two decision titles reached 51 and 54 words under tests for full scope
+  and distinction from the nearest alternative (rejected.md,
+  title-tests-of-reach-and-full-scope, measured at c811787e).
+- Four readers applied an entry test to 178 decisions at ca83444.
+  A broad reading admitted almost everything, a narrow one almost
+  nothing (rejected.md, entry-test-for-unbuilt-work).
+
+## How many rounds did reviews take before 0.13? `subject:how-many-rounds-reviews-took`
+
+A round is one pass of reviewers over a piece of work, followed by repairs.
+
+### Counts from pull requests and from reports
+
 - The fewer-review-rounds milestone (README at 28ca67dcc, “The
   measurement”) reports that 27 of 34 splits divided entries written
   on the same branch. Of 129 follow-up findings, 99 concerned text
@@ -43,12 +55,6 @@ account. No item estimates a success rate or shows that a later design caused a 
   only like units. The list was an open issue, “What can the historical review
   costs tell us about the redesigned methods?”. Its file is
   the-review-cost-counts-are-not-compared-yet.md among the open issues of methodology at 15a07a6d6.
-- Two decision titles reached 51 and 54 words under tests for full scope
-  and distinction from the nearest alternative (rejected.md,
-  title-tests-of-reach-and-full-scope, measured at c811787e).
-- Four readers applied an entry test to 178 decisions at ca83444.
-  A broad reading admitted almost everything, a narrow one almost
-  nothing (rejected.md, entry-test-for-unbuilt-work).
 
 ## What did pruning remove from the design record? `subject:record-pruning`
 
@@ -201,7 +207,10 @@ of the actual code. The reports establish problems worth detecting.
 They cannot tell us which checks would have found them independently,
 or how often a full audit would repay its cost.
 
-## What repeated scrutiny exposed `subject:audit-findings`
+## What did repeated audits find? `subject:audits-kept-finding-faults-in-their-own-repairs`
+
+An audit read a whole part of the project, such as all our instructions for agents. It went in passes. Agents with different questions, their lenses, reported findings,
+the session sorted and repaired them, and the next pass read the result.
 
 ### First agentic-workflow audit
 
@@ -251,26 +260,44 @@ of the standard a reviewer might apply.
 - On the first design-record audit, each recheck found violations missed or introduced, and two
   samples showed one entry read two ways. That first audit put 72 items to the owner over three
   passes (rejected.md, audit-without-calibration-or-recheck and head-repaired-only-when-touched).
+- Of 37 decision-record findings on per-decision commit lines across ten pull requests, 27 were
+  repaired by history edit, and 5 of the 11 depending on the rule were defects of a line whose head
+  was correct (rejected.md, decision-lined-in-the-commit-that-writes-its-head).
+- Judged, a census of 61 criteria from plan documents
+  deleted before 741f655e found about 49 completeness checks and 3 measuring the built result in use
+  (rejected.md, criteria-as-they-stand and criteria-removed).
+
+## What did drafting and reviewing goals show? `subject:counts-from-drafting-and-reviewing-goals`
+
+Reviewers read all our goals together, in rounds. A finding could block the goal, or ask the owner something.
+
+### The questions moved to the wording that repairs had added
+
 - In the goal set review after the standard's revision, blocks and asks went from 136 over all
   wording at round 1 to 6 over old wording at round 2, with three blocks on old wording. At round 3,
   25 of 28 blocking or asking findings concerned round two's edits, and blocks on unchanged wording
   fell from three to one before the owner stopped. Whether it could reach zero remains unknown (rejected.md,
   goal-review-stop-at-a-fifth, and design.md, the former goal review stopping rule).
+
+### Goals under a limit of sentences
+
 - Of 31 goals drafted under a two-to-four sentence bound, 9 broke it and 51 of their 129 sentences
   exceeded 40 words (rejected.md, goal-body-in-two-to-four-sentences). At cb8d5a22, 22 of 33 Component
   goals named a goal they refined. In thaum at e98e296, 8 of 12 Components stated no goal
   (rejected.md, a-goal-for-every-component).
-- Of 37 decision-record findings on per-decision commit lines across ten pull requests, 27 were
-  repaired by history edit, and 5 of the 11 depending on the rule were defects of a line whose head
-  was correct (rejected.md, decision-lined-in-the-commit-that-writes-its-head).
+
+## How often was a standing warning needed? `subject:most-tripwires-were-judged-unneeded`
+
+A tripwire was a standing warning in the record of 0.12. It described an event that would reveal a failing premise. The counts come from the time before that release, when the owner still ruled on each possible cause of failure. They were a reason to decide by stated conditions instead.
+
+### A census of the warnings
+
 - The owner dropped 23 of 66 ruled causes. Judged, about 45 of 64 tripwires watched failures caught
-  anyway (rejected.md, owner-rules-each-tripwire). Judged, a census of 61 criteria from plan documents
-  deleted before 741f655e found about 49 completeness checks and 3 measuring the built result in use
-  (rejected.md, criteria-as-they-stand and criteria-removed).
+  anyway (rejected.md, owner-rules-each-tripwire).
 
-#### When a warning changed the judgement
+### When a warning changed the judgement
 
-The census of standing warnings above and the usefulness of warnings
+The census above and the usefulness of warnings
 that actually fired answer different questions. The tripwire-standard
 specification just before 79c923922 (arguments 20 and 21) reports a
 retrospective judgement on 49 occasions across this project and thaum.
@@ -306,9 +333,9 @@ not the effectiveness of the later admission criteria.
   without the skill. Of three bounded uses one retrospective file counts, two were classed on a false
   condition and caught only at merge review (rejected.md, bounded-by-three-conditions).
 
-## What earlier reports could establish `subject:what-session-and-owner-reports-established`
+## What did intakes of session reports show? `subject:what-intakes-of-session-reports-showed`
 
-### Prior intake
+### Findings that would have been recorded wrongly, and repeated ones
 
 - The first intake read five files holding 40 findings. 14 would have been recorded or applied
   wrongly, being 4 already repaired, 3 already recorded, 2 on a false premise, 2 crediting a repair
@@ -320,13 +347,15 @@ not the effectiveness of the later admission criteria.
 - The commit-message claim check was reported in 21 of 23 workflow files of one intake (rejected.md,
   caught-slip-kept-as-finding-by-its-cause).
 
-### Owner reports
+## What did the owner report about the workflow before 0.13? `subject:what-the-owner-reported-about-the-old-workflow`
 
-These are accounts without counts.
+### Accounts of several pieces of work
+
+Nobody counted any of these.
 
 - Implementers forced untested plan snippets into code and copied their comments (rejected.md,
   spec-plus-detailed-plan).
-- The owner approved a proposal contradicting an unread head (design.md,
+- The owner approved a proposal contradicting a recorded decision whose head, its statement in one sentence, had not been read (design.md,
   the former decision on when to search).
 - Under a general division of labour the owner saw unexpected behaviour, and a slice its session
   carried went faster. Costs of briefs, regrounding and verification were suspected, not measured

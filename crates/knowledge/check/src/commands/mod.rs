@@ -8,7 +8,7 @@
 //! Pass each function a manifest that [`crate::extension::configure`] has examined, even without an
 //! extension. Otherwise [`check`] can pass although nobody reads one of its tables. Nothing enforces
 //! this, per
-//! `issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
+//! `issue@knowledge-architect@a-caller-of-our-crates-can-skip-configuring-the-manifest`.
 //!
 //! `checker` holds the source directories of the libraries in the running binary, per
 //! `design@check@checker-directories-are-compiled-in`.

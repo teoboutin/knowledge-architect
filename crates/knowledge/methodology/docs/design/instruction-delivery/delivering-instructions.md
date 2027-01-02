@@ -250,7 +250,7 @@ clean-up. The files change with every shared passage in a role, twice
 when both harnesses are selected. A harness able to load a role from
 another file would be a reason to reconsider these copies.
 
-## Let the reader select a method `subject:guidance-selection`
+## Let the reader select a method `subject:readers-choose-the-method-not-a-tool`
 
 A discussion can alternate between investigation, design and recording.
 A repair can reopen any of them. Someone has to notice each time that
@@ -270,23 +270,11 @@ that account and for the opposite difficulty of writing out every return
 to an earlier activity.
 
 Describe when each method helps and link to it from the
-places that raise the question. Use references for deeper techniques
-that only some work needs. Keep enough in the method to recognise the
-problem before the reader knows the technique by name.
+places that raise the question.
 
-### When does a contributor need the method again?
+## What does an agent read in full, and when again? `subject:principles-and-methods-are-read-in-full`
 
-A summary can preserve the result of an investigation and lose the
-conditions for involving the owner, or omit a project addition at the
-end of a chapter. Ask contributors to work with the full applicable
-methods in context. After compaction, recover what is missing for the
-activities that continue. Elapsed time alone tells us little about
-what the harness has retained. Resuming with the same full context
-requires no restoration.
-
-A switch of activity can add a method without displacing another.
-Requiring a fresh read on every switch would repeatedly deliver the
-same chapters during iterative design.
+Someone who received part of a method, or only the titles of the principles, may not notice what is missing.
 
 ### Can a reader use the chapter in full?
 
@@ -315,16 +303,37 @@ from it, may appear only in the body.
 
 So every agent reads the assumptions in full before it concludes anything from what it observes, and the principles before it takes a decision. The owner stated this on 27 December 2026. "Principles and assumptions are always needed to understand the project, and before taking any decision or reaching any conclusion about an observation."
 At least, they said, a conclusion about an observation needs the assumptions, and a decision needs the principles, and reading them is important, "it comes just after the goals, maybe at the same level".
-So AGENTS.md has a section for them after the goals. Until then only Investigate asked for it, and only for project decisions. An observation is read through assumptions too, so someone who only explains a behaviour needs them as much. AGENTS.md says it, since an agent with a role may never open Investigate. It costs every agent about 5,000 words here, and little in a young project.
+So AGENTS.md has a section for them after the goals. An observation is read through assumptions too, so someone who only explains a behaviour needs them as much. AGENTS.md says it, and not only Investigate, since an agent with a role may never open Investigate. It costs every agent about 5,000 words here, and little in a young project.
 
-The goals are read in full before a choice that could change what the project does for its users, what they can rely on or what it spends effort on. This is the condition of AGENTS.md, and Investigate now has the same. The duty for the two other files is wider. Readers consult the design subjects behind the declarations
+The goals are read in full before a choice that could change what the project does for its users, what they can rely on or what it spends effort on. AGENTS.md and Investigate have the same condition. The duty for the two other files is wider. Readers consult the design subjects behind the declarations
 as the question asks. Name the files and ask for a separate read of each. A harness cuts the output of a command sooner than a file, per `grounding@methodology@handbook-file-reads`, and a collection can outgrow that. Combining
 several commands can turn individually readable answers into a single
 preview. A project whose foundations no longer fit in a few reads would
 have to weigh this again. Reading everything would then compete with the
 work, and choosing by title would still hide the same conditions.
 
-### When is a chapter too long?
+### When does a contributor need the method again?
+
+A summary can preserve the result of an investigation and lose the
+conditions for involving the owner, or omit a project addition at the
+end of a chapter. Ask contributors to work with the full applicable
+methods in context. After compaction, recover what is missing for the
+activities that continue. Elapsed time alone tells us little about
+what the harness has retained. Resuming with the same full context
+requires no restoration.
+
+A switch of activity can add a method without displacing another.
+Requiring a fresh read on every switch would repeatedly deliver the
+same chapters during iterative design.
+
+- `relies-on` `grounding@methodology@handbook-file-reads`
+  It shows that a tool can return part of a page, and which ones do.
+
+## When is a chapter too long? `subject:no-handbook-page-over-40000-bytes`
+
+Some tools return only part of a long page, and a reader may not notice.
+
+### A useful split around 30 KB
 
 Use 30 KB of published text as an occasion to look for a useful split.
 Refusing a page at that size would reject readable chapters and give false confidence
@@ -332,7 +341,7 @@ about others.
 
 Record, Investigate, Implement and Author are longer than that. Their passages have been judged one at a time, per `design@methodology@what-a-method-keeps`. So most of their length is on purpose.
 
-#### No page of ours goes over 40,000 bytes
+### No page of ours goes over 40,000 bytes
 
 Codex shows a command's output up to about 10,000 tokens, which it counts as four bytes each, and leaves out the middle of anything longer. An agent that reads Record before a change would then lack some of its advice. A mark in the text says so, and
 AGENTS.md asks to check for missing ranges, but a reader who overlooks both has no other sign. So a test in `path@testing@tests/handbook.rs` keeps each page of our own handbook below it.
@@ -343,10 +352,7 @@ AGENTS.md asks to check for missing ranges, but a reader who overlooks both has 
 - Author is at it. Record was too, within days of being shortened, until parts of it moved to other pages. Whoever adds to such a page has to take something out, or move a part whose reader notices the need, per `design@methodology@what-a-method-keeps`. That sets a size above the judgement of a passage, which we otherwise avoid. We accept it because the text that Codex leaves out is chosen by nobody.
 - An agent could read a page in two calls, and a project could raise `tool_output_token_limit`. We have tried neither. Both ask every reader or project for something, and the test asks only us.
 
-- `relies-on` `grounding@methodology@handbook-file-reads`
-  The Claude Bash preview motivates the size at
-  which to look for a split, and the cut of Codex the firm limit. If a harness changes its limit, the size can follow. The
-  need to check for missing text stays.
+### What a split has to keep
 
 Keep the occasion visible before the reader needs to choose a method.
 Teach enough in the method to handle an ordinary case, including a
@@ -355,7 +361,14 @@ where a reader who recognises the special case can follow it. Test
 the assembled chapter through likely reading tools. Cutting the
 example to fit one tool can leave a complete but unusable chapter.
 
-### What makes a chapter a method?
+- `relies-on` `grounding@methodology@handbook-file-reads`
+  The Claude Bash preview motivates the size at
+  which to look for a split, and the cut of Codex the firm limit. If a harness changes its limit, the size can follow. The
+  need to check for missing text stays.
+
+## What makes a page a method or a reference? `subject:a-method-guides-an-activity`
+
+### An activity, or something to look up
 
 A method guides an activity that someone undertakes. A reference supplies
 knowledge that someone looks up in the course of one. The difference
@@ -368,6 +381,11 @@ undertaken. Nobody has to adopt our tools. Someone who does makes choices
 about how the project will operate, whether or not they ever need the
 details of configuring a particular CI host. On these grounds
 setup is a method, `design@methodology@setup-starts-from-the-project`, and host instructions are reference material.
+
+References hold the deeper techniques that only some work needs. The method keeps enough to recognise the
+problem before the reader knows the technique by name.
+
+### Why is the page on retrospectives a reference?
 
 The page on retrospectives stays a reference.
 AGENTS.md names the occasion, and writing a short report takes no method of its own. The owner once thought that it could become a method
@@ -425,7 +443,7 @@ After a small upgrade it may cost more than it brings, so there it is only advic
 
 Upgrades are not so frequent that the extra reading matters much, in the owner's experience.
 
-- `relies-on` `design@methodology@guidance-selection`
+- `relies-on` `design@methodology@a-method-guides-an-activity`
 
 ## Recognise when to investigate a design before judging its scope `subject:recognise-design-work`
 
@@ -541,7 +559,7 @@ that targets the page.
 An addition leaves the shared passage visible, so a local departure can
 explain when and why it applies. The reader also meets the shared advice
 first, and has to be told which part the project replaces. See
-`design@methodology@how-much-authority-an-instruction-has` for what an addition can undo
+`design@methodology@readers-are-told-what-binds` for what an addition can undo
 without removing a word.
 
 ### Organise references by the question they answer
@@ -644,7 +662,9 @@ revision was verified. Replacing the whole procedure costs the project
 upstream improvements to that text. Use an addition for an extra check
 when the original instructions still apply.
 
-## How much authority does an instruction have? `subject:how-much-authority-an-instruction-has`
+## How do readers know what binds them? `subject:readers-are-told-what-binds`
+
+A reader has to know what they must follow, what they may depart from and whose word counts when two instructions disagree. The introduction tells them, and a method that has essential responsibilities of its own groups them under a heading.
 
 ### Whose instructions apply?
 
@@ -679,7 +699,7 @@ decision and its scope where later readers encounter the conflict. Keep
 one-time exceptions local to the occasion.
 
 Explain in the introduction which authority each kind of instruction has,
-so that readers can interpret a method before they use it. It gives the three levels of `design@knowledge@agents-stretch-rigid-rules`,
+so that readers can interpret a method before they use it. It gives the three levels of `design@knowledge@how-much-authority-to-give-an-instruction`,
 and says that the operating conditions of a tool hold for whoever uses it. Group
 essential responsibilities in the method where they apply. Say there and
 at entry that they are mandatory and that only the owner can make an

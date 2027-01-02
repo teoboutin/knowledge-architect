@@ -1,6 +1,6 @@
 # Specification-first review
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@what-a-specialist-reviewer-looks-for`.
 You are here to find where the project departs from an external source that it claims to follow. The source can be a standard, a vendor's description of an instrument
 format, a protocol or a paper. The project may follow all of it, implement a subset or adapt an algorithm.
 

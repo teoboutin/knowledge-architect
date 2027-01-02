@@ -182,7 +182,9 @@ When we examined that register before retiring it, 206 of its 218 entries
 were cited by a single design, principle or assumption (467cce38c). For
 those, the register mostly separated two halves of one argument. Keeping
 both parts together lets a reader challenge the decision without first
-discovering a second register.
+discovering a second register. The other twelve were shared. A project that still has such a
+register should look at each explanation that cites an entry before it moves it. How the checker treats a file of such a register today is in
+`design@model@no-mode-lets-old-records-pass`.
 
 ### What would bring the alternative back?
 
@@ -193,7 +195,7 @@ builds become cheap. One turned down because it could destroy an
 owner's work may not.
 
 Make its status clear early in the passage. A well argued alternative
-found through a search can pass for the current design. Leave out
+found through a search can pass for the current design. In a file of its own, the path showed the difference. Leave out
 proposals nobody is likely to raise again. An inventory of every lost
 argument would hide the few whose weakness took real work to find.
 
@@ -247,7 +249,7 @@ One judged that about 45 of 64 standing warnings watched failures that
 other procedures caught anyway. The other examined 49 occasions when a
 warning had been acted on and judged that eight had needed it, or twelve
 on a wider view. These are judgements after the fact, preserved in
-`grounding@methodology@audit-findings`. They suggest that most of
+`grounding@methodology@most-tripwires-were-judged-unneeded`. They suggest that most of
 those warnings added little and that a few caught what nothing else would.
 
 ### Keep the warning as long as the premise

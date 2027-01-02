@@ -30,7 +30,7 @@ those introduced by adopting projects. Recording a transition would
 still tell us little about whether anyone reconsidered the affected
 conclusion. Explain the dependency and how to recognise when it fails.
 Leave room for the participants to find a suitable order. See
-`design@methodology@guidance-selection` for the cost of trying to
+`design@methodology@readers-choose-the-method-not-a-tool` for the cost of trying to
 choose the next instruction mechanically. A discovery can warrant
 reopening a decision without transferring authority to change it.
 Even a repair may need discussion under

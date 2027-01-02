@@ -123,7 +123,7 @@ one operation forces another to reconstruct the same rules. Both
 can reveal that the cost belongs to a promise few callers need.
 Separating a demonstrated defect from a proposal to change the promise
 lets the owner consider the latter without losing sight of the former.
-This applies the independent perspectives of `design@methodology@review-axes`.
+This applies the independent perspectives of `design@methodology@each-review-question-gets-its-own-reader`.
 
 ## Which mistakes deserve verification? `subject:choosing-verification`
 

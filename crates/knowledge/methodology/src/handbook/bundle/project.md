@@ -28,7 +28,7 @@ spends effort on.
 
 ## Principles and operating assumptions
 
-%% The owner wants these at the level of the goals. See `design@methodology@guidance-selection`.
+%% The owner wants these at the level of the goals. See `design@methodology@principles-and-methods-are-read-in-full`.
 Read both files in full at the start, each with your file reader. Their titles do not say when an entry applies or where it stops.
 
 - **docs/assumptions.md** says what this project takes for granted. Never conclude anything from what you observe, or check such a conclusion, without it.
@@ -71,7 +71,7 @@ some registers too. Look in the enclosing component for a choice that several sh
 
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`. An agent can choose how to fulfil a responsibility.
+%% See `design@methodology@readers-are-told-what-binds`. An agent can choose how to fulfil a responsibility.
 %% Keep the list short and whole. Each line has its section below.
 {{fragment:mandatory}}
 An agent launched for an assignment fulfils them within it, and brings what is for
@@ -90,7 +90,7 @@ the owner to the **main session**, which launched it and talks with the owner.
 Methods add responsibilities of their own under the same heading. The rest of what you read, here, in a method or from
 the project, does not all have the same authority.
 
-%% See `design@knowledge@agents-stretch-rigid-rules`. Without the middle row an agent takes each plain instruction for something to choose.
+%% See `design@knowledge@how-much-authority-to-give-an-instruction` and `design@methodology@readers-are-told-what-binds`. Without the middle row an agent takes each plain instruction for something to choose.
 | What you read | What it asks of you |
 | --- | --- |
 | An essential responsibility, a requirement stated as mandatory, an instruction of the owner, a permission that a text tells you to get from them, or a rule that keeps someone's work from being lost | It binds. Only the owner can make an exception. |
@@ -219,7 +219,7 @@ substantial work, leave one there and tell the owner what it says in a few lines
 ## When a rule makes the work worse
 
 %% See `design@knowledge@rules-that-work-against-their-purpose` and `habit@agents@applies-a-rule-too-far`. Keep the last row. Without it an agent
-%% could read this as permission to skip a responsibility. For a conflict see `design@methodology@how-much-authority-an-instruction-has`.
+%% could read this as permission to skip a responsibility. For a conflict see `design@methodology@readers-are-told-what-binds`.
 You may notice that you do something only because a rule asks for it, such as writing a reason
 nobody had. Never invent anything to satisfy a rule. Find out what the rule protects and what
 following it would harm here. That it is tedious is no such harm.

@@ -4,8 +4,9 @@
 //! the first write is printed here and gives exit 1.
 //!
 //! [`init`] has to be called before a program looks for a project. [`new_component`] expects a
-//! manifest that the extensions have configured, and nothing enforces it. Both print what they did
-//! instead of returning it. See
+//! manifest that the extensions have configured, and nothing enforces it, per
+//! `issue@knowledge-architect@a-caller-of-our-crates-can-skip-configuring-the-manifest`. Both print what they
+//! did instead of returning it. See
 //! `issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
 
 mod command;

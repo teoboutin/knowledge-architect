@@ -1,6 +1,6 @@
 # Independent scrutiny
 
-## Select independent perspectives for the risk `subject:review-axes`
+## Why does each question get its own reviewer? `subject:each-review-question-gets-its-own-reader`
 
 ### Two sound readings can miss the same thing
 
@@ -24,7 +24,7 @@ material it missed. The size of a result is a poor guide to the questions
 it needs. An issue alone can embody a design choice, and the exchange that
 produced it may need a reader even though nothing else changed.
 
-### Why does each question get its own reviewer?
+### One general reader is always the cheaper choice
 
 Release 0.12 sent an agent for each axis that applied. While preparing 0.13 we let one general reviewer take several questions if the
 author thought that reader could look closely. The author alone judged that, told nobody, and it was always the cheaper choice.
@@ -39,14 +39,20 @@ specialists in doubt. We had proposed that the main specialist could also take a
 the owner. Without that exception a small fix can get readers with almost nothing to examine. The owner preferred the stricter version at that cost, and confirmed it when asked whether the
 exception should stay. It stands until something new separates the two. We add that the exception would have left it to the author to judge what "barely touches" means.
 
+### What readers learn of each other
+
 Reviewers do not see each other's findings, because those who share a list "converge on it", as the 0.12 skill said. The transcript reviewer is the exception and goes last,
 since only that reader sees whether the findings were acted on. We had dropped this order by oversight, and a reader of the record found it in 0.12.
 
 A look at how the parts fit is due when different readers examined different parts. If each of them read the whole change, a further reader would mostly repeat their questions.
 
-It costs more agents on each contribution, about four for an ordinary fix. Claude Code runs them together. Codex takes three at once by default, so some wait. Reports that repeat each other, or readers with nothing to examine, would be a reason to look again.
+### What it costs
 
-When this was discussed, the owner called it "specifically important for the quality and completeness and reachability of the record, which is itself important for
+A reader for each question costs more agents on each contribution, about four for an ordinary fix. Claude Code runs them together. Codex takes three at once by default, so some wait. Reports that repeat each other, or readers with nothing to examine, would be a reason to look again. What made reviews costly before was their findings, per `design@methodology@a-finding-says-what-acting-on-it-costs`.
+
+### Nearly all work needs the readers of the record and of the transcript
+
+When the review of the record was discussed, the owner called it "specifically important for the quality and completeness and reachability of the record, which is itself important for
 multiple of our goals". An example supports this. The change that lets a clone without a default branch use `main` of `origin` edited no record, and the design on creating projects then missed a
 step and its reason. We first asked for a record reader only when a design, a finding or an issue was edited. If the code changed and nobody updated the record, nobody was asked what
 was missing. The question now covers what a contributor needs to know, whether or not a record was edited.
@@ -56,80 +62,12 @@ exchange, per `design@methodology@check-the-account-the-owner-received`. How muc
 required" for every piece of work, and we have not measured it. A session that leaves one out says why. A rule without exception would send readers to fixes with almost
 nothing to examine, and nobody has compared the two.
 
-### What made reviews costly before?
+### When one question needs several readers
 
-The owner did not find the number of reviewers excessive, and finds specialists "overall much better at reviewing".
+One question can need several readers too. Split it when the scope would
+overwhelm one of them or a second route can challenge a shared assumption.
 
-> The real cost of the old reviewers was more in how they performed review and returned findings that tended to manufacture records or over invest in code
-> robustness.
-
-See also `design@methodology@adverse-conditions` for a case where review after review added checks. So the shared brief asks a reviewer to say what acting on a finding would cost, and lets them report what the project could do without. A first draft told them to leave costly findings out.
-The owner corrected it: such a finding "should still get returned", with its cost. Otherwise the reviewer decides alone what the caller never hears of. The session that receives
-a finding owes it a judgement and not a change. More specialists make this more important. If reviews
-again lead to guards and entries that nobody needs, look at these two passages before reducing the number of readers.
-
-### May roles be merged or dropped?
-
-On 22 December 2026 we proposed to reduce the reviewer roles, since some had seen no use. The owner found all of them valuable and saw that some might need merging. "Their existence and
-independence were extensively discussed and designed. Do not change them on a whim." They put the lack of use down to the roles being new and to instructions
-that did not say well when to use each. So look for that first. See `design@methodology@lack-of-use-does-not-justify-removal`.
-
-### What does a reader need to reach directly?
-
-Let reviewers explore files, history and evidence themselves. When each
-lookup went through the main session, one reviewer exhausted its attempts
-asking for evidence. Another received only the combined patch and could
-not verify attribution across commits. The author then chooses what can be
-questioned, and a reviewer less able than the author can do little more
-than check the author's account.
-
-Say what the available evidence cannot settle. A passing test today does
-not establish that an earlier run happened.
-
-Leave routine checks with the implementer. Their result is the same
-whoever runs them, and a reviewer's attention is better spent on judgement
-and exploration. Reviewers choose focused experiments. An expensive
-workspace run needs a reason, and a reviewer leaves further dispatch to its caller.
-
-### How can a reviewer get beyond initial agreement?
-
-An author and a reviewer can share a blind spot even if they work
-separately. Repeating the author's checks gives them a particularly
-good chance of doing so. Ask how the most convincing evidence of
-success could coexist with a consequential failure. This gives
-reviewers a way to start even when the change looks right.
-
-For example, the links from a plan can all resolve to the right
-reports while a contributor cannot tell which findings apply to the
-current proposal. Reconstructing every verdict could fix the ambiguity
-at the cost of making people reluctant to save any reports.
-
-The tests of an author can contain the coincidence that hides a mistake.
-In December 2026 a session made `squash-scattered` refuse a fold whose
-joined message would be misread under its target's encoding. In the
-author's fixtures the first commit of the range was also the target, and
-each fixup named its final target directly. A reviewer separated those
-identities and altered the code to confuse them. The existing tests still
-passed. One of the altered versions recreated the corruption the change
-was meant to prevent. The production code was right, and nothing in the
-suite would have noticed if a later edit had made it wrong.
-
-That reviewer also followed the advice the change gave to a caller. The
-design said a refused automatic fixup had to be repaired by hand. Naming
-the commits, with a UTF-8 commit as the anchor and a message file, worked.
-Confirming that the command refused would have left the false advice
-standing. When a result tells someone what to do next, try doing it.
-
-The shared part of the roles gives ways to do this. The first two, using the result for real and searching every place of one kind, are what led to most unexpected findings, per
-`grounding@methodology@how-reviewers-use-their-role`. Keep the one that questions the expectation itself, so that a reviewer can question
-a costly rule while still assessing conformance to it.
-
-A plausible failure can disappear on following it to the caller.
-Have reviewers investigate their own findings before presenting them
-as defects. Preserve important doubts they could not resolve. Ask
-what meaningful challenges the work withstood so the caller can
-distinguish initial agreement from examined confidence. An inventory
-of every attempted check would give little insight into their value.
+## What does a specialised reviewer look for? `subject:what-a-specialist-reviewer-looks-for`
 
 ### What warrants a specialised reviewer?
 
@@ -158,6 +96,8 @@ also discover a false code claim while pursuing a different question.
 Neither needs to drop a consequential lead because the other could
 pursue it.
 
+### How the record uses the model
+
 Ask the knowledge reviewer explicitly to examine how the record uses
 the model. A reader who follows every reference by hand can recover
 the whole argument while missing what an ordinary lookup leaves out.
@@ -179,6 +119,8 @@ and splits. Requiring a finding for every unused feature could recreate
 the disputes over divisions described in `design@knowledge@design-subjects`.
 Judge what a reader could miss or infer incorrectly.
 
+### Fitness and architecture
+
 Fitness needs both the intended use and the existing record. A proposal
 can overlook a constraint missing from its own brief. Treating every
 departure as a defect would give precedent authority even when its
@@ -192,18 +134,61 @@ history. Look for both needless coupling and the cost of scattering one
 responsibility. A better direction may warrant an opportunity issue even
 when undertaking it now would disrupt unrelated work.
 
-One question can need several readers too. Split it when the scope would
-overwhelm one of them or a second route can challenge a shared assumption.
+### May roles be merged or dropped?
 
-Aim for constructive findings. Identifying a conflict the owner needs
-to resolve can change a decision even when the reviewer cannot propose
-a remedy. Requiring a solution could suppress the finding or invite
-premature design. Conversely, observing an unused suggestion gives the
-caller little to act on without showing its consequence. Participation
-or verification can itself be promised. Its absence can matter even
-when the product works.
+On 22 December 2026 we proposed to reduce the reviewer roles, since some had seen no use. The owner found all of them valuable and saw that some might need merging. "Their existence and
+independence were extensively discussed and designed. Do not change them on a whim." They put the lack of use down to the roles being new and to instructions
+that did not say well when to use each. So look for that first. See `design@methodology@lack-of-use-does-not-justify-removal`.
 
-### When is an independent derivation worth its cost?
+## How can a reviewer get beyond initial agreement? `subject:reviewers-ask-how-success-could-hide-a-failure`
+
+### Ask how success could hide a failure
+
+An author and a reviewer can share a blind spot even if they work
+separately. Repeating the author's checks gives them a particularly
+good chance of doing so. Ask how the most convincing evidence of
+success could coexist with a consequential failure. This gives
+reviewers a way to start even when the change looks right.
+
+For example, the links from a plan can all resolve to the right
+reports while a contributor cannot tell which findings apply to the
+current proposal. Reconstructing every verdict could fix the ambiguity
+at the cost of making people reluctant to save any reports.
+
+### The tests of an author can share the mistake
+
+The tests of an author can contain the coincidence that hides a mistake.
+In December 2026 a session made `squash-scattered` refuse a fold whose
+joined message would be misread under its target's encoding. In the
+author's fixtures the first commit of the range was also the target, and
+each fixup named its final target directly. A reviewer separated those
+identities and altered the code to confuse them. The existing tests still
+passed. One of the altered versions recreated the corruption the change
+was meant to prevent. The production code was right, and nothing in the
+suite would have noticed if a later edit had made it wrong.
+
+That reviewer also followed the advice the change gave to a caller. The
+design said a refused automatic fixup had to be repaired by hand. Naming
+the commits, with a UTF-8 commit as the anchor and a message file, worked.
+Confirming that the command refused would have left the false advice
+standing. When a result tells someone what to do next, try doing it.
+
+### What the roles teach of this
+
+The shared part of the roles gives ways to do this. The first two, using the result for real and searching every place of one kind, are what led to most unexpected findings, per
+`grounding@methodology@how-reviewers-use-their-role`. Keep the one that questions the expectation itself, so that a reviewer can question
+a costly rule while still assessing conformance to it.
+
+A plausible failure can disappear on following it to the caller.
+Have reviewers investigate their own findings before presenting them
+as defects. Preserve important doubts they could not resolve. Ask
+what meaningful challenges the work withstood so the caller can
+distinguish initial agreement from examined confidence. An inventory
+of every attempted check would give little insight into their value.
+
+## When is an independent derivation worth its cost? `subject:derive-the-answer-before-seeing-ours`
+
+### What starting from the rule shows
 
 An explanation can make the chosen result seem inevitable. A reviewer
 who has seen the implementation may interpret an ambiguous rule through
@@ -221,13 +206,17 @@ within their assignment while the opportunity remains.
 A reader who already knows the answer
 can still test it, but cannot demonstrate unaided discovery.
 
+### Asking for the order does not show that it happened
+
 Asking for that order does not show that it happened. The reviewer of the
-fold described above was asked to derive risky cases before opening the
+fold described in `design@methodology@reviewers-ask-how-success-could-hide-a-failure` was asked to derive risky cases before opening the
 code, and reported doing so. The first list visible in its transcript
 comes after it had read the implementation, and the faults are expressed
 in the implementation's terms. The findings stand on their own evidence.
 We cannot credit them to the ordering. Where a conclusion depends on the
 order, ask the reader to save the expected cases before looking.
+
+### When the project follows an outside source
 
 A project can claim conformance to a standard or fidelity to a
 scientific algorithm. Establish the claimed relationship first so
@@ -238,12 +227,61 @@ It cannot establish the mathematical soundness of the source itself.
 That question calls for relevant expertise and a separate assessment
 which a project can teach in its own reviewer role.
 
+## Why does a finding say what acting on it costs? `subject:a-finding-says-what-acting-on-it-costs`
+
+### The findings, and not the number of readers
+
+Reviews had grown costly under 0.12. The owner did not find the number of reviewers excessive, and finds specialists "overall much better at reviewing".
+
+> The real cost of the old reviewers was more in how they performed review and returned findings that tended to manufacture records or over invest in code
+> robustness.
+
+See also `design@methodology@adverse-conditions` for a case where review after review added checks.
+
+### A finding comes with its cost
+
+The shared brief asks a reviewer to say what acting on a finding would cost, and lets them report what the project could do without. A first draft told them to leave costly findings out.
+The owner corrected it: such a finding "should still get returned", with its cost. Otherwise the reviewer decides alone what the caller never hears of. The session that receives
+a finding owes it a judgement and not a change. More specialists make this more important. If reviews
+again lead to guards and entries that nobody needs, look at these two passages of the brief before reducing the number of readers.
+
+### A finding needs no remedy
+
+Aim for constructive findings. Identifying a conflict the owner needs
+to resolve can change a decision even when the reviewer cannot propose
+a remedy. Requiring a solution could suppress the finding or invite
+premature design. Conversely, observing an unused suggestion gives the
+caller little to act on without showing its consequence. Participation
+or verification can itself be promised. Its absence can matter even
+when the product works.
+
+## Why do reviewers look for evidence themselves? `subject:reviewers-look-for-evidence-themselves`
+
+### Whoever supplies the evidence chooses what can be questioned
+
+Let reviewers explore files, history and evidence themselves. When each
+lookup went through the main session, one reviewer exhausted its attempts
+asking for evidence. Another received only the combined patch and could
+not verify attribution across commits. The author then chooses what can be
+questioned, and a reviewer less able than the author can do little more
+than check the author's account.
+
+Say what the available evidence cannot settle. A passing test today does
+not establish that an earlier run happened.
+
+### Routine checks stay with the implementer
+
+Leave routine checks with the implementer. Their result is the same
+whoever runs them, and a reviewer's attention is better spent on judgement
+and exploration. Reviewers choose focused experiments. An expensive
+workspace run needs a reason, and a reviewer leaves further dispatch to its caller.
+
 ## Which parts of a reviewer's role bind the reader? `subject:levels-in-a-reviewer-role`
 
 A review has two tasks that pull apart. Some mistakes come back so often that someone should look for each of them every time. Others depend on what this work means and does, and nobody can list
 them. A role that states both in the same tone leaves the reader to guess which is which. Readers do drop orders without saying so, per `grounding@methodology@how-reviewers-use-their-role`, though we do not know that the tone is why.
 
-So a role uses the three levels of `design@knowledge@agents-stretch-rigid-rules`, each under a heading of its own.
+So a role uses the three levels of `design@knowledge@how-much-authority-to-give-an-instruction`, each under a heading of its own.
 
 | Part | Level | Holds |
 | --- | --- | --- |
@@ -291,7 +329,7 @@ answer to say that it was only read. We saw no sign that this rule helps, since 
 
 - `relies-on` `grounding@methodology@how-reviewers-use-their-role`
   It shows which orders readers drop, and what they find outside the lists.
-- `relies-on` `design@knowledge@agents-stretch-rigid-rules`
+- `relies-on` `design@knowledge@how-much-authority-to-give-an-instruction`
 
 ## When can scrutiny still change the direction? `subject:early-scrutiny`
 
@@ -436,7 +474,7 @@ reach an equally sound approach. Ask what the technique would change.
 
 For plain instructions, reviewers judge the result and never how the author worked. The owner requires this. Such instructions are there to make the work better, so whether
 someone followed one matters only as far as the result shows it. A design written as a ledger of changes is a defect in the record, whoever read which page.
-A reviewer who went through the steps would also report many that changed nothing. What binds is different, such as an essential responsibility or an instruction of the owner. There the process can matter in itself, per `design@knowledge@agents-stretch-rigid-rules`, and only the owner can accept that it was not met.
+A reviewer who went through the steps would also report many that changed nothing. What binds is different, such as an essential responsibility or an instruction of the owner. There the process can matter in itself, per `design@knowledge@how-much-authority-to-give-an-instruction`, and only the owner can accept that it was not met.
 What this leaves open is a lapse that the result does not show, such as a search nobody made. A reviewer can only find what was missed by looking for it independently.
 
 ### What if the contribution changes its own standard?
@@ -524,7 +562,7 @@ The absence of a prohibition elsewhere is weak evidence that the author
 intended discretion. In the first workflow audit, four of six findings
 that such a criterion would have set aside had an intended reading
 recorded only in a temporary plan. See the pass 5 account in
-`grounding@methodology@audit-findings`. This is a
+`grounding@methodology@audits-kept-finding-faults-in-their-own-repairs`. This is a
 reason to look for lost intent before dismissing a disagreement. The
 counts cannot tell us whether prescribing a single action would have
 improved the work. See `design@knowledge@value-of-guidance` for the
@@ -807,7 +845,7 @@ can supply evidence that further readings alone cannot.
 ### When does earlier scrutiny still cover a repaired result?
 
 In December 2026 a session changed how `squash-scattered` handles the text encoding of messages, the case that
-`design@methodology@review-axes` describes. Both of its reviews examined a revision that was then
+`design@methodology@reviewers-ask-how-success-could-hide-a-failure` describes. Both of its reviews examined a revision that was then
 repaired. The author reran the faults the second reviewer had found,
 followed the corrected workaround and told the owner that no further
 review was planned, with the reason. The repairs changed tests and prose.

@@ -159,8 +159,17 @@ does not tell us when automatic compaction will occur.
 
 ### The route, version and content can change the result `tag:applicability`
 
-These are observations of returned text on one installation. They
+Apart from the earlier trials below, these are observations of returned text on one installation. They
 cannot establish how well a reader used it or what survived later
 compaction. Recheck the relevant route when depending on a boundary.
-A project addition can push a chapter past it. For earlier shell and
-MCP measurements see `grounding@methodology@workflow-probes`.
+A project addition can push a chapter past it.
+
+### Earlier trials over the shell and MCP
+
+The dynamic guidance plan in the parent of b6ce331ed records transport
+probes with local harnesses and a simulated model. The shell and MCP
+routes delivered the 8 and 30 KB samples. For 3,000 lines at 120 KB
+Claude Bash returned the first 50 original lines and Claude MCP none.
+Codex shell returned 996 and its programmatic MCP route 974. The plan
+used a provisional 14,800-byte content allowance from a separate trial.
+Recheck current versions before drawing conclusions about their limits.

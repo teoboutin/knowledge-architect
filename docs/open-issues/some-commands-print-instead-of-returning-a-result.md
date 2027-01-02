@@ -27,16 +27,6 @@ in `testing` still compare its text.
 
 On 24 December 2026 the lines that print were 35 in `history` and 10 in project creation.
 
-## A manifest that nobody configured gives a false pass
-
-The functions of `check` and `query`, and `new_component`, expect a manifest that `extension::configure` has examined. Their documentation says so, and nothing
-enforces it. In November 2026 a reviewer called `commands::check` directly on a project with an unknown table in its manifest. It passed, where `klarch check`
-reported the table. With `CheckMode::Staged` it did not pass, since that mode configures its own copy.
-
-`cli::run` configures for every command, so `klarch` and the programs of extensions do not meet this. A type that only `configure` can
-return would rule it out. What that does to the public `Manifest` is not established. `design@query@a-function-takes-a-configured-manifest`
-kept the plain manifest for that reason.
-
 ## What it would give
 
 - Tests that compare facts and need no process. That matters most on Windows, where starting processes takes much

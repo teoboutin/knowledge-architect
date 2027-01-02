@@ -276,7 +276,7 @@ Require an unambiguous identity before using it to assign work. See
 
 ### When authors choose what to signal
 
-A reader opening `design@methodology@guidance-selection` can see
+A reader opening `design@methodology@no-handbook-page-over-40000-bytes` can see
 that the route, version and content can change how much text reaches
 an agent. The author of the underlying investigation marked that
 condition with `tag:applicability`. The design declares reliance on
@@ -331,7 +331,7 @@ several useful discoveries to reviewers reading the standing list.
 That judgement about what readers might otherwise have missed gives
 us a reason to try making warnings visible again. It cannot predict
 how often a new outline would help. See
-`grounding@methodology@audit-findings`.
+`grounding@methodology@most-tripwires-were-judged-unneeded`.
 
 A reviewer starting from the proposed tree alone could miss the only
 account of a hazard precisely when a refactor removes its protection.

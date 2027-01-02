@@ -24,7 +24,7 @@ on with the work if the failure clearly has nothing to do with it. If it could c
 
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 {{fragment:mandatory}}
 
 - Verify the contribution before integration. Run the applicable checks

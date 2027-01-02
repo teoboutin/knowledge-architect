@@ -26,7 +26,7 @@ On 31 December 2026 the owner said of stories given as reasons that they read as
 
 ## What speaks for care
 
-- A record can teach a bad habit too. A session that had read the new chapter still copied an old practice from the tests beside its own, per `design@methodology@instruction-admission`.
+- A record can teach a bad habit too. A session that had read the new chapter still copied an old practice from the tests beside its own, per `design@methodology@old-examples-keep-teaching-a-retired-rule`.
 - `design@methodology@teaching-a-method` says when an example earns its space, and asks to reconsider how many we use if repairs to them keep recurring. When pages were gathered by subject, two examples broke, in Design and in Plan.
 - Asking a fresh reader to state the rule after each story would find confusing ones without a trial.
 - Nothing we have shows that examples steer agents, or that they do not. `design@methodology@quality-of-a-method-is-judged-in-real-work` says why a trial graded on invented work would settle little.

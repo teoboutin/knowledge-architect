@@ -1,6 +1,6 @@
 # Design
 
-%% See `design@methodology@structure-the-flow` for why designing and discussing are two methods.
+%% See `design@methodology@designing-and-discussing-are-two-methods` for why designing and discussing are two methods.
 This method helps you to find a good design, test it and argue for it, with the owner or alone. [Discuss a design](handbook:methods/discuss.md) says
 how to hold the discussion with them. That is the usual way to make a consequential choice, unless they [left this one to you](#when-the-owner-leaves-a-design-to-you).
 
@@ -13,7 +13,7 @@ design can be the better answer, and so can leaving things as they are.
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 {{fragment:mandatory}}
 
 1. **[Investigate](handbook:methods/investigate.md) the problem and its consequences** before judging how much
@@ -96,14 +96,14 @@ as a whole. For one disputed commitment, apply the same tests within
 this discussion. Trace what depends on it and bring any change of
 meaning to the owner for a ruling.
 
-%% See `design@methodology@structure-the-flow`. The owner delegates here, so nothing holds the work, and nobody else would question the approach.
+%% See `design@methodology@designing-and-discussing-are-two-methods`. The owner delegates here, so nothing holds the work, and nobody else would question the approach.
 ### When the owner leaves a design to you
 
 They can leave you a whole design, or only its code, for one piece of work or by a standing instruction of the project. No discussion opens then. Go through
 [the behaviour](#start-with-the-behaviour) and [the code](#then-design-the-code) all the same, as far as each choice deserves. Have a fresh agent challenge a choice that would be costly to undo, before you build on it. Nobody else will question it in time.
 Report the choices that mattered as [the close of a discussion](handbook:methods/discuss.md#close-the-discussion) would. What you were not left, such as a choice they reserved, still goes to them.
 
-%% See `design@methodology@structure-the-flow`.
+%% See `design@methodology@a-discussion-shows-how-ideas-were-tested`.
 ## Find and test the proposals
 
 The request is where the design starts and sets no limit on what you may propose. You can bring an approach that
@@ -174,7 +174,7 @@ alternative that was set aside, say so, in the discussion or in your report. If 
 goal, and another reading of its words would change the choice, say which reading you took and what the
 other would lead to.
 
-%% See `design@methodology@structure-the-flow`.
+%% See `design@methodology@a-new-word-can-lose-a-distinction`.
 ### Which distinctions matter?
 
 Start with the words owners and users already use. Compare the project
@@ -455,7 +455,7 @@ solution, ask which earlier conclusions depended on choosing differently.
 For example, sharing a cache across runs can introduce a question of
 freshness even while the discussion is still about speed.
 
-%% See `design@methodology@structure-the-flow`.
+%% See `design@methodology@a-consistent-design-can-still-be-wrong`.
 ### Would we still propose this solution?
 
 Return to the original problem when an important premise changes,

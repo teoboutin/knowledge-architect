@@ -14,7 +14,7 @@ search, [Review](handbook:methods/review.md) for independent scrutiny and
 
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 {{fragment:mandatory}}
 
 %% Each line that has a section of its own links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
@@ -39,7 +39,7 @@ To change, shorten, move or remove an instruction, or to reorder a page, see
 [When you change or remove an instruction](#when-you-change-or-remove-an-instruction). When you add much to
 a page, read the opening of that part too.
 
-%% See `design@knowledge@value-of-guidance` and `design@methodology@instruction-admission`.
+%% See `design@knowledge@value-of-guidance` and `design@methodology@teach-what-an-agent-would-not-think-of`.
 ## What would help the reader?
 
 Start with a situation the reader faces. What could they recognise,
@@ -47,7 +47,7 @@ understand, decide or accomplish with help? What would they otherwise
 have to establish again? You can offer a useful technique before anyone
 has failed for lack of it.
 
-%% See `design@methodology@instruction-admission`.
+%% See `design@methodology@teach-what-an-agent-would-not-think-of`.
 **Ask whether an agent would think of it, and not only whether it knows it.** An agent knows most techniques and most
 kinds of question. It seems to raise few that nothing in its context points to, and nobody notices what it left out.
 
@@ -201,7 +201,7 @@ Ask these questions before you write a new method or role, and once a large chan
 Before you write a new method, read [how one method works with others](handbook:references/handbook.md#write-a-method-that-works-with-others). It follows a method
 through design, investigation and testing, and one case through two chapters.
 
-%% See `design@methodology@guidance-selection`.
+%% See `design@methodology@no-handbook-page-over-40000-bytes`.
 ### What should a reader get from one chapter?
 
 Try a case with the published instructions, including project additions.
@@ -241,7 +241,7 @@ Check that they can reach it from where they work. A reviewer asked
 to read a method as evidence of the project standard still needs the
 role to explain how to assess the work.
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@what-a-specialist-reviewer-looks-for`.
 ## What could a new reviewer establish?
 
 Before you add a role, ask what this reader could find that nobody else would. Could an existing
@@ -259,7 +259,7 @@ reader do it? A role of its own helps when it needs another starting point or pa
 Ask for a judgement of the result and not of how the author worked, except for what binds. Let the reader report a problem without a remedy. Otherwise they could
 keep back a conflict that they cannot resolve. Before you write a role, read [its outline](handbook:references/handbook.md#write-a-role-for-a-reviewer).
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 ## What must the reader do?
 
 Imagine someone choosing a different way to achieve the purpose. What
@@ -273,7 +273,7 @@ A project addition can give its own requirements a separate heading where
 it appears. If it replaces a suggested technique, say when the local
 approach applies and what it still has to accomplish.
 
-%% See `design@knowledge@agents-stretch-rigid-rules` for the three levels, and `habit@agents@treats-advice-as-optional`. The next section holds the opposite failure, so change them together.
+%% See `design@knowledge@how-much-authority-to-give-an-instruction` for the three levels, and `habit@agents@treats-advice-as-optional`. “What will agents do with a firm rule?” holds the opposite failure, so change them together.
 ### Which authority does the instruction need?
 
 **Give each instruction the authority it needs, and no more.** Ask first whether the process itself matters, or only its result. A reader who did not write the work sees what its author
@@ -308,7 +308,7 @@ Strictness where the case decides does more harm than a skipped piece of advice.
 
 Read your draft for "consider", "try", "you can" and "see", and ask both questions there. Many of them can stay.
 
-%% See `design@methodology@instruction-admission`, `habit@agents@skips-a-costly-step` and `habit@agents@treats-advice-as-optional`.
+%% See `design@methodology@most-orders-go-without-a-reason`, `habit@agents@skips-a-costly-step` and `habit@agents@treats-advice-as-optional`.
 ### When does an order need its reason?
 
 Leave most orders bare, since a reason that is longer than the step hides it. Give the reason in a sentence, in the text that the agent receives, where it would otherwise decide against the order or misapply it.
@@ -330,7 +330,7 @@ search does not settle it.
 - **Still say what is enough.** Otherwise the agent can answer that the reason does not reach its case.
 - **Do not count on the reason alone.** Whoever read the order hours ago may not think of it when the moment comes. Put it where the action happens, and where a lapse is costly let a second reader look.
 
-%% See `design@knowledge@agents-stretch-rigid-rules` and `habit@agents@applies-a-rule-too-far`.
+%% See `design@knowledge@how-much-authority-to-give-an-instruction` and `habit@agents@applies-a-rule-too-far`.
 ### What will agents do with a firm rule?
 
 They follow it, and may also apply it where you never meant it to go.
@@ -532,7 +532,7 @@ it in order. Tell the owner if you see the signs. Whether to do it now is a sepa
 A page can also become something else through several small edits. Compare it with its title, its opening and its line in the list of AGENTS.md. If they no longer
 fit, or the change is large, ask [how it works alongside the others](#how-will-this-method-work-alongside-others).
 
-%% See `design@knowledge@value-of-guidance` and `design@methodology@instruction-admission`.
+%% See `design@knowledge@value-of-guidance` and `design@methodology@teach-what-an-agent-would-not-think-of`.
 ### What would the reader lose without this passage?
 
 This helps where the choice is difficult. It requires no written assessment of each passage.
@@ -592,6 +592,7 @@ If they owe less on purpose, say in the design why what they still owe is enough
 
 %% See `design@knowledge@learning-from-our-own-use`.
 %% See `design@knowledge@experience-into-guidance`.
+%% See `design@methodology@old-examples-keep-teaching-a-retired-rule`.
 When retiring a requirement, look at examples a newcomer is likely
 to copy. Could they still suggest that the old procedure is expected?
 Explain which part remains useful where the reader makes that choice.

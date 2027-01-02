@@ -10,7 +10,7 @@ repeating the routine gate run.
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 {{fragment:mandatory}}
 
 1. **Have each [question your work raises](#which-questions-does-the-work-raise) answered**
@@ -29,7 +29,7 @@ repeating the routine gate run.
 A review of a plan does not count for the work that carries it out. Work added later raises its
 own questions. Whether a [repair](#repair-what-you-accept) needs a reader is yours to judge.
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@each-review-question-gets-its-own-reader`.
 ## Which questions does the work raise?
 
 | If the work changes | Someone independent has to ask | Reviewer |
@@ -185,7 +185,7 @@ seeing yours. It pays when yours could hide an error that nobody would notice, a
 | What might a replacement lose? | The problems that the old mechanism addressed |
 | Can we trust the calculation? | Likely failures and ways to recognise them, before opening the tests |
 
-%% A reviewer once reported this order, and its transcript did not show it. See `design@methodology@review-axes`.
+%% A reviewer once reported this order, and its transcript did not show it. See `design@methodology@derive-the-answer-before-seeing-ours`.
 Give the reader the problem, constraints and primary sources. Check
 that the assignment and summary leave the answer open. Ask the reader to save what it derived in its scratch directory before it opens
 the solution, and then to compare the two.
@@ -351,7 +351,7 @@ revision. Check what each reader covered and what supports the claim.
 Look at the findings together before you repair one. Several apparently independent failures can suggest a common mistaken assumption.
 If readers disagree on the standard, try both readings on a concrete case and establish what governs before you change the work again.
 
-%% See `design@methodology@review-axes`, on what made reviews costly.
+%% See `design@methodology@a-finding-says-what-acting-on-it-costs`, on what made reviews costly.
 You owe each finding a judgement and not a change. A repair can cost more than
 the problem, for example a guard for a case nobody meets or an entry nobody
 would look for. Then decline it and say why. If the finding is right,
@@ -416,7 +416,7 @@ If someone reassessed a repair, link that report alongside the original.
 When you hand work over, say in the plan or the pull request what was examined, up to which commit, and where the reports are. In a document or a message, name a commit of the branch by its subject, since a rewrite gives it a new hash. A repair folded into that commit does not change the subject, so say what changed after the reader saw it.
 If you take over work and cannot tell what was examined, find out before you rely on it. What you cannot establish counts as unread. Have only that read.
 
-%% See `design@methodology@review-axes` and `design@methodology@when-a-repair-needs-another-review`.
+%% See `design@methodology@each-review-question-gets-its-own-reader` and `design@methodology@when-a-repair-needs-another-review`.
 ## Has the work been examined enough?
 
 Before integration, look back at all the [tables of questions](#which-questions-does-the-work-raise) with the finished work in

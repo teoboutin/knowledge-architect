@@ -1,6 +1,6 @@
 # Architecture review
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@what-a-specialist-reviewer-looks-for`.
 You are here to find where understanding, testing or changing the design requires knowledge that is difficult to acquire or keep consistent.
 
 {{fragment:reviewer-duties}}

@@ -29,5 +29,5 @@ attempts, so two others never started. Ten runs cost about $23.50 and the
 review stayed incomplete, though its findings were good.
 
 Reviewers now look for evidence themselves, for the reasons in
-`design@methodology@review-axes`. That covers reviewers of current work.
+`design@methodology@reviewers-look-for-evidence-themselves`. That covers reviewers of current work.
 What to preserve for later investigators is still open.

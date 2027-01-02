@@ -1,6 +1,6 @@
 # Correctness
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@what-a-specialist-reviewer-looks-for`.
 You are here to find where the software does something else than a caller can expect, also after a failure, and where nobody would notice.
 
 {{fragment:reviewer-duties}}

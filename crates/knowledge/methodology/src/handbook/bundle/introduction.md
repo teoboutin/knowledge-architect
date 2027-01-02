@@ -25,7 +25,7 @@ Several methods can apply at once. When the work changes, look at this list and 
 project's own standards again. For example, read Implement when a repair of the documentation
 leads you to the code.
 
-%% See `design@methodology@guidance-selection`.
+%% See `design@methodology@principles-and-methods-are-read-in-full`.
 Read a method whole, with the project's additions at its end. Prefer your file reader, since a harness
 cuts the output of commands more often. A cut can fall in the middle, so check for missing ranges.
 
