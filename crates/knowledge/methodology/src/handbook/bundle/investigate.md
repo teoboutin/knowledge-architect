@@ -237,6 +237,38 @@ the change in place.
 
 You need not do this for the whole record, nor write down a verdict for each entry.
 
+%% See `design@methodology@maintaining-affected-knowledge`.
+### Who draws a conclusion from what changes?
+
+**Before you change or remove an entry, or a behaviour that one describes, find who relies on it.** Compare what a reader could conclude before and after. Replacing
+“the exporter always includes a timestamp” with “the exporter can
+include a timestamp” changes what an importer may assume. Look for
+the code that reads the field and the explanation of why it is safe
+to require it. A citation to the exporter can still lead to the
+right place while the importer now relies on a promise nobody makes.
+
+Use `{{command}} show` with the old citation while it still resolves.
+Start with any declared applications. Read the other references
+too. Which passages draw a conclusion from what changes?
+A comparison may still be useful, a workaround may
+need a different explanation, and a test may now protect the wrong
+behaviour. No check reads the places listed under “In places that no check reads”, so
+nothing else will remind you of them. Search for the literal identifier in excluded
+paths. Search by concept too, with `{{command}} search`, and for other copies of the old sentence with `{{command}} search --phrase`. Tests and other callers can rely on a
+premise without citing it.
+
+Follow a change to the next
+argument while the conclusion it uses is in doubt. Once it holds,
+you can stop along that route. A caller that also reads the changed thing directly needs a look of its own.
+
+### Is the record wrong, or the software?
+
+Compare a finding with the scope of the existing claim. If the
+software breaks a promise, the claim may be right and the software
+wrong, so find that out first. If the claim is wrong today, correct the record promptly and check
+who relies on it, even if you abandon the proposed work. If the remedy is
+uncertain, read [Open an issue](handbook:references/knowledge/issues.md) and open one.
+
 %% See `design@methodology@learning-from-other-systems`. Keep the occasion here, since someone who investigates reads this page and not the list of references.
 ## When the answer depends on knowledge outside the project
 

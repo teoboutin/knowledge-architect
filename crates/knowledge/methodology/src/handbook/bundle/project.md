@@ -171,7 +171,7 @@ When you notice a problem outside your task:
   it does not hold up the work and the owner has nothing to decide. If the code and a documented promise disagree,
   first find out which is wrong. Before you update an outdated statement, ask
   [what a reader will learn from it](handbook:methods/record.md#what-will-a-reader-learn-from-this-statement).
-- Otherwise [record an issue](handbook:methods/record.md#track-unfinished-work). If the fault is in klarch or this handbook, tell the owner, who can report it to us, since nobody can repair it in a project that only uses them.
+- Otherwise read [Open an issue](handbook:references/knowledge/issues.md) and open one. If the fault is in klarch or this handbook, tell the owner, who can report it to us, since nobody can repair it in a project that only uses them.
 
 ### Verify
 

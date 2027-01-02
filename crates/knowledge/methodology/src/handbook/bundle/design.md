@@ -545,6 +545,16 @@ reasons are fresh, even before anyone implements it, and
 
 When the solution changes, trace a case through the replacement before
 retiring the explanation, and ask
-[what should survive](handbook:methods/record.md#what-should-survive-a-replacement).
+[what should survive](#what-should-survive-a-replacement).
 Even when the answer is to leave things alone, preserve discoveries
 that would save the next person from repeating the investigation.
+
+### What should survive a replacement?
+
+Imagine removing the solution. What would return, and which difficulties would leave
+with it? What would an alternative still have to accomplish?
+
+Keep what you learned while solving them, including the version and conditions under
+which it held, as [a lesson beside the choice](handbook:methods/record.md#keep-what-you-learned-on-the-way) or as grounding. If the reasoning would guide other choices, try it in a
+second situation before proposing a principle. Retire instructions that only
+served the old approach.

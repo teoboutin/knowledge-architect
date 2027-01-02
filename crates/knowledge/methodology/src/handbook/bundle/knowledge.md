@@ -44,6 +44,9 @@ Then look at the form.
 %% See `design@methodology@principles-are-instructions`.
 - **Principles and assumptions.** For a new or reworded one, open [how to write one](handbook:references/knowledge/principles.md), which asks different things of the two. Can someone use it who reads nothing else of the subject? Does
   it hold what belongs beside it, or repeat the handbook? If one was retired, does what replaces it reach whoever needs it?
+%% See `design@knowledge@identifiers-tell-what-entries-teach`. The author knows the text, and cannot see that its name alone says something else.
+- **Title and identifier.** Read each alone, as in a list or a citation, for every entry that is new or changed, or whose subject the work changed. Would someone who sees only that believe something false? Does a new one tell too little to judge whether to open the entry?
+  That many places cite it is no reason to keep a name that [misleads](handbook:methods/record.md#choose-an-identifier-that-tells-what-the-entry-teaches).
 %% See `design@knowledge@design-ahead-of-implementation`.
 - **Tags.** Does a design that describes behaviour the software lacks carry `tag:implementation-gap`, and can a caller tell what works today? Where part of it was built, is the passage narrowed to what remains?
   If a gap or a warning disappeared, was it resolved or lost in the edit? Software that fails an older promise may be a defect, and no gap that the project accepted.

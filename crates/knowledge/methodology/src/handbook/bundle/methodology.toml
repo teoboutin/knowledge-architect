@@ -99,6 +99,11 @@ description = "Use before writing the first design subject of a project, when yo
 source = "design-examples.md"
 
 [[reference]]
+id = "knowledge/issues"
+description = "Use before opening an issue."
+source = "issues.md"
+
+[[reference]]
 id = "knowledge/organisation"
 description = "Use when splitting or combining subjects, starting a register or dividing an area, writing shared introductions or maintaining a premise across several explanations."
 source = "organisation.md"

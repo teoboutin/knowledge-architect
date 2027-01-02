@@ -41,7 +41,7 @@ The files in this list are under .knowledge-architect/handbook/methods/.
 ## References
 
 %% See `design@methodology@what-a-method-keeps`.
-A reference goes deeper into one question. Where a method says to read one before a step, it is part of the method for that step, so read it then.
+A reference goes deeper into one question. Where a method tells you to read one, at a step or when something happens, it is part of the method there, so read it then.
 Otherwise judge from its line, or from what the method says, whether it would help. Look at the list again when your work raises a new
 question, and open the page at the part that answers it.
 The files in this list are under .knowledge-architect/handbook/references/.

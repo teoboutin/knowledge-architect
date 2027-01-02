@@ -584,6 +584,7 @@ pub fn bundled() -> Sources {
         "general.md",
         "implement.md",
         "introduction.md",
+        "issues.md",
         "mandatory.md",
         "project.md",
         "investigate.md",
