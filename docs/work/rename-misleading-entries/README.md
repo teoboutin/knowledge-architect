@@ -32,7 +32,7 @@ Two renames can touch the same passage, so work component by component, and comm
 
 ## State
 
-The 171 agreed entries are renamed. Seven readers compared each name with its entry again and read the places that cite it, 621 in all. They proposed another name than the agreed one for 26 entries, which the owner has to see before the merge.
+The 171 agreed entries are renamed. Seven readers compared each name with its entry again and read the places that cite it, 621 in all. They proposed another name than the agreed one for 26 entries, and the owner was shown the list. Two readers who saw only the names then led to nine more changes. [Names that differ](material/names-that-differ.md) has all 34.
 What they found wrong in the passages was corrected in a commit before the renames.
 
 The issue on repetitions in the methods is now `issue@methodology@what-record-and-design-do-not-say`. It cannot close yet, since its four gaps are still there.

@@ -158,7 +158,7 @@ the search for warnings would omit exactly the passage they meant to expose.
 A register can live in one file or in a directory of them. The README of a
 directory introduces the collection and defines nothing, so readers can
 treat it as orientation. A named heading in a working document can be
-cited at any level because the outline is left to its author. See `design@model@only-working-documents-cite-their-headings`.
+cited at any level because the outline is left to its author. See `design@model@work-headings-are-cited-only-by-working-documents`.
 
 Whether an anchor must have a given register, and whether its home has the
 right shape, are questions about the tree. The table defines entries from

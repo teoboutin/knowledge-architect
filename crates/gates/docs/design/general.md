@@ -76,7 +76,7 @@ themselves. Whatever goes wrong while we shorten or print their output, it canno
 - **That every test ran.** An ignored test passes in silence. So does one that returns early because a tool is missing, and Cargo skips a
   test target whose features are off.
 - **That it passes in another shell.** With `RUSTFLAGS="--cap-lints allow"` exported, `clippy` lets every
-  warning through. See `design@gates@gates-drop-repository-and-bootstrap-variables`.
+  warning through. See `design@gates@gates-drop-git-repository-variables-and-rustc-bootstrap`.
 - **That it passes on another system.** Between 26 November and 23 December 2026 eight CI runs failed on Windows,
   each on a test.
 
@@ -259,7 +259,7 @@ committed". Its instructions already forbade the pipe, so the tool began to refu
 What the refusal did achieve is that nobody could overlook a failure in a filtered report. The last line, which names what failed, now does
 that for `tail`. A filter such as `grep error` can still hide it. If sessions miss failures again, look first at which filter they used.
 
-## What does a gate take from my shell? `subject:gates-drop-repository-and-bootstrap-variables`
+## What does a gate take from my shell? `subject:gates-drop-git-repository-variables-and-rustc-bootstrap`
 
 All of its variables, except `RUSTC_BOOTSTRAP` and six by which Git names a repository or its index. A gate can set any for
 itself, and those win over yours.

@@ -202,7 +202,7 @@ words, and the word then means that register. A citation under the old
 anchor `plans` is reported the same way until a project uses the name for
 something else.
 
-## When does part of a working document deserve its own citation? `subject:only-working-documents-cite-their-headings`
+## When does part of a working document deserve its own citation? `subject:work-headings-are-cited-only-by-working-documents`
 
 The plan for our project foundations depended on successive stages
 of a separate plan for agent operations. Its sequence table named four of them

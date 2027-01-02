@@ -71,10 +71,10 @@ branch points to before they ask, so an extension sees an ordinary commit.
 The history crate knows nothing of projects. It offers a hook, and `cli`
 connects the two and translates paths when a project sits below the root
 of its repository. See
-`design@history@a-merging-rewrite-writes-generated-files-again`.
+`design@history@moving-or-folding-commits-writes-generated-files-again`.
 
 - `relies-on` `design@check@one-list-of-generated-files`
-- `relies-on` `design@history@a-merging-rewrite-writes-generated-files-again`
+- `relies-on` `design@history@moving-or-folding-commits-writes-generated-files-again`
 
 ### A replay leaves the handbook as the commits had it
 

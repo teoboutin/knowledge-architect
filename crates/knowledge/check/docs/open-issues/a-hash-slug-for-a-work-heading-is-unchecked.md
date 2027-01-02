@@ -29,7 +29,7 @@ Compare the cost of missing a use with that of asking authors to rewrite unrelat
 
 ## Outside the document
 
-Working documents can cite one another's headings, under `design@model@only-working-documents-cite-their-headings`. Everything else has to cite the whole
+Working documents can cite one another's headings, under `design@model@work-headings-are-cited-only-by-working-documents`. Everything else has to cite the whole
 document, so a writer there has no checked form. The finding they meet even spells the unchecked one, as in "Describe the significance of
 #stage-one in prose if needed". Decide this case too, or say that it stays open.
 

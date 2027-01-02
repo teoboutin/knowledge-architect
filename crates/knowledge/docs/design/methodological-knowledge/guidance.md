@@ -162,7 +162,7 @@ A method can keep implementation aligned with the agreed design yet
 give little help when a discovery undermines that design. The owner
 reported both strengths and difficulties of this kind in the earlier
 workflow. See the owner reports in
-`grounding@methodology@how-far-session-reports-could-be-trusted`. The two
+`grounding@methodology@what-session-and-owner-reports-established`. The two
 concerns can arise in the same piece of work. Imagine an optimisation
 that preserves an existing defect precisely because the plan called
 for equivalence.

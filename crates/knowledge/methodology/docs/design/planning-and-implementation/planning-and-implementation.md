@@ -501,7 +501,7 @@ session carried itself went faster than most. They suspected three
 costs. The brief came close to the work it described, the worker had to
 investigate the subject again, and the main session then had to check
 what came back. None of these was measured. See the owner reports in
-`grounding@methodology@how-far-session-reports-could-be-trusted`.
+`grounding@methodology@what-session-and-owner-reports-established`.
 
 Implementation is particularly exposed. Whoever writes the code meets
 choices the design never anticipated and needs its reasons to resolve
@@ -562,7 +562,7 @@ Give the architecture reviewer the same experiments. Requiring a
 defence of every local boundary would invite arguments about style
 without identifying a consequence for readers or callers.
 
-## Identify preparation before the change `subject:module-split-guidelines`
+## When should code be separated before a change? `subject:module-split-guidelines`
 
 Group code judged together against a contract, invariant, specification
 or effect. A second subject can obscure what a reviewer must read.

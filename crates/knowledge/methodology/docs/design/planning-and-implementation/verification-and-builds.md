@@ -1,6 +1,6 @@
 # Verification and builds
 
-## Documentation lints follow definitions `subject:documentation-lints-follow-definitions`
+## Documentation lints follow definitions `subject:documentation-lints-miss-re-exported-items`
 
 ### A clean entry crate can expose an undocumented item
 

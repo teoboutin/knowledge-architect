@@ -362,7 +362,7 @@ own work while explicitly retaining investigations and surveys as
 candidates for delegation. The owner reported difficulties with the
 broader approach. The costs of briefing, repeating investigation and
 checking reports remain uncertain. See the owner reports in
-`grounding@methodology@how-far-session-reports-could-be-trusted`.
+`grounding@methodology@what-session-and-owner-reports-established`.
 
 ### Tokens are no reason to keep a search in the main session
 

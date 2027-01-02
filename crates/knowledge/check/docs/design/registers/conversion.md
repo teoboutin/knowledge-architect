@@ -27,7 +27,7 @@ Writing useful internal headings can require recovering the original
 argument, and a project can do that progressively. `check` lists
 the outstanding subjects and still judges everything else.
 
-## Where does the comparison with a rejected alternative belong? `subject:rejected-alternatives-stay-beside-the-choice`
+## Why is there no register for rejected designs? `subject:no-register-for-rejected-designs`
 
 Version 0.12.0 kept the designs a component had decided against in `rejected.md` or a
 rejected/ directory, each with its reason. We retired that register. How the checker

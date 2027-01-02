@@ -205,7 +205,7 @@ Cargo.toml exists.
 
 ### Another project's tests are protected by the gates and by `mutate`
 
-They do not have our script. The gates remove the variables that name a repository, per `design@gates@gates-drop-repository-and-bootstrap-variables`, and `mutate` does the
+They do not have our script. The gates remove the variables that name a repository, per `design@gates@gates-drop-git-repository-variables-and-rustc-bootstrap`, and `mutate` does the
 same for the command it runs. Both also remove `GIT_INDEX_FILE`. A plain
 `cargo test` in a hook still passes them on.
 

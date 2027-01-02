@@ -281,7 +281,7 @@ fn a_heading_resolves_from_a_working_document_and_is_refused_elsewhere() {
     assert_eq!(found.len(), 5, "{found:#?}");
 }
 
-/// Nothing but a working document may cite the heading, per `design@model@only-working-documents-cite-their-headings`. A finding
+/// Nothing but a working document may cite the heading, per `design@model@work-headings-are-cited-only-by-working-documents`. A finding
 /// on the plain word there would suggest a form that is refused.
 #[test]
 fn a_heading_s_slug_written_plain_is_reported_inside_docs_work_alone() {

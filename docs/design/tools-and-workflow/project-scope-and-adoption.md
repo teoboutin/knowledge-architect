@@ -181,7 +181,7 @@ operate on the same unfinished work. Coordinating our own work on
 incompatible changes can spare every adopter the cost of machinery for
 migrating unfinished operations.
 
-## Who pays for work our product repeats? `subject:who-pays-for-repeated-work`
+## Who pays for work our product repeats? `subject:count-the-work-every-session-repeats`
 
 A session can launch several agents with one narrow assignment each, and
 every one still reconstructs the same project context. Conversely, asking an

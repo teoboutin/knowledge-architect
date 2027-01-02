@@ -168,7 +168,7 @@ them with the current solution. It also hides a comparison from the
 very reader reconsidering that solution. Keep the comparison beside
 the choice and explain which conditions ruled the alternative out.
 When several arguments depend on the comparison, give the shared
-question its own subject. See `design@check@rejected-alternatives-stay-beside-the-choice` for
+question its own subject. See `design@check@no-register-for-rejected-designs` for
 the transition from separate collections.
 
 ### Recover the problem before retiring its solution

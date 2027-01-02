@@ -340,7 +340,7 @@ Then the result can be compared with the old head, and an edit that was there be
 damage. Commit what is open first. Some cases need no clean tree.
 
 - An amend that adds what you staged, when nothing else is open.
-- The `klarch history` commands that leave the files at HEAD as they are, such as `reword` and `split-by-path`, per `design@history@rewrites-that-change-no-file-at-head`.
+- The `klarch history` commands that leave the files at HEAD as they are, such as `reword` and `split-by-path`, per `design@history@a-rewrite-that-keeps-head-s-files-needs-no-clean-tree`.
 
 Afterwards compare. `git diff <old> HEAD` is empty when the base stayed the same. After a move to a new
 base, `git range-diff` shows what changed in each commit. The comparison says nothing about documents that

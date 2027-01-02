@@ -246,7 +246,7 @@ gets in the way of investigation.
 
 A contributor looking for uses of a design can miss planned
 work just as easily as an existing caller. See
-`design@model@only-working-documents-cite-their-headings` for the cost when a cited document retires.
+`design@model@work-headings-are-cited-only-by-working-documents` for the cost when a cited document retires.
 
 The scope still matters. An intentionally excluded file contributes
 no citations. A valid record can omit a dependence entirely. Even a

@@ -101,7 +101,7 @@ migrating unfinished operations.
 
 ### Account for the recurring cost of our tools and workflow `principle@lifetime-cost-of-work`
 
-From Who pays for work our product repeats? `design@knowledge-architect@who-pays-for-repeated-work`
+From Who pays for work our product repeats? `design@knowledge-architect@count-the-work-every-session-repeats`
 
 Follow a task across sessions, workers and owners. Look for
 investigations each session repeats, text that every session carries

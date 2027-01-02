@@ -306,7 +306,7 @@ not the effectiveness of the later admission criteria.
   without the skill. Of three bounded uses one retrospective file counts, two were classed on a false
   condition and caught only at merge review (rejected.md, bounded-by-three-conditions).
 
-## What earlier reports could establish `subject:how-far-session-reports-could-be-trusted`
+## What earlier reports could establish `subject:what-session-and-owner-reports-established`
 
 ### Prior intake
 
