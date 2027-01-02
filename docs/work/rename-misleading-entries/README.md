@@ -15,7 +15,7 @@ The list is [proposed-renames.md](material/proposed-renames.md), with the report
 | `design@knowledge-architect@output-nobody-reads` | It keeps its name, since most places that cite it say in words what it holds. |
 | `design@methodology@instruction-admission`, `design@methodology@review-axes`, `design@methodology@structure-the-flow`, `grounding@methodology@workflow-probes`, `grounding@methodology@audit-findings`, `design@knowledge@agents-stretch-rigid-rules`, `design@methodology@guidance-selection` | Held back. They may hold several subjects, so bring the owner a proposal for each, to split or to rename. The names in the list for them are not agreed. |
 | `goal@common-way-to-run-verification-gates` and `goal@methods-and-knowledge-strengthen-each-other` | Agreed, and renamed. |
-| `goal@documentation-stays-consistent` | Wait for the owner. They agreed to `integrity-of-project-knowledge` before they heard the argument against it, and were asked again. |
+| `goal@documentation-stays-consistent` | It keeps its name. The owner decided this once they had heard the argument against the change: the places that cite it are about stale pointers and quotations, and the present name fits those. |
 
 ## How to do one
 
