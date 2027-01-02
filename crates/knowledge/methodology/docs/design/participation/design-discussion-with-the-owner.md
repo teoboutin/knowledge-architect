@@ -1,6 +1,6 @@
 # Design discussion with the owner
 
-How a design discussion is opened, held and closed, how it turns to the code, and what its examples commit to.
+How a design discussion is opened, held and closed, how it turns to the code, what its examples commit to, and what we archive of it.
 
 ## What does it mean that a discussion is open? `subject:nothing-is-built-while-a-discussion-is-open`
 
@@ -11,7 +11,7 @@ The other way is to ask for equal challenge at all times. We ask for that too. W
 
 Agents could fail to open one. This owner sees that clearly and can redirect them, so the condition for opening stays simple. An owner who does not know the form may miss it.
 
-The opening and the close also say what is archived, per `design@methodology@plan-lifetime`.
+The opening and the close also say what is archived, per `design@methodology@a-design-discussion-is-archived-with-its-branch`.
 
 Discuss counts on `assumption@cooperative-participants`. The owner reads the answers and tries to understand them, so a yes covers what they were shown, and the method has no rule to test whether they read it.
 
@@ -223,6 +223,66 @@ An exact flag that scripts will use is part of the design even when the
 sample around it is disposable. Say in words what has to survive. The
 implementer can then replace the rest without wondering which promise
 went with it.
+
+## What do we keep of a design discussion? `subject:a-design-discussion-is-archived-with-its-branch`
+
+### The file is added and removed at the end of the branch
+
+One commit adds the exchange under .knowledge-architect/history/ and the next removes it. So it stands only in Git history, and nobody meets it in the tree.
+`grounding@methodology@exchanges-with-the-owner` says how to find one.
+
+### The result alone can lose what the owner was told
+
+A new session may have the plan or the design and its own transcript but no access to
+the exchange that shaped them. A final reply can omit an assurance
+the owner received in a progress update. So the archive keeps
+progress messages too. A transcript records what the harness
+attributed to participants. It cannot certify what appeared on screen.
+Tool activity can help verify a claim separately.
+
+### The opening and the close say what to archive
+
+A design discussion has a message that opens it and one that closes it, per `design@methodology@nothing-is-built-while-a-discussion-is-open`. The archive holds what lies between them, and any message with a substantial proposal that the discussion took up,
+so nobody has to judge which exchanges are useful. The owner proposed this, and finds a clear limit on what to archive and when "fairly important".
+
+| Case | What happens | Why |
+| --- | --- | --- |
+| Someone brought a substantial proposal before the opening message | It is included, unless the subject was put off and the message is very old | The proposal is what prompted the choice. An owner often brings one, and the agent then opens the discussion. |
+| The owner rules on the subject after the close | It is added | After the discussion of 30 December 2026 one more ruling settled what an agent does with a choice that it meets while working alone. |
+| One message and a yes | No archive | The commit message holds the outcome. |
+| Nothing is built | Archived with the branch that records why | The reasons against an idea are easily lost. |
+| Conversation outside a discussion | No archive | What lasts goes into the record. A remark that nobody recorded is lost once the harness deletes the session. |
+
+### Why not archive everything?
+
+The other way is to archive everything since the last archive. It loses nothing. Two such archives here had 322 and 169 KB and mixed many subjects, while one
+discussion alone has 51 KB. Here the owner allows each before it becomes public, and a later reader looks for one subject.
+
+### At the end of the branch, before the merge
+
+The archive goes at the end of a branch that the discussion led to, and Contribute asks for it before the merge. A branch of its own needs a run of CI and a merge.
+The owner finds that a waste of time for so little value. The two commits say nothing about the present project, so the shape we ask of the other commits, `design@methodology@one-commit-for-the-records`, does not apply to them.
+An archive that waits for the owner's permission holds up no merge. It leaves an issue that names the session, since the working document, which also names it, goes with the branch.
+Archiving at the merge and not at the close has a cost. Claude Code deletes a session after 30 days by default, per `grounding@harnesses@session-files`. Discuss therefore asks for the file at the close if the merge is far away.
+
+### Where later readers find it
+
+A single path for all archives lets a later investigator search them together, whatever form the plans had and even for work without a plan. When the
+exchange will be consulted alongside an active plan, keeping it with
+that plan can spare readers a search through history. Preserve one
+accessible copy and point subsequent reviewers to it.
+
+### Question numbers help to search, and prove nothing
+
+Question numbers let participants refer to one choice in a long
+conversation. Putting the relevant numbers beside the subject in
+the working document also helps someone find the exact exchange
+when a qualification matters. A subject can emerge across several
+rounds. Nearby answers can qualify or replace an earlier agreement.
+Treat the numbers as search aids and keep the result understandable
+when the transcript is unavailable. Checking a numbering scheme
+could establish neither the scope of consent nor the meaning of the
+answer. So we prescribe no syntax for them and check none.
 
 ## Why are designing and discussing two methods? `subject:designing-and-discussing-are-two-methods`
 

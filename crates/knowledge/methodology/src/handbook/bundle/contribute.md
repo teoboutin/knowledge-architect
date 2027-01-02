@@ -88,7 +88,7 @@ Even when the files at the end are the same, a rewrite can lose something.
 
 If the integration procedure itself squashes commits, arrange for the documents to survive first.
 
-%% See `design@methodology@plan-lifetime`. It stands outside the replaceable part on the shape of the branch, so that a project with a
+%% See `design@methodology@a-design-discussion-is-archived-with-its-branch`. It stands outside the replaceable part on the shape of the branch, so that a project with a
 %% shape of its own still gets it.
 ## Archive the discussions behind this branch
 

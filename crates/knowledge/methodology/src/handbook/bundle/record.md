@@ -559,7 +559,7 @@ method, even inside a source file. If you change executable behaviour,
 including an assertion in a runnable documentation example, use
 [Implementation](handbook:methods/implement.md).
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@a-design-discussion-is-archived-with-its-branch`.
 ## Keep the circumstances of a decision
 
 A design discussion with the owner is [archived with the branch it led to](handbook:methods/contribute.md#archive-the-discussions-behind-this-branch), so that someone can later see what prompted a choice and what the owner agreed to.

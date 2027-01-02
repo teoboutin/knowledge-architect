@@ -5,7 +5,7 @@ to the end of the work. It is a directory under docs/work/. Its
 participants write a README.md and any further Markdown documents. A
 material/ directory beside that README can hold evidence they want to
 preserve. For what a working document should contain and when it can
-retire see `design@methodology@plan-lifetime` and
+retire see `design@methodology@one-status-cannot-describe-a-whole-plan` and
 `design@methodology@retiring-plans`.
 
 A plan is one thing a working document can hold. An assessment often
