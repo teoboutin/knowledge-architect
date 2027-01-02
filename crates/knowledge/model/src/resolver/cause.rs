@@ -66,6 +66,8 @@ pub enum Cause {
         id: String,
         /// The register's home, in words, as the repair names it.
         home: String,
+        /// Whether each entry of the register is a file named after its id.
+        one_file_each: bool,
     },
     /// A `register` reference names no register of the project.
     NoRegister {
@@ -242,6 +244,22 @@ pub(super) const DROP_THE_SUFFIX: &str =
     "A reference names its target whole: drop the line number or the \
                                fragment, and name the point inside it in prose";
 
+/// The repair of a citation whose target is not there. `hint` follows the advice on a rename, and
+/// starts with a space if it is not empty. `define` says how to write the target.
+///
+/// Renaming an entry on purpose is an ordinary way to get this finding, and the citations are then
+/// the places to read again. So that case comes first. An offer to write the target could bring the
+/// old name back. Words are offered only for a target that is gone, since a pointer in words to one
+/// that exists escapes every later check. See `design@model@an-unresolved-reference-is-reported`.
+fn revisit(target: &str, hint: &str, define: &str) -> String {
+    format!(
+        "if the {target} was renamed, moved or removed, this is a place to revisit: read whether \
+         the passage still holds, then cite the {target} by its new name or place. If it is gone, \
+         cite what replaced it or say in words what still holds.{hint} If the citation is \
+         mistyped, correct it. If the {target} is still to be written, {define}"
+    )
+}
+
 /// The file of a working document that a refused `path` reference names. Other files of the document
 /// reach it by a relative link, per `design@model@plan-document-path-citation-refused`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -338,9 +356,13 @@ impl Cause {
             NoWorkingDocument { document } => (
                 format!("`{span}` names `{document}`, which is no working document"),
                 format!(
-                    "create `{WORK_DIR}/{document}/README.md`, or repair the reference. \
-                     `{WORK_REGISTER}@<id>` names a directory of {WORK_DIR}/ and \
-                     `{WORK_REGISTER}@<id>@<slug>` a heading in its files"
+                    "{}. `{WORK_REGISTER}@<id>` names a directory of {WORK_DIR}/ and \
+                     `{WORK_REGISTER}@<id>@<slug>` a heading in its files",
+                    revisit(
+                        "document",
+                        "",
+                        &format!("create `{WORK_DIR}/{document}/README.md`")
+                    )
                 ),
             ),
             UndefinedHeading { document, slug } => (
@@ -348,9 +370,13 @@ impl Cause {
                     "`{span}` is referenced and no heading of the working document `{document}` \
                      has the slug `{slug}`"
                 ),
-                format!(
-                    "end a heading of one of its own files, outside its material/, with the slug \
-                     `##{slug}`, or repair the reference"
+                revisit(
+                    "heading",
+                    "",
+                    &format!(
+                        "end a heading of one of its own files, outside its material/, with the \
+                         slug `##{slug}`"
+                    ),
                 ),
             ),
             Undefined {
@@ -358,18 +384,30 @@ impl Cause {
                 kind,
                 id,
                 home,
+                one_file_each,
             } => {
                 let define = if crate::design::DeclarationKind::named(kind).is_some() {
                     format!("end a level-three heading in a design subject with `{kind}:{id}`")
                 } else {
                     format!("define it in the {home} of `{anchor}`")
                 };
+                // Someone who did not rename it, for example after a rebase, has to find the new
+                // name. The id of an entry that is a file may stand in no text, where `-S` looks.
+                let search = if *one_file_each {
+                    format!("git log -- '*/{id}.md'")
+                } else {
+                    format!("git log -S '{id}'")
+                };
+                let mut hint =
+                    format!(" `{search}` can find the commit that renamed, moved or removed it.");
+                if kind == crate::manifest::GOAL_REGISTER {
+                    hint.push_str(" Ask the owner before you add or rename a goal.");
+                }
                 (
-                    format!("`{span}` is referenced and `{anchor}` defines no {kind} `{id}`"),
                     format!(
-                        "{define}, or repair the reference; if the entry was removed, check what \
-                         it was cited for, then cite what replaced it or say it in words"
+                        "`{span}` names no entry: `{anchor}` has no {kind} with that identifier"
                     ),
+                    revisit("entry", &hint, &define),
                 )
             }
             NoRegister { id, .. } if crate::manifest::Registers::is_retired(id) => (

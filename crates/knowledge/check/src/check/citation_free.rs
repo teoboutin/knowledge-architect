@@ -37,7 +37,7 @@ const ENTRIES_LINK_REPAIR: &str = "rewrite the link in words, naming what it poi
 
 /// Added for an id written as a plain word, which often is the ordinary word it spells.
 const PLAIN_WORD_RENAME: &str = "; where the word is meant as an ordinary term, rename what it \
-     names so that its slug is not an ordinary word, a goal through its project's goal-setting";
+     names so that its slug is not an ordinary word, and ask the owner first if it is a goal";
 
 /// The repair at the level `entries` of a span it refuses, and of other findings whose own repair
 /// would propose one.

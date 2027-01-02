@@ -282,6 +282,7 @@ mod planted {
             kind: s(kind),
             id: s(id),
             home: s(home),
+            one_file_each: kind == "issue",
         }
     }
 

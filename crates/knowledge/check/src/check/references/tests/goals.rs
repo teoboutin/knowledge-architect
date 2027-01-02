@@ -280,7 +280,11 @@ fn a_goals_home_finding_keeps_a_repair_the_citation_check_admits() {
     let undefined = action("goal@no-such-goal");
     assert!(undefined.contains("define it in the"), "{undefined}");
     assert!(
-        undefined.contains("if the entry was removed"),
+        undefined.contains("Ask the owner before you add or rename a goal."),
+        "{undefined}"
+    );
+    assert!(
+        undefined.contains("if the entry was renamed, moved or removed"),
         "{undefined}"
     );
     assert!(action("register@a-project@no-such-register").contains("name one of"));

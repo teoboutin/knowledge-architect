@@ -392,6 +392,7 @@ fn a_suffixed_table_reference_is_told_to_drop_its_suffix() {
             kind: "design".to_string(),
             id: "no-decision".to_string(),
             home: "design home".to_string(),
+            one_file_each: false,
         })
     );
     assert_eq!(
@@ -400,7 +401,17 @@ fn a_suffixed_table_reference_is_told_to_drop_its_suffix() {
     );
     assert!(matches!(
         resolve("design", "no-decision"),
-        Err(Cause::Undefined { .. })
+        Err(Cause::Undefined {
+            one_file_each: false,
+            ..
+        })
+    ));
+    assert!(matches!(
+        resolve("issue", "no-issue"),
+        Err(Cause::Undefined {
+            one_file_each: true,
+            ..
+        })
     ));
 }
 
@@ -951,4 +962,23 @@ fn a_refused_link_asks_the_ignore_rules_nothing() {
         "# Readme\n\n[up](../out.md) [root](/abs.md) [here](./x.md) [all](notes/../)\n".to_string(),
     )]);
     assert_eq!(ignore_queries(&model, &anchors), Vec::<String>::new());
+}
+
+/// Someone who did not rename the entry looks for the commit that did. The id of an issue is the
+/// name of its file and may stand in no text, so a search in the text would print other commits.
+#[test]
+fn the_search_for_a_lost_entry_fits_how_its_register_keeps_it() {
+    let repair = |one_file_each| {
+        Cause::Undefined {
+            anchor: "a-project".to_string(),
+            kind: "issue".to_string(),
+            id: "gone".to_string(),
+            home: "docs/open-issues home".to_string(),
+            one_file_each,
+        }
+        .texts("issue@a-project@gone")
+        .1
+    };
+    assert!(repair(true).contains("`git log -- '*/gone.md'` can find"));
+    assert!(repair(false).contains("`git log -S 'gone'` can find"));
 }

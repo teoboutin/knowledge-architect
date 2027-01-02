@@ -574,10 +574,10 @@ impl TreeFinding {
                     s(home)
                 ),
                 if *holds_entries {
-                    let through = "a goal through the project's goal-setting";
+                    let through = "asking the owner first if it is a goal";
                     format!(
                         "move each entry to the root's home of the register, {through}, or turn it \
-                         into a design head of `{component}`; then delete the home"
+                         into a design subject of `{component}`; then delete the home"
                     )
                 } else {
                     "inspect and preserve any useful content before removing the misplaced home"

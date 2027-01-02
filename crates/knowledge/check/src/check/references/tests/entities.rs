@@ -41,7 +41,7 @@ fn each_kind_resolves_in_its_own_register_and_not_in_another() {
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
         found[0].starts_with("notes/a.md:2")
-            && found[0].contains("defines no design `shared-word`"),
+            && found[0].contains("`design@a-project@shared-word` names no entry"),
         "{found:#?}"
     );
 }
@@ -75,7 +75,23 @@ fn each_way_a_reference_resolves_to_nothing_is_reported_as_the_repair_it_needs()
     at(1, "names `nowhere`, which is no anchor of this project");
     at(
         2,
-        "is referenced and `a-part` defines no design `a-decision`",
+        "`design@a-part@a-decision` names no entry: `a-part` has no design with that identifier",
+    );
+    // Someone who renamed the entry on purpose reads this at each citation of the old name. Told
+    // first to define the entry, they could bring the old name back. Words in place of a citation are
+    // offered only for an entry that is gone. The whole text is compared, so that no edit drops one
+    // of its actions unnoticed.
+    at(
+        2,
+        "→ if the entry was renamed, moved or removed, this is a place to revisit: read whether the \
+         passage still holds, then cite the entry by its new name or place. If it is gone, cite \
+         what replaced it or say in words what still holds. `git log -S 'a-decision'` can find the \
+         commit that renamed, moved or removed it. If the citation is mistyped, correct it. If the \
+         entry is still to be written, ",
+    );
+    assert!(
+        !found.iter().any(|f| f.contains("Ask the owner")),
+        "{found:#?}"
     );
     at(3, "is malformed: two segments");
     at(4, "is malformed: four or more segments");
@@ -119,14 +135,16 @@ fn a_working_document_and_its_headings_resolve_from_every_one() {
     assert_eq!(found.len(), 2, "{found:#?}");
     assert!(
         found.iter().any(|f| f.starts_with("notes/prose.md:1 ")
-            && f.contains("`none-such`, which is no working document")),
+            && f.contains("`none-such`, which is no working document")
+            && f.contains("→ if the document was renamed")),
         "{found:#?}"
     );
     assert!(
         found
             .iter()
             .any(|f| f.starts_with("docs/work/agent-operations/README.md:3 ")
-                && f.contains("no heading of the working document `worker-execution`")),
+                && f.contains("no heading of the working document `worker-execution`")
+                && f.contains("→ if the heading was renamed")),
         "{found:#?}"
     );
 }
@@ -405,7 +423,7 @@ fn a_broken_citation_in_a_working_document_s_prose_is_reported_and_its_material_
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
         found[0].starts_with("docs/work/a-plan/README.md:1 ")
-            && found[0].contains("defines no design `gone-decision`"),
+            && found[0].contains("@gone-decision` names no entry"),
         "{found:#?}"
     );
 }
@@ -557,7 +575,7 @@ fn a_fenced_reference_is_live_and_a_placeholder_is_silent() {
     let (found, counts) = checked(&manifest(), text, &[]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found[0].contains("defines no design `nothing`"),
+        found[0].contains("`design@a-project@nothing` names no entry"),
         "{found:#?}"
     );
     assert_eq!(counts.references, 1);
@@ -646,11 +664,11 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
     let design = plain("a-decision");
     assert!(design.contains(rename), "{design}");
     assert!(!design.contains("its decision"), "{design}");
-    assert!(!design.contains("goal-setting"), "{design}");
+    assert!(!design.contains("ask the owner"), "{design}");
     let issue = plain("an-issue");
     assert!(issue.contains(rename), "{issue}");
     assert!(!issue.contains("its decision"), "{issue}");
-    assert!(!issue.contains("goal-setting"), "{issue}");
+    assert!(!issue.contains("ask the owner"), "{issue}");
     // A word in backticks is meant as a pointer, so the repair offers its citation and no renaming.
     // The sentence may still be about another entry that had the same id and was removed.
     let bare = found
@@ -667,8 +685,8 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
     let goal = plain("a-plain-goal");
     assert!(
         goal.contains(
-            "so that its slug is not an ordinary word; a goal is renamed by the \
-                 owner, through its project's goal-setting"
+            "so that its slug is not an ordinary word; ask the owner before you \
+                 rename a goal"
         ),
         "{goal}"
     );

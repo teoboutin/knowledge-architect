@@ -68,6 +68,7 @@ fn undefined(anchor: &str, kind: &str, id: &str, home: &str) -> Cause {
         kind: kind.to_string(),
         id: id.to_string(),
         home: home.to_string(),
+        one_file_each: kind == "issue",
     }
 }
 
