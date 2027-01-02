@@ -34,7 +34,72 @@ effect on callers can be enough. Investigation helps establish the
 consequences. The number of credible solutions left after investigation
 says little about how important participation is.
 
-### What does the discussion rely on?
+### Which part of the choice belongs to the owner?
+
+Distinguish a fact the agent can investigate, a choice the owner
+reserved and an opportunity for participation. Reviewers in thaum
+found a question that asked the owner to choose between a behaviour
+the text required and one it forbade. Explain a conflict and ask about
+reopening the commitment if there is reason to change it.
+
+Delegation of a design choice does not by itself authorize an irreversible
+act. An approval of an agent recommendation supplies neither additional
+grounds nor a permanent reservation. Preserve the reason, the scope
+and any express limits so a future session can challenge the choice
+without casually reversing it on the next change of perspective.
+
+What an agent does while the owner has not answered is in `design@methodology@an-unanswered-agent-asks-again-and-may-go-on`.
+
+## What does an agent do without an answer? `subject:an-unanswered-agent-asks-again-and-may-go-on`
+
+### How far its discretion reaches
+
+An agent settles a choice without an answer only where that choice is its own. How far that discretion reaches was asked on 17 December 2026. Of three positions the owner "was aiming for" the middle one "overall", which covers
+technical design choices within established intentions and acceptable consequences. They did not take the widest, any choice that they have not explicitly reserved, nor the narrowest, local choices that are cheap to undo.
+They added that "such decisions reach me at some moment". So that a choice was not reserved does not alone make it the agent's.
+
+### Ask once more, and go on with what may go on
+
+An unanswered proposal leaves the owner's position open. Attributing
+it to the owner could turn an ordinary exercise of discretion into a
+constraint on later work. Waiting for an answer on every proposal
+would surrender the discretion the owner delegated. So for a choice that matters
+and lies within the agent's discretion, the agent asks once more and goes on meanwhile, and its report says that the owner has not answered.
+The owner may then find it already built and merged. Where merging would reach users at once or be costly to undo, the agent builds it and holds the merge. A finished branch
+can then wait while the owner is away, which costs less than undoing the merge.
+What an open discussion is about waits altogether, and so does a consequential choice met while working alone, per `design@methodology@nothing-is-built-while-a-discussion-is-open`. Elsewhere a wait would teach agents not to ask, as `design@knowledge-architect@owner-reservations` explains. In a discussion that danger is small, since the owner sees when none was opened. So an agent
+has to find out who can decide, and say on which grounds it went on.
+
+## Does a wrong premise undo an agreement? `subject:a-wrong-premise-does-not-always-undo-an-agreement`
+
+### The choice can be open again
+
+A false premise discovered during implementation can undermine an
+approval. Pause the work that depends on it and look at the choice again.
+`design@methodology@designs-rest-on-argument` says when the owner has to be asked first and when the agent
+makes the change and reports it. Timing alone changes neither discretion nor authority.
+
+When the choice has to be reopened with the owner, the work that depends
+on it waits. They had weighed it, and going on would undo what they settled
+before they could answer. The cost is that this part stops while they are away.
+
+### The choice can stand, and the owner still hears of it
+
+A correction can also leave the agreement standing. While preparing
+fecf832ea the author proposed refusing certain operations and told the
+owner that affected users would have to repair the result by hand.
+The owner agreed. A reviewer then found a supported way to do it.
+The reasons for refusing were unaffected, so correcting the advice and
+telling the owner was enough. Had the owner accepted the refusal only
+because no other route existed, the choice itself would have been open
+again.
+
+So the method asks to tell them in a sentence even when the choice stands. An owner who
+hears nothing keeps deciding on something that is wrong. It costs them a line to read.
+
+## What do we assume of owners and agents? `subject:we-assume-good-faith-and-someone-who-can-decide`
+
+### Who decides, and what if nobody answers?
 
 A willing team may disagree about who can approve a release. Someone
 with clear authority can also leave a question unanswered. The first
@@ -89,75 +154,11 @@ answer.
 
 ### Where the warning about an adversarial owner comes from
 
-The owner recalls that early methods accumulated such instructions.
+The owner recalls that early methods accumulated instructions on what to do when an owner refuses or changes direction.
 
-### Which part of the choice belongs to the owner?
+## What weight does an earlier approval have? `subject:earlier-approval-gives-a-design-no-weight`
 
-Distinguish a fact the agent can investigate, a choice the owner
-reserved and an opportunity for participation. Reviewers in thaum
-found a question that asked the owner to choose between a behaviour
-the text required and one it forbade. Explain a conflict and ask about
-reopening the commitment if there is reason to change it.
-
-Delegation of a design choice does not by itself authorize an irreversible
-act. An approval of an agent recommendation supplies neither additional
-grounds nor a permanent reservation. Preserve the reason, the scope
-and any express limits so a future session can challenge the choice
-without casually reversing it on the next change of perspective.
-A false premise discovered during implementation can undermine an
-approval. Pause the work that depends on it and look at the choice again.
-`design@methodology@designs-rest-on-argument` says when the owner has to be asked first and when the agent
-makes the change and reports it. Timing alone changes neither discretion nor authority.
-
-The correction can also leave the agreement standing. While preparing
-fecf832ea the author proposed refusing certain operations and told the
-owner that affected users would have to repair the result by hand.
-The owner agreed. A reviewer then found a supported way to do it.
-The reasons for refusing were unaffected, so correcting the advice and
-telling the owner was enough. Had the owner accepted the refusal only
-because no other route existed, the choice itself would have been open
-again.
-
-So the method asks for that sentence even when the choice stands. An owner who
-hears nothing keeps deciding on something that is wrong. It costs them a line to read.
-
-When the choice does have to be reopened with the owner, the work that depends
-on it waits. They had weighed it, and going on would undo what they settled
-before they could answer. The cost is that this part stops while they are away.
-
-How far that discretion reaches was asked on 17 December 2026. Of three positions the owner "was aiming for" the middle one "overall", which covers
-technical design choices within established intentions and acceptable consequences. They did not take the widest, any choice that they have not explicitly reserved.
-They added that "such decisions reach me at some moment". So that a choice was not reserved does not alone make it the agent's.
-
-An unanswered proposal leaves the owner's position open. Attributing
-it to the owner could turn an ordinary exercise of discretion into a
-constraint on later work. Waiting for an answer on every proposal
-would surrender the discretion the owner delegated. So for a choice that matters
-and lies within the agent's discretion, the agent asks once more and goes on meanwhile, and its report says that the owner has not answered.
-The owner may then find it already built and merged. Where merging would reach users at once or be costly to undo, the agent builds it and holds the merge. A finished branch
-can then wait while the owner is away, which costs less than undoing the merge.
-What an open discussion is about waits altogether, and so does a consequential choice met while working alone, per `design@methodology@nothing-is-built-while-a-discussion-is-open`. Elsewhere a wait would teach agents not to ask, as `design@knowledge-architect@owner-reservations` explains. In a discussion that danger is small, since the owner sees when none was opened. Teach the agent
-to identify who can decide and to preserve the actual grounds.
-
-### Why teach the distinction on arrival?
-
-An owner can ask for advice on an idea they already favour. If the
-agent takes agreement as an instruction to defend the idea, it may
-never investigate the premise most likely to change the answer.
-The owner can act on that advice even if the agent changes no files.
-A reviewer can make the same mistake on encountering an approval
-in a saved exchange.
-
-Give the main session and workers the distinction between a proposal, an
-approval and the other kinds before they choose a method. The question
-that elicited a short answer often establishes its scope.
-See `goal@design-with-agents-as-counterparts`.
-
-One of the kinds is a fact that the owner states. Version 0.12 asked agents to verify the owner's word, and the advice was lost
-in two moves without a decision to drop it. An owner can remember wrongly like anyone else, and once recorded, their remark becomes a premise that nobody revisits. What only
-they can know, such as who their users are, is taken as their report.
-
-### What weight should an earlier decision carry?
+### That it was approved is no reason to keep a design
 
 The owner has seen agents count reversing a recorded choice as a cost
 in itself, especially during implementation. A better alternative can
@@ -171,6 +172,11 @@ Even a large documentation rewrite can be staged. If the work must
 wait, preserve the opportunity and the circumstances that would make
 it worth pursuing. Otherwise the cost of updating the record can
 keep the project committed to the solution it happened to record.
+
+This gives nobody leave to reverse a choice in silence. Where the owner picked between ways that would all do, the pick holds until something new
+separates them. `design@methodology@designs-rest-on-argument` says this, and when to ask the owner first.
+
+### A better design can be recorded before it is built
 
 If the owner and the agent do settle on the better design, the agreement
 can enter the record before anyone has time to build it. Someone
@@ -244,6 +250,24 @@ record over time. So the reviewers of the record and of the exchange both have i
 It asked for an argument, a rival and a cost for each decision. Agents who had none made them up, see
 `design@knowledge@rules-that-work-against-their-purpose`. That is why "we do not know why" is a good answer here, and "nobody weighed this" where we know it. An invented reason
 hides better than "the owner agreed", so a search for this defect has to look for those too.
+
+### Why does every agent learn on arrival to tell a proposal from an approval?
+
+An owner can ask for advice on an idea they already favour. If the
+agent takes agreement as an instruction to defend the idea, it may
+never investigate the premise most likely to change the answer.
+The owner can act on that advice even if the agent changes no files.
+A reviewer can make the same mistake on encountering an approval
+in a saved exchange.
+
+Give the main session and workers the distinction between a proposal, an
+approval and the other kinds before they choose a method. The question
+that elicited a short answer often establishes its scope.
+See `goal@design-with-agents-as-counterparts`.
+
+One of the kinds is a fact that the owner states. Version 0.12 asked agents to verify the owner's word, and the advice was lost
+in two moves without a decision to drop it. An owner can remember wrongly like anyone else, and once recorded, their remark becomes a premise that nobody revisits. What only
+they can know, such as who their users are, is taken as their report.
 
 ## When should the record quote the owner? `subject:quoting-the-owner`
 
@@ -799,6 +823,8 @@ the algorithm and the evidence of fidelity without reading each
 function. A fixed inventory of implementation details would spend
 discussion time regardless of what the owner needs to judge.
 
+## Which parts of an example bind? `subject:an-example-says-what-it-commits-to`
+
 ### An example can be the only expression of a commitment
 
 A command invocation can show an agreed public spelling alongside
@@ -821,3 +847,17 @@ then correct incidental details and recognise when a discovery instead
 calls the agreement into question. An unmarked example alone cannot
 settle the matter. Recover the agreement and check caller expectations.
 Even a new command without callers may already have an agreed interface.
+
+### A detailed sample can be forced into the project
+
+The owner saw implementers take untested code in a detailed plan as
+settled. They forced it into the project, sometimes breaking something
+else, and copied its comments along. The owner now thinks this account
+overstates the harm for current models. They still see little sense in
+writing a whole program in a document when it could be written in
+the code, where a compiler can check it.
+
+An exact flag that scripts will use is part of the design even when the
+sample around it is disposable. Say in words what has to survive. The
+implementer can then replace the rest without wondering which promise
+went with it.

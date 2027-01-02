@@ -142,7 +142,7 @@ apart, say so and let the owner pick.
 
 ### Whose choice is it?
 
-%% See `design@methodology@designs-rest-on-argument` and `habit@agents@overweights-the-owner`.
+%% See `design@methodology@designs-rest-on-argument`, `design@methodology@an-unanswered-agent-asks-again-and-may-go-on` and `habit@agents@overweights-the-owner`.
 When the owner chooses between ways that remain open, or against your advice, take
 that way. The choice holds until a new fact or argument separates the ways. Repeating
 what was already weighed reopens nothing.
@@ -166,7 +166,7 @@ Take care with [what you attribute to the owner](handbook:methods/record.md#what
 Accepting your proposed default for a trial leaves open whether the
 owner shares your reasoning or wants the same default after the trial.
 
-%% See `design@methodology@designs-rest-on-argument`.
+%% See `design@methodology@a-wrong-premise-does-not-always-undo-an-agreement` and `design@methodology@designs-rest-on-argument`.
 ### What if new evidence undermines an agreement?
 
 When new evidence undermines something you agreed on, check what depended on the
@@ -229,7 +229,7 @@ to understand a part of the design. Walk
 through a case together before committing to a choice there. If the
 owner is unavailable, continue work that leaves it open.
 
-%% See “What weight should an earlier decision carry?” in `design@methodology@which-choices-the-owner-takes-part-in`.
+%% See `design@knowledge@design-ahead-of-implementation`.
 ### Record what was settled
 
 [Record](handbook:methods/record.md) the design now, while the reasons are fresh, and [mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software). The alternatives that lost go into

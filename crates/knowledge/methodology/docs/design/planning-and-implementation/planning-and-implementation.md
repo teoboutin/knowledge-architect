@@ -79,20 +79,7 @@ for the whole plan would hide these differences. Copying decisions
 into a second execution document would give readers two accounts to
 reconcile whenever the investigation changes direction.
 
-### Which parts of an example bind the implementer?
-
-The owner saw implementers take untested code in a detailed plan as
-settled. They forced it into the project, sometimes breaking something
-else, and copied its comments along. The owner now thinks this account
-overstates the harm for current models. They still see little sense in
-writing a whole program in a document when it could be written in
-the code, where a compiler can check it.
-
-An example can also be the only place an agreed choice appears. An exact
-flag that scripts will use is part of the design even when the sample
-around it is disposable. Say in words what has to survive. The
-implementer can then replace the rest without wondering which promise
-went with it.
+Which details of an example in a plan bind is in `design@methodology@an-example-says-what-it-commits-to`.
 
 ### How far can someone trust a living plan?
 
@@ -229,7 +216,7 @@ contributor otherwise finds the gap when nobody can answer. Such a gap is a poli
 
 The other side has a check too. A session once carried out a commitment that its plan contained and nobody had shown the owner, `habit@agents@decides-for-the-owner`.
 A plan reads as agreed, so whoever takes it over looks in the exchange whether the owner has seen the commitments that matter.
-One within an agent's discretion does not hold up the work, per `design@methodology@which-choices-the-owner-takes-part-in`, unless a discussion about it is still open.
+One within an agent's discretion does not hold up the work, per `design@methodology@an-unanswered-agent-asks-again-and-may-go-on`, unless a discussion about it is still open.
 
 ### A premise can fail before the next session
 

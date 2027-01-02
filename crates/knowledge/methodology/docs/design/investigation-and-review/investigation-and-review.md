@@ -15,7 +15,8 @@ The subject of discussion stayed the same. Even perfect coverage of
 the original question could have left the new choice unexamined.
 Waiting for a new discussion topic or a change of activity misses
 that case. The session making the new choice can recognise it even
-after the investigator has finished.
+after the investigator has finished. The owner once
+approved a proposal that contradicted a decision which had not been read.
 
 Investigating consequential choices remains essential throughout the
 work. Put the responsibility at entry and help readers recognise the
@@ -25,40 +26,27 @@ Repeating a whole search or requiring evidence of each reconsideration
 would consume attention without establishing that the reader noticed
 the new consequence.
 
-### An entry can be read and its consequence missed
+## Why read an entry as if the change had shipped? `subject:try-the-change-on-an-entry-before-setting-it-aside`
 
-In the Ventus example in
-`issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`,
-a proposal already added a command to the maintenance crate. A reader
+### Readers open the right entry and set it aside
+
+In Ventus, a project that uses our methods, a proposal already added a command to the maintenance crate. A reader
 identified the entry governing that crate but missed how the new command
-widened its responsibilities. The report suggests that the reader
+widened its responsibilities. See
+`issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts` for this and other cases. The report suggests that the reader
 considered the entry's topic without applying the change to it.
 
 So Investigate orders its reader to use an entry as if the change had shipped before setting it aside. A misleading
 statement can reveal a problem with the proposal or with the explanation.
+
+### Why the order asks for no verdict
+
 The order asks for no written result. Requiring a verdict per entry
 would recreate a procedure under which these misses already occurred.
-The owner once approved a proposal contradicting an unread decision.
-Whole-register assignments also missed entries present before the search.
 
-### How far to search
+## Why does a second reader look for the users you missed? `subject:a-second-reader-looks-for-missed-users`
 
-Give an investigator the actual question and a useful starting set.
-Leave them free to follow the premise where it leads. A session asked how
-one History command should treat a badly encoded message followed the
-handling of messages into a neighbouring command, and found that it could
-corrupt text by another route. It recorded that defect separately and
-finished the work it had been asked to do. Following a premise and
-enlarging the change are different decisions. See
-`design@methodology@incidental-repairs`.
-
-A partition divides effort. It cannot certify relevance or completeness.
-Use independent exploration to challenge what selection missed. A
-complete reading remains useful for changing a classification across
-the entire record. Split very large subjects along reader questions
-and check interactions across the split.
-
-### Why challenge the selection separately?
+### The mistake can lie in who counted as a user
 
 An argument that nobody else uses an interface can look particularly
 strong after careful examination of all the users someone identified.
@@ -70,6 +58,8 @@ So Investigate orders a second reader where a consequential choice depends on no
 agent each time, so the order ends after one such reader, and where a check reaches every place that could hold a user. For other conclusions from an absence the
 reader decides. It pays there when nobody would notice the mistake.
 
+### How the second reader starts
+
 Share the proposed change and its operating conditions. Let the reader
 choose starting points independently, then compare what the searches
 reached. Withholding the selection is a precaution against anchoring.
@@ -78,9 +68,11 @@ cannot give us that fresh start.
 
 A broad title scan uncovered useful leads in a historical trial in
 `grounding@methodology@what-record-searches-by-many-agents-missed-and-cost`. The trial gives us
-no comparison of the two briefing orders. A dependency
+no comparison between showing the first selection to the second reader before its search and after it. A dependency
 incidental to a subject can be invisible in its title. Teach readers
 to follow actual uses and try different vocabulary too.
+
+### In design, and when a plan is finished
 
 Raise the question in design while it can change the alternatives,
 and at plan finalisation because the commitments may have expanded
@@ -407,6 +399,24 @@ benefits and doubts, just as in other investigations. The question
 changes, so we use the existing role and vary the assignment.
 See `design@methodology@assessing-existing-work` for how the caller
 uses the result.
+
+### How far to search
+
+Give an investigator the actual question and a useful starting set.
+Leave them free to follow the premise where it leads. A session asked how
+one History command should treat a badly encoded message followed the
+handling of messages into a neighbouring command, and found that it could
+corrupt text by another route. It recorded that defect separately and
+finished the work it had been asked to do. Following a premise and
+enlarging the change are different decisions. See
+`design@methodology@incidental-repairs`.
+
+A partition divides effort. It cannot certify relevance or completeness.
+Agents assigned to read a whole register also missed entries that it held before the search.
+Use independent exploration to challenge what selection missed. A
+complete reading remains useful for changing a classification across
+the entire record. Split very large subjects along reader questions
+and check interactions across the split.
 
 ### Which instructions reach the person doing the investigation?
 
