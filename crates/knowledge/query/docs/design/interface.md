@@ -68,4 +68,4 @@ refuses. It is easy to miss where an extension only generates documents,
 because the lookups then answer normally. Weigh this
 again once the effect on `Manifest` is known. A false pass that
 someone observed and the proposal are in
-`issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
+`issue@knowledge-architect@a-caller-of-our-crates-can-skip-configuring-the-manifest`.

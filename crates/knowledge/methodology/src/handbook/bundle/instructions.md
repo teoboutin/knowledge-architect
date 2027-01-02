@@ -57,7 +57,7 @@ plausible explanation for a choice nobody examined. Can the reader
 preserve the uncertainty? Compare the risk with the problem the
 requirement was intended to solve.
 
-%% See `design@methodology@instruction-admission` and `habit@agents@skips-a-costly-step`.
+%% See `design@methodology@most-orders-go-without-a-reason` and `habit@agents@skips-a-costly-step`.
 ### 6. Costly orders
 
 Does an order ask for much more work, or question what the reader is sure of? Would they see from the text [what it is worth](handbook:methods/author.md#when-does-an-order-need-its-reason), and what is enough?

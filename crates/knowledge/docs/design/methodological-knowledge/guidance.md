@@ -122,7 +122,7 @@ than to teach someone when to choose it. They do not establish why any
 particular instruction became compulsory. In particular, repairing
 ambiguity can also restore freedom by making clear that a technique is
 optional. The distinction between responsibilities, plain instructions and
-guidance in `design@methodology@how-much-authority-an-instruction-has` lets authors
+guidance in `design@knowledge@how-much-authority-to-give-an-instruction` lets authors
 help with a choice while keeping it open.
 
 ### How much justification does a change deserve?
@@ -162,7 +162,7 @@ A method can keep implementation aligned with the agreed design yet
 give little help when a discovery undermines that design. The owner
 reported both strengths and difficulties of this kind in the earlier
 workflow. See the owner reports in
-`grounding@methodology@what-session-and-owner-reports-established`. The two
+`grounding@methodology@what-the-owner-reported-about-the-old-workflow`. The two
 concerns can arise in the same piece of work. Imagine an optimisation
 that preserves an existing defect precisely because the plan called
 for equivalence.
@@ -250,29 +250,11 @@ or treating illustrative plan details as requirements. Whether giving
 the premise and purpose of a step helps preserve both gains remains
 an open empirical question.
 
-## What do agents do with a rigid rule? `subject:agents-stretch-rigid-rules`
+## How much authority should an instruction get? `subject:how-much-authority-to-give-an-instruction`
 
-They follow it, and then apply it where nobody meant it to go. The owner has seen
-this in our own work. Agents are "quite prone to over applying it and generalising it to cases that
-are beyond the initially intended application", and the effect can be the opposite of what the rule was for.
-
-### What it looked like
-
-| What we wrote | What followed |
-| --- | --- |
-| Nothing lands on main unreviewed. | Reviews of repairs, then of the repairs of those, without end. The rule also fought with opening an issue, which needs little or no review. |
-| Each claim needs a test that was seen to catch a mistake. | A mutation of `Cargo.toml`. See `design@knowledge@value-of-guidance`. |
-| Launching paid workers needs authority. | The owner fears that a session then investigates or even reviews by itself, against the rule that reviews are independent. Agents already launch too few without being told that it costs something. |
-
-The first two are the owner's observations and ours. The third is a fear. We have not counted how often
-any of it happens.
-
-### How a good method may turn into a bad rule
-
-On 18 December 2026 the owner thought about how we got there. They had "not measured", and found it
-probable that this had happened several times. A method works in one case and looks
-generic, so we require it for every piece of work. Then it meets a case it does not fit. We bend the method until it applies,
-which can break it, or we add conditions on when it applies, which nobody can interpret any more.
+An instruction can fail in two ways. When it is rigid, agents follow it and also apply it where nobody meant it to go, per
+`habit@agents@applies-a-rule-too-far`. When it only advises, they often skip it, per `habit@agents@treats-advice-as-optional`.
+So whoever writes one decides how firmly it binds, and for which reason.
 
 ### Give each instruction the authority it needs, and no more
 
@@ -306,7 +288,7 @@ The more an instruction costs and rules out, the stronger its reason has to be.
 | Plain | Something is lost if every agent skips it, and it is right nearly every time | Saving the output of a failure before trying again |
 
 Agents tend to skip what is worded as advice, per `habit@agents@treats-advice-as-optional`, and that can be the argument for a plain instruction. Write it at the place of the choice,
-and leave it bare, unless it asks for much more work, questions what the agent already believes or could be applied too far. Then give the reason in a sentence, also with an essential responsibility. You weighed what the order costs, and the agent who pays it sees only the cost. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@instruction-admission` has the reasons.
+and leave it bare, unless it asks for much more work, questions what the agent already believes or could be applied too far. Then give the reason in a sentence, also with an essential responsibility. You weighed what the order costs, and the agent who pays it sees only the cost. At every level that asks for something, say what is enough. Otherwise more always looks safer. `design@methodology@most-orders-go-without-a-reason` says why.
 Where a lapse would be costly and leave no sign in the result, let a second reader look too, or a tool show it. That alone makes no step essential. Many plain instructions exist because a lapse is hard to see, and we would be back at orders for everything.
 
 That a tool could check something is no reason to require it. A line that names a mutation in each test is easy to check and would bring back invented ones.
@@ -314,9 +296,24 @@ See `design@knowledge@rules-that-work-against-their-purpose` when an instruction
 
 None of this lets a reader move an existing essential responsibility to another level.
 
+### Why neither orders nor advice are right for everything
+
+Up to 0.12 our policy was to write everything as an absolute order, whatever its importance. The owner sees the fault of that release there, and not in how agents read instructions. That agents apply rules where they do not belong made it worse. The instructions now teach, and much of what we expect is worded as something to consider or try. The owner reports that agents act much less reliably on advice. The two habits pull in opposite directions, so neither form is right for everything. Author asks what is lost if every agent skips the sentence, and whether it would be right nearly every time. If both speak for it, it is a plain instruction with its moment and its limit.
+That is less than an essential responsibility, which only the owner can lift.
+
+Where we want the agent to use discretion, the text says so openly.
+The strictness of 0.12 was "a major defect that lead to all sorts of problems", in the owner's words.
+
+### How a good method may turn into a bad rule
+
+On 18 December 2026 the owner thought about how so many of our rules had become rigid. They had "not measured", and found it
+probable that this had happened several times. A method works in one case and looks
+generic, so we require it for every piece of work. Then it meets a case it does not fit. We bend the method until it applies,
+which can break it, or we add conditions on when it applies, which nobody can interpret any more.
+
 ### Where the three levels come from
 
-The owner calls the question whether the process or only its result matters "the main distinction we lacked in v0.12", whose policy was to write everything as an absolute order. The levels, what a lapse means at each and the advice on teaching design come from them. They expect teaching to
+The owner calls the question whether the process or only its result matters "the main distinction we lacked in v0.12". The levels, what a lapse means at each and the advice on teaching design come from them. They expect teaching to
 become more reliable as agents become more capable. That a result can be essential too, the question to ask of a new instruction, the table of reasons and the advice on costly lapses are ours.
 
 The table does not explain every responsibility we have. Looking for improvements fits none of its rows, and nobody has examined yet which level it needs.
@@ -326,11 +323,11 @@ The table does not explain every responsibility we have. Looking for improvement
 Reviews show both sides. With light instructions, agents skip them or keep them
 superficial. With the old rule they never stopped. So one part is now mandatory and has an
 end. Before integration, each question the work raises is answered once by someone independent, and by a reviewer of its
-own unless the change is very small, per `design@methodology@review-axes`. When before that, and whether a repair is read again, is left to the agent. See
+own unless the change is very small, per `design@methodology@each-review-question-gets-its-own-reader`. When before that, and whether a repair is read again, is left to the agent. See
 `design@methodology@when-a-repair-needs-another-review`.
 
 If agents keep skipping something that a method only recommends, find out first whether
-they saw it and understood why it helps. Then try a plain instruction where the choice is made, per `design@methodology@instruction-admission`. Both are often cheaper than a rule is to live with.
+they saw it and understood why it helps. Then try a plain instruction where the choice is made. Both are often cheaper than a rule is to live with.
 
 A worker with less ability, or without the context, may need the choice made for it. The brief
 can do that for one task without making a rule of it.
@@ -349,7 +346,7 @@ The owner sees this as the main failure of that release. In their account
 the "rigidity and overly procedural shape of our instructions" led agents,
 over the long term, to manufacture arguments, tests and work practices. Agents
 then generalised rigid rules to other parts of the project, which made it worse.
-See `design@knowledge@agents-stretch-rigid-rules`.
+See `habit@agents@applies-a-rule-too-far`.
 
 The rules show how that could happen. When a decision had no argument, no rival
 and no cost behind it, the recording skill said to search for them and record
@@ -411,7 +408,7 @@ until someone had worked on each text.
 A clear rule spares each contributor the same decision, and a check catches
 what nobody would notice by reading. So we ask what a rule
 protects before setting it aside.
-`design@knowledge@agents-stretch-rigid-rules` and
+`design@knowledge@how-much-authority-to-give-an-instruction` and
 `principle@preserve-opportunities-for-judgement` help decide whether to add a
 requirement at all. What stands here applies once the requirement exists. Where a step
 only costs effort, use `principle@lifetime-cost-of-work`.

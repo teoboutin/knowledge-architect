@@ -126,7 +126,7 @@ A goal phrased around today's components would have to change with them.
 We once limited each goal to between two and four sentences. Of 31 goals
 drafted under that limit, nine exceeded it and 51 of their 129 sentences
 ran past 40 words. The figures are in
-`grounding@methodology@audit-findings`. The limit probably pushed
+`grounding@methodology@counts-from-drafting-and-reviewing-goals`. The limit probably pushed
 lists into subordinate clauses, although the count alone cannot show
 that. The owner expected lists to be easier to follow for the people who
 also have to read the goals. Use headings and lists to
@@ -209,7 +209,7 @@ in the right direction. One that is met today still needs protecting.
 
 During one review of all our goals, 25 of the 28 blocking or asking
 findings in the third round concerned wording introduced by repairs in
-the second. See `grounding@methodology@audit-findings`. Each repair
+the second. See `grounding@methodology@counts-from-drafting-and-reviewing-goals`. Each repair
 added words, and the next reader had more to question. Counting only the
 findings on unchanged wording helped us see that. It left alone the
 question that produced them. Almost any substantial sentence can be read

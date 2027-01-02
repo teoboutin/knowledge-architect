@@ -188,7 +188,7 @@ fn the_introduction_lists_the_goals_of_the_selected_tree() {
 }
 
 /// Codex cuts the middle out of a result of more than about 40,000 bytes, and the reader may not
-/// notice. A shell can add lines of its own. See `design@methodology@guidance-selection`.
+/// notice. A shell can add lines of its own. See `design@methodology@no-handbook-page-over-40000-bytes`.
 #[test]
 fn each_page_of_our_handbook_fits_in_one_read() {
     const LIMIT: usize = 39_500;

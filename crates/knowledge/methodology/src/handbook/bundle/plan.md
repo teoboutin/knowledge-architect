@@ -1,6 +1,6 @@
 # Plan around the work
 
-%% No heading for essential responsibilities here, per `design@methodology@how-much-authority-an-instruction-has`.
+%% No heading for essential responsibilities here, per `design@methodology@readers-are-told-what-binds`.
 This page adds no essential responsibilities of its own. Those in
 AGENTS.md and in the other methods you use still apply, and so does anything
 that the project requires.

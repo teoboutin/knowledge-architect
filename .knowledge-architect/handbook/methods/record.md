@@ -394,7 +394,7 @@ Can someone entering there understand it without its neighbours?
 
 ### Choose an identifier that tells what the entry teaches
 
-Where an entry of any kind is cited, its identifier is often all that a reader sees, and they judge from it whether to open the entry. State the answer if it is settled, as in `gaps-kept-apart-from-errors`, and otherwise the specific problem, as in `what-a-failed-import-leaves`. Leave exceptions to the text.
+Where an entry of any kind is cited, its identifier is often all that a reader sees, and they judge from it whether to open the entry. State the answer if it is settled, as in `gaps-kept-apart-from-errors`, and otherwise the specific problem, as in `what-a-failed-import-leaves`. Leave exceptions to the text. A rough idea of the subject and its answer is enough, as long as it does not mislead.
 
 **Rename an identifier or a title that would mislead someone who sees only that,** however many citations change. One changed word in the entry can make it false. Only for a goal, ask the owner first.
 

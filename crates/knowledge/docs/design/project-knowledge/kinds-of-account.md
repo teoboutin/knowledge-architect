@@ -168,7 +168,7 @@ them with the current solution. It also hides a comparison from the
 very reader reconsidering that solution. Keep the comparison beside
 the choice and explain which conditions ruled the alternative out.
 When several arguments depend on the comparison, give the shared
-question its own subject. See `design@check@no-register-for-rejected-designs` for
+question its own subject. See `design@methodology@rejected-alternatives-stand-beside-the-choice` for
 the transition from separate collections.
 
 ### Recover the problem before retiring its solution
@@ -215,11 +215,16 @@ side. Keep the explanation together until readers can use its parts
 independently. A larger account can still be easy to navigate if the
 reader can see its outline.
 
+Once the parts can be used independently, divide it. The owner wants an entry focused on one
+subject and understandable without its neighbours. That helps an implementer, and a reviewer who checks a result against the designs. That someone
+opens several entries for the whole picture is hardly a cost, and alone no reason to merge them. Citations of a part show that
+readers come for it. A part without any can still deserve an entry.
+
 A discussion follows the order in which participants discover and
 resolve questions. The owner recalls that trying to preserve those
 divisions in the record sometimes led to further splits during review.
 The review measurements in
-`grounding@methodology@workflow-probes` record seven disputes about
+`grounding@methodology@counts-on-the-old-rules-for-decisions` record seven disputes about
 whether an entry contained one decision. Other difficulties contributed
 to the review effort too. A later reader may need several of the
 answers at once, or approach one part of a broad discussion independently. Give that reader an address for

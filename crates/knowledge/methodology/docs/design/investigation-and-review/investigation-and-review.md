@@ -322,7 +322,6 @@ It matters to them because converting an old record keeps such inventions and ma
 current. A changelog entry alone would be read once. Projects written
 under other rigid instructions can have the same problem, so the page describes
 how to recognise it and gives our old rules as the example.
-See `design@knowledge@agents-stretch-rigid-rules`.
 
 ### What the page on recovery learned from our own record
 
@@ -362,14 +361,14 @@ own work while explicitly retaining investigations and surveys as
 candidates for delegation. The owner reported difficulties with the
 broader approach. The costs of briefing, repeating investigation and
 checking reports remain uncertain. See the owner reports in
-`grounding@methodology@what-session-and-owner-reports-established`.
+`grounding@methodology@what-the-owner-reported-about-the-old-workflow`.
 
 ### Tokens are no reason to keep a search in the main session
 
 The project introduction used to speak of paid worker launches next to irreversible
 actions. The owner found that we insisted too much on the cost. Agents "already refrain far too much"
 from launching others without hearing it, and could end up investigating or even reviewing by themselves.
-See `design@knowledge@agents-stretch-rigid-rules`.
+See `habit@agents@applies-a-rule-too-far`.
 
 An agent's work is paid like the main session's. What the session reads itself stays in its context
 and is sent again with each later turn. Ten reviewers and investigators in December 2026 finished with

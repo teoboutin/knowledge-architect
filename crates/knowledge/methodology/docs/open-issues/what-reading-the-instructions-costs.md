@@ -18,7 +18,7 @@ close to that on 25 December 2026, with about 31,200 bytes, and was then cut to 
 `issue@methodology@startup-instructions-by-role`. When comparing ways to deliver the introduction, test the complete generated file with
 the project's own instructions in each harness. Keep an explicit read where shortening would sacrifice necessary context.
 
-Since December 2026 every agent also reads the principles and assumptions, which in this repository is more than AGENTS.md. `design@methodology@guidance-selection` says why.
+Since December 2026 every agent also reads the principles and assumptions, which in this repository is more than AGENTS.md. `design@methodology@principles-and-methods-are-read-in-full` says why.
 
 A definition of reviewer independence, given once at dispatch, could replace repeated wording, if it still
 reaches both first reviews and re-checks.

@@ -33,7 +33,7 @@ supports it goes under another heading of the same subject, where someone who do
 | Why, in general terms | The alternatives that lost |
 | Where it stops, and what can outweigh it | What nobody has checked |
 
-%% See `design@methodology@instruction-admission` for why a story is a weak reason.
+%% See `design@methodology@most-orders-go-without-a-reason` for why a story is a weak reason.
 A story of what once happened does not tell the reader whether it says anything about their case. "The owner asked for this" gives them no reason either.
 
 ```markdown

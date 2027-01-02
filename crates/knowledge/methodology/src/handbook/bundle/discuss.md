@@ -1,6 +1,6 @@
 # Discuss a design with the owner
 
-%% See `design@methodology@structure-the-flow` for the whole page, and `assumption@cooperative-participants` for the owner it counts on. They read, take part and want to understand, so the page needs no precaution against them.
+%% See `design@methodology@a-discussion-shows-how-ideas-were-tested` and `design@methodology@nothing-is-built-while-a-discussion-is-open` for the whole page, and `assumption@cooperative-participants` for the owner it counts on. They read, take part and want to understand, so the page needs no precaution against them.
 A design discussion is an open exchange. You and the owner both propose, both challenge
 and can both change your minds. The owner may know who depends on an obscure behaviour without realising
 that it matters today. You may know an alternative that changes
@@ -15,7 +15,7 @@ cannot give back the chance to shape it. So show them what you think and how you
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`. The process matters in itself here. A good result does not give the owner back the chance to shape it.
+%% See `design@methodology@readers-are-told-what-binds`. The process matters in itself here. A good result does not give the owner back the chance to shape it.
 {{fragment:mandatory}}
 
 1. **Do not implement what is being discussed** until the owner closes the discussion or releases that part. Once something is built, the search for a better design tends to end. See [what you can do meanwhile](#what-can-you-do-while-it-is-open).
@@ -54,7 +54,7 @@ A consequential choice that comes up while you work alone is a subject for discu
 
 ## Hold a round
 
-%% Long rounds were skimmed, and a list of everything open leaves each point too short to judge.
+%% See `design@methodology@a-few-questions-at-a-time`. Long rounds were skimmed, and a list of everything open leaves each point too short to judge.
 **Take a few subjects at a time,** those that decide the most or that the others wait for. Explain each well and settle it before you open the next. End with a short list of what you expect to discuss next. It binds nobody, since
 an answer can change what makes sense.
 
@@ -186,7 +186,7 @@ correction changes a premise, update the conclusions that depended on it.
 A summary keeps the owner's yes more often than the proposal it answered, and you would not notice the gap. So after a compaction in the middle of a discussion, send an agent to compare this document with the transcript and report what is missing, before you go on. You can read your own transcript too.
 `cargo klarch transcript list --containing 'words the owner typed'` finds the session, and `cargo klarch transcript show SESSION --conversation` prints it.
 
-%% See `design@methodology@structure-the-flow`.
+%% See `design@methodology@nothing-is-built-while-a-discussion-is-open`.
 ## Close the discussion
 
 When nothing consequential seems open, propose to close, and invite corrections. Give in a few lines each

@@ -13,7 +13,7 @@ ever asking whether we would build it again.
 Discovering what would be worth changing is work someone can set
 out to do. The starting question, the evidence to seek next and the
 decision to pursue a lead belong together. See
-`design@methodology@guidance-selection`. We use Assessment because
+`design@methodology@a-method-guides-an-activity`. We use Assessment because
 Audit suggests checking compliance with a known standard. The owner
 feared that successive authors would turn that expectation into
 compulsory procedures. A project
@@ -128,7 +128,7 @@ same cases, hiding a weakness in the original question.
 
 ## Is an audit finding old problems or making new ones? `subject:an-audit-can-find-problems-its-repairs-made`
 
-- `relies-on` `grounding@methodology@audit-findings`
+- `relies-on` `grounding@methodology@audits-kept-finding-faults-in-their-own-repairs`
   The classification of the fifth pass by the commit that last wrote the
   defective words supplies the mechanism described here.
 

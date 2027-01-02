@@ -3,7 +3,7 @@ kind: question
 ---
 # Do design discussions involve the owner as they want?
 
-The owner found the 0.12 design skill very good at involving them. With 0.14 they reported that agents were "not properly and reliably presenting arguments and alternatives, and questioning my words", and "jump into implementation overly fast". The method Discuss answers that, per `design@methodology@structure-the-flow`. Its form was tried in
+The owner found the 0.12 design skill very good at involving them. With 0.14 they reported that agents were "not properly and reliably presenting arguments and alternatives, and questioning my words", and "jump into implementation overly fast". The method Discuss answers that, per `design@methodology@a-discussion-shows-how-ideas-were-tested` and `design@methodology@nothing-is-built-while-a-discussion-is-open`. Its form was tried in
 the discussion that settled it, on 30 December 2026. The owner wrote there that two messages were "considerably more helpful to me than anything I saw since v0.13". That was one discussion, with an agent that had just argued for the form.
 
 ## What to look at

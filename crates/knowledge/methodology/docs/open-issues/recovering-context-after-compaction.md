@@ -35,7 +35,7 @@ We did not check how much of the agent's proposals the other sections repeat.
 AGENTS.md tells a session to find the exchange before it relies on such an answer. One session
 looked up earlier exchanges with the owner several times after a compaction, with `cargo klarch
 transcript`. We do not know whether a session notices when it should. For an open design
-discussion Discuss therefore asks for a working document and a comparison after each compaction, per `design@methodology@structure-the-flow`.
+discussion Discuss therefore asks for a working document and a comparison after each compaction, per `design@methodology@nothing-is-built-while-a-discussion-is-open`.
 
 - Does Codex let a running session read its own earlier turns? Nobody has tried.
 - What should a session recover first? Candidates are the request and its amendments, open

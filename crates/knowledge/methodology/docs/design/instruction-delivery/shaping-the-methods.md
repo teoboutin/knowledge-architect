@@ -19,7 +19,7 @@ its sentences heavier. So a method gives each subject one section, as AGENTS.md 
 
 Assessment and Setup are not gathered until more people have used them. Each of their subjects has a section already. A survey of the six methods that were not gathered whole judged them by reading, and no fresh reader tried them.
 
-Plan and Implement have no list of responsibilities, per `design@methodology@how-much-authority-an-instruction-has`. Implement opens with a table of occasions, since we expect readers to come back for the part that fits their change.
+Plan and Implement have no list of responsibilities, per `design@methodology@readers-are-told-what-binds`. Implement opens with a table of occasions, since we expect readers to come back for the part that fits their change.
 
 ### Gathering removes only what is said twice
 
@@ -62,11 +62,11 @@ We have used the process on our own methods only.
 
 A method is read in full by many agents, for work of all kinds. A reference is read by whoever notices that they need it. So the question for a passage is whether its reader would notice.
 
-As `design@methodology@guidance-selection` asks for what only some work needs, what helps only when something goes wrong can stand in a reference, with a pointer at the step where it goes wrong. Things go well in most cases, and the owner does not want
+As `design@methodology@a-method-guides-an-activity` asks for what only some work needs, what helps only when something goes wrong can stand in a reference, with a pointer at the step where it goes wrong. Things go well in most cases, and the owner does not want
 the routine case to pay for the rare one. The pointer has to stand where the reader notices the trouble. If they would notice nothing, say what to look for in the method
 itself. A reviewer with an outdated role is such a case.
 
-That an agent knows something is no reason to remove it, per `design@methodology@instruction-admission`. A list goes when the text beside it already asks the same.
+That an agent knows something is no reason to remove it, per `design@methodology@teach-what-an-agent-would-not-think-of`. A list goes when the text beside it already asks the same.
 
 ### The aim is a clearer page and not a shorter one
 
@@ -117,7 +117,7 @@ Before you remove one of these, see whether its reason still holds.
 | Review | "Launch readers together", said twice | The second reaches someone who follows the steps alone. |
 | Review | The release of a slot misses a program in another directory | The warning of the command does not say so, and `design@methodology@a-report-does-not-prove-the-worker-stopped` asks for it. |
 | Plan | How to organise the contributions, and who relies on an intermediate state | A mismatched reader and writer is noticed only when users are stranded. |
-| Plan | What has to come first, and where to divide the work | The rows are prompts, per `design@methodology@instruction-admission`. |
+| Plan | What has to come first, and where to divide the work | The rows are prompts, per `design@methodology@teach-what-an-agent-would-not-think-of`. |
 | Plan | Planning the split of a large file beforehand | As for the architecture |
 | Plan | The owner has seen the commitments, and the query that finds less than another plan expected | Both are mistakes that look right from inside. |
 | Plan | The game in the trial with the owner | It shows a trial that settles one thing while another fails. |
@@ -147,12 +147,12 @@ Three questions side by side would show how each needs other evidence, per `desi
 
 ### Where a plain instruction replaces advice
 
-`design@methodology@instruction-admission` tells when a plain instruction is due and when guidance is, in the levels of `design@knowledge@agents-stretch-rigid-rules`. These are examples of places where a softer wording looks harmless, and a step then goes missing without a sign.
+`design@knowledge@how-much-authority-to-give-an-instruction` tells when a plain instruction is due and when guidance is. These are examples of places where a softer wording looks harmless, and a step then goes missing without a sign.
 
 | Method | The order | Why, and its limit |
 | --- | --- | --- |
 | Review | Pass on no questions of your own, and do not say where to look | The author is likely to be wrong where they do not think to ask, per `design@methodology@levels-in-a-reviewer-role`. A question of the owner or of another reader, and a task that a method gives, are passed on. |
-| Review | Save an answer derived independently before you open ours | A reviewer reported that order of work and its transcript did not show it, per `design@methodology@review-axes`. Whether to derive one is a choice. |
+| Review | Save an answer derived independently before you open ours | A reviewer reported that order of work and its transcript did not show it, per `design@methodology@derive-the-answer-before-seeing-ours`. Whether to derive one is a choice. |
 | Review | Send the instructions reviewer when instructions change | The table of questions requires that reader, so "consider" would contradict it. |
 | Review and Contribute | Read how Implement examines a repair before you repair code | Someone who answers a finding may not think of the work as implementing. |
 | Review | Send the reader of the exchange last, and let it look at consequential findings and their repairs | No other reader has seen these repairs. One made after it is judged like any other, so that readings do not go on without end. |
@@ -181,7 +181,7 @@ Three questions side by side would show how each needs other evidence, per `desi
 | Assessment | Read the reference on the record or on methods before you examine that concern | Few follow a link that only offers. Advice that serves only those who assess the record stands in that reference. |
 | Assessment | List the cases before you say that something holds for all or none | Nobody sees which cases were never looked at. Where they cannot be listed, the claim is limited to those seen. |
 
-An early look, several readers for one question and the reading of a repair stay choices, each with what decides it, as `design@methodology@early-scrutiny`, `design@methodology@review-axes` and `design@methodology@when-a-repair-needs-another-review` ask. So do three choices in Investigate. Whether to hand a search to another agent depends on whether one needs the conclusion or the details. How far to go back in history depends on what a missing reason could change. An investigation has gone far enough when more checks would hardly change the decision, and the agent does not ask the owner as it would in an assessment, since investigations happen many times in each piece of work. So does a tool for a sequence that the next contributor would have to work out again.
+An early look, several readers for one question and the reading of a repair stay choices, each with what decides it, as `design@methodology@early-scrutiny`, `design@methodology@each-review-question-gets-its-own-reader` and `design@methodology@when-a-repair-needs-another-review` ask. So do three choices in Investigate. Whether to hand a search to another agent depends on whether one needs the conclusion or the details. How far to go back in history depends on what a missing reason could change. An investigation has gone far enough when more checks would hardly change the decision, and the agent does not ask the owner as it would in an assessment, since investigations happen many times in each piece of work. So does a tool for a sequence that the next contributor would have to work out again.
 
 Plan and Implement say that they add no essential responsibilities. "The techniques on this page are guidance" would weaken each order on the page.
 
@@ -235,4 +235,4 @@ Whether this works is open, per `issue@methodology@do-agents-read-the-references
 ### Existing entries as examples
 
 The owner suggested to rely more on the entries that a project already has, since agents read well formed and reviewed ones all the time. Record tells a writer to open two before the first of a kind, to take their
-form and to judge their reasoning by the method. We expect that a record can hand on a bad habit too, as neighbouring tests did in `design@methodology@instruction-admission`. Whether two is enough, or whether agents pick good ones, has not been tried.
+form and to judge their reasoning by the method. We expect that a record can hand on a bad habit too, as neighbouring tests did in `design@methodology@old-examples-keep-teaching-a-retired-rule`. Whether two is enough, or whether agents pick good ones, has not been tried.

@@ -264,7 +264,7 @@ As for any other design. A principle carries no approval of its own, so an agent
 
 Nobody has written a new principle with the page yet. We held `principle@compatibility-and-converters-need-a-reason` against it, our longest, and only one paragraph moved out, which answered an objection and helped nobody to decide. A reviewer followed the page in a trial project, where the example arrived without the story beside it. We read our own principles and assumptions against it, mostly for events, counts and quotations. `assumption@git-development` and `assumption@linear-branches-to-rewrite` keep a short quotation as their source. Whether agents propose too many, now that it is easier, would show in the length of docs/principles.md.
 
-## How should authors decide what to teach? `subject:instruction-admission`
+## How should authors decide what to teach? `subject:teach-what-an-agent-would-not-think-of`
 
 An author can respond to every omission with another reminder. An
 auditor trying to control growth can remove explanations because they
@@ -274,7 +274,7 @@ about need, contribution and delivery from
 `design@knowledge@value-of-guidance`. Use them to examine a choice
 in context. Asking for an answer per clause would split contributions
 that depend on each other and demand paperwork even for a routine edit.
-Admission here means deciding what to offer, where and with what force.
+How firmly the instruction then binds is a separate choice, per `design@knowledge@how-much-authority-to-give-an-instruction`.
 
 ### Ask whether an agent would think of it, and not only whether it knows it
 
@@ -291,40 +291,6 @@ impression. If agents of a later model raise such ideas unasked, prompts can go.
 ### Where this comes from
 
 The owner calls the distinction "something very important to consider whenever we write methodology for agents". A table of purposes in Investigate nearly went because its questions looked obvious.
-
-### Why the form of a sentence is a choice
-
-Up to 0.12 our policy was to write everything as an absolute order, whatever its importance. The owner sees the fault of that release there, and not in how agents read instructions. Agents do also apply rules where they do not belong, per `habit@agents@applies-a-rule-too-far`, which made it worse. From 0.13 on they teach, and much of what we expect is worded as something to consider or try. The owner reports that agents act much less reliably on advice, per
-`habit@agents@treats-advice-as-optional`. The two habits pull in opposite directions, so neither form is right for everything. Author asks what is lost if every agent skips the sentence, and whether it would be right nearly every time. If both speak for it, it is a plain instruction with its moment and its limit.
-That is less than an essential responsibility, which only the owner can lift. `design@knowledge@agents-stretch-rigid-rules` has the three levels.
-
-Where we want the agent to use discretion, the text says so openly.
-The strictness of 0.12 was "a major defect that lead to all sorts of problems", in the owner's words.
-
-### Which orders carry their reason?
-
-Most carry none, and their reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". That a bare order also beats one with a short reason is our judgement for small steps, where the reason would be longer than the order. `design@knowledge@rules-that-work-against-their-purpose` asks to say what a rule is for, which matters for the third kind below. Three kinds give the reason in a sentence, in the text that the agent receives.
-
-| Kind | Why |
-| --- | --- |
-| Asks for much more work | Agents want to finish, and skip the step if they do not see what it is worth, per `habit@agents@skips-a-costly-step`. The owner has observed it. |
-| Questions something the agent believes, a conclusion or a habit | The step looks pointless to someone who is sure. The owner proposed this too, and no case was counted. |
-| Could be applied too far | A reader who knows only the form of a rule stretches it, per `design@knowledge@rules-that-work-against-their-purpose`. |
-
-A comment in the source cannot do this, since agents never receive it. A reader who has to judge a case needs the reason that decides it as well.
-
-The reason is general and tells no story of what once went wrong. The first draft had several, such as ten tests in one project that had missed eight faults. The owner found them weak. Nothing says that they generalise, and out of their context they make a reader ask "what is this talking about all of a sudden?" rather than think "right this is a good reason, I should do that". The context cannot be brought along. Reviewers had
-objected to some of them too. The stories stay in the record, where someone who doubts the reason finds them.
-
-A reason has a price. It lengthens the page, and it gives the agent something to argue with, such as that it does not reach a small change. So the order still says what is enough. A cheaper step comes first, since a reason does not always suffice. The rule on commit messages below had one. It was read hours before the commits, so its place may have been the fault.
-Whether reasons make agents do more of these steps is not measured. We made no trial, because an earlier one, `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner`, could not tell which of two texts helped in short tasks, and the owner sees the habit in ordinary work. On 31 December 2026 one agent read AGENTS.md and the methods for such orders. It found twenty, and each had its reason in the record or a comment only. They hold it now, apart from the order to send one reviewer for each question. The reason we have there
-is that one reader for all is always cheaper and nobody notices what got only a glance. That specialists find more is not measured, per `design@methodology@review-axes`. The references and the roles were not read for this. Steps that could be made cheaper are in `issue@methodology@costly-steps-that-could-cost-less`.
-If costly steps are still skipped, look for a tool or a second reader before you write a longer reason.
-
-### What the wording cannot do
-
-The wording is not everything. The check of commit messages below was a plain instruction, and lapses were still reported after we repeated it, though we cannot tell which readers saw it. In our count of links, "use" was followed in 10 to 83 percent of cases and "see" in 22 to 86.
-The place, the author of the text and whether it seems to concern the reader matter as well.
 
 ### What can explain a missing action?
 
@@ -393,36 +359,6 @@ The reason to explain a hidden consequence applies in either domain.
 A general warning about every possible mistake can obscure just the
 case the reader would miss.
 
-### What still teaches an instruction after we retire it?
-
-Our earlier development skill asked authors to show with a recorded edit that each test could
-fail. The handbook asks for no such record. In December 2026 a session that had read the new chapter added
-five tests of the History commands that carry such a record.
-The neighbouring test file held twenty more. Precedent is a plausible
-influence. The session gave no reason, so we cannot say that it decided
-the matter.
-
-The v0.12.0 primer had a section called “Precedent is not authority”. It
-let written instructions win over the surrounding practice and asked
-contributors to match local idiom only where the instructions were
-silent. That rule would have missed this case. The new chapter contained
-no prohibition for the old habit to break. It had only stopped asking.
-
-When retiring a requirement, look for the examples that used to satisfy
-it and ask what a newcomer would copy from them. Then say, where that
-reader makes the choice, which part still serves a purpose. For these
-tests it is the reason why an input exposes a mistake. The account in
-`design@knowledge@experience-into-guidance` follows the same incident
-from the side of what the practice was worth.
-
-Keep this advice with authors and beside the particular habit. A general
-direction to distrust existing practice would be easy to write and
-tempting to repeat. It also carries a risk that the observation alone
-does not. Contributors could start questioning harmless conventions that
-keep a file readable. A pattern of copied
-requirements that targeted advice fails to reach would be a reason to
-reconsider.
-
 ### Who applies the reasoning?
 
 Use the authoring method for shared and local guidance, including
@@ -444,6 +380,74 @@ that reaches the worker. Follow the actual route and try the example
 against the procedure available there. See
 `design@methodology@independent-judgement` for how a reviewer can
 challenge the author's case.
+
+## When does an order carry its reason? `subject:most-orders-go-without-a-reason`
+
+Most carry none, and their reasons go to the comments and the record. The owner observed that "an order without decoration is more effective than an advice with a long rationale". That a bare order also beats one with a short reason is our judgement for small steps, where the reason would be longer than the order. `design@knowledge@rules-that-work-against-their-purpose` asks to say what a rule is for, which matters for the third kind below.
+
+### Three kinds of order need one
+
+They give the reason in a sentence, in the text that the agent receives.
+
+| Kind | Why |
+| --- | --- |
+| Asks for much more work | Agents want to finish, and skip the step if they do not see what it is worth, per `habit@agents@skips-a-costly-step`. The owner has observed it. |
+| Questions something the agent believes, a conclusion or a habit | The step looks pointless to someone who is sure. The owner proposed this too, and no case was counted. |
+| Could be applied too far | A reader who knows only the form of a rule stretches it, per `design@knowledge@rules-that-work-against-their-purpose`. |
+
+A comment in the source cannot do this, since agents never receive it. A reader who has to judge a case needs the reason that decides it as well.
+
+### Why the reason tells no story
+
+The reason is general and leaves out what once went wrong. The first draft had several, such as ten tests in one project that had missed eight faults. The owner found them weak. Nothing says that they generalise, and out of their context they make a reader ask "what is this talking about all of a sudden?" rather than think "right this is a good reason, I should do that". The context cannot be brought along. Reviewers had
+objected to some of them too. The stories stay in the record, where someone who doubts the reason finds them.
+
+### What a reason costs
+
+A reason has a price. It lengthens the page, and it gives the agent something to argue with, such as that it does not reach a small change. So the order still says what is enough. A cheaper step comes first, since a reason does not always suffice. A rule to check each commit message had one, and sessions still reported lapses, per `habit@agents@skips-a-costly-step`. It was read hours before the commits, so its place may have been the fault.
+Whether reasons make agents do more of these steps is not measured. We made no trial, because an earlier one, `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner`, could not tell which of two texts helped in short tasks, and the owner sees the habit in ordinary work. On 31 December 2026 one agent read AGENTS.md and the methods for such orders. It found twenty, and each had its reason in the record or a comment only. They hold it now, apart from the order to send one reviewer for each question. The reason we have there
+is that one reader for all is always cheaper and nobody notices what got only a glance. That specialists find more is not measured, per `design@methodology@each-review-question-gets-its-own-reader`. The references and the roles were not read for this. Steps that could be made cheaper are in `issue@methodology@costly-steps-that-could-cost-less`.
+If costly steps are still skipped, look for a tool or a second reader before you write a longer reason.
+
+### What the wording cannot do
+
+The wording is not everything. The check of commit messages was a plain instruction, and lapses were still reported after we repeated it, though we cannot tell which readers saw it, per
+`issue@methodology@no-cue-to-check-the-claims-of-a-commit-message`. In our count of links, `grounding@methodology@links-to-references`, "use" was followed in 10 to 83 percent of cases and "see" in 22 to 86.
+The place, the author of the text and whether it seems to concern the reader matter as well.
+
+## What still teaches an instruction after we retire it? `subject:old-examples-keep-teaching-a-retired-rule`
+
+Our earlier development skill asked authors to show with a recorded edit that each test could
+fail. The handbook asks for no such record. In December 2026 a session that had read the new chapter added
+five tests of the History commands that carry such a record.
+The neighbouring test file held twenty more. Precedent is a plausible
+influence. The session gave no reason, so we cannot say that it decided
+the matter.
+
+### What to do when you retire a requirement
+
+When retiring a requirement, look for the examples that used to satisfy
+it and ask what a newcomer would copy from them. Then say, where that
+reader makes the choice, which part still serves a purpose. For these
+tests it is the reason why an input exposes a mistake. The account in
+`design@knowledge@experience-into-guidance` follows the same incident
+from the side of what the practice was worth.
+
+### Why not tell contributors to distrust precedent?
+
+The v0.12.0 primer had a section called “Precedent is not authority”. It
+let written instructions win over the surrounding practice and asked
+contributors to match local idiom only where the instructions were
+silent. That rule would have missed this case. The new chapter contained
+no prohibition for the old habit to break. It had only stopped asking.
+
+Keep the advice with authors and beside the particular habit. A general
+direction to distrust existing practice would be easy to write and
+tempting to repeat. It also carries a risk that the observation alone
+does not. Contributors could start questioning harmless conventions that
+keep a file readable. A pattern of copied
+requirements that targeted advice fails to reach would be a reason to
+reconsider.
 
 ## Match evidence to the claim `subject:quality-of-a-method-is-judged-in-real-work`
 
@@ -500,7 +504,7 @@ commands and mentioned no methodology. We compared what the session
 received, what it did and what followed. The comparison showed that the
 new chapters could be read in full and that one required review was
 missed. It exposed the copied test comments described under
-`design@methodology@instruction-admission`.
+`design@methodology@old-examples-keep-teaching-a-retired-rule`.
 
 It could not show that the handbook caused any of the good decisions.
 There was no comparison without it, both tasks were small and the second
@@ -534,7 +538,7 @@ the reviewers, so a problem that crosses several subjects can be missed by all o
 | The author, in Implement | Who still needs the old form, per `habit@agents@keeps-compatibility-for-nobody` |
 | Every reviewer | A question that lies outside its assignment. It is the only correction to a poor choice of reviewers that does not come from the person who made it. |
 
-The reader of the record also compares the change with the passages marked `tag:warning` in the components that it touches. Most warnings need no such reader, since something else shows the failure. A few do, and five of the six useful cases counted in one project came from a reviewer who read the list, per `grounding@methodology@audit-findings`.
+The reader of the record also compares the change with the passages marked `tag:warning` in the components that it touches. Most warnings need no such reader, since something else shows the failure. A few do, and five of the six useful cases counted in one project came from a reviewer who read the list, per `grounding@methodology@most-tripwires-were-judged-unneeded`.
 
 Bringing the old reviewers back would restore the guarantee too, at the cost that made us leave them. If the record reviewer
 turns out to skim these questions because it has too many, give them to a reader of their own. For a very small change one general
@@ -572,7 +576,7 @@ each case say little about rates. So the trial gives no good reason to keep the 
 
 The two changes do not differ in size alone. In the small one the contradiction was a section with its own heading, and in the wide one a
 sentence at the end of a paragraph. So the trial does not show that size is what hid it. The advice in the review method, to give
-several readers an area of the record each, is our judgement and nobody has tried it. It follows `design@methodology@review-axes`, which
+several readers an area of the record each, is our judgement and nobody has tried it. It follows `design@methodology@each-review-question-gets-its-own-reader`, which
 splits a question when its scope would overwhelm one reader. Dividing by area and not by file
 keeps someone looking for a contradiction between a change here and a design there. `issue@methodology@review-input-can-exceed-a-workers-context` has more on dividing.
 

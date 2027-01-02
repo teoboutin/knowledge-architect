@@ -63,8 +63,8 @@ A future task gives the writer a way to look for missing understanding.
 It discriminates poorly as an admission rule. In a historical exercise
 four readers applied such a test to 178 recorded decisions. Almost any
 decision could govern future work under a broad reading. A narrow one
-admitted almost nothing. See the writing decisions in
-`grounding@methodology@workflow-probes`.
+admitted almost nothing. See
+`grounding@methodology@counts-on-the-old-rules-for-decisions`.
 
 Part of the second result came from a rule we have since changed. Designs
 awaiting implementation then had to stay in plans, which left the narrow

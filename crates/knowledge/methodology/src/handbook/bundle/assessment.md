@@ -12,7 +12,7 @@ on both activities during an assessment.
 
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 {{fragment:mandatory}}
 
 - Establish what supports a finding and who would benefit from acting

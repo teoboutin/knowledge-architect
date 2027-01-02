@@ -6,7 +6,7 @@
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 {{fragment:mandatory}}
 
 1. **Preserve [what future contributors will need](#what-deserves-a-place-in-the-record).** As you work, look
@@ -331,7 +331,7 @@ If the project has no design subject yet, read
 [a first design subject](handbook:references/knowledge/design-examples.md#a-first-design-subject) before you write one. It shows
 the area, the headings and the identifier.
 
-%% See `design@methodology@what-a-method-keeps`. The second half guards against a bad precedent, per `design@methodology@instruction-admission`.
+%% See `design@methodology@what-a-method-keeps`. The second half guards against a bad precedent, per `design@methodology@old-examples-keep-teaching-a-retired-rule`.
 In a project that has entries already, open two before you write your first of a kind in this session. Those you have read for the work count. Take one from another file if you can. `{{command}} list grounding` finds findings, for example. Take their form, and judge their reasoning by this method, since older entries can have faults.
 
 ### Keep the reasoning with the choice
@@ -424,7 +424,7 @@ Can someone entering there understand it without its neighbours?
 %% See `design@knowledge@identifiers-tell-what-entries-teach`. Without the bold sentence and the first bullet a reader could keep an outdated name to spare the citations, or take the findings of a rename for a sign that it was wrong.
 ### Choose an identifier that tells what the entry teaches
 
-Where an entry of any kind is cited, its identifier is often all that a reader sees, and they judge from it whether to open the entry. State the answer if it is settled, as in `gaps-kept-apart-from-errors`, and otherwise the specific problem, as in `what-a-failed-import-leaves`. Leave exceptions to the text.
+Where an entry of any kind is cited, its identifier is often all that a reader sees, and they judge from it whether to open the entry. State the answer if it is settled, as in `gaps-kept-apart-from-errors`, and otherwise the specific problem, as in `what-a-failed-import-leaves`. Leave exceptions to the text. A rough idea of the subject and its answer is enough, as long as it does not mislead.
 
 **Rename an identifier or a title that would mislead someone who sees only that,** however many citations change. One changed word in the entry can make it false. Only for a goal, ask the owner first.
 

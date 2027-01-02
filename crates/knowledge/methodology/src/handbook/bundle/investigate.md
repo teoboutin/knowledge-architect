@@ -8,7 +8,7 @@ results. An assigned investigator reports to the caller, who decides how to use 
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@how-much-authority-an-instruction-has`.
+%% See `design@methodology@readers-are-told-what-binds`.
 {{fragment:mandatory}}
 
 1. **Establish what the evidence supports.** [Check consequential premises](#what-would-settle-the-question).
@@ -97,7 +97,7 @@ One matching implementation shows that an approach is possible.
 Before treating it as a convention, look for a use with different
 constraints or a deliberate exception.
 
-%% See `design@methodology@guidance-selection`. The owner holds that these are always needed. The reason stands in AGENTS.md.
+%% See `design@methodology@principles-and-methods-are-read-in-full`. The owner holds that these are always needed. The reason stands in AGENTS.md.
 Read docs/assumptions.md in full before you conclude anything from what you observe, and docs/principles.md before you take a decision.
 Before a choice that could change what the project does for its users, what they can rely on or what it
 spends effort on, read the goals too, in docs/goals.md or the files in docs/goals/. Use your

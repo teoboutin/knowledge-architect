@@ -43,4 +43,4 @@ actually receives. A fork shows nothing here, since it has the author's context.
 
 ## The principles and assumptions reach every role
 
-Since December 2026 every agent reads them in full, per `design@methodology@guidance-selection`. A reader who should form a view before meeting the project's own, such as the cold reader or the one of a specification, then meets part of it first. We accept that for now, since an exception in AGENTS.md would cost every reader more. An assignment can ask for the independent part first.
+Since December 2026 every agent reads them in full, per `design@methodology@principles-and-methods-are-read-in-full`. A reader who should form a view before meeting the project's own, such as the cold reader or the one of a specification, then meets part of it first. We accept that for now, since an exception in AGENTS.md would cost every reader more. An assignment can ask for the independent part first.

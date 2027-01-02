@@ -116,7 +116,7 @@ The handbook has to give the advice at least the weight it had. The owner set th
 | Rules that make the work worse | AGENTS.md, which everyone reads |
 | Features nobody used | Design, before any change |
 | Where knowledge was lost | Investigate, before any change, with a line that leads to the reference on assessing the record |
-| The authority of instructions, and what an agent would not think of | Author, when they write or judge instructions. That covers the brief of a reviewer. For the output of a tool, `design@methodology@instruction-admission` still says it, and nobody is led there. |
+| The authority of instructions, and what an agent would not think of | Author, when they write or judge instructions. That covers the brief of a reviewer. For the output of a tool, `design@methodology@teach-what-an-agent-would-not-think-of` still says it, and nobody is led there. |
 
 If agents here start to neglect one of them, look first at whether the handbook shows it where the choice is made.
 

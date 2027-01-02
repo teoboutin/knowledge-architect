@@ -102,7 +102,7 @@ the reader actually indexed and applications nobody cited.
 ## Why does an identifier say what its entry teaches? `subject:identifiers-tell-what-entries-teach`
 
 A citation stands in a comment, a diff, a commit message or the report of an agent, mostly without the title of the entry. Its kind, its component and its identifier are then all that the reader has to decide whether opening it would help.
-So we put as much into them as a name can hold and stay true. Someone who reads `design@model@an-entity-belongs-to-its-anchor` has learnt the answer already. The listings add a title, and that is often no substitute. On 2 January 2027, 365 of our 475 design titles were questions, which
+So a name gives a rough idea of the subject and, where it is settled, of the answer. That is enough. A few words cannot carry an entry, and the name has done its work if it gives that idea and misleads nobody who never opens the entry. Someone who reads `design@model@an-entity-belongs-to-its-anchor` has learnt the answer already. The listings add a title, and that is often no substitute. On 2 January 2027, 365 of our 475 design titles were questions, which
 leave the identifier as the only hint of the answer.
 
 ### Why not a number?

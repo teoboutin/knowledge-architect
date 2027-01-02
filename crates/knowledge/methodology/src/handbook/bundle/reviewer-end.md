@@ -1,4 +1,4 @@
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@reviewers-ask-how-success-could-hide-a-failure`.
 ### How could a convincing result still fail?
 
 What is the strongest reason to believe that the work is sound? Look for a credible case where that reason holds and the result still fails.
@@ -22,7 +22,7 @@ Who would meet the problem, under which conditions and with what consequence? Fo
 contributor would have. If your example lies outside supported conditions, could an ordinary use still reach it, or does it break a guarantee that must
 always hold? If you cannot settle it, say what would.
 
-%% Guards against what the owner saw reviewers cost. See `design@methodology@review-axes`.
+%% Guards against what the owner saw reviewers cost. See `design@methodology@a-finding-says-what-acting-on-it-costs`.
 ### What would acting on it cost?
 
 A finding can be true and still leave the project worse once someone acts on it. Code gains a guard for a case nobody meets, or the record an entry nobody needs, and
