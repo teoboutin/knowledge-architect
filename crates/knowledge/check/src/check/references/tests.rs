@@ -137,7 +137,7 @@ fn a_citation_free_level_sets_its_repair_on_each_finding_as_a_brick() {
     let action = |f: &Finding| f.texts(&context).1;
     assert!(
         action(&found[0]).starts_with("rewrite the sentence in words, naming what it points at with no reference, or cite only")
-            && action(&found[0]).ends_with("rename what it names so that its slug is not an ordinary word, a goal through its project's goal-setting"),
+            && action(&found[0]).ends_with("rename what it names so that its slug is not an ordinary word, and ask the owner first if it is a goal"),
         "{found:#?}"
     );
     assert!(
@@ -345,9 +345,9 @@ fn a_reliance_on_a_missing_target_is_reported_at_its_declaration() {
     );
     assert_eq!(found.len(), 3, "{found:#?}");
     for (site, id) in [
-        ("docs/design/decisions.md:7 ", "`gone-decision`"),
-        ("docs/design/decisions.md:12 ", "`gone-premise`"),
-        ("docs/grounding/runs.md:8 ", "`gone-finding`"),
+        ("docs/design/decisions.md:7 ", "@gone-decision`"),
+        ("docs/design/decisions.md:12 ", "@gone-premise`"),
+        ("docs/grounding/runs.md:8 ", "@gone-finding`"),
     ] {
         assert!(
             found.iter().any(|f| f.starts_with(site) && f.contains(id)),

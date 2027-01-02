@@ -187,8 +187,8 @@ pub enum LinkRepair {
 
 /// The repair of every finding in a goals home whose own would propose a citation refused there.
 pub(crate) const GOALS_HOME_REPAIR: &str = "cite a goal or a register's home of the root, or \
-     rewrite the sentence so it names no entry, a goal's rewording going through its project's \
-     goal-setting; a goal holds whatever it needs in its own words. Never keep the span with its \
+     rewrite the sentence so it names no entry, and ask the owner before you change what a goal \
+     says; a goal holds whatever it needs in its own words. Never keep the span with its \
      backticks removed";
 
 impl ReferencesFinding {
@@ -440,7 +440,7 @@ fn id_texts(id: &str, how: IdForm, forms: &[String]) -> (String, String) {
     // Only the owner renames a goal, per `goal@owner-direction-and-authority`. Without this, an
     // agent could edit the goal to get rid of the finding.
     let goal = if forms.iter().any(|f| f.starts_with("goal@")) {
-        "; a goal is renamed by the owner, through its project's goal-setting"
+        "; ask the owner before you rename a goal"
     } else {
         ""
     };

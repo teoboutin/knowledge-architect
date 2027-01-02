@@ -919,8 +919,8 @@ fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_mo
         let (_, action) = found[0].1.texts(&RenderContext::default());
         assert_eq!(
             action,
-            "move each entry to the root's home of the register, a goal through the project's \
-             goal-setting, or turn it into a design head of `part`; then delete the home",
+            "move each entry to the root's home of the register, asking the owner first if it \
+             is a goal, or turn it into a design subject of `part`; then delete the home",
             "{text}"
         );
     }

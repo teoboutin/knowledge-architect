@@ -510,7 +510,7 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
         reported(
             &out,
             &claim,
-            &["`reading@rules@x-is-open`", "is referenced"]
+            &["`reading@rules@x-is-open`", "names no entry"]
         ),
         "{out}"
     );

@@ -76,6 +76,7 @@ fn dangling(anchor: &str, id: &str, file: &str, line: u32) -> Finding {
                 kind: "design".to_string(),
                 id: id.to_string(),
                 home: "design home".to_string(),
+                one_file_each: false,
             },
             file: PathBuf::from(file),
             goals_home: false,

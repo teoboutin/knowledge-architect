@@ -210,6 +210,7 @@ fn table_written(
                         }
                     })
                     .unwrap_or_else(|| "register home".to_string()),
+                one_file_each: register.is_some_and(|r| r.shape == crate::manifest::Shape::File),
             })
         }
     }

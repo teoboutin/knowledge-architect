@@ -1259,6 +1259,7 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
                     kind: "game-design".to_string(),
                     id: "nowhere".to_string(),
                     home: "home at its own directory".to_string(),
+                    one_file_each: false,
                 }
             ),
         ]
