@@ -357,7 +357,7 @@ In a project that passes the check no
 citation that `check` reads has that form. So printing the file and the references under the name that was asked for would say that nothing refers to it, which is wrong for every file that something cites. A reviewer met that answer here, with a file that an open issue
 names.
 
-The answer comes from the resolver of the checker, with its words, as for a path at `*`. See `design@model@cause-words-in-the-resolver`. The refusal gives the citation, so a second
+The answer comes from the resolver that the checker uses, with its words, as for a path at `*`. See `design@model@cause-words-in-the-resolver`. The refusal gives the citation, so a second
 call finds the file and its references.
 
 Printing the file under the right citation would save that call. The answer would then be headed by another name than the one asked for, and

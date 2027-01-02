@@ -188,7 +188,7 @@ In December 2026 one message of an agent on our machine had such a line. The res
   discussion lacks something the owner was told. Asked whether they see the short messages between tool calls, the owner said some but not all, and
   expected `show` to be right (Q1477, in `grounding@methodology@exchanges-with-the-owner`). That does not tell whether the ones they see are the ones we drop. Nobody has compared a screen with its file,
   or weighed a label of their own or a count in the header. Look again if someone remembers a message that `show` lacks.
-- **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
+- **Replies of a workflow's agents** are in a file we do not read, per `grounding@harnesses@session-files`. The session does not hold them, per `grounding@harnesses@claude-workflows`.
 - **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
 
 - `relies-on` `grounding@harnesses@texts-cut-from-a-session`

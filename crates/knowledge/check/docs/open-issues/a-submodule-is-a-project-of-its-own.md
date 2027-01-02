@@ -1,7 +1,7 @@
 ---
 kind: opportunity
 ---
-# A submodule is a project of its own, or nothing, and the tool has no model for either
+# What is a submodule to the project that holds it?
 
 A submodule is a checkout of another repository at a path of this one. Git records it as one entry that names a commit, and never lists
 what is below. The walk therefore reads nothing there and reports the entry, since the documents in it would otherwise seem to have

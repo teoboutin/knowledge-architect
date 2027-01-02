@@ -54,7 +54,7 @@ present links give when somebody follows them. About half of the cases were two 
   for missing declarations. A pointer can cost attention without uncovering a constraint, and a dependence explained only in prose is missed if one follows declarations alone. The samples in `design@knowledge@direct-reliance`
   are older than the present declarations, which were rewritten together with the record.
 - An exact quotation, checked against the entry it comes from, could show drift. See
-  `issue@check@citation-regime-over-any-pinned-text`. It can still match when an exception elsewhere changes whether it applies.
+  `issue@check@a-quotation-beside-a-reference-is-not-checked-against-its-entry`. It can still match when an exception elsewhere changes whether it applies.
 - When may an earlier judgement be reused, and what makes it invalid?
 - Rules in the manifest that require a verbatim quotation at some destinations might cover the case of Thaum. See
   `issue@knowledge-architect@distribution-without-rust-extensions`.

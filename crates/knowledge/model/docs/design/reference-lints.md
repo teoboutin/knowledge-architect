@@ -47,8 +47,8 @@ A project upgraded from an older release may still cite retired registers or
 the old kinds of plan entry. If those words became unknown, every such
 citation would fall silent on the day of the upgrade. The rule keeps
 recognising them so that the finding can ask what the citation was for.
-`design@model@harness-kinds` reserves the retired instruction kinds for the
-same purpose.
+The words `skill`, `agent`, `primer` and `instructions` stay reserved for the
+same purpose, per `design@model@harness-kinds`.
 
 ### What if the kind is misspelled?
 

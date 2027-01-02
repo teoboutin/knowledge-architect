@@ -32,7 +32,7 @@ It is tempting to treat a fenced block as data. In Thaum the comments inside
 such blocks cited rules on purpose, and skipping them lost 34 citations. Fences,
 indented blocks and quotations are all read. A citation given purely as an
 illustration needs a placeholder, as explained in
-`design@model@at-span-candidate-rule`.
+`design@model@a-reference-is-live-in-every-prose`.
 
 ### A string is data when it is bound to a name
 

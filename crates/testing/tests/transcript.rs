@@ -1,5 +1,5 @@
-//! What `klarch transcript` answers over stored sessions written for these tests, per
-//! `design@transcript@transcript-command-reads-any-project`. The tests in
+//! What `klarch transcript` answers over stored sessions written for these tests. Why it
+//! answers so is in `design-area@transcript@general/the-transcripts`. The tests in
 //! `path@testing@tests/transcript/program.rs` start the program, and the others call the library.
 
 #[path = "transcript/bounds.rs"]

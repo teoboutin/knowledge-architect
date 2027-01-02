@@ -1,11 +1,11 @@
 ---
 kind: question
 ---
-# What in the methods is said twice, or could move to a reference?
+# What do Record and Design not tell their readers?
 
 Settle this apart from any rewrite that gathers a method by subject, per `design@methodology@methods-gathered-by-subject`. How to judge a passage or an example is in `design@methodology@what-a-method-keeps`.
 
-## What an earlier reader found
+## The repetitions and the proposed moves are settled
 
 A reader of the whole handbook on 24 December 2026 estimated 1,900 repeated words in the methods. We removed
 the true repetitions in Review, Plan, Investigate, Design and Record, about 400 words. Most of the rest

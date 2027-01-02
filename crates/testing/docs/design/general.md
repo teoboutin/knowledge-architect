@@ -78,7 +78,7 @@ says the same.
 ### Keep the mocks in the format that projects use
 
 From 19 to 23 December 2026 every mock used a setting that let a project keep records of version 0.12, so nearly every test ran on a format
-we were about to drop. `principle@migration-by-hand` tells what followed. Converting them then emptied one test, which went on passing until someone
+we were about to drop. Such a setting can hide that nobody moved, per `principle@migration-by-hand`. Converting them then emptied one test, which went on passing until someone
 broke the code on purpose.
 
 When a setting lets projects keep an older form, ask which mock covers a project without it. A test about upgrading makes the old form in

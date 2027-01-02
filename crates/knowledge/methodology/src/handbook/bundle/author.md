@@ -105,7 +105,6 @@ is uncertain, say what you suspect and what would distinguish it from
 the alternatives. Look first for something to merge or remove. Compare new text with simplifying the work,
 improving a tool or leaving the matter to judgement.
 
-%% See `design@methodology@evidence-scope`.
 A reminder can help when someone knows the rule but has no cue to act.
 For example, a tool could display a warning just before a destructive
 operation. If the reader already saw a warning and misunderstood what
@@ -121,6 +120,7 @@ was at risk, investigate the wording or the operation itself.
 | Prevent a possible failure | Trace how it could happen under intended conditions, what it would cost and why the precaution is proportionate. |
 | Require an action | Explain what would be at risk if a competent reader could choose another approach. Consider what following the requirement could itself break. |
 
+%% See `design@methodology@evidence-scope`.
 A reasoned prediction can justify offering help. When reporting
 what a change achieved, match the claim to what you observed.
 

@@ -1,6 +1,6 @@
 # The boundary between reading and checking
 
-## Reading the record needs none of the checks `subject:query-depends-on-no-check`
+## Query builds without the checker `subject:query-depends-on-no-check`
 
 Someone adding a command here may find that the checker already computes
 part of the answer. Depending on it would work. Every program that only
@@ -66,6 +66,6 @@ right when we made the choice, and there are now three. Forgetting the step
 shows at once in a project with an extension's table, since every lookup
 refuses. It is easy to miss where an extension only generates documents,
 because the lookups then answer normally. Weigh this
-again once the effect on `Manifest` is known. The measurements and the
-proposal are in
+again once the effect on `Manifest` is known. A false pass that
+someone observed and the proposal are in
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.

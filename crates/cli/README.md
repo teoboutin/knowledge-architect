@@ -404,9 +404,10 @@ Their contents remain in Git. Inspect any local changes before removing
 the remaining files. The command leaves the Git index untouched.
 
 To inspect currency without writing, run `cargo klarch check`. Its
-`generated` check names the first differing line. A file that differs only
-in line endings is current there, and `generate` rewrites it.
-See `design@check@index-takes-no-dry-run` for the distinction.
+`generated` check names the first differing line. `generate` has no preview, and it
+replaces what somebody wrote into a generated file, per `design@check@index-takes-no-dry-run`.
+A file that differs only in line endings is current for `check`, and `generate` rewrites it, per
+`design@check@generated-text-compared-without-line-endings`.
 
 **`generate --staged` writes into git's index instead, for a commit of part of the working tree**,
 per `design@check@index-staged-write`.
@@ -716,7 +717,7 @@ shown. A result that Codex shortened is counted too. It holds Codex's own warnin
 `tool command` entry before it, which `--tools --full` prints.
 
 **`show --redact` replaces private data of the machine** in everything it prints, errors included.
-Read the result before you publish it. It is a help and no guarantee.
+Read the result before you publish it. It is a help and no guarantee. See `design@transcript@show-redacts-private-data`.
 
 | What | Written |
 | --- | --- |
@@ -756,7 +757,7 @@ current directory. Run the command from the project itself, since from your home
 
 An unknown key, a value of the wrong type, an empty term and a file that cannot be read are refused with exit 2
 before anything is printed. So are an unset home directory and, on Windows, an unset `APPDATA`. See
-`design@transcript@show-redacts-private-data`.
+`design@transcript@user-level-redaction-file`.
 
 **The harness deletes transcripts after 30 days by default**: the setting `cleanupPeriodDays` of
 Claude Code's own settings keeps them longer.

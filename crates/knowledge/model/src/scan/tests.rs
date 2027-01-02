@@ -719,7 +719,7 @@ fn a_plain_word_is_a_bounded_id_of_two_segments_outside_code() {
 }
 
 /// A mark that nobody closes, as after a length in inches, must not silence the rest of the file,
-/// per `design@check@plain-word-lint`.
+/// per `design@check@quotation-read-by-no-id-lint`.
 #[test]
 fn a_quotation_silences_its_own_text_and_nothing_past_its_paragraph() {
     assert_eq!(

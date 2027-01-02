@@ -31,7 +31,7 @@ review roles assumes they are enabled. We chose them for this
 whole workspace, for reasons in
 `design@knowledge-architect@doc-lints-table`.
 
-## Choose checks for the failures that matter `subject:no-security-axis`
+## Who looks for security problems? `subject:no-security-axis`
 
 ### Why have no general security reviewer?
 

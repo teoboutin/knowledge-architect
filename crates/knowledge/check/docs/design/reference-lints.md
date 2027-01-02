@@ -108,7 +108,7 @@ another entry that had this id and was removed, say so in words and cite
 what replaced it, if anything did. The finding says this too, for every bare
 id, since the checker cannot tell which sentences are concerned.
 
-A commit message has two relevant trees, since a commit can remove the entry
+For this lint a commit message has two relevant trees, since a commit can remove the entry
 it talks about. The candidates of both are considered, as explained in
 `design@check@message-references-resolve-in-either-tree`. The entry offered
 can then be the one the commit removes, and its citation is right. That is why

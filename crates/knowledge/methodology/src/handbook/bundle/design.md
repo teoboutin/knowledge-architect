@@ -204,7 +204,6 @@ Try moving a responsibility to a different participant or time, separating
 things that change independently, or removing a requirement to see what
 breaks.
 
-%% See `design@methodology@record-searched-before-the-work`.
 %% See `design@methodology@learning-from-other-systems`.
 If the alternatives share a difficult constraint, ask who else has
 had to handle it. A [survey](handbook:references/outside-sources.md) can reveal
@@ -444,12 +443,13 @@ and try a shared change and a local one in the same way.
 
 ## Is the solution still right?
 
-%% See `design@methodology@fork-choice-in-weak-form`.
+%% See “What weight should an earlier decision carry?” in `design@methodology@fork-choice-in-weak-form`.
 Prior approval alone gives an existing design no extra merit. Compare
 solutions for the same uses and conditions. Then assess transition risks,
 costs and timing. Extensive documentation work may call for staging the
 change. Keep a better direction visible even if it must wait.
 
+%% See `design@methodology@record-searched-before-the-work`.
 When an alternative gains a new feature or becomes the preferred
 solution, ask which earlier conclusions depended on choosing differently.
 For example, sharing a cache across runs can introduce a question of

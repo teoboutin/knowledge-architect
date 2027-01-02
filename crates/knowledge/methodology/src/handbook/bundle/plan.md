@@ -242,7 +242,7 @@ where the next contributor can find them. See [recording](handbook:methods/recor
 
 ### Which parts of an example can change?
 
-%% See `design@methodology@technical-understanding`.
+%% See “An example can be the only expression of a commitment” in `design@methodology@technical-understanding`.
 When an example carries an agreed choice, spell out what the implementer
 must preserve and what can vary. For instance, a command may promise
 an exact flag spelling while the sample output merely illustrates the

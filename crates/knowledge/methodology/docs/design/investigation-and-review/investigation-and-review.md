@@ -361,7 +361,8 @@ the main session's context. At v0.12.0 it favoured carrying one's
 own work while explicitly retaining investigations and surveys as
 candidates for delegation. The owner reported difficulties with the
 broader approach. The costs of briefing, repeating investigation and
-checking reports remain uncertain. See `grounding@methodology@intake-reliability`.
+checking reports remain uncertain. See the owner reports in
+`grounding@methodology@intake-reliability`.
 
 ### Tokens are no reason to keep a search in the main session
 
@@ -382,7 +383,7 @@ Another harness or a service with its own bill needs agreement at any size, sinc
 
 A quick lookup rarely repays briefing someone else. Where each finding
 could redirect discussion with the owner, separate out a narrower
-question or work directly. See `design@methodology@session-carries-its-own-work`.
+question or work directly. `design@methodology@session-carries-its-own-work` tells what handing over work seemed to cost.
 
 ### A different starting point can matter more than dividing the reading
 
@@ -584,7 +585,7 @@ checked references dangle, but a check cannot reveal a connection
 that nobody wrote down. Search the surrounding design, alternatives
 and behaviour too when the consequences could extend beyond these sites.
 
-## Keep the useful result of a search `subject:search-record-kept-per-occasion`
+## Keep the reports of investigations and reviews with the plan `subject:search-record-kept-per-occasion`
 
 ### What is cheap to keep now and expensive to recover later?
 

@@ -389,8 +389,8 @@ The word `home` was the other candidate for the name of the kind. It matched
 the phrase “design home” used in the records. The owner found it odd to read
 and preferred `register`. The remaining cost is that someone reading the text
 without the tools sees which register is meant and not which file to open.
-Rendering the records as a site could turn these citations into links, as
-`issue@knowledge@the-documents-do-not-render-as-a-site` discusses.
+In a viewer for the record a reader could follow these citations with a click, as
+`issue@knowledge@the-documents-do-not-render-as-a-site` describes.
 
 - `relies-on` `design@check@heading-register-two-shapes`
 - `relies-on` `design@model@trailing-slash-claims-directory`
