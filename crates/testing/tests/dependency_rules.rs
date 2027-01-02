@@ -21,7 +21,7 @@ fn normal_tree(package: &str) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-/// Reading and querying the record must not need the checks. See
+/// The crates that read and query the record must build without the checker. See
 /// `design@model@no-check-below-the-model` and `design@query@query-depends-on-no-check`.
 #[test]
 fn no_crate_below_the_tools_depends_on_the_checks() {

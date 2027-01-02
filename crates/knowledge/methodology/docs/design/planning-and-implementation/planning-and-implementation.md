@@ -500,7 +500,7 @@ unexpected results under that arrangement. A piece of work that one
 session carried itself went faster than most. They suspected three
 costs. The brief came close to the work it described, the worker had to
 investigate the subject again, and the main session then had to check
-what came back. None of these was measured. See
+what came back. None of these was measured. See the owner reports in
 `grounding@methodology@intake-reliability`.
 
 Implementation is particularly exposed. Whoever writes the code meets

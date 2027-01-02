@@ -264,7 +264,8 @@ situation. The agent would have to keep supplying one in a second
 representation, and the tool could still miss a consequence the agent
 discovers while working. We tried tracking work mechanically to deliver
 the matching guidance. The owner recalls substantial administrative
-effort for little value. See `grounding@methodology@shared-wording` for
+effort for little value. See “Two ways of anticipating the next activity” in
+`grounding@methodology@shared-wording` for
 that account and for the opposite difficulty of writing out every return
 to an earlier activity.
 
@@ -643,7 +644,7 @@ revision was verified. Replacing the whole procedure costs the project
 upstream improvements to that text. Use an addition for an extra check
 when the original instructions still apply.
 
-## Preserve the configured workflow across environments `subject:configured-workflow`
+## How much authority does an instruction have? `subject:configured-workflow`
 
 ### Whose instructions apply?
 

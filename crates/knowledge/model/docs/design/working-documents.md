@@ -262,8 +262,8 @@ stay out of the walk and define nothing, in the checkout, the index and
 a commit alike.
 
 A file that is exempt from most checks and still supplies definitions would be a trap. An obsolete document could collide
-with a new heading or make a current reference look valid. The directory harvested/ of version 0.12 worked that way,
-and gave this subject its identifier. The name has no special meaning today.
+with a new heading or make a current reference look valid. The directory harvested/ of version 0.12 worked that way.
+The name has no special meaning today.
 
 ### The position is what counts
 

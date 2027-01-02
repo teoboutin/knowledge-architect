@@ -20,7 +20,7 @@ This was examined once before, on 21 December 2026, when the owner asked to use 
 
 ## What we do
 
-We judge the examples of each method together with what else could leave it, in `issue@methodology@passages-that-say-the-same-thing-twice`. `design@methodology@what-a-method-keeps` says which stay. We run no trial with invented tasks.
+An example is judged together with what else could leave its method, and `design@methodology@what-a-method-keeps` says which stay. We run no trial with invented tasks.
 
 On 31 December 2026 the owner said of stories given as reasons that they read as weak examples, that nothing tells us they generalise, and that they are often confusing out of their context. Author now asks to leave these out beside an order. Methods and references written before can still hold some.
 

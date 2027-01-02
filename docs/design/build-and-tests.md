@@ -1,7 +1,7 @@
 # How this workspace builds and tests
 
 What a contributor to this repository meets when they build it or run its tests. The gates run the same
-commands, and `design-area@xtask@general` explains which. Where a new test goes is in
+commands, and `design-area@xtask@general` explains which. Before you add a test, see
 `design@testing@binary-tests-in-testing`. What we advise other projects belongs to
 `register@methodology@design`.
 

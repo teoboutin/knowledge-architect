@@ -111,7 +111,7 @@ We cannot notice two names in one string, or a file in the wrong place. `terms 0
 
 - `relies-on` `grounding@transcript@configuration-root`
 
-## What can make a replacement miss? `subject:what-makes-a-replacement-miss`
+## What can make the redaction miss something, or replace too much? `subject:what-makes-a-replacement-miss`
 
 Read this before changing a pattern, their order, or a place that prints. Each case below once let
 something through or replaced too much, on a machine, in CI or in a trial.

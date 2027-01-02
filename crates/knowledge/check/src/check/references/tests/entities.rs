@@ -199,8 +199,8 @@ fn a_working_document_reached_through_the_generic_form_or_out_of_the_walk_resolv
     );
 }
 
-/// Only the document's own README.md is offered the relative link. Elsewhere the link would be
-/// refused too, per `design@check@links-are-navigation-rows`.
+/// A file of the working document is offered the relative link. In an ordinary document the link
+/// would be refused too, per `design@check@links-are-navigation-rows`.
 #[test]
 fn a_path_at_a_working_document_refused_in_its_readme_names_the_relative_link() {
     let m = manifest();

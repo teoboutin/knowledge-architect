@@ -1,6 +1,8 @@
 //! `commits` over messages. The references of a message, and the advice on how to write one, are
-//! judged against the tree of its commit and that of the first parent, per
-//! `design@check@message-references-resolve-in-either-tree`. What the binary prints of a range is
+//! judged here against the tree of its commit and that of the first parent. A reference can also
+//! resolve in the newest commit judged, per
+//! `design@check@message-references-resolve-in-either-tree`, which
+//! `path@testing@tests/check_outcome/commits_trees.rs` tests. What the binary prints of a range is
 //! tested in `path@testing@tests/binary.rs`.
 
 use std::process::Command;

@@ -168,7 +168,7 @@ claim with its location and its optional explanation when the target
 is absent, so that a reader can see what the author meant and repair
 it. For what the connection asserts see `design@knowledge@direct-reliance`.
 
-## How can readers agree on the scope of a declaration? `subject:foundations-read-typed`
+## How do all readers get the same principles, assumptions and uses of them? `subject:foundations-read-typed`
 
 A record search we have since retired extracted component names from
 the scope list of each principle by itself. A misspelled name silently

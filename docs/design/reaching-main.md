@@ -136,9 +136,9 @@ the line endings Git writes on that runner and a path spelled with another prefi
 open the first of these pull requests early. When a branch touches paths, processes or line endings, do so.
 
 Starting CI by hand, or when a draft is marked ready, was the owner's first idea. GitHub's
-rules defeat both. A run started by hand satisfies no required check, and the event for "ready"
-does not fire again at the next push. See
-`grounding@knowledge-architect@required-checks`.
+rules defeat both. A run started by hand satisfies no required check, per
+`grounding@knowledge-architect@required-checks`, and the event for "ready"
+does not fire again at the next push.
 
 ### Wait for the check of the commit you pushed
 

@@ -229,7 +229,7 @@ to understand a part of the design. Walk
 through a case together before committing to a choice there. If the
 owner is unavailable, continue work that leaves it open.
 
-%% See `design@methodology@fork-choice-in-weak-form`.
+%% See “What weight should an earlier decision carry?” in `design@methodology@fork-choice-in-weak-form`.
 ### Record what was settled
 
 [Record](handbook:methods/record.md) the design now, while the reasons are fresh, and [mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software). The alternatives that lost go into

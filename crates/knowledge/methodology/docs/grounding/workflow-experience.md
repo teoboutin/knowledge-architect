@@ -286,7 +286,7 @@ are judgements about what someone would have missed in the absence
 of the warning. They concern the practice before that specification,
 not the effectiveness of the later admission criteria.
 
-## Disagreements between instructions and what reports establish `subject:workflow-consistency`
+## Misattributed words of the owner, and copied rules that disagreed `subject:workflow-consistency`
 
 ### Consistency and attribution
 
@@ -344,7 +344,7 @@ These are accounts without counts.
   it can preserve quality while allowing greater discretion concerns
   future use.
 
-## How instructions reached contributors moving between activities `subject:nested-activities`
+## Edits made without reading the skill that governed them `subject:nested-activities`
 
 ### When another activity arises inside a task
 

@@ -1,7 +1,7 @@
 ---
 kind: opportunity
 ---
-# Most commands print and choose an exit code where they could return a result
+# Some commands print and choose an exit code where they could return a result
 
 The owner wants to run a command in a test without starting the program. That took two changes. The arguments had to
 be parsed by a function that tests can call, which `path@cli@src/klarch.rs` now has. Running a command also has to return

@@ -1,7 +1,7 @@
 ---
 kind: observation
 ---
-# A test that writes a program and runs it at once can fail at random
+# A test of `worktree-pool` failed once at random, and we do not know which or why
 
 On 26 December 2026 the `test` gate failed once, in the unit tests of `worktree-pool`, on a branch that changed no code there. The session ran the gates again before it read
 target/gates/test.log, which each run replaces. Nothing kept a copy then, so we do not know which test it was. The same tests then passed 131 times alone and the gates five times.

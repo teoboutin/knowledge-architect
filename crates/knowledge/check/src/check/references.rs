@@ -129,8 +129,8 @@ pub(crate) fn judge(
     judge_part(docs, entities, anchors, inputs, free, Part::All)
 }
 
-/// Which findings to return. For a commit message, `commands::history` judges two trees and
-/// combines the two parts in different ways, per
+/// Which findings to return. For a commit message, `commands::history` judges the references
+/// against up to three trees and the lints against two, per
 /// `design@check@message-references-resolve-in-either-tree`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Part {

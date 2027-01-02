@@ -6,7 +6,7 @@ of its nearest rival: semver for every public item, with documented exceptions. 
 implements neither RFC. Each finding was read in the primary text at the URL it names, on
 2026-12-06.
 
-## Which public items users can rely on `subject:compatibility-exceptions`
+## Which breaking changes may a minor release of Rust make? `subject:compatibility-exceptions`
 
 ### RFC 1105, "API evolution"
 

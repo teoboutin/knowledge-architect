@@ -109,7 +109,7 @@ workspace. They ground the run of the command `changelog` of the crate `query` w
   graph alone**: in `outer/inner`, with `--manifest-path <dir>/outer/inner/Cargo.toml`, `root` is
   `inner`'s ID and `packages` holds `inner` alone.
 
-## Which binary runs after a pin changes `subject:pin-change`
+## `cargo run` updates the lock file after an edited pin, before the program starts `subject:pin-change`
 
 ### A binary built by `cargo run` after the pin's edit, measured in a scratch workspace
 
