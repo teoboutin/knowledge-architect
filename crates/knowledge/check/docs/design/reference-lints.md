@@ -140,7 +140,7 @@ reason to be used as an ordinary word, so frequent accidental use suggests
 that the id is too general.
 
 A goal is renamed only with its owner, under
-`goal@owner-direction-and-authority`. The finding says so, since an agent
+`goal@owners-get-the-project-they-intend`. The finding says so, since an agent
 would otherwise be invited to edit the owner's text to satisfy a lint.
 
 ### What counts as a word here?

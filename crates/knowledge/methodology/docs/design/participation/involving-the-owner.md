@@ -59,7 +59,7 @@ What an agent does while the owner has not answered is in `design@methodology@an
 
 An agent settles a choice without an answer only where that choice is its own. How far that discretion reaches was asked on 17 December 2026. Of three positions the owner "was aiming for" the middle one "overall", which covers
 technical design choices within established intentions and acceptable consequences. They did not take the widest, any choice that they have not explicitly reserved, nor the narrowest, local choices that are cheap to undo.
-They added that "such decisions reach me at some moment". So that a choice was not reserved does not alone make it the agent's.
+They added that "such decisions reach me at some moment". So that a choice was not reserved does not alone make it the agent's. They confirmed this on 2 January 2027, and `goal@owners-get-the-project-they-intend` says it.
 
 ### Ask once more, and go on with what may go on
 
@@ -236,9 +236,9 @@ assumption, a principle or grounding. A choice for one case stays with its desig
   `design@knowledge@rules-that-work-against-their-purpose`.
 - **It gets old.** The owner may have changed their mind, or the users may have changed. An agent that acts on an old answer
   should say so when it reports, so that the owner can correct it.
-- **The owner drops out.** Answers replace repeated questions. They do not replace the discussion of a new
-  choice, which the owner needs in order to know the project. See
-  `design@methodology@owner-changes-the-direction`.
+- **The owner drops out without having chosen to.** Answers replace repeated questions. They do not replace the offer to discuss a new
+  choice, through which an owner comes to know the project. An owner can decline it, per `goal@owner-participation-in-design`, and
+  one who does not answer has not declined. What is lost then is in `design@methodology@owner-changes-the-direction`.
 
 We have not measured whether agents ask less as a record grows. `issue@methodology@owner-knowledge-without-a-good-home`
 collects the answers that do not fit the places we have.
@@ -248,6 +248,9 @@ collects the answers that do not fit the places we have.
 ### They follow the project through its entries
 
 The owner needs "to be aware of what enters and changes in the design record in order to be "involved" in the project". An agent that reports its choices in its own words leaves out which entries changed. So before each merge it tells what entered, what left and what now says something else, with a sentence on what each says today. This serves `goal@visibility-of-delegated-decisions`.
+
+An owner who stays out of the design gets explanations too, although they may not read them. An explanation that exists has a better chance of being read than one that does not, and the owner would
+rather have one than a silent change, whatever it costs.
 
 - **Before the merge**, since the owner can still object. An owner who allowed merging without asking is told and not asked.
 - **By the agent and not by a command alone.** A command could list the entries that changed and could not tell whether their meaning did. The owner does not need the summary to be exhaustive, and a command could make it look more essential than they want it to be. After long work, where an entry is easily forgotten, the commit that gathers the records shows them all. See `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.

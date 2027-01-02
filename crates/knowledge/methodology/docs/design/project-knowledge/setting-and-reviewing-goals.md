@@ -30,7 +30,9 @@ We then imagined that excellent explanations afterwards gave the
 owner just as much understanding. They still wanted to participate.
 The comparison clarified a purpose the owner had brought back to
 the discussion. It did not elicit that realisation in the first
-place. See `goal@owner-participation-in-design`.
+place. This is what one owner wants for their own projects.
+`goal@owner-participation-in-design` asks agents to offer the opportunity, and each owner
+chooses how far to take it.
 
 ### The occasion can arise during ordinary design
 
