@@ -33,6 +33,36 @@ The text of 0.14 already asked for the strongest other way, for the cost and for
 The counts are the judgement of one reader, and nobody repeated them. We checked three of the quotations. The model, the projects and the kind of work changed along with the method, so the comparison does not show that the method was the cause. No whole discussion under 0.15 was available, and nobody compared
 the quality of the designs.
 
+## Where did agents give way to the owner, and where not? `subject:where-agents-gave-way-to-the-owner`
+
+### The order to test ideas was always there
+
+On 2 January 2027 one investigator read how agents answered ideas of the owner, in discussions saved under 0.12 and its last versions before, which `grounding@methodology@exchanges-with-the-owner` tells how to list, and in later sessions of this project and two others. Each version from 0.10 on orders agents to test the owner's ideas. In the clearest recent failure (session 9ced6fe3 of 2 January, L362 to L389) the agent had read that order an hour before, without a compaction since, and had a report
+in hand that spoke against the idea. It wrote that it was "building on" the idea, and named four faults in it once the owner protested.
+
+| | Cases | What they share |
+| --- | --- | --- |
+| Ideas that changed, in nine discussions under 0.12 | 15 | About four in five after a trial, a count, a source, code or the record. Two of the 15 had already been agreed to, and a search of the record overturned them. |
+| Ideas accepted since 0.13 without a visible test | 7 | The idea never became an item of its own. In nearly all of them work was waiting, and the reply gave new reasons for the idea and few or none against. |
+
+The earlier count above, about 12 ideas in 5 discussions, was made by another reader with another selection. Neither corrects the other.
+
+Agents since 0.13 also challenged well, often late in long sessions, and work was waiting in several of these cases too. There the idea had its own number, or its own row in a table of what the owner said and what the agent found. A number alone does not suffice. One idea was numbered, and the question under it only asked where to put the text.
+
+### What 0.12 had around that order
+
+- Each proposal became a named open item, with its nearest rival.
+- The record was read before the first answer, and nothing was edited meanwhile.
+- A yes of the owner closed nothing before a search of the record had read the draft.
+- A discussion often had a session of its own. Of 126 ideas under 0.12, 32 opened a fresh session. Of 155 since, 2 did. In the same counts, by a coarse filter that nobody checked by hand, something was edited or committed before the reply in at most 14% of the cases under 0.12, and in about half of them since.
+
+### What it does not show `tag:applicability`
+
+The failures are few, and the investigator saw each outcome while sorting the cases. Discussions that led to a plan are the only ones kept from 0.12. The model, the length of sessions and the method changed almost together. Under 0.12 agents gave way too, in fewer of the cases read. An agent of another model followed the 0.12 skill well, and the model of that time
+gave way in a project without a record. So neither the model nor the sentence alone explains it. Nobody judged whether the designs were better.
+
+A trial that could tell needs an idea that comes after answers to questions, in a message that also releases work, and that is close to the agent's own view. The trial in `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner` had none of these.
+
 ## How was code architecture discussed when it went well? `subject:rounds-on-code-architecture`
 
 ### Rounds of December 2026

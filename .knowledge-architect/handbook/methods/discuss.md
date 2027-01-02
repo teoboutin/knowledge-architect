@@ -19,7 +19,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
 1. **Do not implement what is being discussed** until the owner closes the discussion or releases that part. Once something is built, the search for a better design tends to end. See [what you can do meanwhile](#what-can-you-do-while-it-is-open).
 2. **Test each idea before you agree with it or build on it,** the owner's and your own, and [show what you tried](#show-the-case-for-a-proposal).
 3. **Let the owner see a consequential choice before it is settled,** with what it costs and the strongest other way you know. Check the facts it rests on first.
-4. **The owner [closes the discussion](#close-the-discussion).** Their yes covers what you showed them. Silence settles nothing.
+4. **The owner [closes the discussion](#close-the-discussion), and [arguments settle](#a-yes-is-where-you-look-again) what it decides.** A yes covers what you showed them, and is no reason for a design. Silence settles nothing.
 
 The rest of this page helps to fulfil these. A discussion held in another way does not make its design wrong.
 
@@ -53,6 +53,16 @@ A consequential choice that comes up while you work alone is a subject for discu
 an answer can change what makes sense.
 
 **Number the questions, and never restart the numbers in a session.** A question without an answer keeps its number. After a pause, look up the last number you used.
+
+**If the discussion has several subjects that will last over several rounds, give each a name**, such as `missing-readings`. Such a thread holds its numbered questions, so both of you can leave it and come back. Keep them few.
+A thread is **open**, **stands** or is **dropped**, with the reason. One that you both put off joins what stays open at the close, and holds up nothing. A thread is no entry of the record. What to record is decided at the end.
+
+When a thread changes state, or the owner comes back after a break, show where each one is, and name what is still unanswered. Leave this out of the other rounds.
+
+| Thread | State | Unanswered |
+| --- | --- | --- |
+| `missing-readings` | open | Q9, who should hear of missing rows |
+| `file-names` | stands | |
 
 Write in ordinary conversation. A selection dialog hides the reasoning and suggests that you
 already know every choice. Keep the choices that shape the project apart from routine ones, which
@@ -111,15 +121,29 @@ For a calculation, walk through the algorithm, including where it departs from t
 
 ## Read the owner's answer
 
-### Follow where it leads
+### A yes is where you look again
 
-Say in a line or two what you now take as settled, so that the owner can correct you. Their yes covers what you showed them.
-If a choice that matters got no answer, or only a vague one, keep it open and ask again on its own.
+**A choice stands on its arguments, and never because the owner agreed.** Their yes says that they have nothing against it now.
+Do this before you start any work that their answer released. Then the work can begin, without waiting for the objections that you ask them for at the end. What depends on a question that is still open waits. At the close, only what is new needs these steps. In a discussion of one message, make the search and write the line before you send it, and take the first two steps when they answer.
+
+1. **Compare the answer with your questions.** If a choice that matters got no answer, half of one or a vague one, keep it open and ask again on its own.
+2. **Give each new idea in it a number of its own,** also one mentioned in passing or close to yours. An idea that disappears into your reply is never tested.
+3. **Search for what speaks against the choices that are about to stand,** in the record and in what the owner said earlier, with `cargo klarch search` and `cargo klarch transcript search --role owner --role owner-queued --role owner-answer '(?i)word|other'`. One search for the round is
+   enough, and small choices need none. Have a whole area of the record read only for what is costly to undo. Trace each choice through what you had already agreed, too.
+4. **Say in a line or two why each choice that matters stands,** the strongest case against it and where you looked, and what would reopen it. If you did not search, say that. Never claim a search that you did not make.
+
+> **Q7 stands.** **Why:** whoever opens the result sees that rows are missing. **Against it:** I searched the record for readers of the file, and your messages for "rows" and "missing". The only thing against it is a reader that stops at a field it does not know. Neither of the two we have does, and you said
+> that the laboratory has no scripts of its own. **Would reopen if:** someone else starts to read the file.
+
+Look for opposition and for new directions, and not for agreement. Bring your own objections first, then ask the owner for theirs. A question or a thread stays open while either of you has something **new that could change the choice**. When neither has, it stands,
+even if you could think of more to check.
+
+### Follow where the answer leads
 
 - An answer can change the problem. Follow it, even if your other
   questions become pointless.
-- The owner may agree before anyone has seen all the consequences. Trace the
-  choice through what you had already agreed. If it breaks something, say
+- The owner may agree before anyone has seen all the consequences. If a
+  choice breaks something you had already agreed, say
   once what it breaks and what you would do about it. If they do not
   respond, keep it among the open points and in your report.
 - What is settled can reopen when a later round brings something new, such as an observation, a measurement, an idea or a change of direction. Without something new, do not argue the same point again.
@@ -129,13 +153,16 @@ If a choice that matters got no answer, or only a vague one, keep it open and as
 When you both keep repeating your positions, look for evidence instead, such
 as a prototype, a measurement or a failing test. Say beforehand which result would
 change your mind. If the options differ by less than it costs to tell them
-apart, say so and let the owner pick.
+apart, either will do. Say so and take one, or the one that the owner names.
 
 ### Whose choice is it?
 
-When the owner chooses between ways that remain open, or against your advice, take
-that way. The choice holds until a new fact or argument separates the ways. Repeating
+When the owner chooses against your advice, or between ways with different costs where you recommended none, take
+that way, and ask what decided it if they did not say. The choice holds until a new fact or argument speaks against it. Repeating
 what was already weighed reopens nothing.
+
+When several ways would all do, look once more for an argument that separates them. If they still do, take one, or the one that the owner names, and record that both would do. It needs nobody's preference to stand.
+How the owner weighs one cost against another, such as lost speed against a lost reading, is different. That is an argument, so record it.
 
 If the owner leaves a proposal unanswered, keep it distinct from
 what they agreed to. For a reserved choice, or one you had to
@@ -164,10 +191,10 @@ consequences and reopen it with the owner when it changes what they could
 reasonably expect, when users would notice, or when it is costly to undo. The work that depends on it waits
 for their answer, and the rest goes on. In other cases make the change and report it. An instruction, a requirement or a reserved choice always goes back to them.
 
-## Keep the thread
+## Keep a working document
 
 From the second round on, keep a short [working document](../methods/plan.md#give-the-next-contributor-a-way-in) on a branch for this subject, apart from other work under way. Put there the aims, what is settled with its reason and the
-alternative that lost, your proposals that wait for an answer, the open questions with their numbers and the next subjects. The owner need not read it. When a
+alternative that lost, your proposals that wait for an answer, the threads, the open questions with their numbers and the next subjects. The owner need not read it. When a
 correction changes a premise, update the conclusions that depended on it.
 
 A summary keeps the owner's yes more often than the proposal it answered, and you would not notice the gap. So after a compaction in the middle of a discussion, send an agent to compare this document with the transcript and report what is missing, before you go on. You can read your own transcript too.
@@ -175,7 +202,10 @@ A summary keeps the owner's yes more often than the proposal it answered, and yo
 
 ## Close the discussion
 
-When nothing consequential seems open, propose to close, and invite corrections. Give in a few lines each
+When no question that matters and no thread is open, **try once to defeat the result as a whole**. Do the choices fit together? What is the best case against all of them? Tell the owner what you found, and ask them for the same. What is new and could change a choice opens
+it again. A discussion of a single message needs no such round.
+
+Then propose to close, and invite corrections. Their yes closes the discussion, and covers no point that appears in your summary for the first time. Give in a few lines each
 
 - what was decided, with the numbers,
 - what was dropped,

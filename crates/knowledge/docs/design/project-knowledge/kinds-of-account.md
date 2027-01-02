@@ -287,7 +287,7 @@ The owner finds no reason to forbid dates. They would "strongly recommend avoidi
 Whoever wants to add the refusal reads why not, and needs no knowledge of the earlier version. This costs something. The present form no longer shows that it happened and was not only expected. So Record asks to
 say so, and to tell the event where its circumstances decide how far to trust it.
 
-Read to the letter, the test would also remove "nobody compared other numbers" or "the owner preferred the shorter name", since on another route someone might have compared. A reader needs these to know how firmly the choice
+Read to the letter, the test would also remove "nobody compared other numbers" or "a shorter name would do as well", since on another route someone might have compared. A reader needs these to know how firmly the choice
 stands today, so Record names them as part of the present.
 
 ### Why both the writer and a reader are asked

@@ -88,8 +88,8 @@ Then look at the form.
 ### 2. Reasons
 
 - **Take the owner out** of each sentence that says they agreed, decided, chose or preferred. Is a reason left? If not, is it [something only they could give](../methods/record.md#what-did-the-owner-contribute-to-this-choice),
-  such as a fact, a requirement or a pick between two ways that are both named? Otherwise the design rests on their agreement alone.
-  A yes to the agent's recommendation is no pick of theirs. What a source settles needs the source and not the owner.
+  such as a fact, a requirement, how they weigh two costs, or a choice against our advice or between ways that differ, with what was weighed? Otherwise the design rests on their agreement alone.
+  A yes to the agent's recommendation is no such choice. Where two ways would both do, the entry says so and needs nobody's preference. What a source settles needs the source and not the owner.
 - **Read what was added against the reasons around it.** When a rule, a case or an exception joins an existing explanation, reread the reasons with only the
   addition in mind. If they do not lead to it, say so.
 - **Find the source of each fact about people**, such as users, how they work or what they expect. It can be a goal, a finding, words of the owner, a use you can point to,

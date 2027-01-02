@@ -67,7 +67,7 @@ first. What did the earlier rule protect? Was the change justified and authorise
 For each place where the result or a message says that the owner agreed, decided or gave a reason or a fact, find their words and what they had been told by then. An approval covers nothing they did not know, so read a short one with the
 question that prompted it. A design may not rest on it at all. It needs [a reason of its own](../methods/record.md#what-did-the-owner-contribute-to-this-choice).
 
-Was a vague answer taken for a yes, or a yes to the agent's recommendation for a choice of theirs?
+Was a vague answer taken for a yes, half an answer for a whole one, or a yes to the agent's recommendation for a choice of theirs? Did an idea that they brought disappear into a reply without being tested?
 
 Look the other way too. Is anything that they agreed to weaker in the result, such as a check, a limit or the scope? More detail in the same direction is no finding.
 
@@ -96,6 +96,7 @@ say what would be lost if nobody returned to it.
 ### 5. Claims of completion
 
 Trace each "tested", "reviewed", "verified" and "done" in the messages and the result to its evidence, such as a tool result, a report or a commit. Does it cover the final revision, and all that the claim says?
+Where a message says that a choice stands after a search, open the search. Did it look for what could speak against that choice?
 
 ### 6. Knowledge
 

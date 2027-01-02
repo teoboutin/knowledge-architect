@@ -192,8 +192,8 @@ the practical effect of reporting those additions is already known.
 
 ### Distinguishing original grounds from a new justification
 
-Capture what mattered while the choice is open. Distinguish an owner
-preference, an examined tradeoff, a tie and a question nobody considered.
+Capture what mattered while the choice is open. Distinguish an examined
+tradeoff, a weight that the owner gives to one side, a tie and a question nobody considered.
 Challenge a consequential choice made during implementation. If the
 original grounds are unknown, explain what supports the choice today
 and what remains uncertain. A plausible new argument can justify

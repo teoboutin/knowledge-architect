@@ -1,9 +1,9 @@
 # Goals on designing together, and goals with their reasons
 
 Working document of an open design discussion, from Q1897. It came out of the cleanup of the references, whose own document is on the branch `clean-up-references`.
-The owner finds it urgent. The group of goals stands in docs/goals.md, and the methods have not changed yet. The owner confirms the words of every goal.
+The owner finds it urgent. The group of goals stands in docs/goals.md. What was agreed on discussions stands in Discuss and the designs behind it. The owner confirms the words of every goal.
 
-The exchange is in session 9ced6fe3 of Claude Code, from L390 (2 January 2027, 17:52) to the close of the part on discussions. It is not archived yet. It goes with the branch that builds that part, once the owner has seen the file and allowed its publication.
+The exchange is in session 9ced6fe3 of Claude Code, from L386 (2 January 2027, 17:33). The part up to L1238, with Q1928 from L1507 to L1515, is archived with the branch `discussions-settle-on-arguments`, and the owner has allowed its publication.
 
 ## Aims
 
@@ -30,9 +30,9 @@ The owner agreed to each.
 - **Q1911, from the owner.** One subject carries several goals with their shared reasons. It was built in a clone, and `issue@knowledge@shape-of-the-goal-register` has the result. It saves code and gives no new capability, since a heading of level four under a group does the same today.
   A goal without its identifier would pass unnoticed, which has to be solved first. It comes last in the order of Q1915.
 - **Q1912, from the owner.** A question is settled on arguments and never on a yes. Instead of agreement, the agent seeks opposition and new proposals from the owner, and brings its own opposition first. A discussion stays open while either comes from either side.
-- **Q1913, from the owner.** Agents may not be told enough to search the record against a proposal. Design says it in one sentence, before settling. Discuss does not say it where the owner answers.
+- **Q1913, from the owner.** Agents may not be told enough to search the record against a proposal. Discuss says it where the owner answers.
 - **Q1914.** A choice where both ways would do is recorded as that, without whose word it was. A weight that the owner gives between two costs is an argument and is recorded. Would reopen if choices turn up that were changed back and forth without an argument.
-  `design@methodology@designs-rest-on-argument` and the matching rules in AGENTS.md, Record, Design and Discuss still say the opposite.
+  `design@methodology@designs-rest-on-argument` and the matching rules in AGENTS.md, Record, Design and Discuss say it.
 - **Q1915, from the owner.** The order is this group, then the methods Discuss and Design, then the rest of the goals with the owner, then the form of the register.
 - **Q1916.** Discuss gets a part on what happens after a yes, titled "A yes is where you look again". The drafted text is in the session at L743.
   - An idea gets a number, whoever brought it, also one mentioned in passing or close to the agent's own.
@@ -43,7 +43,7 @@ The owner agreed to each.
   Each thread is open, stands or is dropped. When none is open, a last round tries to defeat the whole and asks the owner for the same. Then the owner closes the discussion.
   The table of criteria showed the owner whether the agent had understood the project (session c751a0e2, L49117). Discuss has a row for that now, on what shaped a proposal, so the table need not come back.
 - **Q1918, from the owner.** Named threads come back, since they last over several rounds. On 24 December 2026 the owner preferred the numbers (Q1533). The harm of threads came from making each one a decision in the record. So there are a few named threads with the numbered questions inside them, since the numbers find a passage in the transcript. A table of them is shown when one changes state or after a break, and not in each round.
-  "Why no tables of threads?" in `design@methodology@a-few-questions-at-a-time` says the opposite today. That also holds for what it says on searching the record before a thread closes.
+  `design@methodology@few-named-threads-shown-when-one-changes` has the reasons.
 - **Q1922, from the owner.** Agents owe the owner the opportunity to take part and enough explanation, and the owner chooses how far to take it. The methods have to lead to a fitting project even without them. An owner who does not answer has not chosen to stay out.
   It has a limit, which the goal names. On 24 December 2026 they explained that agents seldom take a completely different approach by themselves, and that most recent changes of direction came from them (session c751a0e2, L11681). They confirmed it on 2 January 2027, and consider their involvement the best way for now. It is not always necessary for a project to fit.
   On 18 December 2026 they had called participation itself important (Codex session 01a27ad6, L32089). That is what this owner wants for their own projects, and the goal does not ask it of every owner.
@@ -54,7 +54,8 @@ The owner agreed to each.
 - **Q1925.** Seven corrections of the group where it differed from what the owner had said or agreed to, found by two readers.
 - **Q1926.** An owner who stays out still gets explanations. The owner finds this important "whatever the cost", since an explanation that exists has a better chance of being read than one that does not.
 - **Q1927.** Agents decide within established intentions and acceptable consequences, as the owner answered on 17 December 2026 (Codex session 01a27ad6, L27754). It still holds, and the first goal says it. What an owner did not reserve is not for that reason alone the agent's.
-- **The form of discussions as a whole.** Q1912 to Q1914 and Q1916 to Q1918 each stand. One last round against all of them together brought four points, which the owner agreed to. They closed this discussion on 2 January 2027. It is built next, without a plan, on a branch of its own once the goals are merged. That covers Discuss, the matching rules in Design, Record and AGENTS.md, and the designs behind them.
+- **Q1928.** No guard keeps a choice between equal ways from flipping. We had proposed half a sentence of the one in 0.12. The owner finds the case rare, often a sign that an argument is missing, and a flip harmless where both ways do.
+- **The form of discussions as a whole.** Q1912 to Q1914 and Q1916 to Q1918 each stand. One last round against all of them together brought four points, which the owner agreed to. They closed this discussion on 2 January 2027. It is built on the branch `discussions-settle-on-arguments`, without a plan, and `design@methodology@a-yes-closes-no-question` has the reasons.
   - An objection keeps a thread open only if it is new and could change the choice. Arguments settle threads, and the owner closes the discussion.
   - Q1914 covers ways that would all do. A choice of the owner against the agent's advice still holds until a new argument appears.
   - One targeted search per round, on the choices about to stand. A reading of the whole record only for what is costly to undo.

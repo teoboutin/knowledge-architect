@@ -17,7 +17,7 @@ Discuss counts on `assumption@cooperative-participants`. The owner reads the ans
 
 ### Nothing under discussion is built
 
-Agents are strongly drawn to building what the owner seems to want. "If we do that, we'd never find the better designs", in the owner's words. So it is an essential responsibility of the method Discuss, and so is that the owner closes the discussion. The process matters here in itself, per `design@knowledge@how-much-authority-to-give-an-instruction`. A good result does not give back the chance to shape it. The other two in Discuss, to test ideas and to show a choice before it is settled, come with the owner's part in design.
+Agents are strongly drawn to building what the owner seems to want. "If we do that, we'd never find the better designs", in the owner's words. So it is an essential responsibility of the method Discuss, and so is that the owner closes the discussion. That the owner closes it leaves them the last chance to bring what only they know. What the discussion decides is settled by arguments, per `design@methodology@a-yes-closes-no-question`. The process matters here in itself, per `design@knowledge@how-much-authority-to-give-an-instruction`. A good result does not give back the chance to shape it. The other two in Discuss, to test ideas and to show a choice before it is settled, come with the owner's part in design.
 A trial stays possible, since it can answer a question, and can even become the implementation later. What waits costs something when the owner is away. They were told, and did not object. A consequential choice that an agent meets while it works alone is treated the same, which is our reading of it.
 
 The form itself, such as the rows of a proposal and the numbers, is plain instruction or guidance. "A (slightly) wrongly conducted discussion is not a reason to invalidate a design."
@@ -117,6 +117,34 @@ observations of theirs "being injected in the middle, which is far from ordinary
 
 Before 0.12, by the owner's account, agents often proposed substantially different designs or pushed back outright. They had little opportunity to see this tested since 0.13. Whether the present form holds in long sessions is open, per `issue@methodology@does-the-design-exchange-work`.
 
+## Why is a yes not the end of a question? `subject:a-yes-closes-no-question`
+
+### A yes lets an agent go on, so the test does not happen
+
+Agents that had read the order to test the owner's ideas gave way all the same, per `grounding@methodology@where-agents-gave-way-to-the-owner`. In each failure we found, the idea went into the answer and never became a question of its own, and in nearly all work was waiting. We infer that to agree is then the move that lets the agent continue.
+One more sentence on testing ideas would not change that. So Discuss puts something between the yes and the work. Each idea gets a number, and a search for what speaks against a choice comes before the choice stands.
+
+The owner named the same cause. A simple yes was enough to close a subject, which was then "settled on owner word". There should only be "settled on arguments", and an agent should seek opposition and new proposals where it seeks agreement today.
+
+### It has to end, and to stay cheap
+
+An agent can always produce one more objection. Only one that is new and could change the choice keeps a question open. Under 0.12 a search of the whole record could cost some 3.7 million tokens, and nothing closed without one. So Discuss asks for one search for a round, on the choices about to stand. It finds less. A reviewer tried it on a choice of this design. Three searches missed an entry with an example that taught the old rule, and the fourth found it with words taken from that entry. The entry that held the rule itself came up at once. `grounding@methodology@what-record-searches-by-many-agents-missed-and-cost` has what other
+cheaper selections missed. So "I searched and found nothing" is weak evidence, and a choice that is costly to undo gets a whole area read.
+
+The strongest other way is a fresh agent that challenges each round. It does not share the wish to agree, but it lacks the conversation and is slow. Design keeps it for what is costly to undo.
+
+A discussion of one message needs the search most, since its yes releases work at once. There the agent searches before it sends the message. The owner then sees what was found, and the yes can close the discussion.
+
+### The line can be filled in without the work
+
+Each choice that matters ends with a line on why it stands, what speaks against it and what would reopen it. On its first use here, the line claimed a search for four questions, and the transcript shows one for a single question among them. So the line names where the agent looked, and the reviewer of the exchange opens the search.
+
+### A last round looks at the whole
+
+Each question can stand while the answers do not fit together. One yes to a closing table under 0.12 also covered points that nobody had discussed. So the agent tries once to defeat the result as a whole before it proposes to close, and the yes covers nothing that the summary brings up for the first time.
+
+- `relies-on` `grounding@methodology@where-agents-gave-way-to-the-owner`
+
 ## How much goes into one round of a discussion? `subject:a-few-questions-at-a-time`
 
 ### Small batches, explained at length
@@ -128,12 +156,6 @@ Question numbers go on through a session. The owner finds it confusing when each
 
 In the session that prepared release 0.13 the batches grew and the answers became shorter. By one reader's count, the owner changed or
 overruled 11 of 48 proposals, then one of the next 29. The later ones may have been better. A long list is also easier to approve than to judge.
-
-### Why no tables of threads?
-
-The 0.12 skill had thread states, a table of changes each round, a table of criteria with kinds and states, rules for closing a thread and a search of the record before anything could close. We left them out on purpose.
-They made each round long, and some questions hard to follow. The owner names mostly the table of threads as noisy without doing real work, and also that a design "tended to be discussed in full at once". On 24 December they compared the two ways. "I think the current numbered questions are better than the old threads and summary tables
-overall, especially for iterative design. The old structure was noisy and too much rigid" (Q1533, in `grounding@methodology@exchanges-with-the-owner`). The paths by which work left a discussion went with the skills they led to.
 
 ### Keep the exchange open
 
@@ -148,6 +170,28 @@ when this makes the remaining questions obsolete.
 
 A fixed round limit can close an unresolved question just as new evidence appears.
 The owner can stop the discussion or redirect the effort.
+
+## Why a few named threads, shown only when one changes? `subject:few-named-threads-shown-when-one-changes`
+
+### A subject can last longer than a question
+
+A question is asked once and answered. A subject comes back. In one discussion the form of goals was the matter of three numbers in a row, and nothing showed that they belonged together. A name such as `form-of-goals` lets both leave a subject and return to it, and the owner thinks that
+it might encourage longer discussions. The numbers stay inside the threads, since they find a passage in the transcript.
+
+A number alone does not keep a question whole. Half of one got its answer, and the other half was lost until a reviewer found it. So the table of threads names what is unanswered.
+
+### What made the threads of 0.12 noisy
+
+That skill had thread states, a table of changes each round, a table of criteria with kinds and states, rules for closing a thread and a full search of the record before anything could close.
+
+| Part | What it did | What we do |
+| --- | --- | --- |
+| A thread for every proposal | Many small ones were discussed at once, and each became a decision of its own in the record | A few, for subjects that last. What to record is decided at the end. |
+| A table in each round | Rounds got long and some questions hard to follow. The owner called the old structure "noisy and too much rigid" on 24 December 2026 and preferred the numbered questions, "especially for iterative design" (Q1533, in `grounding@methodology@exchanges-with-the-owner`). Three days before, they had favoured "less structure and procedure" and named the many threads examined at once in every round. | Only when a thread changes state or the owner returns |
+| A table of criteria | It showed whether the agent had understood the project. One of 143 messages of the owner corrected a row, and we found no objection of an agent that came from it. | The row in Discuss on what shaped a proposal |
+| States and a search before closing | Ideas that were already agreed still changed | Three states, and `design@methodology@a-yes-closes-no-question` |
+
+Whether threads stay few in practice is open, per `issue@methodology@does-the-design-exchange-work`.
 
 ## How far should a technical discussion reach? `subject:behaviour-discussed-first-and-then-the-code`
 
@@ -294,4 +338,4 @@ discussion opens. One method with a reference on code, read when the subject tur
 ### Challenge belongs in both
 
 Challenge is needed in both, and at any time. AGENTS.md, Design and Discuss each ask for it with a step of its own, since what an instruction tells to compare matters more than how firm it is, per `habit@agents@overweights-the-owner`. A trial could not show that the new text helps, see `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner`.
-If agents still give way in long sessions, look at the form of the discussion before sharpening the sentence once more.
+Agents gave way all the same, also in a fresh session, per `grounding@methodology@where-agents-gave-way-to-the-owner`. The answer is in the form of the discussion, per `design@methodology@a-yes-closes-no-question`, and not in a sharper sentence.

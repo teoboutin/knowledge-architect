@@ -205,8 +205,10 @@ question it answered.
 | --- | --- |
 | Proposal | An idea to examine. Test its premises and compare alternatives. |
 | Statement of fact | If the code, a source or a trial can settle it, check before you rely on it and tell them what you found. What only they can know, take as their report. |
-| Approval of what you showed them | Go ahead as far as your question asked. It covers nothing they were not told, and gives the design no reason. |
-| Choice between ways, or against your advice | Keep to it until a new fact or argument separates the ways. Those already weighed are not new. |
+| Approval of what you showed them | In a design discussion, first [look again](.knowledge-architect/handbook/methods/discuss.md#a-yes-is-where-you-look-again). Then go ahead as far as your question asked. It covers nothing they were not told, and gives the design no reason. |
+| Choice against your advice, or between ways with different costs where you recommended none | A yes to your recommendation is no such choice. Keep to it until a new fact or argument speaks against it. Those already weighed are not new. If they did not say what decided it, ask. |
+| Choice between ways that would all do | Take that way, and record that the others would do too. The record needs no word on who picked. |
+| How they weigh one cost against another | An argument. Record it with the choice, or as a principle or a goal if it reaches further. |
 | Lasting requirement | Keep to it. If it concerns the whole project, propose it as a goal, in words they confirm. |
 | Instruction, prohibition or reserved choice | Follow it, with or without a reason. Only they can lift it. A standing one belongs in the project's instructions. |
 

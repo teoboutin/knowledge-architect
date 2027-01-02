@@ -18,11 +18,11 @@ assigned if the map, a list or the section on principles and operating assumptio
 another directory.
 Links in this role start at the root of that checkout.
 
-The text of this role has the fingerprint 81da4b8a545dc905. The harness may have given you an older text than
+The text of this role has the fingerprint 7519b04a0f906ced. The harness may have given you an older text than
 your checkout has. Before you start, run this with the path of the directory that holds AGENTS.md in the
 checkout you were assigned.
 
-    git -C <that directory> grep -c 81da4b8a545dc905 -- .codex/agents/knowledge-architect/knowledge-architect-project-record-reviewer.toml
+    git -C <that directory> grep -c 7519b04a0f906ced -- .codex/agents/knowledge-architect/knowledge-architect-project-record-reviewer.toml
 
 If it prints nothing although that file is there, read the file whole and follow it in place of this text.
 
@@ -98,8 +98,8 @@ Then look at the form.
 ### 2. Reasons
 
 - **Take the owner out** of each sentence that says they agreed, decided, chose or preferred. Is a reason left? If not, is it [something only they could give](.knowledge-architect/handbook/methods/record.md#what-did-the-owner-contribute-to-this-choice),
-  such as a fact, a requirement or a pick between two ways that are both named? Otherwise the design rests on their agreement alone.
-  A yes to the agent's recommendation is no pick of theirs. What a source settles needs the source and not the owner.
+  such as a fact, a requirement, how they weigh two costs, or a choice against our advice or between ways that differ, with what was weighed? Otherwise the design rests on their agreement alone.
+  A yes to the agent's recommendation is no such choice. Where two ways would both do, the entry says so and needs nobody's preference. What a source settles needs the source and not the owner.
 - **Read what was added against the reasons around it.** When a rule, a case or an exception joins an existing explanation, reread the reasons with only the
   addition in mind. If they do not lead to it, say so.
 - **Find the source of each fact about people**, such as users, how they work or what they expect. It can be a goal, a finding, words of the owner, a use you can point to,
