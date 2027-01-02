@@ -108,7 +108,7 @@ component anchor.
 
 Save the area in the component's docs/design/comparing.md. The
 filename supplies the area name. The level-two heading gives the
-subject its own stable identifier.
+subject its own identifier, by which others cite it.
 
 ```markdown
 # Comparing runs
