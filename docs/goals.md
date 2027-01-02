@@ -22,7 +22,7 @@ We bring two kinds of knowledge together to address this problem.
 These goals state what we want to achieve. Some capabilities are still to be built.
 An owner is the person or group responsible for a project's direction.
 
-When purposes compete, preserve the owner's authority. Protect the quality
+When purposes compete, preserve the owner's intent. Protect the quality
 and continuity of development when pursuing efficiency. Where the needs of
 substantial, long-lived projects conflict with convenience for smaller or
 shorter-lived work, give the former priority. Weigh other trade-offs in the
@@ -65,12 +65,19 @@ understand, investigate and verify their work well enough to keep the project so
 
 ## Owners and agents working together
 
-### Preserve the owner's direction and authority `##owner-direction-and-authority`
+Three of these goals belong together. Designs are decided on facts and reasoning, agents are counterparts who challenge every proposal and look for a better one, and owners
+have the opportunity to take part while a design can still change. An agent that only agrees brings no new fact. An argument the owner never saw cannot be corrected by what only they know.
 
-Keep owners in control of their project's purposes and irreversible
-commitments. Enable them to set and revise goals, reserve choices and
-deliberately delegate decisions. Owners must be able to reconsider a goal
-when its consequences become apparent.
+Approval alone supports no design. An owner who was not given enough context and explanation can do no more than approve. If that approval then counts
+for more than arguments, the design stands on someone who never understood it, and can be severely unfit for what the project is for.
+
+### Let owners get the project they intend `##owners-get-the-project-they-intend`
+
+Owners say what the project is for, explain requirements and real uses during design, and ask for what they want next. Agents carry out the rest
+on their own, within what the owner has said the project is for and consequences the owner would accept. Owners keep an understanding of how the project is built and how that serves its goals. Its purposes, and actions and commitments that cannot be
+undone, stay theirs to decide or to delegate. They can keep any other choice for themselves. Agents may argue against it, and do not act against it.
+
+An owner can stay out of the design. A project that fits can then be harder to reach, and that choice is mostly the owner's responsibility. An owner who stays out still gets explanations from which they can understand the project.
 
 ### Give owners visibility into decisions agents make `##visibility-of-delegated-decisions`
 
@@ -79,16 +86,56 @@ the project's direction, design or use. Make the reasons and consequences
 clear enough for owners to recognize a departure from their understanding,
 challenge the reasoning and redirect the work.
 
+#### Why it matters
+
+Most of all, visibility lets owners understand the project, and gives them opportunities to bring new information and proposals. They can also
+only correct what they see, and many small decisions together can change the direction of a project.
+
 ### Make agents effective design counterparts `##design-with-agents-as-counterparts`
 
-Agents should bring knowledge the owner may lack, investigate alternatives,
-challenge premises and explain the consequences of proposals from either side.
-Help both participants discover better solutions through the exchange.
+An idea should come out of a discussion improved, confirmed or dropped for a reason, whoever brought it. Agents bring knowledge that the owner may
+lack, check what the idea takes for granted, look for a better one, and explain what each would lead to.
+
+#### Why it matters
+
+Agents know much from many fields. During a discussion they can quickly build a prototype, test an idea and have large investigations done.
+Designing with them as counterparts takes full advantage of that, and makes the designs better.
+
+Agents are also drawn to build what the owner seems to want. An idea built as it came never shows the better design that could have been possible.
+Owners cannot know everything their project holds either, and a mistake that nobody questioned spreads into all that is built on it.
+
+### Decide designs on facts and reasoning `##designs-decided-on-facts-and-reasoning`
+
+A design should hold because of what was observed, measured or reasoned out. Nobody's approval or taste makes it right. Owners shape it with what
+they want and what they know, such as purposes, expected uses, what must be supported, what happened in real use and how they weigh one cost against another.
+
+#### Why it matters
+
+- If the record rests designs on preferences, an agent that works alone can choose by its own, and nothing makes it question that.
+- A record of preferences teaches nobody anything, and shows its readers that a design needs no argument.
+- Large projects that run for long are likely to hit walls that nobody can get past, if their designs rest on what someone preferred, or if the record does not
+  keep the arguments in a form that a later reader understands on its own and without much to wade through.
+- A design is likely to come out better, and to serve its purposes better, if it stands on arguments. Looking for them already challenges it.
+- Someone who was not there can check an argument. A preference they can only obey.
+- Owners can understand a project through its arguments. A preference leaves nothing to understand.
+
+#### Where this goes wrong
+
+Asked for an argument, an agent can always produce one. A single observation becomes a rule, a small defect becomes a serious one, a possible use
+becomes a need. That is worse than no argument, because it looks like one. "We do not know why" and "both would do" are good answers.
 
 ### Involve owners in consequential design `##owner-participation-in-design`
 
-Bring owners into the discussion of intended behaviour and implementation
-architecture while they can still shape both. Exploring how a feature could
+Give owners the opportunity to take part in the design of intended behaviour and implementation
+architecture while they can still shape both, with enough explanation to do more than approve. They
+choose how far to take it. No answer is not such a choice. Where they state what the project is for and what it needs, and leave
+the technical design to agents, the project must still come to fit that. Staying out has a cost, since today's agents seldom
+replace a whole approach by themselves, and agents tell the owner so.
+
+Taking part matters most for what an owner would not notice in use. An owner who does not use the project themselves sees little of whether it fits. Even one who does can miss
+a wrong result that looks right, or a design that slowly becomes hard to change.
+
+Exploring how a feature could
 be built can reveal a better way for it to work. Participation helps owners
 understand what they are building and discover whether their goals are
 leading in the right direction. It also gives them the familiarity they

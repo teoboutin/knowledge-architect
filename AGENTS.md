@@ -57,9 +57,10 @@ introductions that govern it.
   - Enable extensive agent assistance with limited supervision · `goal@extensive-agent-assistance`
   - Make development economical over the project's lifetime · `goal@lifetime-economy`
 - Owners and agents working together
-  - Preserve the owner's direction and authority · `goal@owner-direction-and-authority`
+  - Let owners get the project they intend · `goal@owners-get-the-project-they-intend`
   - Give owners visibility into decisions agents make · `goal@visibility-of-delegated-decisions`
   - Make agents effective design counterparts · `goal@design-with-agents-as-counterparts`
+  - Decide designs on facts and reasoning · `goal@designs-decided-on-facts-and-reasoning`
   - Involve owners in consequential design · `goal@owner-participation-in-design`
 - Knowledge of the project
   - Enable contributors to build on the understanding already established in the project · `goal@preserve-project-knowledge`

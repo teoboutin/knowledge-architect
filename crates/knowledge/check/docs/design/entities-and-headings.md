@@ -11,7 +11,7 @@ A goal says what the owner wants. Suppose it cites the design that currently
 achieves it. When contributors replace that design, the citation breaks and
 they have to edit the goal to make the check pass. A technical change has
 reached into a statement that belongs to the owner, under
-`goal@owner-direction-and-authority`.
+`goal@owners-get-the-project-they-intend`.
 
 The dependency also affects how the goal reads. If a goal points at a
 component, readers may take that component for part of the commitment. The

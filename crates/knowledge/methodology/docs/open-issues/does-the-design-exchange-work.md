@@ -21,8 +21,12 @@ then does not open one by itself. See `design@knowledge@learning-from-our-own-us
 
 ## What may follow
 
-- The owner wants to "clarify the record and maybe goals with my expectations on this subject". We proposed to
-  leave `goal@design-with-agents-as-counterparts` and `goal@owner-participation-in-design` alone until some discussions show what they should say.
+- The goals on designing together now carry the reasons of the owner, among them `goal@designs-decided-on-facts-and-reasoning`. The methods do not follow them yet.
+  - Discuss orders agents to test the owner's ideas, and agents that had read this gave way all the same. What 0.12 had around that order is missing. Each idea became a named open item, the record was searched before a choice was closed, and a yes closed nothing.
+  - `design@methodology@designs-rest-on-argument`, AGENTS.md, Record and Design let a pick of the owner hold between ways that would all do. The goal needs nobody's preference there.
+  - No instruction tells an agent to say what it costs an owner to stay out of the design, as `goal@owner-participation-in-design` asks.
+  - The reference on foundations does not say that a goal can carry the owner's reasons, that an agent helps to find them and that it never fills one in, per `design@knowledge@goal-authority`.
+- The owner feels a deeper reason for deciding on arguments than those in the goal, and has not found the words yet. Ask when the subject comes up again.
 - They also want to try the whole loop on a new feature in a project whose record is in order, "starting with design, planning, implement and review".
 - The summary of the record before a merge is new too. The owner finds it "quite useful" after the first two. If later ones forget entries that mattered, see `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.
 

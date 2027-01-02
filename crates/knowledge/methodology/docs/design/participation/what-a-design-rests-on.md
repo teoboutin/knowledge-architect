@@ -11,7 +11,7 @@ owner's words.
 
 ### Facts and arguments, never agreement
 
-A design holds as long as its argument does, whoever brought it. In the owner's description of 0.12, "I could only bring facts
+A design holds as long as its argument does, whoever brought it, per `goal@designs-decided-on-facts-and-reasoning`. In the owner's description of 0.12, "I could only bring facts
 from outside (which are usually valid arguments to defend a shape above another) or a choice at a fork".
 
 An owner approves on the strength of what the agent showed them. If the design then cites the approval, the

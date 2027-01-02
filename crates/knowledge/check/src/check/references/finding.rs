@@ -438,7 +438,7 @@ fn unanchored_path_repair(span: &str, planned: bool) -> String {
 
 /// The texts for an id without its reference form. `forms` has at least one.
 fn id_texts(id: &str, how: IdForm, forms: &[String]) -> (String, String) {
-    // Only the owner renames a goal, per `goal@owner-direction-and-authority`. Without this, an
+    // Only the owner renames a goal, per `goal@owners-get-the-project-they-intend`. Without this, an
     // agent could edit the goal to get rid of the finding.
     let goal = if forms.iter().any(|f| f.starts_with("goal@")) {
         "; ask the owner before you rename a goal"

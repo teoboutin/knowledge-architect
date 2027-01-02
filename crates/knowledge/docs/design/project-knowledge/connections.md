@@ -141,7 +141,7 @@ Whether to state the answer or to name the problem depends on the entry. An answ
 
 ### A goal is the exception
 
-Its words are the owner's, and so is its name. Agents ask before they rename one, however clearly it misleads. See `goal@owner-direction-and-authority`.
+Its words are the owner's, and so is its name. Agents ask before they rename one, however clearly it misleads. See `goal@owners-get-the-project-they-intend`.
 
 ### Who looks at it
 

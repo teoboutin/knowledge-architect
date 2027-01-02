@@ -50,6 +50,17 @@ automate repeated work cannot by itself establish that the project owes
 users a particular command. Check what the owner committed to and what
 the reader is still being promised.
 
+### Why does no goal name the owner's authority?
+
+It looks like a gap, and one stood there until January 2027. The owner replaced it. In their experience agents are already trained to be very sensitive to authority, and such a goal amplifies that. It led
+to "almost the opposite" of what they want, both for design and for agents that work autonomously. Its first purpose was for them to see what agents decide, "more about information than decision attribution" as they put it in October 2026, and `goal@visibility-of-delegated-decisions` has that.
+What has to hold stands in `goal@owners-get-the-project-they-intend`, namely that purposes, actions and commitments that cannot be undone, and any choice the owner keeps are theirs, to decide or to delegate.
+
+### What if the reason of a goal seems to fail?
+
+A goal can carry the owner's reasons, so that a reader can judge a case nobody mentioned. It still binds when a reason seems wrong, and the doubt goes to the owner. A goal without a reason is valid too.
+The reasons are the owner's like the goal. An agent can help to find them, and never fills one in.
+
 ## How can a contributor discover a rule before knowing where it matters? `subject:discovering-foundations`
 
 Someone adding a configuration format might never think to search
