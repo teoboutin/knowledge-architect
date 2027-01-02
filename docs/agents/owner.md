@@ -31,6 +31,7 @@ worse, and a remark was often taken for an instruction. The rates differ greatly
 
 ### What helps
 
+- A step between the owner's yes and the work, per `design@methodology@a-yes-closes-no-question`. Agents gave way an hour after reading an order to test ideas, per `grounding@methodology@where-agents-gave-way-to-the-owner`, so a sharper sentence alone is no remedy. Nobody has seen yet whether the step helps.
 - An instruction that says what to compare the owner's words with, and to
   say so before acting. A trial of ours could not show a difference in short exchanges, `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner`. In those studies it worked far better than a call to
   be careful.
@@ -117,5 +118,6 @@ They also challenged the owner much less once a design discussion was over than 
 
 ### What helps
 
-- A discussion that both can see is open, and nothing built on its subject until the owner closes it. See `design@methodology@nothing-is-built-while-a-discussion-is-open`. This is new.
+- A discussion that both can see is open, and nothing built on its subject until the owner closes it. See `design@methodology@nothing-is-built-while-a-discussion-is-open`.
+- A search for what speaks against a choice, between the owner's yes and the work it releases. See `design@methodology@a-yes-closes-no-question`. Nobody has seen yet whether it helps.
 - A question that a trial has to answer, named before the trial.

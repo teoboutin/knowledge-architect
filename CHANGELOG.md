@@ -43,6 +43,10 @@
 
 #### knowledge-architect-methodology
 
+- minor: in a design discussion your yes no longer ends a question. Agents give each idea of yours a number, search the record and your earlier words for what speaks against a choice, and say in a line why it stands and what would reopen it, before they start the work that you released. They ask for your objections and not for your agreement. It is meant to stop ideas from slipping through untested, and answers can take longer. Whether it helps is not measured.
+- minor: a discussion with several lasting subjects has a few named threads, which hold the numbered questions. You see where each one is when it changes or when you come back. Before the close, the agent tries once to defeat the result as a whole. You still close the discussion.
+- minor: where two ways would both do, agents record just that, and no more that you picked one. A choice of yours against their advice, or between ways that differ, still holds until something new speaks against it, and how you weigh one cost against another is recorded as an argument. An entry that protects a pick of yours between equal ways needs no change until someone works on it.
+- minor: if you leave a whole design to an agent, it tells you once what that costs and explains the result, even if you may not read it.
 - minor: agents choose an identifier that tells what its entry teaches, and rename one that would mislead, however many citations change. A rough idea of the subject and its answer is enough, as long as it does not mislead. For a goal they ask the owner first. Up to now they were told to keep it where they could. Expect renames in your record when entries change. The reviewer of the project record reads each title and identifier by itself.
 - minor: the form of an issue has a page of its own, references/knowledge/issues.md, which agents read before they open one.
 - patch: where a step goes worse without a reference, the methods, references and roles now tell the reader to read it, and when, since agents pass over "see". Author asks the same of your additions. A link that only cites a page stays as it is.

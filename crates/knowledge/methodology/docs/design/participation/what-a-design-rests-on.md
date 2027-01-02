@@ -22,8 +22,19 @@ A lasting requirement becomes a goal, where the owner sees it in their own words
 can change it. It binds before that too. Some are too narrow for a goal, or the owner declines one, as they did for the oldest
 Git version we support. Those stay in the design as theirs. `issue@methodology@owner-knowledge-without-a-good-home` collects such cases.
 
-A pick between ways that would all do has to hold somehow, or each session would reopen it with its own taste.
-So it holds until something new separates the ways. The reasons weighed then are recorded so that nobody mistakes them for new.
+Between ways that would all do, the design says just that, and needs nobody's preference. It is tempting to protect such a choice, as the owner's or with a rule that it changes only for something new, so that sessions do not flip it back and forth. Release 0.12 had such a rule, because of a doubt and without a recorded case. We have none, for these reasons.
+
+- In the owner's experience the case is fairly rare, and two ways often look equal only because some argument has not been raised yet. A guard could hold it back. So Design and Discuss ask to look for it once more.
+- If both ways do, a flip costs a rebuild and makes nothing worse. The owner is certain that in practice nobody rebuilds one way into the other without an argument for what that gains. An agent can always produce an argument, as `goal@designs-decided-on-facts-and-reasoning` warns. A guard would not stop that, since it asks for a new argument too.
+
+No longer recording who picked has a cost. A taste that returns, such as one for short names, may be asked for again, per `issue@methodology@owner-knowledge-without-a-good-home`.
+
+We know of no choice that went back and forth, and that is weak evidence. On 2 January 2027 we searched for words that describe such a reversal, and a silent one leaves none. The guard was also in force from October 2026 at the latest. A flip that costs something would be a reason to look at this again.
+
+Two things look like such a choice and are not.
+
+- **A weight between two costs.** An owner who accepts lost speed to keep every reading gives an argument, and it is recorded.
+- **A choice against the agent's advice, or between ways with different costs where the agent recommended none.** Something was weighed there, even if the owner could not say what decided it. It holds until something new speaks against it, or a later agent would quietly undo what the owner decided. A yes to the agent's recommendation is not one of these. Nearly every yes picks between ways that differ, so agents would otherwise credit the owner with their own ideas.
 
 This leaves the owner's authority where it was. They set the goals, reserve choices, and say what to do and what to leave alone. These
 settle who decides and what happens. They do not tell a later reader why a design is good. What the owner tells agents about users and priorities is still worth
@@ -58,7 +69,7 @@ list what the owner instructed, refused, allowed or asked for before editing, an
 before merging.
 
 The test on the sentence is easy to apply. It still leaves a judgement, since someone who has just heard "yes" can write that the owner
-"preferred" a way. So a pick is recorded with both ways named, and a yes to the agent's own recommendation is no pick. A false pick does lasting harm, because the record protects a pick from change. On 26 December 2026 a session in another project,
+"preferred" a way. A yes to the agent's own recommendation is no choice of theirs. To credit them with one does lasting harm where the record protects it from change, as it does for a choice against advice. On 26 December 2026 a session in another project,
 which had the table, credited the owner with its own proposal. The reviewer of the record caught it. Others credited a reason to the owner that was the agent's own. The owner finds this fairly common, also in the past, and expects that it can pollute a
 record over time. So the reviewers of the record and of the exchange both have it among their fixed checks.
 
@@ -126,8 +137,8 @@ wait, preserve the opportunity and the circumstances that would make
 it worth pursuing. Otherwise the cost of updating the record can
 keep the project committed to the solution it happened to record.
 
-This gives nobody leave to reverse a choice in silence. Where the owner picked between ways that would all do, the pick holds until something new
-separates them. `design@methodology@designs-rest-on-argument` says this, and when to ask the owner first.
+This gives nobody leave to reverse a choice in silence. Where the owner chose against our advice or between ways that differ, the choice holds until something new
+speaks against it. `design@methodology@designs-rest-on-argument` says this, and when to ask the owner first.
 
 ### A better design can be recorded before it is built
 

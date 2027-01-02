@@ -8,6 +8,9 @@ the discussion that settled it, on 30 December 2026. The owner wrote there that 
 
 ## What to look at
 
+- On 2 January 2027 the agent that had written these steps took them twice in the discussion they came from. The first line claimed searches that had not been made. The second named its search rightly, and left out the strongest objection and an idea that the owner had brought in the same answer.
+- Does an agent still number an idea that comes inside an answer, and search before a choice stands, above all when the answer releases work? Is the line on why a choice stands true, or filled in by habit? If agents still give way, try giving a discussion a session of its own before you add to the text. Under 0.12 that was common, per `grounding@methodology@where-agents-gave-way-to-the-owner`.
+- Do threads stay few, and does the last round over the whole ever change anything?
 - Does an agent open a discussion by itself, and does it still hold the form after many rounds and a compaction?
 - Does it test the ideas of the owner, also when it has work waiting, and does it propose a substantially different design?
 - Does it wait with building, and does that cost too much when the owner is away?
@@ -21,11 +24,8 @@ then does not open one by itself. See `design@knowledge@learning-from-our-own-us
 
 ## What may follow
 
-- The goals on designing together now carry the reasons of the owner, among them `goal@designs-decided-on-facts-and-reasoning`. The methods do not follow them yet.
-  - Discuss orders agents to test the owner's ideas, and agents that had read this gave way all the same. What 0.12 had around that order is missing. Each idea became a named open item, the record was searched before a choice was closed, and a yes closed nothing.
-  - `design@methodology@designs-rest-on-argument`, AGENTS.md, Record and Design let a pick of the owner hold between ways that would all do. The goal needs nobody's preference there.
-  - No instruction tells an agent to say what it costs an owner to stay out of the design, as `goal@owner-participation-in-design` asks.
-  - The reference on foundations does not say that a goal can carry the owner's reasons, that an agent helps to find them and that it never fills one in, per `design@knowledge@goal-authority`.
+- The goals on designing together now carry the reasons of the owner, among them `goal@designs-decided-on-facts-and-reasoning`. Discuss follows them since January 2027.
+  The reference on foundations does not say yet that a goal can carry the owner's reasons, that an agent helps to find them and that it never fills one in, per `design@knowledge@goal-authority`.
 - The owner feels a deeper reason for deciding on arguments than those in the goal, and has not found the words yet. Ask when the subject comes up again.
 - They also want to try the whole loop on a new feature in a project whose record is in order, "starting with design, planning, implement and review".
 - The summary of the record before a merge is new too. The owner finds it "quite useful" after the first two. If later ones forget entries that mattered, see `issue@query@no-command-lists-the-entries-that-differ-between-two-commits`.

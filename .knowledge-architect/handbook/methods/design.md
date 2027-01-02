@@ -94,6 +94,8 @@ They can leave you a whole design, or only its code, for one piece of work or by
 [the behaviour](#start-with-the-behaviour) and [the code](#then-design-the-code) all the same, as far as each choice deserves. Have a fresh agent challenge a choice that would be costly to undo, before you build on it. Nobody else will question it in time.
 Report the choices that mattered as [the close of a discussion](../methods/discuss.md#close-the-discussion) would. What you were not left, such as a choice they reserved, still goes to them.
 
+When they stay out of a whole design, tell them once what it costs. Agents seldom replace a whole approach by themselves, so a better direction can go unnoticed. Explain in your report how the result works, even if they may never read it. An owner who has not answered has left you nothing.
+
 ## Find and test the proposals
 
 The request is where the design starts and sets no limit on what you may propose. You can bring an approach that
@@ -152,11 +154,11 @@ strictly, and compare them with leaving things as they are. In a discussion,
 - If you tested an idea and found nothing against it, agree and say what
   convinced you. An objection you do not believe helps nobody.
 - When your recommendation changes, say what changed your mind. A fact can
-  overturn the comparison. A preference of the owner can decide while the
-  comparison still holds.
+  overturn the comparison. How the owner weighs one cost against another can
+  decide while the facts stay the same. That is an argument, so record it.
 
 Before you settle, hold the proposal against the designs of the area once more, since it may have
-changed since you read them. If it contradicts one or brings back an
+changed since you read them. In a discussion, do it again [when the owner has answered](../methods/discuss.md#a-yes-is-where-you-look-again). If it contradicts one or brings back an
 alternative that was set aside, say so, in the discussion or in your report. If it rests on a
 goal, and another reading of its words would change the choice, say which reading you took and what the
 other would lead to.
@@ -496,8 +498,9 @@ who weighed it are present. The answer can change today's design too.
 Preserve what you established, including limits on the evidence.
 When a consequential choice falls to the implementer, examine a
 plausible alternative and check the premise that favours one over
-the other. If both would serve, a preference or a tie can be part
-of the explanation. If nobody weighed the alternatives, say so.
+the other. Two ways often look equal only because nobody has raised the argument that separates them, so look
+for it once more. If both would still serve, say so. That is a full
+explanation. If nobody weighed the alternatives, say so.
 
 Try the reason for a choice on another decision. Look for a case where
 it would mislead. If the reasoning already guides several choices, and contributors would go wrong without it, propose [a principle](../references/knowledge/principles.md). [Preserve](../methods/record.md)
