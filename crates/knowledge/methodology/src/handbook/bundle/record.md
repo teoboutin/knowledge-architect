@@ -105,7 +105,7 @@ Leave out the change, and keep the experience. A mistake that someone could repe
 - **Write the lesson in the present, and say if it really happened.** "Reading the whole file runs out of memory on long histories, as it did here with 40,000 commits." You saw it, so you will
   not notice that the first half alone reads like a guess. Keep the condition too. "Nobody called, while the page only suggested it" teaches something else than "Nobody called".
 - **Tell the event where its circumstances decide how far to trust it**, such as a trial on four files or a measurement on one machine. Give the date and the conditions.
-- **How firmly a choice stands belongs to the present.** Keep what nobody compared, what is still a guess and what [the owner picked or required](#what-did-the-owner-contribute-to-this-choice).
+- **How firmly a choice stands belongs to the present.** Keep what nobody compared, what is still a guess and what [the owner chose or required](#what-did-the-owner-contribute-to-this-choice).
 - **Something you removed is an alternative.** Say why it is not there if someone is likely to bring it back.
 - **An older state that a reader can still meet belongs to the present**, such as files written by an earlier version.
 
@@ -268,7 +268,9 @@ Take the owner out of the sentence and read what is left.
 | "We skip empty files, which the importer writes when it is interrupted. The owner agreed." | A reason | The same without the last sentence. |
 | "The owner agreed that nothing else needs checking." | Nothing | Look for the reason. If you find none, "We check nothing else, and do not know why." Write that nobody weighed it only if you know that. Never make one up. |
 | "The owner reports that laboratories work offline." | A fact only they could supply | Keep it as their report. It can turn out wrong or change. If a source settles it, cite the source instead. |
-| "The owner preferred the shorter name. Both would do." | Two ways that would do | Keep it as their pick, with what was weighed. It stands until something new separates the ways. If they only said yes to your recommendation, it is no pick, so give your reason. |
+| "The owner preferred the shorter name. Both would do." | Two ways that would do | "The name is the shorter of two that would do." If you recommended one for a reason, give the reason. |
+| "The owner kept the old parser against our advice", or chose it where each way had its own costs | A choice that was weighed | Keep it as theirs, with what was weighed on both sides. It holds until something new speaks against it. A yes to your recommendation is no such choice. |
+| "The owner would rather lose speed than a reading." | An argument | Keep it with the choice if it holds only there. If it reaches further, it is [a principle or a goal](#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask). |
 | "The owner requires that no reading is lost." | A requirement, and it binds | Propose a goal, and cite it. If it is too narrow for one, or they decline, keep it here as theirs, with its scope. |
 | "The owner does not want old exports deleted." | A refusal or a prohibition. A permission that still holds, such as to merge without asking, is of the same kind. | Keep it as theirs, with what it covers. It is no agreement, and it holds until they lift it. |
 | "The owner decides when we publish." | Who decides | Keep it, with what it covers. |
