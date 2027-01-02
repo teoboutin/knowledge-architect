@@ -30,7 +30,7 @@ design at hand.
 
 ## Sustained development
 
-### Make development methods and project knowledge strengthen each other `##methods-and-project-knowledge`
+### Make development methods and project knowledge strengthen each other `##methods-and-knowledge-strengthen-each-other`
 
 Provide development methods that help contributors recognize, establish
 and preserve the knowledge future work will need. Help contributors use
@@ -272,7 +272,7 @@ own and adapt the shared methods to their circumstances.
 Projects should be able to use each of these tools without adopting our
 documentation model or development methodology.
 
-### Give a Rust project a common way to run its verification gates `##common-verification-gates`
+### Give a Rust project a common way to run its verification gates `##common-way-to-run-verification-gates`
 
 Let the project bring its verification procedures together so that people
 and agents can discover how to run them and understand the results. A person

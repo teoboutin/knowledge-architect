@@ -1,6 +1,6 @@
 # The harnesses we support, and what happens to findings about our workflow
 
-## Which harnesses do we support, and what does that promise? `subject:supported-clients`
+## Which harnesses do we support, and what does that promise? `subject:only-claude-code-and-codex-are-supported`
 
 Claude Code and Codex, each alone or both in one project. The owner said "for now claude and codex only are fine" in
 December 2026. Sessions of different harnesses can work on one project. We promise no way for one to launch agents of the other.
@@ -20,7 +20,7 @@ A main session needs these.
 | Bring questions and results back to the owner | |
 
 Both harnesses launch such readers themselves, from the definitions of `design@methodology@agent-definitions`. We tried it on each, in
-`grounding@harnesses@native-delivery-trial`. Codex needs an explicit argument to leave the conversation out, and a project it trusts.
+`grounding@harnesses@role-definitions-arrived-whole-in-trials`. Codex needs an explicit argument to leave the conversation out, and a project it trusts.
 
 ### Only the owner adds a harness
 

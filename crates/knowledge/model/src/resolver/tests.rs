@@ -662,7 +662,7 @@ fn a_planned_path_outside_the_plans_names_the_path_form_of_what_exists() {
 
 /// The repair names no cause, per `design@check@finding-names-the-repair`. A test on a fragment
 /// would still pass if one were added, so the repair is compared whole, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. A suffixed cause keeps
+/// `design@knowledge-architect@tests-compare-the-finding-before-its-text`. A suffixed cause keeps
 /// the statement of the cause it wraps.
 #[test]
 fn the_texts_of_a_missing_target_and_a_suffixed_cause() {
@@ -776,7 +776,7 @@ fn two_documents(m: &Manifest) -> Anchors {
 
 /// A relative link is legal between the authored files of one working document only. The second
 /// list holds the places and targets for which none may be offered. There the repair is
-/// compared whole, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`,
+/// compared whole, per `design@knowledge-architect@tests-compare-the-finding-before-its-text`,
 /// since its claim is that no link was added.
 #[test]
 fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {

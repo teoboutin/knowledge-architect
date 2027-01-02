@@ -78,7 +78,7 @@ chosen for another record. The session that built this decided that part, after 
 
 The work trees are compared before the manifest is read. An outer manifest that this version cannot read therefore stops
 nothing here. If the manifest belongs to this repository, `history` refuses, as it does when a directory on the way
-up cannot be searched. See `design@model@the-manifest-walk-stops-at-what-it-cannot-read`.
+up cannot be searched. See `design@model@manifest-search-stops-where-it-cannot-look`.
 
 ### `transcript` takes what Git gives, or the current directory
 
@@ -128,7 +128,7 @@ holds for these refusals alone. A command can also refuse later because of what 
 `design@cli@exit-code-ladder` says what a caller knows then.
 
 `--help` works in any directory, because parsing comes before the search for a project.
-Which checks belong to the parse is in `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
+Which checks belong to the parse is in `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`.
 
 ### What clap cannot see
 
@@ -224,7 +224,7 @@ Two commands stay at 1 with nothing to show or do.
 it round would break whoever reads it as a search.
 
 `mutate` does not use the 1 for a negative answer. It returns 0 for a mutation that no test noticed, as
-`design@mutate@report-not-gate` explains.
+`design@mutate@a-verdict-shows-its-evidence` explains.
 
 ### Many callers never see the code
 
@@ -257,4 +257,4 @@ Lines are broken between words at the width of the terminal, and at 100 columns 
 A single program has the cost that its list grows. The owner wrote in December 2026, "I think we have accumulated two many direct
 subcommands of klarch". They thought of two commands, `list` and `show`, and added that a redesign "might be out of scope today".
 `list` has taken the place of `issues` and `anchors`, per `design@query@list-finds-what-show-reads`.
-`issue@cli@discover-and-read-project-knowledge` keeps the rest of the idea.
+`issue@cli@can-fewer-commands-read-the-record` keeps the rest of the idea.

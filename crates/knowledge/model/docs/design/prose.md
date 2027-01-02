@@ -5,7 +5,7 @@ expect the citation to be checked. A string may contain the same characters
 because a test needs them. This area explains how the reader separates the two,
 and which other kinds of file it reads.
 
-## How do we recognise prose in a source file? `subject:grammars-not-prefixes`
+## How do we recognise prose in a source file? `subject:parsers-find-the-prose-in-source-files`
 
 An early checker decided line by line. A line starting with `//` was a comment
 and one starting with `>` was a quotation. In Thaum, a project that uses these
@@ -100,7 +100,7 @@ Whether full citations in strings deserve a check is open for Rust too, in
 
 Our first trial took the text after a `#` for a comment, with some handling of quotes. It would have had to
 learn about strings over several lines and block scalars one case at a time, as in
-`design@model@grammars-not-prefixes`. For YAML we use `tree-sitter-yaml`, since `tree-sitter` is here for Rust already.
+`design@model@parsers-find-the-prose-in-source-files`. For YAML we use `tree-sitter-yaml`, since `tree-sitter` is here for Rust already.
 For TOML we use `toml_parser`, the lexer below the `toml` crate, which itself drops comments.
 
 A test asks the YAML grammar for the kind of node that a comment has, for the reason given in
@@ -130,7 +130,7 @@ The grammar has these limits that we know of:
 
 In December 2026 it accepted all 602 YAML files that we found in a Cargo registry.
 
-- `relies-on` `design@model@grammars-not-prefixes`
+- `relies-on` `design@model@parsers-find-the-prose-in-source-files`
 
 ## What do we take from the Markdown parser? `subject:markdown-events-not-a-tree`
 
@@ -198,9 +198,9 @@ it. Every Rust file is then reported as one that could not be parsed, under
 no test covers it. If a sound project gets that finding on all its Rust files,
 compare the two versions before looking at the files.
 
-- `relies-on` `design@model@grammars-not-prefixes`
+- `relies-on` `design@model@parsers-find-the-prose-in-source-files`
 
-## Where does a Rust name count as a claim? `subject:names-collected-where-declared`
+## Where does a Rust name count as a claim? `subject:rust-names-count-only-where-declared`
 
 An extension may let a test state the rule it covers in its own name, such as
 `rule_042_rejects_empty_input`. The name is code, so reading prose never finds

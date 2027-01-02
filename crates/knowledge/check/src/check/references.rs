@@ -7,9 +7,9 @@
 //! | Written | Design |
 //! | --- | --- |
 //! | A path without an anchor | `design@check@unanchored-path-first-segment-here` |
-//! | A reference without backticks | `design@check@reference-shape-outside-span` |
+//! | A reference without backticks | `design@check@a-citation-without-backticks-is-reported` |
 //! | An entry's id alone in backticks | `design@check@backticked-bare-id` |
-//! | An entry's id as a plain word | `design@check@plain-word-lint` |
+//! | An entry's id as a plain word | `design@check@an-id-used-as-a-plain-word-is-reported` |
 //!
 //! A name that this project does not know is ignored, since it may belong to another tool or
 //! project. So is a slug with one hash sign, per `design@check@hash-slug-span-read-by-no-lint`.
@@ -131,7 +131,7 @@ pub(crate) fn judge(
 
 /// Which findings to return. For a commit message, `commands::history` judges the references
 /// against up to three trees and the lints against two, per
-/// `design@check@message-references-resolve-in-either-tree`.
+/// `design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Part {
     All,

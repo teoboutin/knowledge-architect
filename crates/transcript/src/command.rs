@@ -1,5 +1,5 @@
 //! The commands `list`, `show` and `search`. `history` reads the files, `query` chooses from them,
-//! and this module makes the answer that `render` prints. `design@transcript@transcript-query-verbs`
+//! and this module makes the answer that `render` prints. `design@transcript@finding-a-session-and-what-an-answer-misses`
 //! says what an answer has to tell.
 
 use std::collections::BTreeMap;
@@ -228,7 +228,7 @@ use query::*;
 
 /// Check a date for [`ListOptions::since`], [`ListOptions::before`] or [`SearchOptions::since`]. A
 /// program can call it while it parses its arguments, per
-/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. [`transcript`] checks
+/// `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`. [`transcript`] checks
 /// again, since options can be built without that.
 ///
 /// # Errors
@@ -515,7 +515,7 @@ fn show_in(
         let Some(start) = start(&entries, from) else {
             // Put a quoted text between plain quotes. `{:?}` doubles the backslashes of a Windows
             // path, and the redaction then misses it, per
-            // `design@transcript@what-makes-a-replacement-miss`.
+            // `design@transcript@what-makes-a-redaction-miss`.
             let (by_text, message) = match from {
                 ShowFrom::Text(text) => (
                     true,

@@ -14,7 +14,7 @@ search, [Review](handbook:methods/review.md) for independent scrutiny and
 
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 {{fragment:mandatory}}
 
 %% Each line that has a section of its own links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
@@ -120,7 +120,7 @@ was at risk, investigate the wording or the operation itself.
 | Prevent a possible failure | Trace how it could happen under intended conditions, what it would cost and why the precaution is proportionate. |
 | Require an action | Explain what would be at risk if a competent reader could choose another approach. Consider what following the requirement could itself break. |
 
-%% See `design@methodology@evidence-scope`.
+%% See `design@methodology@quality-of-a-method-is-judged-in-real-work`.
 A reasoned prediction can justify offering help. When reporting
 what a change achieved, match the claim to what you observed.
 
@@ -259,7 +259,7 @@ reader do it? A role of its own helps when it needs another starting point or pa
 Ask for a judgement of the result and not of how the author worked, except for what binds. Let the reader report a problem without a remedy. Otherwise they could
 keep back a conflict that they cannot resolve. [The handbook page](handbook:references/handbook.md#write-a-role-for-a-reviewer) has the outline of a role.
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 ## What must the reader do?
 
 Imagine someone choosing a different way to achieve the purpose. What
@@ -553,7 +553,7 @@ Consider the effort involved too. Two people can arrive at the same
 answer even though one spent an hour rediscovering what the other
 could read in a paragraph.
 
-%% See `design@methodology@observed-habits`.
+%% See `design@methodology@safeguards-lost-when-the-instructions-were-relaxed`.
 ### Did it hold a habit back?
 
 Before you remove an instruction, read the

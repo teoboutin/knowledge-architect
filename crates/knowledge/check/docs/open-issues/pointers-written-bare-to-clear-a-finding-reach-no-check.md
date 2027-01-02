@@ -7,12 +7,12 @@ A writer meets a finding on a pointer, recognises no form that fits and removes 
 pointer then dangles unseen when its target moves, against `goal@documentation-stays-consistent`. `design@knowledge@plain-text-is-no-repair` refuses
 this as a repair. Record tells the author so, and the reviewer of the record looks for it. We know of ten instances up to December 2026, when every session read such a rule, so a rule alone does not prevent it.
 
-`design@check@reference-shape-outside-span` reports a complete citation without backticks. On 25 December 2026 these still passed.
+`design@check@a-citation-without-backticks-is-reported` reports a complete citation without backticks. On 25 December 2026 these still passed.
 
 - A bare path, such as docs/nowhere/file.md.
 - A malformed citation. A goal written with an anchor is reported in backticks and passes without them.
 - The bare name of something that does not exist yet, such as a skill still to be written.
-- A plain `#<slug>`, which is `issue@check@a-plain-hash-item-name-is-read-by-nothing`.
+- A plain `#<slug>`, which is `issue@check@a-hash-slug-for-a-work-heading-is-unchecked`.
 
 ## Where writers did it
 

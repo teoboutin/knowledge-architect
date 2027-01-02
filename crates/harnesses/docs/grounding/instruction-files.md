@@ -38,7 +38,7 @@ the principal checkout would then hide AGENTS.md from every worktree of the
 clone. We infer this and have not tried it. The first trials are in
 `git show v0.12.0:crates/agent-skills/docs/grounding/claude-code-memory.md`.
 
-## Reading a file in another checkout adds its AGENTS.md `subject:second-agents-file`
+## Reading a file in another checkout adds its AGENTS.md `subject:reading-in-another-checkout-can-add-its-agents-file`
 
 ### Observed in agents working in pool slots, Claude Code 2.1.354 `tag:applicability`
 

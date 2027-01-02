@@ -52,7 +52,7 @@ could not.
 | --- | --- |
 | Paths under a `[walk]` row of the manifest | The project says so, in a file that reviewers read. |
 | Generated files | Their text is judged where it was written. See `design@model@every-declared-path-is-checkable`. |
-| Plan material, material at any depth in subject registers and archived excerpts | They preserve what someone observed, mistakes included. See `design@model@a-harvested-slice-is-frozen`. |
+| Plan material, material at any depth in subject registers and archived excerpts | They preserve what someone observed, mistakes included. See `design@model@material-is-not-checked-and-defines-nothing`. |
 | Files other than `.md`, `.rs`, `.toml`, `.yml` and `.yaml` | The tool has no grammar for them. See `design@model@comments-of-configuration-files`. |
 | Names the tool refuses | They are reported instead. See `design@model@unportable-names-refused`. |
 
@@ -82,7 +82,7 @@ Compare the file counts described in
 `design@check@summary-prints-the-walked-file-count`. If they differ for one
 commit, compare the two lists, then the exclude files and the Git versions.
 The per-user ignore file is not a suspect, since
-`design@git@per-user-ignore-file-pinned` disables it. Reporting the hidden files
+`design@git@per-user-ignore-file-left-out` disables it. Reporting the hidden files
 directly is proposed in
 `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`.
 
@@ -114,7 +114,7 @@ relies on the same rules when a citation points into one, per
 `design@model@ignored-targets-are-not-asserted`. Files that the tool or an
 extension writes are known to the writer, which supplies their paths. The
 listings that registers used to keep are recognised in the same way, per
-`design@model@a-file-register-index-is-rows`.
+`design@model@file-registers-keep-no-committed-list`.
 
 Reading any of these as authored text would also be wrong. A listing repeats
 the identifiers its sources define, so each would appear to be defined twice.
@@ -131,7 +131,7 @@ With a single changelog crate there is nothing to assemble, per
 `design@model@assembled-changelog-from-two-crates`. The key then has no effect
 on the walk and a file at that path is read as any other. One that still
 carries the generated header is reported under
-`design@check@generated-header-at-an-unassembled-path`.
+`design@check@a-leftover-assembled-changelog-is-reported`.
 
 - `relies-on` `design@model@git-supplies-the-walk`
 
@@ -211,7 +211,7 @@ the level `all`, which admits nothing that `entries` would refuse.
 - `relies-on` `design@check@citation-free-paths`
 - `relies-on` `design@knowledge-architect@versioning-policy`
 
-## Why is a symbolic link or a submodule not read as a document? `subject:links-are-no-documents`
+## Why is a symbolic link or a submodule not read as a document? `subject:symbolic-links-and-submodules-are-not-read`
 
 Suppose `notes.md` is a symbolic link to a file outside the project. Opened
 through the filesystem, it yields the text of that file. In a commit, Git stores
@@ -231,7 +231,7 @@ A submodule raises another concern. Git lists one entry for the whole
 repository beneath it and never descends. Passing over it in silence would
 suggest that its documents had been checked. What a submodule should mean to
 the project that holds it is an open question in
-`issue@check@a-submodule-is-a-project-of-its-own`.
+`issue@check@what-is-a-submodule-to-its-project`.
 
 ### A project can keep one deliberately
 

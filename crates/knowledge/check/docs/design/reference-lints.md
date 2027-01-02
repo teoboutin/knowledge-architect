@@ -4,13 +4,13 @@ A broken citation is easy to report once it has been recognised. This area
 deals with pointers that never reach that point because the author wrote
 them in some other way, and with files whose readers can't follow any
 citation. The rule that recognises a well-formed span is
-`design@model@at-span-candidate-rule`.
+`design@model@a-citation-is-known-by-its-first-word`.
 
 The assembled changelog at the root of this repository is generated and is
 not examined here. Findings about its text arise in the changelogs of the
 crates it is built from.
 
-## Report a citation written without its backticks `subject:reference-shape-outside-span`
+## Report a citation written without its backticks `subject:a-citation-without-backticks-is-reported`
 
 An author meets a finding on a citation and removes the backticks. The
 finding goes away and the sentence still sends readers to the same place.
@@ -110,11 +110,11 @@ id, since the checker cannot tell which sentences are concerned.
 
 For this lint a commit message has two relevant trees, since a commit can remove the entry
 it talks about. The candidates of both are considered, as explained in
-`design@check@message-references-resolve-in-either-tree`. The entry offered
+`design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`. The entry offered
 can then be the one the commit removes, and its citation is right. That is why
 the finding speaks of another entry.
 
-## Report an entry's id used as a plain word `subject:plain-word-lint`
+## Report an entry's id used as a plain word `subject:an-id-used-as-a-plain-word-is-reported`
 
 The same pointer can be written with no backticks at all. The sentence then
 gives no typographic hint that it depends on an entry, and it goes stale in
@@ -174,8 +174,8 @@ The rules text of an external specification raises the same difficulty.
 
 The three lints on ids therefore skip text in double quotation marks,
 straight or curly, and blockquotes. The three are
-`design@check@reference-shape-outside-span`,
-`design@check@backticked-bare-id` and `design@check@plain-word-lint`. The
+`design@check@a-citation-without-backticks-is-reported`,
+`design@check@backticked-bare-id` and `design@check@an-id-used-as-a-plain-word-is-reported`. The
 writer can add a citation next to the quotation when readers need one.
 
 ### How far can a quotation reach?
@@ -229,7 +229,7 @@ spared.
 The choice about old citations says little about this newer habit. A lint
 limited to a document's own headings inside that document would not touch other
 tools' notation. The question is open in
-`issue@check@a-plain-hash-item-name-is-read-by-nothing`. A name in this form
+`issue@check@a-hash-slug-for-a-work-heading-is-unchecked`. A name in this form
 that survives review and misleads someone is evidence to add there.
 
 ## Let the author replace a misspelled pointer `subject:id-lints-write-no-fix`
@@ -269,8 +269,8 @@ should preserve such shortcuts or show that it no longer needs them.
 Reopen the scan when the lints add more than 10% to a check of this
 repository. An agent proposed that figure as a default, and we found no sign that
 anybody weighed it. Beyond it, look
-again at `design@check@reference-shape-outside-span`,
-`design@check@backticked-bare-id` and `design@check@plain-word-lint`.
+again at `design@check@a-citation-without-backticks-is-reported`,
+`design@check@backticked-bare-id` and `design@check@an-id-used-as-a-plain-word-is-reported`.
 
 On 25 December 2026 the lints added 5 to 6%. Eight takes gave medians of
 470 to 487 ms with them and 444 to 463 ms without. On 22 November, on the
@@ -321,7 +321,7 @@ with the reader.
 
 A project can declare such files in its manifest, under the globs described
 in `design@model@citation-free-globs`. The declaration adds an obligation.
-The other checks still apply, as `design@check@the-regime-has-no-opt-out`
+The other checks still apply, as `design@check@no-switch-turns-off-a-rule`
 requires, so declaring a file can't be a way to quiet it.
 
 ### Files read away from any project

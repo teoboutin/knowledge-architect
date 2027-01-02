@@ -9,7 +9,7 @@ An **anchor** is the short name of a place that owns files and records, such
 as a component. `design@model@anchors-are-components-and-locations` explains
 which places have one. What the checker does with paths and Markdown links
 written outside a citation belongs to `design@check@unanchored-path-first-segment-here`
-and `design@check@links-are-navigation-rows`.
+and `design@check@relative-links-only-in-readmes-and-working-documents`.
 
 ## Why does a path citation name an owner as well as a file? `subject:every-path-names-its-anchor`
 
@@ -45,7 +45,7 @@ need no explanation. The owner found anchored paths excessive ceremony and
 at first preferred links. The argument about silent changes of target led to
 keeping anchored paths in knowledge records, where text is moved, quoted and
 read apart from its file. Links remain the better form where a reader
-browses from page to page, and `design@check@links-are-navigation-rows` says
+browses from page to page, and `design@check@relative-links-only-in-readmes-and-working-documents` says
 where that is.
 
 | A writer could use | What it gives | What it loses |
@@ -119,7 +119,7 @@ correctly.
 They once had one. The word `plans` stood for the directory, in the citation of
 one document as in that of the list. Working documents belong to the project as a whole, so
 `` `work@<id>` `` and `` `register@work` `` say as much without an anchor and
-have the same form in every project. See `design@model@plan-document-kinds`. A
+have the same form in every project. See `design@model@one-identifier-for-a-whole-undertaking`. A
 project can now use the name `plans` for a place of its own.
 
 ### What happens to a word used where it means nothing
@@ -344,7 +344,7 @@ describe the missing behaviour without inventing a file name for it. If
 agreed designs repeatedly need to name future files, the restriction
 should be reconsidered.
 
-- `relies-on` `design@model@plan-register`
+- `relies-on` `design@model@work-in-progress-can-be-listed-and-cited`
 - `relies-on` `design@knowledge@plain-text-is-no-repair`
 
 ## Cite a register by name, whatever files hold it `subject:register-home-reference`
@@ -390,7 +390,7 @@ the phrase “design home” used in the records. The owner found it odd to read
 and preferred `register`. The remaining cost is that someone reading the text
 without the tools sees which register is meant and not which file to open.
 In a viewer for the record a reader could follow these citations with a click, as
-`issue@knowledge@the-documents-do-not-render-as-a-site` describes.
+`issue@knowledge@explore-the-record-and-publish-documentation` describes.
 
 - `relies-on` `design@check@heading-register-two-shapes`
 - `relies-on` `design@model@trailing-slash-claims-directory`
@@ -426,7 +426,7 @@ and a `planned` citation is left alone.
 
 - `relies-on` `design@model@register-home-reference`
 
-## Why can't a working document be cited by its path? `subject:plan-document-path-citation-refused`
+## Why can't a working document be cited by its path? `subject:working-documents-cited-by-id-not-path`
 
 Working documents are deleted when their work ends. Before that, someone has to
 find what still refers to them. If some records named the document and others named
@@ -452,4 +452,4 @@ document is kept.
 Files placed directly in docs/work/ belong to no undertaking. An optional
 README there belongs to the root and is cited as `` `path@<project>@docs/work/README.md` ``.
 
-- `relies-on` `design@model@plan-document-kinds`
+- `relies-on` `design@model@one-identifier-for-a-whole-undertaking`

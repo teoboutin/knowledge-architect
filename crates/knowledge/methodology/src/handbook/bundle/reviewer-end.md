@@ -46,7 +46,7 @@ Begin with a direct answer to what you are here to find, in two or three sentenc
 2. **One line on where you started**, with what you read first and where you left the order of your role, and **one line for each check**.
 3. **The questions you chose** to follow further, why, and what came out.
 4. **What you were asked, what you examined, what withstood your challenges and what you could not examine.** If you were told beforehand something that you were meant to find unaided, say how that limits your judgement.
-%% The author chooses the questions and may not see one. See `design@methodology@observed-habits`.
+%% The author chooses the questions and may not see one. See `design@methodology@safeguards-lost-when-the-instructions-were-relaxed`.
 5. **What lies outside your assignment**, such as a question that nobody may have been given, or useful knowledge that could get lost, with where you found it.
 
 A review can find nothing to change. Return what you have established even if some questions stay open.

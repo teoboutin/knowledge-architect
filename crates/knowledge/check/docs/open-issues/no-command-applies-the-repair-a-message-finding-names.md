@@ -21,7 +21,7 @@ type each replacement that the finding already names. We have not examined wheth
 
 - A reference without backticks, or a bare id in backticks with one candidate, already names its target. Even then the sentence may be about
   another entry that had this id, as `design@check@backticked-bare-id` tells.
-- A plain word that is an entry's id has two repairs, the citation or another name for the entry, per `design@check@plain-word-lint`. A tool would have
+- A plain word that is an entry's id has two repairs, the citation or another name for the entry, per `design@check@an-id-used-as-a-plain-word-is-reported`. A tool would have
   to choose, which `design@check@safe-fix-definition` refuses.
 - For a reference to a heading of a deleted plan, the author chooses between words and a design that took it over.
 

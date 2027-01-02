@@ -13,7 +13,7 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/LICENSE-MIT", "/LICENSE-APA
 
 [dependencies]
 # The parsers. A comment's content is markdown, so the markdown parser runs over every kind of file.
-# The other grammars say which byte ranges are comments at all, per `design@model@grammars-not-prefixes`.
+# The other grammars say which byte ranges are comments at all, per `design@model@parsers-find-the-prose-in-source-files`.
 pulldown-cmark = { version = "0.13", default-features = false }
 regex = "1.13.1"
 tree-sitter = "0.25"

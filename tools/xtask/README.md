@@ -109,7 +109,7 @@ after each push. It asks `gh` every half minute and prints one line at the end, 
 | 4 | There is no pull request, `gh` or Git failed at the first question, or there was no result in time. |
 
 It waits for the commit that was HEAD when you started it. After another push, start it again. Why it asks GitHub in this way
-is `design@knowledge-architect@ci-trigger-shape`.
+is `design@knowledge-architect@when-ci-runs-and-which-result-counts`.
 
 ## Good to know
 

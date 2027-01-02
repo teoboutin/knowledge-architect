@@ -23,7 +23,7 @@ much of that time back from this alone. When the tests of `transcript` stopped s
 ## What is in the way
 
 - `history` and `init` print as they work. See
-  `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+  `issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
 - A command that nobody listens to ends the process, which would end the test program too.
 
 ## Leads

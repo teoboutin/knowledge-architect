@@ -190,7 +190,7 @@ fn the_home_is_home_or_on_windows_userprofile() {
         .contains("neither HOME nor USERPROFILE"));
 }
 
-/// A relative `XDG_CONFIG_HOME` is ignored, as `grounding@transcript@configuration-root` asks. Read
+/// A relative `XDG_CONFIG_HOME` is ignored, as `grounding@transcript@xdg-config-home-when-unset-or-relative` asks. Read
 /// from the working directory, it would let a project supply the file.
 #[test]
 fn the_file_sits_under_the_xdg_base_or_appdata() {

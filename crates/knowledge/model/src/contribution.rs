@@ -1,4 +1,4 @@
-//! What an extension gives phase 1, as data, per `design@model@contribution-is-data`.
+//! What an extension gives phase 1, as data, per `design@model@extensions-reach-the-model-as-data`.
 
 use std::path::PathBuf;
 

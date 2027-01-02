@@ -109,12 +109,12 @@ Until 26 December 2026 the check accepted this directory through any anchor abov
 A file of a working document or the home of a register may also be below another anchor.
 Correcting the owner of the path would lead the writer to a second refusal. The
 finding goes directly to the form for the document or the register, as
-`design@model@plan-document-path-citation-refused` and
+`design@model@working-documents-cited-by-id-not-path` and
 `design@model@path-to-a-home-is-reported` explain.
 
 - `relies-on` `design@model@every-path-names-its-anchor`
 
-## Where can readers follow a relative Markdown link? `subject:links-are-navigation-rows`
+## Where can readers follow a relative Markdown link? `subject:relative-links-only-in-readmes-and-working-documents`
 
 Someone browsing a repository on a forge expects to click from one page to the
 next. They may have none of our tools. A README.md or an index.md serves this
@@ -159,7 +159,7 @@ climbing no higher than the document's own directory. The target must exist even
 when its contents are not checked.
 
 From elsewhere, the document is cited by its identity. A README may also link
-into it for a visitor. `design@model@plan-document-path-citation-refused` explains
+into it for a visitor. `design@model@working-documents-cited-by-id-not-path` explains
 the citation and what such a link costs.
 
 ### A register's introduction must lead to its parts

@@ -124,7 +124,7 @@ impl Invocation {
         command
             .current_dir(&self.root)
             // A line in the user's own ignore file would take a document out of the checks on one
-            // machine alone, per `design@git@per-user-ignore-file-pinned`.
+            // machine alone, per `design@git@per-user-ignore-file-left-out`.
             .args(["-c", "core.excludesFile=/dev/null"])
             .args(&self.args);
         // `GIT_INDEX_FILE` stays. A pre-commit hook needs it to read the index its commit records,
@@ -227,7 +227,7 @@ pub(crate) fn as_path(bytes: &[u8]) -> PathBuf {
 }
 
 /// A path is text here, so a name that is not UTF-8 loses its bytes and no longer matches the file,
-/// per `issue@git@paths-are-decoded-outside-the-listings`.
+/// per `issue@git@non-utf-8-and-backslash-names-get-a-wrong-answer`.
 #[cfg(not(unix))]
 pub(crate) fn as_path(bytes: &[u8]) -> PathBuf {
     PathBuf::from(String::from_utf8_lossy(bytes).into_owned())
@@ -263,7 +263,7 @@ pub(crate) fn named(path: &Path) -> String {
 /// Git separates segments with `/` everywhere, and refuses `\` in the index on Windows, per
 /// `design@git@a-path-is-bytes`. On the other systems `\` can be part of a name and stays. A name
 /// with `\` that was committed there is mistaken for another path on Windows, per
-/// `issue@git@paths-are-decoded-outside-the-listings`.
+/// `issue@git@non-utf-8-and-backslash-names-get-a-wrong-answer`.
 fn named_to_git(text: &str, windows: bool) -> String {
     if windows {
         text.replace('\\', "/")

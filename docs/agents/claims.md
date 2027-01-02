@@ -14,7 +14,7 @@ It differs from `habit@agents@states-false-things-with-confidence`. There a sour
 there is nothing to look at, so checking the project finds no contradiction.
 
 - A design defended a check in our library because other programs could call
-  it. Nobody could name one. See `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
+  it. Nobody could name one. See `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`.
 - The record gave the owner a reason for the name of a tool. They had given none. See
   `design@knowledge@rules-that-work-against-their-purpose`.
 
@@ -49,7 +49,7 @@ comments and answers to the owner, who may decide on them.
 
 The figure is for 26 November to 7 December 2026. It counts sessions whose own report admits a lapse of the rule to check each claim, false
 premises put to the owner included. Nearly all were caught before the merge.
-`issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`
+`issue@methodology@no-cue-to-check-the-claims-of-a-commit-message`
 has the other periods. Over all of them it is 103 of 126 sessions. Statements about code are affected as well. In one
 large change to a record, a reader who checked every statement found 10
 false ones and about 50 imprecise ones. A pass over the comments of our code on 25 December 2026 corrected 205 false ones, though
@@ -118,7 +118,7 @@ to return to the start.
 
 A count that a reviewer had reported wrongly was repeated in two commit messages and
 reached a main branch. In our first intake of retrospective reports, two of 40 findings rested on a
-false premise, per `grounding@methodology@intake-reliability`.
+false premise, per `grounding@methodology@how-far-session-reports-could-be-trusted`.
 
 An agent can also start the premise itself, by describing a failure as a missing safeguard. After giving the owner wrong counts, one wrote in a
 report that nothing had shown it that a statement had no source. That assumes that something could. The owner fears this kind most, because the next

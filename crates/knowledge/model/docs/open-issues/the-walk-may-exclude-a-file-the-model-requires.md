@@ -5,7 +5,7 @@ kind: observation
 
 A project can name in `skip-files`, `skip-dirs` or `exclude` a file that the model is built from. Some rows are refused, some lead
 to a finding about something else, and some pass. Nobody can state the rule from what they see. What an excluded file defines
-is missing from the model, and so from every conclusion drawn from it, against `principle@incomplete-verification`.
+is missing from the model, and so from every conclusion drawn from it, against `principle@answers-show-their-limits`.
 
 Tried in December 2026 on a new project with the handbook, with a row for one file at a time:
 
@@ -20,7 +20,7 @@ Tried in December 2026 on a new project with the handbook, with a row for one fi
 | README.md of the project or of a component, docs/open-issues/README.md | Nothing |
 | docs/principles.md, docs/assumptions.md, AGENTS.md, knowledge-architect.toml, the README.md of the handbook | Nothing |
 
-The files in the last row lose nothing. The first ones are generated and still compared with their sources, as `design@check@shared-entry` says
+The files in the last row lose nothing. The first ones are generated and still compared with their sources, as `design@check@handbook-must-match-its-sources-and-the-running-tool` says
 for AGENTS.md. The walk never reads the manifest. A row can name it to keep a linked manifest, as in
 `issue@check@a-linked-manifest-splits-the-readers`.
 

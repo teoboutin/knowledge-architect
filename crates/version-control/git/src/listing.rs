@@ -332,7 +332,7 @@ pub fn tracked_and_ignored(root: &Path) -> io::Result<Vec<PathBuf>> {
 /// such as `target/` against a path that is not on disk only if the slash is there. Do not look at
 /// the disk instead, since the answer would then differ between a fresh clone and a built one.
 ///
-/// A name that is not UTF-8 is changed, per `issue@git@paths-are-decoded-outside-the-listings`.
+/// A name that is not UTF-8 is changed, per `issue@git@non-utf-8-and-backslash-names-get-a-wrong-answer`.
 pub fn ignore_query(target: &Path, claims_dir: bool) -> String {
     let mut out = named(target);
     if claims_dir && !out.ends_with('/') {

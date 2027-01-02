@@ -51,4 +51,4 @@ The answers of the owner gave two questions that decided most of them. Does the 
 ### Why the earlier comparison missed these
 
 The comparison of 25 December 2026 asked its readers for safeguards against behaviour that agents had been seen to have, and told them to leave out mere form. A rule without a reason or a known case fell through. No reader
-was given the directory of text fragments that several old pages shared. See `design@methodology@observed-habits` for what that comparison did find.
+was given the directory of text fragments that several old pages shared. See `design@methodology@safeguards-lost-when-the-instructions-were-relaxed` for what that comparison did find.

@@ -9,7 +9,7 @@ A project from version 0.12.0 or earlier declares no handbook. Setup offers
 the handbook alone, and these subjects describe a project that has it unless they
 say otherwise.
 
-## Choose harnesses without changing what the project tells its readers `subject:agents-table`
+## Choose harnesses without changing what the project tells its readers `subject:harness-list-decides-which-agents-are-written`
 
 A project may want its record checked long before anyone gives work to an
 agent. Another may use Claude and Codex together. The `[agents] harness`
@@ -22,7 +22,7 @@ Someone opening the project needs its purpose, its map and its methods
 whether or not they can dispatch a reviewer. AGENTS.md and the handbook
 are therefore required under every selection, the empty one included.
 Reading past sessions is independent too, as explained in
-`design@transcript@transcript-command-reads-any-project`.
+`design@transcript@what-the-transcript-reader-is-for`.
 
 Before the instructions were shared, an empty list meant that the project
 had no agent files at all and nothing about them was checked. A reader of
@@ -70,7 +70,7 @@ belongs beside the code, and its reason belongs in the record, where
 someone investigating the component will look. Reconsider this if
 contributors keep missing a local constraint that has both.
 
-## Can a newcomer rely on the instructions in this checkout? `subject:shared-entry`
+## Can a newcomer rely on the instructions in this checkout? `subject:handbook-must-match-its-sources-and-the-running-tool`
 
 An agent starting work reads AGENTS.md and the pages it links to. If those
 pages belong to another version of the methods, or somebody changed a page
@@ -95,7 +95,7 @@ the question for the integrated tree.
 
 The declaration in the manifest gives the generator AGENTS.md, the whole
 handbook directory and the two directories of agent definitions described
-in `design@check@agents-table`. If someone deletes AGENTS.md and its source together,
+in `design@check@harness-list-decides-which-agents-are-written`. If someone deletes AGENTS.md and its source together,
 the project still says it publishes a handbook and the check still fails.
 Recognising adoption from the files would have treated the same
 accident as a project that never adopted one.
@@ -105,7 +105,7 @@ pages are read by agents all day, and owning the directory is enough to protect
 them. The owner wanted no such notice there, and later thought they "might have been a bit too conservative", since a few
 words cost few tokens. The
 handbook's catalogue tells a contributor where to edit instead.
-See `design@check@index-takes-no-dry-run` for what happens to someone who
+See `design@check@regeneration-discards-hand-edits` for what happens to someone who
 edits the published page.
 
 ### Say it before Codex cuts the entry page
@@ -170,9 +170,9 @@ and then at this choice.
 The generated pages define no part of the record. A stale handbook leaves
 every citation as readable as before, so these findings belong to the last
 phase and appear beside the others. Setup handles adoption under
-`design@cli@setup-ownership`, because it involves text the project wrote.
+`design@cli@adoption-keeps-what-the-project-wrote`, because it involves text the project wrote.
 
-## Keep one machine's files out of every clone `subject:local-file-ignored`
+## Keep one machine's files out of every clone `subject:files-of-one-machine-stay-out-of-commits`
 
 Two places under .knowledge-architect/ belong to a single clone.
 
@@ -186,9 +186,9 @@ has often seen agents commit every file without a second look. A reminder
 when the file is created comes too late for them. Ask for the ignore rules
 in advance, even while the files do not exist. Git can answer cheaply, which
 is the case for a check under
-`design@knowledge-architect@ask-by-reliance`.
+`design@knowledge-architect@ask-a-project-only-what-we-rely-on`.
 
-- `relies-on` `design@knowledge-architect@ask-by-reliance`
+- `relies-on` `design@knowledge-architect@ask-a-project-only-what-we-rely-on`
 
 ### The pool causes trouble before anyone commits it
 
@@ -219,11 +219,11 @@ Git's ordinary answer depends on more than the committed rules. A path
 already in the index counts as not ignored. A clone's exclude file can cover
 it. On a disk that folds case, a rule in the wrong case matches. We ask with
 `--no-index` and `core.ignorecase=false`, set the personal excludes file aside
-as in `design@git@per-user-ignore-file-pinned`, and accept only a match that
+as in `design@git@per-user-ignore-file-left-out`, and accept only a match that
 comes from a .gitignore file. The exact invocation is in
 `path@git@src/listing.rs`.
 
-- `relies-on` `design@git@per-user-ignore-file-pinned`
+- `relies-on` `design@git@per-user-ignore-file-left-out`
 
 Git reads ignore files from the disk. A staged tree or an old commit is
 therefore judged with the coverage of the working tree, while the literal
@@ -282,7 +282,7 @@ The name appears inside a code span on one line. An empty value, a line
 break or a backtick would break the sentence around it, so it is refused
 and the default stands.
 
-## Why does an old commit keep its own handbook? `subject:only-check-compares-installed-files`
+## Why does an old commit keep its own handbook? `subject:an-old-commit-keeps-its-own-handbook`
 
 The handbook depends on two things, the project's sources and the methods
 bundled with the tool. Upgrading the tool changes pages in a project

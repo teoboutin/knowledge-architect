@@ -50,7 +50,7 @@ fn job<'a>(workflow: &'a str, name: &str) -> Vec<&'a str> {
 /// The ruleset on main requires a check named `check`, and GitHub matches it by that name alone.
 /// A second job of the name could satisfy it. A job that calls a reusable workflow is reported
 /// under a composed name, and every pull request would wait for ever. See
-/// `design@knowledge-architect@ci-trigger-shape`.
+/// `design@knowledge-architect@when-ci-runs-and-which-result-counts`.
 #[test]
 fn ci_yml_alone_reports_the_check_a_merge_waits_for() {
     let mut reporting = Vec::new();

@@ -211,7 +211,7 @@ we teach. Establish where the evidence runs out before choosing a repair.
 
 The reference on assessing the record teaches these questions to every project.
 
-When designing a selection tool of ours, identify what it cannot see, as `principle@incomplete-verification` asks of any result. Give
+When designing a selection tool of ours, identify what it cannot see, as `principle@answers-show-their-limits` asks of any result. Give
 readers a route beyond its results. An author and an independent
 reviewer starting from the same selection can share the same omission.
 
@@ -227,7 +227,7 @@ Several gaps can coexist. Repairing a missing declaration can make
 the warning discoverable while leaving the reader without a reason
 to look. Try the route again from the problem alone. When the evidence
 cannot distinguish competing explanations, preserve that uncertainty.
-See `design@methodology@evidence-scope` for what a trial can establish.
+See `design@methodology@quality-of-a-method-is-judged-in-real-work` for what a trial can establish.
 
 ## Keep durable knowledge with the project `subject:the-record-lives-in-the-repository`
 

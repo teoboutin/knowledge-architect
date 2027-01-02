@@ -618,7 +618,7 @@ fn comment_lines(text: &str) -> Vec<String> {
 }
 
 /// A new component changes the project map in AGENTS.md. With anything staged, even an unrelated
-/// README, the page then differs between the two trees, per `design@check@fix-refusal-mixed-state`.
+/// README, the page then differs between the two trees, per `design@check@fix-refuses-to-spoil-a-partial-commit`.
 #[test]
 fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     let scratch = Scratch::new("staged-component");

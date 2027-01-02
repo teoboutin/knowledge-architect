@@ -15,7 +15,7 @@ const ENTRY: &str = "AGENTS.md";
 
 /// Directories of agent definitions, one for each harness we generate for. We own each whichever
 /// harnesses a project selects, so that dropping one removes its definitions. A project's own
-/// agents live beside them. See `design@check@agents-table`.
+/// agents live beside them. See `design@check@harness-list-decides-which-agents-are-written`.
 ///
 /// The generator spells these paths again in `path@methodology@src/handbook/definition.rs`. A test
 /// of the checker compares the two.

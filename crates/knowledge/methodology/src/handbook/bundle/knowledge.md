@@ -22,10 +22,10 @@ seen the earlier version. So go in this order.
 
 {{fragment:reviewer-checks}}
 
-%% See `design@methodology@observed-habits`. Each check answers a habit and looks superfluous when the work is good. The habits are
+%% See `design@methodology@safeguards-lost-when-the-instructions-were-relaxed`. Each check answers a habit and looks superfluous when the work is good. The habits are
 %% `habit@agents@tells-the-change`, `habit@agents@invents-a-ground`, `habit@agents@overweights-the-owner`, `habit@agents@stretches-an-argument`,
 %% `habit@agents@states-false-things-with-confidence`, `habit@agents@loses-conditions-in-a-rewrite`, `habit@agents@contradicts-the-record-unsaid`
-%% and `habit@agents@leaves-an-issue-behind`.
+%% and `habit@agents@leaves-an-issue-out-of-date`.
 ### 1. How entries are written
 
 Judge what you marked by [Explain why it is this way now](handbook:methods/record.md#explain-why-it-is-this-way-now). Would it be worth writing if the project had come here

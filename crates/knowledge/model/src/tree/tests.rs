@@ -849,7 +849,7 @@ fn an_unread_heading_names_the_repair_for_an_underline_meant_as_none() {
         [("notes.md:3".to_string(), TreeFinding::UnreadHeading)]
     );
     // The rest of the wording is free to change, per
-    // `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
+    // `design@knowledge-architect@tests-compare-the-finding-before-its-text`.
     let (_, action) = TreeFinding::UnreadHeading.texts(&RenderContext::default());
     assert!(action.contains("opens with `#` marks"), "{action}");
     assert!(

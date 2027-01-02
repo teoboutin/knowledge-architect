@@ -2,8 +2,8 @@
 
 `cargo x <command>` runs tools/xtask, which is never published. `gates` runs our list of checks through the library that
 other projects use, `register@gates@design`. `mutate` runs our mutation library over this repository.
-`ci-watch` waits for the check that a merge needs, `design@knowledge-architect@ci-trigger-shape`.
-`release-checks` makes the comparisons of a release that need no judgement, `design@xtask@release-comparisons`.
+`ci-watch` waits for the check that a merge needs, `design@knowledge-architect@when-ci-runs-and-which-result-counts`.
+`release-checks` makes the comparisons of a release that need no judgement, `design@xtask@release-checks-that-need-no-reader`.
 `transcript-kinds` counts the kinds of lines in harness transcripts, which we need when their format changes.
 
 ## Which commands belong in xtask? `subject:a-local-task-is-the-maintenance-tool-s`
@@ -28,7 +28,7 @@ those who maintain the reader. Reading a transcript helps every project, so that
 `path@xtask@src/main.rs` names the commands, and each has its own module. This keeps a new command away from the others. It was the
 design of the agent that wrote the tool.
 
-## What does a release compare without a reader? `subject:release-comparisons`
+## What does a release compare without a reader? `subject:release-checks-that-need-no-reader`
 
 A version on crates.io cannot be replaced, and a crate overlooked before the tag stops the upload after the crates before it are out.
 Until 0.13.0 a session compared citations, package contents and the state of crates.io by reading, for each of 13 crates. `cargo x release-checks`

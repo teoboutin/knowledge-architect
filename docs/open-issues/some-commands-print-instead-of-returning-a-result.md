@@ -40,7 +40,7 @@ kept the plain manifest for that reason.
 ## What it would give
 
 - Tests that compare facts and need no process. That matters most on Windows, where starting processes takes much
-  of the time. `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary` has the measurements.
+  of the time. `issue@testing@run-most-klarch-tests-in-process` has the measurements.
 - Another way to show the same result. There is none today. The one we had, for MCP, was removed.
 
 ## Lead

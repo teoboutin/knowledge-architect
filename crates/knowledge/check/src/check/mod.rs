@@ -138,7 +138,7 @@ impl Report {
 ///
 /// Outside this crate, get one from [`crate::commands::Gathered`]. A new input then breaks no
 /// caller.
-// Non-exhaustive per `design@knowledge-architect@ne-minimal`.
+// Non-exhaustive per `design@knowledge-architect@few-public-types-are-non-exhaustive`.
 #[non_exhaustive]
 pub struct Inputs<'a> {
     /// The text of each generated file in the tree judged, by project-relative path.

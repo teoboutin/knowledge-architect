@@ -54,8 +54,8 @@ in every component would only give obsolete advice more places
 to survive.
 
 The former index.md stays a reserved path, as explained in
-`design@model@a-file-register-index-is-rows`. A working document has a layout
-of its own. See `design@model@plan-document-directory`.
+`design@model@file-registers-keep-no-committed-list`. A working document has a layout
+of its own. See `design@model@a-working-document-owes-only-a-readme`.
 
 ## How can contributors regroup files without changing citations? `subject:groups-are-subdirectories`
 

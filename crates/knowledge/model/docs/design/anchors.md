@@ -57,7 +57,7 @@ explains.
 
 The goals belong to the whole project and are kept at the root. So is the
 introduction that agents read first, checked under
-`design@check@shared-entry`. Version 0.12.0 also expected a CLAUDE.md in each
+`design@check@handbook-must-match-its-sources-and-the-running-tool`. Version 0.12.0 also expected a CLAUDE.md in each
 component. We no longer ask for one, even in an old commit, because a project
 removing the old layout would be told to write the file it just deleted.
 
@@ -86,7 +86,7 @@ asks for. Its issues are cited like any others, as in
 | Where the registers live | Below its docs/ directory | Directly below its own directory, or at that directory |
 
 A location's directory is already documentation, so a further docs/ level
-would only lengthen the path. `design@model@home-at-the-carrier-path` covers a
+would only lengthen the path. `design@model@register-in-a-location-s-own-directory` covers a
 register kept at the directory itself.
 
 ### Records closest to their subject win
@@ -107,7 +107,7 @@ show at all times, so its absence is a finding.
 ### Working documents bring their own anchors
 
 Each directory of docs/work/ is an anchor of its own. The headings of its
-documents then share one namespace, as `design@model@plan-document-kinds`
+documents then share one namespace, as `design@model@one-identifier-for-a-whole-undertaking`
 explains. Nobody declares it, because contributors create it by starting
 a working document. The list of working documents belongs to the root,
 like the goals.
@@ -195,7 +195,7 @@ used a short form that began with the anchor. With a component named `design`,
 the first word of such a text could be read either way, and the diagnosis
 of an old or mistaken citation would be misleading. Names of kinds are
 therefore refused for anchors, including registers declared by the project and
-the reserved words of `design@model@harness-kinds`.
+the reserved words of `design@model@retired-instruction-kinds-stay-reserved`.
 
 This means that adding a register can conflict with an existing component. The
 finding appears in the manifest, where both names can be seen.

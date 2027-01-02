@@ -603,7 +603,7 @@ fn a_run_killed_mid_mutation_is_restored_byte_for_byte() {
     }
     run.kill().expect("killing the run");
     run.wait().expect("reaping the run");
-    // The command the run started outlives it, per `design@mutate@hard-kill-leaves-the-command`;
+    // The command the run started outlives it, per `design@mutate@what-can-leave-a-mutant-or-a-command-behind`;
     // stop it.
     s.write("stop", "");
     assert!(
@@ -880,7 +880,7 @@ fn linked_worktree(s: &Sandbox) -> PathBuf {
     ] {
         let git = Command::new("git")
             // The file is compared byte for byte, and the machine's setting could convert it at the
-            // checkout, per `design@mutate@git-converts-no-line-ending`.
+            // checkout, per `design@mutate@patches-applied-without-git-conversions`.
             .args(["-c", "core.autocrlf=false"])
             .args(args)
             .current_dir(s.root())

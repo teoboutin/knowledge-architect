@@ -15,7 +15,7 @@ pub(crate) enum ToolEvent {
     Result { is_error: Option<bool> },
 }
 
-/// What a kept line is, per `design@transcript@transcript-labels-in-code`.
+/// What a kept line is, per `design@transcript@each-printed-line-is-labelled-by-author`.
 ///
 /// For a new label, look at `never_cut`, `in_conversation` and `owner_typed` below. The compiler
 /// does not ask for it there. `list` takes every role that begins with `owner` as a sign that the

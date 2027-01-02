@@ -46,7 +46,7 @@ fn transcript_exit_codes_follow_the_ladder() {
 }
 
 /// Clap refuses these values, per
-/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. The transcript directory
+/// `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`. The transcript directory
 /// here does not exist, and would give another message if it were looked for first.
 #[test]
 fn transcript_refuses_a_date_or_a_pattern_while_parsing() {

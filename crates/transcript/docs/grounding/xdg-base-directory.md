@@ -6,7 +6,7 @@ at <https://specifications.freedesktop.org/basedir/latest/>. They ground the loc
 again at that address. Which of the readings below the redaction takes, and why, is
 `design@transcript@user-level-redaction-file`.
 
-## Where to look for configuration when the environment varies `subject:configuration-root`
+## Where to look for configuration when the environment varies `subject:xdg-config-home-when-unset-or-relative`
 
 ### The base directory of user configuration
 

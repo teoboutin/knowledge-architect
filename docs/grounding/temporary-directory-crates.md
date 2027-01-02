@@ -3,7 +3,7 @@
 Findings read in the sources of crates, at the versions named, as crates.io served them on
 2026-11-24, for `design@knowledge-architect@scratch-removed-by-a-guard`. Each is read again at the source it names: `https://static.crates.io/crates/<name>/<name>-<version>.crate`.
 
-## What can clean up after an interrupted run? `subject:cleanup-guarantees`
+## What can clean up after an interrupted run? `subject:what-temporary-directory-crates-remove`
 
 ### Source comparison with no Windows trial `tag:applicability`
 

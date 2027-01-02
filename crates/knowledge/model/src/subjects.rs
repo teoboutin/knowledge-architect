@@ -1,5 +1,5 @@
 //! Registers organised into areas of subjects. What a reader can trust about such a hierarchy is
-//! explained in `design@model@establish-subject-structure`.
+//! explained in `design@model@files-found-first-maps-give-the-order`.
 //!
 //! What was observed is kept even when the hierarchy cannot be used. A map entry must never be the
 //! only way to find a document.

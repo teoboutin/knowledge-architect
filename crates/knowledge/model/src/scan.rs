@@ -3,7 +3,7 @@
 //! `source` has already decided which text is prose: a Markdown file, the comments of a Rust, TOML
 //! or YAML file, and some strings of Rust. The scanner has no manifest. It records a span holding an `@` as
 //! written, and `entity::candidate` decides whether that is a reference, per
-//! `design@model@at-span-candidate-rule`. An extension looks for its own markers in the same prose,
+//! `design@model@a-citation-is-known-by-its-first-word`. An extension looks for its own markers in the same prose,
 //! per `design@check@an-extension-builds-its-own-model`.
 
 use std::sync::LazyLock;
@@ -66,7 +66,7 @@ pub enum Observation {
         beside_issue: bool,
     },
     /// A word of the grammar `[a-z0-9]+(-[a-z0-9]+)+`, outside backticks and quotations. The lint
-    /// reports it where the entity table defines it as an id, per `design@check@plain-word-lint`.
+    /// reports it where the entity table defines it as an id, per `design@check@an-id-used-as-a-plain-word-is-reported`.
     ///
     /// A part of a file name, a path, a longer word, a URL or an HTML comment on the line is not
     /// recorded.
@@ -410,7 +410,7 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 });
             }
             // A fence holds illustrations, so a slug in it counts for nothing. The references in it
-            // are read, per `design@model@grammars-not-prefixes`.
+            // are read, per `design@model@parsers-find-the-prose-in-source-files`.
             if !fenced.contains(&n) {
                 // A slug in a Rust comment is recorded too, so that the entity table can report it.
                 let trimmed = line.trim_start();

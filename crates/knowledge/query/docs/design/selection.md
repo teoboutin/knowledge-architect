@@ -30,7 +30,7 @@ The older search tied the two together. It collected entries by following
 citations from a starting list and required a verdict on each. A fact that
 nobody had cited stayed out of reach, while a passing mention could add an
 entry with no bearing on the work. What we learned about its coverage is in
-`grounding@methodology@record-search-coverage`. Here the caller names the
+`grounding@methodology@what-record-searches-by-many-agents-missed-and-cost`. Here the caller names the
 scope, so its limits are visible to everyone who relies on the result.
 
 ### Balance the amount of text and keep the order
@@ -168,7 +168,7 @@ look for it in the history before editing the citation. Leaving it out would loo
 listed under a heading of its own. It used to appear among the implementation
 gaps, although a missing target says nothing about what has been built.
 Gaps with the same title can still be hard to tell apart in this summary, see
-`issue@query@premise-limit-summary`.
+`issue@query@a-premise-summary-repeats-titles-without-their-place`.
 
 ## Find the passages authors marked `subject:selection-by-tag`
 

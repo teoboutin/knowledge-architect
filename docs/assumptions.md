@@ -10,7 +10,7 @@ Declared applications show direct reliance. Authors may leave reliance implicit.
 
 ### Projects using the development workflow keep their work in Git `assumption@git-development`
 
-From Who do we build this for? `design@knowledge-architect@development-scope`
+From Who do we build this for? `design@knowledge-architect@built-for-rust-projects-developed-by-agents`
 
 Our workflow uses Git to identify revisions, compare changes, give each session a checkout and find
 earlier material. The checker asks Git which files belong to the project.
@@ -28,7 +28,7 @@ investigation. An independently useful tool can have narrower requirements.
 
 ### The ordinary development history is linear `assumption@linear-development-history`
 
-From Who do we build this for? `design@knowledge-architect@development-scope`
+From Who do we build this for? `design@knowledge-architect@built-for-rust-projects-developed-by-agents`
 
 We expect changes to reach the main branch one after the other. The procedures for integration and review
 are written for that.
@@ -46,7 +46,7 @@ a use we support, look again at how we identify the changes under review, check 
 
 ### Routine agent operations can proceed independently `assumption@routine-agent-access`
 
-From Who do we build this for? `design@knowledge-architect@development-scope`
+From Who do we build this for? `design@knowledge-architect@built-for-rust-projects-developed-by-agents`
 
 We expect adopters to provide working conditions in which agents can
 investigate, edit and verify software without waiting for a person to
@@ -149,7 +149,7 @@ merged main into it, so that condition is not enough here.
 
 ### The project can identify who decides a reserved question `assumption@identifiable-authority`
 
-From Decide which choices to discuss `design@methodology@fork-choice-in-weak-form`
+From Decide which choices to discuss `design@methodology@which-choices-the-owner-takes-part-in`
 
 We expect a project to have a person or group able to establish its
 direction and settle the choices it reserves. Authority can vary with the
@@ -167,7 +167,7 @@ communicates decisions.
 
 ### Owners and agents cooperate in pursuing the project's purposes `assumption@cooperative-participants`
 
-From Decide which choices to discuss `design@methodology@fork-choice-in-weak-form`
+From Decide which choices to discuss `design@methodology@which-choices-the-owner-takes-part-in`
 
 We design for owners who engage in good faith. They can challenge an
 agent's reasoning, reject its proposals, change priorities, forget a

@@ -3,7 +3,7 @@ kind: opportunity
 ---
 # The finding on a renamed file or component does not ask to read the passage again
 
-For a citation of an entry that is gone, the repair starts with reading whether the passage still holds, because "repair the reference" alone invites a replacement by script. `design@model@an-unresolved-reference-is-reported` has the argument.
+For a citation of an entry that is gone, the repair starts with reading whether the passage still holds, because "repair the reference" alone invites a replacement by script. `design@model@broken-citation-says-which-part-failed` has the argument.
 
 Two neighbouring findings give the older kind of advice.
 

@@ -22,7 +22,7 @@ fn found_at(kind: ReferencesFinding, file: &str, line: u32) -> Finding {
 }
 
 /// Each text is recognised by a part that only it contains, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. The document reaches the
+/// `design@knowledge-architect@tests-compare-the-finding-before-its-text`. The document reaches the
 /// finding as well, because some repairs are legal only there.
 #[test]
 fn a_reported_cause_writes_its_two_texts_in_a_finding() {

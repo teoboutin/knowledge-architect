@@ -45,7 +45,7 @@ Since December 2026 we keep to these limits. The quotations are the owner's.
   early when that is cheap.
 - A history command can expect that nobody else is writing the refs it rewrites. This was the owner's own
   example. A little effort to notice it and stop early is welcome, and recovering perfectly is not needed. The
-  agents who run it can follow such a condition, per `design@knowledge-architect@ask-by-reliance`.
+  agents who run it can follow such a condition, per `design@knowledge-architect@ask-a-project-only-what-we-rely-on`.
 - Losing data "due to adversarial conditions is sometime ok too". Git itself can delete data
   "under adversarial conditions", and "we have no reason to be more conservative when we are
   the ones driving git". This says nothing in favour of a loss in ordinary use.

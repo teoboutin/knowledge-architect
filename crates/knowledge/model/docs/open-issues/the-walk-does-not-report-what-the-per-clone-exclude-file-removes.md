@@ -8,7 +8,7 @@ Git has no option to leave this file out, and no check says what it removed. A c
 documents that CI reads. See `design@check@meaning-of-a-pass`. The only sign today is the line `walk: n file(s)`, as
 `design@model@git-supplies-the-walk` explains.
 
-The user's own ignore file cannot do this, per `design@git@per-user-ignore-file-pinned`. The exclude file is the only source of ignore rules left
+The user's own ignore file cannot do this, per `design@git@per-user-ignore-file-left-out`. The exclude file is the only source of ignore rules left
 that is not part of the commit.
 
 ## The check to write
@@ -26,5 +26,5 @@ difference is `c.md`. We have not tried older versions of Git, down to 2.43, the
 A check may start no process, so the caller takes the second listing and hands it in, as it does with the walk.
 
 Still open is whether this is a finding or a line of the summary. A test adds a line to the exclude file of a sandbox and expects the
-report to name the file. Then `design@git@per-user-ignore-file-pinned` and `design@model@git-supplies-the-walk` have to say that the
+report to name the file. Then `design@git@per-user-ignore-file-left-out` and `design@model@git-supplies-the-walk` have to say that the
 check exists. Even then two versions of Git might list one commit differently.

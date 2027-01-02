@@ -114,7 +114,7 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         return ExitCode::FAILURE;
     }
     // The mutant is in the file from here to `unwind`. Nothing in between may print by itself, since
-    // a stalled reader would then hold it there, per `design@mutate@hard-kill-leaves-the-command`.
+    // a stalled reader would then hold it there, per `design@mutate@what-can-leave-a-mutant-or-a-command-behind`.
     let applied = format!(
         "mutation applied to {file}, first changed line {}\n",
         first_changed_line(&pre_image, &mutant)
@@ -701,7 +701,7 @@ fn apply_to_scratch(
 /// prefixes, `/dev/null` left out. A `diff --git` line separates its two names by a space, which
 /// `file` can hold too, so a line that names it twice is recognised whole. A removed line that starts
 /// with two dashes and a space is taken for a header, see
-/// `issue@mutate@two-limits-found-while-reading-the-last-repairs`.
+/// `issue@mutate@mutate-misses-late-failures-and-refuses-double-dash-patches`.
 fn patch_paths(patch: &str, file: &str) -> Vec<String> {
     let mut paths = Vec::new();
     let both = format!("diff --git a/{file} b/{file}");
@@ -758,7 +758,7 @@ fn apply_in(dir: &Path, pre_image: &str, rel_path: &str, patch: &str) -> Result<
 const ATTRIBUTES: &str = "* -text -ident -filter -working-tree-encoding\n";
 
 /// Runs git in `dir`, the scratch's repository, so that a patch gives the same mutant on every
-/// machine, per `design@mutate@git-converts-no-line-ending`. [`ATTRIBUTES`] does a part of it. Of the
+/// machine, per `design@mutate@patches-applied-without-git-conversions`. [`ATTRIBUTES`] does a part of it. Of the
 /// two options here, the first keeps the spaces at the end of an added line, and the second refuses a
 /// context line that differs in its spaces.
 ///

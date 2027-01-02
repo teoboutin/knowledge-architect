@@ -6,7 +6,7 @@ project with no extension never names this crate.
 ## Who it serves
 
 We focus on substantial Rust and Cargo projects, including mixed-language
-projects. See `design@knowledge-architect@development-scope` for the
+projects. See `design@knowledge-architect@built-for-rust-projects-developed-by-agents` for the
 conditions of the development workflow.
 
 ## What an adopter does
@@ -23,6 +23,6 @@ Its tests then run the checker over a mock, a small project that it keeps in its
 how to write a test that still passes after an upgrade.
 
 The rest of this directory is never published. It holds the tests of knowledge-architect that need a whole
-project, and the mock projects they use. To add one, start at `design@testing@binary-tests-in-testing`.
+project, and the mock projects they use. To add one, start at `design@testing@where-a-new-test-goes`.
 
 The reasons are in `register@testing@design`, and what is still open in `register@testing@issue`.

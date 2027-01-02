@@ -140,7 +140,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
 ///
 /// Nothing looks for working documents there now. Without this they would be missing from every
 /// list and each citation of them would fail on its own. What counts as a sign, and which uses of
-/// the name are left alone, is explained in `design@model@plans-dir-fixed`.
+/// the name are left alone, is explained in `design@model@working-documents-live-in-docs-work`.
 fn former_work_directory(
     out: &mut Vec<ModelFinding>,
     manifest: &Manifest,
@@ -172,7 +172,7 @@ fn former_work_directory(
 }
 
 /// Report each file of a working document that is neither Markdown nor under `material/`, since
-/// nothing says what it is for. See `design@model@plan-document-directory`.
+/// nothing says what it is for. See `design@model@a-working-document-owes-only-a-readme`.
 fn document_directory(out: &mut Vec<ModelFinding>, document: &Path, inputs: &TreeInputs) {
     let mut held: Vec<&PathBuf> = inputs
         .present
@@ -355,7 +355,7 @@ fn file_home(
 
 /// Report a `[walk]` row that keeps a register home out. The home exists and no document in it
 /// reaches the model, so every check of the register would pass having judged nothing. See
-/// `design@check@the-regime-has-no-opt-out`.
+/// `design@check@no-switch-turns-off-a-rule`.
 fn outside_the_walk(
     out: &mut Vec<ModelFinding>,
     manifest: &Manifest,
@@ -489,7 +489,7 @@ fn declarations(
     }
 
     // The walk reads through neither a symlink nor a gitlink, per
-    // `design@model@links-are-no-documents`.
+    // `design@model@symbolic-links-and-submodules-are-not-read`.
     //
     // A symlink at a generated path has its own repair. The link is removed and the file written
     // in its place. Which command writes it depends on whether the working tree or the index is

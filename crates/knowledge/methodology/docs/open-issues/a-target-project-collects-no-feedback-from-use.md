@@ -12,4 +12,4 @@ collects experience with the way of working. Neither mentions how reports from u
 project's issues.
 
 Consider which techniques a project could use to gather such feedback, and whether to suggest that to every project or only
-where a goal needs it. The answer would also inform `issue@methodology@audit-axes-beyond-the-design-record`.
+where a goal needs it. The answer would also inform `issue@methodology@how-to-find-where-a-project-misses-its-goals`.

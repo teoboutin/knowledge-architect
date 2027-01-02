@@ -1,5 +1,5 @@
 //! `klarch` over a project inside the directory of a library it links, per
-//! `design@check@checked-sentinel-values`.
+//! `design@check@self-and-fixture-pins-are-confirmed-by-the-build`.
 //!
 //! This has to stay in `cli`. The mock projects of `testing` lie in no library that `klarch` links, so
 //! their tests cannot see whether the program passes on the list of its own source.

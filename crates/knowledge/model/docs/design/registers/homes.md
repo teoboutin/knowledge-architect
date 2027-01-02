@@ -45,7 +45,7 @@ wants to add a kind repeats the defaults it still uses.
 A reference is interpreted from its first word. A register called
 `path` or `planned` could be filled with entries that no citation ever
 reached, since those words already mean something else. Refuse each
-word the tool reserves, including those of `design@model@harness-kinds`. A subject register called `methods` also needs `methods-area`
+word the tool reserves, including those of `design@model@retired-instruction-kinds-stay-reserved`. A subject register called `methods` also needs `methods-area`
 for citing its areas, so another register cannot take that name.
 
 The same concern applies to directories. If two registers of one
@@ -87,7 +87,7 @@ error directly.
 
 - `relies-on` `design@check@phases-gate-the-report`
 
-## When can a register occupy a location's own directory? `subject:home-at-the-carrier-path`
+## When can a register occupy a location's own directory? `subject:register-in-a-location-s-own-directory`
 
 A game team keeps its design in game-design/, with an area in
 game-design/movement.md. An ordinary home sits one directory below
@@ -197,4 +197,4 @@ goes on to the next, and a reference broken there is not reported, as
 `design@model@a-span-is-one-line` explains.
 
 - `relies-on` `design@model@a-failed-parse-is-loud`
-- `relies-on` `design@model@grammars-not-prefixes`
+- `relies-on` `design@model@parsers-find-the-prose-in-source-files`

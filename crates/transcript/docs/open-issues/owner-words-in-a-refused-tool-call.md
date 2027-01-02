@@ -14,5 +14,5 @@ proceed". At least six of them were calls stopped while they ran, as the same te
 
 - Collect a real refusal with a message, and a real approval of a plan. Neither `toolDenialKind` nor the opening words show that a person refused.
   `grounding@harnesses@recorded-authorship` has the text that tells an interrupt apart.
-- Then label the words `owner-answer`, as answers in a dialog are. See `design@transcript@transcript-labels-in-code` before
+- Then label the words `owner-answer`, as answers in a dialog are. See `design@transcript@each-printed-line-is-labelled-by-author` before
   reading them from the text.

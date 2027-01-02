@@ -171,7 +171,7 @@ fn select<'m>(
         )
     };
     // No published file states the order in which the publisher lists its crates. See
-    // `design@query@changelog-places-each-crate-by-its-own-preamble`.
+    // `design@query@changelog-entries-read-by-their-own-crate-s-categories`.
     let first = *newest.get(named).ok_or_else(|| absent(named))?;
     let mut out = vec![first];
     let mut take = |package: &'m MetadataPackage| {

@@ -187,8 +187,8 @@
 //!   when doing nothing is right for an extension that does not know it. Where silence could make a
 //!   verdict wrong it has none, and adding it is a breaking change.
 
-// The rules above restate `design@knowledge-architect@ne-minimal` and `design@check@trait-defaults`.
-// What is said of `cli::refuse_another_version` restates `design@check@checked-sentinel-values`.
+// The rules above restate `design@knowledge-architect@few-public-types-are-non-exhaustive` and `design@check@a-hook-behind-a-verdict-has-no-default`.
+// What is said of `cli::refuse_another_version` restates `design@check@self-and-fixture-pins-are-confirmed-by-the-build`.
 // Change both.
 
 // An item is public only through the re-exports below and the modules `cli`, `document`,

@@ -6,7 +6,7 @@ use std::path::Path;
 
 /// Judges the whole worktree that `root` lies in, from its top. The Git library ignores a variable
 /// such as `GIT_DIR` in the caller's shell, and refuses while `GIT_INDEX_FILE` is set.
-/// `design@gates@gates-scrub-rustc-bootstrap` says why we keep that refusal.
+/// `design@gates@gates-drop-repository-and-bootstrap-variables` says why we keep that refusal.
 pub(crate) fn clean_tree(root: &Path) -> Completed {
     let answer = knowledge_architect_git::worktree_prefix(root).and_then(|prefix| {
         let listed = knowledge_architect_git::worktree_clean(root)?;

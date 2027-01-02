@@ -44,10 +44,10 @@ pub(super) struct Assembly {
     pub(super) trouble: Vec<Finding>,
     /// The phase that stopped the run, if one did. The model is then incomplete, so judge no message
     /// against the newest tree. Unless phase 1 stopped, an earlier tree can still resolve citations,
-    /// per `design@check@message-references-resolve-in-either-tree`.
+    /// per `design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`.
     pub(super) stopped: Option<check::Phase>,
     /// Whether the handbook must be the current edition. True for the index alone, per
-    /// `design@check@only-check-compares-installed-files`.
+    /// `design@check@an-old-commit-keeps-its-own-handbook`.
     pub(super) compare_entry: bool,
     /// The report that `check` would print. `None` at [`Depth::References`], and at
     /// [`Depth::Gated`] when nothing stopped the run.
@@ -287,7 +287,7 @@ pub(super) fn commit_tree(
     let manifest = read.manifest;
     if !manifest.complaints().is_empty() {
         // Nothing was read, so the caller must not use this tree as a parent either, per
-        // `design@check@message-references-resolve-in-either-tree`.
+        // `design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`.
         let model = Model::from_documents(Vec::new());
         let survey = crate::model::listing::from_listing(&manifest, &model, &[], &[], |_| {
             crate::model::listing::Outside::Missing
@@ -572,7 +572,7 @@ pub(in crate::commands) fn check_staged(
 /// leave the working tree alone.
 ///
 /// An `Err` promises that the index is as it was. Everything that can refuse comes before the one
-/// locked write, per `design@check@index-staged-write`.
+/// locked write, per `design@check@generate-staged-writes-only-the-index`.
 pub(in crate::commands) fn index_staged(
     manifest: &Manifest,
     checker: &[&Path],
@@ -688,7 +688,7 @@ pub(in crate::commands) fn index_staged(
     crate::commands::configure_again(manifest, extensions);
     // Compare the working copies with what the working tree needs. In a partial commit they rightly
     // differ from the staged files. If `generate` would refuse here, name none. See
-    // `design@check@index-staged-write`.
+    // `design@check@generate-staged-writes-only-the-index`.
     outcome.out_of_date = crate::commands::working_generated(manifest, checker, extensions)
         .unwrap_or_default()
         .into_iter()
@@ -704,7 +704,7 @@ pub(in crate::commands) fn index_staged(
 /// `Ok(None)` means that there is no staged tree to protect: the index has conflicts, holds no
 /// manifest as a regular file, or stops in phases 1 to 3. Return every other failure as an error.
 /// Skipping the comparison in silence would let through the commit it guards against, per
-/// `design@check@fix-refusal-mixed-state`.
+/// `design@check@fix-refuses-to-spoil-a-partial-commit`.
 pub(in crate::commands) fn staged_generated(
     root: &Path,
     checker: &[&Path],
@@ -778,7 +778,7 @@ pub enum NotGenerated {
 /// The commit is read from Git without a checkout. Pages of the handbook are left out, so that
 /// replaying a commit keeps the handbook its contributors read. A tree without a manifest is no
 /// project and gives an empty list. See
-/// `design@check@check-publishes-the-generated-files-of-a-commit`.
+/// `design@check@history-gets-generated-files-from-the-checker`.
 ///
 /// # Errors
 ///

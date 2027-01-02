@@ -153,7 +153,7 @@ fn report(judgement: &Judgement) {
     outln!("{}", verdict(report.findings.len(), RECORD));
 }
 
-/// The note on a long AGENTS.md, per `design@check@shared-entry`. The exit code ignores it.
+/// The note on a long AGENTS.md, per `design@check@handbook-must-match-its-sources-and-the-running-tool`. The exit code ignores it.
 fn long_instructions_note(bytes: usize) -> String {
     format!(
         "AGENTS.md has {bytes} bytes, and Codex reads the first {} by default. A longer file loses \

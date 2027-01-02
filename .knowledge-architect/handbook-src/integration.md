@@ -34,7 +34,7 @@ does every later push. The body is a good place to say
 [where the owner should look first](#show-the-owner-where-to-look-first), and `--fill` takes it from the commits. If the branch touches paths, processes or line endings, you can open it before the
 review ends. Windows runs only there and often finds that kind of defect.
 
-%% See `design@knowledge-architect@ci-trigger-shape`.
+%% See `design@knowledge-architect@when-ci-runs-and-which-result-counts`.
 After opening it and after each push, wait for the check of the commit you pushed. Run this as one
 background command, so that you are called when it ends.
 

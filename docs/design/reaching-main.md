@@ -117,7 +117,7 @@ the idea "far too litterally". The same files are enough.
 
 - `relies-on` `grounding@knowledge-architect@rebase-merge-result`
 
-## When does CI run, and which result lets us merge? `subject:ci-trigger-shape`
+## When does CI run, and which result lets us merge? `subject:when-ci-runs-and-which-result-counts`
 
 Until December 2026 a branch had a draft pull request from its first push, and CI
 skipped drafts. GitHub reports a skipped job as a success. Of 1,033 runs, 787
@@ -137,7 +137,7 @@ open the first of these pull requests early. When a branch touches paths, proces
 
 Starting CI by hand, or when a draft is marked ready, was the owner's first idea. GitHub's
 rules defeat both. A run started by hand satisfies no required check, per
-`grounding@knowledge-architect@required-checks`, and the event for "ready"
+`grounding@knowledge-architect@which-github-checks-satisfy-a-merge-requirement`, and the event for "ready"
 does not fire again at the next push.
 
 ### Wait for the check of the commit you pushed
@@ -179,7 +179,7 @@ comes. This is why `ci.yml` repeats two steps of `gates.yml`. A test in
 The name also stands in the ruleset, which the owner changes by hand. A pull request that renames the job no longer
 reports the old name, so GitHub refuses that very pull request. Agree with the owner on the moment before renaming it.
 
-- `relies-on` `grounding@knowledge-architect@required-checks`
+- `relies-on` `grounding@knowledge-architect@which-github-checks-satisfy-a-merge-requirement`
 
 ## Which systems must pass before a merge, and which before a release? `subject:blocking-jobs`
 
@@ -288,7 +288,7 @@ allows. `path@knowledge-architect@.github/workflows/cache-cleanup.yml` now runs 
 and removes the caches of every closed pull request and deleted branch.
 Without it GitHub would remove the least recently read ones when space runs out. We would lose little.
 
-- `relies-on` `grounding@knowledge-architect@cache-reuse`
+- `relies-on` `grounding@knowledge-architect@which-ci-runs-can-restore-a-build-cache`
 
 ## How do we avoid destroying work when we type Git commands? `subject:git-typed-by-hand`
 
@@ -340,7 +340,7 @@ Then the result can be compared with the old head, and an edit that was there be
 damage. Commit what is open first. Some cases need no clean tree.
 
 - An amend that adds what you staged, when nothing else is open.
-- The `klarch history` commands that leave the files at HEAD as they are, such as `reword` and `split-by-path`, per `design@history@rewrites-that-keep-the-tip`.
+- The `klarch history` commands that leave the files at HEAD as they are, such as `reword` and `split-by-path`, per `design@history@rewrites-that-change-no-file-at-head`.
 
 Afterwards compare. `git diff <old> HEAD` is empty when the base stayed the same. After a move to a new
 base, `git range-diff` shows what changed in each commit. The comparison says nothing about documents that

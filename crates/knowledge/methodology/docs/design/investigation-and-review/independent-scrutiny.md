@@ -72,7 +72,7 @@ again lead to guards and entries that nobody needs, look at these two passages b
 
 On 22 December 2026 we proposed to reduce the reviewer roles, since some had seen no use. The owner found all of them valuable and saw that some might need merging. "Their existence and
 independence were extensively discussed and designed. Do not change them on a whim." They put the lack of use down to the roles being new and to instructions
-that did not say well when to use each. So look for that first. See `design@methodology@removing-what-nobody-used`.
+that did not say well when to use each. So look for that first. See `design@methodology@lack-of-use-does-not-justify-removal`.
 
 ### What does a reader need to reach directly?
 
@@ -258,7 +258,7 @@ What concerns the report has one place, and so has what keeps others' work safe.
 **A likely mistake that we can name beforehand.** The owner gave this criterion. We add that the reader needs something to look at. "The design may be too complex" is likely and has a name, but it only asks for an opinion.
 "Likely" means that we saw it happen, or have a good reason to expect it in most work of that kind. Everything else is guidance.
 
-Without that brake the register of habits would fill the roles, since each entry could ask for a check. That is what `design@methodology@observed-habits` warns of.
+Without that brake the register of habits would fill the roles, since each entry could ask for a check. That is what `design@methodology@safeguards-lost-when-the-instructions-were-relaxed` warns of.
 
 ### Why is looking further essential?
 
@@ -329,7 +329,7 @@ least to repair. When a discussion closes, the agent says whether it would write
 For what the project knows already, Plan sends the reader of the record. That role starts from the designs and not from the plan, so it can meet the one that the author overlooked, and it opens the source of what the plan says about the code. The fitness reader comes as well when users are affected.
 
 The second is narrower. If a plan depends on having found every user of something, and nothing else would show a missed one, Plan orders its author to have that list challenged, and Investigate asks the same of whoever makes such a choice without a plan, for the reasons in
-`design@methodology@record-searched-before-the-work`. It is a plain instruction and no essential responsibility.
+`design@methodology@investigate-again-when-the-work-changes`. It is a plain instruction and no essential responsibility.
 
 The third is a design that the owner left to the agent. A choice that would be costly to undo gets a fresh challenge before anyone builds on it, since nobody else questions the approach then. A report afterwards would show a mistake only once it is built.
 
@@ -339,7 +339,7 @@ An early reading can examine a premise without assessing the resulting
 implementation. Before integration, require independent coverage of the
 actual result and of interactions that no intermediate reader could see.
 Earlier work can supply that coverage without an extra round, as
-`design@methodology@review-repair-appended-or-folded` explains.
+`design@methodology@when-a-repair-needs-another-review` explains.
 
 ## What should an independent reviewer know at the start? `subject:independent-judgement`
 
@@ -645,7 +645,7 @@ we added.
 
 An earlier audit found that about two in five citations to the owner
 in its sample recorded approval of an agent's position. See
-`grounding@methodology@workflow-consistency`. The sample tells us
+`grounding@methodology@misattributed-owner-words-and-conflicting-rules`. The sample tells us
 neither how many approvals became constraints nor how often agents
 do this today.
 
@@ -656,7 +656,7 @@ change. The implementation and the record can agree perfectly while
 the record gives an ordinary choice lasting authority. Conversely,
 a genuine limit can disappear when a record preserves the solution
 but omits what the owner required. See
-`design@methodology@fork-choice-in-weak-form`.
+`design@methodology@which-choices-the-owner-takes-part-in`.
 
 ### Which differences matter?
 
@@ -718,7 +718,7 @@ gaps before integration, since a part examined early may have been
 superseded. Requiring a report on every clause merely makes the main
 session perform the comparison again.
 
-## What scrutiny does the work still need? `subject:review-repair-appended-or-folded`
+## What scrutiny does the work still need? `subject:when-a-repair-needs-another-review`
 
 ### A repair can invalidate confidence or leave it intact
 

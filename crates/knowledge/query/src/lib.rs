@@ -1,6 +1,6 @@
 //! Look things up in a project's record and in the changelogs of its dependencies. These functions
 //! are behind the commands `show`, `list`, `search`, `id`, `partition` and
-//! `changelog` of `klarch`. They do without the checker, as `design@query@query-depends-on-no-check` explains.
+//! `changelog` of `klarch`. They do without the checker, as `design@query@query-builds-without-the-checker` explains.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! elsewhere. Its API may change in any release without an entry in its changelog, except for what

@@ -63,8 +63,8 @@ it directly can save each reviewer a lookup. See
 `design@methodology@independent-judgement`.
 
 The reports of missed consultations and partial copies in
-`grounding@methodology@nested-activities` and
-`grounding@methodology@shared-wording` leave
+`grounding@methodology@edits-made-without-reading-the-governing-skill` and
+`grounding@methodology@repeated-instructions-drifted-and-lost-conditions` leave
 open how often an explicit pointer would work. Sharing a source keeps its
 copies together but cannot reach a missing reader or correct a
 contradictory paraphrase elsewhere.
@@ -128,5 +128,5 @@ owner reports seeing agents assume such duties even between edits
 within a release. We have no measure of the effect of this example.
 Where compatibility itself is the question, show how investigating
 actual use, loss and commitments can justify either keeping a reader
-or dropping it. See `principle@migration-by-hand` for the considerations
+or dropping it. See `principle@compatibility-and-converters-need-a-reason` for the considerations
 specific to this project's consumers.

@@ -111,7 +111,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
 }
 
 /// A leftover assembled changelog, in a project with fewer than two changelog crates. See
-/// `design@check@generated-header-at-an-unassembled-path`. If the path is a crate's own changelog,
+/// `design@check@a-leftover-assembled-changelog-is-reported`. If the path is a crate's own changelog,
 /// `grammar` judges it.
 fn stale_assembled(table: &ChangelogTable, crates: &[Crate], model: &Model) -> Option<Finding> {
     let path = table.assembled();
@@ -171,7 +171,7 @@ fn grammar(table: &ChangelogTable, crate_: &Crate, log: &Changelog, out: &mut Ve
             continue;
         }
         // The words for an entry without a place come from `model`, because the writers use them
-        // too, per `design@model@cause-words-in-the-resolver`.
+        // too, per `design@model@model-explains-the-problems-it-detects`.
         for entry in &section.entries {
             if let Some(cause) = no_place(table, &crate_.component, section.heading, entry) {
                 out.push(at(ChangelogFinding::NoPlace { cause }, entry.line));

@@ -412,7 +412,7 @@ fn a_dirty_tree_untracked_files_included_is_refused() {
 
 /// `git status` does not show an ignored file, and git would overwrite it without a word, or delete
 /// a directory that has only such files. A new file beside an ignored one loses nothing. See
-/// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+/// `design@knowledge-architect@tools-protect-work-outside-disposable-places`.
 #[test]
 fn an_ignored_file_the_new_tip_would_overwrite_is_refused() {
     for (tracked, ignored, code) in [

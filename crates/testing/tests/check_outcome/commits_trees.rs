@@ -723,7 +723,7 @@ fn a_parent_that_stops_after_its_manifest_still_resolves_citations() {
 }
 
 /// Someone forces a private file into one commit and removes it in the next. The newest files are
-/// clean, and every clone still receives it, per `design@check@local-file-ignored`.
+/// clean, and every clone still receives it, per `design@check@files-of-one-machine-stay-out-of-commits`.
 #[test]
 fn a_private_file_in_an_earlier_commit_is_a_finding() {
     let history = History::new("commit-private-file");
@@ -955,7 +955,7 @@ fn commits_reads_every_checker_directory_as_data() {
 }
 
 /// A commit whose manifest fails phase 1 was not read, so it serves as no parent, per
-/// `design@check@message-references-resolve-in-either-tree`. The next message can then not cite the
+/// `design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`. The next message can then not cite the
 /// issue that only the failed tree still held.
 #[test]
 fn a_tree_whose_phase_one_fails_serves_as_no_parent() {
@@ -1143,7 +1143,7 @@ fn a_project_vendored_under_its_repository_is_judged_from_its_own_paths() {
 
 /// Git reads the ignore files from the disk, so every commit of a range is judged with those of the
 /// working tree. Repairing the rules there lets an old commit pass unchanged. See
-/// `design@check@local-file-ignored`.
+/// `design@check@files-of-one-machine-stay-out-of-commits`.
 #[test]
 fn commits_asks_the_working_tree_s_rules() {
     let history = History::new("local-commits");

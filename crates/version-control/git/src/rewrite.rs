@@ -15,7 +15,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 /// A message that git would refuse, because it holds a NUL byte, per
-/// `grounding@version-control@commit-messages`.
+/// `grounding@version-control@a-commit-message-can-change-when-read-or-written`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MessageError {
     offset: usize,

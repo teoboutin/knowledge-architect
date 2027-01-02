@@ -69,7 +69,7 @@ crates of a project share their version numbers. If they moved separately,
 0.9.0 would mean something different for each of them and the caller would
 need a range per crate.
 
-## Read each crate's entries by its own categories `subject:changelog-places-each-crate-by-its-own-preamble`
+## Read each crate's entries by its own categories `subject:changelog-entries-read-by-their-own-crate-s-categories`
 
 One project sorts its changelog entries under “Migration”. Another uses
 “Breaking” and has never heard of “Migration”. An adopter can ask for both
@@ -143,7 +143,7 @@ would already have begun the change.
 
 ### Forbid both writes and downloads
 
-- `relies-on` `grounding@cargo-reader@metadata-resolution`
+- `relies-on` `grounding@cargo-reader@cargo-metadata-when-locked-or-offline`
 
 The command gets the list of packages from `cargo metadata` and passes
 `--locked` and `--offline`. Each flag prevents something the other allows.
@@ -164,7 +164,7 @@ Projects that start the tool through a `cargo run` alias may never see the
 refusal. Cargo builds the tool first, and that build updates the lock file
 before the command begins. The promise to write nothing covers the
 command and not the build that precedes it. See
-`grounding@cargo-reader@pin-change`.
+`grounding@cargo-reader@cargo-run-updates-the-lock-after-an-edited-pin`.
 
 ## Whose dependencies are being read? `subject:changelog-reads-the-root-s-graph`
 

@@ -46,7 +46,7 @@ fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
 /// the rules names a directory.
 ///
 /// `commits` asks this of every commit, whose files are otherwise judged at the newest alone. See
-/// `design@check@local-file-ignored`.
+/// `design@check@files-of-one-machine-stay-out-of-commits`.
 pub(crate) fn private_paths<'a>(paths: impl Iterator<Item = &'a Path>) -> Vec<Finding> {
     paths
         .filter(|path| {
@@ -61,7 +61,7 @@ pub(crate) fn private_paths<'a>(paths: impl Iterator<Item = &'a Path>) -> Vec<Fi
 }
 
 /// The finding that asks a project to adopt the handbook. None for a commit, which cannot be changed
-/// to adopt it. See `design@check@shared-entry`.
+/// to adopt it. See `design@check@handbook-must-match-its-sources-and-the-running-tool`.
 pub(crate) fn adoption(manifest: &Manifest, compare_entry: bool) -> Option<Finding> {
     (compare_entry && !manifest.handbook())
         .then(|| on_file(AgentsFinding::NoHandbook, Path::new(MANIFEST_NAME)))

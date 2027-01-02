@@ -1,6 +1,6 @@
 # Plan around the work
 
-%% No heading for essential responsibilities here, per `design@methodology@configured-workflow`.
+%% No heading for essential responsibilities here, per `design@methodology@how-much-authority-an-instruction-has`.
 This page adds no essential responsibilities of its own. Those in
 AGENTS.md and in the other methods you use still apply, and so does anything
 that the project requires.
@@ -95,7 +95,7 @@ all go here, and one can grow into another.
 A slug is unique across the files of one working document. Elsewhere, cite the
 whole document, because it retires with the work.
 
-%% See `design@methodology@search-record-kept-per-occasion`.
+%% See `design@methodology@investigation-and-review-reports-kept-with-the-plan`.
 Keep supplementary material such as investigation reports, critiques
 and measurements in `material/`. Group it by topic when that helps.
 Link it from the discussion it informs. The checker can check the link
@@ -166,7 +166,7 @@ Give a reviewer a way to examine the preparation separately. Say what should rem
 inputs before and after. Check who can call the moved code afterwards. A small
 refactor can belong in that preparation. [Implementation](handbook:methods/implement.md) says what to check when code moves.
 
-%% See `design@methodology@execution-boundaries`.
+%% See `design@methodology@where-to-divide-work-for-review-and-merging`.
 Then look for steps that should come first or stand apart. Ask who needs which result, and when.
 
 | Reason | Example |
@@ -242,7 +242,7 @@ where the next contributor can find them. See [recording](handbook:methods/recor
 
 ### Which parts of an example can change?
 
-%% See “An example can be the only expression of a commitment” in `design@methodology@technical-understanding`.
+%% See “An example can be the only expression of a commitment” in `design@methodology@behaviour-discussed-first-and-then-the-code`.
 When an example carries an agreed choice, spell out what the implementer
 must preserve and what can vary. For instance, a command may promise
 an exact flag spelling while the sample output merely illustrates the

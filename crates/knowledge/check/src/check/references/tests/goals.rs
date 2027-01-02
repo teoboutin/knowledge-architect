@@ -176,7 +176,7 @@ fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
 
 /// Elsewhere, most of these lines would get a repair that offers a form refused here. The whole
 /// repair is compared, since an absence cannot be told from a fragment, per
-/// `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
+/// `design@knowledge-architect@tests-compare-the-finding-before-its-text`.
 ///
 /// Two lines expose a particular mistake:
 /// - The `register` citation with four segments ends in `goal`. Judged by its last segment, it

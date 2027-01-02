@@ -49,7 +49,7 @@ pub const COMPONENT_DOCUMENTS: [&str; 1] = ["README.md"];
 /// installs. See `design@check@declared-command`.
 pub(crate) const DEFAULT_COMMAND: &str = "klarch";
 
-/// The agent harnesses a manifest may declare, per `design@check@agents-table`. A new one also
+/// The agent harnesses a manifest may declare, per `design@check@harness-list-decides-which-agents-are-written`. A new one also
 /// needs its form of agent definitions in the `methodology` crate.
 pub const HARNESSES: [&str; 2] = ["claude", "codex"];
 
@@ -83,7 +83,7 @@ pub const WORK_REGISTER: &str = "work";
 pub(crate) const WORK_HEADING: &str = "work heading";
 
 /// The home of [`WORK_REGISTER`], relative to the project root. Fixed, so that shared instructions
-/// can name it, per `design@model@plans-dir-fixed`.
+/// can name it, per `design@model@working-documents-live-in-docs-work`.
 // `kept_paths` of `path@cli@src/cli/history.rs` spells this directory too, and those of the archives and
 // the issues, so that a prune leaves them in the history.
 pub(crate) const WORK_DIR: &str = "docs/work";
@@ -92,7 +92,7 @@ pub(crate) const WORK_DIR: &str = "docs/work";
 pub(crate) const FORMER_WORK_DIR: &str = "docs/plans";
 
 /// The `dir` of a register whose home is its carrier's own directory, per
-/// `design@model@home-at-the-carrier-path`.
+/// `design@model@register-in-a-location-s-own-directory`.
 pub(crate) const CARRIER_DIR: &str = ".";
 
 /// The kinds of issue, unless `[registers.issue] kinds` replaces them. The handbook's recording
@@ -1099,7 +1099,7 @@ fn resolve_anchors(
             true
         });
         // The home of any other register would sit inside the location's own, per
-        // `design@model@home-at-the-carrier-path`. The first such register keeps the location.
+        // `design@model@register-in-a-location-s-own-directory`. The first such register keeps the location.
         let at_path = decl.registers.iter().find(|r| {
             registers
                 .by_name(r)
@@ -1304,7 +1304,7 @@ fn resolve_checker(declared: &Declared, complaints: &mut Vec<ModelFinding>) -> O
     }
 }
 
-/// Refuse a harness this tool does not know, and keep the rest, per `design@check@agents-table`.
+/// Refuse a harness this tool does not know, and keep the rest, per `design@check@harness-list-decides-which-agents-are-written`.
 fn resolve_agents(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
     let Some(agents) = declared.agents.as_mut() else {
         return;

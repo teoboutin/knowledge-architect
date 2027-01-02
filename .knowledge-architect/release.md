@@ -80,7 +80,7 @@ use Implementation and the repository guide.
    the workspace. A warning about an ignored test is expected for integration
    tests excluded by the whitelist. Check names against
    `git ls-files ':(glob)crates/**/tests/*.rs'`.
-9. Read `design@knowledge-architect@development-optimisation` whole. The owner asked to
+9. Read `design@knowledge-architect@dev-builds-optimise-only-dependencies` whole. The owner asked to
    measure again at a release whether our own crates should be optimised in
    development. Follow its last section, with the current
    profile and with workspace crates at level 1. If its two conditions hold, change

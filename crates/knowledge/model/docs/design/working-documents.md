@@ -13,7 +13,7 @@ starts with a question and ends with a plan, in the same document. The
 directory is therefore named after the work. The identifiers of
 the subjects below say `plan`, since the directory was docs/plans/ up to version 0.12.
 
-## How can another contributor discover work in progress? `subject:plan-register`
+## How can another contributor discover work in progress? `subject:work-in-progress-can-be-listed-and-cited`
 
 Two sessions can design conflicting changes without either knowing
 about the other. In a plan that is unchecked prose, a decision that nobody
@@ -54,7 +54,7 @@ An agreed design can enter the record with its gap marked, as in
 remains the account of an undertaking, including the order of the work and the
 questions still open.
 
-## Why do working documents always live in docs/work at the root? `subject:plans-dir-fixed`
+## Why do working documents always live in docs/work at the root? `subject:working-documents-live-in-docs-work`
 
 A session starting in an unfamiliar project may need to resume some work
 before it knows how to query anything. The handbook can tell it the
@@ -102,7 +102,7 @@ A project with many independent long-running efforts could challenge the
 first observation. Citations would then have to say which directory they
 mean, so callers of each document that moved would need repair.
 
-## What may authors arrange freely inside a working document? `subject:plan-document-directory`
+## What may authors arrange freely inside a working document? `subject:a-working-document-owes-only-a-readme`
 
 A working document for a small repair can be one page. Another needs an architecture
 sketch, a migration account and a report on each stage. Require a titled
@@ -128,7 +128,7 @@ A CSV file or a diagram beside the documents could be current input
 or a leftover, and no check reads it. Refuse such a file outside material/.
 Placing it there says that it is supporting evidence.
 
-## Which files establish that a working document exists? `subject:plan-model-first-class`
+## Which files establish that a working document exists? `subject:readme-establishes-a-working-document`
 
 A contributor may save a survey under a new directory before
 writing its README. Accepting it as a working document would hide the
@@ -152,9 +152,9 @@ The layout check also reports a directory that has no README and could
 never become a candidate.
 
 Material is recognised by its position even while the README is missing.
-See `design@model@a-harvested-slice-is-frozen` for what that protects.
+See `design@model@material-is-not-checked-and-defines-nothing` for what that protects.
 
-## What does the name of a working document identify? `subject:plan-document-kinds`
+## What does the name of a working document identify? `subject:one-identifier-for-a-whole-undertaking`
 
 Before retiring a document someone has to find everything that relies on it.
 If its README could be cited by path, by kind and through its component,
@@ -202,7 +202,7 @@ words, and the word then means that register. A citation under the old
 anchor `plans` is reported the same way until a project uses the name for
 something else.
 
-## When does part of a working document deserve its own citation? `subject:plan-item-scope`
+## When does part of a working document deserve its own citation? `subject:only-working-documents-cite-their-headings`
 
 The plan for our project foundations depended on successive stages
 of a separate plan for agent operations. Its sequence table named four of them
@@ -245,9 +245,9 @@ lasting knowledge into the record and cite it there.
 
 A writer can still mention a heading as `#<slug>` in plain text. Nothing
 reads that form, so a reverse lookup misses the use. See
-`issue@check@a-plain-hash-item-name-is-read-by-nothing`.
+`issue@check@a-hash-slug-for-a-work-heading-is-unchecked`.
 
-## How can a working document keep evidence as it was observed? `subject:a-harvested-slice-is-frozen`
+## How can a working document keep evidence as it was observed? `subject:material-is-not-checked-and-defines-nothing`
 
 A survey may quote another project's conventions, broken links included.
 Turning it into a maintained finding takes care that the work may not

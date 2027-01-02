@@ -214,7 +214,7 @@ the opportunity visible when deferring a better solution. The owner
 reserved the priority for stable releases until the project approaches
 stability. See `issue@knowledge-architect@migration-cost-at-stability`.
 
-### Justify compatibility and migration machinery by the problem it solves `principle:migration-by-hand`
+### Justify compatibility and migration machinery by the problem it solves `principle:compatibility-and-converters-need-a-reason`
 
 Agents tend to treat backward compatibility as a requirement even when the project made no such commitment. When a
 break is accepted, the same concern can reappear as an expectation that
@@ -362,7 +362,7 @@ The owner has a script for it outside this repository. `path@agent-config@releas
 Its name is then settled and its README can point to real code. crates.io forbids a package that exists only to
 reserve a name "for a prolonged period of time" and has no purpose or development behind it. A placeholder
 whose README states its purpose is allowed. We once read the policy more strictly than it is written, and the owner corrected
-it from the full sentence, which `grounding@knowledge-architect@name-policy` quotes. Waiting
+it from the full sentence, which `grounding@knowledge-architect@crates-io-policy-on-reserving-a-name` quotes. Waiting
 for the release would leave the name open to anyone meanwhile. A release that finds the
 placeholder missing needs it before the tag.
 
@@ -393,4 +393,4 @@ no longer in the workspace, so we leave the pages as they are.
 
 - `relies-on` `grounding@knowledge-architect@unpublished-dependency`
 - `relies-on` `grounding@knowledge-architect@trusted-publishing`
-- `relies-on` `grounding@knowledge-architect@name-policy`
+- `relies-on` `grounding@knowledge-architect@crates-io-policy-on-reserving-a-name`

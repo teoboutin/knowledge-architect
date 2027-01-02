@@ -2,7 +2,7 @@
 //! `println!` would panic, and the run would end before it clears its record or gives its verdict.
 //!
 //! Do not use them between writing the mutant and restoring the file, since a stalled reader would
-//! hold it there. Hand the line to `command::run`, per `design@mutate@hard-kill-leaves-the-command`.
+//! hold it there. Hand the line to `command::run`, per `design@mutate@what-can-leave-a-mutant-or-a-command-behind`.
 
 /// Writes one line to stdout, ignoring a write error.
 macro_rules! say {

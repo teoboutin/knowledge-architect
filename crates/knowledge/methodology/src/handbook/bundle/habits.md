@@ -1,4 +1,4 @@
-%% See `design@methodology@observed-habits`. The evidence is in `register@agents@habit`, which adopting projects do not receive.
+%% See `design@methodology@safeguards-lost-when-the-instructions-were-relaxed`. The evidence is in `register@agents@habit`, which adopting projects do not receive.
 # What agents tend to do
 
 Read this when you write instructions for agents, assign a reviewer or ask

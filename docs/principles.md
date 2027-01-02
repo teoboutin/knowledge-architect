@@ -8,7 +8,7 @@ Declared applications show direct reliance. Authors may leave reliance implicit.
 
 ## `design-area@knowledge-architect@versions-and-releases`
 
-### Justify compatibility and migration machinery by the problem it solves `principle@migration-by-hand`
+### Justify compatibility and migration machinery by the problem it solves `principle@compatibility-and-converters-need-a-reason`
 
 From When should an upgrade preserve an earlier way of working? `design@knowledge-architect@capability-cost-before-migration`
 
@@ -101,7 +101,7 @@ migrating unfinished operations.
 
 ### Account for the recurring cost of our tools and workflow `principle@lifetime-cost-of-work`
 
-From Who pays for work our product repeats? `design@knowledge-architect@recurring-work`
+From Who pays for work our product repeats? `design@knowledge-architect@who-pays-for-repeated-work`
 
 Follow a task across sessions, workers and owners. Look for
 investigations each session repeats, text that every session carries
@@ -117,7 +117,7 @@ Keep independent scrutiny where a second reader could challenge
 the first reader's assumptions. Check whether a saving today would
 make a failure harder to diagnose or a decision harder to revisit.
 
-### Make the limits of an answer visible to its caller `principle@incomplete-verification`
+### Make the limits of an answer visible to its caller `principle@answers-show-their-limits`
 
 From What can a caller conclude from a result? `design@knowledge-architect@limits-of-an-answer`
 
@@ -229,7 +229,7 @@ correctly resolved citation can still disappear from a reverse lookup.
 
 ### Protect project work when a tool changes state `principle@protect-project-work`
 
-From What may a tool replace in a project? `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+From What may a tool replace in a project? `design@knowledge-architect@tools-protect-work-outside-disposable-places`
 
 Protect unsaved work against ordinary mistakes. What is in the principal checkout, in a feature worktree or on a branch can
 be the only copy. A tool of ours that would overwrite or delete what it did not make there refuses before its first write, or
@@ -246,7 +246,7 @@ Say which places are disposable, and then treat them so.
 
 Beyond that, be no stricter than Git. Before adding a guard, ask who lost something this way, or how someone would in ordinary use. A
 guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look. For a guard that
-exists and never stopped anyone, `design@methodology@removing-what-nobody-used` applies as well.
+exists and never stopped anyone, `design@methodology@lack-of-use-does-not-justify-removal` applies as well.
 
 When a tool cannot tell whether something may go, it leaves it and names it. An agent can often find out. If it is someone else's and
 cannot be made again, ask the owner. Tools do what is mechanical, agents judge, and the owner decides what cannot be undone.
@@ -255,7 +255,7 @@ cannot be made again, ask the owner. Tools do what is mechanical, agents judge, 
 
 ### Structure knowledge where it helps people exercise judgement `principle@structure-for-judgement`
 
-From Which distinctions should the model carry? `design@knowledge@choosing-structure`
+From Which distinctions should the model carry? `design@knowledge@when-the-model-should-carry-a-distinction`
 
 Before requiring a field, classification or relationship, try using
 it. What could a reader discover, compare or check? What could they
@@ -348,8 +348,8 @@ Search relevant excluded sources directly and consider uses nobody declared.
 **Declared applications**
 
 - Why can a tool read the record without the checker? `design@knowledge-architect@model-crate`
-- Represent what the sources establish and preserve gaps `design@model@what-the-model-represents`
-- What should opening a register show? `design@query@inventory-before-validation`
+- Represent what the sources establish and preserve gaps `design@model@model-keeps-what-it-could-not-read`
+- What should opening a register show? `design@query@opening-a-register-lists-its-entries`
 - Which arguments use this premise? `design@query@reverse-lookup`
 - Divide a declared scope into readable portions `design@query@register-partitions`
   A part missing from the selection cannot be noticed by the worker who receives it.
@@ -357,7 +357,7 @@ Search relevant excluded sources directly and consider uses nobody declared.
 
 ### Define simple conventions for the knowledge tools must recognise `principle@conventions-for-modelled-knowledge`
 
-From What can a reader infer from the absence of a match? `design@knowledge@explicit-knowledge`
+From What can a reader infer from the absence of a match? `design@knowledge@declare-a-meaning-so-tools-can-select-it`
 
 Eliminate ambiguity about the declared meaning while preserving
 judgement about which meaning applies.
@@ -391,7 +391,7 @@ examples of another project's notation before deciding to report it.
 
 ## `design-area@knowledge@methodological-knowledge/experience`
 
-### Distinguish local guidance from what our shared methods should teach `principle@additional-local-choice`
+### Distinguish local guidance from what our shared methods should teach `principle@keep-local-only-what-the-handbook-should-not-teach`
 
 From Can our own use reveal what the handbook fails to teach? `design@knowledge@learning-from-our-own-use`
 

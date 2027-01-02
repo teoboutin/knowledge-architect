@@ -4,7 +4,7 @@ Findings established outside this project on what Cargo allows across a crate's 
 publishing many small crates from one repository, and on one project's shared testing crate. Each
 is read again at the source it names.
 
-## Cargo constraints and examples from gitoxide and thaum `subject:workspace-examples`
+## Cargo constraints and examples from gitoxide and thaum `subject:what-cargo-allows-across-crate-boundaries`
 
 ### Cargo's rules, read in the Cargo Book
 

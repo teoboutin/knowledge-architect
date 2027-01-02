@@ -10,7 +10,7 @@ repeating the routine gate run.
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 {{fragment:mandatory}}
 
 1. **Have each [question your work raises](#which-questions-does-the-work-raise) answered**
@@ -277,7 +277,7 @@ It needs no further permission for this.
    `knowledge-architect-correctness-reviewer`. In Codex, pass
    `fork_turns: "none"` on every launch. Without it the reviewer receives
    your whole conversation.
-%% See `grounding@methodology@report-custody` for the report file in the next step.
+%% See `grounding@methodology@agent-reports-can-get-lost-on-the-way` for the report file in the next step.
    If your branch changes the role, or the harness does not offer or know it, see
    [what to do then](handbook:references/setup/harnesses.md#a-role-cannot-be-launched-or-is-out-of-date).
 4. **Name in the assignment** its checkout, build and scratch directories,
@@ -357,7 +357,7 @@ the problem, for example a guard for a case nobody meets or an entry nobody
 would look for. Then decline it and say why. If the finding is right,
 look for a simpler repair than the one suggested.
 
-%% See `design@methodology@observed-habits`. Without "once is enough" each added reader can name another question.
+%% See `design@methodology@safeguards-lost-when-the-instructions-were-relaxed`. Without "once is enough" each added reader can name another question.
 A reviewer may name a question outside its assignment. Check whether another
 reader already had it. If nobody did, and the answer matters here, send someone
 for it. Once is enough.
@@ -377,14 +377,14 @@ project standards apply to the repair. Before you repair code, read
 [What else could a repair change?](handbook:methods/implement.md#what-else-could-a-repair-change)
 It shows how to follow the effects through other callers.
 
-%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@investigate-again-when-the-work-changes`.
 Before adopting a repair, ask what new choice it introduces.
 Moving a command to the right tool might require exporting a library
 function. What has the project decided about widening that interface?
 The original investigation may have had good reason to set that
 question aside.
 
-%% See `design@methodology@review-repair-appended-or-folded`.
+%% See `design@methodology@when-a-repair-needs-another-review`.
 A repair looks finished because someone told you what to change, and it can bring a fault of its own. Check your repairs yourself, and decide whether someone should read them. That pays when a repair makes a
 new consequential choice or touches what the reviewer had tested. Correcting one broken link needs no reader. Changing
 the generator that writes every link needs one. A fresh reader can question what the first one took for granted. The original reviewer often judges a
@@ -400,7 +400,7 @@ longer its own. Slots are reused, so the old path can now hold someone else's
 work. Ask for what is new or has changed, and which earlier finding it
 replaces.
 
-%% See `design@methodology@search-record-kept-per-occasion`.
+%% See `design@methodology@investigation-and-review-reports-kept-with-the-plan`.
 ### Keep what the findings taught
 
 Explain consequential findings and repairs, material disagreements, residual
@@ -416,7 +416,7 @@ If someone reassessed a repair, link that report alongside the original.
 When you hand work over, say in the plan or the pull request what was examined, up to which commit, and where the reports are. In a document or a message, name a commit of the branch by its subject, since a rewrite gives it a new hash. A repair folded into that commit does not change the subject, so say what changed after the reader saw it.
 If you take over work and cannot tell what was examined, find out before you rely on it. What you cannot establish counts as unread. Have only that read.
 
-%% See `design@methodology@review-axes` and `design@methodology@review-repair-appended-or-folded`.
+%% See `design@methodology@review-axes` and `design@methodology@when-a-repair-needs-another-review`.
 ## Has the work been examined enough?
 
 Before integration, look back at all the [tables of questions](#which-questions-does-the-work-raise) with the finished work in
@@ -439,6 +439,6 @@ your authority. When the scrutiny still covers the result, rely on it.
 Follow [Contribute](handbook:methods/contribute.md) and any project
 requirements for integration.
 
-%% Choose by the question, per `design@methodology@review-repair-appended-or-folded`.
+%% Choose by the question, per `design@methodology@when-a-repair-needs-another-review`.
 Another reader is not always what a question needs. Try or measure what a trial can settle, such as how a tool behaves or whether
 the result is fast enough. Watch real use to learn whether agents follow an instruction. Take a choice between priorities to the owner.

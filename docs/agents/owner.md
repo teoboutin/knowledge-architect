@@ -11,7 +11,7 @@ untouchable. In conversation the same habit makes an agent agree with a
 mistaken remark or drop a sound objection.
 
 An audit of the designs written in one week of early October 2026 gave the figure above, per
-`grounding@methodology@workflow-consistency`. The owner calls the resulting
+`grounding@methodology@misattributed-owner-words-and-conflicting-rules`. The owner calls the resulting
 designs "a critical defect in the past". They hold that agents are trained to put
 excessive weight on what users say, and rank this habit first.
 
@@ -32,7 +32,7 @@ worse, and a remark was often taken for an instruction. The rates differ greatly
 ### What helps
 
 - An instruction that says what to compare the owner's words with, and to
-  say so before acting. A trial of ours could not show a difference in short exchanges, `grounding@methodology@trial-of-the-challenge`. In those studies it worked far better than a call to
+  say so before acting. A trial of ours could not show a difference in short exchanges, `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner`. In those studies it worked far better than a call to
   be careful.
 - A test on the sentence, which asks for no judgement of what the owner
   meant. Take the owner out and see whether a reason is left. See
@@ -92,7 +92,7 @@ tell the owner.
 Reviewers caught these four before the merge. The instructions said each time what goes to the owner. In the second case the rule of 0.12
 let the agent build a default that it had put to the owner, and held the merge until they ruled. We do not know why it went on. Today what an open design
 discussion is about waits for the owner, per `design@methodology@structure-the-flow`. Elsewhere an unanswered choice
-within the agent's discretion waits with the merge only where that would reach users at once or be costly to undo, per `design@methodology@fork-choice-in-weak-form`.
+within the agent's discretion waits with the merge only where that would reach users at once or be costly to undo, per `design@methodology@which-choices-the-owner-takes-part-in`.
 
 The sessions worked under 0.12 or earlier. A loss by mistake is another habit, see `habit@agents@loses-conditions-in-a-rewrite`.
 

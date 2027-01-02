@@ -138,13 +138,13 @@ for deciding visible to whoever will act.
 
 An implementer can have enough information even while the owner lacks
 the understanding needed to influence the result. Check that opportunity
-separately, as in `design@methodology@fork-choice-in-weak-form`.
+separately, as in `design@methodology@which-choices-the-owner-takes-part-in`.
 
 ### When can others rely on the result?
 
 A reviewed plan can coordinate several independently useful changes.
 Explain how to integrate and check them as in
-`design@methodology@execution-boundaries`. Leave room for
+`design@methodology@where-to-divide-work-for-review-and-merging`. Leave room for
 implementation to invalidate an example or even a premise.
 
 Keep a readable version available through the review that needs it.
@@ -229,7 +229,7 @@ contributor otherwise finds the gap when nobody can answer. Such a gap is a poli
 
 The other side has a check too. A session once carried out a commitment that its plan contained and nobody had shown the owner, `habit@agents@decides-for-the-owner`.
 A plan reads as agreed, so whoever takes it over looks in the exchange whether the owner has seen the commitments that matter.
-One within an agent's discretion does not hold up the work, per `design@methodology@fork-choice-in-weak-form`, unless a discussion about it is still open.
+One within an agent's discretion does not hold up the work, per `design@methodology@which-choices-the-owner-takes-part-in`, unless a discussion about it is still open.
 
 ### A premise can fail before the next session
 
@@ -253,10 +253,10 @@ continuing to rely on a false premise even if the feature is abandoned.
 Planning covers picking up surveys and other work as well as code.
 Implementation points out where the actual interface can overturn
 the plan. Keeping the execution strategy in the plan itself, as in
-`design@methodology@execution-boundaries`, lets both use the same
+`design@methodology@where-to-divide-work-for-review-and-merging`, lets both use the same
 reasoning without another general execution procedure.
 
-## Where should work divide? `subject:execution-boundaries`
+## Where should work divide? `subject:where-to-divide-work-for-review-and-merging`
 
 ### A useful review can come before a useful installation
 
@@ -429,7 +429,7 @@ structure would establish.
 An adapter can remain necessary across releases while consumers
 move independently. The point at which those consumers can switch
 matters more than the chosen integration boundary. See
-`design@methodology@execution-boundaries`. Planning explains
+`design@methodology@where-to-divide-work-for-review-and-merging`. Planning explains
 consequential transitions to people coordinating the work.
 Implementation follows the behaviour to each observer and leaves
 a local explanation where an editor could mistake a temporary
@@ -482,7 +482,7 @@ when acting on findings. A project can supply specialised methods we
 cannot anticipate. Implementation teaches how to examine a repair.
 Review judges how much earlier independent scrutiny still applies.
 
-## What goes wrong when a brief replaces the design? `subject:session-carries-its-own-work`
+## What goes wrong when a brief replaces the design? `subject:whether-to-hand-implementation-to-an-agent`
 
 An agent that receives a piece of work receives a brief, and the brief carries the design only in part.
 
@@ -501,7 +501,7 @@ session carried itself went faster than most. They suspected three
 costs. The brief came close to the work it described, the worker had to
 investigate the subject again, and the main session then had to check
 what came back. None of these was measured. See the owner reports in
-`grounding@methodology@intake-reliability`.
+`grounding@methodology@how-far-session-reports-could-be-trusted`.
 
 Implementation is particularly exposed. Whoever writes the code meets
 choices the design never anticipated and needs its reasons to resolve
@@ -569,7 +569,7 @@ or effect. A second subject can obscure what a reviewer must read.
 Failure to read the whole file even when explicitly requested is another
 signal. Default read limits vary. A line count cannot tell which code
 needs to be considered together. See
-`grounding@methodology@review-scope`.
+`grounding@methodology@thaum-gives-no-reason-for-its-module-line-limit`.
 
 ### Why decide on preparation early?
 

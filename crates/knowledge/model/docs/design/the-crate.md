@@ -7,7 +7,7 @@ facts particular to one project get in. For why the reader lives apart
 from the checker, see `design@knowledge-architect@model-crate`. The files
 that Model reads as sources are called the **walk**.
 
-## Represent what the sources establish and preserve gaps `subject:what-the-model-represents`
+## Represent what the sources establish and preserve gaps `subject:model-keeps-what-it-could-not-read`
 
 A contributor lists the open issues of a component before planning work.
 One of the files cannot be decoded. If the reader turns that file into an
@@ -139,7 +139,7 @@ without it.
 
 - `relies-on` `design@knowledge-architect@model-crate`
 
-## Resolve a citation without deciding what its failure means `subject:resolver-outcome`
+## Resolve a citation without deciding what its failure means `subject:resolver-returns-target-or-cause`
 
 The checker, a lookup and a renderer can all meet a citation whose target
 is missing. The checker reports a violation at a line. The lookup explains
@@ -169,7 +169,7 @@ observations came from. Combining documents from the index with a listing
 of the working directory would give plausible answers about a tree that
 never existed.
 
-## A refusal needs its explanation even when no check ran `subject:cause-words-in-the-resolver`
+## A refusal needs its explanation even when no check ran `subject:model-explains-the-problems-it-detects`
 
 Someone runs `generate` and is told to repair a changelog line “as the
 check reports it”. They have not run the check. The message sends them to
@@ -290,7 +290,7 @@ It says nothing about later edits on disk.
 
 - `relies-on` `design@model@ignored-targets-are-not-asserted`
 
-## Let a project's extension contribute without teaching Model to call it `subject:contribution-is-data`
+## Let a project's extension contribute without teaching Model to call it `subject:extensions-reach-the-model-as-data`
 
 An extension can declare a directory that must exist and a file that it
 generates. Model needs both before it reads any document, since a
@@ -325,7 +325,7 @@ even report a false pass. The command line does it for every command.
 Another entry point has to take care of it. A verdict on the model is
 likewise valid only for the contribution it was built with. The risk is
 examined in
-`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+`issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
 
 - `relies-on` `design@check@an-extension-plugs-in-through-phased-hooks`
 
@@ -349,7 +349,7 @@ The opposite omission matters too. If a missing table meant that the
 extension had nothing to do, deleting a few lines would disable a
 project's checks while every run still passed. The executable decides
 which extensions apply, and the manifest configures them. This follows
-from `design@check@the-regime-has-no-opt-out`.
+from `design@check@no-switch-turns-off-a-rule`.
 
 A commit made before the table was added therefore stops in its first phase if someone
 judges its files. Earlier commits of a range are spared that,
@@ -365,9 +365,9 @@ and `[history]` became built-in tables, any extension using those names
 would have had to rename its own. Weigh that again if such collisions
 become common.
 
-- `relies-on` `design@check@the-regime-has-no-opt-out`
+- `relies-on` `design@check@no-switch-turns-off-a-rule`
 
-## Which project does a command belong to? `subject:the-manifest-walk-stops-at-what-it-cannot-read`
+## Which project does a command belong to? `subject:manifest-search-stops-where-it-cannot-look`
 
 Commands are run from anywhere in a project. Model looks for the manifest
 in the starting directory and then in each directory above it. What it
@@ -451,7 +451,7 @@ Try it on a project with a different layout, one that nobody had in mind
 when proposing it. If that project would have to rearrange sound work to
 satisfy the tool, look for a declaration instead. The fixed location of
 working documents imposes exactly this cost and has its own argument in
-`design@model@plans-dir-fixed`. This is a local application of
+`design@model@working-documents-live-in-docs-work`. This is a local application of
 `principle@declared-project-inputs` and serves `goal@accessible-adoption`.
 
 - `relies-on` `principle@declared-project-inputs`

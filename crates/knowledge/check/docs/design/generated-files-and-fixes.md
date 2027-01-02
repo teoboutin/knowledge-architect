@@ -18,7 +18,7 @@ two commands keep their own idea of which files are generated. Take the
 destinations and their exact contents from one function. `generate`, its
 staged form and `check --fix` call it. The check compares against the same
 generators, and the history commands receive the list through
-`design@check@check-publishes-the-generated-files-of-a-commit`.
+`design@check@history-gets-generated-files-from-the-checker`.
 
 ### The list must exist before the documents are read
 
@@ -42,7 +42,7 @@ The collections of principles and
 assumptions sit at paths where projects used to keep registers they wrote
 by hand. Write there only over a file that opens with our notice. This
 matters most when history is replayed, since an old commit can still hold
-the handwritten register. See `design@model@foundations-read-typed`.
+the handwritten register. See `design@model@principles-and-assumptions-read-once-for-every-reader`.
 
 ### A page that no longer belongs is part of the edition
 
@@ -52,7 +52,7 @@ handbook the edition therefore includes the pages to remove, which are the
 files in its directory that no source produces. Nothing is removed unless
 the whole new edition could be assembled.
 
-## Replayed commits need their own generated files `subject:check-publishes-the-generated-files-of-a-commit`
+## Replayed commits need their own generated files `subject:history-gets-generated-files-from-the-checker`
 
 Someone reorders two commits that each changed a different crate's
 changelog. The sources merge cleanly, but the assembled changelog conflicts at both
@@ -71,10 +71,10 @@ branch points to before they ask, so an extension sees an ordinary commit.
 The history crate knows nothing of projects. It offers a hook, and `cli`
 connects the two and translates paths when a project sits below the root
 of its repository. See
-`design@history@generated-files-regenerated-through-a-hook`.
+`design@history@a-merging-rewrite-writes-generated-files-again`.
 
 - `relies-on` `design@check@one-list-of-generated-files`
-- `relies-on` `design@history@generated-files-regenerated-through-a-hook`
+- `relies-on` `design@history@a-merging-rewrite-writes-generated-files-again`
 
 ### A replay leaves the handbook as the commits had it
 
@@ -85,7 +85,7 @@ AGENTS.md or a page is never resolved for them, so the command refuses and
 leaves the rebase to be done by hand. And when a replay combines changes
 to handbook sources, the merged pages can disagree with them. `commits`
 accepts that, as
-`design@check@only-check-compares-installed-files` explains. Run `check` at
+`design@check@an-old-commit-keeps-its-own-handbook` explains. Run `check` at
 the end and regenerate there.
 
 ### Refusing differs from failing
@@ -96,7 +96,7 @@ read an object is reported apart from that, because the remedy is
 different. A commit with no manifest is no project and has no generated files.
 
 - `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
-- `relies-on` `design@model@assembled-file-not-overwritten`
+- `relies-on` `design@model@assembled-changelog-written-only-if-nothing-is-lost`
 
 ## A fresh clone should pass before anyone edits it `subject:generated-text-compared-without-line-endings`
 
@@ -120,15 +120,15 @@ accepted. They all use `current` in `path@check@src/currency.rs`.
 `generate` answers a request to produce the files. It writes LF wherever
 the bytes differ, so in the clone above it rewrites every one of them. Entries
 staged by `generate --staged` are exact too, so a commit holds the same
-bytes whatever machine made it. See `design@check@index-staged-write`.
+bytes whatever machine made it. See `design@check@generate-staged-writes-only-the-index`.
 
-- `relies-on` `design@check@index-staged-write`
+- `relies-on` `design@check@generate-staged-writes-only-the-index`
 
 The cost is that a file whose line endings alone have drifted is never
 reported. We could instead have asked every project to declare its
 line endings to Git. A new clone would then fail until somebody had done so.
 
-## What can regeneration replace? `subject:index-takes-no-dry-run`
+## What can regeneration replace? `subject:regeneration-discards-hand-edits`
 
 A contributor improves a sentence in a handbook page, runs the check and is
 told to regenerate. If they do, the sentence is gone. The file could be
@@ -148,7 +148,7 @@ to look for advice about sources.
 `generate` and `check --fix` themselves do not pause. We left that open
 because telling an edit from an ordinary stale page would cost every
 routine regeneration, and we do not know how often work is lost. See
-`issue@check@handbook-edit-before-regeneration`.
+`issue@check@regeneration-can-delete-handbook-edits`.
 
 ### A stray file in one of our directories is removed
 
@@ -172,10 +172,10 @@ the others untouched.
 
 A generated path can lead somewhere else. Writing through a symbolic link
 changes the file at its other end. Check every destination first, along with
-the conditions of `design@model@assembled-file-not-overwritten` for the
+the conditions of `design@model@assembled-changelog-written-only-if-nothing-is-lost` for the
 assembled changelog, and write nothing if one fails.
 
-- `relies-on` `design@model@assembled-file-not-overwritten`
+- `relies-on` `design@model@assembled-changelog-written-only-if-nothing-is-lost`
 
 An extension or the changelog setting can also name a directory that does not exist.
 That is more likely a misspelling than a request to create one, so it
@@ -190,7 +190,7 @@ and remove retired pages at the end. A run that stops early can leave a mixture
 of editions, but the entry point does not yet send readers to a page
 that was never written.
 
-## Commit one change while another is still in progress `subject:index-staged-write`
+## Commit one change while another is still in progress `subject:generate-staged-writes-only-the-index`
 
 A contributor has finished one edit to a handbook source and staged it, with
 a second edit still unfinished in the same file. The commit needs a page
@@ -264,9 +264,9 @@ the check without the option, so that CI judges what was committed.
 future kind of fix to writing in the index, which may suit some of them
 badly. This argues from fixes that do not exist yet, so a real one can reopen
 the question. `CheckMode` holds one or the other, so the code after the parse cannot
-ask for both. See `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
+ask for both. See `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`.
 
-## Repairing the working tree must not spoil a partial commit `subject:fix-refusal-mixed-state`
+## Repairing the working tree must not spoil a partial commit `subject:fix-refuses-to-spoil-a-partial-commit`
 
 A contributor stages half of their work and runs `check --fix`. The page it
 writes reflects the whole working tree. They stage that page and commit.
@@ -320,9 +320,9 @@ repair joins only when someone decides that it should, after it passes
 | Remove a file that belongs to no page from the handbook directory or a directory of agent definitions | The manifest gave those directories to the generator, and a complete new edition exists. |
 
 Both can discard something a person put there, within the limits described in
-`design@check@index-takes-no-dry-run`. Changing a file the project wrote is
+`design@check@regeneration-discards-hand-edits`. Changing a file the project wrote is
 outside both. Removing what an older version installed needs judgement about
-who wrote what, so a person does it. See `design@cli@setup-ownership`.
+who wrote what, so a person does it. See `design@cli@adoption-keeps-what-the-project-wrote`.
 
 ### Trust the computed list before the request
 

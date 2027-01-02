@@ -1,6 +1,6 @@
 # Implement and verify a change
 
-%% No heading for essential responsibilities here, per `design@methodology@configured-workflow`.
+%% No heading for essential responsibilities here, per `design@methodology@how-much-authority-an-instruction-has`.
 This page adds no essential responsibilities of its own. Those in
 AGENTS.md and in the other methods you use still apply, and so does anything
 that the project requires.
@@ -36,7 +36,7 @@ accurate. For a documentation-only edit, use
 
 ## Adapt the design to the real code
 
-%% See “An example can be the only expression of a commitment” in `design@methodology@technical-understanding`.
+%% See “An example can be the only expression of a commitment” in `design@methodology@behaviour-discussed-first-and-then-the-code`.
 Distinguish owner intent, the chosen design and its reasons, suggested
 implementation and examples. Verify a snippet before relying on it.
 Correct incidental details while preserving agreed properties. If
@@ -59,7 +59,7 @@ With or without a plan, revisit the affected choice in
 [design](handbook:methods/design.md) if a premise fails or materially
 different solutions emerge. Keep independent work moving.
 
-%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@investigate-again-when-the-work-changes`.
 When adapting an example or resolving a conflict, look for a choice
 the design never had to address. For instance, using a library default
 might silently decide what happens to malformed input. Check what

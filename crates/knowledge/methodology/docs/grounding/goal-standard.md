@@ -29,7 +29,7 @@ the owner weighed.
 4. When do two goals conflict?
 5. How does a review of a set of goals stop?
 
-## Can a goal stay precise while leaving solutions open? `subject:stable-goals`
+## Can a goal stay precise while leaving solutions open? `subject:goals-stay-precise-without-naming-a-solution`
 
 ### A goal is stable because it names no way of achieving it
 
@@ -193,4 +193,4 @@ is an assumption, one round with no blocking finding would be weak evidence that
 
 This project's own measurement of the mechanism behind a review that does not stop, the repairs of
 each pass writing the text the next pass finds defects in, is recorded for its audits in
-`design@methodology@convergence-count-scope`.
+`design@methodology@an-audit-can-find-problems-its-repairs-made`.

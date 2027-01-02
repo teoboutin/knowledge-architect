@@ -168,7 +168,7 @@ them with the current solution. It also hides a comparison from the
 very reader reconsidering that solution. Keep the comparison beside
 the choice and explain which conditions ruled the alternative out.
 When several arguments depend on the comparison, give the shared
-question its own subject. See `design@check@rejected-register` for
+question its own subject. See `design@check@rejected-alternatives-stay-beside-the-choice` for
 the transition from separate collections.
 
 ### Recover the problem before retiring its solution
@@ -231,7 +231,7 @@ why a tracked but missing file stays in the inventory and one deciding
 how to spell a declared path could use different answers. Callers could
 then cite the part they needed. That is a reason to separate those
 explanations even if the choices were made together. Compare
-`design@methodology@partition-by-argument` for a case where callers
+`design@methodology@subjects-follow-the-question-a-reader-brings` for a case where callers
 still needed the whole definition.
 
 ### What a title can hide
@@ -450,7 +450,7 @@ Start with the subject shape for explanations. File registers still
 suit independent documents such as issues. We are retiring
 heading-based custom registers for this use step by step, because their
 entries can carry neither a warning nor a declared reliance. They still
-work, and `issue@knowledge@custom-subject-registers` says what to
+work, and `issue@knowledge@retire-heading-registers-for-explanations` says what to
 establish before removing them.
 
 ### What does a project's own explanation share with a design?

@@ -32,7 +32,7 @@ the instructions makes the next author start from intuition again.
 For example, searchers filled a relation field even when the grade
 they had chosen admitted no relation. Others supplied free text where
 a prescribed value was needed. See the report form incidents in
-`grounding@methodology@record-search-coverage`. A free-form
+`grounding@methodology@what-record-searches-by-many-agents-missed-and-cost`. A free-form
 investigation has no relation field to repair. Someone proposing
 structured answers can still ask whether readers will recognise
 the available choices at each use. Showing the choices locally may
@@ -120,7 +120,7 @@ The handbook has to give the advice at least the weight it had. The owner set th
 
 If agents here start to neglect one of them, look first at whether the handbook shows it where the choice is made.
 
-### Distinguish local guidance from what our shared methods should teach `principle:additional-local-choice`
+### Distinguish local guidance from what our shared methods should teach `principle:keep-local-only-what-the-handbook-should-not-teach`
 
 Imagine a contributor who follows our shipped methodology perfectly.
 What further guidance would change how they design knowledge-architect?

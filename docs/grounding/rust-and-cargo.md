@@ -47,7 +47,7 @@ This comes from our work of November 2026. `path@testing@tests/support/mod.rs` d
 - `cargo package --workspace` can build packages that depend on each other before any of them is published.
 - A package cannot include a file above its own directory, so each needs its own copy of a licence. That one is from October 2026.
 
-## A test name that matches nothing can pass `subject:test-selection`
+## A test name that matches nothing can pass `subject:cargo-test-passes-when-no-test-matches`
 
 ### Observed on Linux on 24 December 2026
 

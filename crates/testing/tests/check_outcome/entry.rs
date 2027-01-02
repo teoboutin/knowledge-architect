@@ -41,7 +41,7 @@ fn stale_entry(finding: &Finding) -> bool {
 
 /// A project that publishes no handbook is asked to adopt it, whatever harness it serves. A commit
 /// made before the adoption is not, since only rewriting history could repair it. See
-/// `design@check@shared-entry`.
+/// `design@check@handbook-must-match-its-sources-and-the-running-tool`.
 #[test]
 fn adoption_is_asked_of_a_live_tree_and_never_of_a_commit() {
     for harness in ["[]", "[\"claude\"]"] {

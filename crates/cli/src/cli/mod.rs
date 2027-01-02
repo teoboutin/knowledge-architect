@@ -65,7 +65,7 @@ pub fn this_library() -> Library {
 ///
 /// A program hands a parsed command to [`Embedding::dispatch`] without matching it, so a new command
 /// breaks none.
-// See `design@knowledge-architect@ne-minimal`. clap also takes the comment above for the description of
+// See `design@knowledge-architect@few-public-types-are-non-exhaustive`. clap also takes the comment above for the description of
 // the program that flattens this enum. It appeared under `--help` where the program set a short
 // description and no long one, so the attribute clears both.
 #[derive(Subcommand)]

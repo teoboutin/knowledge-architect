@@ -119,7 +119,7 @@ The line after each of the ten says `[Request interrupted by user]` or the same 
 
 It names the branch that the checkout had when the line was written. On 13 November one session finished in the main checkout two seconds after another had
 switched its branch. Its last six lines carry the new branch. Lines written in a linked worktree have carried the worktree's branch in some places and the main checkout's in others.
-See `grounding@harnesses@claude-worktree-transcript`.
+See `grounding@harnesses@a-branch-filter-can-miss-a-worktree-session`.
 
 ## What is missing from a stored session? `subject:texts-cut-from-a-session`
 

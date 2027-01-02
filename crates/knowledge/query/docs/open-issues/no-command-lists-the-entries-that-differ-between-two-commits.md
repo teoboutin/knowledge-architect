@@ -11,11 +11,11 @@ In November 2026 a session of another project listed every design subject at two
 lists. Its first sort ran under the wrong locale and gave a wrong list without an error. Another session proposed an option `--at <commit>` on
 each listing. That would still leave the comparison to a script.
 
-`issue@query@warning-outline-for-review` needs the same comparison for marked headings.
+`issue@query@a-review-can-miss-a-removed-warning` needs the same comparison for marked headings.
 
 ## Wait for experience with the summary of the record
 
-Before a merge, agents tell the owner which entries changed, per `design@methodology@summary-of-the-record`. A command could make sure that none is forgotten. On 30 December 2026 we
+Before a merge, agents tell the owner which entries changed, per `design@methodology@owner-told-which-entries-changed-before-a-merge`. A command could make sure that none is forgotten. On 30 December 2026 we
 compared the first two such summaries with a script. They missed 1 of 27 changed entries. Both came from the session that had just made the changes, on small branches. A long branch or a compaction is the harder case.
 
 The owner wants some experience first, for these reasons.

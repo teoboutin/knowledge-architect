@@ -1,6 +1,6 @@
 # Area boundaries, declarations and their scope
 
-## What can a reader trust about an area hierarchy? `subject:establish-subject-structure`
+## What can a reader trust about an area hierarchy? `subject:files-found-first-maps-give-the-order`
 
 Suppose a contributor adds a document and forgets to mention it
 in the parent map. Traversing the map alone would hide the document.
@@ -98,7 +98,7 @@ into other registers resolve or that the explanations are right. See
 `design@knowledge@validity-for-exploration` for what a caller needs
 before answering a question from the record.
 
-## How can a principle or an assumption outlive the subject that declares it? `subject:design-principles`
+## How can a principle or an assumption outlive the subject that declares it? `subject:principles-and-assumptions-are-named-project-wide`
 
 A principle first needed by one component can guide work in another.
 An operating assumption can fail for several designs at once. Readers
@@ -132,7 +132,7 @@ would define each principle a second time.
 
 - `relies-on` `design@knowledge@discovering-foundations`
 
-## Which explanation makes a declared claim? `subject:relies-on-list`
+## Which explanation makes a declared claim? `subject:a-relies-on-bullet-belongs-to-the-innermost-entry`
 
 A subject can depend on a trial that its embedded assumption never
 uses. The assumption can also have premises of its own. We once kept
@@ -168,7 +168,7 @@ claim with its location and its optional explanation when the target
 is absent, so that a reader can see what the author meant and repair
 it. For what the connection asserts see `design@knowledge@direct-reliance`.
 
-## How do all readers get the same principles, assumptions and uses of them? `subject:foundations-read-typed`
+## How do all readers get the same principles, assumptions and uses of them? `subject:principles-and-assumptions-read-once-for-every-reader`
 
 A record search we have since retired extracted component names from
 the scope list of each principle by itself. A misspelled name silently
@@ -181,7 +181,7 @@ passes.
 Build the ordered hierarchy once, with the identity, source and extent
 of every declaration. Preserve a malformed claim with its location.
 A reader who sees no claim concludes that the author made none, whereas
-a damaged one asks for a repair. `design@check@labelled-lists-checked`
+a damaged one asks for a repair. `design@check@retired-and-malformed-reliances-are-reported`
 reports from the same observations.
 
 ### Collect every use before showing any
@@ -199,4 +199,4 @@ authored register can occupy the same path, and overwriting it would
 destroy the original. Leave any file without the notice alone.
 
 - `relies-on` `design@knowledge@discovering-foundations`
-- `relies-on` `design@model@relies-on-list`
+- `relies-on` `design@model@a-relies-on-bullet-belongs-to-the-innermost-entry`

@@ -94,7 +94,7 @@ impl CargoTrouble {
     }
 
     /// How to repair it, as the `changelog` check and the writers print it. `generate` runs no
-    /// check it could refer to. See `design@model@cause-words-in-the-resolver`.
+    /// check it could refer to. See `design@model@model-explains-the-problems-it-detects`.
     pub fn repair(&self) -> &'static str {
         match self {
             CargoTrouble::Unreadable { .. } => "repair the `Cargo.toml` as the reason says",

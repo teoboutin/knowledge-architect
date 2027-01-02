@@ -14,8 +14,7 @@ The list is [proposed-renames.md](material/proposed-renames.md), with the report
 | --- | --- |
 | `design@knowledge-architect@output-nobody-reads` | It keeps its name, since most places that cite it say in words what it holds. |
 | `design@methodology@instruction-admission`, `design@methodology@review-axes`, `design@methodology@structure-the-flow`, `grounding@methodology@workflow-probes`, `grounding@methodology@audit-findings`, `design@knowledge@agents-stretch-rigid-rules`, `design@methodology@guidance-selection` | Held back. They may hold several subjects, so bring the owner a proposal for each, to split or to rename. The names in the list for them are not agreed. |
-| `goal@common-verification-gates` | Becomes `common-way-to-run-verification-gates`. |
-| `goal@methods-and-project-knowledge` | Becomes `methods-and-knowledge-strengthen-each-other`. |
+| `goal@common-way-to-run-verification-gates` and `goal@methods-and-knowledge-strengthen-each-other` | Agreed, and renamed. |
 | `goal@documentation-stays-consistent` | Wait for the owner. They agreed to `integrity-of-project-knowledge` before they heard the argument against it, and were asked again. |
 
 ## How to do one
@@ -33,6 +32,7 @@ Two renames can touch the same passage, so work component by component, and comm
 
 ## State
 
-Nothing is renamed yet.
+The 171 agreed entries are renamed. Seven readers compared each name with its entry again and read the places that cite it, 621 in all. They proposed another name than the agreed one for 26 entries, which the owner has to see before the merge.
+What they found wrong in the passages was corrected in a commit before the renames.
 
-`issue@methodology@passages-that-say-the-same-thing-twice` may be ready to close, per names-g.md. Look at that when its turn comes.
+The issue on repetitions in the methods is now `issue@methodology@what-record-and-design-do-not-say`. It cannot close yet, since its four gaps are still there.

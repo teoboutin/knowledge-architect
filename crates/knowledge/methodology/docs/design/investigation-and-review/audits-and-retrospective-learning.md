@@ -115,7 +115,7 @@ the inquiry changed direction. A working document can carry those
 forward, and retires under the same conditions as `design@methodology@plan-lifetime`.
 Another pass can keep finding real opportunities and still be a poor
 use of time compared with pursuing one already found. Even the repairs
-can generate new findings. See `design@methodology@convergence-count-scope`.
+can generate new findings. See `design@methodology@an-audit-can-find-problems-its-repairs-made`.
 
 Requiring a separate report would duplicate a sufficient answer or
 issue for a small inquiry. An interruption can leave the question open
@@ -126,7 +126,7 @@ serve different purposes. Earlier findings help trace a recurring
 cause. Showing them first can also steer every reader back to the
 same cases, hiding a weakness in the original question.
 
-## Is an audit finding old problems or making new ones? `subject:convergence-count-scope`
+## Is an audit finding old problems or making new ones? `subject:an-audit-can-find-problems-its-repairs-made`
 
 - `relies-on` `grounding@methodology@audit-findings`
   The classification of the fifth pass by the commit that last wrote the
@@ -190,7 +190,7 @@ The evidence comes from a few audits of dense instructions under standards
 we have since changed. It explains how an audit can feed itself. It gives
 no rate at which other audits will do so.
 
-## Route unexpected transcript data at discovery `subject:unrecognised-entries-reach-upstream`
+## Route unexpected transcript data at discovery `subject:unknown-transcript-data-is-reported-where-it-is-met`
 
 ### Who can see that the reader no longer understands a transcript?
 

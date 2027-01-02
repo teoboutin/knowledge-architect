@@ -123,7 +123,7 @@ library gives, and most projects need gates of their own. That is why we added n
 again in December 2026. The first reason, that a list in TOML could not carry the code that shortens a gate's output, had fallen in
 October, since projects no longer write such code.
 
-What the owner wants from the gates is in `goal@common-verification-gates`. In earlier projects "only the agents
+What the owner wants from the gates is in `goal@common-way-to-run-verification-gates`. In earlier projects "only the agents
 knew how to launch the test suite with all the correct requirements". The same checks should also run on every machine, locally and in CI.
 
 The owner also argued that someone can use it without `klarch`. As a library it runs even when the manifest is broken, which is
@@ -161,14 +161,14 @@ checks, since a framework should come with the means to test what is built on it
 through `knowledge-architect` would have saved them that line. The owner found a separate package "more natural".
 
 A crate's own test may keep a small project of its own. For a test that drives the built program see
-`design@testing@binary-tests-in-testing`.
+`design@testing@where-a-new-test-goes`.
 
 ### No crate depends on it
 
 Its tests depend on `cli`, `model` and others by path alone, which Cargo drops when publishing. If one of those depended on `testing`,
 even for its own tests, Cargo would build two copies of a library whose types do not match. A test of the workspace forbids it.
 
-- `relies-on` `design@testing@binary-tests-in-testing`
+- `relies-on` `design@testing@where-a-new-test-goes`
 
 ## How do our tools read Cargo? `subject:tools-read-cargo-through-the-crate`
 
@@ -195,7 +195,7 @@ reported changes when you separate the two, since a writer can stop part way.
 How something is shown, such as `--json` or `partition --bodies`, is an argument of the renderer. `show` is the exception. It returns text for
 each reference, so its options are arguments of the lookup. A command that can fail after it has something to
 say returns the two side by side. `take` returns its warnings also when it fails, since one of them can be the reason.
-`prune` and `release` return what they did beside what they could not do, per `design@worktree-pool@slot-pruning`.
+`prune` and `release` return what they did beside what they could not do, per `design@worktree-pool@prune-removes-old-slots-and-reports`.
 
 What a command reads of the environment can be an argument too. Variables are shared by all tests of a process, so a test that
 sets one would disturb the others. `transcript` takes an `Environment`, which the program fills from its own variables. Under
@@ -213,7 +213,7 @@ not, since it never learned the take id or the path.
 ### Why it matters to the owner
 
 A test of a command that prints has to start the real program. Tests of what the checker finds call the library instead, per
-`design@testing@binary-tests-in-testing`. On 14 December 2026, when the arguments were still parsed in `main`, the owner asked
+`design@testing@where-a-new-test-goes`. On 14 December 2026, when the arguments were still parsed in `main`, the owner asked
 about the build this requires and wrote:
 
 > The fact that we can't test in process and are forced to use the real binary IMO is a significant architectural
@@ -229,11 +229,11 @@ Render." These are Rust types, and "every one of these concepts is testable on i
 ### The other commands still print as they work `tag:implementation-gap`
 
 `history` and project creation do.
-`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` describes what is in the way.
+`issue@knowledge-architect@some-commands-print-instead-of-returning-a-result` describes what is in the way.
 
 - `relies-on` `design@cli@exit-code-ladder`
 
-## Which mistakes does the command line refuse itself? `subject:a-value-alone-is-checked-while-parsing`
+## Which mistakes does the command line refuse itself? `subject:an-invalid-invocation-is-refused-while-parsing`
 
 An invalid invocation is the parser's business and an invalid request is the tool's. A date that is no
 date, two options that contradict each other and a name with a forbidden character are refused before

@@ -214,7 +214,7 @@ impl Explanations {
     /// `documents` cannot show. The register `design` needs one even where the directory is absent.
     ///
     /// A subject with no internal heading is no structural problem here. See
-    /// `design@model@establish-subject-structure`.
+    /// `design@model@files-found-first-maps-give-the-order`.
     pub fn read<'a>(
         manifest: &crate::Manifest,
         directory: &Path,

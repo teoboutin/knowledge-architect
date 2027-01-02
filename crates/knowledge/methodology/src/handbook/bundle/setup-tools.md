@@ -169,7 +169,7 @@ them into docs/principles.md and docs/assumptions.md for reading.
 
 ## What does a project have to arrange?
 
-%% The one list an adopter sees. See `design@knowledge-architect@ask-by-reliance`.
+%% The one list an adopter sees. See `design@knowledge-architect@ask-a-project-only-what-we-rely-on`.
 `klarch init` arranges most of this for a new project. Go through it when you
 adopt in an existing one, and again when a changelog names a new requirement.
 

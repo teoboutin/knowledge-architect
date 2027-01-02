@@ -36,7 +36,7 @@ three months, which we did not measure.
 `worktree` commands did not, with `gc.auto=1` and 800 loose objects. Nor did
 `mktree`, tried on 2.53.0 only. material/automatic-gc.sh runs the test again.
 
-## What happens when a ref being written is a symbolic ref? `subject:writing-refs`
+## What happens when a ref being written is a symbolic ref? `subject:writing-a-symbolic-ref-writes-its-target`
 
 A symbolic ref names another ref, as HEAD names a branch.
 

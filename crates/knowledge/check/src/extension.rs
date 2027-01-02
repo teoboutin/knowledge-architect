@@ -52,7 +52,7 @@ pub enum Purpose {
 ///
 /// An extension that matches on this without a wildcard stops compiling when a new kind of tree
 /// appears, and its author has to decide how to read it. That is wanted, per
-/// `design@knowledge-architect@ne-minimal`. The staged tree is no kind of its own.
+/// `design@knowledge-architect@few-public-types-are-non-exhaustive`. The staged tree is no kind of its own.
 /// [`Snapshot::revision`] tells it from a commit.
 #[derive(Clone, Copy)]
 pub enum Tree<'a> {
@@ -175,7 +175,7 @@ pub struct Generated {
 
 /// What the checks of an extension found in one tree. Start from `ExtensionReport::default()`, so
 /// that a field added later does not break the build.
-// Non-exhaustive per `design@knowledge-architect@ne-minimal`.
+// Non-exhaustive per `design@knowledge-architect@few-public-types-are-non-exhaustive`.
 #[derive(Default)]
 #[non_exhaustive]
 pub struct ExtensionReport {
@@ -190,7 +190,7 @@ pub struct ExtensionReport {
 
 /// What an extension read from its tables. Start from `Resolution::default()`, so that a field
 /// added later does not break the build.
-// Non-exhaustive per `design@knowledge-architect@ne-minimal`.
+// Non-exhaustive per `design@knowledge-architect@few-public-types-are-non-exhaustive`.
 #[derive(Default)]
 #[non_exhaustive]
 pub struct Resolution {

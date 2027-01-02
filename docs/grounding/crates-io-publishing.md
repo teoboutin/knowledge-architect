@@ -54,7 +54,7 @@ by its owner, per the doc comment of `path@elsewhere@crates.io/src/controllers/k
 has been downloaded less than 1000 times for each month it has been published, and is not depended
 upon by any other crate on crates.io."
 
-## What does crates.io's policy say about reserving a name? `subject:name-policy`
+## What does crates.io's policy say about reserving a name? `subject:crates-io-policy-on-reserving-a-name`
 
 ### The usage policy on a crate's name
 

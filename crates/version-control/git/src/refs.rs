@@ -4,7 +4,7 @@
 //! When you add a function here:
 //!
 //! - Pass `--no-deref` to every write. Git otherwise writes or deletes the ref that a symbolic ref
-//!   points to, per `grounding@version-control@writing-refs`.
+//!   points to, per `grounding@version-control@writing-a-symbolic-ref-writes-its-target`.
 //! - Pass every ref name from the caller through `full_name`. One that begins with `-` would
 //!   otherwise reach git as an option. A revision cannot be checked that way and goes after
 //!   `--end-of-options`.

@@ -20,7 +20,7 @@ Neither the README nor the other documents owe a section. The last tool
 to read one by name chose the starting points of an audit from what a plan
 listed as already decided. An author now selects a document directly.
 A future tool that wants a named section should bring that
-need to `design@model@plan-register` before asking every working document
+need to `design@model@work-in-progress-can-be-listed-and-cited` before asking every working document
 to carry it.
 
 A passing document can still mislead its reader. See
@@ -51,7 +51,7 @@ evidence still supports the document's conclusion depends on what changed.
 The change is visible in the diff of the contribution. Compare it with the statement in
 the document that relies on it, and look for an explanation in the commit. If the evidence was
 replaced by a new investigation, keeping both is often clearer. See
-`design@model@a-harvested-slice-is-frozen` for why material is exempt from the checks in the
+`design@model@material-is-not-checked-and-defines-nothing` for why material is exempt from the checks in the
 first place.
 
-- `relies-on` `design@model@a-harvested-slice-is-frozen`
+- `relies-on` `design@model@material-is-not-checked-and-defines-nothing`

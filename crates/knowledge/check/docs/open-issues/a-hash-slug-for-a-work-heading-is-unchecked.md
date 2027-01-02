@@ -25,11 +25,11 @@ issue number. A check limited to the document's own headings does not meet that,
 known to it. The owner also reported that a slip in a plan is very likely caught by review. Whoever designs this has to say whether that covers the inside
 case. The slips above were caught in review, at the cost of the reviewers' attention.
 
-Compare the cost of missing a use with that of asking authors to rewrite unrelated text. See `design@knowledge@explicit-knowledge`.
+Compare the cost of missing a use with that of asking authors to rewrite unrelated text. See `design@knowledge@declare-a-meaning-so-tools-can-select-it`.
 
 ## Outside the document
 
-Working documents can cite one another's headings, under `design@model@plan-item-scope`. Everything else has to cite the whole
+Working documents can cite one another's headings, under `design@model@only-working-documents-cite-their-headings`. Everything else has to cite the whole
 document, so a writer there has no checked form. The finding they meet even spells the unchecked one, as in "Describe the significance of
 #stage-one in prose if needed". Decide this case too, or say that it stays open.
 

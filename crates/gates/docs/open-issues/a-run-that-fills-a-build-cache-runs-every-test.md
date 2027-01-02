@@ -13,6 +13,6 @@ binaries with `cargo test --no-run`. The owner wanted to defer it "rather than d
 
 - Here the minutes are free, and the weekly run is also our only regular test on macOS. See
   `design@knowledge-architect@blocking-jobs`. The option would serve other projects.
-- The cache holds the dependencies, per `grounding@knowledge-architect@cache-reuse`. A test that starts a build of its own might need one that
+- The cache holds the dependencies, per `grounding@knowledge-architect@which-ci-runs-can-restore-a-build-cache`. A test that starts a build of its own might need one that
   `--no-run` does not build. Nobody has checked.
 - Compare how much a pull request still has to build after each kind of run.

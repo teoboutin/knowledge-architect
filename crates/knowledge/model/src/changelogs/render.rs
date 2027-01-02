@@ -182,7 +182,7 @@ fn is_unclassed(table: &ChangelogTable, heading: Heading) -> bool {
 ///
 /// The layout, the writers' refusal, the `changelog` check and `klarch changelog` all decide
 /// through this function. With a second version of the rule, a writer could drop an entry that its
-/// refusal let through. See `design@model@assembled-file-not-overwritten`.
+/// refusal let through. See `design@model@assembled-changelog-written-only-if-nothing-is-lost`.
 fn place<'e>(
     table: &ChangelogTable,
     component: &str,
@@ -244,7 +244,7 @@ pub enum NoPlace {
 impl NoPlace {
     /// What is wrong with the entry and how to repair it, as the `changelog` check and the writers
     /// print them. The caller adds the file and the line. See
-    /// `design@model@cause-words-in-the-resolver`.
+    /// `design@model@model-explains-the-problems-it-detects`.
     pub fn texts(&self) -> (String, String) {
         match self {
             NoPlace::Untagged { section } => (

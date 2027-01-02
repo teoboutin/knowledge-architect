@@ -2,7 +2,7 @@
 //! labels every line it keeps.
 //!
 //! A label comes from the fields that the harness wrote. Text decides only where a line has no such
-//! field, per `design@transcript@transcript-labels-in-code`. `crate::inventory` counts the kinds
+//! field, per `design@transcript@each-printed-line-is-labelled-by-author`. `crate::inventory` counts the kinds
 //! that the reader does not know, per `design@transcript@transcript-format-tolerated-and-reported`.
 //! Nothing notices a new field on a line of a known kind.
 
@@ -397,7 +397,7 @@ fn note_cuts(e: &mut Entry, name: &str, session: Option<&str>) {
 ///
 /// An edited message and its replacement have the same parent. Do not look for messages off the
 /// chain of parents that leads to the last line instead. Most of those were never replaced, per
-/// `design@transcript@transcript-labels-in-code`.
+/// `design@transcript@each-printed-line-is-labelled-by-author`.
 fn note_owner(entries: &mut [Entry], file: &File) {
     let field = |e: &Entry, key| file.json(e.line - 1).and_then(|v| str_field(v, key));
     let mut last: HashMap<&str, usize> = HashMap::new();

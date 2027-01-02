@@ -47,7 +47,7 @@ measured again with the command given.
   is `b`'s ID; run at the virtual root with `--manifest-path a/Cargo.toml`, it is `a`'s, where the
   same run without the flag gives `null`.
 
-## Locking, offline resolution and local dependency paths `subject:metadata-resolution`
+## Locking, offline resolution and local dependency paths `subject:cargo-metadata-when-locked-or-offline`
 
 ### The flags `--locked` and `--offline`, measured in scratch consumers
 
@@ -109,7 +109,7 @@ workspace. They ground the run of the command `changelog` of the crate `query` w
   graph alone**: in `outer/inner`, with `--manifest-path <dir>/outer/inner/Cargo.toml`, `root` is
   `inner`'s ID and `packages` holds `inner` alone.
 
-## `cargo run` updates the lock file after an edited pin, before the program starts `subject:pin-change`
+## `cargo run` updates the lock file after an edited pin, before the program starts `subject:cargo-run-updates-the-lock-after-an-edited-pin`
 
 ### A binary built by `cargo run` after the pin's edit, measured in a scratch workspace
 

@@ -42,7 +42,7 @@ pub const REGISTER_KIND: &str = "register";
 
 /// The kinds of the files that version 0.12.0 installed for Claude, which nothing defines any more.
 /// They stay reserved, so that an old citation is reported and finds no new meaning. See
-/// `design@model@harness-kinds`.
+/// `design@model@retired-instruction-kinds-stay-reserved`.
 pub(crate) const HARNESS_KINDS: [&str; 4] = ["skill", "agent", "primer", "instructions"];
 
 /// What a reference names, as its first segment spells it.
@@ -402,7 +402,7 @@ impl Anchors {
 
     /// The homes of retired registers that are still there, each with the register's name. A
     /// project may use such a path for something else, so what stands there has to read as an old
-    /// home. See `design@model@record-migration-window`.
+    /// home. See `design@model@no-mode-lets-old-records-pass`.
     pub fn retired_homes(&self, model: &Model) -> BTreeSet<(&'static str, PathBuf)> {
         let mut found = BTreeSet::new();
         for doc in model.documents().iter().filter(|d| d.is_markdown()) {
@@ -781,7 +781,7 @@ pub fn spelled(kind: &str, anchor: &str, id: &str) -> String {
 /// The word before the first `@` decides. A kind starts a reference. An anchor there is a path in
 /// the old form, without a kind. Some words that were kinds in earlier versions are reported with
 /// what replaces them. Any other word is reported as a misspelt kind if an anchor and an entry's id
-/// or an area's path follow it, and is silent otherwise. See `design@model@at-span-candidate-rule`.
+/// or an area's path follow it, and is silent otherwise. See `design@model@a-citation-is-known-by-its-first-word`.
 ///
 /// The kind also decides how many segments follow. Never tell the kind from their number, or a
 /// reference that lacks its anchor could pass as another form. Everything after the anchor of a
@@ -1595,7 +1595,7 @@ impl Entities {
     }
 
     /// The misplaced, malformed and duplicate definitions, which are the findings of phase 3. The
-    /// table can be relied on only if there are none. See `design@model@what-the-model-represents`.
+    /// table can be relied on only if there are none. See `design@model@model-keeps-what-it-could-not-read`.
     pub fn definition_findings(&self) -> &[ModelFinding] {
         &self.findings
     }

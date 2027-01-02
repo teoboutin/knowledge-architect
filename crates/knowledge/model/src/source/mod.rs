@@ -2,7 +2,7 @@
 //!
 //! The Markdown analysis in `md` runs over a whole Markdown file and over each comment of a Rust,
 //! TOML or YAML file. There the grammar decides which bytes are prose, for the reasons in
-//! `design@model@grammars-not-prefixes`.
+//! `design@model@parsers-find-the-prose-in-source-files`.
 //!
 //! A scope is the innermost section of a document, or the innermost item of a Rust file, around a
 //! line. An extension that asks for a rule to be quoted beside a claim looks for the quote in the
@@ -172,7 +172,7 @@ pub struct Parsed {
     /// are blocks inside comments and string literals. The lines of a frontmatter block count too.
     ///
     /// A definition or a link there is an illustration. A reference there is still read, per
-    /// `design@model@grammars-not-prefixes`.
+    /// `design@model@parsers-find-the-prose-in-source-files`.
     pub fenced: Vec<u32>,
     /// Source lines opening Markdown list items in a document, in order. Empty for another
     /// file, whose comments declare nothing.
@@ -183,7 +183,7 @@ pub struct Parsed {
     /// type of a parameter can be among them. Empty for Markdown.
     ///
     /// No built-in check reads them. They are for extensions, per
-    /// `design@model@names-collected-where-declared`.
+    /// `design@model@rust-names-count-only-where-declared`.
     pub names: Vec<(u32, String)>,
     /// Lines inside an HTML comment of a Markdown document. No reader sees them, so nothing in
     /// them is read.

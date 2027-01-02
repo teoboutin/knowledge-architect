@@ -6,7 +6,7 @@ kind: question
 The history commands were ported from `tcfd history`. The owner agreed to leave its editing
 options out "for this slice" and asked for a list of them. Of these, `reword` has since gained
 `--replace` and `--filter`, the two they called useful to agents, per
-`design@history@reword-takes-each-message-from-a-file`. Nobody has asked for the others.
+`design@history@reword-takes-a-file-a-filter-or-a-replacement`. Nobody has asked for the others.
 
 | Option | What it did | Today |
 | --- | --- | --- |

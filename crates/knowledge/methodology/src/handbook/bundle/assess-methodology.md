@@ -56,7 +56,7 @@ examples or owner interventions that supplied missing guidance.
 A project publishing methods for others can try the same situation
 without those additions. Check what a new adopter would actually see.
 
-%% See `design@methodology@convergence-count-scope`.
+%% See `design@methodology@an-audit-can-find-problems-its-repairs-made`.
 ## When improvements keep producing more work
 
 Pick a recurring finding. Did it concern unchanged work, an earlier

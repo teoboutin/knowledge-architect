@@ -13,13 +13,13 @@ finding on a symbolic link offers. The commands then disagree.
 | `check --fix` | Finds no manifest file in the index and skips its comparison with the staged tree, without a word |
 
 A project can therefore pass `check` on every commit and have `commits` refuse the branch. The silence of `check --fix` lets through
-the commit that `design@check@fix-refusal-mixed-state` guards against, which holds generated files of the wrong tree.
+the commit that `design@check@fix-refuses-to-spoil-a-partial-commit` guards against, which holds generated files of the wrong tree.
 
 We tried `check`, `check --staged` and `check --fix` on 25 December 2026, in a project made by `klarch init --docs-only`. For the last one, stage an edit of
 .knowledge-architect/handbook-src/project.md, make another without staging it and run `check --fix`. It writes AGENTS.md and passes. With an ordinary
 manifest it refuses and names AGENTS.md.
 
-`design@model@links-are-no-documents` has the reason why other links do not split the readers, and says that the manifest is the exception. That a row can
+`design@model@symbolic-links-and-submodules-are-not-read` has the reason why other links do not split the readers, and says that the manifest is the exception. That a row can
 keep the manifest out of the walk at all is `issue@model@the-walk-may-exclude-a-file-the-model-requires`.
 
 ## Refuse every symbolic link
@@ -29,7 +29,7 @@ refused, before or at the walk, and no `skip-files` or `exclude` row silences on
 little reason to hold a symbolic link, and they want their own projects to build on Windows in every case. See
 `design@knowledge-architect@platforms-served`.
 
-- **It reverses a choice.** `design@model@links-are-no-documents` lets a project keep a link deliberately. A submodule is outside the proposal,
+- **It reverses a choice.** `design@model@symbolic-links-and-submodules-are-not-read` lets a project keep a link deliberately. A submodule is outside the proposal,
   so its `exclude` row stays.
 - **It costs adopters something.** Every project would be asked to do it. One that keeps AGENTS.md or CLAUDE.md as a link to the other must replace it with a file,
   against `goal@accessible-adoption`. A stricter check also needs a Migration entry.

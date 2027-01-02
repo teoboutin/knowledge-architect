@@ -8,7 +8,7 @@ first that `git worktree list` shows. Keep it available for other sessions.
 If the project integrates locally, all sessions have to share one principal checkout.
 See [where contributions meet](handbook:references/setup/tools.md#decide-where-contributions-meet).
 
-%% See `design@methodology@execution-boundaries`.
+%% See `design@methodology@where-to-divide-work-for-review-and-merging`.
 Commit often on your branch. A checkpoint lets you return to a trial or show an exact
 revision to a reviewer. [Contribute](handbook:methods/contribute.md) covers the final history and the integration.
 

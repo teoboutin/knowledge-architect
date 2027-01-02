@@ -101,7 +101,7 @@ fn apply_and_reverse(pre: &str, post: &str) -> (String, String) {
     let git = |args: &[&str]| {
         let out = Command::new("git")
             // The patch is compared byte for byte, and the machine's setting could convert it, per
-            // `design@mutate@git-converts-no-line-ending`.
+            // `design@mutate@patches-applied-without-git-conversions`.
             .args(["-c", "core.autocrlf=false"])
             .args(args)
             .current_dir(dir)

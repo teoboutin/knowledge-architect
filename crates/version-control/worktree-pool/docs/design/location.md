@@ -79,7 +79,7 @@ with the rule to add if not. `klarch init` writes the rule in every new project,
 ### Your own ignore file does not count
 
 Our tools leave a user's own ignore file out, per
-`design@git@per-user-ignore-file-pinned`, so that a check gives the same answer on every
+`design@git@per-user-ignore-file-left-out`, so that a check gives the same answer on every
 machine. The rule goes in the project's `.gitignore`, where everyone gets it, or in
 `.git/info/exclude`.
 
@@ -93,7 +93,7 @@ spares it by name.
 The principal checkout's `.gitignore` also needs a rule for the pool itself. `take`
 prints the line to add.
 
-- `relies-on` `design@git@per-user-ignore-file-pinned`
+- `relies-on` `design@git@per-user-ignore-file-left-out`
 
 ## What happens to a pool command in a trial repository? `subject:the-pool-is-the-repository-s-own`
 

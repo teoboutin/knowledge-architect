@@ -59,7 +59,7 @@ pub fn generated_paths<'a>(
 
 /// Where registers once had a generated listing. These paths stay out of the walk, since every
 /// Markdown file in such a register is an entry, and a listing left there by an upgrade would be
-/// read as one. See `design@model@a-file-register-index-is-rows`.
+/// read as one. See `design@model@file-registers-keep-no-committed-list`.
 pub fn register_index_paths<'a>(
     manifest: &Manifest,
     paths: impl IntoIterator<Item = &'a PathBuf>,

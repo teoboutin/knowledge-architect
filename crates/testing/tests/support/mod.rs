@@ -323,7 +323,7 @@ impl Sandbox {
 
 /// Copies a mock project with its handbook, and pins its manifest to this program's version. A mock
 /// says `checker-version = "fixture"`, which the program does not accept in a copy, per
-/// `design@check@checked-sentinel-values`.
+/// `design@check@self-and-fixture-pins-are-confirmed-by-the-build`.
 pub fn copy_dir(from: &Path, to: &Path) {
     mocks::copy_tree(from, to);
     let manifest = to.join("knowledge-architect.toml");

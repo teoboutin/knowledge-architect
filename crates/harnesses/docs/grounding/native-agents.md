@@ -100,7 +100,7 @@ In a probe of Claude Code 2.1.354 an agent's report of 300,000 characters
 reached its caller with 200,925 cut from the middle. Codex 0.179.0 delivered
 one of that size whole.
 
-## A workflow keeps its agents' replies to itself `subject:claude-workflows`
+## A workflow keeps its agents' replies to itself `subject:a-claude-workflow-hides-its-agents-replies`
 
 ### What the main session sees
 
@@ -153,7 +153,7 @@ reproduced this on the same day in the Bash tool of Claude Code 2.1.354,
 where `set -e; false; echo survived` printed “survived”. `|| exit 1` does stop
 the command. `grounding@harnesses@bash-tool-shell` explains why.
 
-## Agents launched from the generated definitions `subject:native-delivery-trial`
+## Agents launched from the generated definitions `subject:role-definitions-arrived-whole-in-trials`
 
 ### Delivery
 

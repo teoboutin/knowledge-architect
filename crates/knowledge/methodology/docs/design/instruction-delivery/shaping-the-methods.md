@@ -19,7 +19,7 @@ its sentences heavier. So a method gives each subject one section, as AGENTS.md 
 
 Assessment and Setup are not gathered until more people have used them. Each of their subjects has a section already. A survey of the six methods that were not gathered whole judged them by reading, and no fresh reader tried them.
 
-Plan and Implement have no list of responsibilities, per `design@methodology@configured-workflow`. Implement opens with a table of occasions, since we expect readers to come back for the part that fits their change.
+Plan and Implement have no list of responsibilities, per `design@methodology@how-much-authority-an-instruction-has`. Implement opens with a table of occasions, since we expect readers to come back for the part that fits their change.
 
 ### Gathering removes only what is said twice
 
@@ -111,11 +111,11 @@ Before you remove one of these, see whether its reason still holds.
 | Investigate | How to delegate, although it speaks to the main session | An agent that writes a poor assignment does not notice it. An investigator that reads this part also gets a chance to notice that its own assignment is poor, which the owner finds "quite positive". |
 | Investigate | The commands that search transcripts, the questions about a citation, the ignored files, the dropped column and the data kept in memory | Each answers an effort that was wasted before, or a mistake that looks right. |
 | Setup | The rule that every choice needs a reason | It shows trouble that nobody in a project traced to an instruction. |
-| Review | The new choice that a repair brings | It is easy to miss from inside, per `design@methodology@record-searched-before-the-work`. |
+| Review | The new choice that a repair brings | It is easy to miss from inside, per `design@methodology@investigate-again-when-the-work-changes`. |
 | Review | The overstated report, and the sizes of a change | Both show a mistake that looks right to whoever makes it. |
 | Review | Building in the slots one after the other | Exhausted memory affects everything on the machine. |
 | Review | "Launch readers together", said twice | The second reaches someone who follows the steps alone. |
-| Review | The release of a slot misses a program in another directory | The warning of the command does not say so, and `design@methodology@worker-lifetime-delivery` asks for it. |
+| Review | The release of a slot misses a program in another directory | The warning of the command does not say so, and `design@methodology@a-report-does-not-prove-the-worker-stopped` asks for it. |
 | Plan | How to organise the contributions, and who relies on an intermediate state | A mismatched reader and writer is noticed only when users are stranded. |
 | Plan | What has to come first, and where to divide the work | The rows are prompts, per `design@methodology@instruction-admission`. |
 | Plan | Planning the split of a large file beforehand | As for the architecture |
@@ -166,7 +166,7 @@ Three questions side by side would show how each needs other evidence, per `desi
 | Implement | A new module for code that belongs in no existing one | Agents add to the file at hand, per `habit@agents@extends-the-file-at-hand`. That habit also warns against a file for every thought, so the question comes first whether someone who looks for the code would open the file. |
 | Implement | Let no more code reach what you move than the move needs | Nobody notices a caller that gained access. Some moves in Rust have to widen it, per `design@methodology@module-split-guidelines`. |
 | Author | Let a reader report a problem without a remedy | They could otherwise keep back a conflict that they cannot resolve. |
-| Investigate | Read an entry as if the change had shipped before you set it aside | Readers opened the right entry and set it aside, per `design@methodology@record-searched-before-the-work`. An order for entries that "could concern" the change would rest on the judgement that failed. No verdict is written, since these misses happened under procedures that asked for one. The section stands early because it helps at the first reading too. |
+| Investigate | Read an entry as if the change had shipped before you set it aside | Readers opened the right entry and set it aside, per `design@methodology@investigate-again-when-the-work-changes`. An order for entries that "could concern" the change would rest on the judgement that failed. No verdict is written, since these misses happened under procedures that asked for one. The section stands early because it helps at the first reading too. |
 | Investigate | Look for what would prove an answer wrong | A convincing first explanation can fit the example, per `design@methodology@testing-an-answer`. One serious attempt is usually enough. |
 | Investigate | Search the record twice before treating a problem as new | An entry can use other words. That two are enough is our judgement, and nobody measured it. |
 | Investigate | Compare the conditions of an earlier investigation with yours | It gives no sign when it does not apply, per `design@methodology@reuse-investigations`. |
@@ -174,14 +174,14 @@ Three questions side by side would show how each needs other evidence, per `desi
 | Design | Have someone look for other users where a proposal rests on there being none | Investigate orders the same. A reader of Design meets the question while alternatives are open, and only then is the answer cheap. |
 | Recover knowledge, a reference | Ask the owner about a lost reason if they may remember and it could change a decision | A later reader cannot see that nobody asked. In a migration one message covers many entries. |
 | Writing technical prose, a reference | After shortening, put both versions side by side | The new text cannot show what it lost, per `habit@agents@loses-conditions-in-a-rewrite`. |
-| Contribute | Find out why a check failed, also if it passes the second time | A test here failed once, and its output was gone after a second run. Three days later one in the same crate failed at a release and stopped it, per `issue@testing@a-test-can-run-a-file-that-is-still-held-open`. A failure that clearly has nothing to do with the work does not hold it up. |
+| Contribute | Find out why a check failed, also if it passes the second time | A test here failed once, and its output was gone after a second run. Three days later one in the same crate failed at a release and stopped it, per `issue@testing@a-worktree-pool-test-failed-once-at-random`. A failure that clearly has nothing to do with the work does not hold it up. |
 | Assessment | Settle the direction with the owner before the start, and let them decide when to stop | The owner prefers this, per `design@methodology@assessing-existing-work`. They can leave the end to the agent. |
-| Assessment | Look for another way to serve the purpose where nothing is wrong | Agents seldom raise an idea that nothing in their context suggests, per `habit@agents@waits-for-a-prompt`. |
-| Assessment | Look for a common cause of findings that look alike before repairing any | Repairs made where each problem was noticed can become the next findings, per `design@methodology@convergence-count-scope`. One that cannot wait goes first, and they may share none. |
+| Assessment | Look for another way to serve the purpose where nothing is wrong | Agents seldom raise an idea that nothing in their context suggests, per `habit@agents@raises-only-what-the-context-suggests`. |
+| Assessment | Look for a common cause of findings that look alike before repairing any | Repairs made where each problem was noticed can become the next findings, per `design@methodology@an-audit-can-find-problems-its-repairs-made`. One that cannot wait goes first, and they may share none. |
 | Assessment | Read the reference on the record or on methods before you examine that concern | Few follow a link that only offers. Advice that serves only those who assess the record stands in that reference. |
 | Assessment | List the cases before you say that something holds for all or none | Nobody sees which cases were never looked at. Where they cannot be listed, the claim is limited to those seen. |
 
-An early look, several readers for one question and the reading of a repair stay choices, each with what decides it, as `design@methodology@early-scrutiny`, `design@methodology@review-axes` and `design@methodology@review-repair-appended-or-folded` ask. So do three choices in Investigate. Whether to hand a search to another agent depends on whether one needs the conclusion or the details. How far to go back in history depends on what a missing reason could change. An investigation has gone far enough when more checks would hardly change the decision, and the agent does not ask the owner as it would in an assessment, since investigations happen many times in each piece of work. So does a tool for a sequence that the next contributor would have to work out again.
+An early look, several readers for one question and the reading of a repair stay choices, each with what decides it, as `design@methodology@early-scrutiny`, `design@methodology@review-axes` and `design@methodology@when-a-repair-needs-another-review` ask. So do three choices in Investigate. Whether to hand a search to another agent depends on whether one needs the conclusion or the details. How far to go back in history depends on what a missing reason could change. An investigation has gone far enough when more checks would hardly change the decision, and the agent does not ask the owner as it would in an assessment, since investigations happen many times in each piece of work. So does a tool for a sequence that the next contributor would have to work out again.
 
 Plan and Implement say that they add no essential responsibilities. "The techniques on this page are guidance" would weaken each order on the page.
 

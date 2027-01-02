@@ -22,10 +22,10 @@ problem appears. They suggested keeping the question in an issue for now.
 | The page references/setup/tools.md | At adoption, or when someone whose command does not start or whose tests feel slow recognises it in the list |
 | The files `klarch init` writes, per `design@cli@rust-scaffold` | When a Rust project is created |
 | A changelog entry, per `design@knowledge-architect@changelog-entries` | When its pin moves |
-| A finding of `check` that names the repair, as for the ignore rules of `design@check@local-file-ignored` | When the problem is there, in any session that runs the check |
+| A finding of `check` that names the repair, as for the ignore rules of `design@check@files-of-one-machine-stay-out-of-commits` | When the problem is there, in any session that runs the check |
 
 Only the last one comes at the right moment, and it needs a practice that a rule can require.
-`design@knowledge-architect@ask-by-reliance` says which practices we ask for. The others we only offer.
+`design@knowledge-architect@ask-a-project-only-what-we-rely-on` says which practices we ask for. The others we only offer.
 The old instructions also left out the basics of Rust, and admitted a gate on idiom once the owner took it in. No design holds that today.
 
 Two more examples show what is missing.

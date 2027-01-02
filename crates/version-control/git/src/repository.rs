@@ -409,7 +409,7 @@ fn resolved_lines(printed: &str) -> Option<(ObjectId, Option<String>)> {
 /// # Errors
 ///
 /// `dir` lies in no repository, git fails for another reason, or the path is not UTF-8, per
-/// `issue@git@the-worktree-prefix-is-decoded`.
+/// `issue@git@a-non-utf-8-directory-breaks-some-commands`.
 pub fn worktree_prefix(dir: &Path) -> io::Result<String> {
     let out = git(dir).args(["rev-parse", "--show-prefix"]).output()?;
     let bytes = out.strip_suffix(b"\n").unwrap_or(&out);
@@ -628,7 +628,7 @@ mod tests {
             .expect("a scratch directory");
         assert!(worktree_prefix(outside.path()).is_err());
         // macOS refuses such a name, per `design@knowledge-architect@platform-skips`. The path
-        // should be answered one day, per `issue@git@the-worktree-prefix-is-decoded`, and never
+        // should be answered one day, per `issue@git@a-non-utf-8-directory-breaks-some-commands`, and never
         // decoded with replacement characters.
         #[cfg(target_os = "linux")]
         {

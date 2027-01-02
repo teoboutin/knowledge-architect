@@ -36,7 +36,7 @@ fn setup(root: &Path, apply: bool, code: i32) -> String {
 const PRIMER: &str = ".claude/knowledge-architect/PRIMER.md";
 
 /// What 0.12.0 installed can hold the project's own edits, and shares its names with files that a
-/// project may add, per `design@cli@setup-ownership`.
+/// project may add, per `design@cli@adoption-keeps-what-the-project-wrote`.
 #[test]
 fn an_older_installation_stays_in_place() {
     let dir = project();

@@ -79,7 +79,7 @@ impl GeneratedRepair {
     }
 
     // The repair of a file that exists and may hold a direct edit, which regeneration would
-    // discard. The handbook's warns about that, per `design@check@index-takes-no-dry-run`.
+    // discard. The handbook's warns about that, per `design@check@regeneration-discards-hand-edits`.
     fn replacing(&self, context: &RenderContext) -> String {
         let action = self.text(context);
         if !matches!(self, Self::Handbook) {

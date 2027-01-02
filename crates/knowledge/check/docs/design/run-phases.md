@@ -31,7 +31,7 @@ One finding of the last phase also appears in a run that phase 2 or 3 stopped. I
 a project without a handbook to adopt one, and stands first because the
 adoption comes before most other repairs. It reads the manifest alone,
 which phase 1 has accepted, so an incomplete tree cannot make it wrong.
-See `design@check@shared-entry`.
+See `design@check@handbook-must-match-its-sources-and-the-running-tool`.
 
 ### Why stop the whole report?
 
@@ -46,7 +46,7 @@ alone cannot vouch for relationships, so a lookup also warns of broken citations
 `design@knowledge@validity-for-exploration` for the separate question
 of what a reader must establish before answering a query.
 
-- `relies-on` `design@model@what-the-model-represents`
+- `relies-on` `design@model@model-keeps-what-it-could-not-read`
 
 ## What must wait for an intelligible tree? `subject:a-writer-refuses-over-an-incomplete-model`
 
@@ -56,7 +56,7 @@ misleading rows to a collection that promises one per identity.
 A history rewrite could repeat either mistake across multiple commits. Before generating from a tree,
 require the first three phases to succeed. The regeneration hook can
 refuse a rewrite without moving the branch. See
-`design@check@check-publishes-the-generated-files-of-a-commit`.
+`design@check@history-gets-generated-files-from-the-checker`.
 
 ### A broken citation does not stop generation
 
@@ -86,7 +86,7 @@ before writing, then checks the result. See
 `design@cli@init-asks-no-confirmation`. A stopped `check --fix`
 reports the stop without rewriting the files. A complete tree alone
 does not authorise adopting the handbook. See
-`design@cli@setup-ownership` and `design@check@fixes-after-a-full-check`.
+`design@cli@adoption-keeps-what-the-project-wrote` and `design@check@fixes-after-a-full-check`.
 
 ### A read can also mislead
 

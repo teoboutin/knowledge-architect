@@ -59,7 +59,7 @@ The rounds on the code of the worker manager did not ask whether it was worth bu
 On 17 December the owner had said "First design the intended behavior, interfaces, use cases, and such. Then, second, design the implementation architecture", and that it "might not be as good as it looks in practice", since architecture can reopen the surface. The agent of that session had heard it. The text that came
 of it, on designing both together, named no moment to change the subject and did not ask to show types. We infer that later agents left the rounds out for that reason. The counts of rounds are approximate.
 
-## Does a sharper text make an agent challenge the owner more? `subject:trial-of-the-challenge`
+## Does a sharper text make an agent challenge the owner more? `subject:trial-of-telling-agents-to-challenge-the-owner`
 
 ### Neither text failed
 

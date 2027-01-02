@@ -1,14 +1,14 @@
 //! `klarch`, run as a caller runs it, with no extension registered. The tests here look at exit
 //! codes, printed text, arguments and the environment. What a check finds or a command writes is
 //! compared as values in `path@testing@tests/check_outcome.rs` and its modules, per
-//! `design@testing@binary-tests-in-testing`, and what a lookup answers in
+//! `design@testing@where-a-new-test-goes`, and what a lookup answers in
 //! `path@testing@tests/lookups.rs`.
 //!
 //! Some tests have a namesake there. The name covers both, so here it can promise more than the
 //! test checks, for example that nothing was written.
 //!
 //! A test over a mock runs in a copy, which pins this binary's version. The binary refuses the
-//! `"fixture"` of the mock itself, per `design@check@checked-sentinel-values`.
+//! `"fixture"` of the mock itself, per `design@check@self-and-fixture-pins-are-confirmed-by-the-build`.
 //!
 //! A file at the root of tests/ is a program of its own, so the modules under
 //! `path@testing@tests/binary/` are named by their paths.

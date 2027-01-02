@@ -6,7 +6,7 @@
 //! [`init`] has to be called before a program looks for a project. [`new_component`] expects a
 //! manifest that the extensions have configured, and nothing enforces it. Both print what they did
 //! instead of returning it. See
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+//! `issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
 
 mod command;
 mod output;

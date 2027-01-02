@@ -26,7 +26,7 @@ applies the same rules, including the comparison of AGENTS.md and
 the published handbook with what this version of the tool produces. The
 narrower rules of `commits` leave those out, because an old commit cannot be
 expected to hold today's text, as
-`design@check@only-check-compares-installed-files` explains. Using them here would pass a commit that the next
+`design@check@an-old-commit-keeps-its-own-handbook` explains. Using them here would pass a commit that the next
 check then refuses.
 
 Some answers still come from outside the staged tree.
@@ -69,7 +69,7 @@ The summary of a staged run contains `tree: staged`. If nothing in the project i
 staged, it adds that the tree of HEAD was judged. A contributor who forgot to
 stage would otherwise take the pass for a verdict on their edits.
 
-- `relies-on` `design@check@shared-entry`
+- `relies-on` `design@check@handbook-must-match-its-sources-and-the-running-tool`
 - `relies-on` `design@model@git-supplies-the-walk`
 
 ## Why does the summary count the files it read? `subject:summary-prints-the-walked-file-count`

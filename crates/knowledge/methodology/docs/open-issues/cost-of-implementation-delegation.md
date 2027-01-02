@@ -5,7 +5,7 @@ kind: question
 
 The owner recalls trying implementation delegation and then reverting it. Revisit the trade-off after exercising implementation design.
 
-What we know of the earlier trial is in `design@methodology@session-carries-its-own-work`. On 25 December 2026 agents worked at the same time in this repository, and about 60 pull requests were
+What we know of the earlier trial is in `design@methodology@whether-to-hand-implementation-to-an-agent`. On 25 December 2026 agents worked at the same time in this repository, and about 60 pull requests were
 merged, from small repairs to a new command. The owner had asked for work whose design was settled. Nobody measured what that cost, or compared it with doing the work in one session.
 
 ## Context

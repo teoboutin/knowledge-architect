@@ -1,6 +1,6 @@
 # Records of an earlier version
 
-## Why is there no mode that keeps old records passing? `subject:record-migration-window`
+## Why is there no mode that keeps old records passing? `subject:no-mode-lets-old-records-pass`
 
 Version 0.12.0 kept rejected designs and tripwires in registers of their own.
 A project that upgrades can have hundreds of old arguments to reconsider. While
@@ -58,7 +58,7 @@ reported, so the finding also offers another name as the way out.
 ### Working documents and collections of plans have old names
 
 The checker reports docs/plans/, where 0.12 kept its working documents, once
-and before anything else about it. See `design@model@plans-dir-fixed`.
+and before anything else about it. See `design@model@working-documents-live-in-docs-work`.
 
 It also recognises directories called specs and milestones in docs/work/, where
 moving docs/plans/ whole would put them. Both hold several plans, and neither name
@@ -85,7 +85,7 @@ Many commits of our main branch from December 2026 have the key `legacy-records`
 manifest. The current program refuses it, so `commits` cannot judge the files of one. Build the
 program from such a commit to examine it.
 
-## An old pointer must not find a new meaning `subject:harness-kinds`
+## An old pointer must not find a new meaning `subject:retired-instruction-kinds-stay-reserved`
 
 Up to version 0.12.0 we installed skills, agents and a primer for Claude, and a record
 could cite a section of any of them, or of the CLAUDE.md at the root. The handbook

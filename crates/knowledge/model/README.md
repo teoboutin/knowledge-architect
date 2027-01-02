@@ -11,7 +11,7 @@ on this one, and never names this crate. It is internal, not intended for use ou
 ## Who it serves
 
 We focus on substantial Rust and Cargo projects, including mixed-language
-projects. See `design@knowledge-architect@development-scope` for the
+projects. See `design@knowledge-architect@built-for-rust-projects-developed-by-agents` for the
 conditions of the development workflow.
 
 ## What a tool does with it

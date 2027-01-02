@@ -1,4 +1,4 @@
-//! `setup` shows what it would change and writes with `--apply`, per `design@cli@setup-ownership`.
+//! `setup` shows what it would change and writes with `--apply`, per `design@cli@adoption-keeps-what-the-project-wrote`.
 //!
 //! It assumes that nobody else writes in the working tree during an apply. It reads each file again
 //! before it replaces it.
@@ -179,7 +179,7 @@ pub(crate) fn apply_edit(root: &Path, edit: &Edit) -> Result<(), String> {
     tmp.write_all(edit.after.as_bytes()).map_err(message)?;
     // A flush is slow, above all on Windows, and `init` writes about fifty files. Only text that could be
     // lost needs one: the file replaced here, and the sources, which take the text of an old AGENTS.md
-    // before that file is replaced. See `design@cli@setup-ownership`.
+    // before that file is replaced. See `design@cli@adoption-keeps-what-the-project-wrote`.
     if edit.before.is_some() || edit.path.starts_with(SOURCE) {
         tmp.as_file().sync_all().map_err(message)?;
     }

@@ -1,6 +1,6 @@
 # Commit messages
 
-## Where does `reword` take a new message from? `subject:reword-takes-each-message-from-a-file`
+## Where does `reword` take a new message from? `subject:reword-takes-a-file-a-filter-or-a-replacement`
 
 A shell changes text on its way into a command. In December 2026 backticks inside a new message were
 run as a command twice, and the damaged messages had to be replaced again.
@@ -11,7 +11,7 @@ A new message comes from a file, one for each commit. `reword` keeps lines that 
 clean-up would remove.
 
 It also keeps a mistake in the file. `git log --format=%B` adds a line feed, per
-`grounding@version-control@commit-messages`. If you save a message that way to edit it, it
+`grounding@version-control@a-commit-message-can-change-when-read-or-written`. If you save a message that way to edit it, it
 gains a blank line at its end. That happened to a whole series on 7 December, and only a
 diff made by hand showed it. The plan now counts such lines. Take the text from `git cat-file commit`, or
 remove the last line.
@@ -53,7 +53,7 @@ The other options of the old tool wait in
 - A NUL byte, which Git cannot store.
 - Text in another encoding, per `design@history@messages-in-another-encoding`.
 
-- `relies-on` `grounding@version-control@commit-messages`
+- `relies-on` `grounding@version-control@a-commit-message-can-change-when-read-or-written`
 
 ## What if a message is not in UTF-8? `subject:messages-in-another-encoding`
 

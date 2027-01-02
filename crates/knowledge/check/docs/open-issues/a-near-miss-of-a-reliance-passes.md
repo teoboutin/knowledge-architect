@@ -5,7 +5,7 @@ kind: opportunity
 
 A bullet with `relies-on` and a citation declares that an argument rests on another. If the marker is written another way, the citation still counts
 as an ordinary reference. The reader of the premise no longer finds the use under Declared applications, the explanation below the
-bullet is lost, and so are the warnings that travel with a declared premise. `design@check@labelled-lists-checked` asks us to report a malformed bullet.
+bullet is lost, and so are the warnings that travel with a declared premise. `design@check@retired-and-malformed-reliances-are-reported` asks us to report a malformed bullet.
 
 We tried the forms on 25 December 2026, each with a design citation after the marker.
 

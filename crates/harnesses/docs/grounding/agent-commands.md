@@ -53,7 +53,7 @@ command able to write later. A stand-in for a worker once printed its final
 reply, exited with success and left a child that was about to write.
 
 So neither a final reply, a clean exit nor `timeout claude -p …` shows that a
-checkout is free. See `design@methodology@worker-lifetime-delivery` for what
+checkout is free. See `design@methodology@a-report-does-not-prove-the-worker-stopped` for what
 this has cost.
 
 ### Finding what is left

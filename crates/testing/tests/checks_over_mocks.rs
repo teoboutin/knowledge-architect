@@ -3,7 +3,7 @@
 //! ours, which made-up text would not.
 //!
 //! A test about a generated file that is absent or edited changes a copy of the mock and runs over
-//! that. No test puts together what a run reads, per `design@check@inputs-are-gathered`.
+//! that. No test puts together what a run reads, per `design@check@a-new-run-input-breaks-no-caller`.
 
 mod mocks;
 
