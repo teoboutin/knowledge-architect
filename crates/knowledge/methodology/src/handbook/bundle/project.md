@@ -213,9 +213,8 @@ Tell the owner what you decided yourself, why and with what effect. Say what you
 check and what stays open.
 
 %% See `design@methodology@session-reports`.
-If the project or the owner names a directory for session reports, leave a
-[short report](handbook:references/retrospective.md#leave-a-short-report) there after substantial work and tell the owner
-what it says in a few lines. Elsewhere those lines are welcome, and nobody requires them.
+If the project or the owner names a directory for session reports, read [Leave a short report](handbook:references/retrospective.md#leave-a-short-report) after
+substantial work, leave one there and tell the owner what it says in a few lines. Elsewhere those lines are welcome, and nobody requires them.
 
 ## When a rule makes the work worse
 

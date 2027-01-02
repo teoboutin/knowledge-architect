@@ -278,7 +278,7 @@ It needs no further permission for this.
    `fork_turns: "none"` on every launch. Without it the reviewer receives
    your whole conversation.
 %% See `grounding@methodology@agent-reports-can-get-lost-on-the-way` for the report file in the next step.
-   If your branch changes the role, or the harness does not offer or know it, see
+   If your branch changes the role, or the harness does not offer or know it, read
    [what to do then](handbook:references/setup/harnesses.md#a-role-cannot-be-launched-or-is-out-of-date).
 4. **Name in the assignment** its checkout, build and scratch directories,
    the revision, what to compare it with, such as `{{base}}`, and [what the role cannot know](#give-readers-a-clear-starting-point). Ask for the complete report in `report.md` of its scratch directory, by that path. Without it, some agents
@@ -309,7 +309,7 @@ A reviewer replies with a summary and leaves its full report in its
 scratch directory. Read the report before judging a finding that matters. A summary gives the verdict. What could make you disagree with it is in the report.
 Save it where the [work is documented](#keep-what-the-findings-taught). Without a plan,
 keep the summary with the pull request or the discussion you archive.
-If an agent stops without a report, look in its scratch directory and [continue it](handbook:references/setup/harnesses.md#an-agent-stops-without-a-report)
+If an agent stops without a report, look in its scratch directory and read [how to continue it](handbook:references/setup/harnesses.md#an-agent-stops-without-a-report)
 before you launch another.
 
 %% See `grounding@harnesses@commands-outliving-an-agent` and

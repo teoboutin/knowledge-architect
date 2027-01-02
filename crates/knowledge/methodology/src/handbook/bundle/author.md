@@ -179,8 +179,8 @@ them a reason to examine what those tests can detect. Leave the
 choice of how to investigate open.
 
 %% See `design@methodology@what-a-method-keeps`.
-**Never only link to a reference. Name an event, tell the reader to read the page then, and say what it gives.** Agents pass over a bare link or “see”. Choose an event that they notice and that seldom
-comes for nothing, or they ignore it. Without an event, drop the link. A link to where something is needs no event.
+**If a reader does a step worse without a reference, tell them to read it, when, and what it gives.** Agents pass over “see”. Name an event that they notice and that seldom comes for nothing, or they ignore it.
+Where they need no page, a link is a citation. Leave it, and invent no event for it.
 
 For a project addition, read the assembled method. An addition comes
 at the end. If it changes an earlier choice, give readers a reason to
@@ -257,7 +257,7 @@ reader do it? A role of its own helps when it needs another starting point or pa
 | Guidance | Where to look for what nobody could anticipate. It asks for no line. |
 
 Ask for a judgement of the result and not of how the author worked, except for what binds. Let the reader report a problem without a remedy. Otherwise they could
-keep back a conflict that they cannot resolve. [The handbook page](handbook:references/handbook.md#write-a-role-for-a-reviewer) has the outline of a role.
+keep back a conflict that they cannot resolve. Before you write a role, read [its outline](handbook:references/handbook.md#write-a-role-for-a-reviewer).
 
 %% See `design@methodology@how-much-authority-an-instruction-has`.
 ## What must the reader do?
