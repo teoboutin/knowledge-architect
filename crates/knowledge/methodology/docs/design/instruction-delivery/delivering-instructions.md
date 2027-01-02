@@ -339,7 +339,7 @@ AGENTS.md asks to check for missing ranges, but a reader who overlooks both has 
 - The limit is 39,500, since the shell can add lines of its own to the output, such as the errors of a sandbox.
 - It does not cover a call that sets a lower limit, several pages printed in one call, which share the limit, or line numbers that a command adds. With them Record is over it.
 - It counts our own additions, since they are part of the page. Other projects can go over with theirs. Whether `generate` should tell them is in `issue@methodology@a-page-can-outgrow-one-read`.
-- Record is close to it. Whoever adds to it has to take something out, or move a part whose reader notices the need, per `design@methodology@what-a-method-keeps`. That sets a size above the judgement of a passage, which we otherwise avoid. We accept it because the text that Codex leaves out is chosen by nobody.
+- Author is at it. Record was too, within days of being shortened, until parts of it moved to other pages. Whoever adds to such a page has to take something out, or move a part whose reader notices the need, per `design@methodology@what-a-method-keeps`. That sets a size above the judgement of a passage, which we otherwise avoid. We accept it because the text that Codex leaves out is chosen by nobody.
 - An agent could read a page in two calls, and a project could raise `tool_output_token_limit`. We have tried neither. Both ask every reader or project for something, and the test asks only us.
 
 - `relies-on` `grounding@methodology@handbook-file-reads`

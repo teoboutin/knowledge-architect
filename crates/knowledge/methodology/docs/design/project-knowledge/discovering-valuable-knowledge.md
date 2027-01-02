@@ -114,7 +114,15 @@ A tool can help a contributor find the passages to read. A rewrite
 can also eliminate the occasion to see those passages at all. Make
 checking the consequences a responsibility from the start of the
 recording method, before an author may have discarded the original
-passage or its identity. Teach the technique beside citation maintenance.
+passage or its identity.
+
+### The technique is taught where the change is thought out
+
+Who relies on a statement, and whether the record or the software is wrong, decides what to change. Someone who asks it first when they write the record asks too late. So Investigate teaches it, and Design asks what should survive. In the investigator's judgement, 53 of the
+67 false statements in `grounding@knowledge@what-a-change-makes-false` could have been noticed while investigating or implementing. Every contributor reads those methods before a change, so the move takes the technique from nobody.
+
+Record keeps what can only be done on the text or once the result is known. The author compares the two versions, reads the entry again as a whole, renames what would mislead, and looks for statuses that the result ended, which were 12 of the 67. They stand with the rules for a new entry, since a changed one
+has to meet the same. A chapter of its own on changing entries would have parted rules for one and the same text.
 
 ### Look at the page itself first
 

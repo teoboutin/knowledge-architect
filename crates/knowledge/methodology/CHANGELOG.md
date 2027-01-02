@@ -8,6 +8,14 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, patch: parts of methods/record.md have moved. If your own files or additions link to one of the old headings, change the link. `check` does not notice.
+  - "What depends on the passage you are editing?" is "Who draws a conclusion from what changes?" in methods/investigate.md.
+  - "What changed when you made the discovery?" is "Is the record wrong, or the software?" there.
+  - "What should survive a replacement?" is in methods/design.md.
+  - "Change or retire an existing account" is gone. What it asked of the text stands under "When you change an explanation that exists".
+- Workflow, minor: agents choose an identifier that tells what its entry teaches, and rename one that would mislead, however many citations change. For a goal they ask the owner first. Up to now they were told to keep it where they could. Expect renames in your record when entries change. The reviewer of the project record reads each title and identifier by itself.
+- Workflow, minor: the form of an issue has a page of its own, references/knowledge/issues.md, which agents read before they open one.
+- Workflow, patch: Author says to name an event and order the reading wherever a method links to a reference, since agents pass over a link that only offers a page. Record does so now, and the other methods follow later.
 - Workflow, patch: about thirty small safeguards of 0.12 that were lost in 0.13 are back, most of them as a few words. The ones you may notice:
   - Agents state a number only as surely as they know it, and do not make much of one that was slightly off. They say what they searched for when they found none.
   - Before a merge, they give you the reason for each entry that was removed, and name rules that went from inside an entry.

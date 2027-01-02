@@ -21,5 +21,7 @@ About ten sessions did this, here and in another project, between November and D
 It could rewrite each citation that the model recognises, move the entries, and list what it leaves to a person. That includes quotations, names in prose, paths
 without a citation, and files outside the scan. Moving a document changes only the anchor in a citation, per `design@model@an-entity-belongs-to-its-anchor`.
 
-The last case shows its limit. Print the passages that cite a merged or changed subject, so that someone reads whether the argument still holds. See
+A smaller step would help after any rename. `show` with a name that is gone says only that it resolves to nothing. It could list who still cites that name, the places that no check reads included. Today one has to run it before the rename to see those.
+
+The last of the cases above shows the limit of a command. Print the passages that cite a merged or changed subject, so that someone reads whether the argument still holds. See
 `principle@preserve-opportunities-for-judgement`.

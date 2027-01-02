@@ -81,6 +81,7 @@ is no argument for a move, and that something is said twice is not enough to rem
 | How to save an exchange | It is needed once, at the end of a discussion. | Discuss names the archive at the close, while the exchange can still be saved. Contribute asks for it before the merge. |
 | Whether some knowledge deserves a register of its own, how to open a design map and how to turn an area file into a directory | Few pieces of work do any of these. Whoever opens a map or divides an area knows it, and `check` refuses a malformed map. An agent may not think of a register for some knowledge, so the method keeps a prompt. | The row "Perhaps a collection of its own", and how to start an area, see below |
 | A complete first design subject | A project without subjects knows that it has none. In an established one, as the owner says, "agents are reading well formed and reviewed subjects all the time". | That a new capability needs no failure to justify it, so that nobody invents one |
+| How to open an issue | Opening one is a deliberate act, and Record orders the page before it. Existing issues show the form, and `check` reports a missing or wrong kind. | What to do when an issue is revised or closed. That is as frequent as work on designs, and the order does not speak of it. Of the 48 commits that touched the record from 27 December 2026 to 1 January 2027, 11 opened an issue, 37 edited one and 38 edited a design. |
 | The questions to ask of a finding | Someone who writes a finding knows it. | In a few sentences what every finding needs, such as its source and conditions. Someone who writes a short observation inside an argument needs these too, and has no reason to open the page. |
 | Ways to open an explanation | A project's own entries show some, and a writer who finds no opening knows it. | That several openings are possible, and which |
 | The premortem | It is for designs with high stakes. | Its occasion and its question, since someone in the middle of a discussion does not read the list of references. Some will not follow the link, which we accept. |
@@ -201,16 +202,19 @@ Someone who extends the file at hand sees nothing wrong, so a pointer to the ref
 The owner believes that agents tend not to open a linked file "if the need for it is not clear in the text". In our transcripts hardly anyone who wrote a finding first opened the page that the method named with "see", per `grounding@methodology@links-to-references`. An instruction to read a page first was mostly followed when it stood in an
 assignment or a role, though much less by agents who could think that the page did not concern their part. The owner also finds the existence of a reference that no agent opens debatable, and suspected the instructions first.
 
-They were weak. Of about 63 links to references in the methods, 3 said "read", 25 "see" and the rest neither. So AGENTS.md says that a reference which a method says to read before a step is part of the method for that step. Every other pointer is an offer. Making each line of the list in AGENTS.md an order goes too far, as a reviewer found who tried that wording. Several lines name something that nearly
+They were weak. Of about 63 links to references in the methods, 3 said "read", 25 "see" and the rest neither. So AGENTS.md says that a reference which a method tells its reader to read is part of the method there. That only supports an order given at the step, since an agent at work would have to recall it from a page far away. A general order to open every link that an instruction contains would depend on that recall, and would make agents
+open pages that they do not need. Making each line of the list in AGENTS.md an order goes too far, as a reviewer found who tried that wording. Several lines name something that nearly
 all work does, such as writing a test, so a small repair would owe several pages, and an order that is often useless teaches agents to ignore it.
 
-What a link says depends on what goes wrong without the page.
+So no link only offers a page. The finding above concerned a link that named its occasion, "When writing a grounding subject, see", and none of the 10 writers who had received it opened the page first. Each link names an event and orders the reading.
 
-| The reader without the page | What the link says | Examples |
+| The reader without the page | The event that the link names | Examples |
 | --- | --- | --- |
-| Makes a mistake and probably does not notice | Read it before that step | Moving code to another module, replacing something, a search for a lost reason, saving a discussion, a first mutation, wording or removing an instruction |
-| Notices the difficulty | Offers it, and names the difficulty | “If you cannot, the report example shows how to choose the level”, about a function that is hard to follow |
-| Misses nothing | No link | Architecture and test oracles as words in a table of Assessment |
+| Makes a mistake and probably does not notice | The step, before it is taken | Moving code to another module, replacing something, a search for a lost reason, saving a discussion, a first mutation, wording or removing an instruction, opening an issue |
+| Notices the difficulty | The difficulty | “If you cannot, read the report example”, about a function that is hard to follow |
+| Misses nothing | None, and there is no link | Architecture and test oracles as words in a table of Assessment |
+
+A link that only tells where something is kept, such as the sources of the handbook, orders nothing.
 
 A link points to the one section that it means, where there is one. An agent that is told to read has fewer lines to read then, and a page of 2,000 words for one example looks optional.
 
@@ -218,14 +222,18 @@ A line of the list in AGENTS.md names a difficulty or a step. One that names an 
 
 Three things to watch in such a wording came out of the reviews, one of which traced eleven real tasks on paper.
 
-- **An offer to someone in doubt can reach nobody.** The page on test oracles, offered to a reader who cannot say what a test would catch, is not opened, since an agent can nearly always name one fault, per `habit@agents@trusts-a-test-by-one-fault`. So Implement names what they can see, an expected value that comes from the code under test.
+- **An event that is only a doubt can reach nobody.** The page on test oracles, for a reader who cannot say what a test would catch, is not opened, since an agent can nearly always name one fault, per `habit@agents@trusts-a-test-by-one-fault`. So Implement names what they can see, an expected value that comes from the code under test.
 - **The condition has to be an event.** "Code that mixes decisions with effects" fits nearly every function or reaches only those who already see the mixture. "A function that reads or runs something and also decides what the result means" can be checked, and the order holds only where a test or a second caller needs that decision.
 - **An order needs its limit.** Some edits of a grounding subject only repair a citation. So Record asks to read the page before one changes what the subject claims.
 
 Whether this works is open, per `issue@methodology@do-agents-read-the-references-now`.
 
 - `relies-on` `grounding@methodology@links-to-references`
-  If agents followed an offer when the occasion arises, the wording would matter less.
+  If agents followed a link that only names its occasion, the wording would matter less.
+
+#### Links written before this rule only offer a page `tag:implementation-gap`
+
+Many links in the methods still say "see" or that a page "helps". `issue@methodology@links-that-only-offer-a-reference` has them.
 
 ### Existing entries as examples
 

@@ -76,7 +76,8 @@ would otherwise be left to guesswork. A component name distinguishes
 two local accounts of the same problem. Keep the complete lookup
 usable when copied elsewhere. Repeating the storage path of a subject
 whose identity survives a move could instead mislead readers after
-the next reorganisation.
+the next reorganisation. The identifier itself is the subject of
+`design@knowledge@identifiers-tell-what-entries-teach`.
 
 ### What can the model recover?
 
@@ -97,6 +98,52 @@ the testing component's tests. See
 `issue@model@string-literals-in-code-may-not-need-reading-at-all`.
 When judging coverage, distinguish references that resolve, occurrences
 the reader actually indexed and applications nobody cited.
+
+## Why does an identifier say what its entry teaches? `subject:identifiers-tell-what-entries-teach`
+
+A citation stands in a comment, a diff, a commit message or the report of an agent, mostly without the title of the entry. Its kind, its component and its identifier are then all that the reader has to decide whether opening it would help.
+So we put as much into them as a name can hold and stay true. Someone who reads `design@model@an-entity-belongs-to-its-anchor` has learnt the answer already. The listings add a title, and that is often no substitute. On 2 January 2027, 365 of our 475 design titles were questions, which
+leave the identifier as the only hint of the answer.
+
+### Why not a number?
+
+Citing design 142 of a component would be shorter. A number needs no thought when an entry is written and never becomes false. That last point is its real strength, since a name that says something can come to say something wrong. We do not use numbers because
+
+- only a parser can read one. People and agents meet it in the middle of a text, learn nothing from it and have to look it up each time, or go on without,
+- a display that adds the title helps only where our tools print it, and not in code, in a diff or in a commit message,
+- a mistyped number can name another entry, and two branches can take the same one. A mistyped name almost always names nothing, and the check reports it. We infer this and have not met it.
+
+The length costs little. On the same day our citations took about 2% of the characters in Markdown, Rust, TOML and YAML files, tests left out. Nobody has measured whether readers choose better with such names.
+
+### An outdated name has to go
+
+The choice above holds only as long as the names are true. A kept name goes on telling something false wherever it is cited, every citation resolves, and no check or reader is led to the places that need another look.
+One of our subjects was named after a generated list, and kept that name when the list was gone.
+
+Keeping a name saves the work of changing its citations. That work is small, a median of 4 citations in 3 files for our entries, and at most 9 citations for nine in ten. It is also useful, since the changed entry is a reason to read those places again. After a rename `check` lists them,
+and the list shortens as they are handled, which following the references of an unchanged name does not give. It leaves out the places that no check reads, such as scripts and excluded paths, so Record also asks to search for the old name. See `design@knowledge@validity-for-exploration` and `design@model@an-unresolved-reference-is-reported`.
+
+So stability is no aim for an identifier. We looked for what it could serve. An agent remembers no names from one session to the next. An old commit message or an archived discussion keeps the old name, and the commit of the rename shows both. Another branch that cites
+the old name fails its check once it is brought up to date, in its files and in its commit messages, and the finding says how to look for that commit. That an identifier stays when its entry moves to another file of the component is a different matter. It follows from `design@model@an-entity-belongs-to-its-anchor`, and is no reason to keep one that misleads.
+
+### What the name has to hold
+
+The test is what someone would believe who sees only the name. It does not have to be complete, or each exception found in a review adds a word. Under a test that asked a title to cover the full scope of its decision, two titles reached 51 and 54 words (c811787e).
+How much of the entry changed does not tell either. One word can make a name false, and a full rewrite can leave it true.
+
+Whether to state the answer or to name the problem depends on the entry. An answer tells more and becomes false sooner. Where it is settled we prefer it, and accept the rename. An entry that is open, or that answers several questions, has no single answer to state, and a specific problem such as
+`what-a-failed-import-leaves` still tells more than `import-handling`.
+
+### A goal is the exception
+
+Its words are the owner's, and so is its name. Agents ask before they rename one, however clearly it misleads. See `goal@owner-direction-and-authority`.
+
+### Who looks at it
+
+An author knows the text, and cannot see that the name alone says something else. So the reviewer of the project record reads each title and identifier by itself. A script can change every citation and leave the arguments around them, as in
+`issue@knowledge@no-command-renames-or-moves-an-entry-or-a-component`, so Record asks to read each place.
+
+- `relies-on` `design@knowledge@citation-purpose`
 
 ## What connects explanations that use the same premise? `subject:shared-premises`
 

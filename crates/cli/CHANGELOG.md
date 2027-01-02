@@ -19,6 +19,7 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `klarch history prune-dead-paths` removes from every commit the files that the branch added and deleted again, such as a large file committed by mistake. It keeps working documents, archived discussions, issues and the past of a
   file that was moved, and its plan gives the size of each file. The new manifest key `[history] keep` names patterns of paths that it should keep too. Both commands also run without a manifest, and refuse a branch that contains a merge.
 - New features, patch: the plan of `klarch history squash-scattered` names each file that no commit would hold afterwards, such as a retired plan whose commits are folded together. The files at HEAD never showed that.
+- Migration, patch: the finding on a citation that names nothing starts with the case of a renamed or removed entry, and presents the citation as a place to read again. It used to offer first to define the entry, which brings an old name back. If a test of yours compares the text, change it.
 
 ## 0.16.0
 

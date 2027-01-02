@@ -12,7 +12,7 @@ Ask what can safely disappear, what still
 serves a purpose but misleads, and which constraints a reader could
 miss. To make a first reading manageable, set aside material that seems
 obsolete. Before proposing removal, check what a reader would lose
-and [what depends on it](../../methods/record.md#what-depends-on-the-passage-you-are-editing).
+and [what depends on it](../../methods/investigate.md#who-draws-a-conclusion-from-what-changes).
 Check which [implementation gaps](../../methods/investigate.md#find-the-knowledge-behind-the-answer)
 still describe the software.
 

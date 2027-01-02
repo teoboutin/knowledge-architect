@@ -324,7 +324,7 @@ from the oldest supported version through the proposed migration.
 A trial in this session can overturn a premise. A long interruption
 alone gives little reason to repeat an investigation. Focus on the
 decisions that depend on the doubtful point. If a trial contradicts
-the standing record, [check what needs correcting now](../methods/record.md#what-changed-when-you-made-the-discovery)
+the standing record, [check what needs correcting now](../methods/investigate.md#is-the-record-wrong-or-the-software)
 even if the planned change never ships.
 
 ### What if the instructions have aged?
