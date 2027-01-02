@@ -1,0 +1,42 @@
+# Clean up the reference pages of the handbook
+
+Working document of an open design discussion, from Q1887. Nothing below is built. The owner closes the discussion.
+It began on 2 January 2027 with the owner's request to clean up the references as the methods and the roles were, and then to consolidate what the three cleanups taught.
+
+## Aims
+
+- A reader who is sent to a page does not read through another reader's subject.
+- Writer and reviewer judge the shape of the work by the same text.
+- No activity makes an agent piece many files together.
+- Nothing is lost. What looks removable goes on a list for the owner.
+
+## Settled
+
+- **Q1887, the tests of a page.** First, would each reader who opens it need the rest? Then the outline, the announcement in title, opening and AGENTS.md, the authority of each instruction, examples and stories.
+- **Q1887, as the owner corrected it.** "One place" is not a test across the handbook. A few lines that a method needs stay in the method. What must not drift is instructions, above all on the shape of the work, where a reviewer checks it. A short paragraph worth sharing is better as a fragment than as a reference.
+- **References are read whole, with the file reader.** The owner asked for it, since agents have no reliable way to read one section, and a script or a cut output can miss a part.
+- **Q1888, the direction.** Split the saving of a discussion off `knowledge/recovery`, and the custom registers off `handbook`. Keep `oracles`, `grounding` and `design-examples` whole. To be refined before the work starts.
+- **Q1889.** Settle the division, then rewrite page by page. `knowledge/recovery` comes first, and is tried by an agent and shown to the owner before the others.
+
+What lost: gathering the form of areas from `grounding` and `design-examples`, since their writers need it there, and splitting `oracles`, since its parts are often needed together.
+
+## Waiting for the owner
+
+- **Q1890.** With whole reading, split `architecture` in two, and give the section on why someone missed what the project knew a page of its own.
+- **Q1891.** No tool that prints one section for now.
+- **Q1892.** Send the record reviewer to the pages on issues and grounding when the work touches such entries, and the instructions reviewer to the outline of a role.
+
+## Repairs found
+
+- `setup/tools`: "If a host merges for you, do this" does not say what.
+- `foundations`: what the earlier wording protected comes after the approval, and the form of a goal is hidden.
+- `foundations` and `knowledge/principles` differ on who may revise a principle.
+- `design-examples`: the opening speaks of examples before they appear.
+- `knowledge/recovery`: what to do with an argument without support stands under invented records.
+- `oracles`: mutating the build stands before the ordinary case is finished.
+- The line of `knowledge/grounding` in AGENTS.md promises help that Investigate has.
+- AGENTS.md says to open a reference at the part that answers the question, and `design@methodology@what-a-method-keeps` counts on that.
+
+## Next subjects
+
+What the first rewritten page shows, the list of what could leave, and then one cleanup guide or three.
