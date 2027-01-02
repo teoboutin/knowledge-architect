@@ -23,4 +23,4 @@ The reading that came before the renames found three more.
 
 Read the citing passages of each first. A split helps only if each part then has citations of its own.
 
-The commit "Plan the renames of entries whose identifier misleads" has the reports in docs/work/rename-misleading-entries/material/.
+The reports of all readers are in Git. `git log --oneline -- docs/work/rename-misleading-entries/` lists the commits. The last one removes the files, so read them in the one before it.

@@ -400,8 +400,8 @@ inherits the variable and would miss a `--config` option given to the
 outer command. Include CI where a project uses it. CI may rebuild the
 project's crates on every run and pay for the optimisation each time.
 
-Here level one shortened the local iteration and lengthened CI on every
-system we tested, with and without a warm cache. We kept level zero.
+Here level one shortened the local iteration and lengthened the
+Linux job of CI. We kept level zero.
 `design@knowledge-architect@dev-builds-optimise-only-dependencies` holds that
 comparison and says when to repeat it. Where the two disagree, somebody
 has to choose between waiting at the desk and waiting for CI. Bring that

@@ -314,7 +314,8 @@ writers and an extension's tests all start from it. It builds on what
 Model gathers for every reader, described in
 `design@model@tree-inputs-gathered-here`, and adds what only the last
 phase uses, such as the committed text of generated files. A new field
-then changes the code that reads it and nothing else. Outside this crate
+then changes the code that reads it, and the unit tests inside this crate that
+build the value by hand. Outside this crate
 the compiler refuses a hand-built value, because the type may gain fields.
 
 Checks of the index and of commits gather theirs from Git objects, under

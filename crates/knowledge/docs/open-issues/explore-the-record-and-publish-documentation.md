@@ -14,6 +14,7 @@ page with the model inside.
 
 It should also serve documentation for users. The owner plans scientific projects, where users need to know what is implemented, and that text is not shaped like a
 record for developers. They added "Absolutely not something to design now".
+A day later they named "a first version of the documentation exploration tool for humans" as a good task for a design session. So the earlier words seem to hold for the documentation for users and not for the viewer.
 
 An earlier lead was to rewrite citations into links and build the result with a tool such as mdbook.
 
