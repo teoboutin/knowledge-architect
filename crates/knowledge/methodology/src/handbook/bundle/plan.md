@@ -5,7 +5,7 @@ This page adds no essential responsibilities of its own. Those in
 AGENTS.md and in the other methods you use still apply, and so does anything
 that the project requires.
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@the-owner-chooses-whether-a-plan-comes-first`, and `design@methodology@one-status-cannot-describe-a-whole-plan` for the table of purposes.
 ## What would someone lose without a plan?
 
 A short explanation in the discussion can be enough for a repair.
@@ -29,7 +29,7 @@ choose what to explain. A record of an experiment might help the
 owner decide what to try next and later help a reviewer understand
 why the team chose a particular approach.
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@a-design-discussion-is-archived-with-its-branch`.
 When a discussion uses numbered questions, note the relevant numbers
 where you explain each subject. This gives a reader a way back to
 the exchange if a qualification matters later. Group the explanation
@@ -39,7 +39,7 @@ look in. No particular notation or check of every number is needed.
 
 ## What do we need to learn by doing the work?
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@what-comes-next-decides-how-much-to-settle`, and `design@methodology@one-status-cannot-describe-a-whole-plan` for a trial that settles one thing and leaves another open.
 ### Try an idea with the owner
 
 If the owner can judge something better by trying it than by reading about it, build a small trial before you write the choice down as settled.
@@ -113,7 +113,7 @@ where the objection still matters.
 
 ## What can a reader trust in a working document?
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@one-status-cannot-describe-a-whole-plan`.
 Imagine a contributor starting tomorrow with the plan and the project.
 Pick a consequential passage. Could they tell how far to rely on it?
 
@@ -150,7 +150,7 @@ requires reading the entire document at every pause.
 
 ## Decide how to carry it out
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@what-comes-next-decides-how-much-to-settle`.
 Start with [what has to be ready](handbook:methods/discuss.md#is-it-ready-for-what-comes-next).
 Try describing the next action to the person who will take it.
 What must they know before starting? Which result will someone else

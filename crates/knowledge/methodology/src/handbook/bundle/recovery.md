@@ -226,7 +226,7 @@ there and request further work on a specific gap. Use
 [recording](handbook:methods/record.md) to preserve what future
 contributors would otherwise have to recover again.
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@a-design-discussion-is-archived-with-its-branch`.
 ## Save a discussion for later readers
 
 [Contribute](handbook:methods/contribute.md#archive-the-discussions-behind-this-branch) says which discussions to archive and when.

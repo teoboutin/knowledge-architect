@@ -16,6 +16,12 @@ Three of the five worst files have had theirs. These remain.
 
 Most of what these two tell is experience, so expect to change less.
 
+A reader who met two designs on plans without the rest found a few sentences that need an earlier text.
+
+- `design@methodology@plan-handoff` speaks of "an audit per slice" and "another general execution procedure", which belong to an earlier workflow. "Opens the section on handing over" means the page on planning in the
+  handbook, and seems to mean the entry itself. "The other side" and "the plan reading" are not introduced.
+- `design@methodology@retiring-plans` speaks of "the old issue rule", which is the rule named two sentences before, and opens on codes of session reports from another project.
+
 ## Passages where the event has to stay
 
 These show that wording is a poor guide. Each contains "once", "an early version" or a past date, and a contributor could do the same again.

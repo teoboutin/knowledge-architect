@@ -2,65 +2,26 @@
 
 When a plan helps, what its reader can trust, where it divides the work, and what has to survive when it goes.
 
-## Maintain a working design until its knowledge has transferred `subject:plan-lifetime`
+## Who decides that a plan comes first? `subject:the-owner-chooses-whether-a-plan-comes-first`
 
-### Who decides that a plan comes first?
+### The owner chooses, on a recommendation with its reason
 
-The owner does, when a discussion closes, on a recommendation with its reason. They find it "always difficult to determine a way by which an agent can choose between plan first, or direct implementation". The 0.12 skill had a test with three conditions and pages of definitions, which is the kind of decision tree that agents stretch.
-A plan helps when someone who was not in the discussion builds it, when the work takes several branches or when a wrong direction would be costly to undo. The owner found that writing a plan the way 0.12 did "was quite good", only "excessively strict on structure over content" and nearly mandatory. Nobody has yet gone through a discussion, a reviewed plan and an autonomous implementation in this form.
+When a discussion closes, the agent says whether it would write a plan or build directly, and why. The owner decides. They find it "always difficult to determine a way by which an agent can choose between plan first, or direct implementation". The design skill of our version 0.12 had a test with three conditions and pages of definitions, which is the kind of decision tree that agents stretch.
 
-### Keep a way back to the exchange
+### When a plan helps
 
-The working document lets participants check their understanding while
+A plan helps when someone who was not in the discussion builds it, when the work takes several branches or when a wrong direction would be costly to undo. The owner found that writing a plan the way 0.12 did "was quite good", only "excessively strict on structure over content" and nearly mandatory. Nobody has yet gone through a discussion, a reviewed plan and an autonomous implementation since then.
+
+## How far can someone trust a plan that is still changing? `subject:one-status-cannot-describe-a-whole-plan`
+
+### A short path to what is settled
+
+A plan is one kind of working document, and what follows holds for the others too. Such a document lets participants check their understanding while
 they can still change direction. Give a new reader a short path to what
 is settled, why, what remains open and how to proceed. Long deliberations
 once overwhelmed the readers assigned to inspect a plan. Keep detailed
 surveys and supporting material reachable without making them the route
 to the decision.
-
-Question numbers let participants refer to one choice in a long
-conversation. Putting the relevant numbers beside the subject in
-the working document also helps someone find the exact exchange
-when a qualification matters. A subject can emerge across several
-rounds. Nearby answers can qualify or replace an earlier agreement.
-Treat the numbers as search aids and keep the result understandable
-when the transcript is unavailable. Checking a numbering scheme
-could establish neither the scope of consent nor the meaning of the
-answer. There is no prescribed syntax or separate audit of the numbers.
-
-### When can we preserve the conversation?
-
-A new session may have the plan and its own transcript but no access to
-the exchange that shaped the plan. A final reply can omit an assurance
-the owner received in a progress update. Keep intermediate messages in
-the conversation selection. A transcript records what the harness
-attributed to participants. It cannot certify what appeared on screen.
-Tool activity can help verify a claim separately.
-
-A design discussion has a message that opens it and one that closes it, per `design@methodology@nothing-is-built-while-a-discussion-is-open`. The archive holds what lies between them, and any message with a substantial proposal that the discussion took up,
-so nobody has to judge which exchanges are useful. The owner proposed this, and finds a clear limit on what to archive and when "fairly important".
-
-| Case | What happens | Why |
-| --- | --- | --- |
-| Someone brought a substantial proposal before the opening message | It is included, unless the subject was put off and the message is very old | The proposal is what prompted the choice. An owner often brings one, and the agent then opens the discussion. |
-| The owner rules on the subject after the close | It is added | After the discussion of 30 December 2026 one more ruling settled what an agent does with a choice that it meets while working alone. |
-| One message and a yes | No archive | The commit message holds the outcome. |
-| Nothing is built | Archived with the branch that records why | The reasons against an idea are easily lost. |
-| Conversation outside a discussion | No archive | What lasts goes into the record. A remark that nobody recorded is lost once the harness deletes the session. |
-
-The other way is to archive everything since the last archive. It loses nothing. Two such archives here had 322 and 169 KB and mixed many subjects, while the
-discussion on design discussions has 51 KB. Here the owner allows each before it becomes public, and a later reader looks for one subject.
-
-The archive goes at the end of a branch that the discussion led to, and Contribute asks for it before the merge. A branch of its own needs a run of CI and a merge.
-The owner finds that a waste of time for so little value. The two commits that add and remove the file say nothing about the present project, so the shape we ask of the other commits, `design@methodology@one-commit-for-the-records`, does not apply to them.
-An archive that waits for the owner's permission holds up no merge. It leaves an issue, since the working document that names the session goes with the branch.
-Archiving at the merge and not at the close has a cost. Claude Code deletes a session after 30 days by default, per `grounding@harnesses@session-files`. Discuss therefore asks for the file at the close if the merge is far away.
-
-The history directory gives future investigators a place to search
-across changes in plan layout, even for work without a plan. When the
-exchange will be consulted alongside an active plan, keeping it with
-that plan can spare readers a search through history. Preserve one
-accessible copy and point subsequent reviewers to it.
 
 ### Why can different parts of a plan need different treatment?
 
@@ -83,11 +44,10 @@ reconcile whenever the investigation changes direction.
 
 Which details of an example in a plan bind is in `design@methodology@an-example-says-what-it-commits-to`.
 
-### How far can someone trust a living plan?
+### A passage can be up to date and bind nobody
 
-In the plan for the new handbook of December 2026, the proposed converter for a
-directory of design areas remained easy to find after the owner
-chose manual migration for recursive areas. The original trial still
+Our plan for the handbook of December 2026 proposed a converter that would move a directory of designs to a new
+layout. The owner then chose to have such directories moved by hand, and the proposal remained easy to find. The trial of the converter still
 explained what a move could lose. Deleting it would discard useful
 evidence. Following it as a current instruction would keep a tool
 the project had decided to retire. Compare the recording documents
@@ -106,7 +66,12 @@ unexamined material from inheriting confidence in a checked passage.
 A date or a required status on every section could itself go stale.
 Concentrate the comparison on what the next reader will depend on.
 
-### How much to settle before implementation
+## How much has to be settled before the work begins? `subject:what-comes-next-decides-how-much-to-settle`
+
+### The next undertaking can be a trial or all of the remaining work
+
+What comes next decides. Before a trial it is enough to know what it has to answer, what must stay intact and how far to go. Before an agent carries out the rest alone, every consequential choice is settled or has
+someone who will settle it in time. Settling the first step alone would leave that agent with gaps that nobody can fill while the owner is away.
 
 While we redesigned the handbook in December 2026 the owner found that seeing changes as
 we discussed them deepened their understanding and informed the next
@@ -115,32 +80,22 @@ the owner for days even after the consequential questions were settled.
 Design can instead end with a reviewed plan that gives an agent the
 reasons, limits, verification approach and discretion to proceed
 independently. A trial can help establish just enough to prepare that
-handoff. Choose according to what can still be learned together.
+handoff. What can still be learned together speaks for going on in small steps. Whether a plan comes first is the owner's choice, per
+`design@methodology@the-owner-chooses-whether-a-plan-comes-first`.
+
+### A choice left open on purpose looks like a gap
 
 An omitted choice can reflect deliberate room for an experiment or
 a gap that forces an implementer to decide policy. Explain why a
 consequential question can wait, who will decide it and what will
 settle it before work relies on the answer. Explaining every ordinary implementation freedom
-would bury those boundaries. A designer can judge readiness by describing
+would bury the few that matter. A designer can judge readiness by describing
 the next undertaking to the person who will carry it out. Planning makes the dependencies and occasions
 for deciding visible to whoever will act.
 
 An implementer can have enough information even while the owner lacks
 the understanding needed to influence the result. Check that opportunity
 separately, as in `design@methodology@which-choices-the-owner-takes-part-in`.
-
-### When can others rely on the result?
-
-A reviewed plan can coordinate several independently useful changes.
-Explain how to integrate and check them as in
-`design@methodology@where-to-divide-work-for-review-and-merging`. Leave room for
-implementation to invalidate an example or even a premise.
-
-Keep a readable version available through the review that needs it.
-Earlier briefs pointed to the parent of a deletion commit and lost
-their target in a history edit. A separate retirement after review
-avoids that dependency. Check for unresolved commitments, reasons
-and observations that would otherwise leave with the plan.
 
 ## What can a contributor trust at handoff? `subject:plan-handoff`
 
@@ -167,7 +122,7 @@ a particular implementation and its tests, with procedures of a workflow that wa
 before anyone took them up. Applying everything would have revived obsolete machinery, and
 discarding everything would have lost the earlier investigation. So the plan itself
 carries what governs and why, with the original exchange
-available to resolve doubts.
+available to resolve doubts. Question numbers help to find the place in it, per `design@methodology@a-design-discussion-is-archived-with-its-branch`.
 
 ### What must be settled before the owner leaves?
 
@@ -313,6 +268,12 @@ maintained design needs the reasons that still justify the solution.
 When the direction changes, the occasion for removing a temporary
 mechanism may never come. Reassess its purpose while the people
 retiring the plan can still explain why it exists.
+
+### Keep the plan until the last review that reads it is over
+
+Remove the plan in a step of its own after that review. If it is removed before, its readers have to be sent to an older commit, and a rewrite of the
+branch can make that commit disappear. Several assignments here lost what they pointed to in this way. Check for unresolved commitments, reasons
+and observations that would otherwise leave with the plan.
 
 ### A repaired citation can conceal an invalid premise
 

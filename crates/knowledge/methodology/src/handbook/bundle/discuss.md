@@ -117,7 +117,7 @@ Then show the map of the parts, new types beside today's and which wrong states 
 
 For a calculation, walk through the algorithm, including where it departs from the theory, and say what would reveal a wrong result. Decide with the owner what a reader should learn from it. Say which parts of a sketch you agree on, and what stays with whoever writes the code. Either part can reopen the other.
 
-%% See `design@methodology@plan-lifetime`.
+%% See `design@methodology@a-few-questions-at-a-time`, `design@methodology@a-discussion-shows-how-ideas-were-tested` and `design@methodology@nothing-is-built-while-a-discussion-is-open`.
 ## Read the owner's answer
 
 ### Follow where it leads
@@ -197,7 +197,7 @@ When nothing consequential seems open, propose to close, and invite corrections.
 - what stays open, and which questions got no answer. If one of these is consequential, leave what depends on it out of the work. Decide a small one on its merits and say so,
 - how you would carry out the work.
 
-%% A fixed test for when to plan was the kind of decision tree that 0.12 had too many of.
+%% See `design@methodology@the-owner-chooses-whether-a-plan-comes-first`. A fixed test for when to plan was the kind of decision tree that 0.12 had too many of.
 **Say whether you would write a [plan](handbook:methods/plan.md) first or build directly, and why. The owner decides.** A plan helps when someone who was not in the discussion will build it, when the work needs several branches or when a wrong
 direction would be costly to undo. A plan they choose is [reviewed](handbook:methods/review.md#when-should-you-ask) before anyone carries it out. Otherwise this summary is enough, and for most work so is one sentence on it.
 
@@ -205,6 +205,7 @@ If seeing a result would change the next choice, propose to release a first part
 
 A new idea after the close opens a discussion again. A finding that [undermines an agreement](#what-if-new-evidence-undermines-an-agreement) reopens that one choice.
 
+%% See `design@methodology@what-comes-next-decides-how-much-to-settle`.
 ### Is it ready for what comes next?
 
 A correction, a deferred idea or a decision to leave things alone

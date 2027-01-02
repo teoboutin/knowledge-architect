@@ -112,7 +112,7 @@ The owner would have notes "done all the time". A rule that ties them to a costl
 An assessment can be expensive to resume even when nobody has proposed
 a change. A list of findings loses the leads ruled out and the reasons
 the inquiry changed direction. A working document can carry those
-forward, and retires under the same conditions as `design@methodology@plan-lifetime`.
+forward, and retires under the same conditions as `design@methodology@retiring-plans`.
 Another pass can keep finding real opportunities and still be a poor
 use of time compared with pursuing one already found. Even the repairs
 can generate new findings. See `design@methodology@an-audit-can-find-problems-its-repairs-made`.
