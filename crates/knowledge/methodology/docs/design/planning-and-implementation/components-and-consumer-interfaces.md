@@ -63,7 +63,7 @@ Test the proposed interface with an actual caller. If the two sides
 turn out to need each other, reconsider the cut. Cargo refuses the cycle
 except through development dependencies. There, a unit test links two copies of
 the same library whose types are incompatible. See
-`grounding@methodology@what-cargo-allows-across-crate-boundaries`.
+`grounding@methodology@cargo-limits-path-dependencies-and-cycles`.
 
 ## Identify the consumer interface by use `subject:consumer-interface-argued-from-goals`
 
@@ -125,4 +125,4 @@ to write retry logic can expose the missing promise even when every
 documentation lint passes. Implementation teaches that exercise.
 Adopters choose their own lint policies. A project choosing them
 should consider where the definitions live, as explained in
-`design@methodology@documentation-lints-follow-definitions`.
+`design@methodology@documentation-lints-miss-re-exported-items`.

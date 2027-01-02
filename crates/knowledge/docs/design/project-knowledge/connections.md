@@ -120,6 +120,8 @@ The length costs little. On the same day our citations took about 2% of the char
 The choice above holds only as long as the names are true. A kept name goes on telling something false wherever it is cited, every citation resolves, and no check or reader is led to the places that need another look.
 One of our subjects was named after a generated list, and kept that name when the list was gone.
 
+On 2 January 2027 we renamed 171 of 813 entries at once. Before that, seven agents read the 621 places that cited them. At least six passages cited an entry that did not say what they took from it, and every check had passed. So the reading finds more than the name.
+
 Keeping a name saves the work of changing its citations. That work is small, a median of 4 citations in 3 files for our entries, and at most 9 citations for nine in ten. It is also useful, since the changed entry is a reason to read those places again. After a rename `check` lists them,
 and the list shortens as they are handled, which following the references of an unchanged name does not give. It leaves out the places that no check reads, such as scripts and excluded paths, so Record also asks to search for the old name. See `design@knowledge@validity-for-exploration` and `design@model@broken-citation-says-which-part-failed`.
 
@@ -128,7 +130,8 @@ the old name fails its check once it is brought up to date, in its files and in 
 
 ### What the name has to hold
 
-The test is what someone would believe who sees only the name. It does not have to be complete, or each exception found in a review adds a word. Under a test that asked a title to cover the full scope of its decision, two titles reached 51 and 54 words (c811787e).
+The test is what someone would believe who sees only the name. It can be made. Two agents wrote down what they expected from the new names before they opened the entries, and 163 of 171 told them the right thing. Two readers who knew each entry had passed the other eight.
+ It does not have to be complete, or each exception found in a review adds a word. Under a test that asked a title to cover the full scope of its decision, two titles reached 51 and 54 words (c811787e).
 How much of the entry changed does not tell either. One word can make a name false, and a full rewrite can leave it true.
 
 Whether to state the answer or to name the problem depends on the entry. An answer tells more and becomes false sooner. Where it is settled we prefer it, and accept the rename. An entry that is open, or that answers several questions, has no single answer to state, and a specific problem such as

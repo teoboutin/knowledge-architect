@@ -109,7 +109,7 @@ fn render_forms(id: &str, pairs: Vec<(String, String)>) -> Vec<String> {
 }
 
 /// The kind and anchor of each entry with this id that `rel` may cite. A heading of a working
-/// document can be cited only from a working document, per `design@model@only-working-documents-cite-their-headings`.
+/// document can be cited only from a working document, per `design@model@work-headings-are-cited-only-by-working-documents`.
 fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, String)> {
     tables
         .iter()

@@ -68,7 +68,7 @@ pub(crate) fn run(
     let mut child = Command::new(&command[0]);
     // The command is usually a test, and one that makes a repository would otherwise write into the
     // one that Git names for a hook. The gates do the same, see
-    // `design@gates@gates-drop-repository-and-bootstrap-variables`.
+    // `design@gates@gates-drop-git-repository-variables-and-rustc-bootstrap`.
     for variable in REPOSITORY_VARIABLES {
         child.env_remove(variable);
     }

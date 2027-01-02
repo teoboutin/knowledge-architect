@@ -243,7 +243,7 @@ the anchor, they would all become ambiguous at that moment.
 
 A heading of a working document keeps the identifier of its document for a related
 reason. Many documents can each have a heading with the same name, so the document
-is part of what is being said. See `design@model@only-working-documents-cite-their-headings`.
+is part of what is being said. See `design@model@work-headings-are-cited-only-by-working-documents`.
 
 ### Why is the anchored spelling refused?
 

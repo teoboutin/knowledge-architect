@@ -174,7 +174,7 @@ neither accuracy nor coverage. In our first intake of retrospective
 reports, 14 of 40 findings would have been recorded or applied wrongly
 if taken as they stood. Some had already been repaired and others
 rested on a false premise. See
-`grounding@methodology@how-far-session-reports-could-be-trusted`.
+`grounding@methodology@what-session-and-owner-reports-established`.
 
 ### Let the claim suggest the check
 

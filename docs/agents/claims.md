@@ -118,7 +118,7 @@ to return to the start.
 
 A count that a reviewer had reported wrongly was repeated in two commit messages and
 reached a main branch. In our first intake of retrospective reports, two of 40 findings rested on a
-false premise, per `grounding@methodology@how-far-session-reports-could-be-trusted`.
+false premise, per `grounding@methodology@what-session-and-owner-reports-established`.
 
 An agent can also start the premise itself, by describing a failure as a missing safeguard. After giving the owner wrong counts, one wrote in a
 report that nothing had shown it that a statement had no source. That assumes that something could. The owner fears this kind most, because the next

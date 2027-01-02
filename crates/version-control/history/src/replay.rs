@@ -21,7 +21,7 @@ use std::process::ExitCode;
 /// Writes the generated files of a commit again, for a rewrite that changes trees.
 ///
 /// `klarch` implements it with its checker, which this crate does not know. See
-/// `design@history@a-merging-rewrite-writes-generated-files-again`.
+/// `design@history@moving-or-folding-commits-writes-generated-files-again`.
 ///
 /// Every path is that of git, as bytes from the top of the repository with `/` between segments.
 /// Convert them if your project lies further down.

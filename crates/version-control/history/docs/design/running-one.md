@@ -132,7 +132,7 @@ such a ref, per `issue@history@the-plan-names-no-other-ref-in-the-range`.
 
 `move-commits` and `squash-scattered` apply each commit's change to another
 parent. That can fail, or succeed with a result nobody wanted. In each case
-below the command exits 1 and moves nothing. The other rewrites merge nothing, per `design@history@rewrites-that-change-no-file-at-head`. Of this table, only the row on a
+below the command exits 1 and moves nothing. The other rewrites merge nothing, per `design@history@a-rewrite-that-keeps-head-s-files-needs-no-clean-tree`. Of this table, only the row on a
 merge in the range holds for them too.
 
 | It stops when | What to do |
@@ -171,7 +171,7 @@ Git does the same in a rebase, and the project asked for it.
 
 - `relies-on` `design@git@replay-and-fold-answer-one-commit-at-a-time`
 
-## What happens to generated files during a rewrite? `subject:a-merging-rewrite-writes-generated-files-again`
+## What happens to generated files during a rewrite? `subject:moving-or-folding-commits-writes-generated-files-again`
 
 Two commits that each add an entry to a different changelog both change the assembled
 one. Swapping them is a conflict there, although nobody wrote that file. The owner
