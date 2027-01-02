@@ -92,7 +92,7 @@ taking up an issue that fits the work.
 
 The rule says always, so the agent does it, whether or not it helps here. We required a review of everything that
 reached main, and repairs of repairs were reviewed. We required a mutation for each
-claim, and a package manifest got one.
+claim, and a package manifest got one. Author said never only to link to a reference, and in January 2027 an agent made up events for 16 of 42 links that only cited a page. The owner noticed.
 
 This is the entry that speaks against a new instruction. Read the others with it, since each of
 them seems to call for one more rule. `design@knowledge@agents-stretch-rigid-rules` has the cases and what we concluded.

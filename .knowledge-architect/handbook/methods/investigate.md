@@ -551,7 +551,7 @@ It replies with a summary and leaves the full report in its scratch
 directory. Collect the report before you release a slot. See
 [Review](../methods/review.md#collect-the-report-before-releasing-the-checkout)
 for what to check first. If the agent stops without a report,
-[continue it](../references/setup/harnesses.md#an-agent-stops-without-a-report).
+read [how to continue it](../references/setup/harnesses.md#an-agent-stops-without-a-report).
 
 ### Keep useful reports with the work
 

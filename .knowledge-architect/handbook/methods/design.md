@@ -386,7 +386,7 @@ A line count alone cannot tell you whether to split a module.
 If a reader lost text, check for a preview
 limit before attributing the difficulty to the organisation of the code.
 
-The [example of a parser](../references/architecture.md#example--moving-a-rust-parser) compares two ways to move code and who can call it afterwards. Decide which preparation would help
+Before you plan a move of code to another module, read the [example of a parser](../references/architecture.md#example--moving-a-rust-parser). It compares two ways to do it and who can call the code afterwards. Decide which preparation would help
 and schedule it in the [plan](../methods/plan.md).
 
 ### Recognise an emerging area of knowledge
