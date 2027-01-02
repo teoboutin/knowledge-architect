@@ -1,9 +1,9 @@
 //! Resolves a reference to what it names, or to the cause of its failure.
 //!
 //! [`table`] looks an entry up, [`path`] and [`planned`] look at the listing of the tree,
-//! [`register`] asks which anchor carries a register. Each returns an [`Outcome`] and writes no finding, per `design@model@resolver-outcome`.
+//! [`register`] asks which anchor carries a register. Each returns an [`Outcome`] and writes no finding, per `design@model@resolver-returns-target-or-cause`.
 //! Which part of a broken reference its cause names, and what happens to a line number or a
-//! fragment after the id, is explained in `design@model@an-unresolved-reference-is-reported`.
+//! fragment after the id, is explained in `design@model@broken-citation-says-which-part-failed`.
 //! The causes and their texts are in resolver/cause.rs.
 //!
 //! [`path`] and [`planned`] read Git's answers about ignored paths from the tree they are given, so
@@ -46,8 +46,8 @@ pub enum Target {
 /// path may not exist, and it is empty for the project's root.
 ///
 /// `file_part` is the link's target without its fragment. A `..` may climb as far as the root, per
-/// `design@check@links-are-navigation-rows`. In a working document it may climb as far as the
-/// document's directory, per `design@model@plan-document-path-citation-refused`, and a link that
+/// `design@check@relative-links-only-in-readmes-and-working-documents`. In a working document it may climb as far as the
+/// document's directory, per `design@model@working-documents-cited-by-id-not-path`, and a link that
 /// leaves it to come back is refused too.
 ///
 /// # Errors

@@ -4,7 +4,7 @@ We ran these on Linux with Git 2.43.0 and 2.53.0 unless another version is
 named. material/rewriting-facts.sh runs them again. The letters in brackets
 are its labels.
 
-## Is the message you read the message that was stored? `subject:commit-messages`
+## Is the message you read the message that was stored? `subject:a-commit-message-can-change-when-read-or-written`
 
 ### `%B` changes it
 

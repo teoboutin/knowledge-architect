@@ -1,5 +1,5 @@
 //! How a rewrite of `history` writes the generated files of each new commit again, per
-//! `design@check@check-publishes-the-generated-files-of-a-commit`.
+//! `design@check@history-gets-generated-files-from-the-checker`.
 //!
 //! The history crate names paths from the top of the repository, and `check` names them from the
 //! directory of the manifest. This adapter translates between the two.

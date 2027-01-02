@@ -1,5 +1,5 @@
 //! `reword` replaces the messages of commits, or edits them, and keeps every tree. See
-//! `design@history@reword-takes-each-message-from-a-file`.
+//! `design@history@reword-takes-a-file-a-filter-or-a-replacement`.
 //!
 //! It must not ask for a clean tree, nor write the index or a file. The trees stay the same, so
 //! uncommitted work stays valid, per

@@ -315,7 +315,7 @@ fn a_reader_that_goes_away_changes_nothing_but_the_report() {
     }
 }
 
-/// `xtask_in` exports the variable for every run. See `design@gates@gates-scrub-rustc-bootstrap`.
+/// `xtask_in` exports the variable for every run. See `design@gates@gates-drop-repository-and-bootstrap-variables`.
 #[test]
 fn gate_children_never_inherit_a_caller_exported_bootstrap() {
     let scratch = fake_project("scrubbed");

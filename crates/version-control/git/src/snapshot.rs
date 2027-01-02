@@ -501,7 +501,7 @@ pub fn blobs(
 /// no commit is no error**, and gives an empty map.
 ///
 /// On Windows, a path that holds `\` as a character gives the bytes of another file or none, per
-/// `issue@git@paths-are-decoded-outside-the-listings`.
+/// `issue@git@non-utf-8-and-backslash-names-get-a-wrong-answer`.
 ///
 /// # Errors
 ///

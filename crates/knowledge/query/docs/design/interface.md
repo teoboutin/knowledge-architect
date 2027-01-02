@@ -1,6 +1,6 @@
 # The boundary between reading and checking
 
-## Query builds without the checker `subject:query-depends-on-no-check`
+## Query builds without the checker `subject:query-builds-without-the-checker`
 
 Someone adding a command here may find that the checker already computes
 part of the answer. Depending on it would work. Every program that only
@@ -68,4 +68,4 @@ refuses. It is easy to miss where an extension only generates documents,
 because the lookups then answer normally. Weigh this
 again once the effect on `Manifest` is known. A false pass that
 someone observed and the proposal are in
-`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+`issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.

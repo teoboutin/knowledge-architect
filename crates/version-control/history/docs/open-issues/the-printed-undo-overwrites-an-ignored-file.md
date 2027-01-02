@@ -13,7 +13,7 @@ content and run the printed undo. (Git 2.53.0)
 The rewrite itself refuses the same overwrite on the way forward, per
 `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`. The undo has no guard.
 `design@version-control@work-worth-protecting` lists this among the ways work can still be lost, and
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` says that an ignored file must not be.
+`design@knowledge-architect@tools-protect-work-outside-disposable-places` says that an ignored file must not be.
 
 ## Leads
 

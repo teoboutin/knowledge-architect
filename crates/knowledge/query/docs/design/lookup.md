@@ -1,6 +1,6 @@
 # Finding entries and their uses
 
-## What should opening a register show? `subject:inventory-before-validation`
+## What should opening a register show? `subject:opening-a-register-lists-its-entries`
 
 Before describing a new problem, a contributor wants to see whether
 an issue already covers it. A maintainer about to change a component wants
@@ -13,7 +13,7 @@ Give the title, the citation and the source location of every entry,
 with any metadata its register declares. Say that a title or a value is
 missing, because a blank could pass for the author's choice. The model
 supplies these observations, as described in
-`design@model@index-rows-from-walked-entries`.
+`design@model@broken-entries-stay-in-the-inventory`.
 
 Give the path where the file changes and then only the line, as `:42`.
 All the headings of an area are in one file, and a harness cuts a long result short. In December 2026 the outlines of our design registers
@@ -357,7 +357,7 @@ In a project that passes the check no
 citation that `check` reads has that form. So printing the file and the references under the name that was asked for would say that nothing refers to it, which is wrong for every file that something cites. A reviewer met that answer here, with a file that an open issue
 names.
 
-The answer comes from the resolver that the checker uses, with its words, as for a path at `*`. See `design@model@cause-words-in-the-resolver`. The refusal gives the citation, so a second
+The answer comes from the resolver that the checker uses, with its words, as for a path at `*`. See `design@model@model-explains-the-problems-it-detects`. The refusal gives the citation, so a second
 call finds the file and its references.
 
 Printing the file under the right citation would save that call. The answer would then be headed by another name than the one asked for, and

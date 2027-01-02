@@ -1,6 +1,6 @@
 # Model design: Register listings
 
-## What should a list of entries cost the people who edit them? `subject:a-file-register-index-is-rows`
+## What should a list of entries cost the people who edit them? `subject:file-registers-keep-no-committed-list`
 
 A contributor looking for an existing issue wants to scan titles and kinds.
 Filenames alone give little of that. We used to commit a generated table in
@@ -47,7 +47,7 @@ listings nobody wants. A file with local changes, or one whose state Git has
 been told to hide, may hold the only copy of something. Leave that for
 a person to inspect.
 
-## List what contributors wrote, even when it is not yet valid `subject:index-rows-from-walked-entries`
+## List what contributors wrote, even when it is not yet valid `subject:broken-entries-stay-in-the-inventory`
 
 A contributor repairing a register needs to see the entry that is broken.
 Two issues can claim one identifier, a heading can lack its slug and a

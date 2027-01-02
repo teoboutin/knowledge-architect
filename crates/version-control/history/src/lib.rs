@@ -55,7 +55,7 @@
 //!
 //! [`run`] prints as it works, and **ends the process** with code 2 if nobody reads its output. It
 //! should return data instead, per
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+//! `issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
 //!
 //! ```no_run
 //! use knowledge_architect_history::{run, Command, ListLargePathsArgs, DEFAULT_MIN_BYTES};

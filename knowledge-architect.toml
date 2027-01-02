@@ -57,7 +57,7 @@ path = ".knowledge-architect"
 registers = ["issue"]
 
 # What agents tend to do, for whoever writes instructions or tools for them, per
-# `design@methodology@observed-habits`.
+# `design@methodology@safeguards-lost-when-the-instructions-were-relaxed`.
 [locations.agents]
 path = "docs/agents"
 description = "What agents tend to do that our instructions and tools have to cope with"

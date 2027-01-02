@@ -18,7 +18,7 @@ impl<'a> IdTable<'a> {
 }
 
 /// Run the lints on ids against several trees at once, for a commit message, per
-/// `design@check@message-references-resolve-in-either-tree`. An id that the trees define
+/// `design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`. An id that the trees define
 /// differently then gets one finding with every candidate.
 pub(crate) fn judge_ids(docs: &[crate::model::Document], tables: &[IdTable]) -> Vec<Finding> {
     let mut out = Vec::new();
@@ -109,7 +109,7 @@ fn render_forms(id: &str, pairs: Vec<(String, String)>) -> Vec<String> {
 }
 
 /// The kind and anchor of each entry with this id that `rel` may cite. A heading of a working
-/// document can be cited only from a working document, per `design@model@plan-item-scope`.
+/// document can be cited only from a working document, per `design@model@only-working-documents-cite-their-headings`.
 fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, String)> {
     tables
         .iter()

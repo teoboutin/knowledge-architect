@@ -1,6 +1,6 @@
 # Project scope and adoption
 
-## Who do we build this for? `subject:development-scope`
+## Who do we build this for? `subject:built-for-rust-projects-developed-by-agents`
 
 The owner builds knowledge-architect for their own Rust projects. They want to use "a single, common toolchain as
 much as possible, because this allows me to centralize agentic instructions and mechanical tools, and be more
@@ -157,7 +157,7 @@ and publishes them is an example the owner gave.
 
 A use in this repository, or a step in a method, is a reason to look at the wider value. It does not commit us to
 shipping anything, and `goal@automate-recurring-tasks` says where such a tool would belong, not that we owe it. Changes to the intended audience and to the conditions of support need the owner too. So does
-another harness, under `design@knowledge-architect@supported-clients`. A new way to meet an existing requirement
+another harness, under `design@knowledge-architect@only-claude-code-and-codex-are-supported`. A new way to meet an existing requirement
 can be decided on technical grounds.
 
 ### The way of working is shared too
@@ -181,7 +181,7 @@ operate on the same unfinished work. Coordinating our own work on
 incompatible changes can spare every adopter the cost of machinery for
 migrating unfinished operations.
 
-## Who pays for work our product repeats? `subject:recurring-work`
+## Who pays for work our product repeats? `subject:who-pays-for-repeated-work`
 
 A session can launch several agents with one narrow assignment each, and
 every one still reconstructs the same project context. Conversely, asking an
@@ -224,7 +224,7 @@ This problem crosses interfaces. A library may distinguish an empty
 selection from a failed read while a command renders both as an empty
 list. Follow the answer to the person or agent making the decision.
 
-### Make the limits of an answer visible to its caller `principle:incomplete-verification`
+### Make the limits of an answer visible to its caller `principle:answers-show-their-limits`
 
 Start with the conclusion a caller might draw. Work backwards to the
 observations needed to support it. Distinguish three questions when
@@ -367,7 +367,7 @@ who can decide.
 Asking for advice on a delegated choice can help the owner shape the
 result. If asking alone suspended delegation, a contributor could
 avoid a delay by withholding a useful question. Keep the distinction
-in `design@methodology@fork-choice-in-weak-form`. What an open design discussion is about waits for the owner, and so does a consequential choice met while working alone, per `design@methodology@structure-the-flow`. Otherwise the agent can settle
+in `design@methodology@which-choices-the-owner-takes-part-in`. What an open design discussion is about waits for the owner, and so does a consequential choice met while working alone, per `design@methodology@structure-the-flow`. Otherwise the agent can settle
 the choice and explain its reasons while the owner's view remains
 unknown. It holds the merge only where merging would reach users at once
 or be costly to undo. In this repository nothing reaches users before a release, per
@@ -378,7 +378,7 @@ the result before integration also stands independently of who made
 the decision. Merging first would take away the opportunity to
 intervene that the owner explicitly requested.
 
-## What do we ask of a project, and where do we say so? `subject:ask-by-reliance`
+## What do we ask of a project, and where do we say so? `subject:ask-a-project-only-what-we-rely-on`
 
 A project that adopts our tools has to arrange a few things, such as an ignore rule for `target/`. Without the rule a command
 refuses or gives a wrong answer. The skill that listed these things went away in December 2026, and for a while no page did.

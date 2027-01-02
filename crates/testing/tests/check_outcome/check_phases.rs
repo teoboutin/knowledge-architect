@@ -195,7 +195,7 @@ fn a_definition_site_defect_stops_the_run_at_phase_three() {
 
 /// A symbolic link at a walked name is a finding and is not read as a document, whether the index
 /// records it or only the working tree has it, also in place of a tracked file. A `skip-files` row
-/// keeps it. See `design@model@links-are-no-documents`.
+/// keeps it. See `design@model@symbolic-links-and-submodules-are-not-read`.
 #[test]
 fn a_symlink_is_a_phase_two_finding_in_both_readers_and_a_skip_row_keeps_it() {
     let link = || {

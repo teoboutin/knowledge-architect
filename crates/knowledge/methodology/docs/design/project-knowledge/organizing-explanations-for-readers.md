@@ -84,7 +84,7 @@ alone could wrongly infer. When revising prose, compare accounts for
 changes in the argument, especially accepted costs and qualifications
 a simpler narrative could hide.
 
-## Organize by the question the reader brings `subject:partition-by-argument`
+## Organize by the question the reader brings `subject:subjects-follow-the-question-a-reader-brings`
 
 Try reading a proposed explanation from a search result. Can a reader
 weigh the tradeoff, or would they first have to discover which other
@@ -140,7 +140,7 @@ An inventory at eee5176f reported nine inconsistencies across about
 ten texts. An author could supply a measurement and still fail review
 because only the reviewer expected the reproducing command. See
 “Partial explanations and shared wording” in
-`grounding@methodology@shared-wording`. This was a
+`grounding@methodology@repeated-instructions-drifted-and-lost-conditions`. This was a
 judgement about earlier instructions. It illustrates how a disagreement
 can arise even when each participant reads just one version.
 
@@ -166,7 +166,7 @@ it governs. That remains useful when the reader would otherwise
 miss it. It also explains why counting repetitions alone cannot
 settle a delivery question.
 
-## Explain a consequential alternative with the choice `subject:rejected-citation-direction`
+## Explain a consequential alternative with the choice `subject:rejected-alternatives-stand-beside-the-choice`
 
 ### An alternative recorded elsewhere can go unread
 
@@ -224,7 +224,7 @@ passages did not earn its place. If contributors keep proposing designs
 whose drawbacks are already explained beside the current choice, look
 again at how they would discover that explanation.
 
-## Preserve signs of silent failure `subject:tripwire-admission-test`
+## Preserve signs of silent failure `subject:warnings-for-failures-nobody-would-notice`
 
 ### Success can hide the failure
 
@@ -278,7 +278,7 @@ fail in its hands, teach the reader of the method what to notice. If the
 meaning depends on seeing something twice, open an issue for the first
 occurrence so that the second has something to join. How a reviewer could
 notice a warning that a change removes remains open in
-`issue@query@warning-outline-for-review`.
+`issue@query@a-review-can-miss-a-removed-warning`.
 
 ## Preserve exact names where the spelling is evidence `subject:plain-text-exceptions`
 
@@ -292,7 +292,7 @@ Use checked references for things the reader is meant to follow. A
 specimen of a spelling, a reported diagnostic or someone's exact words
 must keep the form under discussion. In one intake we found two sessions
 that had altered a quotation from the owner to satisfy the checker. See
-`grounding@methodology@workflow-consistency`. A reader of the altered
+`grounding@methodology@misattributed-owner-words-and-conflicting-rules`. A reader of the altered
 version could no longer tell what the owner had said.
 
 Quotation marks let the checks on identifiers and on citations written

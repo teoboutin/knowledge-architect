@@ -66,9 +66,9 @@ It differs from `habit@agents@stretches-an-argument`, where the reasons of one d
 - Showing how little a new area takes, at the place where one chooses where to write.
 - Naming a subject by the question that brings a reader to it, before looking for a file.
 
-None of these has been tested. A file for every thought would be a fault too, since a reader then has to put one answer together from many places. See `design@methodology@partition-by-argument`.
+None of these has been tested. A file for every thought would be a fault too, since a reader then has to put one answer together from many places. See `design@methodology@subjects-follow-the-question-a-reader-brings`.
 
-## A change leaves an open issue false `subject:leaves-an-issue-behind`
+## A change leaves an open issue false `subject:leaves-an-issue-out-of-date`
 
 ### Seen. Several issues in two days of December 2026
 

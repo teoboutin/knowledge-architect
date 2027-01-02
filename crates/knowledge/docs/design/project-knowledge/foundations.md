@@ -53,7 +53,7 @@ the reader is still being promised.
 ## How can a contributor discover a rule before knowing where it matters? `subject:discovering-foundations`
 
 Someone adding a configuration format might never think to search
-release design. Yet `principle@migration-by-hand` can change their
+release design. Yet `principle@compatibility-and-converters-need-a-reason` can change their
 first proposal. Which users have the previous format? Would they lose
 a capability? Would a converter risk silently changing the meaning of
 their work? The contributor can follow the principle back to the

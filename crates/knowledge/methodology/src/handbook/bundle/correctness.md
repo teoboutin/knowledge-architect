@@ -42,7 +42,7 @@ If the work adds a kind or a value, which list written by hand should name it to
 
 Look for a guard against a case that nobody meets, and for an old form kept beside the new one. Who still uses it, or which promise covers it? Compare with the last release and not with the last commit.
 
-%% The author believes it needless, and the test that would show the loss can be gone with it. See `design@methodology@removing-what-nobody-used`.
+%% The author believes it needless, and the test that would show the loss can be gone with it. See `design@methodology@lack-of-use-does-not-justify-removal`.
 If the work removed or weakened a check or a test, read its comment and the commit that added it. Does that case still arise?
 
 {{fragment:reviewer-beyond}}

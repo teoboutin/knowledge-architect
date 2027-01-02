@@ -13,7 +13,7 @@ design can be the better answer, and so can leaving things as they are.
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 {{fragment:mandatory}}
 
 1. **[Investigate](handbook:methods/investigate.md) the problem and its consequences** before judging how much
@@ -257,7 +257,7 @@ some time later the owner considers it a failure. What happened? This can help w
 a replacement or several assumptions that have to hold together. The reference helps to trace such a failure
 and to judge whether it deserves action.
 
-%% See `design@methodology@technical-understanding`.
+%% See `design@methodology@behaviour-discussed-first-and-then-the-code`.
 ## Start with the behaviour
 
 Settle first what the software should do for whoever uses it. A proposal can still promise what no
@@ -334,7 +334,7 @@ the state of the simulation and any saved report. The caller still has to
 judge whether the report answers their question. What evidence
 would help them decide, and when will they see it?
 
-%% See `design@methodology@technical-understanding`. Without a step of its own, agents went from the behaviour to building, and the owner had to ask for the architecture.
+%% See `design@methodology@behaviour-discussed-first-and-then-the-code`. Without a step of its own, agents went from the behaviour to building, and the owner had to ask for the architecture.
 ## Then design the code
 
 Once the behaviour is settled, design how the code is built, before you build it. A sketch can still show that the behaviour is hard to build, or suggest a better one.
@@ -443,13 +443,13 @@ and try a shared change and a local one in the same way.
 
 ## Is the solution still right?
 
-%% See “What weight should an earlier decision carry?” in `design@methodology@fork-choice-in-weak-form`.
+%% See “What weight should an earlier decision carry?” in `design@methodology@which-choices-the-owner-takes-part-in`.
 Prior approval alone gives an existing design no extra merit. Compare
 solutions for the same uses and conditions. Then assess transition risks,
 costs and timing. Extensive documentation work may call for staging the
 change. Keep a better direction visible even if it must wait.
 
-%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@investigate-again-when-the-work-changes`.
 When an alternative gains a new feature or becomes the preferred
 solution, ask which earlier conclusions depended on choosing differently.
 For example, sharing a cache across runs can introduce a question of
@@ -480,7 +480,7 @@ now be one? Reconsider alternatives ruled out on grounds that no
 longer hold. Check what else the existing solution does for its users
 before removing it.
 
-%% See `design@methodology@removing-what-nobody-used`.
+%% See `design@methodology@lack-of-use-does-not-justify-removal`.
 ### Nobody seems to use it. Should it go?
 
 Suppose you search the code and the history for an option, and find no

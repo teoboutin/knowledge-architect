@@ -1,6 +1,6 @@
 # Feature worktrees
 
-## Why does each session work in a worktree of its own? `subject:sessions-share-one-checkout`
+## Why does each session work in a worktree of its own? `subject:each-session-has-its-own-worktree`
 
 The owner runs two or three sessions at a time, sometimes five. With one clone
 for each, every clone had slots of its own, and starting a session meant

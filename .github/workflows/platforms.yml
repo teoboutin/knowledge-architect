@@ -2,7 +2,7 @@
 # does not require this workflow, so a failure here shows on the pull request that caused it and does not hold its merge.
 # No job here is named `check`, the context the ruleset requires, since GitHub matches a required
 # check by its name alone, whatever workflow reports it; the decision is
-# `design@knowledge-architect@ci-trigger-shape`. Why Windows runs here and macOS does not, and what
+# `design@knowledge-architect@when-ci-runs-and-which-result-counts`. Why Windows runs here and macOS does not, and what
 # a session does with the result, is `design@knowledge-architect@blocking-jobs`.
 #
 # The run judges the code on this system alone, and passes no `--merge-ready`, per

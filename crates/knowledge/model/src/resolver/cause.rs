@@ -2,7 +2,7 @@
 //! of each.
 //!
 //! `show` prints these texts after a failed lookup, where no check ran, so each has to be
-//! understood without a report. See `design@model@cause-words-in-the-resolver`.
+//! understood without a report. See `design@model@model-explains-the-problems-it-detects`.
 
 use std::path::{Path, PathBuf};
 
@@ -250,7 +250,7 @@ pub(super) const DROP_THE_SUFFIX: &str =
 /// Renaming an entry on purpose is an ordinary way to get this finding, and the citations are then
 /// the places to read again. So that case comes first. An offer to write the target could bring the
 /// old name back. Words are offered only for a target that is gone, since a pointer in words to one
-/// that exists escapes every later check. See `design@model@an-unresolved-reference-is-reported`.
+/// that exists escapes every later check. See `design@model@broken-citation-says-which-part-failed`.
 fn revisit(target: &str, hint: &str, define: &str) -> String {
     format!(
         "if the {target} was renamed, moved or removed, this is a place to revisit: read whether \
@@ -261,7 +261,7 @@ fn revisit(target: &str, hint: &str, define: &str) -> String {
 }
 
 /// The file of a working document that a refused `path` reference names. Other files of the document
-/// reach it by a relative link, per `design@model@plan-document-path-citation-refused`.
+/// reach it by a relative link, per `design@model@working-documents-cited-by-id-not-path`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct DocumentLink {
     /// The file, project-relative. It may not exist, which the check of the link would report.
@@ -298,7 +298,7 @@ impl DocumentLink {
 fn link_clause(link: &Option<DocumentLink>, site: Option<&Path>) -> String {
     match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
         // A bare target may hold parentheses only if they balance, per
-        // `grounding@model@bare-links`. In angle brackets any are read.
+        // `grounding@model@parentheses-in-a-commonmark-link-destination`. In angle brackets any are read.
         Some(rel) if rel.contains(['(', ')']) => {
             format!("; from this document, reach the file by a relative link, `[{rel}](<{rel}>)`")
         }

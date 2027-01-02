@@ -11,7 +11,7 @@ can still remove the sentence without an opportunity to act on that
 advice.
 
 The generator can reproduce its edition. An uncommitted edit to that
-edition may have no other copy. See `design@check@index-takes-no-dry-run`.
+edition may have no other copy. See `design@check@regeneration-discards-hand-edits`.
 
 ## A new file can disappear too
 

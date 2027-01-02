@@ -59,7 +59,7 @@ pub(crate) fn capture(spec: &Spec, live: bool) -> std::io::Result<(Vec<u8>, Exit
     command
         .args(spec.args)
         // With it a stable compiler accepts code that fails for everyone else. See
-        // `design@gates@gates-scrub-rustc-bootstrap`, which covers Git's variables below too.
+        // `design@gates@gates-drop-repository-and-bootstrap-variables`, which covers Git's variables below too.
         // Remove before setting `envs`, so that a command can set any of them for itself.
         .env_remove("RUSTC_BOOTSTRAP");
     // Git sets them for a hook and under `git rebase -x`, and a test that makes a repository would

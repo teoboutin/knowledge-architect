@@ -102,7 +102,7 @@ project. A hash sign opens Rust attributes and Markdown headings. A colon
 separates Rust paths. Both appear in code spans constantly. An at sign has
 ordinary uses too, in email addresses, Git remotes and package versions, but
 their first word is seldom the name of a kind or an anchor.
-`design@model@at-span-candidate-rule` uses that difference to leave them
+`design@model@a-citation-is-known-by-its-first-word` uses that difference to leave them
 alone and describes where it falls short.
 
 ## A heading register reserves one level for its entries `subject:an-entry-is-a-heading-at-the-register-level`
@@ -145,7 +145,7 @@ Headings inside a subject are free to organise the explanation. Some also
 declare a principle or an assumption, or carry a tag such as a warning. A
 reader of these headings needs to know which are landmarks and which can be
 cited, so each has one meaning under `design@knowledge@heading-meanings`.
-`design@model@establish-subject-structure` gives the structure the model
+`design@model@files-found-first-maps-give-the-order` gives the structure the model
 reads.
 
 A marker the model doesn't recognise is reported, as is one placed where it
@@ -158,7 +158,7 @@ the search for warnings would omit exactly the passage they meant to expose.
 A register can live in one file or in a directory of them. The README of a
 directory introduces the collection and defines nothing, so readers can
 treat it as orientation. A named heading in a working document can be
-cited at any level because the outline is left to its author. See `design@model@plan-item-scope`.
+cited at any level because the outline is left to its author. See `design@model@only-working-documents-cite-their-headings`.
 
 Whether an anchor must have a given register, and whether its home has the
 right shape, are questions about the tree. The table defines entries from
@@ -297,7 +297,7 @@ An entry id therefore has at least two segments joined by hyphens, following
 `[a-z0-9]+(-[a-z0-9]+)+`. The issue could be called `combat-coverage`. That
 name still avoids committing to a diagnosis that may change, and few
 sentences contain it by accident. The rule makes it practical for
-`design@check@backticked-bare-id` and `design@check@plain-word-lint` to
+`design@check@backticked-bare-id` and `design@check@an-id-used-as-a-plain-word-is-reported` to
 examine exact matches, which is its purpose.
 
 ### What supported the choice?
@@ -345,7 +345,7 @@ the author would receive one finding about the name and a broken-citation
 finding for every use of it, though a single rename answers them all.
 
 - `relies-on` `design@check@backticked-bare-id`
-- `relies-on` `design@check@plain-word-lint`
+- `relies-on` `design@check@an-id-used-as-a-plain-word-is-reported`
 - `relies-on` `design@knowledge-architect@capability-cost-before-migration`
 
 ## Let Markdown decide sections and ask for one heading spelling `subject:headings-open-with-hash-marks`
@@ -421,7 +421,7 @@ or a reader could be shown a different passage from the one examined.
 - `relies-on` `design@model@an-entry-is-a-heading-at-the-register-level`
 - `relies-on` `design@check@phases-gate-the-report`
 
-## Say which part of a broken citation failed `subject:an-unresolved-reference-is-reported`
+## Say which part of a broken citation failed `subject:broken-citation-says-which-part-failed`
 
 A message that a citation resolves to nothing leaves most of the work to the
 reader. The entry may have been renamed, the component may be misspelled or
@@ -501,11 +501,11 @@ that every use is accounted for.
 Before narrowing what the scanner accepts, ask which existing citations
 would leave without a trace. The rule protects only what is recognised.
 The spans that never become candidates are the concern of
-`design@model@at-span-candidate-rule`.
+`design@model@a-citation-is-known-by-its-first-word`.
 
 ### What stays outside?
 
 The supporting material of a working document preserves reports as they were written.
 It neither defines entries nor owes citations, under
-`design@model@a-harvested-slice-is-frozen`. An old survey can then keep the
+`design@model@material-is-not-checked-and-defines-nothing`. An old survey can then keep the
 names that were true when it was made.

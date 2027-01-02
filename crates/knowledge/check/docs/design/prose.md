@@ -17,7 +17,7 @@ like a mistake in the record.
 Under the directories of the checker's own source, no string is read as prose.
 Comments there are still read. They point at real designs, and those pointers
 can go stale like any other. Elsewhere the ordinary rule applies, under which a
-string bound to a name is data. See `design@model@grammars-not-prefixes`.
+string bound to a name is data. See `design@model@parsers-find-the-prose-in-source-files`.
 
 Binding every example to a name would satisfy the ordinary rule. The tests would
 become harder to read than the code they test.
@@ -44,15 +44,15 @@ tool does not link that component, so this exemption cannot reach it, and the
 manifest leaves its tests out of the walk altogether. See
 `design@testing@test-files-outside-the-walk`.
 
-- `relies-on` `design@model@at-span-candidate-rule`
-- `relies-on` `design@model@grammars-not-prefixes`
+- `relies-on` `design@model@a-citation-is-known-by-its-first-word`
+- `relies-on` `design@model@parsers-find-the-prose-in-source-files`
 
 ## How does the checker recognise its own source? `subject:checker-directories-are-compiled-in`
 
 The exemption for strings is useful to the checker and tempting to everybody
 else. If the manifest could name the directories, a project could add its own
 and stop checking citations there. That is the switch that
-`design@check@the-regime-has-no-opt-out` avoids.
+`design@check@no-switch-turns-off-a-rule` avoids.
 
 ### The build supplies the directories
 
@@ -83,7 +83,7 @@ judged, as in `commits '<rev>^!'`. After a move on 21 December 2026 that gave 17
 checker of that commit to judge it.
 
 - `relies-on` `design@check@checker-source-literals-are-data`
-- `relies-on` `design@check@the-regime-has-no-opt-out`
+- `relies-on` `design@check@no-switch-turns-off-a-rule`
 - `relies-on` `design@check@a-foreign-build-is-refused`
 
 ## What if the binary was built from another checkout? `subject:a-foreign-build-is-refused`
@@ -262,14 +262,14 @@ upgrade holds an older pin and older tools that agree with it, so it passes. Thi
 
 One could need a repair in a newer gates library before it can move the checker. Nobody has asked for this. It can
 list its Cargo.lock under `skip-files` in `[walk]`. The manifest then shows the choice, as
-`design@check@the-regime-has-no-opt-out` asks. The cost is that the other crates of that lock file are not
+`design@check@no-switch-turns-off-a-rule` asks. The cost is that the other crates of that lock file are not
 compared either, and that an extension no longer receives the file. If projects come to need this often, reconsider the finding.
 
 - `relies-on` `design@knowledge-architect@version-lockstep`
 - `relies-on` `design@check@model-then-checks`
 - `relies-on` `grounding@cargo-reader@locked-packages`
 
-## Which projects can leave out the version number? `subject:checked-sentinel-values`
+## Which projects can leave out the version number? `subject:self-and-fixture-pins-are-confirmed-by-the-build`
 
 The repository of the checker cannot usefully pin a version of itself. Every
 build of the working copy is the right one for that copy. The small projects used
@@ -292,7 +292,7 @@ carry a real version.
 If any project could write `"fixture"`, copies of test projects would work
 everywhere with no special case. The version check could then be switched off by a
 contributor who was tired of its refusal. This is the reasoning of
-`design@check@the-regime-has-no-opt-out` applied to the pin.
+`design@check@no-switch-turns-off-a-rule` applied to the pin.
 
 ### Doubt remains about the exact conditions
 
@@ -307,4 +307,4 @@ write `"self"`. The reason for the word holds there too, since a build of the wo
 copy is the right one for that copy. A reviewer constructed this case, and we know of
 no project that does it.
 
-- `relies-on` `design@check@the-regime-has-no-opt-out`
+- `relies-on` `design@check@no-switch-turns-off-a-rule`

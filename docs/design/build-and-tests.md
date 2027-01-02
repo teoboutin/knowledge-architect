@@ -2,7 +2,7 @@
 
 What a contributor to this repository meets when they build it or run its tests. The gates run the same
 commands, and `design-area@xtask@general` explains which. Before you add a test, see
-`design@testing@binary-tests-in-testing`. What we advise other projects belongs to
+`design@testing@where-a-new-test-goes`. What we advise other projects belongs to
 `register@methodology@design`.
 
 ## On which systems do we build and test, and for whom? `subject:platforms-served`
@@ -106,12 +106,12 @@ It is a common precaution that came with the first import of this repository.
 
 ### Moving the pin
 
-Edit the one line. The gates judge the result. The measurements of `design@knowledge-architect@development-optimisation` can wait for the next
+Edit the one line. The gates judge the result. The measurements of `design@knowledge-architect@dev-builds-optimise-only-dependencies` can wait for the next
 release, since until then a wrong level costs time and never correctness. Our findings about Cargo name the version they
 were made with. A directory outside the repository does not get the pin, and one measurement was once made with the wrong version for
 that reason.
 
-## Which lints does a crate have to take? `subject:doc-lints-table`
+## Which lints does a crate have to take? `subject:every-crate-takes-the-workspace-lints`
 
 All of the table in the root `path@knowledge-architect@Cargo.toml`, with `[lints] workspace = true`. It forbids `unsafe` code, refuses
 `eprintln!`, and asks for documentation of public items with their errors and panics.
@@ -140,7 +140,7 @@ internal crates have to be covered too.
 
 Nobody had been misled by missing documentation. Whether the lints improved ours, or only produced text to satisfy them, nobody has looked at.
 
-## How should a test look at a message? `subject:cause-text-by-fragment-unless-absence`
+## How should a test look at a message? `subject:tests-compare-the-finding-before-its-text`
 
 ### Look at the finding first
 
@@ -205,7 +205,7 @@ Cargo.toml exists.
 
 ### Another project's tests are protected by the gates and by `mutate`
 
-They do not have our script. The gates remove the variables that name a repository, per `design@gates@gates-scrub-rustc-bootstrap`, and `mutate` does the
+They do not have our script. The gates remove the variables that name a repository, per `design@gates@gates-drop-repository-and-bootstrap-variables`, and `mutate` does the
 same for the command it runs. Both also remove `GIT_INDEX_FILE`. A plain
 `cargo test` in a hook still passes them on.
 
@@ -243,7 +243,7 @@ project left 223 MB in target/tmp, and its compilers went on for a while.
 
 The owner decided against a sweep, with a figure of about 45 MB for a killed run before them: "I just think the logic of doing a sweep on
 leftovers from killed run is not worth the extra hassle of the implementation." Delete them by hand when no test is running. We had looked at crates that sweep, and what they do is in
-`grounding@knowledge-architect@cleanup-guarantees`.
+`grounding@knowledge-architect@what-temporary-directory-crates-remove`.
 
 ### `tempfile` is for tests alone
 
@@ -251,7 +251,7 @@ leftovers from killed run is not worth the extra hassle of the implementation." 
 chose that in November 2026, and we know of no harm that the dependency would do. The one place that needs a directory, a run of `mutate` with a patch, puts it in its recovery record. There
 `restore --discard` finds it after a kill, which `tempfile` would not offer.
 
-- `relies-on` `grounding@knowledge-architect@cleanup-guarantees`
+- `relies-on` `grounding@knowledge-architect@what-temporary-directory-crates-remove`
 
 ## How do we know which checkout a program was built from? `subject:a-build-is-tied-to-its-checkout`
 
@@ -319,7 +319,7 @@ The cost is disk. In December 2026 single slots held 18 and 23 GB. `design@workt
 | --- | --- |
 | The checkout you work in | You, with `cargo clean`, while nothing else runs there |
 | A slot you hold | You. The next holder then builds from nothing, so do it only when the build is broken or disk is short. |
-| A free slot | Anyone, with `cargo klarch worktree prune --slots-only`, which removes the whole slot. See `design@worktree-pool@slot-pruning`. |
+| A free slot | Anyone, with `cargo klarch worktree prune --slots-only`, which removes the whole slot. See `design@worktree-pool@prune-removes-old-slots-and-reports`. |
 | Another session's worktree | That session. A build may be running, and its programs would disappear. |
 
 This table follows from the rest of the page.
@@ -328,7 +328,7 @@ Why a project has to ignore `target/` is in `design@worktree-pool@build-output-i
 
 - `relies-on` `grounding@knowledge-architect@shared-target-directory`
 
-## How far do we optimise a development build? `subject:development-optimisation`
+## How far do we optimise a development build? `subject:dev-builds-optimise-only-dependencies`
 
 Dependencies at level 1 and our own crates at level 0. `cargo x` and `cargo klarch` are release builds and are not
 concerned. Debug assertions stay on.

@@ -76,7 +76,7 @@ themselves. Whatever goes wrong while we shorten or print their output, it canno
 - **That every test ran.** An ignored test passes in silence. So does one that returns early because a tool is missing, and Cargo skips a
   test target whose features are off.
 - **That it passes in another shell.** With `RUSTFLAGS="--cap-lints allow"` exported, `clippy` lets every
-  warning through. See `design@gates@gates-scrub-rustc-bootstrap`.
+  warning through. See `design@gates@gates-drop-repository-and-bootstrap-variables`.
 - **That it passes on another system.** Between 26 November and 23 December 2026 eight CI runs failed on Windows,
   each on a test.
 
@@ -129,7 +129,7 @@ worktree, even if the project is in a directory below its top. The run writes it
 so a project has to ignore that. If it does not, the message gives the rule to add.
 
 - `relies-on` `principle@git-is-reached-through-the-shared-library`
-- `relies-on` `design@git@per-user-ignore-file-pinned`
+- `relies-on` `design@git@per-user-ignore-file-left-out`
 - `relies-on` `design@worktree-pool@build-output-is-ignored`
 
 ## What if a gate needs something only on CI? `subject:ci-needs-belong-in-the-command`
@@ -190,7 +190,7 @@ Whoever reads only that line does not see where the output is. It could name tar
 
 The usual answer to a surprising failure is to run the gates again. That used to remove the only trace of it, and a test that fails at random may not fail again soon. On
 26 December 2026 a session lost such a failure that way, and could not make it happen again in 131 runs of the tests. See
-`issue@testing@a-test-can-run-a-file-that-is-still-held-open`. So what a failed gate printed is kept in `target/gates/failed/` as well. The report names only this copy, as soon as the gate ends, so
+`issue@testing@a-worktree-pool-test-failed-once-at-random`. So what a failed gate printed is kept in `target/gates/failed/` as well. The report names only this copy, as soon as the gate ends, so
 the name holds after the next run and when the run is stopped. A
 rule to read the log first would depend on someone who does not know yet that the failure was rare.
 
@@ -259,7 +259,7 @@ committed". Its instructions already forbade the pipe, so the tool began to refu
 What the refusal did achieve is that nobody could overlook a failure in a filtered report. The last line, which names what failed, now does
 that for `tail`. A filter such as `grep error` can still hide it. If sessions miss failures again, look first at which filter they used.
 
-## What does a gate take from my shell? `subject:gates-scrub-rustc-bootstrap`
+## What does a gate take from my shell? `subject:gates-drop-repository-and-bootstrap-variables`
 
 All of its variables, except `RUSTC_BOOTSTRAP` and six by which Git names a repository or its index. A gate can set any for
 itself, and those win over yours.

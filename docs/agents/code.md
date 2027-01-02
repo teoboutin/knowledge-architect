@@ -15,7 +15,7 @@ The owner's reports date from early December 2026 at the latest, and the third c
 - They filled changelogs with changes that no user could meet, per
   `design@knowledge-architect@this-repository-s-consumer-interface`.
 - The checker still accepted a block in AGENTS.md that no release ever had. Our test projects kept using it, so their tests passed on a
-  layout that new projects do not get. See `principle@migration-by-hand`.
+  layout that new projects do not get. See `principle@compatibility-and-converters-need-a-reason`.
 
 The user who might still need the old form can be an invented one, as in `habit@agents@invents-a-ground`.
 

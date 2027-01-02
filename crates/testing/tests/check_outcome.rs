@@ -1,7 +1,7 @@
 //! The commands `check`, `commits` and `generate`, which is `index` in the library, called through
 //! the library as the binary calls them, with no extension registered. The tests compare the values
 //! these return, such as the findings and their sources, and the files written, per
-//! `design@testing@binary-tests-in-testing`. The printed text and the exit codes are tested in
+//! `design@testing@where-a-new-test-goes`. The printed text and the exit codes are tested in
 //! `path@testing@tests/binary.rs`, where some tests have a namesake of one here.
 //!
 //! A file at the root of tests/ is a crate root, so its modules under

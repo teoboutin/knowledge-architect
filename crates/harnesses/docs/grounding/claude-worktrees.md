@@ -55,7 +55,7 @@ the operation in one call or using `git -C`. These trials concern
 native subagents. They did not exercise our independently launched
 worker processes.
 
-## Why a branch filter can miss a session `subject:claude-worktree-transcript`
+## Why a branch filter can miss a session `subject:a-branch-filter-can-miss-a-worktree-session`
 
 ### December 2026 sessions, version unknown for the move by `cd` `tag:applicability`
 

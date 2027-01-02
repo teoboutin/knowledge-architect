@@ -29,7 +29,7 @@ State the consequences of a request explicitly. Never assume the user has consid
 ## Mechanical validation of documents
 
 The manifest's pin, `checker-version`, is `"self"`, which the checker accepts only in the tree it
-is built from, per `design@check@checked-sentinel-values`, so no version is pinned here.
+is built from, per `design@check@self-and-fixture-pins-are-confirmed-by-the-build`, so no version is pinned here.
 
 ## Where knowledge goes
 
@@ -62,7 +62,7 @@ what concerns their other projects or their personal configuration.
 
 ## Verify before relying on anything
 
-When testing agent behaviour follow `design@methodology@evidence-scope`.
+When testing agent behaviour follow `design@methodology@quality-of-a-method-is-judged-in-real-work`.
 Distinguish harness mechanics and observable actions from judgements about the
 quality of synthetic work.
 

@@ -10,7 +10,7 @@ else should stay as it was, including what we never thought of.
 An interactive rebase passes a message through an editor's clean-up. In
 October 2026 one removed two lines that began with `##`. `git commit-tree` takes the
 author from the environment and drops any header it does not know. `%B` changes
-the message while reading it, per `grounding@version-control@commit-messages`.
+the message while reading it, per `grounding@version-control@a-commit-message-can-change-when-read-or-written`.
 
 So `read_commit_object` takes the bytes Git stored, and `write_commit_object` stores
 them with only the wanted lines replaced. A commit in which nothing changes
@@ -78,7 +78,7 @@ both keep their backup.
 A symbolic ref points to another ref, and Git by default writes or deletes the
 one it points to. Every write passes `--no-deref`. `create_ref` checks for a
 symbolic ref as well, since some versions of Git replace one that points
-nowhere, per `grounding@version-control@writing-refs`. `current_branch` follows a
+nowhere, per `grounding@version-control@writing-a-symbolic-ref-writes-its-target`. `current_branch` follows a
 chain to its end, so a caller that means the branch HEAD is on gets its real
 name.
 

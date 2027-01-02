@@ -121,7 +121,7 @@ The choice above holds only as long as the names are true. A kept name goes on t
 One of our subjects was named after a generated list, and kept that name when the list was gone.
 
 Keeping a name saves the work of changing its citations. That work is small, a median of 4 citations in 3 files for our entries, and at most 9 citations for nine in ten. It is also useful, since the changed entry is a reason to read those places again. After a rename `check` lists them,
-and the list shortens as they are handled, which following the references of an unchanged name does not give. It leaves out the places that no check reads, such as scripts and excluded paths, so Record also asks to search for the old name. See `design@knowledge@validity-for-exploration` and `design@model@an-unresolved-reference-is-reported`.
+and the list shortens as they are handled, which following the references of an unchanged name does not give. It leaves out the places that no check reads, such as scripts and excluded paths, so Record also asks to search for the old name. See `design@knowledge@validity-for-exploration` and `design@model@broken-citation-says-which-part-failed`.
 
 So stability is no aim for an identifier. We looked for what it could serve. An agent remembers no names from one session to the next. An old commit message or an archived discussion keeps the old name, and the commit of the rename shows both. Another branch that cites
 the old name fails its check once it is brought up to date, in its files and in its commit messages, and the finding says how to look for that commit. That an identifier stays when its entry moves to another file of the component is a different matter. It follows from `design@model@an-entity-belongs-to-its-anchor`, and is no reason to keep one that misleads.
@@ -181,7 +181,7 @@ A project maintaining one evolving standard in several places can
 quietly start asking authors and reviewers for different things.
 In an earlier comparison here, the recording instructions asked for
 a measurement while review also expected a way to reproduce it. See
-`grounding@methodology@shared-wording` for what the comparison found
+`grounding@methodology@repeated-instructions-drifted-and-lost-conditions` for what the comparison found
 and what it could not establish.
 
 The risk is forgetting a repair. Saving the effort of updating several
@@ -276,7 +276,7 @@ example need not affect the policy at all.
 A declaration is already a citation. Requiring a second mention in prose
 can repeat the pointer without explaining the reasoning. Check whether
 the reader can recognise the connection and explain it where needed.
-The model's reading of the current form is in `design@model@relies-on-list`.
+The model's reading of the current form is in `design@model@a-relies-on-bullet-belongs-to-the-innermost-entry`.
 
 ### How the reader’s question changes what to follow
 

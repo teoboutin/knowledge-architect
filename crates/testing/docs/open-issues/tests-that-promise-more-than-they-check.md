@@ -16,7 +16,7 @@ Take them when you change the file anyway.
 - `path@testing@tests/extension_api.rs`: the test of reserved paths has no case for the handbook sources, the archived
   history and Git's own directory. Its comment says so.
 - `path@testing@tests/checks_over_mocks.rs` shows several absences with `!contains`, against
-  `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
+  `design@knowledge-architect@tests-compare-the-finding-before-its-text`.
 
 ## Git started with the caller's variables
 

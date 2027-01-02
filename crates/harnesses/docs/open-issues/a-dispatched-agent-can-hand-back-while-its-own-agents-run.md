@@ -33,7 +33,7 @@ agents, which the reports contradict.
   them. We decided against asking for it.
 - **Our roles** now ask an agent to launch others only if its assignment asks
   for it, and to stop its commands before replying. In the trials of
-  `grounding@harnesses@native-delivery-trial` none launched an agent. An agent
+  `grounding@harnesses@role-definitions-arrived-whole-in-trials` none launched an agent. An agent
   without one of our roles gets neither instruction.
 
 ## What would settle it

@@ -205,7 +205,7 @@ fn a_malformed_changelog_stops_no_phase() {
 }
 
 /// A file at the assembled path without the generated header is taken for somebody's own, per
-/// `design@model@assembled-file-not-overwritten`. No writer replaces it or writes anything else,
+/// `design@model@assembled-changelog-written-only-if-nothing-is-lost`. No writer replaces it or writes anything else,
 /// and the finding says to move it away, which the writers then accept.
 #[test]
 fn every_writer_refuses_over_a_file_without_the_generated_header() {

@@ -33,7 +33,7 @@ pub(crate) struct InitOptions {
 
 /// Refuse a project name that no reference can spell, or that the tool reserves. The declaration of
 /// `--name` calls this while parsing, per
-/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`. [`init`] calls it again,
+/// `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`. [`init`] calls it again,
 /// because a name taken from the path was never parsed.
 ///
 /// The name of a kind passes. [`init`] refuses it when it parses the manifest it is about to write.

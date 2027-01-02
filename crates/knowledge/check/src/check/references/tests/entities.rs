@@ -200,7 +200,7 @@ fn a_working_document_reached_through_the_generic_form_or_out_of_the_walk_resolv
 }
 
 /// A file of the working document is offered the relative link. In an ordinary document the link
-/// would be refused too, per `design@check@links-are-navigation-rows`.
+/// would be refused too, per `design@check@relative-links-only-in-readmes-and-working-documents`.
 #[test]
 fn a_path_at_a_working_document_refused_in_its_readme_names_the_relative_link() {
     let m = manifest();
@@ -281,7 +281,7 @@ fn a_heading_resolves_from_a_working_document_and_is_refused_elsewhere() {
     assert_eq!(found.len(), 5, "{found:#?}");
 }
 
-/// Nothing but a working document may cite the heading, per `design@model@plan-item-scope`. A finding
+/// Nothing but a working document may cite the heading, per `design@model@only-working-documents-cite-their-headings`. A finding
 /// on the plain word there would suggest a form that is refused.
 #[test]
 fn a_heading_s_slug_written_plain_is_reported_inside_docs_work_alone() {
@@ -631,7 +631,7 @@ fn the_counts_are_entities_reference_occurrences_and_links() {
 
 /// A goal belongs to the owner, so its repair must not invite anybody to rename it without them.
 /// The repairs for other entries must not send anybody to the owner. See
-/// `design@check@plain-word-lint`.
+/// `design@check@an-id-used-as-a-plain-word-is-reported`.
 #[test]
 fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
     let (found, _) = checked_docs(

@@ -70,7 +70,7 @@ A website, an editor integration and a desktop viewer could each serve
 `goal@human-exploration`. A reviewer who notices this has learnt how much
 freedom the goal leaves. The wording has a defect if two contributors
 could read it as asking for different outcomes. See
-`grounding@methodology@stable-goals` for the same distinction in other
+`grounding@methodology@goals-stay-precise-without-naming-a-solution` for the same distinction in other
 fields.
 
 An earlier standard blurred the two. Wherever a goal spoke of all or any
@@ -304,7 +304,7 @@ each helps contributors use the other in the following paragraph.
 The inventory omitted that purpose. A designer reading the goals
 for methods and documentation tools separately could conclude that
 providing both suffices even if they work poorly together. We gave
-the relationship its own entry, `goal@methods-and-project-knowledge`.
+the relationship its own entry, `goal@methods-and-knowledge-strengthen-each-other`.
 The separate commitments to independently usable tools still apply.
 
 ### Who sees what the proposal leaves out?

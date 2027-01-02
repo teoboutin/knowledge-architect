@@ -1,5 +1,5 @@
 //! A command that cannot run, whose caller no longer reads stderr. It needs no mock project, so it stays
-//! in this package, per `design@testing@binary-tests-in-testing`.
+//! in this package, per `design@testing@where-a-new-test-goes`.
 
 use std::process::{Command, Stdio};
 

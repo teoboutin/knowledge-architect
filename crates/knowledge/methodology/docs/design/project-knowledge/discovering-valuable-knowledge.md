@@ -174,7 +174,7 @@ beyond the parser. It leaves open whether the library should make invalid
 combinations unrepresentable or reject them at run time. Evidence for the
 first conclusion cannot settle the second. The premise needs checking too.
 Here we had written it for our own library, and nobody could name such a
-program. See `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
+program. See `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`.
 
 ### What an approval establishes
 

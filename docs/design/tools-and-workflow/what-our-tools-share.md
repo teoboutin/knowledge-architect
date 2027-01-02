@@ -166,7 +166,7 @@ specifically asking to watch this case". And a released text may be changed when
 
 Which of their files it judges is a separate question, `design@check@only-the-newest-files-are-judged`.
 
-## What may a tool replace in a project? `subject:a-tool-s-writes-lose-nothing-the-project-wrote`
+## What may a tool replace in a project? `subject:tools-protect-work-outside-disposable-places`
 
 In November 2026 `init` deleted a file that belonged to an older installation, and listed it as "fixed: removed". Asked whether avoiding
 this should be a goal, the owner called it "more of a small, orthogonal design decision, because that happening would
@@ -194,7 +194,7 @@ Say which places are disposable, and then treat them so.
 
 Beyond that, be no stricter than Git. Before adding a guard, ask who lost something this way, or how someone would in ordinary use. A
 guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look. For a guard that
-exists and never stopped anyone, `design@methodology@removing-what-nobody-used` applies as well.
+exists and never stopped anyone, `design@methodology@lack-of-use-does-not-justify-removal` applies as well.
 
 When a tool cannot tell whether something may go, it leaves it and names it. An agent can often find out. If it is someone else's and
 cannot be made again, ask the owner. Tools do what is mechanical, agents judge, and the owner decides what cannot be undone.
@@ -206,13 +206,13 @@ The owner put it as "mechanical to tools, judgement to agents, irreversible deci
 ### How each kind of command applies it
 
 - **Starting or upgrading a project.** Documents that people wrote stay as they are, and `.gitignore` only gains lines. The text of an
-  AGENTS.md moves to a source file before the generated one takes its place. See `design@cli@setup-ownership`.
+  AGENTS.md moves to a source file before the generated one takes its place. See `design@cli@adoption-keeps-what-the-project-wrote`.
 - **Generating.** `generate` and `check --fix` replace the files they own, and delete anything else in the directories they own, untracked files
   included. `check` warns first about the handbook. See
-  `issue@check@handbook-edit-before-regeneration`. A choice that belongs to a person is left to them, per `design@check@safe-fix-definition`.
+  `issue@check@regeneration-can-delete-handbook-edits`. A choice that belongs to a person is left to them, per `design@check@safe-fix-definition`.
 - **Mutation testing.** It runs over unsaved work, and puts the original back only over its own mutant. See `design@mutate@restore-by-comparison`.
 - **The pool.** A take resets a released slot, per `design@worktree-pool@release-relinquishes-the-slot`. Scratch directories stay until someone prunes
-  them. `design@worktree-pool@slot-pruning` says who may.
+  them. `design@worktree-pool@prune-removes-old-slots-and-reports` says who may.
 - **Rewriting history.** The old head is kept and one command goes back, per `design@history@old-head-kept`.
 
 ### An interrupted command can leave half of its work

@@ -17,7 +17,7 @@ items below can show what to change in them.
    investigate the remainder and iterate on both the record and the method.
 2. Exercise the new methods on real work. The owner suggested a
    Codex design discussion about
-   `issue@knowledge@the-documents-do-not-render-as-a-site`.
+   `issue@knowledge@explore-the-record-and-publish-documentation`.
    A smoke test before the assessment can help identify what to examine.
 3. Use the resulting experience to compare lighter exploration with whole
    register review. Look at missed dependencies, false leads and cost, and at what `klarch search` changes.
@@ -34,7 +34,7 @@ items below can show what to change in them.
 - `issue@methodology@do-agents-read-the-references-now`, after some weeks of use
 - `issue@gates@rework-how-the-gates-are-started`. The owner has other
   ideas to describe first.
-- `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
+- `issue@mutate@no-stored-list-of-mutations-to-run`
 - `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@knowledge-architect@our-record-holds-statements-that-teach-nothing`

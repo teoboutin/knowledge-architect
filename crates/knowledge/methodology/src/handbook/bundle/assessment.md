@@ -12,7 +12,7 @@ on both activities during an assessment.
 
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 {{fragment:mandatory}}
 
 - Establish what supports a finding and who would benefit from acting
@@ -98,7 +98,7 @@ commissioning more, since the first answers can redirect the others. Divide the 
 when its volume warrants it. Give readers room to follow a connection
 into another part of the project.
 
-%% See `design@methodology@convergence-count-scope`.
+%% See `design@methodology@an-audit-can-find-problems-its-repairs-made`.
 ## Let a discovery change the next question
 
 Follow one real case before you go on, and choose what to do next from what it shows.
@@ -134,7 +134,7 @@ One case is enough to show that a problem exists. **Before you say that somethin
 cases and say which were examined.** A case that nobody looked at leaves no sign, so the claim sounds the same with or without it. Look for cases that the list could miss. If the cases cannot be listed, such as users outside the repository, limit
 what you say to those you saw. A type or a proof that covers every case needs no list. See [search approaches](handbook:methods/investigate.md#choose-a-search-approach).
 
-%% In the fifth pass of our first audit 30 of 38 findings concerned words written during the audit, 16 of them in repairs, per `design@methodology@convergence-count-scope`.
+%% In the fifth pass of our first audit 30 of 38 findings concerned words written during the audit, 16 of them in repairs, per `design@methodology@an-audit-can-find-problems-its-repairs-made`.
 ## What keeps producing the problem?
 
 **When several findings look alike, look for a common cause before you repair any.** Follow one back to where it came from, and see whether that explains the others. They may

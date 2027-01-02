@@ -38,4 +38,4 @@ the wait is over.
 
 An empty test selection no longer gives a verdict when the command is `cargo test` or nextest itself. Behind `sh -c` the tool cannot tell in advance. It then prints
 `SURVIVED` with the remark that no test ran, and exits 0. An unattended list has to look for that remark, or it repeats the most frequent false result.
-See `design@mutate@report-not-gate`.
+See `design@mutate@a-verdict-shows-its-evidence`.

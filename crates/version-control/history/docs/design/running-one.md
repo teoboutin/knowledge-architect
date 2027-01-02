@@ -31,7 +31,7 @@ much changes in the rest.
     blank lines at the end: 0 before, 1 now
 
 In December 2026 a whole series gained a blank line at the end of each message, and a plan that
-somebody read said nothing of it, per `design@history@reword-takes-each-message-from-a-file`. The counts
+somebody read said nothing of it, per `design@history@reword-takes-a-file-a-filter-or-a-replacement`. The counts
 show that, or a paragraph that got lost. They cannot show a word missing from a line you
 wrote anyway, which is what backticks leave when the shell runs them. Read the file for that.
 
@@ -132,7 +132,7 @@ such a ref, per `issue@history@the-plan-names-no-other-ref-in-the-range`.
 
 `move-commits` and `squash-scattered` apply each commit's change to another
 parent. That can fail, or succeed with a result nobody wanted. In each case
-below the command exits 1 and moves nothing. The other rewrites merge nothing, per `design@history@rewrites-that-keep-the-tip`. Of this table, only the row on a
+below the command exits 1 and moves nothing. The other rewrites merge nothing, per `design@history@rewrites-that-change-no-file-at-head`. Of this table, only the row on a
 merge in the range holds for them too.
 
 | It stops when | What to do |
@@ -171,7 +171,7 @@ Git does the same in a rebase, and the project asked for it.
 
 - `relies-on` `design@git@replay-and-fold-answer-one-commit-at-a-time`
 
-## What happens to generated files during a rewrite? `subject:generated-files-regenerated-through-a-hook`
+## What happens to generated files during a rewrite? `subject:a-merging-rewrite-writes-generated-files-again`
 
 Two commits that each add an entry to a different changelog both change the assembled
 one. Swapping them is a conflict there, although nobody wrote that file. The owner
@@ -199,7 +199,7 @@ to settle.
 
 AGENTS.md is generated, but from the version of our tool as well. Writing it again in an old
 commit could teach a method its author never had. See
-`design@check@check-publishes-the-generated-files-of-a-commit`.
+`design@check@history-gets-generated-files-from-the-checker`.
 
 ### The commands do not know the checker
 
@@ -207,7 +207,7 @@ commit could teach a method its author never had. See
 manifest there is none, and any conflict stops the rewrite.
 
 - `relies-on` `design@check@generated-files-are-pure`
-- `relies-on` `design@check@check-publishes-the-generated-files-of-a-commit`
+- `relies-on` `design@check@history-gets-generated-files-from-the-checker`
 
 ## Why does a rewrite that changes files need a clean tree? `subject:a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`
 

@@ -575,7 +575,7 @@ fn index_staged_names_a_working_copy_out_of_date_for_the_working_tree() {
 
 /// Codex drops the end of a long AGENTS.md, so `check` and `generate` say it in time.
 /// The run still passes, because the project can have raised the limit. See
-/// `design@check@shared-entry`.
+/// `design@check@handbook-must-match-its-sources-and-the-running-tool`.
 #[test]
 fn a_long_agents_md_is_announced_to_a_project_that_serves_codex() {
     let sandbox = handbook_project("long-instructions");
@@ -630,7 +630,7 @@ fn a_long_agents_md_is_announced_to_a_project_that_serves_codex() {
 }
 
 /// `generate --staged` changes exactly the staged generated files that are out of date or missing,
-/// and no file on disk. The staged tree then passes. See `design@check@index-staged-write`.
+/// and no file on disk. The staged tree then passes. See `design@check@generate-staged-writes-only-the-index`.
 #[test]
 fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
     let sandbox = handbook_project("index-staged");
@@ -804,7 +804,7 @@ fn a_register_s_options_that_are_not_utf8_are_one_finding_in_every_reader() {
 }
 
 /// If another process holds Git's lock, or the staged tree stops early, `generate --staged` leaves
-/// the index as it was. See `design@check@index-staged-write`.
+/// the index as it was. See `design@check@generate-staged-writes-only-the-index`.
 #[test]
 fn index_staged_refuses_with_the_index_unchanged() {
     let sandbox = handbook_project("index-staged-refused");
@@ -829,7 +829,7 @@ fn index_staged_refuses_with_the_index_unchanged() {
     std::fs::remove_file(&lock).expect("the lock released");
     assert_eq!(index_lines(&sandbox), before, "the index is as it was");
 
-    // A submodule stops the staged tree in phase 2, per `design@model@links-are-no-documents`.
+    // A submodule stops the staged tree in phase 2, per `design@model@symbolic-links-and-submodules-are-not-read`.
     let head = head(&sandbox).0;
     sandbox.git(&[
         "update-index",
@@ -879,7 +879,7 @@ fn fix_runs_where_both_trees_need_the_same_generated_files() {
 
 /// The page that `--fix` would write includes the unstaged edit, and staging it would spoil the
 /// partial commit. So nothing is written, and the refusal names the page. See
-/// `design@check@fix-refusal-mixed-state`.
+/// `design@check@fix-refuses-to-spoil-a-partial-commit`.
 #[test]
 fn fix_refuses_where_the_two_trees_need_different_generated_files() {
     let sandbox = partial_commit("fix-differs");
@@ -1178,7 +1178,7 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
 }
 
 /// A register that occupies its location's directory cannot be a single file instead. So `rules.md`
-/// and `notes.md` here are ordinary documents, per `design@model@home-at-the-carrier-path`.
+/// and `notes.md` here are ordinary documents, per `design@model@register-in-a-location-s-own-directory`.
 #[test]
 fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
     let manifest =

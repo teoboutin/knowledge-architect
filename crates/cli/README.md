@@ -29,7 +29,7 @@ published version. The text is the crate documentation of `path@cli@src/lib.rs`.
 ## Who it serves
 
 We focus on substantial Rust and Cargo projects, including mixed-language
-projects. See `design@knowledge-architect@development-scope` for the
+projects. See `design@knowledge-architect@built-for-rust-projects-developed-by-agents` for the
 conditions of the development workflow.
 The Git history commands also work without adopting the workflow.
 What a project has to arrange is listed in .knowledge-architect/handbook/references/setup/tools.md,
@@ -405,12 +405,12 @@ the remaining files. The command leaves the Git index untouched.
 
 To inspect currency without writing, run `cargo klarch check`. Its
 `generated` check names the first differing line. `generate` has no preview, and it
-replaces what somebody wrote into a generated file, per `design@check@index-takes-no-dry-run`.
+replaces what somebody wrote into a generated file, per `design@check@regeneration-discards-hand-edits`.
 A file that differs only in line endings is current for `check`, and `generate` rewrites it, per
 `design@check@generated-text-compared-without-line-endings`.
 
 **`generate --staged` writes into git's index instead, for a commit of part of the working tree**,
-per `design@check@index-staged-write`.
+per `design@check@generate-staged-writes-only-the-index`.
 It generates each file from the tree git's index would commit, which is HEAD's tree with the
 staged changes, and sets the staged entry of each one whose bytes differ. No working-tree file
 changes: after it, `check --staged` passes on what will be committed, and the working tree keeps
@@ -507,7 +507,7 @@ directory. The reasons are in `design-area@cli@creating-projects`.
 
 - **What you had is kept.** An existing README, goals, design or grounding map stays as it is. The text of an existing
   AGENTS.md moves to .knowledge-architect/handbook-src/introduction.md and opens the new page.
-  Move what every agent needs to project.md beside it. Other harness files stay. See `design@cli@setup-ownership`.
+  Move what every agent needs to project.md beside it. Other harness files stay. See `design@cli@adoption-keeps-what-the-project-wrote`.
 - **A refusal writes nothing and exits 2.** It refuses a file that Git ignores, for example. In a directory
   that Git ignores as a whole, `--vcs git` gives the project a repository of its own. See
   `design@cli@init-asks-no-confirmation`.
@@ -578,7 +578,7 @@ cargo klarch changelog knowledge-architect --from 0.10.0
   not above `--from`, while parsing. Each package's `CHANGELOG.md` is the one beside its
   `Cargo.toml`, in the format the check named `changelog` judges, and each package's entries are
   placed by the categories and the unclassed versions its own preamble states, per
-  `design@query@changelog-places-each-crate-by-its-own-preamble`.
+  `design@query@changelog-entries-read-by-their-own-crate-s-categories`.
 - **What it prints** is the layout of an assembled changelog with no generated header: each version
   as `## <version>`, newest first; under it each category, in the order of first appearance in the
   preambles, the named package's first; under it each crate, the named package first, then the
@@ -717,7 +717,7 @@ shown. A result that Codex shortened is counted too. It holds Codex's own warnin
 `tool command` entry before it, which `--tools --full` prints.
 
 **`show --redact` replaces private data of the machine** in everything it prints, errors included.
-Read the result before you publish it. It is a help and no guarantee. See `design@transcript@show-redacts-private-data`.
+Read the result before you publish it. It is a help and no guarantee. See `design@transcript@redact-option-guarantees-nothing`.
 
 | What | Written |
 | --- | --- |

@@ -21,7 +21,7 @@ use std::process::ExitCode;
 /// Writes the generated files of a commit again, for a rewrite that changes trees.
 ///
 /// `klarch` implements it with its checker, which this crate does not know. See
-/// `design@history@generated-files-regenerated-through-a-hook`.
+/// `design@history@a-merging-rewrite-writes-generated-files-again`.
 ///
 /// Every path is that of git, as bytes from the top of the repository with `/` between segments.
 /// Convert them if your project lies further down.
@@ -179,7 +179,7 @@ fn dirty_refusal(paths: &[Vec<u8>]) -> Option<String> {
 
 /// What would be lost if git wrote the paths `changed`. `standing` holds what is on disk in their
 /// place, by [`git::standing_at`]. Since the tree is clean, only ignored files can be lost, and no
-/// commit holds them. See `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+/// commit holds them. See `design@knowledge-architect@tools-protect-work-outside-disposable-places`.
 ///
 /// An entry of `untracked` with a `/` at its end is a directory without a tracked file, and git does
 /// not list what is in it. Another file in there is no obstacle. Git deletes a whole directory

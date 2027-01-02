@@ -28,7 +28,7 @@ members = [
 
 # Every crate forbids unsafe code and warns on the documentation lints the clippy gate denies. Each
 # crate's `[lints]` takes this table whole, the maintenance tool included, per
-# `design@knowledge-architect@doc-lints-table`.
+# `design@knowledge-architect@every-crate-takes-the-workspace-lints`.
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "warn"
@@ -52,7 +52,7 @@ repository = "https://github.com/teoboutin/knowledge-architect"
 keywords = ["agentic", "software-design", "documentation", "design-decisions", "ai-agents"]
 
 # The dev profile builds every dependency at opt-level 1, with debug assertions on, per
-# `design@knowledge-architect@development-optimisation`, and the workspace's own crates at 0. To step through a
+# `design@knowledge-architect@dev-builds-optimise-only-dependencies`, and the workspace's own crates at 0. To step through a
 # dependency in a debugger, build with `--config 'profile.dev.package."*".opt-level=0'`.
 [profile.dev.package."*"]
 opt-level = 1

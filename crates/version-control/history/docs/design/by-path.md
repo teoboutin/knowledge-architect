@@ -5,7 +5,7 @@
 come from `tcfd history`, a tool of the owner, and depart from it where these subjects say so. It is in the triocfd repository, in
 tools/triocfd-cli. We compared with revision 40a08434ea9a5ebc1af93627f734e6ff3dce1d34, whose docs/design/history.md has its reasons.
 
-## What does a rewrite need that never changes the files at HEAD? `subject:rewrites-that-keep-the-tip`
+## What does a rewrite need that never changes the files at HEAD? `subject:rewrites-that-change-no-file-at-head`
 
 Someone may want to split a commit in the middle of other work. `move-commits` would refuse, since it brings the files
 to the new branch and needs a clean tree for that.
@@ -22,7 +22,7 @@ conflict can stop them halfway.
 
 ### Generated files are left as they are
 
-`move-commits` writes them again, mostly to settle conflicts, per `design@history@generated-files-regenerated-through-a-hook`. Here
+`move-commits` writes them again, mostly to settle conflicts, per `design@history@a-merging-rewrite-writes-generated-files-again`. Here
 there are none. A generated file can then disagree with its sources in the middle of a branch, for example when a split puts the
 sources into the later commit. `commits` judges the files of the newest commit alone,
 per `design@check@only-the-newest-files-are-judged`, and those do not change.

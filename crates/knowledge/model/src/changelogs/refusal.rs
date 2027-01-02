@@ -1,5 +1,5 @@
 //! Whether a writer may write the assembled changelog.
-//! `design@model@assembled-file-not-overwritten` explains when it may not.
+//! `design@model@assembled-changelog-written-only-if-nothing-is-lost` explains when it may not.
 //!
 //! What the assembled file leaves out is decided in `super::render`, by the function that also
 //! places the entries. Do not work it out a second time here.
@@ -55,7 +55,7 @@ pub fn hand_written(text: &str) -> bool {
 
 /// Why the assembled changelog must not be written over this tree, or `None`. Every writer of the
 /// generated files asks this before it writes, so that none of them is more permissive. See
-/// `design@model@assembled-file-not-overwritten`.
+/// `design@model@assembled-changelog-written-only-if-nothing-is-lost`.
 ///
 /// It refuses in these cases:
 ///

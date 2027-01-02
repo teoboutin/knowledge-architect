@@ -1,6 +1,6 @@
 # Verification and builds
 
-## Documentation lints follow definitions `subject:documentation-lints-asked-where-the-review-relies`
+## Documentation lints follow definitions `subject:documentation-lints-follow-definitions`
 
 ### A clean entry crate can expose an undocumented item
 
@@ -29,9 +29,9 @@ the documentation alone exposes that. See
 The handbook leaves the choice of lints to each project and none of our
 review roles assumes they are enabled. We chose them for this
 whole workspace, for reasons in
-`design@knowledge-architect@doc-lints-table`.
+`design@knowledge-architect@every-crate-takes-the-workspace-lints`.
 
-## Who looks for security problems? `subject:no-security-axis`
+## Who looks for security problems? `subject:no-general-security-reviewer`
 
 ### Why have no general security reviewer?
 
@@ -217,7 +217,7 @@ Teach targeted mutation when sensitivity is uncertain. The correctness reviewer 
 mutation may expose an issue with the experiment itself. Sessions
 missed an empty test selection despite a warning. The tool now refuses
 it for `cargo test` and nextest and shows its evidence beside each
-verdict, see `design@mutate@report-not-gate`. For other test commands
+verdict, see `design@mutate@a-verdict-shows-its-evidence`. For other test commands
 readers still need a way to confirm the selection. Have them investigate which boundary
 owns the guarantee before deciding a check needs another test.
 
@@ -323,7 +323,7 @@ the next run. Even isolated directories can accumulate until unrelated
 builds fail, as happened here. See
 `design@knowledge-architect@scratch-removed-by-a-guard`. A mutation run
 at such a moment reported the fault as caught when the disk was simply
-full. See `design@mutate@report-not-gate`.
+full. See `design@mutate@a-verdict-shows-its-evidence`.
 
 ### Which part should every contributor learn?
 
@@ -339,7 +339,7 @@ convention and lint in this project's principle. A contributor can
 apply the same reasoning with a different framework or with a
 resource that must be shared.
 
-## Separate maintenance and test builds `subject:release-maintenance-build`
+## Separate maintenance and test builds `subject:maintenance-program-runs-in-the-release-profile`
 
 ### The gates can try to replace themselves
 
@@ -402,7 +402,7 @@ project's crates on every run and pay for the optimisation each time.
 
 Here level one shortened the local iteration and lengthened CI on every
 system we tested, with and without a warm cache. We kept level zero.
-`design@knowledge-architect@development-optimisation` holds that
+`design@knowledge-architect@dev-builds-optimise-only-dependencies` holds that
 comparison and says when to repeat it. Where the two disagree, somebody
 has to choose between waiting at the desk and waiting for CI. Bring that
 choice to the owner unless the project has already settled it.

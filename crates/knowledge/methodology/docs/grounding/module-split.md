@@ -4,7 +4,7 @@ Findings read in thaum, a project of the owner's that installs the workflow, on 
 lines for a module split and its cut of modules by scope of review. Each was read at thaum's commit
 66df2201, and is read again at the source it names.
 
-## What motivated splitting large modules in the surveyed project `subject:review-scope`
+## What motivated splitting large modules in the surveyed project `subject:thaum-gives-no-reason-for-its-module-line-limit`
 
 ### The threshold has no recorded basis
 

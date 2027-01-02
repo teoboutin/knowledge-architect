@@ -10,7 +10,7 @@ the bump check of `path@check@src/check/changelog/bump.rs` and the versions of
 with the command given. Which of the readings below the check takes, and why, is
 `design@check@changelog-bump-check`.
 
-## Which releases Cargo considers compatible `subject:version-compatibility`
+## Which releases Cargo considers compatible `subject:which-releases-cargo-considers-compatible`
 
 ### The classes
 

@@ -15,7 +15,7 @@ cannot give back the chance to shape it. So show them what you think and how you
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`. The process matters in itself here. A good result does not give the owner back the chance to shape it.
+%% See `design@methodology@how-much-authority-an-instruction-has`. The process matters in itself here. A good result does not give the owner back the chance to shape it.
 {{fragment:mandatory}}
 
 1. **Do not implement what is being discussed** until the owner closes the discussion or releases that part. Once something is built, the search for a better design tends to end. See [what you can do meanwhile](#what-can-you-do-while-it-is-open).
@@ -103,7 +103,7 @@ your check supports the idea is a full answer.
 
 The question at the end lets the owner supply something nobody else knows. Leave room for an answer outside the ways you showed. "Do you agree to keep partial results?" only asks for permission.
 
-%% See `design@methodology@technical-understanding`.
+%% See `design@methodology@behaviour-discussed-first-and-then-the-code`.
 ## Move on to the code
 
 Once the behaviour is settled, a second part of the discussion is about [how the code is built](handbook:methods/design.md#then-design-the-code), unless the owner leaves that to you. Announce it a round ahead, and start by asking whether the thing is still worth building.
@@ -229,7 +229,7 @@ to understand a part of the design. Walk
 through a case together before committing to a choice there. If the
 owner is unavailable, continue work that leaves it open.
 
-%% See “What weight should an earlier decision carry?” in `design@methodology@fork-choice-in-weak-form`.
+%% See “What weight should an earlier decision carry?” in `design@methodology@which-choices-the-owner-takes-part-in`.
 ### Record what was settled
 
 [Record](handbook:methods/record.md) the design now, while the reasons are fresh, and [mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software). The alternatives that lost go into

@@ -838,7 +838,7 @@ mod tests {
     #[test]
     fn a_stated_checker_directory_reads_its_rust_literals_as_data() {
         // Unbound on purpose. A literal bound to a name is data in either mode, per
-        // `design@model@grammars-not-prefixes`, so it would pass whichever mode the model chose.
+        // `design@model@parsers-find-the-prose-in-source-files`, so it would pass whichever mode the model chose.
         let source = "fn f() {\n    report(\"see `design@a-component@a-slug`\");\n}\n";
         let docs = vec![
             (

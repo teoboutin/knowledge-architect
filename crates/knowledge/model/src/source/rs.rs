@@ -1,5 +1,5 @@
 //! Rust: which byte ranges are prose, and which item each one belongs to. The grammar answers
-//! both, for the reasons in `design@model@grammars-not-prefixes`.
+//! both, for the reasons in `design@model@parsers-find-the-prose-in-source-files`.
 //!
 //! The grammar's node kinds are matched as strings, so the compiler does not notice a wrong or
 //! renamed one. Rust files could then lose their prose without a finding. Add every kind that this
@@ -164,7 +164,7 @@ pub(super) struct CommentLine {
 }
 
 /// Node kinds that bind their initialiser to a name, which makes a string in it data. The case for
-/// this, with the counts from Thaum, is in `design@model@grammars-not-prefixes`.
+/// this, with the counts from Thaum, is in `design@model@parsers-find-the-prose-in-source-files`.
 const BINDINGS: [&str; 3] = ["const_item", "static_item", "let_declaration"];
 
 /// Node kinds that are a name.
@@ -178,7 +178,7 @@ const NAMES: [&str; 4] = [
 /// Collect every identifier in a pattern, the names of variants and types there included. Call it
 /// on a declaration only. A name collected at a call or an import would make the caller answer for
 /// what the name claims, per
-/// `design@model@names-collected-where-declared`.
+/// `design@model@rust-names-count-only-where-declared`.
 fn declared(node: Node, src: &str, out: &mut Vec<(u32, String)>) {
     if NAMES.contains(&node.kind()) {
         out.push((

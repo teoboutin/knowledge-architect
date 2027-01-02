@@ -9,7 +9,7 @@
 # blocks a merge, per `design@knowledge-architect@blocking-jobs`; it is the one status context that
 # the ruleset on main requires. It runs the step itself rather than calling gates.yml, since GitHub
 # reports a job that calls a reusable workflow under a composed name, `<job> / <called job>`, which
-# is not `check`, per `design@knowledge-architect@ci-trigger-shape`. The other systems of
+# is not `check`, per `design@knowledge-architect@when-ci-runs-and-which-result-counts`. The other systems of
 # `design@knowledge-architect@platforms-served` run in platforms.yml, which blocks nothing.
 #
 # The merge procedure it serves is in the Contribute method. A pull request is merged through GitHub
@@ -21,7 +21,7 @@ name: ci
 on:
   # The default activity types, `opened`, `synchronize` and `reopened`, and no condition on the
   # draft flag: a branch has no pull request until its work is ready, so every push to an open pull
-  # request is checked, per `design@knowledge-architect@ci-trigger-shape`. A pull request opened as a
+  # request is checked, per `design@knowledge-architect@when-ci-runs-and-which-result-counts`. A pull request opened as a
   # draft is checked like any other.
   pull_request:
     # No `push` trigger: `main` receives the tested tree, the branch being up to date with it,
@@ -36,7 +36,7 @@ permissions:
 # A later push to one pull request cancels the run on the earlier head. A cancelled run
 # reports `cancelled`, not `success`, so the merge predicate, which asks for the latest run on
 # the current head and its conclusion `success`, never counts it, per
-# `design@knowledge-architect@ci-trigger-shape`.
+# `design@knowledge-architect@when-ci-runs-and-which-result-counts`.
 concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true

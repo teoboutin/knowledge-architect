@@ -24,7 +24,7 @@ on with the work if the failure clearly has nothing to do with it. If it could c
 
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 {{fragment:mandatory}}
 
 - Verify the contribution before integration. Run the applicable checks
@@ -47,7 +47,7 @@ on with the work if the failure clearly has nothing to do with it. If it could c
 - Confirm the outcome before retiring working material. Preserve unrelated
   work and branches that still serve a purpose.
 
-%% See `design@methodology@execution-boundaries`.
+%% See `design@methodology@where-to-divide-work-for-review-and-merging`.
 ## Prepare a history others can follow
 
 Commit often while you work, and commit each repair by itself, so that a reviewer can see what you
@@ -101,7 +101,7 @@ Someone who questions the choice later can then read what prompted it and what t
 An archive is no reason to open a branch. If nothing was built, the discussion goes with the branch that records why. If you have to merge without an archive, for example because the owner has not yet allowed its publication, open an issue that names the session, its first and last message and
 where you saved the file outside Git.
 
-%% See `design@methodology@summary-of-the-record`.
+%% See `design@methodology@owner-told-which-entries-changed-before-a-merge`.
 ## Show what changed in the record
 
 Before the merge, tell the owner what entered the record, what left it and what now says something else.

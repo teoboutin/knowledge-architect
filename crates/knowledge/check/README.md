@@ -12,7 +12,7 @@ checked by. Its commands are written `cargo klarch <command>`, the command this 
 ## Who it serves
 
 We focus on substantial Rust and Cargo projects, including mixed-language
-projects. See `design@knowledge-architect@development-scope` for the
+projects. See `design@knowledge-architect@built-for-rust-projects-developed-by-agents` for the
 conditions of the development workflow.
 
 **It needs `git` 2.43 or newer on the path, and a project inside a git worktree.** What the tool reads is what
@@ -48,7 +48,7 @@ file git does not track, one note naming each such file follows the findings, ab
 the walk reads untracked files, and a scratch file left in the tree fails the run like any other.
 In a project that serves `codex`, another note there says when AGENTS.md exceeds 30,000 bytes, since
 Codex reads 32,768 by default. It does not fail the run, and `generate` prints it too. See
-`design@check@shared-entry`.
+`design@check@handbook-must-match-its-sources-and-the-running-tool`.
 
 **The `checker source:` line names the binary's own source directories**, compiled into it, and
 counts the walked files under them whose string literals are read as data rather than prose, per
@@ -78,9 +78,9 @@ every `` `<kind>@<anchor>@<id>` `` reference against the entity table — a regi
 entries its home defines, the `path` kind against the tree, the `planned` kind against its absence
 from the tree, the `register` kind against the anchors that carry the register — and reports the unanchored path shape
 where its first segment names something of this project, and a defined id written outside its reference form: a reference-shaped token outside backticks, per
-`design@check@reference-shape-outside-span`, an id written in backticks alone, per
+`design@check@a-citation-without-backticks-is-reported`, an id written in backticks alone, per
 `design@check@backticked-bare-id`, and an id written as a plain word, per
-`design@check@plain-word-lint`. An id several entries define gets one finding listing each
+`design@check@an-id-used-as-a-plain-word-is-reported`. An id several entries define gets one finding listing each
 reference, and a quotation, between double quotes or on a blockquote line, is read by none of the
 three, per `design@check@quotation-read-by-no-id-lint`.
 In the goals home, which the root alone carries, its goals and its head alike, `references`
@@ -130,7 +130,7 @@ register's optional introduction, reserved paths, groups and entry shapes, a dir
 internal headings of subjects. A check the tree
 gives no input to is printed as not run rather than counted. There is no way to select a subset:
 the checks cross the phases, and a run over a passing tree costs under a second. The argument is
-`design@check@no-check-selected`.
+`design@check@a-single-check-cannot-be-run-alone`.
 
 **`versions` compares the tools a project builds with the version it pins.** It reads
 `knowledge-architect` and its libraries for gates, mutation and tests in each Cargo.lock
@@ -190,10 +190,10 @@ Workflow = ["methodology"]
   for, one with no tag in a version `unclassed` does not list or one whose category is not declared
   or not admitted for its crate, a line of a preamble that the preamble the manifest determines
   lacks, or a crate whose `CHANGELOG.md` or `Cargo.toml` cannot be read, per
-  `design@model@assembled-file-not-overwritten`.
+  `design@model@assembled-changelog-written-only-if-nothing-is-lost`.
   With one changelog crate, nothing is assembled, per
   `design@model@assembled-changelog-from-two-crates`, and a file at the path that opens with the
-  generated header is a finding, per `design@check@generated-header-at-an-unassembled-path`.
+  generated header is a finding, per `design@check@a-leftover-assembled-changelog-is-reported`.
 
 `generate`, `generate --staged` over the staged tree, `check --fix`, `new-component` and a writing
 command of an extension run the first three phases too, and
@@ -216,7 +216,7 @@ A file differing by line endings alone is current.
   every refusal, the partial commit's mismatch below among them, before the first write; then the
   fixes the findings carry, the generated files; then the full check again,
   whose report and exit code are the run's. With nothing to fix, the output is a plain `check`'s.
-- **A partial commit's mismatch is refused**, per `design@check@fix-refusal-mixed-state`. Where the
+- **A partial commit's mismatch is refused**, per `design@check@fix-refuses-to-spoil-a-partial-commit`. Where the
   index differs from HEAD, and a generated
   file `--fix` would write differs from the one the tree git's index would commit needs, `--fix`
   writes no generated file and names each such file, with the two repairs: `generate --staged`, then
@@ -422,7 +422,7 @@ does not; the check reports a heading of level two or one after it, since `show
 
 **`dir = "."` puts a register's home at its carrier's own directory**, for an `opt-in` register
 only: the location carrying it carries no other register, since every other home would sit inside
-that one, per `design@model@home-at-the-carrier-path`.
+that one, per `design@model@register-in-a-location-s-own-directory`.
 
 **`components = [...]` attaches an `opt-in` register to the Components it names**, the root's name
 included, each keeping its home at `<component>/docs/<dir>/`, per
@@ -510,7 +510,7 @@ The checker built from the working tree judges the whole range.
 A message's references resolve against its
 commit's tree, **its first parent's or that of the newest commit judged**. So a commit that closes an issue can name it, and a commit of code can
 name a design that a later one brings. A tree whose manifest is missing or refused serves for none of these, per
-`design@check@message-references-resolve-in-either-tree`. An extension judges a message against the files of its commit, or the newest ones if those could not be read in full. Whenever something that was not read could show that
+`design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`. An extension judges a message against the files of its commit, or the newest ones if those could not be read in full. Whenever something that was not read could show that
 the message is right after all, the line of the commit names the tree and the reason. No hook judges a message before the
 commit exists: `commits` with no range, which judges HEAD alone, is run after each commit, and a
 finding in the newest commit is repaired by an amend, per

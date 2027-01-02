@@ -42,7 +42,7 @@ stable names that every tool understands, which an extension cannot do.
 See `design@knowledge@custom-registers`.
 
 The check of quotations in thaum is the only use of extensions we know of.
-`issue@check@citation-regime-over-any-pinned-text` considers what part of
+`issue@check@verify-quotes-against-a-pinned-external-text` considers what part of
 it could serve others.
 
 ### Why the extension is compiled in
@@ -88,7 +88,7 @@ definitions can be read without ambiguity. The last one judges the
 content. An extension prepared after them can trust the structure it
 receives. See `design@check@phases-gate-the-report`. Model receives the
 answers of `resolve` as a value, for the reasons in
-`design@model@contribution-is-data`.
+`design@model@extensions-reach-the-model-as-data`.
 
 ### The checker keeps control of the sequence
 
@@ -300,7 +300,7 @@ configuration to maintain for something a unit test can already reach.
 - `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
 - `relies-on` `design@check@declared-command`
 
-## Adding an input should not break every caller `subject:inputs-are-gathered`
+## Adding an input should not break every caller `subject:a-new-run-input-breaks-no-caller`
 
 A new check needs to know something more about the tree. Early extension
 tests assembled the inputs of a run field by field. Preparing the first
@@ -327,9 +327,9 @@ That takes a little more work than setting a field. In return the test
 cannot describe a combination of facts that no real tree would produce,
 and it exercises the reading as well as the judgement.
 
-- `relies-on` `design@knowledge-architect@ne-minimal`
+- `relies-on` `design@knowledge-architect@few-public-types-are-non-exhaustive`
 
-## When may a new hook do nothing by default? `subject:trait-defaults`
+## When may a new hook do nothing by default? `subject:a-hook-behind-a-verdict-has-no-default`
 
 Suppose we add a way to judge a tree and give extensions a new method for
 it. A default that returns no findings lets every existing extension
@@ -355,4 +355,4 @@ omission described in `design@check@an-extension-reads-a-snapshot` became
 possible. When extending what an existing call can mean, ask the same
 question about the implementations that will not change.
 
-- `relies-on` `design@knowledge-architect@ne-minimal`
+- `relies-on` `design@knowledge-architect@few-public-types-are-non-exhaustive`

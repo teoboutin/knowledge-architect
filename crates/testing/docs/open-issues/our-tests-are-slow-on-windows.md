@@ -56,7 +56,7 @@ Build the tests first, then run `strace -ff -e trace=execve -o <dir>/x <command>
 since a failed lookup in `PATH` has a line too. `-ff` writes a file for each process. With `-f` alone, `strace` cuts lines in two when programs run at once, and we
 missed more than half of the starts that way.
 
-`init` and `setup` also flushed each file of the handbook to disk. They now flush only what could hold the project's text, per `design@cli@setup-ownership`. That took
+`init` and `setup` also flushed each file of the handbook to disk. They now flush only what could hold the project's text, per `design@cli@adoption-keeps-what-the-project-wrote`. That took
 `path@cli@tests/init.rs` from 4,908 flushes to 330 and `path@cli@tests/setup.rs` from 660 to 68.
 
 The archive of a run's logs, `gh api repos/{owner}/{repo}/actions/runs/<run id>/logs`, holds a "finished in" line for each test program.
@@ -70,7 +70,7 @@ The virus scanner is not one of them. Its real-time protection is off on these m
    lies on another disk than the checkout. The tests cover both by accident, and nothing else does.
 2. Start fewer programs, for the transcript reader as well as for `klarch`, as the owner asked. Since the count above, most tests in `transcript.rs` run inside the
    test process, so count again first. At that count, 683 of the 1,299 starts of `git` in `transcript.rs` are
-   `git rev-parse`, since nearly every run of `klarch` there listed the worktrees and checked the main one. Running `klarch` inside the test process removes few starts by itself, since `check_outcome.rs` does so already and is among the slowest. See `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
+   `git rev-parse`, since nearly every run of `klarch` there listed the worktrees and checked the main one. Running `klarch` inside the test process removes few starts by itself, since `check_outcome.rs` does so already and is among the slowest. See `issue@testing@run-most-klarch-tests-in-process`.
 3. The owner suggests to "consider generating all file fixtures at once that provide enough to cover the whole suite, or something like that". Tests that write, or
    need an unusual environment, would keep their own copy.
 4. They believe the transcript tests can be simplified, and that this "can make use of a generalized driver with oracles over a corpus of inputs". Nobody has yet looked

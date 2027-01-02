@@ -5,7 +5,7 @@
 //!
 //! They are path dependencies, which `cargo metadata` reports like those of a registry, with a
 //! `manifest_path` at the source, and which need no network. See
-//! `grounding@cargo-reader@metadata-resolution`.
+//! `grounding@cargo-reader@cargo-metadata-when-locked-or-offline`.
 
 mod support;
 

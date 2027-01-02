@@ -1,4 +1,4 @@
-//! The mechanical reading of `design@model@relies-on-list`. Applicability and the
+//! The mechanical reading of `design@model@a-relies-on-bullet-belongs-to-the-innermost-entry`. Applicability and the
 //! strength of the argument play no part in whether a declaration can be read.
 
 mod direct;

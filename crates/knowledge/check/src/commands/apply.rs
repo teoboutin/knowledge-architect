@@ -15,7 +15,7 @@ use crate::model::{slashed, Fix};
 pub(crate) enum Destination {
     /// The files under the project's root.
     WorkingTree,
-    /// The entries of git's index, in one locked write, per `design@check@index-staged-write`.
+    /// The entries of git's index, in one locked write, per `design@check@generate-staged-writes-only-the-index`.
     Index,
 }
 

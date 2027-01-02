@@ -1,5 +1,5 @@
 //! What `klarch transcript show --redact` prints over transcripts that each test writes, per
-//! `design@transcript@show-redacts-private-data`. `Redacting::program` starts the program, and the
+//! `design@transcript@redact-option-guarantees-nothing`. `Redacting::program` starts the program, and the
 //! other tests call the library.
 
 mod links;

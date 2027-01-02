@@ -1,6 +1,6 @@
 # Investigation and review
 
-## Revisit the question as the work changes `subject:record-searched-before-the-work`
+## Revisit the question as the work changes `subject:investigate-again-when-the-work-changes`
 
 ### A sound finding can change which constraints matter
 
@@ -77,7 +77,7 @@ A reader who already knows the plan can still find omissions but
 cannot give us that fresh start.
 
 A broad title scan uncovered useful leads in a historical trial in
-`grounding@methodology@record-search-coverage`. The trial gives us
+`grounding@methodology@what-record-searches-by-many-agents-missed-and-cost`. The trial gives us
 no comparison of the two briefing orders. A dependency
 incidental to a subject can be invisible in its title. Teach readers
 to follow actual uses and try different vocabulary too.
@@ -177,7 +177,7 @@ back into a scanner to rediscover how to write a citation. Worse,
 inferring the convention from the scanner can turn a defect into the
 apparent rule. The owner has seen repeated source inspections. Whether
 the instruction caused them and what they caught remain open in
-`issue@methodology@verification-and-use-of-documented-tools`.
+`issue@methodology@how-much-to-verify-a-documented-tool`.
 
 Teach the distinction through several questions about the same tool.
 Documentation can establish how to use it. A claim about a particular
@@ -231,7 +231,7 @@ One missed case leaves "about forty" as good as it was, and makes "no caller doe
 ### Asking to take every number from its source again
 
 This looks like the direct remedy. Up to 0.12 a rule asked to check every claim of a commit message, numbers among them, and 103 of 126 sessions still reported a lapse, per
-`issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`. It also tells agents that every number matters, which feeds the overreaction. The owner rejected it on
+`issue@methodology@no-cue-to-check-the-claims-of-a-commit-message`. It also tells agents that every number matters, which feeds the overreaction. The owner rejected it on
 that ground. What is left is a risk. "Roughly" can become a phrase that is added everywhere and says nothing, which is why the text asks how the number was obtained and not for a caveat.
 
 - `relies-on` `habit@agents@overreacts-to-a-small-error`
@@ -254,7 +254,7 @@ for cases where a superficial check missed consequential behaviour.
 The owner also recalls agents examining checker internals to write
 documented syntax. Whether distrust, missing instructions or warranted
 caution prompted that work remains open in
-`issue@methodology@verification-and-use-of-documented-tools`.
+`issue@methodology@how-much-to-verify-a-documented-tool`.
 Teach this choice in Investigate. A contributor deciding how to
 use an earlier result needs it even when the author supplied a
 careful account. Teach Record to preserve attribution and limits
@@ -362,7 +362,7 @@ own work while explicitly retaining investigations and surveys as
 candidates for delegation. The owner reported difficulties with the
 broader approach. The costs of briefing, repeating investigation and
 checking reports remain uncertain. See the owner reports in
-`grounding@methodology@intake-reliability`.
+`grounding@methodology@how-far-session-reports-could-be-trusted`.
 
 ### Tokens are no reason to keep a search in the main session
 
@@ -383,7 +383,7 @@ Another harness or a service with its own bill needs agreement at any size, sinc
 
 A quick lookup rarely repays briefing someone else. Where each finding
 could redirect discussion with the owner, separate out a narrower
-question or work directly. `design@methodology@session-carries-its-own-work` tells what handing over work seemed to cost.
+question or work directly. `design@methodology@whether-to-hand-implementation-to-an-agent` tells what handing over work seemed to cost.
 
 ### A different starting point can matter more than dividing the reading
 
@@ -585,7 +585,7 @@ checked references dangle, but a check cannot reveal a connection
 that nobody wrote down. Search the surrounding design, alternatives
 and behaviour too when the consequences could extend beyond these sites.
 
-## Keep the reports of investigations and reviews with the plan `subject:search-record-kept-per-occasion`
+## Keep the reports of investigations and reviews with the plan `subject:investigation-and-review-reports-kept-with-the-plan`
 
 ### What is cheap to keep now and expensive to recover later?
 

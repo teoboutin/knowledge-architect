@@ -11,7 +11,7 @@ need. Keep it here.
   how you know. `design@harnesses@evidence-about-a-harness` says what makes such
   a finding usable later.
 - **Which harnesses do we support, and what does that promise?** See
-  `design@knowledge-architect@supported-clients`.
+  `design@knowledge-architect@only-claude-code-and-codex-are-supported`.
 
 | Neighbour | What it holds instead |
 | --- | --- |

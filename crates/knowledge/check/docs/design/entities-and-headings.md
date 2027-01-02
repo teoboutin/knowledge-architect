@@ -31,7 +31,7 @@ finding these citations needs no judgement. Whether a goal's wording depends
 on an implementation does need judgement, and it can do so without citing
 anything. Removing the mechanical part lets a reviewer give attention to
 that. The rule applies in every project under
-`design@check@the-regime-has-no-opt-out`.
+`design@check@no-switch-turns-off-a-rule`.
 
 ### What should the author do with a refused citation?
 
@@ -58,7 +58,7 @@ would be worth discussing with the owner. It may describe a chosen means
 where the project needs an end. A legitimate need to cite evidence for a
 commitment would challenge the list of admitted forms instead.
 
-- `relies-on` `design@check@the-regime-has-no-opt-out`
+- `relies-on` `design@check@no-switch-turns-off-a-rule`
 
 ## Leave the direction of other citations free `subject:no-citation-direction-rule`
 
@@ -79,7 +79,7 @@ to go, including designs that cited the alternatives they had rejected.
 
 It shows who wrote the link and nothing about which statement depends on the
 other. A tool that needs dependence can use the explicit reliances of
-`design@model@relies-on-list`, whose direction the author chose on purpose.
+`design@model@a-relies-on-bullet-belongs-to-the-innermost-entry`, whose direction the author chose on purpose.
 A tool that computes something needing an acyclic graph would be a reason to
 look again at those reliances before restricting ordinary citations.
 

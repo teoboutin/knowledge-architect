@@ -15,4 +15,4 @@ Most earlier cases came from the skills we used to install, whose rules cited on
 its pages for numbered steps, rules, points and conditions finds none.
 
 Before giving identities to points, try keeping the conditions and the instructions together, or naming a step in words.
-`design@knowledge@choosing-structure` weighs that against the work of maintaining an identity for each step. Come back to this with a case where neither works.
+`design@knowledge@when-the-model-should-carry-a-distinction` weighs that against the work of maintaining an identity for each step. Come back to this with a case where neither works.

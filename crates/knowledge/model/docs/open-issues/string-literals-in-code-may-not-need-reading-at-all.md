@@ -3,7 +3,7 @@ kind: question
 ---
 # Reading string literals in code as prose may cost more than it finds
 
-The scan reads a string in Rust code as prose, unless a `let`, a `const` or a `static` binds it, per `design@model@grammars-not-prefixes`. Our own
+The scan reads a string in Rust code as prose, unless a `let`, a `const` or a `static` binds it, per `design@model@parsers-find-the-prose-in-source-files`. Our own
 checker is exempt, by a list of directories compiled into the binary. The owner doubted that anyone would cite an entry
 from a string, and asked to discuss whether strings in code should be linted or scanned at all. See
 `design@testing@test-files-outside-the-walk` for their words.

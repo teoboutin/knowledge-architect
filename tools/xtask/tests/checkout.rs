@@ -41,7 +41,7 @@ fn the_entry_is_relative_and_forced() {
 }
 
 /// Without `[lints] workspace = true` a crate loses the whole table, the ban on `unsafe` included,
-/// and Clippy says nothing about it. See `design@knowledge-architect@doc-lints-table`.
+/// and Clippy says nothing about it. See `design@knowledge-architect@every-crate-takes-the-workspace-lints`.
 #[test]
 fn every_crate_takes_the_lints_of_the_workspace() {
     let root = workspace_root();

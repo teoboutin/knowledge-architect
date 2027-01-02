@@ -12,7 +12,7 @@ none, without an error.
 | The listings outside Unix, in `as_path` of `path@git@src/invocation.rs` | A name that is not UTF-8, committed on Linux, is listed with a replacement character. `blob_bytes` then finds nothing for it. Read in the code, not run. |
 | `path_bytes` in the same file, on Windows | `notes\b.md`, committed on Linux, is asked for as `notes/b.md`. The bytes are those of that other file, or none. Read in the code, not run. |
 
-Outside Unix, the bytes of such a document reach no check, against `principle@incomplete-verification`.
+Outside Unix, the bytes of such a document reach no check, against `principle@answers-show-their-limits`.
 
 The checker's walk refuses a name with `\` before it asks for the bytes, and reports it. The exception is a name that a
 `skip-files` row keeps. On Windows a row for `notes/b.md` keeps `notes\b.md` too, since a path is compared by its

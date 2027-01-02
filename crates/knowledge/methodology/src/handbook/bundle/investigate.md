@@ -8,7 +8,7 @@ results. An assigned investigator reports to the caller, who decides how to use 
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 {{fragment:mandatory}}
 
 1. **Establish what the evidence supports.** [Check consequential premises](#what-would-settle-the-question).
@@ -25,7 +25,7 @@ Start with the uncertainty that matters. Ask what different answers would
 change for the reader, the proposed decision or the repair. Sometimes a
 reproduction or a clear explanation is the whole task.
 
-%% These are prompts. An agent knows each of them and may not think of it, per `habit@agents@waits-for-a-prompt`.
+%% These are prompts. An agent knows each of them and may not think of it, per `habit@agents@raises-only-what-the-context-suggests`.
 | Purpose | A useful question |
 | --- | --- |
 | Understanding | How does this input become a result? |
@@ -223,7 +223,7 @@ Follow callers and search for the behaviour in other words. When
 adding something new, look at comparable operations. There may be
 no local comment yet to tell you what matters.
 
-%% Readers found the right entry and set it aside, per `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`. See `design@methodology@record-searched-before-the-work`.
+%% Readers found the right entry and set it aside, per `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`. See `design@methodology@investigate-again-when-the-work-changes`.
 ### Read each entry as if the change had shipped
 
 **Before you set aside an entry on the area you change, read it as if the change had already shipped.** Do the same for a change that you examine for
@@ -386,7 +386,7 @@ independent inventory or trace how each location enters the result.
 For an independent assessment, consider how the original method could
 have missed a case even if the conditions have stayed the same.
 
-%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@investigate-again-when-the-work-changes`.
 ### What could the selection have hidden?
 
 **When a consequential choice depends on nobody else using something, have someone independent look for other users.** However
@@ -423,7 +423,7 @@ consumers before opening the plan. Someone who has already read it
 can still find omissions. Their search may follow the same assumptions
 about where to look.
 
-%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@investigate-again-when-the-work-changes`.
 ## What has become relevant since you started?
 
 Suppose a command reads the same file many times. You trace the delay
@@ -578,7 +578,7 @@ directory. Collect the report before you release a slot. See
 for what to check first. If the agent stops without a report,
 [continue it](handbook:references/setup/harnesses.md#an-agent-stops-without-a-report).
 
-%% See `design@methodology@search-record-kept-per-occasion`.
+%% See `design@methodology@investigation-and-review-reports-kept-with-the-plan`.
 ### Keep useful reports with the work
 
 When working from a [plan](handbook:methods/plan.md), normally save

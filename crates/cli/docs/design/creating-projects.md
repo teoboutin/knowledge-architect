@@ -100,7 +100,7 @@ A refusal exits 2 and leaves the directory as it was. The reasons fall into six 
 | A PATH that has a manifest already, or cannot hold a project | It would overwrite one, or fail half way |
 | An AGENTS.md with a line that starts with `%%`, or with other syntax of our handbook sources | Its text becomes such a source, and the generator would take that line for an instruction |
 | A name or a component that the manifest cannot hold | The first check would refuse it |
-| A place for our files that is taken, or reached through a link or another repository | We would replace or write something that is not ours. See `design@cli@setup-ownership`. |
+| A place for our files that is taken, or reached through a link or another repository | We would replace or write something that is not ours. See `design@cli@adoption-keeps-what-the-project-wrote`. |
 | A file that Git ignores | See below |
 | A Git that cannot answer, or a caller's `GIT_INDEX_FILE` | The files would be judged, or staged, in the wrong place |
 
@@ -112,7 +112,7 @@ ignored directory. Keep that in mind before adding another.
 The check reads Git's listing, and so does a commit. With an ignore rule for the manifest, `init` once
 reported success for a project that no clone would contain. Both commands now ask Git about each file, Cargo.lock
 included. They leave out the ignore file a person keeps for all their projects, as all our tools do, per
-`design@git@per-user-ignore-file-pinned`. A rule there can still keep a file out of the first commit without a word.
+`design@git@per-user-ignore-file-left-out`. A rule there can still keep a file out of the first commit without a word.
 
 Our own agents often met this refusal, because they tried things in a scratch directory that Git
 ignored. A scratch directory of the pool is now a repository of its own, so other ignored places remain. Eleven of their sessions show it in three days of December 2026, though some may have provoked it on purpose. The message then advised
@@ -144,7 +144,7 @@ exists, `check --fix` writes the generated files that are missing. We know of no
 A failure after the first write exits 1, since 2 promises an untouched tree. A closed output still exits 2, per
 `design@cli@exit-code-ladder`. By then everything is written, the generated files included.
 
-## What happens to files the project already has? `subject:setup-ownership`
+## What happens to files the project already has? `subject:adoption-keeps-what-the-project-wrote`
 
 `init` keeps existing documents because it "can serve an existing project that I would want to migrate for
 example", in the owner's words. No real project has used it that way yet. How each kind of file is

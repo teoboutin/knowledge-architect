@@ -1,6 +1,6 @@
 # Organise explanations that readers use together
 
-%% See `design@methodology@partition-by-argument`.
+%% See `design@methodology@subjects-follow-the-question-a-reader-brings`.
 When a subject grows, try entering it from two different tasks.
 Would the readers need the same answer? See [recording](handbook:methods/record.md)
 for the distinction between an independently useful explanation
@@ -40,7 +40,7 @@ each change answers. Several arrangements may serve those readers well.
 
 ## When explanations share a premise
 
-%% See `design@knowledge@shared-premises` and `design@methodology@partition-by-argument`.
+%% See `design@knowledge@shared-premises` and `design@methodology@subjects-follow-the-question-a-reader-brings`.
 Explain the premise in the terms that make each argument clear.
 Keep the qualifications that could change the conclusion. To decide
 what to connect, ask what establishes the premise.

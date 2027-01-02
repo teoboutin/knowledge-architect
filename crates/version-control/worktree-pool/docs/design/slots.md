@@ -54,7 +54,7 @@ were the largest, per `grounding@knowledge-architect@memory-exhaustion`.
 
 On 24 December this clone had 20 slots, as many as were ever held at once, using
 163 GB. Slots never disappear by themselves. See
-`design@worktree-pool@slot-pruning`.
+`design@worktree-pool@prune-removes-old-slots-and-reports`.
 
 - `relies-on` `design@knowledge-architect@a-build-is-tied-to-its-checkout`
 
@@ -322,7 +322,7 @@ or its location is not enough. See `design@worktree-pool@take-resets-slot`.
 The help of `take`, `release` and `prune` says that the contents go, since
 a caller may read nothing else.
 
-## How are old slots and reports cleared? `subject:slot-pruning`
+## How are old slots and reports cleared? `subject:prune-removes-old-slots-and-reports`
 
 Slots keep their builds, and a build can take tens of gigabytes. Nothing is
 cleared automatically, so someone decides from time to time with `list` and

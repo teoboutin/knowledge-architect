@@ -33,7 +33,7 @@ anyone noticing. We did this three times in December 2026.
   others were repaired.
 - On the 25th agents compared 135 with the code, in the course of repairing them.
 - On the 26th three investigators read 118. None was settled. About a dozen had a statement that was outdated or incomplete. One commit had made
-  three of these wrong, and two could have been found from the names of the changed files. See `habit@agents@leaves-an-issue-behind`.
+  three of these wrong, and two could have been found from the names of the changed files. See `habit@agents@leaves-an-issue-out-of-date`.
 
 The first pass, after a large change, found the most to close. We did not record what any of them cost.
 

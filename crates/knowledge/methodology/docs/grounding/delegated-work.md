@@ -26,7 +26,7 @@ Three of five reviewers of a plan on 22 December 2026 opened their role with
 the shell, although told to use the file reader. One lost about 15,000
 characters from the middle before reading it properly.
 
-## Requirements hide among minor verdicts `subject:minor-verdicts`
+## Requirements hide among minor verdicts `subject:requirements-overlooked-in-long-search-reports`
 
 ### What 144 light verdicts were asking for
 
@@ -85,7 +85,7 @@ decision.
 - **Readers left the assigned material.** One listed the parent directory.
   Instructions do not isolate.
 
-## Reports get lost on their way to the reader `subject:report-custody`
+## Reports get lost on their way to the reader `subject:agent-reports-can-get-lost-on-the-way`
 
 ### Before agents wrote their own files
 

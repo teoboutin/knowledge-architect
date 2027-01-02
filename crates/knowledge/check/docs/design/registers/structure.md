@@ -23,7 +23,7 @@ Report one it omits as well as a link that leads nowhere. Check the
 documents in the walk, so an ignored scratch file needs no link. A link
 inside a code example illustrates the syntax and lists nothing. A path
 in backticks is a reference in prose and does not count as a row either.
-For the accepted link forms see `design@check@links-are-navigation-rows`.
+For the accepted link forms see `design@check@relative-links-only-in-readmes-and-working-documents`.
 
 The README itself defines no entry. An entry recorded there would
 compete with the documents it introduces, which is the confusion
@@ -40,9 +40,9 @@ document that happened to end in goals.md, including one inside a plan.
 Their entries are subjects organised in nested areas, under
 `design@knowledge@design-navigation`, which also explains why a design
 register starts as a directory. Their maps list areas by citation. See
-`design@model@establish-subject-structure` for how a map is read.
+`design@model@files-found-first-maps-give-the-order` for how a map is read.
 
-## What if a reader sees a declaration the tools silently ignore? `subject:labelled-lists-checked`
+## What if a reader sees a declaration the tools silently ignore? `subject:retired-and-malformed-reliances-are-reported`
 
 A contributor leaves a dependency in an old list under a bold “Relies on”
 label. The reference resolves, so everything looks in order. A reverse
@@ -65,7 +65,7 @@ bullet, a premise the same source names twice and a claim that names its
 own source. The reference check separately establishes whether
 the target exists.
 
-- `relies-on` `design@model@relies-on-list`
+- `relies-on` `design@model@a-relies-on-bullet-belongs-to-the-innermost-entry`
   Two declarations can use the same premise. Detecting a duplicate
   requires knowing which declaration each bullet belongs to.
 

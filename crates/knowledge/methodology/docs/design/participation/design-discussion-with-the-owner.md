@@ -1,6 +1,6 @@
 # Design discussion with the owner
 
-## Decide which choices to discuss `subject:fork-choice-in-weak-form`
+## Decide which choices to discuss `subject:which-choices-the-owner-takes-part-in`
 
 ### How can approval leave the owner out?
 
@@ -264,7 +264,7 @@ to the owner, and nothing in an issue settles a question.
 
 Up to 0.12 no design or commit message could quote the owner, and an issue only where they asked for it. Two grounds supported it. The owner had found quotations of little value most of the time, as long as the attribution was right, and thought, with some
 doubt, that they were out of place in designs. And two sessions had changed quoted words to get them past the checker. The second has nearly gone, since the checks on identifiers leave text in quotation marks alone, per `design@check@quotation-read-by-no-id-lint`. Only a complete citation in backticks is still resolved there. If it names nothing any more, take the backticks away and leave the words. The record of that choice named quotations as the way to return to
-if misstated attributions came back, and they did. Quotations go wrong too. Of at least 24 wrong attributions in one set of reports, five were quotations, per `grounding@methodology@workflow-consistency`.
+if misstated attributions came back, and they did. Quotations go wrong too. Of at least 24 wrong attributions in one set of reports, five were quotations, per `grounding@methodology@misattributed-owner-words-and-conflicting-rules`.
 
 - `relies-on` `habit@agents@drops-the-owners-hedges`
 
@@ -299,7 +299,7 @@ having even when the agent could decide alone, and an owner who approves every s
 
 Show the owner what the alternatives share, where the same trouble keeps coming back and what a part costs to keep. Those
 are the facts that let someone question the approach. An agent should also try to question it, and
-`design@methodology@fork-choice-in-weak-form` does not excuse it from that.
+`design@methodology@which-choices-the-owner-takes-part-in` does not excuse it from that.
 
 This is one owner's experience with the agents of 2026. If agents come to propose such changes themselves, the owner still needs
 the familiarity to judge them.
@@ -352,7 +352,7 @@ assumption, a principle or grounding. A choice for one case stays with its desig
 We have not measured whether agents ask less as a record grows. `issue@methodology@owner-knowledge-without-a-good-home`
 collects the answers that do not fit the places we have.
 
-## Nobody used it. Is that a reason to remove it? `subject:removing-what-nobody-used`
+## Nobody used it. Is that a reason to remove it? `subject:lack-of-use-does-not-justify-removal`
 
 ### We removed things on that ground, and it was too little
 
@@ -427,7 +427,7 @@ when it lies in another component. Explicit limits on the assignment
 still hold. A separate repair can be well understood yet delay the
 work or make its review harder. Weigh those consequences and preserve
 a worthwhile discovery for later when handling it now would cost too
-much. Use `design@methodology@fork-choice-in-weak-form` to decide
+much. Use `design@methodology@which-choices-the-owner-takes-part-in` to decide
 when a choice needs the owner.
 
 A direction to read a method before editing
@@ -484,7 +484,7 @@ aspects in applying the goal. `issue@methodology@writing-tools-for-agents` prepa
 
 Agents notice such tasks and do not search for them. A duty to look at each change would add work to small ones and invite tools that nobody
 needs. The price is that a task nobody's work touches stays unnoticed. Asking users what they do often is the better way to find those.
-Converting a project's records to a new version is not such a task, see `principle@migration-by-hand`.
+Converting a project's records to a new version is not such a task, see `principle@compatibility-and-converters-need-a-reason`.
 
 ## What makes a design discussion with an agent work? `subject:structure-the-flow`
 
@@ -528,7 +528,7 @@ A summary keeps the owner's "yes" more often than the proposal it answered, per 
 The owner can leave a design to an agent, for one piece of work or by a standing instruction, and expects this to be useful more often as agents improve. Such an agent needs to know how to find and test a design, and nothing about rounds. So Design holds the first and is read before any change, and Discuss holds the second and is read when a
 discussion opens. One method with a reference on code, read when the subject turns to it, would also have solved the length of the page. Discussing and designing would have stayed mixed there, and an agent can miss the moment to open the reference.
 
-Challenge is needed in both, and at any time. AGENTS.md, Design and Discuss each ask for it with a step of its own, since what an instruction tells to compare matters more than how firm it is, per `habit@agents@overweights-the-owner`. A trial could not show that the new text helps, see `grounding@methodology@trial-of-the-challenge`.
+Challenge is needed in both, and at any time. AGENTS.md, Design and Discuss each ask for it with a step of its own, since what an instruction tells to compare matters more than how firm it is, per `habit@agents@overweights-the-owner`. A trial could not show that the new text helps, see `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner`.
 If agents still give way in long sessions, look at the form of the discussion before sharpening the sentence once more.
 
 ### What the 0.12 skill asked
@@ -572,7 +572,7 @@ Some old discussions named a weak rival only to rule it out. That is fine. "Prop
 against I think", the owner wrote. It shows them what was considered, and they may see more in it than the agent did.
 
 The skill said little on implementation architecture, which the owner saw as the root of badly argued decisions. The present method keeps its own
-advice there. See `design@methodology@technical-understanding`.
+advice there. See `design@methodology@behaviour-discussed-first-and-then-the-code`.
 
 ### Small batches, explained at length
 
@@ -678,7 +678,7 @@ useful concept can improve a discussion without becoming a type.
 Naming every topic obscures the difference between open questions,
 settled choices and different approaches to the same problem.
 
-## How does the owner follow what the record says? `subject:summary-of-the-record`
+## How does the owner follow what the record says? `subject:owner-told-which-entries-changed-before-a-merge`
 
 ### They follow the project through its entries
 
@@ -712,7 +712,7 @@ all choices are settled can make the insight expensive to use. Offer
 the technique when a direction becomes plausible and let the question
 determine whether to investigate a premise, revisit the need or change
 the design. A plausible failure alone establishes neither its frequency
-nor the value of preventing it. See `design@methodology@tripwire-admission-test`
+nor the value of preventing it. See `design@methodology@warnings-for-failures-nobody-would-notice`
 for when a warning would help a future reader.
 
 ### Recognition and acceptance are different judgements
@@ -731,7 +731,7 @@ considered the risk would miss the very judgement worth questioning.
 These cases show what the technique can uncover. They give no estimate
 of how often it pays to repeat it.
 
-## How far should a technical discussion reach? `subject:technical-understanding`
+## How far should a technical discussion reach? `subject:behaviour-discussed-first-and-then-the-code`
 
 ### Behaviour first, then the code, with a way back
 

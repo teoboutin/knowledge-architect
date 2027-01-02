@@ -2,7 +2,7 @@
 //! result. It never merges. The exit codes are in `path@xtask@README.md`.
 //!
 //! Other questions to GitHub look the same and gave wrong answers. Read
-//! `design@knowledge-architect@ci-trigger-shape` before you ask another one.
+//! `design@knowledge-architect@when-ci-runs-and-which-result-counts` before you ask another one.
 
 use crate::output;
 use knowledge_architect_gates::process::{complain, say};

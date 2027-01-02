@@ -22,7 +22,7 @@ fn normal_tree(package: &str) -> String {
 }
 
 /// The crates that read and query the record must build without the checker. See
-/// `design@model@no-check-below-the-model` and `design@query@query-depends-on-no-check`.
+/// `design@model@no-check-below-the-model` and `design@query@query-builds-without-the-checker`.
 #[test]
 fn no_crate_below_the_tools_depends_on_the_checks() {
     for package in ["knowledge-architect-model", "knowledge-architect-query"] {

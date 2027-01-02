@@ -6,7 +6,7 @@
 %% Each line links to what says how to do it, per `design@methodology@methods-gathered-by-subject`.
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`.
+%% See `design@methodology@how-much-authority-an-instruction-has`.
 {{fragment:mandatory}}
 
 1. **Preserve [what future contributors will need](#what-deserves-a-place-in-the-record).** As you work, look
@@ -433,7 +433,7 @@ Where an entry of any kind is cited, its identifier is often all that a reader s
 %% A changed quotation still reads well and passes every check, and this section sends the author through every place with the old name.
 - **Leave quotations as they were written.**
 
-%% See `design@methodology@partition-by-argument`.
+%% See `design@methodology@subjects-follow-the-question-a-reader-brings`.
 ### Where should one subject end?
 
 Examine each consequential choice on its own merits. Then consider

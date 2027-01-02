@@ -5,7 +5,7 @@ section 6.3, "Links". pulldown-cmark applies it to the links we check. The model
 where it proposes a link to a file whose name holds parentheses.
 It is read again at that source, or at the version the specification has reached.
 
-## What can appear in an unbracketed destination `subject:bare-links`
+## What can appear in an unbracketed destination `subject:parentheses-in-a-commonmark-link-destination`
 
 ### What a bare destination holds
 

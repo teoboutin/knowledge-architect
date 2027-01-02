@@ -1,6 +1,6 @@
 //! The contents of a register as its files hold them, broken entries included. The entity table
 //! cannot serve here, since it loses a heading without a slug and merges two entries with one
-//! identifier. See `design@model@index-rows-from-walked-entries`.
+//! identifier. See `design@model@broken-entries-stay-in-the-inventory`.
 
 use crate::entity::{entry_id, Anchor, Anchors, Home, Site};
 use crate::manifest::{Register, Shape};

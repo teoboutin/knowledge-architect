@@ -1033,7 +1033,7 @@ impl Extension for ListingCheckoutOnly {
 
 /// If the generated files of the staged tree cannot be computed, nobody can tell whether a fix
 /// would spoil a partial commit. The run refuses and writes nothing, per
-/// `design@check@fix-refusal-mixed-state`.
+/// `design@check@fix-refuses-to-spoil-a-partial-commit`.
 #[test]
 fn check_fix_refuses_when_the_staged_side_cannot_be_computed() {
     let scratch =

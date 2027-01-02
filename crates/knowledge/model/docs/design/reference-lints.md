@@ -7,7 +7,7 @@ and claiming ordinary notation makes authors rewrite sentences that were
 fine. What a recognised citation may name is explained in
 `design-area@model@entities-and-headings`.
 
-## Recognise a citation by the word before its first at sign `subject:at-span-candidate-rule`
+## Recognise a citation by the word before its first at sign `subject:a-citation-is-known-by-its-first-word`
 
 Authors put email addresses, Git remotes and package versions in backticks
 as readily as citations, and all of them contain an at sign. The model needs
@@ -48,7 +48,7 @@ the old kinds of plan entry. If those words became unknown, every such
 citation would fall silent on the day of the upgrade. The rule keeps
 recognising them so that the finding can ask what the citation was for.
 The words `skill`, `agent`, `primer` and `instructions` stay reserved for the
-same purpose, per `design@model@harness-kinds`.
+same purpose, per `design@model@retired-instruction-kinds-stay-reserved`.
 
 ### What if the kind is misspelled?
 
@@ -213,9 +213,9 @@ invented name that looks real would be checked and might one day exist.
 ### Which text is not prose?
 
 Program data is not. A Rust string bound to a name is read as data under
-`design@model@grammars-not-prefixes`, while other strings are currently read
+`design@model@parsers-find-the-prose-in-source-files`, while other strings are currently read
 as prose. The files that a plan preserves as supporting material lie outside
-the check, as `design@model@a-harvested-slice-is-frozen` explains. A project
+the check, as `design@model@material-is-not-checked-and-defines-nothing` explains. A project
 can also declare that a file's readers cannot follow citations. Its spans
 are then judged under `design@check@citation-free-paths`.
 
@@ -232,7 +232,7 @@ and assumptions are cited the same way, although they are written inside the
 design of a particular component. They can move to another subject when the
 reasoning is reorganised, and their citations survive the move. The model
 keeps the place where each is defined, as
-`design@model@design-principles` explains.
+`design@model@principles-and-assumptions-are-named-project-wide` explains.
 
 ### Why can the anchor be omitted here and nowhere else?
 
@@ -243,7 +243,7 @@ the anchor, they would all become ambiguous at that moment.
 
 A heading of a working document keeps the identifier of its document for a related
 reason. Many documents can each have a heading with the same name, so the document
-is part of what is being said. See `design@model@plan-item-scope`.
+is part of what is being said. See `design@model@only-working-documents-cite-their-headings`.
 
 ### Why is the anchored spelling refused?
 

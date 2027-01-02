@@ -52,7 +52,7 @@ leave out a condition. `cargo klarch show goal@<id>` gives the goal with the
 introductions that govern it.
 
 - Sustained development
-  - Make development methods and project knowledge strengthen each other · `goal@methods-and-project-knowledge`
+  - Make development methods and project knowledge strengthen each other · `goal@methods-and-knowledge-strengthen-each-other`
   - Keep a project coherent across successive contributions · `goal@coherence-across-contributions`
   - Enable extensive agent assistance with limited supervision · `goal@extensive-agent-assistance`
   - Make development economical over the project's lifetime · `goal@lifetime-economy`
@@ -82,7 +82,7 @@ introductions that govern it.
   - Make adoption accessible to new and existing projects · `goal@accessible-adoption`
   - Accommodate needs specific to an individual project · `goal@project-specific-capabilities`
 - Independently useful engineering tools
-  - Give a Rust project a common way to run its verification gates · `goal@common-verification-gates`
+  - Give a Rust project a common way to run its verification gates · `goal@common-way-to-run-verification-gates`
   - Support targeted mutation testing · `goal@targeted-mutation-testing`
   - Help people and agents examine and reshape Git history · `goal@git-history-tools`
 

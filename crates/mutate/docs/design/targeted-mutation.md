@@ -4,7 +4,7 @@ A **mutation** is a deliberate change to one file. The changed file is the **mut
 The tool applies it, runs a command the caller names, puts the file back and prints
 a **verdict**. The command is usually a test.
 
-## Why a tool, and why does the caller write the mutation? `subject:mutation-command`
+## Why a tool, and why does the caller write the mutation? `subject:the-caller-writes-the-mutation`
 
 ### Reverting a mutation by hand destroyed other work
 
@@ -57,9 +57,9 @@ could not rely on it for long.
 ### A stored list is wanted and not built
 
 At first we waited for a second real use. That wait is over. How often sessions write a loop for this, and what the
-owner would like, is in `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`.
+owner would like, is in `issue@mutate@no-stored-list-of-mutations-to-run`.
 
-## Can I believe the verdict? `subject:report-not-gate`
+## Can I believe the verdict? `subject:a-verdict-shows-its-evidence`
 
 Only as far as the evidence beside it goes. The tool sees the exit code and the output of a
 command. It cannot know why a test failed, or whether the right one ran.
@@ -87,7 +87,7 @@ src/view.rs: SURVIVED, 14 tests ran and passed
 Read the name of the failed test. If no failed test is recognised, the line shows the exit status, the first
 error and the last line of the output. "No space left on device" is then in sight.
 
-If the end of the output was given up, as `design@mutate@hard-kill-leaves-the-command` explains, the line says so. A reviewer had a command that
+If the end of the output was given up, as `design@mutate@what-can-leave-a-mutant-or-a-command-behind` explains, the line says so. A reviewer had a command that
 printed a failed test there and exited with 0. The verdict was `SURVIVED` without a word about the missing part.
 
 ### When there is no verdict
@@ -116,7 +116,7 @@ It is 0 for a completed run, 1 when there is no verdict or the file could not be
 a mistyped option and a mutation still in the file gave the same code. A surviving mutation is an answer and no failure of
 the tool, so it gives 0. What scripts may rely on is in `design@knowledge-architect@printed-output-internal-unless-named`.
 
-- `relies-on` `grounding@knowledge-architect@test-selection`
+- `relies-on` `grounding@knowledge-architect@cargo-test-passes-when-no-test-matches`
 
 ## Is my file safe, with uncommitted work in it? `subject:restore-by-comparison`
 
@@ -161,11 +161,11 @@ change later and did not know where it came from. So the verdict names the track
 and counts the others. After a run that was killed nothing names them. The tool puts none of them back and does not say that the command wrote them, since another session can work in the same checkout. New untracked files are left out, because
 many tests and builds leave some. What a mutation of a build file can do besides is in `issue@mutate@a-mutation-of-a-manifest-leaves-the-lock-file-rewritten`.
 
-- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `relies-on` `design@knowledge-architect@tools-protect-work-outside-disposable-places`
 - `relies-on` `grounding@version-control@applying-a-patch`
 - `relies-on` `grounding@knowledge-architect@rebuild-by-time`
 
-## What happens when a run is stopped? `subject:hard-kill-leaves-the-command`
+## What happens when a run is stopped? `subject:what-can-leave-a-mutant-or-a-command-behind`
 
 | What stops it | The file | What to do |
 | --- | --- | --- |
@@ -230,7 +230,7 @@ A shell completes a path from there, so many people will type that. One rule for
 state in instructions that agents share. Nobody has weighed the two at length. When the working directory or the top of the repository has a file of the same relative path, the
 tool says which one it takes. If only the working directory has it, the tool prints the path to pass.
 
-## Why does a patch give the same mutant on every machine? `subject:git-converts-no-line-ending`
+## Why does a patch give the same mutant on every machine? `subject:patches-applied-without-git-conversions`
 
 `git apply` turns a patch into the mutant. It follows the settings of the machine. Git for Windows
 changes line endings by default, and other settings strip spaces or rewrite content. A reviewer

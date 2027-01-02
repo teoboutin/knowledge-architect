@@ -71,7 +71,7 @@ some registers too. Look in the enclosing component for a choice that several sh
 
 ## Essential responsibilities
 
-%% See `design@methodology@configured-workflow`. An agent can choose how to fulfil a responsibility.
+%% See `design@methodology@how-much-authority-an-instruction-has`. An agent can choose how to fulfil a responsibility.
 %% Keep the list short and whole. Each line has its section below.
 {{fragment:mandatory}}
 An agent launched for an assignment fulfils them within it, and brings what is for
@@ -104,7 +104,7 @@ what to do, and wait with what depends on it. If you use a tool, follow its oper
 
 ### Investigate
 
-%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@investigate-again-when-the-work-changes`.
 Look for what depends on the thing you want to change and why it is as it is. Investigate
 again when the work brings a new choice that matters, such as another approach or the
 repair of a review finding. What you already know can be enough. Before any change, read the
@@ -143,7 +143,7 @@ cannot tell which row an answer belongs to, and it matters, ask.
 
 ### Involve the owner
 
-%% See `design@methodology@fork-choice-in-weak-form`.
+%% See `design@methodology@which-choices-the-owner-takes-part-in`.
 A choice is consequential if it changes how the project serves its users, how its parts
 work together or why its results can be trusted. [Design](handbook:methods/design.md#decide-what-needs-discussion)
 helps to tell. Investigation can show that nothing needs discussion.
@@ -220,7 +220,7 @@ what it says in a few lines. Elsewhere those lines are welcome, and nobody requi
 ## When a rule makes the work worse
 
 %% See `design@knowledge@rules-that-work-against-their-purpose` and `habit@agents@applies-a-rule-too-far`. Keep the last row. Without it an agent
-%% could read this as permission to skip a responsibility. For a conflict see `design@methodology@configured-workflow`.
+%% could read this as permission to skip a responsibility. For a conflict see `design@methodology@how-much-authority-an-instruction-has`.
 You may notice that you do something only because a rule asks for it, such as writing a reason
 nobody had. Never invent anything to satisfy a rule. Find out what the rule protects and what
 following it would harm here. That it is tedious is no such harm.

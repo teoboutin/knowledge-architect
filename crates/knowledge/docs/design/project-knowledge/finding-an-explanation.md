@@ -107,7 +107,7 @@ Citations lead to known connections. The outline of a register can reveal a rela
 subject elsewhere, especially if its internal headings name premises
 that the title leaves implicit. A search by words, `design@query@search-ranks-by-words`, reaches entries that nobody has linked,
 if the reader can name the subject. No route proves completeness.
-See `grounding@methodology@record-search-coverage` for the limits of
+See `grounding@methodology@what-record-searches-by-many-agents-missed-and-cost` for the limits of
 the earlier searches. When the reading itself went unrecorded, as in
 `design@knowledge@custom-registers`, improving retrieval alone cannot help.
 
@@ -145,7 +145,7 @@ We have not observed yet whether agents act on such a list.
 A new or renamed goal changes AGENTS.md, and two branches that each add one
 can meet in that file. The checker reports a stale copy. For issues we gave up a
 committed list over the same cost, as
-`design@model@a-file-register-index-is-rows` explains. Goals change seldom, and a
+`design@model@file-registers-keep-no-committed-list` explains. Goals change seldom, and a
 reader who never runs the command is exactly who the list is for.
 
 A list that lacks a goal looks complete to its reader. So `generate` refuses while a goal has no
@@ -168,7 +168,7 @@ first.
 
 We set no limit. A list that changed its form at some length would surprise
 a project that had only added a goal. `check` and `generate` say when a
-project comes close to the limit, per `design@check@shared-entry`. Showing
+project comes close to the limit, per `design@check@handbook-must-match-its-sources-and-the-running-tool`. Showing
 the groups alone is then the first alternative to consider.
 
 ## How can the record grow while remaining navigable? `subject:design-navigation`

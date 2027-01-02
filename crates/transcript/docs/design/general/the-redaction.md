@@ -3,7 +3,7 @@
 A project may keep a design discussion beside the work it led to, and this repository is public.
 `transcript show --redact` takes private data of the machine out of the text first.
 
-## What does `show --redact` remove, and what must a reader still look for? `subject:show-redacts-private-data`
+## What does `show --redact` remove, and what must a reader still look for? `subject:redact-option-guarantees-nothing`
 
 Before the option existed, sessions cleaned transcripts by hand. The first one we committed had 100 paths under the
 owner's home directory. The owner "did not really like" to see such paths in public files, "but not to the point
@@ -73,7 +73,7 @@ print the terms. An option on the command line would need the session to know th
 has a cost too. A term of one project is also replaced in the others.
 `issue@transcript@a-project-level-redaction-file-beside-the-user-level-one` keeps the other half of the owner's idea.
 
-On Linux and macOS its place follows `grounding@transcript@configuration-root`. A relative `XDG_CONFIG_HOME` is ignored, so a
+On Linux and macOS its place follows `grounding@transcript@xdg-config-home-when-unset-or-relative`. A relative `XDG_CONFIG_HOME` is ignored, so a
 project cannot supply the file.
 
 ### A term is plain text, in any case
@@ -109,9 +109,9 @@ updates.
 
 We cannot notice two names in one string, or a file in the wrong place. `terms 0` and the last line are the only signs.
 
-- `relies-on` `grounding@transcript@configuration-root`
+- `relies-on` `grounding@transcript@xdg-config-home-when-unset-or-relative`
 
-## What can make the redaction miss something, or replace too much? `subject:what-makes-a-replacement-miss`
+## What can make the redaction miss something, or replace too much? `subject:what-makes-a-redaction-miss`
 
 Read this before changing a pattern, their order, or a place that prints. Each case below once let
 something through or replaced too much, on a machine, in CI or in a trial.

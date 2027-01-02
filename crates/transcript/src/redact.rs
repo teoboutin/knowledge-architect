@@ -1,6 +1,6 @@
 //! What `transcript show --redact` replaces, and the user-level file `redact.toml`. See
-//! `design@transcript@show-redacts-private-data` for what it promises and
-//! `design@transcript@what-makes-a-replacement-miss` before changing a pattern or the order.
+//! `design@transcript@redact-option-guarantees-nothing` for what it promises and
+//! `design@transcript@what-makes-a-redaction-miss` before changing a pattern or the order.
 //!
 //! `crate::render` applies it to each string `show` prints. [`Redaction::from_env`] reads the
 //! machine. Everything else works on the values it is given, so that a test can supply them.
@@ -107,7 +107,7 @@ fn home_dir(machine: &Environment) -> Result<PathBuf, String> {
 }
 
 /// Where `redact.toml` is. A relative `XDG_CONFIG_HOME` is ignored, as
-/// `grounding@transcript@configuration-root` asks. Read from the working directory, it would let a
+/// `grounding@transcript@xdg-config-home-when-unset-or-relative` asks. Read from the working directory, it would let a
 /// project supply the file.
 fn config_path(machine: &Environment, home: &Path) -> Result<PathBuf, String> {
     let base = if machine.windows {

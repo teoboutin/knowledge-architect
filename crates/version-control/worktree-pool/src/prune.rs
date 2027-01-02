@@ -1,5 +1,5 @@
 //! `prune` removes free slots and scratch directories that nobody used for a number of days. What
-//! it may remove, and who may run it, is `design@worktree-pool@slot-pruning`.
+//! it may remove, and who may run it, is `design@worktree-pool@prune-removes-old-slots-and-reports`.
 
 use crate::list::size_of;
 use crate::pool::Pool;

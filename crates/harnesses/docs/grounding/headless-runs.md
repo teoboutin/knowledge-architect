@@ -144,7 +144,7 @@ Probed on 0.179.0.
 - Without `--sandbox` it could only read, the user's configuration being
   ignored.
 
-## What launching our own workers taught us `subject:lessons-of-our-launcher`
+## What launching our own workers taught us `subject:questions-before-launching-agents-by-program`
 
 ### Questions to settle before launching anything by program again
 

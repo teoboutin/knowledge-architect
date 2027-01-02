@@ -7,7 +7,7 @@
 //!
 //! See `design@check@a-file-register-is-a-directory-of-entries`,
 //! `design@check@heading-register-two-shapes` and, for docs/work/,
-//! `design@model@plan-document-directory`.
+//! `design@model@a-working-document-owes-only-a-readme`.
 
 pub(crate) mod finding;
 
@@ -104,7 +104,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> (Vec
 /// Each subject with no internal heading.
 ///
 /// Such a subject can still be read whole, so we report it with the other content and stop no phase
-/// for it. See `design@model@establish-subject-structure`.
+/// for it. See `design@model@files-found-first-maps-give-the-order`.
 pub(crate) fn internal_headings(entities: &Entities, anchors: &Anchors) -> Vec<Finding> {
     let mut out = Vec::new();
     for (anchor, register, _) in anchors.instances() {

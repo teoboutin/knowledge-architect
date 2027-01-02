@@ -11,7 +11,7 @@ exists. Some of these changes pass every check.
 ### Decide the areas by reading
 
 Choose where each subject belongs and what context it needs by hand, under
-`principle@migration-by-hand`. A project can start with a single general
+`principle@compatibility-and-converters-need-a-reason`. A project can start with a single general
 area and split it as the reasons become clearer. Keep an identifier where
 the same explanation survives and it still tells what that teaches. Check incoming links and any saved
 selection that used the former grouping.
@@ -27,11 +27,11 @@ Writing useful internal headings can require recovering the original
 argument, and a project can do that progressively. `check` lists
 the outstanding subjects and still judges everything else.
 
-## Where does the comparison with a rejected alternative belong? `subject:rejected-register`
+## Where does the comparison with a rejected alternative belong? `subject:rejected-alternatives-stay-beside-the-choice`
 
 Version 0.12.0 kept the designs a component had decided against in `rejected.md` or a
 rejected/ directory, each with its reason. We retired that register. How the checker
-treats such a file today is in `design@model@record-migration-window`.
+treats such a file today is in `design@model@no-mode-lets-old-records-pass`.
 
 ### What the separation protected
 
@@ -53,7 +53,7 @@ one design or principle and could join it. Twelve were shared. Look
 at each citing explanation before moving one. If several depend on
 the same comparison, give it a subject they can all reach.
 
-## What is worth keeping of a tripwire? `subject:tripwire-horizon-unchecked`
+## What is worth keeping of a tripwire? `subject:keep-the-sign-of-a-tripwire-not-its-schedule`
 
 A tripwire of version 0.12.0 described an event that would reveal a failing
 premise, and a horizon after which to stop looking. Watching by count became a

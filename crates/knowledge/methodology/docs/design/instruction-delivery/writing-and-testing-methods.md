@@ -262,7 +262,7 @@ As for any other design. A principle carries no approval of its own, so an agent
 
 ### What we have not checked
 
-Nobody has written a new principle with the page yet. We held `principle@migration-by-hand` against it, our longest, and only one paragraph moved out, which answered an objection and helped nobody to decide. A reviewer followed the page in a trial project, where the example arrived without the story beside it. We read our own principles and assumptions against it, mostly for events, counts and quotations. `assumption@git-development` and `assumption@linear-branches-to-rewrite` keep a short quotation as their source. Whether agents propose too many, now that it is easier, would show in the length of docs/principles.md.
+Nobody has written a new principle with the page yet. We held `principle@compatibility-and-converters-need-a-reason` against it, our longest, and only one paragraph moved out, which answered an objection and helped nobody to decide. A reviewer followed the page in a trial project, where the example arrived without the story beside it. We read our own principles and assumptions against it, mostly for events, counts and quotations. `assumption@git-development` and `assumption@linear-branches-to-rewrite` keep a short quotation as their source. Whether agents propose too many, now that it is easier, would show in the length of docs/principles.md.
 
 ## How should authors decide what to teach? `subject:instruction-admission`
 
@@ -279,7 +279,7 @@ Admission here means deciding what to offer, where and with what force.
 ### Ask whether an agent would think of it, and not only whether it knows it
 
 An agent can explain most techniques of software engineering when asked. It seldom brings one up when nothing in its context points to it, per
-`habit@agents@waits-for-a-prompt`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
+`habit@agents@raises-only-what-the-context-suggests`. Whoever writes or reviews an instruction can then remove a list of questions as obvious, and nobody notices what agents stopped
 considering.
 
 So judge two things apart. What the agent does not know needs the fact or the technique, at the moment it matters, since it cannot look for what it does not know. What it knows and would not think of needs a short prompt at the moment of the choice, and no explanation of the technique. If the step costs much, it can still need to hear what the step is worth. What it does by itself needs nothing. The author has the passage in mind, so everything in it looks obvious. To find out, give a case to a fresh agent without the passage, or look in transcripts at what agents did there. The same question helps with the brief of a reviewer or
@@ -317,7 +317,7 @@ The reason is general and tells no story of what once went wrong. The first draf
 objected to some of them too. The stories stay in the record, where someone who doubts the reason finds them.
 
 A reason has a price. It lengthens the page, and it gives the agent something to argue with, such as that it does not reach a small change. So the order still says what is enough. A cheaper step comes first, since a reason does not always suffice. The rule on commit messages below had one. It was read hours before the commits, so its place may have been the fault.
-Whether reasons make agents do more of these steps is not measured. We made no trial, because an earlier one, `grounding@methodology@trial-of-the-challenge`, could not tell which of two texts helped in short tasks, and the owner sees the habit in ordinary work. On 31 December 2026 one agent read AGENTS.md and the methods for such orders. It found twenty, and each had its reason in the record or a comment only. They hold it now, apart from the order to send one reviewer for each question. The reason we have there
+Whether reasons make agents do more of these steps is not measured. We made no trial, because an earlier one, `grounding@methodology@trial-of-telling-agents-to-challenge-the-owner`, could not tell which of two texts helped in short tasks, and the owner sees the habit in ordinary work. On 31 December 2026 one agent read AGENTS.md and the methods for such orders. It found twenty, and each had its reason in the record or a comment only. They hold it now, apart from the order to send one reviewer for each question. The reason we have there
 is that one reader for all is always cheaper and nobody notices what got only a glance. That specialists find more is not measured, per `design@methodology@review-axes`. The references and the roles were not read for this. Steps that could be made cheaper are in `issue@methodology@costly-steps-that-could-cost-less`.
 If costly steps are still skipped, look for a tool or a second reader before you write a longer reason.
 
@@ -355,7 +355,7 @@ A reminder can help when the occasion is hard to notice and the reader
 will encounter the reminder at that moment. Verify the premise. In one
 intake nine of ten reports from this repository for work begun after
 a restatement still reported a lapse in checking commit messages. See
-`issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`.
+`issue@methodology@no-cue-to-check-the-claims-of-a-commit-message`.
 Those reports give reason to question the sufficiency of restatement.
 They cannot establish which readers saw it or how often sessions in
 general miss the check.
@@ -368,7 +368,7 @@ reachability without claiming that anyone has broken it. A technique
 for constructing an independent test oracle can be useful even to a
 team whose current tests are effective. Waiting for a failure would
 withhold an engineering opportunity. Claims about actual improvements
-remain subject to `design@methodology@evidence-scope`. Teach extension authors to
+remain subject to `design@methodology@quality-of-a-method-is-judged-in-real-work`. Teach extension authors to
 distinguish receiving an instruction, acting on it and improving the
 result. Each requires different evidence.
 
@@ -436,7 +436,7 @@ check directly.
 
 Compare what readers receive together before and after the change.
 Restating a standard in several methods can let their criteria diverge.
-See `design@methodology@partition-by-argument` for the different
+See `design@methodology@subjects-follow-the-question-a-reader-brings` for the different
 measurement criteria once given to an author and a reviewer.
 A shared source or a clear route to the standard can preserve agreement.
 Removing a duplicate from a worker brief can also remove the only copy
@@ -445,7 +445,7 @@ against the procedure available there. See
 `design@methodology@independent-judgement` for how a reviewer can
 challenge the author's case.
 
-## Match evidence to the claim `subject:evidence-scope`
+## Match evidence to the claim `subject:quality-of-a-method-is-judged-in-real-work`
 
 A project can change what its agents receive and observe a change in
 what they do. Deciding whether to recommend that change elsewhere takes
@@ -491,7 +491,7 @@ question.
 
 We departed from this on 25 December 2026, with mistakes planted in real changes of this repository, and on 30 December with a made-up project, per `grounding-area@methodology@design-discussions`. Neither showed a difference that would decide anything. In the first, whether a report names a planted
 mistake takes little judgement to decide. The other objection stands, since a planted mistake need not
-resemble a real one. It was meant to decide whether new questions for a reviewer were worth keeping, and it did not settle that. See `design@methodology@observed-habits`.
+resemble a real one. It was meant to decide whether new questions for a reviewer were worth keeping, and it did not settle that. See `design@methodology@safeguards-lost-when-the-instructions-were-relaxed`.
 
 ### What can one real session tell us?
 
@@ -510,7 +510,7 @@ worth pursuing and to correct what we believed about delivery. A judgement
 about depth of participation or review needs work where those things are
 at stake.
 
-## Which safeguards did we lose by relaxing the instructions? `subject:observed-habits`
+## Which safeguards did we lose by relaxing the instructions? `subject:safeguards-lost-when-the-instructions-were-relaxed`
 
 The instructions of 0.12 were too rigid. Part of their strictness was form, and another part
 answered things agents had been seen to do. 0.13 replaced both at once, so some safeguards went with the form.
@@ -529,7 +529,7 @@ the reviewers, so a problem that crosses several subjects can be missed by all o
 | Who asks | About |
 | --- | --- |
 | The reader of the record and the reader of the exchange, whom nearly all work gets | The habits that damage the record without a sign. They do not depend on what the author saw. |
-| The reader of the record | Where a fact about users comes from, per `habit@agents@invents-a-ground`. The owner thinks that this habit is the source of many others. Also whether an open issue became false, was settled or got what it waited for, per `habit@agents@leaves-an-issue-behind`, and whether a text tells the change, per `habit@agents@tells-the-change`. |
+| The reader of the record | Where a fact about users comes from, per `habit@agents@invents-a-ground`. The owner thinks that this habit is the source of many others. Also whether an open issue became false, was settled or got what it waited for, per `habit@agents@leaves-an-issue-out-of-date`, and whether a text tells the change, per `habit@agents@tells-the-change`. |
 | The reader of the exchange | Whether every point of a report got an answer, per `habit@agents@drops-part-of-a-report` |
 | The author, in Implement | Who still needs the old form, per `habit@agents@keeps-compatibility-for-nobody` |
 | Every reviewer | A question that lies outside its assignment. It is the only correction to a poor choice of reviewers that does not come from the person who made it. |

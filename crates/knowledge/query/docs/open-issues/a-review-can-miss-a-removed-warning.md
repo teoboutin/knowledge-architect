@@ -5,7 +5,7 @@ kind: opportunity
 
 `show --tag` lists the marked headings of one tree. A reviewer looking
 only at the changed revision can miss a warning or an implementation
-gap removed with the old solution. See `design@knowledge@explicit-knowledge` for the purpose
+gap removed with the old solution. See `design@knowledge@declare-a-meaning-so-tools-can-select-it` for the purpose
 and limits of a comparison. Take this up on a later branch.
 
 ## Direction to try

@@ -75,7 +75,7 @@ since assembling it would change or drop what the project wrote.
 Committing generated pages costs larger differences whenever the map
 or a shared chapter changes. It can also stop a rewrite of history when
 two commits conflict there, as
-`design@check@check-publishes-the-generated-files-of-a-commit` explains.
+`design@check@history-gets-generated-files-from-the-checker` explains.
 We accept both so that readers can open their instructions without
 running anything. A harness that delivered project instructions reliably
 without a build would be a reason to look at this again.
@@ -143,7 +143,7 @@ We generate only for these two. Another harness can use the published role.
 - `relies-on` `grounding@harnesses@native-agent-definitions`
   The two harnesses, in the versions examined, cannot import a role and
   put a definition in context whole.
-- `relies-on` `grounding@harnesses@native-delivery-trial`
+- `relies-on` `grounding@harnesses@role-definitions-arrived-whole-in-trials`
   Claude Code and Codex delivered every definition whole to real agents.
 
 ### Why are methods plain pages and not skills, when roles are native agents?
@@ -233,7 +233,7 @@ A role insists on a report file because the harness tells agents not to
 write one. We tried the alternatives. Main sessions told to save each report
 kept condensed copies or none, and whole reports in the replies filled the
 main session. The role alone does not suffice. In 34 of 53 cases the agent wrote no file when the assignment named neither the file nor a
-scratch directory of the pool, and it always did when the file was named. So Review asks the caller to name it. See `grounding@methodology@report-custody`.
+scratch directory of the pool, and it always did when the file was named. So Review asks the caller to name it. See `grounding@methodology@agent-reports-can-get-lost-on-the-way`.
 
 The methods name the agents and say that launching them needs no permission.
 Both harnesses advise a session against launching agents, and the owner found
@@ -245,7 +245,7 @@ though it looks obvious.
 ### Where the files live
 
 Definitions live in a directory of ours in each harness, beside the
-project's own agents. See `design@check@agents-table` for selection and
+project's own agents. See `design@check@harness-list-decides-which-agents-are-written` for selection and
 clean-up. The files change with every shared passage in a role, twice
 when both harnesses are selected. A harness able to load a role from
 another file would be a reason to reconsider these copies.
@@ -265,7 +265,7 @@ representation, and the tool could still miss a consequence the agent
 discovers while working. We tried tracking work mechanically to deliver
 the matching guidance. The owner recalls substantial administrative
 effort for little value. See “Two ways of anticipating the next activity” in
-`grounding@methodology@shared-wording` for
+`grounding@methodology@repeated-instructions-drifted-and-lost-conditions` for
 that account and for the opposite difficulty of writing out every return
 to an earlier activity.
 
@@ -541,7 +541,7 @@ that targets the page.
 An addition leaves the shared passage visible, so a local departure can
 explain when and why it applies. The reader also meets the shared advice
 first, and has to be told which part the project replaces. See
-`design@methodology@configured-workflow` for what an addition can undo
+`design@methodology@how-much-authority-an-instruction-has` for what an addition can undo
 without removing a word.
 
 ### Organise references by the question they answer
@@ -644,7 +644,7 @@ revision was verified. Replacing the whole procedure costs the project
 upstream improvements to that text. Use an addition for an extra check
 when the original instructions still apply.
 
-## How much authority does an instruction have? `subject:configured-workflow`
+## How much authority does an instruction have? `subject:how-much-authority-an-instruction-has`
 
 ### Whose instructions apply?
 

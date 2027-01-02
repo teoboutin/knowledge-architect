@@ -29,7 +29,7 @@ The generator owns everything in both directories of agents. Put the
 project's own agents beside them. Agents get the permissions of the session
 that launches them, and the project is responsible for suitable isolation.
 
-%% See `design@knowledge-architect@supported-clients`.
+%% See `design@knowledge-architect@only-claude-code-and-codex-are-supported`.
 ## Can agents work in this environment?
 
 Verify each harness actually delivers AGENTS.md at startup.

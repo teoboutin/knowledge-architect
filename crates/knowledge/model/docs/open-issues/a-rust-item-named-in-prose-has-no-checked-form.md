@@ -7,7 +7,7 @@ Designs, guides and comments name Rust modules, types and functions in plain bac
 item moves or gets another name, `check` still passes, and nothing lists the places to repair. A `path` citation of a file would
 fail. This strains `goal@discover-and-use-project-knowledge`.
 
-`design@model@names-collected-where-declared` collects the name of a Rust item where it is declared, for extensions. It resolves
+`design@model@rust-names-count-only-where-declared` collects the name of a Rust item where it is declared, for extensions. It resolves
 no module path.
 
 ## What we met

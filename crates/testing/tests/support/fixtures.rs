@@ -401,7 +401,7 @@ const GAME_LOCATION: &str = "[locations.gdd]\ndescription = \"Test gdd records\"
 
 /// The manifest of a project that keeps its game design at a location, as a subject register in the
 /// location's own directory, with one directory for each area. See
-/// `design@model@home-at-the-carrier-path`.
+/// `design@model@register-in-a-location-s-own-directory`.
 pub const GAME_MANIFEST: &str =
     "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = []\n\n\

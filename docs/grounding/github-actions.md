@@ -39,7 +39,7 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   section `pull_request`: "Workflows will not run on `pull_request` activity if the pull request has
   a merge conflict. The merge conflict must be resolved first."
 
-## Which results can satisfy a merge requirement `subject:required-checks`
+## Which results can satisfy a merge requirement `subject:which-github-checks-satisfy-a-merge-requirement`
 
 ### Which checks a ruleset counts
 
@@ -68,7 +68,7 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   each workflow. If the check run is attached to an older workflow run, and the same workflow has a
   newer run on the commit, the check run doesn't count toward the requirement." The section is about
   check runs a workflow creates through the REST API with the `GITHUB_TOKEN`. The reading
-  `design@knowledge-architect@ci-trigger-shape` takes is the
+  `design@knowledge-architect@when-ci-runs-and-which-result-counts` takes is the
   sentence's general clause: a workflow's latest run on a commit is the check suite the requirement
   reads, so an earlier run of the same workflow on that commit is no verdict. That reading is this
   project's, not the page's.
@@ -131,7 +131,7 @@ The page on [repository limits](https://docs.github.com/en/repositories/creating
 says that "Merging a pull request using the "Rebase and merge" option is limited to 100 commits."
 A pull request of exactly 100 was merged here. We have not tried more.
 
-## What determines the shell and its failure behaviour `subject:step-shell`
+## What determines the shell and its failure behaviour `subject:github-steps-get-pipefail-only-with-explicit-bash`
 
 ### How a step's shell runs
 
@@ -141,7 +141,7 @@ A pull request of exactly 100 was merged here. We have not tried more.
   `path@elsewhere@docs/data/reusables/actions/supported-shells.md`, gives the command of an unspecified shell on Linux
   as `bash -e {0}`, and of `bash` as `bash --noprofile --norc -eo pipefail {0}`.
 
-## Which runs can reuse a build cache `subject:cache-reuse`
+## Which runs can reuse a build cache `subject:which-ci-runs-can-restore-a-build-cache`
 
 ### How a build cache is scoped and keyed
 

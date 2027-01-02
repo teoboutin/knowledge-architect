@@ -22,7 +22,7 @@ to be correct.
 ### Read the tree the commit recorded
 
 `commits` judges each message against the project stored in the same commit. Two other
-trees can resolve a citation, `design@check@message-references-resolve-in-either-tree`. The
+trees can resolve a citation, `design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`. The
 manifest, the documents, the generated files and whatever an extension needs are
 read from Git. Edits in the working directory have no influence.
 
@@ -55,7 +55,7 @@ earlier commit ignored. If those rules have changed, a path that was exempt can 
 reported now, and one that was not can be passed over. Consider this first when an
 old commit fails on a path to a build product.
 
-## How can a message name what its commit removes? `subject:message-references-resolve-in-either-tree`
+## How can a message name what its commit removes? `subject:a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`
 
 A commit repairs a defect, deletes the issue and says in its message which issue it
 closes. In the tree it records, the issue no longer exists. Checking that tree alone
@@ -118,7 +118,7 @@ The commit that upgrades a project replaces the records its parent held in older
 parent is read by today's rules, so an old entry defines nothing there. A message that
 cites one is reported, as is a citation of a decision written in the old layout.
 If the parent's manifest is not valid today, the parent counts as none. The changelog therefore
-asks for a message in plain words. `design@model@record-migration-window` tells what we tried.
+asks for a message in plain words. `design@model@no-mode-lets-old-records-pass` tells what we tried.
 
 - `relies-on` `design@check@a-commit-message-is-a-document`
 
@@ -189,7 +189,7 @@ finds the comment and the design together. Projects had to rearrange such a bran
 | --- | --- | --- |
 | Messages | All of the range | Nobody can correct one once it is on main. In a project whose messages quote an external source, an extension checks the quotation. |
 | Files | The newest | They are what the branch brings. The files in between are gone from main, and a later commit can correct them. |
-| Files that belong to one machine | All | Every clone receives them with the history, even if the next commit removes them. See `design@check@local-file-ignored`. |
+| Files that belong to one machine | All | Every clone receives them with the history, even if the next commit removes them. See `design@check@files-of-one-machine-stay-out-of-commits`. |
 
 On 25 December 2026 we split each of nine merges of a project into code and records. Eight or seven of them failed at the first of the two commits,
 depending on the order, and all nine passed as a whole. See `design@methodology@one-commit-for-the-records`.
@@ -395,7 +395,7 @@ tag and not the newest commit judged leads to, that is a finding. Other refs do 
 `klarch history` keeps, since nobody else receives them.
 
 It guarantees nothing. It helps to find some identifiers that will soon name nothing, on the
-machine of whoever wrote them, while an amend still repairs the message. A pass does not mention this search. By `principle@incomplete-verification` it names what was left out, and here that would be
+machine of whoever wrote them, while an amend still repairs the message. A pass does not mention this search. By `principle@answers-show-their-limits` it names what was left out, and here that would be
 a warning under every pass, about a search that is never complete. The help of the command says it once.
 
 A message that names a lost commit on purpose is refused too. Say in words what the commit was, since nobody else could look it up.

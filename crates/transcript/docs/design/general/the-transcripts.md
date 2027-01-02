@@ -3,7 +3,7 @@
 A transcript is the file in which Claude Code or Codex keeps one conversation with its agent.
 How they store it is in `grounding-area@harnesses@stored-sessions`. These subjects explain what we make of it.
 
-## What is `transcript` for, and where does it work? `subject:transcript-command-reads-any-project`
+## What is `transcript` for, and where does it work? `subject:what-the-transcript-reader-is-for`
 
 An agent reports its own work. To find out what the owner really said, or what was found and
 then forgotten, someone else has to read the conversation. The owner called this review "probably the single best idea I got in this project".
@@ -50,7 +50,7 @@ able to easily discover, extract and render transcripts for investigation and st
 They also expected it to "soon go down" as harnesses offer a stable interface to their sessions. In December 2026 the one of Codex was still experimental and left out what we need. See
 `design@transcript@codex-history-source`.
 
-## How does someone find a session, and what can an answer miss? `subject:transcript-query-verbs`
+## How does someone find a session, and what can an answer miss? `subject:finding-a-session-and-what-an-answer-misses`
 
 `list` finds sessions, `search` finds lines and `show` prints a conversation. `list --containing` takes words the owner typed.
 It is the way our reviewers use most to find a session.
@@ -131,7 +131,7 @@ branch field alone could lose a session without a word. Outside Git there are no
 
 A Codex session without any branch is named, since the filter cannot judge it.
 
-- `relies-on` `grounding@harnesses@claude-worktree-transcript`
+- `relies-on` `grounding@harnesses@a-branch-filter-can-miss-a-worktree-session`
 - `relies-on` `design@worktree-pool@feature-worktree-verb`
 
 ## Reading one conversation: where to start, and what is missing from it `subject:conversation-view`
@@ -188,12 +188,12 @@ In December 2026 one message of an agent on our machine had such a line. The res
   discussion lacks something the owner was told. Asked whether they see the short messages between tool calls, the owner said some but not all, and
   expected `show` to be right (Q1477, in `grounding@methodology@exchanges-with-the-owner`). That does not tell whether the ones they see are the ones we drop. Nobody has compared a screen with its file,
   or weighed a label of their own or a count in the header. Look again if someone remembers a message that `show` lacks.
-- **Replies of a workflow's agents** are in a file we do not read, per `grounding@harnesses@session-files`. The session does not hold them, per `grounding@harnesses@claude-workflows`.
+- **Replies of a workflow's agents** are in a file we do not read, per `grounding@harnesses@session-files`. The session does not hold them, per `grounding@harnesses@a-claude-workflow-hides-its-agents-replies`.
 - **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
 
 - `relies-on` `grounding@harnesses@texts-cut-from-a-session`
 
-## Who wrote a line, and how do we know? `subject:transcript-labels-in-code`
+## Who wrote a line, and how do we know? `subject:each-printed-line-is-labelled-by-author`
 
 Someone who quotes the owner relies on this. In the stored file most lines marked `user` are a tool's result or a text of the harness.
 Each line we print carries a label.
@@ -226,7 +226,7 @@ another one.
 A message is replaced if a later one of the owner has the same parent. It looks simpler to mark every message that the end of the session does not lead back to. That would
 have marked 140 messages on our machine, of which 7 were replaced. If the owner goes back several messages, only the first of those they abandoned gets the note. We have not met that case.
 
-Two more fields may say that the owner did not type a message, and `transcript` does not show them. See `issue@transcript@an-owner-line-may-not-be-the-owner-s-final-words`.
+Two more fields may say that the owner did not type a message, and `transcript` does not show them. See `issue@transcript@an-owner-line-may-not-be-typed-by-the-owner`.
 
 ### The harness speaks in the agent's place
 
@@ -265,7 +265,7 @@ Until December 2026 every new kind asked for a report. Of 150 retrospectives, 41
 A text means several words, or anything under a name such as `content` or `prompt`. This asks too often rather than too rarely. A new field on a known line goes unnoticed, which is
 how the marks of an accepted suggestion escaped us.
 
-`design@methodology@unrecognised-entries-reach-upstream` says why the request stands with the finding.
+`design@methodology@unknown-transcript-data-is-reported-where-it-is-met` says why the request stands with the finding.
 
 ### One bad file must not hide the others
 

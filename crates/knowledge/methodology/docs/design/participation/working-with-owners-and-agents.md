@@ -96,7 +96,7 @@ written in prose. Reconsider this division if agents repeatedly take
 reserved actions because a tool let them, or if intended adopters have
 to work under continuous supervision.
 
-## Reconcile a worker before releasing its checkout `subject:worker-lifetime-delivery`
+## Reconcile a worker before releasing its checkout `subject:a-report-does-not-prove-the-worker-stopped`
 
 ### An answer can arrive before the work stops
 
@@ -174,7 +174,7 @@ neither accuracy nor coverage. In our first intake of retrospective
 reports, 14 of 40 findings would have been recorded or applied wrongly
 if taken as they stood. Some had already been repaired and others
 rested on a false premise. See
-`grounding@methodology@intake-reliability`.
+`grounding@methodology@how-far-session-reports-could-be-trusted`.
 
 ### Let the claim suggest the check
 

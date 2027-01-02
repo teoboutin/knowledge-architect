@@ -107,7 +107,7 @@ renumber a version it has already published. We take a release that announces no
 skipped by mistake then passes. The next patch is still reported after a minor release
 without an entry. That happens to a crate that shares its version with some of the changelog crates but not all, since each is then judged alone. Listing that patch under `[changelog] unclassed` silences it.
 
-- `relies-on` `grounding@check@version-compatibility`
+- `relies-on` `grounding@check@which-releases-cargo-considers-compatible`
 - `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`
 
 ## Will the changelog reach people who install the crate? `subject:changelog-include-check`
@@ -165,7 +165,7 @@ Categories, in order: Migration, New features, Workflow.
 ```
 
 The sentences are fixed because `klarch changelog` reads them back. See
-`design@query@changelog-places-each-crate-by-its-own-preamble`.
+`design@query@changelog-entries-read-by-their-own-crate-s-categories`.
 
 ### Compare it and leave the edit to the author
 
@@ -194,7 +194,7 @@ already published keep the old address.
 
 - `relies-on` `design@check@safe-fix-definition`
 
-## What if a generated changelog is no longer generated? `subject:generated-header-at-an-unassembled-path`
+## What if a generated changelog is no longer generated? `subject:a-leftover-assembled-changelog-is-reported`
 
 A project with two published crates drops one of them. The assembled changelog is
 no longer produced, as `design@model@assembled-changelog-from-two-crates` explains,

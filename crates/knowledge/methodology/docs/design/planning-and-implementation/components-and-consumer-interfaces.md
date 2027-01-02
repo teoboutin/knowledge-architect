@@ -63,7 +63,7 @@ Test the proposed interface with an actual caller. If the two sides
 turn out to need each other, reconsider the cut. Cargo refuses the cycle
 except through development dependencies. There, a unit test links two copies of
 the same library whose types are incompatible. See
-`grounding@methodology@workspace-examples`.
+`grounding@methodology@what-cargo-allows-across-crate-boundaries`.
 
 ## Identify the consumer interface by use `subject:consumer-interface-argued-from-goals`
 
@@ -88,7 +88,7 @@ See `issue@methodology@re-exported-interface-items-are-hard-to-see-from-the-defi
 ### When would a promise on every public item make sense?
 
 Rust makes that promise and publishes the classes of breaking change it
-still permits. See `grounding@methodology@compatibility-exceptions`.
+still permits. See `grounding@methodology@rust-allows-some-breaking-changes-in-minor-releases`.
 A project with many unknown users cannot establish which items they
 rely on, and the wider promise spares it the attempt. A project whose
 goals name its consumers and their uses can answer the question more
@@ -125,4 +125,4 @@ to write retry logic can expose the missing promise even when every
 documentation lint passes. Implementation teaches that exercise.
 Adopters choose their own lint policies. A project choosing them
 should consider where the definitions live, as explained in
-`design@methodology@documentation-lints-asked-where-the-review-relies`.
+`design@methodology@documentation-lints-follow-definitions`.

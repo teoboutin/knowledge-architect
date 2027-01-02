@@ -65,7 +65,7 @@ The four variables that change how Git reads a path, such as `GIT_LITERAL_PATHSP
 
 - `relies-on` `design@model@git-supplies-the-walk`
 
-## Why is a user's own ignore file left out? `subject:per-user-ignore-file-pinned`
+## Why is a user's own ignore file left out? `subject:per-user-ignore-file-left-out`
 
 A developer can ignore files for all their projects in their home directory. One line
 there would take a document out of every check on that machine, and on no
@@ -172,7 +172,7 @@ for Windows rejects `\` in the index. We read that and did not run it. So a path
 written with `/` when it goes to Git on its input or in the name of an object. A file whose own name holds
 `\`, which only another system can create, is then mistaken for a path. That and the
 places that still decode names are in
-`issue@git@paths-are-decoded-outside-the-listings`.
+`issue@git@non-utf-8-and-backslash-names-get-a-wrong-answer`.
 
 ### A path given as an argument keeps the system's spelling
 

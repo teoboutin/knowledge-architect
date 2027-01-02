@@ -169,7 +169,7 @@ written, and the version check leaves those releases alone.
 A line that is neither a heading, an entry nor its continuation is recorded as
 unread, with its position. The rest of the file is still parsed. The checker
 reports the line, and anything that would drop it has to stop, as
-`design@model@assembled-file-not-overwritten` explains.
+`design@model@assembled-changelog-written-only-if-nothing-is-lost` explains.
 
 A malformed entry does not prevent the model from being built. No subject or
 citation gets its identity from an entry, so a misspelt category cannot hide a
@@ -213,8 +213,8 @@ each. That calls for a rule about which steps are allowed between them. Acceptin
 the heading and skipping the check would be a smaller change, though a reader
 could then take a pass to cover a release nobody examined.
 
-- `relies-on` `grounding@check@version-compatibility`
-- `relies-on` `design@model@assembled-file-not-overwritten`
+- `relies-on` `grounding@check@which-releases-cargo-considers-compatible`
+- `relies-on` `design@model@assembled-changelog-written-only-if-nothing-is-lost`
 
 ## Why does a crate's changelog skip versions? `subject:absent-version-section`
 
@@ -261,7 +261,7 @@ the file when it adds its second crate.
 
 The file generated earlier stays on disk, and no command maintains it any more.
 It becomes an ordinary file that belongs to the project, and the checker points
-out the leftover. See `design@check@generated-header-at-an-unassembled-path`.
+out the leftover. See `design@check@a-leftover-assembled-changelog-is-reported`.
 
 ## Where does the changelog of the whole project live? `subject:assembled-changelog-location`
 
@@ -304,7 +304,7 @@ The path is normalised in the way of
 `design@model@declared-path-spelled-as-git-lists-it`, so that two spellings of one
 file cannot escape the comparison.
 
-- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `relies-on` `design@knowledge-architect@tools-protect-work-outside-disposable-places`
 
 ## How should entries from several crates be arranged? `subject:assembled-changelog-layout`
 
@@ -352,7 +352,7 @@ directly under the version.
 uses the same arrangement, so that a reader finds the required changes in the
 same place. Those crates may come from different projects with different
 categories. Each one is placed according to what its own file states, as
-`design@query@changelog-places-each-crate-by-its-own-preamble` explains. Crates
+`design@query@changelog-entries-read-by-their-own-crate-s-categories` explains. Crates
 without categories for a version come before the categories.
 
 ## How could a setting forge part of a changelog? `subject:preamble-values-hold-no-line-break`
@@ -382,9 +382,9 @@ looking at the rendered page would see a separate line that no check had read as
 one.
 
 - `relies-on` `design@check@category-order-in-preamble`
-- `relies-on` `grounding@model@line-boundaries`
+- `relies-on` `grounding@model@a-lone-carriage-return-ends-a-commonmark-line`
 
-## When should we refuse to write the assembled changelog? `subject:assembled-file-not-overwritten`
+## When should we refuse to write the assembled changelog? `subject:assembled-changelog-written-only-if-nothing-is-lost`
 
 Suppose an author types “Next Release” with a capital R. The model does not
 recognise the heading and takes every line below it for part of the file's
@@ -436,6 +436,6 @@ never saw it. A note inside the file could help them, but they would still have
 to find the missing entries in a repository they may not know. The contributor
 running the command has the sources at hand and is shown the line to repair.
 
-- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `relies-on` `design@knowledge-architect@tools-protect-work-outside-disposable-places`
 - `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
 - `relies-on` `design@check@category-order-in-preamble`

@@ -12,4 +12,4 @@ No wrong quotation is known to have come from this.
 ## Leads
 
 - Send a dictated, a pasted and a suggested message through remote control, and compare the stored lines.
-- If the fields mean that somebody else chose the words, add a note beside the label as for an accepted suggestion. See `design@transcript@transcript-labels-in-code`.
+- If the fields mean that somebody else chose the words, add a note beside the label as for an accepted suggestion. See `design@transcript@each-printed-line-is-labelled-by-author`.

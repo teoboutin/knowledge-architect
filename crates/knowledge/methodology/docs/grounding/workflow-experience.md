@@ -68,7 +68,7 @@ whether to write a statement at all at 1d7c25ca9 followed both passes.
 For the owner's objection to estimating the cost of unnecessary
 readings, see the account of Q23 in the commit message at 4eb69e1f1.
 
-## What searchers could find and how much they read `subject:record-search-coverage`
+## What searchers could find and how much they read `subject:what-record-searches-by-many-agents-missed-and-cost`
 
 ### Record search
 
@@ -286,7 +286,7 @@ are judgements about what someone would have missed in the absence
 of the warning. They concern the practice before that specification,
 not the effectiveness of the later admission criteria.
 
-## Misattributed words of the owner, and copied rules that disagreed `subject:workflow-consistency`
+## Misattributed words of the owner, and copied rules that disagreed `subject:misattributed-owner-words-and-conflicting-rules`
 
 ### Consistency and attribution
 
@@ -306,7 +306,7 @@ not the effectiveness of the later admission criteria.
   without the skill. Of three bounded uses one retrospective file counts, two were classed on a false
   condition and caught only at merge review (rejected.md, bounded-by-three-conditions).
 
-## What earlier reports could establish `subject:intake-reliability`
+## What earlier reports could establish `subject:how-far-session-reports-could-be-trusted`
 
 ### Prior intake
 
@@ -344,7 +344,7 @@ These are accounts without counts.
   it can preserve quality while allowing greater discretion concerns
   future use.
 
-## Edits made without reading the skill that governed them `subject:nested-activities`
+## Edits made without reading the skill that governed them `subject:edits-made-without-reading-the-governing-skill`
 
 ### When another activity arises inside a task
 
@@ -369,7 +369,7 @@ These reports establish missed consultations. Forgetting an earlier
 instruction is one suspected explanation. Whether each edit would have
 benefited from the entire skill is a separate question.
 
-## What readers still had to infer from repeated advice `subject:shared-wording`
+## What readers still had to infer from repeated advice `subject:repeated-instructions-drifted-and-lost-conditions`
 
 ### Partial explanations and shared wording
 

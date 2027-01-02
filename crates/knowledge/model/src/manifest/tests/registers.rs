@@ -432,7 +432,7 @@ fn carries_is_refused_on_every_register() {
 }
 
 /// A location whose register has `dir = "."` is that register's home, so any other home would sit
-/// inside it, per `design@model@home-at-the-carrier-path`.
+/// inside it, per `design@model@register-in-a-location-s-own-directory`.
 #[test]
 fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
     let body = "[locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\", \"issue\"]\n\n\

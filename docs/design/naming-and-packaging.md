@@ -92,7 +92,7 @@ If different text makes agents act differently, it still gets a changelog entry,
 It would only serve programs in other languages. Rust programs already get every finding as data. The owner raised the
 idea and concluded that it "serves little to no purpose".
 
-## When may a public type grow without breaking anyone? `subject:ne-minimal`
+## When may a public type grow without breaking anyone? `subject:few-public-types-are-non-exhaustive`
 
 Four types are marked `#[non_exhaustive]`: `cli::Command`, `extension::Inputs`, `extension::ExtensionReport` and
 `extension::Resolution`. Nobody can usefully match on them or build them field by field. A program passes a command on, the checker fills the
@@ -122,7 +122,7 @@ defines it builds the text from them. So the kind and the text cannot disagree, 
 proposed this over a kind written as a string, at the cost of "a bit of flexibility on messages".
 
 The words stay in the crate that knows the cause, since `show` explains an unresolved citation without the checker. See
-`design@model@cause-words-in-the-resolver`.
+`design@model@model-explains-the-problems-it-detects`.
 
 ### An extension uses one variant, `Custom`
 
@@ -132,7 +132,7 @@ own variants are public so that our tests can reach them, and are documented as 
 or prints it. Then we can remove a check or change what a variant holds without breaking anyone. We know one project whose
 tests match on one of ours.
 
-- `relies-on` `design@model@cause-words-in-the-resolver`
+- `relies-on` `design@model@model-explains-the-problems-it-detects`
 
 ## What does a published package contain? `subject:package-include-whitelist`
 

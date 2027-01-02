@@ -4,7 +4,7 @@ kind: opportunity
 # A mutation cannot span several files, or create one
 
 `mutate run` changes one file that exists. `--file` names it even when a patch already does. The limit was inherited and nobody chose it, as
-`design@mutate@mutation-command` says.
+`design@mutate@the-caller-writes-the-mutation` says.
 
 ## Where it stood in the way
 

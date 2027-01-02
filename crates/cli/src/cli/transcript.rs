@@ -107,7 +107,7 @@ pub struct TranscriptShowArgs {
     /// and projects, the user name outside a path, tokens and keys stay, and `--tools` prints many.
     /// Read the result before you publish it.
     // Not `--anonymize`, which would promise too much. A GitHub login or a person's name can stay in
-    // the output, per `design@transcript@show-redacts-private-data`.
+    // the output, per `design@transcript@redact-option-guarantees-nothing`.
     #[arg(long)]
     pub redact: bool,
 }
@@ -156,7 +156,7 @@ pub struct TranscriptSearchArgs {
 }
 
 /// A date, checked while parsing by the rule of the transcript crate, per
-/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
+/// `design@knowledge-architect@an-invalid-invocation-is-refused-while-parsing`.
 fn since(value: &str) -> Result<String, String> {
     knowledge_architect_transcript::check_since(value).map(|()| value.to_string())
 }

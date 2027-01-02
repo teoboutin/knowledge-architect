@@ -4,7 +4,7 @@ kind: observation
 # Agents that work in slots make their session list every project skill again
 
 A slot is a checkout, so it holds its own copy of the project's skills. After an agent reads a file there, Claude Code
-can list that copy to the agent, and most listings came without such a read, per `grounding@harnesses@second-agents-file`. It also lists it to the session that launched the agent and to
+can list that copy to the agent, and most listings came without such a read, per `grounding@harnesses@reading-in-another-checkout-can-add-its-agents-file`. It also lists it to the session that launched the agent and to
 other agents of that session. We do not know how the listing gets there.
 
 This repository no longer ships skills, so the cost falls on projects that have their own.

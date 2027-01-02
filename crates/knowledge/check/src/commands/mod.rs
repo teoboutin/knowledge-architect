@@ -8,7 +8,7 @@
 //! Pass each function a manifest that [`crate::extension::configure`] has examined, even without an
 //! extension. Otherwise [`check`] can pass although nobody reads one of its tables. Nothing enforces
 //! this, per
-//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+//! `issue@knowledge-architect@some-commands-print-instead-of-returning-a-result`.
 //!
 //! `checker` holds the source directories of the libraries in the running binary, per
 //! `design@check@checker-directories-are-compiled-in`.
@@ -100,7 +100,7 @@ pub fn check(
 ///
 /// A sentence that somebody added to a generated file is lost. So is a stray file in the directory
 /// of the handbook or of its agent definitions, even one that Git has never tracked. Run `check`
-/// first to see what would change. See `design@check@index-takes-no-dry-run`.
+/// first to see what would change. See `design@check@regeneration-discards-hand-edits`.
 ///
 /// A write that fails, in the working tree or in the index, is the outcome's
 /// [`failure`](IndexOutcome::failure), beside the files already written.
@@ -209,7 +209,7 @@ fn refuse_another_version_built_at(
         )),
         Pin::Fixture if is_a_library_fixture(root, own, checker_dirs) => Ok(()),
         // Someone reads this in a test project whose library the binary does not link, or in an
-        // ordinary project. Each needs its own repair, per `design@check@checked-sentinel-values`.
+        // ordinary project. Each needs its own repair, per `design@check@self-and-fixture-pins-are-confirmed-by-the-build`.
         Pin::Fixture => Err(format!(
             "\"fixture\" is only valid for a mock project inside a library this binary links\n       \
              in a mock project of a library: run a binary built with that library; in any other \
@@ -397,7 +397,7 @@ fn fix_then_check(
     };
     // Staged with a partial commit, files written from the working tree would make a commit that
     // fails its own check. Refuse that, and refuse too when the staged side cannot be computed, per
-    // `design@check@fix-refusal-mixed-state`.
+    // `design@check@fix-refuses-to-spoil-a-partial-commit`.
     let staged_differs = match crate::git::index_differs_from_head(manifest.root()) {
         Ok(differs) => differs,
         Err(e) => return refused(FixRefusal::IndexNotCompared(e.to_string())),
@@ -597,7 +597,7 @@ fn differing_paths(working: &[(PathBuf, String)], staged: &[(PathBuf, String)]) 
 /// Refuse every destination that cannot be written, before any is written.
 ///
 /// A missing directory of the handbook is created later. An extension's or the changelog's is more
-/// likely a misspelling, per `design@check@index-takes-no-dry-run`.
+/// likely a misspelling, per `design@check@regeneration-discards-hand-edits`.
 fn check_destinations(
     manifest: &Manifest,
     generated: &[(PathBuf, String)],

@@ -1,6 +1,6 @@
 # Reading and maintaining explanations
 
-## Which distinctions should the model carry? `subject:choosing-structure`
+## Which distinctions should the model carry? `subject:when-the-model-should-carry-a-distinction`
 
 A contributor who has identified a dependency can name it once.
 That lets later readers retrieve the affected arguments together.
@@ -54,7 +54,7 @@ instructions together can remove the need for the reference.
 
 A warning illustrates another possibility. A tool can select the
 subject by a marked passage while readers cite the whole explanation.
-See `design@knowledge@explicit-knowledge`.
+See `design@knowledge@declare-a-meaning-so-tools-can-select-it`.
 
 ## When can exploration trust the record? `subject:validity-for-exploration`
 
@@ -246,16 +246,16 @@ gets in the way of investigation.
 
 A contributor looking for uses of a design can miss planned
 work just as easily as an existing caller. See
-`design@model@plan-item-scope` for the cost when a cited document retires.
+`design@model@only-working-documents-cite-their-headings` for the cost when a cited document retires.
 
 The scope still matters. An intentionally excluded file contributes
 no citations. A valid record can omit a dependence entirely. Even a
 correct declaration can be lost by a query that interprets the target
 differently from the checker. Try following a known use in both
 directions through the actual operation. See
-`principle@incomplete-verification` and `design@knowledge@explicit-knowledge`.
+`principle@answers-show-their-limits` and `design@knowledge@declare-a-meaning-so-tools-can-select-it`.
 
-## What can a reader infer from the absence of a match? `subject:explicit-knowledge`
+## What can a reader infer from the absence of a match? `subject:declare-a-meaning-so-tools-can-select-it`
 
 A reader looking for a warning might find a heading about a migration
 that lost citations. The same words could introduce a historical account,
@@ -340,7 +340,7 @@ comparison. Let the reviewer choose what to pursue. Requiring a verdict
 on every heading would make review cost grow with the accumulated list.
 Keep the outline separate when even the title could give away the
 answer a cold reader is meant to discover. Implementation remains
-open in `issue@query@warning-outline-for-review`.
+open in `issue@query@a-review-can-miss-a-removed-warning`.
 
 ### Define simple conventions for the knowledge tools must recognise `principle:conventions-for-modelled-knowledge`
 

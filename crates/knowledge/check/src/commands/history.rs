@@ -37,7 +37,7 @@ type Record = (Assembly, Entities);
 ///
 /// We report a reference that resolves neither there nor in one of `parent` and `last`, the newest
 /// commit judged. A badly written one is reported when its own tree or the parent's holds what it
-/// names. See `design@check@message-references-resolve-in-either-tree`. The extensions judge with what
+/// names. See `design@check@a-message-may-cite-what-its-commit-removes-or-a-later-one-adds`. The extensions judge with what
 /// they prepared over `extended` alone.
 fn judge_message(
     text: &str,
@@ -468,7 +468,7 @@ pub fn commits(
 }
 
 /// The files of one machine that the commit `sha` holds. Removing them later does not help, since
-/// every clone receives them with the history. See `design@check@local-file-ignored`.
+/// every clone receives them with the history. See `design@check@files-of-one-machine-stay-out-of-commits`.
 fn private_files(root: &Path, sha: &ObjectId) -> Result<Vec<Finding>, String> {
     let listed = crate::git::snapshot_entries(root, Source::Commit(sha))
         .map_err(|e| format!("git could not list the files of {sha}: {e}"))?;

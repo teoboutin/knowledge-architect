@@ -5,7 +5,7 @@ complete projects, which we call mocks. The published part is a few functions fo
 authors of extensions. Why the two share a crate, and why no crate depends on it, is in
 `design@knowledge-architect@testing-crate`.
 
-## Where does a new test go, and over which project? `subject:binary-tests-in-testing`
+## Where does a new test go, and over which project? `subject:where-a-new-test-goes`
 
 A test over a mock goes through the manifest, the list of files and every phase, as a user's run
 does. A rule can be right about a piece of text and still never reach the file.
@@ -21,7 +21,7 @@ does. A rule can be right about a piece of text and still never reach the file.
 | `gates` and `mutate` | In those crates. Their tests need nothing of `klarch`. |
 
 The second row holds because a finding is a value that says what was raised, where and about what, while its wording may change, per
-`design@knowledge-architect@cause-text-by-fragment-unless-absence`. The owner asked on 7 December 2026 that a test look "at the list of Findings", and
+`design@knowledge-architect@tests-compare-the-finding-before-its-text`. The owner asked on 7 December 2026 that a test look "at the list of Findings", and
 "not to capture an stdout or similar". They drew the limit on the other side too, as our plan of November 2026 quotes them. A test of "an
 internal that would have no observable effect to a public consumer" does not belong here.
 
@@ -78,7 +78,7 @@ says the same.
 ### Keep the mocks in the format that projects use
 
 From 19 to 23 December 2026 every mock used a setting that let a project keep records of version 0.12, so nearly every test ran on a format
-we were about to drop. Such a setting can hide that nobody moved, per `principle@migration-by-hand`. Converting them then emptied one test, which went on passing until someone
+we were about to drop. Such a setting can hide that nobody moved, per `principle@compatibility-and-converters-need-a-reason`. Converting them then emptied one test, which went on passing until someone
 broke the code on purpose.
 
 When a setting lets projects keep an older form, ask which mock covers a project without it. A test about upgrading makes the old form in
@@ -96,7 +96,7 @@ this to "save a bit of test time already". Starting processes takes much of the 
 
 So most tests should move, with a few that start the program. The commands of the checker, of `query`, of the worktree pool and of `transcript` already return what they found, so a new test can call
 the library. The other commands still print, and what goes to stdout cannot be read from inside the test.
-`issue@testing@a-test-of-what-klarch-does-runs-the-built-binary` has the figures and what is in the way.
+`issue@testing@run-most-klarch-tests-in-process` has the figures and what is in the way.
 
 ### What can run inside it today
 

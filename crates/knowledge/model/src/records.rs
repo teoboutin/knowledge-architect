@@ -385,7 +385,7 @@ impl Inbound {
 pub const RETIRED_CONSTRAINS_LABEL: &str = "**Constrains:**";
 
 /// The former label of a list of premises, recognized only to report what has to be migrated. A
-/// premise is declared by a `relies-on` bullet today, per `design@model@relies-on-list`.
+/// premise is declared by a `relies-on` bullet today, per `design@model@a-relies-on-bullet-belongs-to-the-innermost-entry`.
 pub const RELIES_ON_LABEL: &str = "**Relies on:**";
 
 /// The lines that hold `label` alone, except for HTML comments on the line. Lines in a fence or an

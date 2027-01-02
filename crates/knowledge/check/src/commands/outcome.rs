@@ -68,7 +68,7 @@ pub enum FixRefusal {
     /// tell whether the fix would spoil a partial commit.
     StagedNotGenerated(String),
     /// The fix would write files that the staged tree needs with other text, per
-    /// `design@check@fix-refusal-mixed-state`.
+    /// `design@check@fix-refuses-to-spoil-a-partial-commit`.
     StagedDiffers {
         /// Those files, relative to the project's root.
         paths: Vec<PathBuf>,

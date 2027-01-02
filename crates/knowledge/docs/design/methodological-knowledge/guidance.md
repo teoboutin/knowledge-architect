@@ -122,7 +122,7 @@ than to teach someone when to choose it. They do not establish why any
 particular instruction became compulsory. In particular, repairing
 ambiguity can also restore freedom by making clear that a technique is
 optional. The distinction between responsibilities, plain instructions and
-guidance in `design@methodology@configured-workflow` lets authors
+guidance in `design@methodology@how-much-authority-an-instruction-has` lets authors
 help with a choice while keeping it open.
 
 ### How much justification does a change deserve?
@@ -162,7 +162,7 @@ A method can keep implementation aligned with the agreed design yet
 give little help when a discovery undermines that design. The owner
 reported both strengths and difficulties of this kind in the earlier
 workflow. See the owner reports in
-`grounding@methodology@intake-reliability`. The two
+`grounding@methodology@how-far-session-reports-could-be-trusted`. The two
 concerns can arise in the same piece of work. Imagine an optimisation
 that preserves an existing defect precisely because the plan called
 for equivalence.
@@ -179,7 +179,7 @@ This distinction applies both to deciding when a responsibility arises
 and to choosing a technique once it does. An instruction can specify
 exact occasions or entrust the assessment of risk to a contributor.
 Either can leave the technique open. The discussion of breadth and
-ambiguity in `grounding@methodology@stable-goals` makes
+ambiguity in `grounding@methodology@goals-stay-precise-without-naming-a-solution` makes
 a related distinction for goals. A clear commitment can admit several
 designs.
 
@@ -327,7 +327,7 @@ Reviews show both sides. With light instructions, agents skip them or keep them
 superficial. With the old rule they never stopped. So one part is now mandatory and has an
 end. Before integration, each question the work raises is answered once by someone independent, and by a reviewer of its
 own unless the change is very small, per `design@methodology@review-axes`. When before that, and whether a repair is read again, is left to the agent. See
-`design@methodology@review-repair-appended-or-folded`.
+`design@methodology@when-a-repair-needs-another-review`.
 
 If agents keep skipping something that a method only recommends, find out first whether
 they saw it and understood why it helps. Then try a plain instruction where the choice is made, per `design@methodology@instruction-admission`. Both are often cheaper than a rule is to live with.

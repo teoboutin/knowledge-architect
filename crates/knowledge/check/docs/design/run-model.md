@@ -47,7 +47,7 @@ changing it.
 
 - `relies-on` `design@check@phases-gate-the-report`
 
-## Why can't I run a single check? `subject:no-check-selected`
+## Why can't I run a single check? `subject:a-single-check-cannot-be-run-alone`
 
 Someone repairing links may want to run only the link check. We offered this
 once through an option named `--only` and removed it.
@@ -75,7 +75,7 @@ A full run that takes long enough to interrupt editing would reopen the
 question. Measure first, since most of the time may go into building the model,
 which a selection does not avoid.
 
-## Why can't a project turn off a rule? `subject:the-regime-has-no-opt-out`
+## Why can't a project turn off a rule? `subject:no-switch-turns-off-a-rule`
 
 A contributor blocked by a finding can often make it disappear cheaply if the
 rule has a switch. They have one file in mind. The switch also silences the next
@@ -98,7 +98,7 @@ the way that kind is recognised.
 | --- | --- |
 | An exclusion under `[walk]` | The files are not read, and the manifest shows it. |
 | A register, a changelog table or a citation-free glob | New obligations on the documents read. A register can change which files are documents. |
-| A list of worker harnesses, even an empty one | No check is relaxed. The handbook is still required under `design@check@shared-entry`. |
+| A list of worker harnesses, even an empty one | No check is relaxed. The handbook is still required under `design@check@handbook-must-match-its-sources-and-the-running-tool`. |
 
 ### Some exclusions belong to the layout
 
@@ -106,7 +106,7 @@ The walk skips plan material, archived discussion excerpts and material
 directories at any depth in subject registers. Declaring such a register
 can therefore take existing files out of the walk. A survey may preserve the
 very mistake it reports, and correcting it would destroy the evidence. The plan
-that uses the survey is checked. See `design@model@a-harvested-slice-is-frozen`.
+that uses the survey is checked. See `design@model@material-is-not-checked-and-defines-nothing`.
 
 An exclusion can still remove more than its author intended. A row naming the
 manifest or a component's README passes today, which
@@ -136,7 +136,7 @@ The three stale files above share a command, and the first could lose its only
 copy of an edit. The advice for a handbook page therefore says to move direct
 edits into the sources first. That warning holds whatever the cause, so it
 needs no guess about what happened. See
-`design@check@index-takes-no-dry-run`.
+`design@check@regeneration-discards-hand-edits`.
 
 ### A safe automatic repair is not the test
 
@@ -172,7 +172,7 @@ is compared with them.
 Outside generated destinations a finding leaves the edit to the contributor,
 however obvious the repair. Git's index and history are left alone too, since a fix cannot
 know what someone means to commit. The separate command described in
-`design@check@index-staged-write` writes to the index because its caller asked.
+`design@check@generate-staged-writes-only-the-index` writes to the index because its caller asked.
 Doing the mechanical part for people serves
 `goal@coherence-across-contributions` only while it stays mechanical.
 
@@ -180,12 +180,12 @@ Doing the mechanical part for people serves
 
 A contributor can edit a generated page directly, and those words may exist
 nowhere else. Its replacement is fully determined and still destroys them. See
-`design@check@index-takes-no-dry-run` for the warning given beforehand and
-`issue@check@handbook-edit-before-regeneration` for the open question.
+`design@check@regeneration-discards-hand-edits` for the warning given beforehand and
+`issue@check@regeneration-can-delete-handbook-edits` for the open question.
 
 Taking over a file that a project already wrote, such as its introduction, needs
 a decision about who owns the text. Adoption handles that separately under
-`design@cli@setup-ownership`.
+`design@cli@adoption-keeps-what-the-project-wrote`.
 
 - `relies-on` `design@check@generated-files-are-pure`
 
@@ -242,7 +242,7 @@ The check can verify a file without writing it. A history rewrite can compute th
 assembled changelog and the collections of principles for each new commit instead
 of merging them. It leaves handbook pages as they were, because regenerating them
 would put today's methods into an old commit, per
-`design@check@check-publishes-the-generated-files-of-a-commit`. Before adding an input to a
+`design@check@history-gets-generated-files-from-the-checker`. Before adding an input to a
 generator, ask whether both would still find it. A value taken from the clock,
 the environment or the network would not be there.
 
