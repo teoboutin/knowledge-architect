@@ -31,3 +31,9 @@ review stayed incomplete, though its findings were good.
 Reviewers now look for evidence themselves, for the reasons in
 `design@methodology@reviewers-look-for-evidence-themselves`. That covers reviewers of current work.
 What to preserve for later investigators is still open.
+
+## Studies that nobody opened for a later choice
+
+In January 2027 an agent recommended to order a premortem, and the owner agreed. A reviewer then found a study of ours that argues for keeping it optional, in a plan that had been
+retired, and the choice was taken back. No design had named the study. Agents then compared most of that plan's studies with the record. Nearly all of their conclusions were
+in use, and about a dozen small ones were not. So a summary carried most of what mattered, and a design that names its study would have spared the detour.

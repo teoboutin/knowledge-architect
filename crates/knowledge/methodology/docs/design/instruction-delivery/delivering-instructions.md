@@ -428,7 +428,10 @@ that targets the page.
 
 An addition leaves the shared passage visible, so a local departure can
 explain when and why it applies. The reader also meets the shared advice
-first, and has to be told which part the project replaces. See
+first, and has to be told which part the project replaces.
+Where that is said matters too. This project sends defects of the workflow to its own issues, and the shared text of 0.12 sent them to a session report. Our exception stood in
+another section than the one a session acts on at that moment, and an issue of that time counts six sessions from 14 November to 6 December 2026 that followed the shared
+text, or began to (`git show 1c50685b4^:crates/methodology/docs/open-issues/patching-an-installed-skill.md`). At least one had the exception in context. So Setup asks to put it close to where the reader acts. See
 `design@methodology@readers-are-told-what-binds` for what an addition can undo
 without removing a word.
 

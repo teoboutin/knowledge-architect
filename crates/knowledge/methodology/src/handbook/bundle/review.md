@@ -386,7 +386,7 @@ question aside.
 
 %% See `design@methodology@when-a-repair-needs-another-review`.
 A repair looks finished because someone told you what to change, and it can bring a fault of its own. Check your repairs yourself, and decide whether someone should read them. That pays when a repair makes a
-new consequential choice or touches what the reviewer had tested. Correcting one broken link needs no reader. Changing
+new consequential choice, adds or changes what the code does, or touches what the reviewer had tested. Correcting one broken link, or a line of code whose effect you can check directly, needs no reader. Changing
 the generator that writes every link needs one. A fresh reader can question what the first one took for granted. The original reviewer often judges a
 subtle repair best, and can explain why they considered something a
 defect. If each round finds faults in the last repair, stop

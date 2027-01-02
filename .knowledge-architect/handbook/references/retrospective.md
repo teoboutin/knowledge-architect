@@ -33,7 +33,7 @@ and wrote a script" shows a lack to whoever reads several reports.
 - Write a number only if it matters, and check it.
 - If nothing stood out, say what happened and stop. Do not look for a finding to fill the report.
 - Name the file after its date, project and subject, since one directory can serve several projects. Give
-  the version of knowledge-architect in it. Follow the project's
+  the version of knowledge-architect in it, and for a finding on how the harness behaves, the harness and its version too. Follow the project's
   policy on private details.
 
 **Nobody owes a report anything.** The owner reads it when they like, and no one has to sort or

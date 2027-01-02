@@ -7,6 +7,8 @@ which parts are ready and what remains open.
 
 Usually you bring the branch up to date and run the checks, have it reviewed, then give the history its shape and integrate.
 
+When you bring in other people's commits, look at which designs and issues on your subject they added or changed. One of them can already hold what you were about to record.
+
 A failed check or conflict can leave you choosing between two
 different behaviours. Before you repair code, read [What else could a repair change?](../methods/implement.md#what-else-could-a-repair-change)
 Reopen [design](../methods/design.md)
@@ -37,7 +39,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
   the owner. The diff does not show it.
   Work added since the review raises its own. Whether a repair or a rebase
   deserves [another reading](../methods/review.md#repair-what-you-accept) is yours to judge. Ask whether it changes behaviour, or a claim, that a
-  reviewer had examined, or makes a new consequential choice. A correction that you can check directly needs none.
+  reviewer had examined, or makes a new consequential choice. A repair that adds behaviour counts too. A correction that you can check directly needs none.
 - Establish what the owner has authorised you to integrate and publish.
   A standing delegation may already answer either question. A choice they left
   unanswered can [hold the merge](../methods/discuss.md#whose-choice-is-it).

@@ -28,7 +28,8 @@ Judge this from the side of an adopting project.
 ## Leads
 
 - Examine Thaum's actual citation rules. Try declaring which destinations
-  require a verbatim quotation and how to verify it. Coordinate with
+  require a verbatim quotation and how to verify it. Agents often failed such a check at first, per
+  `grounding@methodology@what-record-searches-by-many-agents-missed-and-cost`. Coordinate with
   `issue@knowledge@which-relations-should-guide-knowledge-selection`.
 - Distinguish extending the checker from using the documentation model
   in a project's own Rust tools. The latter can remain useful independently.

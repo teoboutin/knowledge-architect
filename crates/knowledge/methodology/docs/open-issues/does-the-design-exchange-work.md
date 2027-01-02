@@ -16,7 +16,8 @@ the discussion that settled it, on 30 December 2026. The owner wrote there that 
 - Are the messages still short enough to read in full?
 - Does the agent recommend a plan first where the owner would want one? They have "not gone once through a design session followed by writing a clean plan, then autonomous implementation" since 0.12.
 
-Check first that no older design skill leads the discussion, such as the plugin with the old threads and tables.
+Check first that no older design skill leads the discussion, such as the plugin with the old threads and tables. Check also whether personal instructions on the machine send the session to a discussion, since an agent
+then does not open one by itself. See `design@knowledge@learning-from-our-own-use`.
 
 ## What may follow
 

@@ -500,6 +500,13 @@ Consulting an outside source alone calls for no special approval.
 A substantial expansion of the work or cost deserves discussion. Limit the investigation
 without discarding useful incidental discoveries.
 
+### Findings on agents from elsewhere need more weighing than they get
+
+The owner reports that agents give outside findings too much weight, above all those on how agents behave. They carry them over without
+comparing the full context, and overlook that our workflow may have many more ways to act than the conditions of a study allowed. They do not want
+such a generalisation to enter the project before it has been weighed against our conditions, preferably in a discussion with them. That includes grounding, since later designs will rely on it.
+`issue@methodology@outside-studies-on-design-discussions-need-weighing` holds a set that waits for this.
+
 ### A predecessor can reveal a requirement
 
 A session of the Ventus project listed every concept that crossed the

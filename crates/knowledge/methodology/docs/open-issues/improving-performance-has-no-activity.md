@@ -12,7 +12,7 @@ handbook no longer does. An investigation in December 2026 found no reason given
 project had declared such a path. It suggested bringing back two sentences of advice without the declaration: measure the same workload before
 and after, and treat what reading the code suggests as a suspicion to test. One project did merge five commits on code that
 runs often, and no reviewer of code had read them. Section 4.7 of that report has the evidence, `git show 99b600f51:docs/work/engineering-knowledge/material/implementation/history.md`. It leaves open
-a question to the owner, whether the removal was discussed.
+a question to the owner, whether the removal was discussed. In January 2027 an agent searched questions 432 to 470 of the archived discussion for it (9f2fed3d1) and found no mention.
 
 - Thaum keeps a procedure of its own, a bench tool with recorded runs and workload fingerprints. It is a case to generalise from.
 - One change cost 84% on a benchmark, in a project that had declared no such path. A warning recorded there caught it.

@@ -8,6 +8,9 @@ which parts are ready and what remains open.
 %% Stages and no commands, per `design@methodology@one-commit-for-the-records`.
 Usually you bring the branch up to date and run the checks, have it reviewed, then give the history its shape and integrate.
 
+%% See `design@methodology@plan-handoff`. Someone who rebases in the middle of the work reads this page and not the part of Plan on taking up work.
+When you bring in other people's commits, look at which designs and issues on your subject they added or changed. One of them can already hold what you were about to record.
+
 %% See `design@methodology@repair-decisions`.
 A failed check or conflict can leave you choosing between two
 different behaviours. Before you repair code, read [What else could a repair change?](handbook:methods/implement.md#what-else-could-a-repair-change)
@@ -40,7 +43,7 @@ on with the work if the failure clearly has nothing to do with it. If it could c
   the owner. The diff does not show it.
   Work added since the review raises its own. Whether a repair or a rebase
   deserves [another reading](handbook:methods/review.md#repair-what-you-accept) is yours to judge. Ask whether it changes behaviour, or a claim, that a
-  reviewer had examined, or makes a new consequential choice. A correction that you can check directly needs none.
+  reviewer had examined, or makes a new consequential choice. A repair that adds behaviour counts too. A correction that you can check directly needs none.
 - Establish what the owner has authorised you to integrate and publish.
   A standing delegation may already answer either question. A choice they left
   unanswered can [hold the merge](handbook:methods/discuss.md#whose-choice-is-it).

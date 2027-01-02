@@ -314,6 +314,26 @@ one decision per entry. Those counts describe work under that standard.
 They cannot tell us how often repairs in general introduce defects,
 or whether another pass under the same standard would improve the work.
 
+### Repairs of code can bring faults too
+
+Two sessions of 27 November 2026 had repairs of code read again, and their reports on the workflow tell what that found (W1 in both).
+
+| Work | Found in code that the repairs had written or moved |
+| --- | --- |
+| The changelog command | In the first repair, five failures on accepted inputs and eight mutations that no test caught. In the second, two and four. In the third, no failure, one equivalent mutation and three gaps in the tests. |
+| The changelog checks | A command that silently dropped the entries of a crate, and ten mutations that no test caught. That reader was sent only because the first one had been lost. |
+
+These are two chosen cases and give no rate. A branch of thaum merged unread repairs at the time, and we know of no defect from it.
+They show that a repair which adds or changes what the code does deserves a thought about a reader, so Review names it. `design@methodology@repair-decisions` says how
+such a repair goes wrong.
+
+When each round finds faults in the last repair, Review asks to stop and reconsider the design or the standard. That does not forbid another round. In the first
+case above the findings were real failures on inputs that the command has to accept, and the third round found none. A falling number of findings does not tell the two apart. The review of our goals
+had far fewer in its third round than in its first, and nearly all of these concerned the last repairs, per `design@methodology@review-goals-as-a-set`. What helps is to look at the
+findings, and ask whether they are real failures or new questions about the wording.
+
+### Neither a blanket exemption nor automatic rounds
+
 A blanket exemption misses risks introduced by a repair. Automatically
 repeating review can perpetuate a dispute over an ill-suited standard.
 Both approaches let the occasion decide the depth of scrutiny.
@@ -331,7 +351,8 @@ that someone independent answers once. The timing and any reading of a repair
 stay with the contributor. A repair can then
 introduce a fault nobody sees. The owner expects far fewer of these than
 before, because the methods that made reviewers propose bad repairs have
-changed. We have not measured it. Faults found later in unreviewed repairs
+changed. We have not measured it. That reason reaches less far for code, where the faults above lay in what the repairs had written and not in a
+bad proposal of a reviewer. A mandatory reader for each repair of code would catch more of them, and could bring the endless rounds back, for the smallest repair too. Faults found later in unreviewed repairs
 would be a reason to reconsider.
 
 A session must be able to do what the methods ask. The owner lets it launch

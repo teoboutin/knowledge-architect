@@ -15,4 +15,5 @@ Count first how many quotations stand beside a citation here, and how many of th
 would refuse those wrongly. Nobody has counted, and the count may show that a lint does not pay.
 
 If you try a matcher, test a repeated word, and compare the edges at the likely position of the whole passage. An earlier checker compared whole
-words. When a quotation lacked the punctuation at its edge and the same word appeared elsewhere, it could report the word as out of order.
+words, and nearly every agent that used it failed at first, mostly on a last word without its punctuation, per
+`grounding@methodology@what-record-searches-by-many-agents-missed-and-cost`. When a quotation lacked the punctuation at its edge and the same word appeared elsewhere, it could report the word as out of order.

@@ -331,8 +331,8 @@ on a representative sample. A migration might depend on finding every
 reader of a file.
 
 Look at what the earlier investigation established. Has a new caller
-appeared, has someone already done part of the work or did a trial
-change what you know? Use evidence that still applies. Where a mistake
+appeared, was a design or an issue on the subject added or changed, has someone already done part of the work or did a trial
+change what you know? Ask this again when you bring in other people's commits, for example with a rebase. Use evidence that still applies. Where a mistake
 would matter, try a case that could expose it. For example, take a file
 from the oldest supported version through the proposed migration.
 

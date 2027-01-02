@@ -100,7 +100,7 @@ show whether it helps. "This rule may cause that" is a suspicion, so tell the ow
 
 Bring the owner the few differences that matter, each with an example from their project and what you would do.
 Correct a retired command or a broken link yourself. If our advice is what fails here, tell the owner, who can also report it to us, and
-say in the project's instructions which way holds. A way that departs from an essential responsibility needs the owner's decision first.
+say in the project's instructions which way holds, as close as you can to where a reader acts on ours, for example in an [addition](../references/handbook.md#add-to-the-handbook) to that page. A way that departs from an essential responsibility needs the owner's decision first.
 
 ## Move to a newer version
 

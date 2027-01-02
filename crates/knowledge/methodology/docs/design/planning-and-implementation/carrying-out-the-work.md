@@ -65,7 +65,8 @@ under crates/agent-skills/docs/open-issues identifies eleven findings
 addressed by that repair.
 In the first case the second reading happened only because the session
 had lost its original reviewer. These reports establish
-the possibility of consequential gaps. They give no failure rate.
+the possibility of consequential gaps. They give no failure rate. What the later rounds found, and whether a repair
+gets a reader, is in `design@methodology@when-a-repair-needs-another-review`.
 
 A contributor trying to satisfy a reviewer can accept the suggested
 repair without establishing the cause or noticing a new policy choice.
