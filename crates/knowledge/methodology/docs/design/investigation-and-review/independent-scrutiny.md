@@ -367,7 +367,7 @@ least to repair. When a discussion closes, the agent says whether it would write
 For what the project knows already, Plan sends the reader of the record. That role starts from the designs and not from the plan, so it can meet the one that the author overlooked, and it opens the source of what the plan says about the code. The fitness reader comes as well when users are affected.
 
 The second is narrower. If a plan depends on having found every user of something, and nothing else would show a missed one, Plan orders its author to have that list challenged, and Investigate asks the same of whoever makes such a choice without a plan, for the reasons in
-`design@methodology@investigate-again-when-the-work-changes`. It is a plain instruction and no essential responsibility.
+`design@methodology@a-second-reader-looks-for-missed-users`. It is a plain instruction and no essential responsibility.
 
 The third is a design that the owner left to the agent. A choice that would be costly to undo gets a fresh challenge before anyone builds on it, since nobody else questions the approach then. A report afterwards would show a mistake only once it is built.
 
@@ -394,6 +394,8 @@ they have tried to use the result.
 | The intended use, applicable requirements and standards of judgement | Share them so both parties can identify the same failure. |
 | The result as delivered, including explanations its readers receive | Examine it intact. Removing a useful explanation creates an artificial failure. |
 | The author's separate defence of the solution | Let the reviewer judge the result first. Compare reasons afterwards and follow disagreements into the evidence. |
+
+Why the author passes on no questions either is in `design@methodology@levels-in-a-reviewer-role`.
 
 ### Why does a review never start from a fork?
 

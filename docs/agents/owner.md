@@ -92,7 +92,7 @@ tell the owner.
 Reviewers caught these four before the merge. The instructions said each time what goes to the owner. In the second case the rule of 0.12
 let the agent build a default that it had put to the owner, and held the merge until they ruled. We do not know why it went on. Today what an open design
 discussion is about waits for the owner, per `design@methodology@nothing-is-built-while-a-discussion-is-open`. Elsewhere an unanswered choice
-within the agent's discretion waits with the merge only where that would reach users at once or be costly to undo, per `design@methodology@which-choices-the-owner-takes-part-in`.
+within the agent's discretion waits with the merge only where that would reach users at once or be costly to undo, per `design@methodology@an-unanswered-agent-asks-again-and-may-go-on`.
 
 The sessions worked under 0.12 or earlier. A loss by mistake is another habit, see `habit@agents@loses-conditions-in-a-rewrite`.
 

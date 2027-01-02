@@ -223,7 +223,7 @@ Follow callers and search for the behaviour in other words. When
 adding something new, look at comparable operations. There may be
 no local comment yet to tell you what matters.
 
-%% Readers found the right entry and set it aside, per `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`. See `design@methodology@investigate-again-when-the-work-changes`.
+%% Readers found the right entry and set it aside, per `issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`. See `design@methodology@try-the-change-on-an-entry-before-setting-it-aside`.
 ### Read each entry as if the change had shipped
 
 **Before you set aside an entry on the area you change, read it as if the change had already shipped.** Do the same for a change that you examine for
@@ -386,7 +386,7 @@ independent inventory or trace how each location enters the result.
 For an independent assessment, consider how the original method could
 have missed a case even if the conditions have stayed the same.
 
-%% See `design@methodology@investigate-again-when-the-work-changes`.
+%% See `design@methodology@a-second-reader-looks-for-missed-users`.
 ### What could the selection have hidden?
 
 **When a consequential choice depends on nobody else using something, have someone independent look for other users.** However

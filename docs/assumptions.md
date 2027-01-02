@@ -149,7 +149,7 @@ merged main into it, so that condition is not enough here.
 
 ### The project can identify who decides a reserved question `assumption@identifiable-authority`
 
-From Decide which choices to discuss `design@methodology@which-choices-the-owner-takes-part-in`
+From What do we assume of owners and agents? `design@methodology@we-assume-good-faith-and-someone-who-can-decide`
 
 We expect a project to have a person or group able to establish its
 direction and settle the choices it reserves. Authority can vary with the
@@ -167,7 +167,7 @@ communicates decisions.
 
 ### Owners and agents cooperate in pursuing the project's purposes `assumption@cooperative-participants`
 
-From Decide which choices to discuss `design@methodology@which-choices-the-owner-takes-part-in`
+From What do we assume of owners and agents? `design@methodology@we-assume-good-faith-and-someone-who-can-decide`
 
 We design for owners who engage in good faith. They can challenge an
 agent's reasoning, reject its proposals, change priorities, forget a

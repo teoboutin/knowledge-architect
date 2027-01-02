@@ -443,7 +443,7 @@ and try a shared change and a local one in the same way.
 
 ## Is the solution still right?
 
-%% See “What weight should an earlier decision carry?” in `design@methodology@which-choices-the-owner-takes-part-in`.
+%% See `design@methodology@earlier-approval-gives-a-design-no-weight`.
 Prior approval alone gives an existing design no extra merit. Compare
 solutions for the same uses and conditions. Then assess transition risks,
 costs and timing. Extensive documentation work may call for staging the

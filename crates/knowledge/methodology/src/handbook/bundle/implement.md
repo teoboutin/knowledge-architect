@@ -36,7 +36,7 @@ accurate. For a documentation-only edit, use
 
 ## Adapt the design to the real code
 
-%% See “An example can be the only expression of a commitment” in `design@methodology@behaviour-discussed-first-and-then-the-code`.
+%% See `design@methodology@an-example-says-what-it-commits-to`.
 Distinguish owner intent, the chosen design and its reasons, suggested
 implementation and examples. Verify a snippet before relying on it.
 Correct incidental details while preserving agreed properties. If
