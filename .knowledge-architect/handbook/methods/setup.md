@@ -123,7 +123,7 @@ If the project has steps of its own for an upgrade, make them an [addition](../r
 
 Tell a conversion apart from a judgement. A tool can rename a field in every record. Whether an old reason
 still holds, or was ever anybody's reason, takes a reader. Before you convert the record, read
-[whether it could have been invented](../references/knowledge/recovery.md#could-the-record-itself-have-been-invented).
+[how to recover knowledge](../references/knowledge/recovery.md). It says how to notice an invented reason and what to check after a conversion.
 When older documents have moved into the record, have someone compare the new entries with these documents and with the code. A conversion loses reasons and conditions, old documents are often wrong, and no check sees either.
 
 ### What does the generator leave to you?

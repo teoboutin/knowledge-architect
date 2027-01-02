@@ -133,6 +133,16 @@ setup is a method, `design@methodology@setup-starts-from-the-project`, and host 
 References hold the deeper techniques that only some work needs. The method keeps enough to recognise the
 problem before the reader knows the technique by name.
 
+### Would each reader of a reference need the rest of it?
+
+A page is divided where two kinds of reader open it and no task needs both parts. Whoever saves a discussion before a merge, or looks for an answer of the owner after a
+compaction, has no use for the page on recovering a lost reason. So these are two pages, although someone who recovers a reason sometimes needs an exchange too. A link leads there.
+
+A link to one section does not spare its reader the others. Agents have no reliable way to read one section, and with the file reader they nearly always took the whole page. In the saved
+transcripts of one machine on 2 January 2027, 166 such reads were whole and 2 partial. Reads through a shell were mixed. They can miss a part, or have their output cut.
+
+Each page adds a line to AGENTS.md, which every agent reads. So parts that are mostly needed together stay together, such as finding an oracle and judging a mutation that survives.
+
 ### Why is the page on retrospectives a reference?
 
 The page on retrospectives stays a reference.

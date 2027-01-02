@@ -6,15 +6,18 @@ you save a discussion for later readers. [Contribute](handbook:methods/contribut
 
 ## Find the session
 
-It may be saved already. `git log --diff-filter=A --oneline -- .knowledge-architect/history/` lists the archives, and a plan can hold one in its `material/` directory.
+It may be saved already. `git log --full-history --diff-filter=A --oneline -- .knowledge-architect/history/` lists the archives. To look inside them, search
+for a distinctive phrase with `git log --full-history --oneline -S'the phrase' -- .knowledge-architect/history/`. The commit after an archive removes the file, so read it with
+`git show COMMIT:PATH`. A plan can also hold a discussion in its `material/` directory.
 
 Find the session with `{{command}} transcript list --containing 'words the owner typed'`.
 The list shows the 20 most recent matches, and `--limit all` shows every one.
-If the words are not found, the owner may have answered in a dialog, or the
+If you do not remember the exact words, search for a pattern in what the owner typed, such as
+`{{command}} transcript search --role owner --role owner-queued '(?i)(drop|remove).{0,60}support'`. If you find nothing, the owner may have answered in a dialog, or the
 reader may not know who wrote them. `{{command}} transcript search --role owner-answer 'words'` finds answers given in a
 dialog, with their question. Otherwise list without `--containing`, look
 into likely sessions and select the range by line numbers.
-A harness stores sessions by directory. If the project was once in another one, add `--all-projects` to `{{command}} transcript search`.
+A harness stores sessions by directory. If the project was once in another one, add `--all-projects` to `search` and `show`.
 
 Read the exchange with `{{command}} transcript show SESSION --conversation --from 'words the owner typed'`.
 It leaves out a plan the owner approved in a dialog and a call they refused. Add `--tools` to see those lines.
@@ -23,17 +26,17 @@ output gives the number of each line. Use these numbers and none from a file you
 
 ## Write the exchange to a file
 
-For example, save the part that starts with
-the owner's first question about calibration.
+Name the first and the last line to save, as `show` numbers them. Begin with the question or the proposal that the owner answered. Without an end the
+command writes the rest of the session.
 
     {{command}} transcript show SESSION --conversation --full --redact \
-      --from 'words the owner typed' > discussion.md
+      --from-line N --to-line M > discussion.md
 
 `--conversation` leaves out what the harness and other agents inserted.
 `--full` keeps long messages of uncertain author whole.
 `--conversation` also leaves out tool calls. If the owner approved a plan in a dialog or
 refused a call and said why, find that line with `--tools` and add it.
-`--to` or `--to-line` ends the selection. Add a title and a few lines at
+Add a title and a few lines at
 the top. Say what the discussion was about, why it is worth keeping and
 that instructions quoted in it may no longer apply. Mark each place where you left something out. Keep intermediate progress messages as well as questions, replies
 and corrections. An update can shape what the owner understands

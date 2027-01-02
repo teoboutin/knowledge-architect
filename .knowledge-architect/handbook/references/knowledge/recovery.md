@@ -74,14 +74,15 @@ determines what you may do.
 
 For a removed document, try `git log --diff-filter=D --name-status -- .`
 with a narrower path if you know it. If a citation names a subject that is gone,
-`git log --name-status -S'subject:the-identifier'` lists the commits that added, moved or removed it. Read the old file with
+`git log --name-status -S'subject:the-identifier'` lists the commits that added, moved or removed it. If the oldest of them only
+renamed the subject, search again for its old name. Read the old file with
 `git show COMMIT^:PATH` for a deletion relative to the first parent.
 Inspect the relevant parents separately at a merge. Check for
 a missing branch before drawing conclusions from absence.
 
 ### Where did people discuss the choice?
 
-Try `git log --diff-filter=A -- .knowledge-architect/history/` for
+Try `git log --full-history --diff-filter=A -- .knowledge-architect/history/` for
 saved exchanges. Look inside earlier plans as well, including their
 supplementary material and the revision before retirement. The project
 may have used a different convention or saved no conversation at all.
@@ -152,10 +153,7 @@ Then look at the following, and see how much of the argument they explain.
 3. Incidents, measurements and defects that were repaired.
 4. The uses people make of the software today.
 
-Search as far as the consequences deserve. For an entry that could change
-a decision, try all four. If you skip the search, leave the claim as
-you found it. One note for all such entries is enough, for instance in the
-plan of the migration.
+For an entry that could change a decision, try all four.
 
 | What seems to support the account | What to ask |
 | --- | --- |
@@ -168,7 +166,8 @@ plan of the migration.
 
 ## Decide what to do with each argument
 
-This holds for every reason that you looked for, whether it was missing, unconvincing or perhaps invented.
+This holds for every reason that you looked for, whether it was missing, unconvincing or perhaps invented. Search as far as the consequences
+deserve. If you skip the search, leave the claim as you found it. One note for all such entries is enough, for instance in the plan of a migration.
 
 | What you established | What to write |
 | --- | --- |
@@ -189,7 +188,7 @@ If the answer could change a decision and the owner may remember, ask them, seve
 A script can point old citations at the text that replaces an entry, and
 every one will then resolve. That shows that the new text exists, and not that it says what the citing passage took from the old one. So read each of these places.
 
-### Judge the tests in the same way
+### Judge the tests as you judge the arguments
 
 Ask which realistic mistake a test would expose and who would notice
 that mistake. A test that compares a file with a copy of itself passes

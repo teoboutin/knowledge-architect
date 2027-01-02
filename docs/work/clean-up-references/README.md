@@ -58,6 +58,12 @@ This can change `knowledge/issues`, `grounding`, `principles`, `design-examples`
 - The line of `knowledge/grounding` in AGENTS.md promises help that Investigate has.
 - AGENTS.md says to open a reference at the part that answers the question, and `design@methodology@what-a-method-keeps` counts on that.
 
+- Removing a test that looks pointless: the advice stands in `knowledge/recovery`, and neither Implement nor `oracles` leads to it. Consider a sentence in Implement.
+
+## Progress
+
+`knowledge/recovery` is divided and both pages were read by two readers, one comparing the editions and one trying five cases. The owner has not read them yet.
+
 ## Next subjects
 
 What the first rewritten page shows, the list of what could leave, and then one cleanup guide or three.

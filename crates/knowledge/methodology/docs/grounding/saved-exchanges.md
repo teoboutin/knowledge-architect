@@ -28,7 +28,7 @@ started more than once, so use the L number to name a message.
 
 The directory is named after the date and the subject. This lists the commits that added one, the eight above included.
 
-    git log --diff-filter=A --oneline -- .knowledge-architect/history/
+    git log --full-history --diff-filter=A --oneline -- .knowledge-architect/history/
 
 Print one with `git show <commit>:<path>`, and add `--name-only` to the first command to see the paths. The conversation outside a discussion is not
 archived. That holds for Q1652 to Q1774 too, about release 0.15.0, `search` and the wording of the methods. It was mostly rulings on single passages, and nobody checked that each reached the record.

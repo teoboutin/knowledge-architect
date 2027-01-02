@@ -99,7 +99,7 @@ Someone who questions the choice later can then read what prompted it and what t
 - **Where:** in two commits at the end of the branch. One adds the file and the next removes it. They stay as they are when you give the other commits their shape. If the integration squashes commits, they would vanish, so agree on a lasting place with the owner first.
 - **How:** before you write the file, read [Save a discussion](handbook:references/knowledge/discussions.md). It has the commands and says what to check before others can read it.
 
-`git log --diff-filter=A --oneline -- .knowledge-architect/history/` shows what is archived already. A discussion saved in the `material/` of its plan is not listed there and needs no second copy. If the owner ruled on an archived discussion since, archive that part in a file that names the first.
+`git log --full-history --diff-filter=A --oneline -- .knowledge-architect/history/` shows what is archived already. A discussion saved in the `material/` of its plan is not listed there and needs no second copy. If the owner ruled on an archived discussion since, archive that part in a file that names the first.
 
 An archive is no reason to open a branch. If nothing was built, the discussion goes with the branch that records why. If you have to merge without an archive, for example because the owner has not yet allowed its publication, open an issue that names the session, its first and last message and
 where you saved the file outside Git.
