@@ -376,8 +376,9 @@ impl ReferencesFinding {
                 if *goals_home {
                     GOALS_HOME_REPAIR
                 } else {
-                    "a relative link is an index row and lives in a README.md or an index.md; in \
-                     prose, point with a backticked `path@<anchor>@<path>` reference"
+                    "a relative link may stand in a README.md, an index.md or a file of a \
+                     working document; here, point with a backticked `path@<anchor>@<path>` \
+                     reference"
                 }
                 .to_string(),
             ),
